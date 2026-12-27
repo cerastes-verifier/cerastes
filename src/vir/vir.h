@@ -1975,6 +1975,44 @@ QuantifiedCalleeOffset quantified_callee_offset(const Function& g, const std::ve
 // Whether `a` is the DECAY of a matrix row used as a pointer value (`m[i]` of `m[i][j]`, `c[1][0]` of a three-dimensional array, a global's, a member's or a row parameter's row): an `ElemAddr` in the
 // Subscript form, with the constant index `0`, over a row (`row_base`'s predicate: a pointer-to-array `ElemAddr` whose chain ends in an array local, a global matrix, a matrix member or a row parameter)
 bool matrix_row_decay(const Expr* a);
+// Record 0082 item 3 (M4.5e3, Part K): the ONE matcher of a read under a quantifier's binder.  Every walker of the read class, in check.cpp, in lower.cpp and in
+// encode.cpp (over the VIR the encoder built), reads a class read through it and keeps no copy of the pattern.  A trigger, a ghost or a row is built from a `Class`
+// answer alone: two walkers that disagree about what is one would merge two families of locations under one ghost, which lets a wrong contract verify.
+struct BoundRead
+{
+    enum class Kind
+    {
+        // no read through an argument of this quantifier, and the address does not name the bound variable (a node that is no `Deref` included)
+        None,
+        // a class read: `arg[i].m1...mk`, `arg[i + c]...`, `arg[i - c]...` (the element address in the Subscript or the Add form), then member steps only.  With member
+        // steps the value is a leaf (a bool, an integer, an enumeration or a pointer); without them it has whatever type the element has
+        Class,
+        // a read through an argument whose address does not name the bound variable: `*a`, `a[r]`, `a[r].m`, `a->m` (of any type: the caller's own rules stand)
+        Unindexed,
+        // `arg[e].m1...mk` with an `e` that names the bound variable in another form than `i`, `i + c`, `i - c`, or through an element address of the `p - i` form:
+        // no class read and never an unindexed one
+        BadIndex,
+        // every other address that names the bound variable: a second index (`p[i].a[j]`, `m[i][j]`), a load in the chain (`p[i].q->x`, `a[i].q[0]`), a base that
+        // is no argument (`g[i]`), a member chain whose value is no leaf (a structure or an array).  No class read and never an unindexed one
+        Unmatched
+    };
+    Kind kind {Kind::None};
+    // the `ForallArg` of this quantifier the address is read through, its number in `arg->arg_index` (`Class`, `Unindexed`, `BadIndex`; else null)
+    const Expr* arg {nullptr};
+    // the `ElemAddr` over `arg`, whose `b` is the index (`Class`, `BadIndex`, and an `Unindexed` read of an element; null for `*a`, `a->m` and otherwise)
+    const Expr* elem {nullptr};
+    // the constant of the index form (`Class` only)
+    long long c {0};
+    // the leaf path: the member steps after the element, the step applied to the element first; empty for a scalar element (`Class`, `Unindexed`, `BadIndex`)
+    std::vector<int> path;
+};
+// `deref` is the read (a `Deref` node; any other node answers `None`); `bound_id` is the enclosing `Forall`'s.  Only the node itself is looked at: a walker still walks
+// its operands (the inner `p[i].q` of `p[i].q->x` is a class read of its own).
+BoundRead bound_read(const Expr& deref, int bound_id);
+// The same for the address a read dereferences (the operand of the `Deref`).
+BoundRead bound_read_at(const Expr& address, int bound_id);
+// The index forms of a class read (record 0061 item 6): `i`, `i + c`, `i - c` of the quantifier `bound_id`; `*c` is the constant.
+bool bound_index_form(const Expr* index, int bound_id, long long* c);
 // The formals of the enclosing function that the trailing arguments of each `Forall` in `e` mention (record 0062 item 7)
 void collect_quantified_formals(const Expr* e, std::set<int>& out);
 // The `OwnsBlock` atoms of `f`'s contract (decision 0047 item 4), the `requires` first and then the `ensures`, in evaluation order, with the same guards

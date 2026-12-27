@@ -183,8 +183,12 @@ status 1) on:
   (`parse_block_leaf_row`, `block_row_problem`, `lint_block_length_facts`)
 * the user quantifiers of decision 0061 item 11 (M4.5e1c; `cerastes_forall`): `forall q0: Int[, q1: Int ...] :: { loc(block_of(X), q0)[, ...] } body`, the
   binders named `q<j>`, ONE trigger set holding one term per binder with X a variable, an antecedent that holds the type's range of the bound
-  variable (`lo_T <= (q0 - offset_of(X)) && (q0 - offset_of(X)) <= hi_T`), a body with no `acc`, `perm`, `forperm`, `inhale` or `forall` and no
-  computed `loc` over a binder (`loc(B, q0 + 1)`: T1's form); a clause of its own (under at most a guard `g ==> `) of a method's `requires`,
+  variable (`lo_T <= (q0 - offset_of(X)) && (q0 - offset_of(X)) <= hi_T`), a body with no `acc`, `perm`, `forperm`, `inhale` or `forall`, in which
+  every address that names a binder is a trigger term (no computed `loc` over a binder, `loc(B, q0 + 1)`: T1's form; no other root or slot) and
+  every other read has an admitted receiver (`address_term_problem`, record 0082 item 11); the elements of a triggered root have one cell field in
+  one method (`lint_root_fields`); no literal `false` in the antecedent or before it but on an `invariant` line whose framing rows both assert it
+  (the entry row with no statement behind it), none as the whole consequent but on an `assert` or such a line, none in the condition of a `?:`, and
+  no literal `true` consequent (`quantifier_literal_problem`); a clause of its own (under at most a guard `g ==> `) of a method's `requires`,
   `ensures`, `invariant` or `assert`; the one permission it may hold is item 10's marked row, an unguarded `assert forall q0 :: { loc(block_of(X),
   q0) } reach ==> acc(loc(block_of(X), q0).f, wildcard)` (reach heap-free) whose map entry carries `assert.failed[insufficient.permission]`:
   `wildcard` stands nowhere else.  In a `<f>__wf` method (variant M of item 7) the heap does not exist: a read under a binder is a ghost function
@@ -200,7 +204,8 @@ status 1) on:
   ground form `post(offset_of(p)) == pre(offset_of(p))` under the same guards; one trigger set per application a fact relates.  Its quantified
   `assert` rows are `[PRIOR ==> ] (forall q<j> :: { G(q<j>), ... } ...)` over ghost applications with no heap read and no computed application, the
   prior's quantifiers conjuncts of their own (a guard `g ==> ` allowed) and none inside a body; the binders of the facts and of the prior's clauses
-  are `s`, `s0`, ... (the ghost functions are named after their method and the Viper formal, `hvq_<method>__<formal>_<state>`: Viper names are program-wide);
+  are `s`, `s0`, ... (the ghost functions are named after their method and the Viper formal, `hvq_<method>__<formal>_<state>`: Viper names are program-wide;
+  `parse_ghost_name` reads exactly that, the formal a `Ref` formal of the `__wf` method);
 * the Viper functions of the `pure` functions of decision 0062 item 12 (M4.5e1d): a top-level `function` whose name starts `pf_` is `pf_<name>__<id>`
   (the pattern is `PF_NAME`, one line), bodied, with exactly one `decreases` line (a measure, or empty for a function that does not apply itself;
   `_` and `*` stay refused by the termination rules); its `ensures` hold no `acc`, `perm`, `old`, `forperm`, `inhale` or `assume`, nor its body; every
@@ -16355,6 +16360,335 @@ GHOST_DOMAIN_RECORD = "0061"
 Q11 = "`forall` outside decision 0061 item 11"
 
 
+# ---------------------------------------------------------------------------
+# Record 0082 item 11: one trigger parser, one ghost-name parser, the address terms of a user quantifier and its two literal rules.  Every one is positive: what it cannot read, it refuses.
+# ---------------------------------------------------------------------------
+HEAP_TERM_RE = re.compile(rf"loc\(\s*block_of\(\s*(?P<root>{IDENT})\s*\)\s*,\s*(?P<binder>{IDENT})\s*\)")
+GHOST_TERM_RE = re.compile(rf"(?P<root>{IDENT})\(\s*(?P<binder>{IDENT})\s*\)")
+# a function application, `name(` or `old[label](`; a name after a `.` is a field, not a function
+APPLICATION_RE = re.compile(r"(?<![\w$'.])(?P<name>[A-Za-z_$][\w$']*)\s*(?:\[[\w$']*\]\s*)?\(")
+FIELD_ACCESS_RE = re.compile(r"\.\s*(?P<field>[A-Za-z_$][\w$']*)")
+CELL_ACCESS_RE = re.compile(r"\.\s*[vd]_(?P<type>[\w$']+)")
+# words that bind a name or wrap a read (a `let` renames an address, another quantifier binds its own variable): none stands in a user quantifier
+BINDING_WORD_RE = re.compile(r"(?<![\w$'.])(?:let|exists|forperm|unfolding|applying|asserting)(?![\w$'])")
+# the functions that take an address and give none: a term that names a binder may stand under them
+ADDRESS_FREE_CALLS = frozenset({"block_of", "offset_of", "len", "old"})
+
+
+class TriggerTerm(NamedTuple):
+    """One term of a trigger set: its binder, its root (the variable X of `loc(block_of(X), q)`, or the ghost function of an application) and the term without whitespace."""
+    binder: str
+    root: str
+    text: str
+
+
+class GhostName(NamedTuple):
+    root: str
+    state: str
+
+
+def parse_ghost_name(name: str, method: str, ref_formals: Container[str]) -> GhostName | None:
+    """Record 0082 items 5 and 11 (4): the ghost function of a read under a binder is named exactly `hvq_<method>__<root>_<pre|post>`, `<method>` the `__wf` method's name without `__wf` and `<root>` one of
+    that method's `Ref` formals.  Nothing stands between the root and the state (a root path `_r<k>` and a leaf path `_m<k>` are admitted with the sessions that build them).  Else None."""
+    prefix = f"hvq_{method}__"
+    if not method or not name.startswith(prefix):
+        return None
+    m = HVQ_TAIL_RE.match(name[len(prefix):])
+    if m is None or m.group("p") not in ref_formals:
+        return None
+    return GhostName(m.group("p"), m.group("state"))
+
+
+def _ref_formals(src: Source, d: Decl) -> frozenset[str]:
+    return frozenset(m.group(1) for f in method_formals(src, d) if (m := re.match(rf"^\s*({IDENT})\s*:\s*Ref\s*$", f)))
+
+
+def parse_trigger_term(term: str, binders: Container[str], ghosts: Container[str] | None) -> TriggerTerm | None:
+    """The one reader of a trigger term (record 0082 item 11 (1)).  `ghosts` None: `loc(block_of(X), q)` with X a variable; a set of names (a `__wf` method's): an application `G(q)` of one of them.
+    `q` is one of `binders`.  Anything else: None (the caller refuses)."""
+    m = (HEAP_TERM_RE if ghosts is None else GHOST_TERM_RE).fullmatch(term.strip())
+    if m is None or m.group("binder") not in binders or (ghosts is not None and m.group("root") not in ghosts):
+        return None
+    return TriggerTerm(m.group("binder"), m.group("root"), _squash(term))
+
+
+def trigger_terms(triggers: list[list[str]], binders: list[str], ghosts: Container[str] | None) -> list[TriggerTerm] | None:
+    """Every term of every set, or None if a term cannot be read or a binder has none."""
+    out: list[TriggerTerm] = []
+    for tset in triggers:
+        for term in tset:
+            t = parse_trigger_term(term, binders, ghosts)
+            if t is None:
+                return None
+            out.append(t)
+    if {t.binder for t in out} != set(binders):
+        return None
+    return out
+
+
+def _receiver(text: str, dot: int) -> str | None:
+    """The expression whose field is read at `text[dot] == "."`: a name, an application (`name(...)`, `old[l](...)`) or a parenthesized group.  None for a chain of fields or anything else."""
+    j = dot
+    while j > 0 and text[j - 1].isspace():
+        j -= 1
+    if j == 0:
+        return None
+    end = j
+    if text[j - 1] == ")":
+        depth = 0
+        i = j - 1
+        while i >= 0:
+            depth += (text[i] == ")") - (text[i] == "(")
+            if depth == 0:
+                break
+            i -= 1
+        if i < 0:
+            return None
+        j = i
+        if j > 0 and text[j - 1] == "]":
+            j = text.rfind("[", 0, j)
+            if j < 0:
+                return None
+    k = j
+    while k > 0 and (text[k - 1].isalnum() or text[k - 1] in "_$'"):
+        k -= 1
+    if k == end or (k > 0 and text[k - 1] == "."):
+        return None
+    return text[k:end]
+
+
+def _framing_slot(whole: str, wf_roots: dict[str, set[str]]) -> bool:
+    """Whether `whole` (no whitespace) is `loc(block_of(X), q)` with X the root of every ghost of the binder `q` in its trigger sets: the slot of a framing row of an `f__wf` method."""
+    m = HEAP_TERM_RE.fullmatch(whole)
+    if m is None or m.group("binder") not in wf_roots:
+        return False
+    tail = re.compile(rf"[0-9]__{re.escape(m.group('root'))}_(?:pre|post)$")
+    return all(tail.search(g) for g in wf_roots[m.group("binder")])
+
+
+def _one_operand(e: str) -> bool:
+    """Whether `e` (no whitespace) can follow `offset_of(X)+` as the rest of one sum: not empty, and no `?:`, comparison, `&&`, `||` or `==>` outside every bracket (Viper would read
+    `offset_of(X) + r == 0 ? 1 : 2` as a choice between two slots, not as an offset from `X`)."""
+    depth = 0
+    for ch in e:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif depth == 0 and ch in "?:<>=&|":
+            return False
+    return e != ""
+
+
+def _binder_free_receiver_ok(rc: str, actuals: bool) -> bool:
+    """Record 0082 item 11 (2): the location of a read that names no bound variable (`rc`, no whitespace) is admitted by its receiver: a variable `X` (`*a`); `loc(block_of(X), offset_of(X) + E)` (`a[E]`);
+    and in a row (`actuals`: a call's precondition, where the argument that the callee reads stands itself) `loc(GB_g(), 0)`, `loc(member(..), k)`, `loc(block_of(Y), offset_of(Y) + K)`, the last one the
+    second shape.  Every other receiver is refused until a program shows it."""
+    if re.fullmatch(IDENT, rc):
+        return True
+    m = APPLICATION_RE.match(rc)
+    if m is None or m.group("name") != "loc" or _group_end(rc, m.end() - 1) != len(rc) - 1:
+        return False
+    args = parenthesized_list(rc, m.end() - 1)
+    if len(args) != 2:
+        return False
+    base = re.fullmatch(rf"block_of\(({IDENT})\)", args[0])
+    if base is not None:
+        prefix = f"offset_of({base.group(1)})+"
+        return args[1].startswith(prefix) and _one_operand(args[1][len(prefix):])
+    if not actuals or re.fullmatch(r"[0-9]+", args[1]) is None:
+        return False
+    if re.fullmatch(r"GB_[\w$']*\(\)", args[0]) is not None:
+        return args[1] == "0"
+    return args[0].startswith("member(") and _group_end(args[0], len("member")) == len(args[0]) - 1
+
+
+def address_term_problem(text: str, names: list[str], terms: frozenset[str], wf_roots: dict[str, set[str]] | None, actuals: bool) -> str | None:
+    """Record 0082 item 11 (2), over the antecedent and the body of a user quantifier (and a marked row's reach): every application that names a bound variable is a trigger term of the quantifier
+    (`terms`, no whitespace), or one that gives no address (`ADDRESS_FREE_CALLS`, the prelude's operator functions), or in an `f__wf` method the framing slot of the binder's ghost; every read of a
+    field is at a trigger term (its value or its flag) or, naming no binder, at an admitted receiver."""
+    bound = re.compile(r"(?<![\w$'])(?:" + "|".join(map(re.escape, names)) + r")(?![\w$'])")
+    if BINDING_WORD_RE.search(text):
+        return "the body holds `let`, `exists`, `forperm`, `unfolding`, `applying` or `asserting`: an address under another name or another bound variable is read by no rule"
+    for m in APPLICATION_RE.finditer(text):
+        end = _group_end(text, m.end() - 1)
+        if end < 0:
+            return "the body holds an application whose parenthesis is not closed"
+        if not bound.search(text[m.end():end]):
+            continue
+        whole = _squash(text[m.start():end + 1])
+        name = m.group("name")
+        if whole in terms or name in ADDRESS_FREE_CALLS or _KEPT_OPERATOR_RE.fullmatch(name):
+            continue
+        if wf_roots is not None and name == "loc" and _framing_slot(whole, wf_roots):
+            continue
+        return (f"`{whole}` names a bound variable and is no trigger term of the quantifier: every address over a bound variable is its trigger term (a computed `loc` term over a binder, "
+                "`loc(block_of(X), q0 + 1)`, is T1's form, whose instances never end; another root, slot or leaf is a read the trigger does not cover; record 0082 item 11)")
+    for m in FIELD_ACCESS_RE.finditer(text):
+        recv = _receiver(text, m.start())
+        if recv is None:
+            return "the body reads a field at a location the lint cannot read (record 0082 item 11)"
+        rc = _squash(recv)
+        if bound.search(recv):
+            if rc not in terms or not m.group("field").startswith(("v_", "d_")):
+                return (f"`{rc}.{m.group('field')}` is a read under a binder that is not the trigger term of its class at the value or the flag field (record 0082 item 11)")
+        elif not _binder_free_receiver_ok(rc, actuals):
+            return (f"the read `{rc}.{m.group('field')}` names no bound variable and its receiver is none of the admitted ones: `X`, `loc(block_of(X), offset_of(X) + E)`, and in a row "
+                    "`loc(GB_g(), 0)`, `loc(member(..), k)` (record 0082 item 11)")
+    return None
+
+
+def _false_conjunct(conjuncts: list[str]) -> bool:
+    return any(_strip_wrap(c) == "false" for c in conjuncts)
+
+
+def _quantifier_spans(text: str) -> list[str]:
+    """The text of each quantifier of `text`: from its `forall` to the `)` that closes the group it stands in (or the end)."""
+    out: list[str] = []
+    for m in FORALL_RE.finditer(text):
+        depth, end = 0, len(text)
+        for i in range(m.start(), len(text)):
+            if text[i] in "([{":
+                depth += 1
+            elif text[i] in ")]}":
+                depth -= 1
+                if depth < 0:
+                    end = i
+                    break
+        out.append(text[m.start():end])
+    return out
+
+
+def _literal_false(text: str) -> bool:
+    """`false`, or `old(false)`, `old[l](false)`, under any parentheses."""
+    text = _strip_wrap(text)
+    m = re.fullmatch(r"old(?:\[[\w$']+\])?\((?P<x>[\s()]*false[\s()]*)\)", text)
+    return text == "false" or (m is not None and _strip_wrap(m.group("x")) == "false")
+
+
+def _ternary_conditions(text: str) -> list[str]:
+    """The condition of every `?:` of `text`: what stands between its `?` and whatever opens its first operand (an open bracket, `,`, `::`, the `}` of a trigger set, or the `?` or `:` of an
+    enclosing `?:`)."""
+    out: list[str] = []
+    for i, ch in enumerate(text):
+        if ch != "?":
+            continue
+        depth, j = 0, i - 1
+        while j >= 0:
+            c = text[j]
+            if c in ")]" or (c == "}" and depth > 0):
+                depth += 1
+            elif c in "([{":
+                if depth == 0:
+                    break
+                depth -= 1
+            elif depth == 0 and c in ",:?}":
+                break
+            j -= 1
+        out.append(text[j + 1:i])
+    return out
+
+
+def _false_guard_covered(src: Source, runs: "LoopRuns", rest: str) -> bool:
+    """Record 0082 item 11 (5): the invariant line `rest`, whose quantifier's antecedent holds a literal `false` or whose consequent is one, restates a row that BOTH framing runs of its loop assert
+    in the state of the loop's entry and of the end of its body (the entry rows `LoopRuns.direct`, those no statement stands behind, and `LoopRuns.end`): the row of the same prior,
+    binders, trigger and the other conjuncts, with the consequent `false`; or `P ==> false` with the same prior (`assert false` with none).  An asserted `P ==> forall D ==> false` implies
+    `P ==> forall D && false ==> C` for every `C`."""
+    def shape(text: str) -> tuple | None:
+        guard, body = split_guard(text)
+        if body is None:
+            return None
+        q = parse_quantifier(body)
+        if q is None:
+            return None
+        binders, triggers, qbody = q
+        parts = _split_top(qbody, "==>")
+        if len(parts) < 2:
+            return None
+        try:
+            conj = [_squash(_strip_wrap(c)) for c in _flatten_and(parts[0])]
+        except ValueError:
+            return None
+        prior = None if guard is None else _squash(_strip_wrap(guard))
+        return prior, binders, [[_squash(t) for t in s] for s in triggers], conj, _squash(_strip_wrap("==>".join(parts[1:])))
+
+    line = shape(rest)
+    if line is None:
+        return False
+    prior, binders, triggers, conj, _consequent = line
+    reduced = sorted(c for c in conj if c != "false")
+    for run in (runs.direct, runs.end):
+        held = False
+        for n in run:
+            m = QUANT_STMT_RE.match(src.code[n - 1])
+            if m is None or m.group("kw") != "assert":
+                continue
+            row = m.group("rest")
+            got = shape(row)
+            if got is not None:
+                held = got[0] == prior and got[1] == binders and got[2] == triggers and sorted(got[3]) == reduced and got[4] == "false"
+            else:
+                parts = _split_top(row.strip(), "==>")
+                if prior is None:
+                    held = _strip_wrap(row) == "false"
+                else:
+                    held = len(parts) == 2 and _squash(_strip_wrap(parts[0])) == prior and _strip_wrap(parts[1]) == "false"
+            if held:
+                break
+        if not held:
+            return False
+    return True
+
+
+def quantifier_literal_problem(kind: str, rest: str, covered: Callable[[], bool] | None) -> str | None:
+    """Record 0082 item 11 (5), over a line that holds a user quantifier (`kind` its statement word, "" for a `pf_` body line): no literal `false` conjunct, at any depth of `&&`, in the condition
+    before a quantifier or in its antecedent (`covered`: on a loop's `invariant` line, whether both framing runs hold the row it restates); a literal `false` as the whole consequent only of the
+    line's own quantifier (behind at most its guard) on an `assert`, or on an `invariant` line that `covered` admits; no literal `false` conjunct, nor `false` as the whole, in the condition of a
+    `?:` under a quantifier; and no quantifier whose whole consequent is a literal `true`."""
+    text = _strip_wrap(rest)
+    while not FORALL_RE.match(text):
+        parts = _split_top(text, "==>")
+        if len(parts) < 2:
+            break
+        try:
+            conjuncts = _flatten_and_keeping_quantifiers(parts[0])
+        except ValueError:
+            return "the condition before a user quantifier cannot be read as a conjunction (record 0082 item 11)"
+        if _false_conjunct([c for c in conjuncts if not FORALL_RE.search(c)]):
+            return "a literal `false` in the condition before a user quantifier makes the line say nothing (record 0082 item 11)"
+        text = _strip_wrap(text[len(parts[0]) + len("==>"):])
+    own = split_guard(rest)[1]
+    for span in _quantifier_spans(rest):
+        q = parse_quantifier(span)
+        if q is None:
+            return "a quantifier of the line cannot be read (record 0082 item 11)"
+        for condition in _ternary_conditions(span):
+            try:
+                conjuncts = _flatten_and(condition)
+            except ValueError:
+                return "the condition of a `?:` under a user quantifier cannot be read as a conjunction (record 0082 item 11)"
+            if any(map(_literal_false, conjuncts)):
+                return "a literal `false` in the condition of a `?:` under a user quantifier: its first arm is never read, so the line speaks of the other one (record 0082 item 11)"
+        parts = _split_top(q[2], "==>")
+        if len(parts) < 2:
+            continue  # (a user quantifier of no implication is refused by its shape rule; a marked row's consequent follows its `==>`)
+        consequent = "==>".join(parts[1:])
+        if _strip_wrap(consequent) == "true":
+            return "the whole consequent of a user quantifier is a literal `true`: the line says nothing (record 0082 item 11)"
+        is_own = own is not None and _squash(_strip_wrap(own)) == _squash(_strip_wrap(span))
+        try:
+            conjuncts = _flatten_and(parts[0])
+        except ValueError:
+            return "the antecedent of a user quantifier cannot be read as a conjunction (record 0082 item 11)"
+        if _false_conjunct(conjuncts) and not (covered is not None and is_own and covered()):
+            return ("a literal `false` in the antecedent of a user quantifier: admitted only in a loop's `invariant` line that restates a row both framing runs of its loop assert "
+                    "with the consequent `false` (record 0082 item 11)")
+        if _literal_false(consequent) and not (is_own and (kind == "assert" or (kind == "invariant" and covered is not None and covered()))):
+            return ("a literal `false` as the whole consequent of a user quantifier: admitted only in the row of an `assert`, or in a loop's `invariant` line that restates a row both "
+                    "framing runs of its loop assert with the consequent `false` (an assumed clause of it is `false`; record 0082 item 11)")
+    return None
+
+
 def _split_commas(text: str) -> list[str]:
     parts, depth, cur = [], 0, []
     for ch in text:
@@ -16401,13 +16735,13 @@ def parse_quantifier(text: str):
     return binders, triggers, rest.strip()
 
 
-def quantifier_problem(q, ghosts: frozenset[str] | None, exact_d: bool = False) -> str | None:
+def quantifier_problem(q, ghosts: frozenset[str] | None, exact_d: bool = False, actuals: bool = False) -> str | None:
     """Why the parsed quantifier `q` is not a user quantifier of item 11, or None.  `ghosts` None: a method's own clauses (the
     trigger terms are heap cells); a set of names: the quantifier of an `f__wf` method (the terms are applications of those ghost
     functions, the binders may also be `s`, `s0`, ... as the assumed facts and the prior's clauses write them, and the body reads no heap).
     For a user quantifier (`ghosts` None) the body is also exactly one top-level implication (`quantifier_body_shape_problem`, re-read QL blocking 2 and 4: both polarities, assumed clauses
     included); `exact_d` (a negated clause, and a `requires` or `ensures` line) pins the antecedent exactly (`quantifier_antecedent_problem`, blocking 3); the rows of an `assert` and of an
-    `invariant` line carry `D && path` and are not pinned."""
+    `invariant` line carry `D && path` and are not pinned.  `actuals` (an `assert`): a binder-free read may be at a call's argument (`address_term_problem`)."""
     binders, triggers, body = q
     names = [n for n, _ in binders]
     pattern = USER_BINDER_RE if ghosts is None else WF_BINDER_RE
@@ -16423,20 +16757,19 @@ def quantifier_problem(q, ghosts: frozenset[str] | None, exact_d: bool = False) 
     if not triggers:
         return "a user quantifier has a trigger set"
     parsed: list[dict[str, str]] = []  # per set: binder -> the function (or the heap cell's base) of its term
+    terms: set[str] = set()
     for tset in triggers:
         by_binder: dict[str, str] = {}
         for term in tset:
-            if ghosts is None:
-                m = re.fullmatch(rf"loc\(\s*block_of\(\s*({IDENT})\s*\)\s*,\s*({IDENT})\s*\)", term)
-                if m is None or m.group(2) not in names:
+            t = parse_trigger_term(term, names, ghosts)
+            if t is None:
+                if ghosts is None:
                     return f"the trigger term `{term}` is not `loc(block_of(X), q<j>)` with X a variable and `q<j>` a binder"
-            else:
-                m = re.fullmatch(rf"({IDENT})\(\s*({IDENT})\s*\)", term)
-                if m is None or m.group(1) not in ghosts or m.group(2) not in names:
-                    return f"the trigger term `{term}` is not an application of a ghost function of the `domain-ok 0061` domain to a binder (no heap term in `f__wf`)"
-            if m.group(2) in by_binder:
-                return f"a trigger set holds two terms for the binder `{m.group(2)}`"
-            by_binder[m.group(2)] = m.group(1)
+                return f"the trigger term `{term}` is not an application of a ghost function of the `domain-ok 0061` domain to a binder (no heap term in `f__wf`)"
+            if t.binder in by_binder:
+                return f"a trigger set holds two terms for the binder `{t.binder}`"
+            by_binder[t.binder] = t.root
+            terms.add(t.text)
         if sorted(by_binder) != sorted(names):
             return "each trigger set holds one term per binder (every class's term)"
         parsed.append(by_binder)
@@ -16462,8 +16795,10 @@ def quantifier_problem(q, ghosts: frozenset[str] | None, exact_d: bool = False) 
     if not carries_type_range(body, names):
         return ("the antecedent does not hold the type's range of the bound variable "
                 "(`lo_T <= (q0 - offset_of(X)) && (q0 - offset_of(X)) <= hi_T`; without it the quantifier ranges over values no `i` has)")
-    if computed_loc_problem(body, names, ghosts or frozenset()):
-        return "the body holds a computed `loc` term over a binder (`loc(block_of(X), q0 + 1)`: T1's form, whose instances never end; use a binder per class)"
+    wf_roots = None if ghosts is None else {b: {by_binder[b] for by_binder in parsed} for b in names}
+    why = address_term_problem(body, names, frozenset(terms), wf_roots, actuals)
+    if why is not None:
+        return why
     # (re-read QL, blocking 2 and 4: the body of a user quantifier is exactly one top-level implication `(D) ==> E` (the printer's text); a top-level `?:` (Viper reads it looser than
     # `==>`) or a `<==>` would regroup the clause, and an assumed clause of a trusted method that is `false` lets `assert false` verify: read above, before the type range)
     why = quantifier_tie_problem(binders, triggers, body, ghosts)
@@ -16514,14 +16849,12 @@ def quantifier_antecedent_problem(binders: list[tuple[str, str]], triggers: list
     `quantifier_tie_problem` and `carries_type_range` run first and already read the roots (the trigger terms' bases), the shape of each tie and the standard `(LO, HI)`; what is pinned here
     that they leave unjudged is the shape of the whole antecedent (the range opens it, one tie per other binder follows, no other conjunct) and the range's subject being the first binder's own index."""
     names = [n for n, _t in binders]
+    terms = trigger_terms(triggers, names, None)
+    if terms is None:
+        return "the triggers cannot be read: one `loc(block_of(X), q<j>)` per binder (record 0082 item 11)"
     roots: dict[str, str] = {}
-    for tset in triggers:
-        for term in tset:
-            m = re.fullmatch(rf"loc\(\s*block_of\(\s*({IDENT})\s*\)\s*,\s*({IDENT})\s*\)", term)
-            if m is not None:
-                roots.setdefault(m.group(2), m.group(1))
-    if any(n not in roots for n in names):
-        return None  # `quantifier_problem` refuses a trigger set that holds no term for a binder
+    for t in terms:
+        roots.setdefault(t.binder, t.root)
     parts = _split_top(body, "==>")
     a = _squash(parts[0])
     q0, x0 = re.escape(names[0]), re.escape(roots[names[0]])
@@ -16557,12 +16890,12 @@ def quantifier_tie_problem(binders: list[tuple[str, str]], triggers: list[list[s
     What no clause can state: the constant `c` of a class or its argument's offset (it stands in no other place of the clause), and `E` changed the same way everywhere (the user's
     `a[i + c]`); a tie whose constant is changed with the index kept is not read (`test_listed_admission_*`)."""
     names = [n for n, _ in binders]
+    terms = trigger_terms(triggers, names, ghosts)
+    if terms is None:
+        return "the triggers cannot be read: one term per binder, a heap cell's or a ghost application's (record 0082 item 11)"
     roots: dict[str, list[str]] = {}
-    for tset in triggers:
-        for term in tset:
-            m = re.fullmatch(rf"loc\(\s*block_of\(\s*({IDENT})\s*\)\s*,\s*({IDENT})\s*\)", term) if ghosts is None else re.fullmatch(rf"({IDENT})\(\s*({IDENT})\s*\)", term)
-            if m is not None:
-                roots.setdefault(m.group(2), []).append(m.group(1))
+    for t in terms:
+        roots.setdefault(t.binder, []).append(t.root)
 
     def over(name: str, x: str) -> bool:
         """Whether `x` is the root of the binder's own trigger term: the variable of `loc(block_of(X), q)`, or, in an `f__wf` method, the formal a ghost function `hvq_<method>__<X>_<state>` of the term names."""
@@ -16570,16 +16903,14 @@ def quantifier_tie_problem(binders: list[tuple[str, str]], triggers: list[list[s
             return roots[name][0] == x
         return any(g.endswith(f"__{x}_pre") or g.endswith(f"__{x}_post") for g in roots[name])
 
-    if len(roots) != len(names):
-        return None
     b0 = names[0]
     parts = _split_top(body, "==>")
     if len(parts) < 2:
-        return None
+        return "the body is no implication, so the index of the first binder cannot be read (record 0082 item 11)"
     try:
         conj = [_squash(c) for c in _flatten_and(parts[0])]
     except ValueError:
-        return None
+        return "the antecedent cannot be read as a conjunction, so the index of the first binder cannot be read (record 0082 item 11)"
     index_re = rf"\(\({re.escape(b0)}-offset_of\(({IDENT})\)\)[-+][0-9]+\)|\({re.escape(b0)}-offset_of\(({IDENT})\)\)"
     iv = None
     for lo_text, hi_text in zip(conj, conj[1:]):
@@ -16591,7 +16922,8 @@ def quantifier_tie_problem(binders: list[tuple[str, str]], triggers: list[list[s
             break
     m = None if iv is None else re.fullmatch(index_re, iv)
     if m is None:
-        return None  # the subject of the type range is not an index of this binder: not judged (a loop view's rows over another expression)
+        return (f"the subject of the type range of `{b0}` is not an index the lowering writes, `({b0} - offset_of(X))` or `(({b0} - offset_of(X)) - c)` / `+ c`: the tie rule cannot read it "
+                "(record 0082 item 11)")
     root = m.group(1) or m.group(2)
     if not over(b0, root):
         return f"the index `{iv}` is over `{root}`, which is not the root of the trigger term of `{b0}` (`{roots[b0][0]}`; record 0065 item 10)"
@@ -16637,30 +16969,6 @@ def carries_type_range(body: str, names: list[str]) -> bool:
     return False
 
 
-def computed_loc_problem(text: str, names: list[str], ghosts: frozenset[str] = frozenset()) -> bool:
-    """Whether `text` holds a `loc(B, e)` (or an application `G(e)` of a ghost function) whose index `e` is an expression over a binder rather
-    than the binder itself: T1's form, whose instances never end (S45 (b))."""
-    mentions = lambda index: index not in names and any(  # noqa: E731
-        re.search(rf"(?<![\w$']){re.escape(n)}(?![\w$'])", index) for n in names)
-    for m in re.finditer(r"(?<![\w$'])loc\(", text):
-        depth, i = 1, m.end()
-        while i < len(text) and depth:
-            depth += {"(": 1, ")": -1}.get(text[i], 0)
-            i += 1
-        args = _split_commas(text[m.end():i - 1])
-        if len(args) == 2 and mentions(args[1].strip()):
-            return True
-    if ghosts:
-        for m in re.finditer(r"(?<![\w$'])(?:" + "|".join(map(re.escape, sorted(ghosts))) + r")\(", text):
-            depth, i = 1, m.end()
-            while i < len(text) and depth:
-                depth += {"(": 1, ")": -1}.get(text[i], 0)
-                i += 1
-            if mentions(text[m.end():i - 1].strip()):
-                return True
-    return False
-
-
 def wildcard_row_problem(q) -> str | None:
     """None if the parsed quantifier is item 10's marked row `forall q<j> :: { loc(block_of(X), q<j>) } reach ==> acc(loc(block_of(X), q<j>).f,
     wildcard)` (one binder, one term, a reach that reads no heap and holds no permission or quantifier), else why not."""
@@ -16670,17 +16978,20 @@ def wildcard_row_problem(q) -> str | None:
     k = binders[0][0]
     if len(triggers) != 1 or len(triggers[0]) != 1:
         return "one trigger set holding `loc(block_of(X), q<j>)`"
-    m = re.fullmatch(rf"loc\(\s*block_of\(\s*({IDENT})\s*\)\s*,\s*{re.escape(k)}\s*\)", triggers[0][0])
-    if m is None:
+    t = parse_trigger_term(triggers[0][0], [k], None)
+    if t is None:
         return "the trigger `loc(block_of(X), q<j>)` with X a variable"
     parts = _split_top(body, "==>")
     if len(parts) != 2:
         return "`reach ==> acc(...)`"
-    acc = _range_acc(_strip_wrap(parts[1]), k, f"block_of({m.group(1)})")
+    acc = _range_acc(_strip_wrap(parts[1]), k, f"block_of({t.root})")
     if acc is None or acc[1] is None or acc[1].strip() != "wildcard" or not acc[0].startswith(("v_", "d_")):
-        return f"the consequent `acc(loc(block_of({m.group(1)}), {k}).f, wildcard)` of the same base"
+        return f"the consequent `acc(loc(block_of({t.root}), {k}).f, wildcard)` of the same base"
     if QUANT_FORBIDDEN_RE.search(parts[0]) or not _heap_free(parts[0]):
         return "a reach that reads no heap and holds no permission or quantifier"
+    why = address_term_problem(parts[0], [k], frozenset({t.text}), None, False)
+    if why is not None:
+        return f"a reach whose addresses over the binder are its trigger term: {why}"
     if not carries_type_range(body, [k]):
         return "an antecedent that holds the type's range of the bound variable"
     return None
@@ -16742,7 +17053,7 @@ def loop_prior_verdict(kind: str, rest: str, loop_clauses: frozenset[str]) -> tu
     conclusion = _strip_wrap(text[len(prior) + len("==>"):])
     if FORALL_RE.match(conclusion):
         q = parse_quantifier(conclusion)
-        why = None if q is None else quantifier_problem(q, None)
+        why = None if q is None else quantifier_problem(q, None, actuals=kind == "assert")
         return refused(f"the conclusion: {why or 'not a user quantifier'}") if (q is None or why) else (True, "", False)
     if FORALL_RE.search(conclusion) or QUANT_FORBIDDEN_RE.search(conclusion):
         return refused("the conclusion is a user quantifier or a plain condition")
@@ -16772,7 +17083,7 @@ def contract_line_verdict(kind: str, rest: str, loop_clauses: frozenset[str] = f
         return (why is None), ("" if why is None else f"{Q11}: {why}"), why is None
     # the antecedent `D` of the clause itself (a `requires` or `ensures` line) is exactly what the lowering prints; the rows of an `assert` and of a loop's `invariant` line restate a clause under the
     # path's own guards inside the antecedent (`D && path`), which the lint does not pin
-    why = quantifier_problem(q, None, kind in ("requires", "ensures")) or _guard_problem(kind, guard)
+    why = quantifier_problem(q, None, kind in ("requires", "ensures"), kind == "assert") or _guard_problem(kind, guard)
     return (why is None), ("" if why is None else f"{Q11}: {why}"), False
 
 
@@ -16917,16 +17228,16 @@ class WfContext:
     pfs: dict[str, PfInfo] = dataclasses.field(default_factory=dict)  # the `pf_` functions of the file (decision 0062 item 12)
     offset_atoms: list[RangeAtom] = dataclasses.field(default_factory=list)  # the range atoms of the method at an offset (record 0065 item 8): read ONLY by the two keep-fact rules
     wf_getter: dict | None = None  # the `__wf` method of a getter over a predicate that nests an instance: `getter_nested_wf` (record 0070 item 8), read ONLY by the value-clause assumption
+    ref_formals: frozenset[str] = frozenset()  # the `Ref` formals, the roots a ghost's name may spell (record 0082 item 11 (4)); none given: no name is read
 
     @property
     def names(self) -> frozenset[str]:
         return frozenset(self.ghosts)
 
     def hvq(self, name: str):
-        """The match (groups `p` the Viper formal, `state`) of a ghost function named `hvq_<method>__<formal>_<pre|post>` after THIS method, else None
+        """The match (groups `p` the Viper formal, `state`) of a ghost function named `hvq_<method>__<formal>_<pre|post>` after THIS method and a `Ref` formal of it (`parse_ghost_name`), else None
         (Viper names are program-wide: an unqualified name collides between two functions)."""
-        prefix = f"hvq_{self.method}__"
-        return HVQ_TAIL_RE.match(name[len(prefix):]) if self.method and name.startswith(prefix) else None
+        return None if parse_ghost_name(name, self.method, self.ref_formals) is None else HVQ_TAIL_RE.match(name[len(f"hvq_{self.method}__"):])
 
 
 def _formal_names(src: Source, d: Decl) -> list[str]:
@@ -17438,6 +17749,7 @@ def lint_ghost_domain_use(src: Source, decls: list[Decl], domains: dict[str, Dec
             for n in range(d.line, d.end_line + 1):
                 method_of[n] = d
     inside = {n for d in domains.values() for n in range(d.line, block_close_line(src, d) + 1)}
+    formals_of = {d.name: _ref_formals(src, d) for d in decls if d.kind == "method" and d.name.endswith("__wf")}
     users: dict[str, set[str]] = {}
     domains_of: dict[str, set[str]] = {}
     for name, d in domains.items():
@@ -17462,9 +17774,9 @@ def lint_ghost_domain_use(src: Source, decls: list[Decl], domains: dict[str, Dec
                     why = hva_function_problem(src, fn, base, ghost_signature(src, lineno), pfs)
                     if why:
                         add(lineno, f"the ghost function `{fn}` of `domain {name}` (decision 0062 item 8): {why}")
-                elif not fn.startswith(f"hvq_{base}__"):
+                elif parse_ghost_name(fn, base, formals_of[owner]) is None:
                     add(lineno, f"the ghost function `{fn}` of `domain {name}` is not named `hvq_<method>__<formal>_<pre|post>` after the method `{owner[:-len('__wf')]}` "
-                                "that uses its domain (Viper names are program-wide: the method's name qualifies the function, decision 0061 item 7)")
+                                "that uses its domain and one of its `Ref` formals (Viper names are program-wide: the method's name qualifies the function, decision 0061 item 7; record 0082 item 11)")
         if not users[name]:
             add(d.line, f"`domain {name}` (decision 0061 item 11): no `__wf` method uses its ghost functions")
         elif len(users[name]) > 1:
@@ -17489,17 +17801,21 @@ def _brace_net(code: str) -> int:
     return code.count("{") - code.count("}")
 
 
-def loop_clause_scopes(src: Source, d: Decl) -> dict[int, frozenset[str]]:
-    """Decision 0061 item 9 (question 258), scoped to the loop (audit round 3, issue 3): for every line of method `d` that may hold a quantifier in its
-    prior, the normalized quantifiers it may name.
-      * an `invariant` line of a `while` loop: the user quantifiers of the EARLIER `invariant` lines of that same loop (a later clause, or another
-        loop's clause, is not a prior of it);
-      * a framing `assert`: the user quantifiers of all `invariant` lines of the loop it frames.  An entry `assert` is in the run of `assert`, `label`,
-        `var` and assignment lines that ends at the loop's `while`; a back-edge `assert` is in the run of `assert` lines that ends the loop's body.
-        (The run cannot say which clause an assert checks, so every clause of that loop is admitted there.)
-    Every other line, an `assert` elsewhere included, has no entry: no quantifier may stand in its prior."""
-    out: dict[int, frozenset[str]] = {}
+class LoopRuns(NamedTuple):
+    """One `while` loop: its `invariant` lines, the `assert` lines of the run before it (with labels, declarations and assignments) and of the run that ends its body, the user quantifiers of its
+    invariant lines as (line, normalized text), and the `direct` rows: the `assert` lines before it that only blank lines, other `assert`s and a loop head label `lh_<n>` that no `goto` names
+    separate from the `while`, so that each was asserted in the state the loop is entered in."""
+    invariants: list[int]
+    entry: list[int]
+    end: list[int]
+    clauses: list[tuple[int, str]]
+    direct: list[int]
+
+
+def loop_framing_runs(src: Source, d: Decl) -> list[LoopRuns]:
+    out: list[LoopRuns] = []
     first, last = d.line, d.end_line
+    jumped = {m.group(1) for n in range(first, last + 1) for m in re.finditer(r"(?<![\w$'])goto\s+([\w$']+)", src.code[n - 1])}
     lineno = first
     while lineno <= last:
         code = src.code[lineno - 1]
@@ -17520,17 +17836,26 @@ def loop_clause_scopes(src: Source, d: Decl) -> dict[int, frozenset[str]]:
             elif _brace_net(src.code[j - 1]) > 0:
                 break
             j += 1
-        for n in invariants:
-            out[n] = frozenset(text for (c, text) in clauses if c < n)
-        all_clauses = frozenset(text for (_c, text) in clauses)
+        entry: list[int] = []
         # the entry run: lines of asserts, labels, declarations and assignments before the `while`
         n = header - 1
         while n >= first:
             c = src.code[n - 1]
             kw = QUANT_STMT_RE.match(c)
             if kw is not None and kw.group("kw") == "assert":
-                out[n] = out.get(n, frozenset()) | all_clauses
+                entry.append(n)
             elif not (c.strip() == "" or re.match(r"^\s*(?:label|var)\b", c) or ":=" in c):
+                break
+            n -= 1
+        direct: list[int] = []
+        n = header - 1
+        while n >= first:
+            c = src.code[n - 1]
+            kw = QUANT_STMT_RE.match(c)
+            head_label = re.match(r"^\s*label\s+(lh_[0-9]+)\s*$", c)
+            if kw is not None and kw.group("kw") == "assert":
+                direct.append(n)
+            elif not (c.strip() == "" or (head_label is not None and head_label.group(1) not in jumped)):
                 break
             n -= 1
         # the body: from the first line after the invariants (it opens the braces) to the line that closes them
@@ -17543,15 +17868,36 @@ def loop_clause_scopes(src: Source, d: Decl) -> dict[int, frozenset[str]]:
                 close = k
                 break
             k += 1
+        end: list[int] = []
         if close is not None:
             n = close - 1
             while n > j:
                 kw = QUANT_STMT_RE.match(src.code[n - 1])
                 if kw is None or kw.group("kw") != "assert":
                     break
-                out[n] = out.get(n, frozenset()) | all_clauses
+                end.append(n)
                 n -= 1
+        out.append(LoopRuns(invariants, entry, end, clauses, direct))
         lineno = header + 1
+    return out
+
+
+def loop_clause_scopes(src: Source, d: Decl) -> dict[int, frozenset[str]]:
+    """Decision 0061 item 9 (question 258), scoped to the loop (audit round 3, issue 3): for every line of method `d` that may hold a quantifier in its
+    prior, the normalized quantifiers it may name.
+      * an `invariant` line of a `while` loop: the user quantifiers of the EARLIER `invariant` lines of that same loop (a later clause, or another
+        loop's clause, is not a prior of it);
+      * a framing `assert`: the user quantifiers of all `invariant` lines of the loop it frames.  An entry `assert` is in the run of `assert`, `label`,
+        `var` and assignment lines that ends at the loop's `while`; a back-edge `assert` is in the run of `assert` lines that ends the loop's body.
+        (The run cannot say which clause an assert checks, so every clause of that loop is admitted there.)
+    Every other line, an `assert` elsewhere included, has no entry: no quantifier may stand in its prior."""
+    out: dict[int, frozenset[str]] = {}
+    for loop in loop_framing_runs(src, d):
+        for n in loop.invariants:
+            out[n] = frozenset(text for (c, text) in loop.clauses if c < n)
+        all_clauses = frozenset(text for (_c, text) in loop.clauses)
+        for n in loop.entry + loop.end:
+            out[n] = out.get(n, frozenset()) | all_clauses
     return out
 
 
@@ -17688,7 +18034,8 @@ def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines
             base = next((b for b in decls if b.name == d.name[:-len("__wf")] and (b.kind == "method" or PF_NAME_RE.match(b.name))), None)
             ctx = WfContext(ghost_types, frozenset(_formal_names(src, d)), method_atoms(src, base) if base is not None else [], d.name[:-len("__wf")], pfs,
                             method_offset_atoms(src, base) if base is not None else [],
-                            getter_nested_wf(src, decls, next((b for b in decls if b.kind == "function" and b.name == d.name[:-len("__wf")] and PG_NAME_RE.match(b.name)), None)))
+                            getter_nested_wf(src, decls, next((b for b in decls if b.kind == "function" and b.name == d.name[:-len("__wf")] and PG_NAME_RE.match(b.name)), None)),
+                            _ref_formals(src, d))
         for lineno in range(d.line, d.end_line + 1):
             if lineno in domain_lines:
                 continue
@@ -17723,7 +18070,8 @@ def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines
                 if kind == "requires":
                     why = wf_fact_verdict(rest, ctx)
                 elif kind == "assert":
-                    why = wf_assert_verdict(rest, ghosts)
+                    # a row's ghosts are this method's own (`parse_ghost_name`): another name is no trigger term
+                    why = wf_assert_verdict(rest, frozenset(g for g in ghosts if ctx.hvq(g) is not None))
                 else:
                     why = f"a `{kind}` of an `f__wf` method holds no quantifier and no ghost application (item 7's facts are `requires`, its rows `assert`)"
                 out.verdicts[lineno] = (why is None, "" if why is None else f"{Q11}: in an `f__wf` method: {why}", False)
@@ -17747,7 +18095,36 @@ def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines
                     if loop_scopes is None:
                         loop_scopes = loop_clause_scopes(src, d)
                     out.verdicts[lineno] = contract_line_verdict(kind, rest, loop_scopes.get(lineno, frozenset()))
+    _literal_verdicts(src, decls, out)
     return out
+
+
+def _literal_verdicts(src: Source, decls: list[Decl], out: QuantifiedLines) -> None:
+    """`quantifier_literal_problem` over every line the rules above admit.  The assumed facts of an `f__wf` method (its `requires`) are each pinned by their exact text and are not read here."""
+    for d in decls:
+        if d.kind not in ("method", "function"):
+            continue
+        wf = d.kind == "method" and d.name.endswith("__wf")
+        loops: list[LoopRuns] | None = None
+        for lineno in range(d.line, d.end_line + 1):
+            verdict = out.verdicts.get(lineno)
+            if verdict is None or not verdict[0]:
+                continue
+            code = src.code[lineno - 1]
+            m = QUANT_STMT_RE.match(code)
+            kind, rest = (m.group("kw"), m.group("rest")) if m is not None else ("", code.strip())
+            if wf and kind == "requires":
+                continue
+            covered = None
+            if kind == "invariant" and d.kind == "method":
+                if loops is None:
+                    loops = loop_framing_runs(src, d)
+                runs = next((r for r in loops if lineno in r.invariants), None)
+                if runs is not None:
+                    covered = (lambda r=runs, t=rest: _false_guard_covered(src, r, t))
+            why = quantifier_literal_problem(kind, rest, covered)
+            if why is not None:
+                out.verdicts[lineno] = (False, f"{Q11}: {why}", False)
 
 
 def user_wildcard_row(code: str) -> bool:
@@ -20271,6 +20648,35 @@ def pf_framing_ok(consequent: str, x: str, name: str, prior: str) -> bool:
     return frame(consequent)
 
 
+def lint_root_fields(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0082 item 11 (2), the field: the direct elements of one root have one cell field in one method (or function).  A root is the X of a trigger term `loc(block_of(X), q<j>)` of a user
+    quantifier anywhere in the declaration; its direct elements are every `.v_<t>` and `.d_<t>` at `loc(block_of(X), e)` and at `X` itself (`*a` is `a[0]`), on every line of the declaration, and all
+    of them name one `<t>`.  A field swapped for another type's is a read that no other line's permission or fact speaks of."""
+    for d in decls:
+        if d.kind not in ("method", "function"):
+            continue
+        lines = range(d.line, d.end_line + 1)
+        roots = {m.group("root") for n in lines if USER_QUANT_RE.search(src.code[n - 1]) for m in HEAP_TERM_RE.finditer(src.code[n - 1]) if USER_BINDER_RE.match(m.group("binder"))}
+        if not roots:
+            continue
+        seen: dict[str, tuple[str, int]] = {}
+        for lineno in lines:
+            code = src.code[lineno - 1]
+            for m in CELL_ACCESS_RE.finditer(code):
+                recv = _receiver(code, m.start())
+                if recv is None:
+                    continue  # (a chain of fields: its receiver is no root)
+                rc = _squash(recv)
+                direct = re.match(rf"^loc\(block_of\((?P<x>{IDENT})\),", rc) or re.fullmatch(rf"(?P<x>{IDENT})", rc)
+                if direct is None or direct.group("x") not in roots:
+                    continue
+                root, typ = direct.group("x"), m.group("type")
+                first = seen.setdefault(root, (typ, lineno))
+                if first[0] != typ:
+                    add(lineno, f"the elements of `{root}`, which a user quantifier reads, are read at the cell field of `{typ}` here and of `{first[0]}` on line {first[1]}: the direct elements of one "
+                                "root have one cell field in one method (record 0082 item 11)")
+
+
 def lint_pf_quantified_framing(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
     """Record 0075 item 14 and decision 0061 items 3 and 7 (re-read QL, should-fix 7): the obligations of a quantified `ensures` clause of a `pf_` function are rows of its `__wf` method, one
     `assert PRIOR && GUARD ==> (forall q<j>: Int :: { hvq_<f>__<X>_pre(q<j>) } (D<j> && path) ==> framed)` per class read (the guard is the clause's own, `result` as the method's result
@@ -20309,17 +20715,18 @@ def lint_pf_quantified_framing(src: Source, decls: list[Decl], add: Callable[[in
                 continue
             guard, qtext, _negated = clause
             q = parse_quantifier(qtext)
-            if q is None:
+            terms = None if q is None else trigger_terms(q[1][:1], [n for n, _t in q[0]], None)
+            if terms is None:
+                add(line, f"the quantified `ensures` of `{d.name}`: its quantifier and the trigger terms cannot be read, so no framing row can be asked for (record 0082 item 11)")
                 continue
-            binders, triggers, body = q
-            roots = {m.group(2): m.group(1) for t in triggers[:1] for term in t
-                     if (m := re.fullmatch(rf"loc\(\s*block_of\(\s*({IDENT})\s*\)\s*,\s*({IDENT})\s*\)", term))}
+            binders, _triggers, body = q
+            roots = {t.binder: t.root for t in terms}
             squashed = _squash(body)
             guard_wf = None if guard is None else _squash(re.sub(r"(?<![\w$'])result(?![\w$'])", res, guard))
             for name, _typ in binders:
-                x = roots.get(name)
-                if x is None or re.search(rf"loc\(block_of\({re.escape(x)}\),{re.escape(name)}\)\.[vd]_", squashed) is None:
-                    continue
+                x = roots[name]
+                if re.search(rf"loc\(block_of\({re.escape(x)}\),{re.escape(name)}\)\.[vd]_", squashed) is None:
+                    continue  # (every read under a binder is its class's trigger term, `address_term_problem`: none here is no read of this class)
                 trigger = f"hvq_{d.name}__{x}_pre({name})"
                 found = False
                 for prior, concl, row_trigger, raw_prior in rows:
@@ -20818,7 +21225,7 @@ def hva_line_problem(kind: str, rest: str, code: str, ctx: WfContext, ghosts: fr
         return "a line applies both an `hvq_` and an `hva_` ghost function"
     if kind == "assert":
         if WF_QUANT_RE.search(code):
-            return wf_assert_verdict(rest, ghosts)
+            return wf_assert_verdict(rest, frozenset(g for g in ghosts if ctx.hvq(g) is not None))
         if not _heap_free(rest) or QUANT_FORBIDDEN_RE.search(rest):
             return "a row of an `f__wf` method reads no heap and holds no permission"
         return None
@@ -28584,6 +28991,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_pure_functions(src, decls, add)
     lint_negated_quantifiers(src, decls, add)
     lint_pf_quantified_framing(src, decls, add)
+    lint_root_fields(src, decls, add)
     entries_for_ghosts = parse_map(map_text, "")[0] if map_text is not None else None
     ghost_lines, ghost_pf_lines, ghost_views = lint_ghost_locals(src, decls, entries_for_ghosts, add)
     view_src = Source([ghost_views.get(k, c) for k, c in enumerate(src.code, start=1)], src.comments) if ghost_views else src

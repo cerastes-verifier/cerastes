@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lint_mutate as lm  # noqa: E402
+import lint_viper  # noqa: E402
 
 TEXT = """// prelude
 method alloc_struct_0_Q() returns (r: Ref)
@@ -422,6 +423,82 @@ class QuestionFourThirtyThreeTests(unittest.TestCase):
             self.assertEqual(lm.run(["--new", str(strict), "--scope", "contracts", "--classes", "witness-added-head,loaded-restated", "--expect-refused", "witness-added-head,loaded-restated", str(corpus)]), 0)
             self.assertEqual(lm.run(["--new", str(accept), "--base", str(strict), "--scope", "contracts", "--classes", "loaded-restated", str(corpus)]), 1)
         self.assertIn("REGRESSION", out.getvalue())
+
+
+class FqClassTests(unittest.TestCase):
+    """Record 0082 item 11's classes (M4.5e3): a user quantifier's reads, triggers, ghosts and literals, mutated in REAL emitted text (scripts/testdata/part_c, part_q and fq).  Each class generates
+    mutants and the real lint refuses every one (weaken a rule of the lint and the second test fails)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata"
+    FILES = ("part_c/fq_two_bases.vpr", "part_c/fq_neighbours.vpr", "part_q/neg_same_helper.vpr", "fq/forall_max_index.vpr", "fq/forall_invariant_unframed_read.vpr")
+
+    def read(self, name):
+        path = self.DATA / name
+        map_path = Path(str(path) + ".map")
+        return path.read_text(), map_path.read_text() if map_path.exists() else None
+
+    def fresh(self, name, classes):
+        """(mutant, the problems the lint gives the mutant and not the file) for each mutant of `classes` of the file."""
+        text, map_text = self.read(name)
+        lines = text.split("\n")
+
+        def problems(t, m):
+            return collections.Counter(lint_viper.lint_vpr(t, m, "t.vpr", None if m is None else "t.vpr.map"))
+
+        base = problems(text, map_text)
+        out = []
+        for mut in lm.generate(lines, frozenset(classes), "contracts", map_text):
+            new, new_map = lm.apply(lines, map_text, mut)
+            out.append((mut, problems(new, new_map) - base))
+        return out
+
+    def test_the_classes_are_the_seventeen_of_record_0082(self):
+        self.assertEqual(sorted(lm.FQ_CLASSES), sorted(["fq-read-root", "fq-read-slot", "fq-read-member-index", "fq-read-leaf", "fq-read-crossed", "fq-read-field", "fq-free-receiver",
+                                                        "fq-wf-slot-root", "fq-ghost-suffix", "fq-ghost-root", "fq-trigger-root", "fq-false-guard", "fq-false-prior", "fq-true-consequent",
+                                                        "fq-false-consequent", "fq-false-condition", "fq-cover-moved"]))
+        self.assertEqual(len(lm.FQ_CLASSES), 17)
+        self.assertTrue(lm.FQ_CLASSES <= set(lm.CLASSES))
+
+    def test_every_class_has_a_mutant_and_the_lint_refuses_every_one(self):
+        seen = set()
+        for name in self.FILES:
+            for mut, fresh in self.fresh(name, lm.FQ_CLASSES):
+                seen.add(mut.cls)
+                with self.subTest(file=name, cls=mut.cls, line=mut.line):
+                    self.assertTrue(fresh, mut.desc)
+        self.assertEqual(seen, set(lm.FQ_CLASSES))
+
+    def test_the_covered_false_guard_of_an_unframed_loop_is_no_mutant_and_a_missing_run_is_refused(self):
+        name = "fq/forall_invariant_unframed_read.vpr"
+        text, map_text = self.read(name)
+        lines = text.split("\n")
+        self.assertEqual(lint_viper.lint_vpr(text, map_text, "t.vpr", "t.vpr.map"), [])
+        # no `invariant` line of a file with an unframed row is a mutant of `fq-false-guard`
+        self.assertEqual([m for m in lm.generate(lines, frozenset({"fq-false-guard"}), "contracts") if lines[m.line - 1].lstrip().startswith("invariant ")], [])
+        runs = [n for n, t in enumerate(lines, start=1) if t.lstrip().startswith("assert ") and t.endswith("==> false)")]
+        self.assertEqual(len(runs), 2)  # the entry run's row and the row at the end of the body
+        for n in runs:
+            with self.subTest(dropped=n):
+                new, new_map = lm.apply(lines, map_text, lm.Mutant("row-dropped", n, "a framing row dropped", drops={n}))
+                self.assertTrue(any("a literal `false`" in p for p in lint_viper.lint_vpr(new, new_map, "t.vpr", "t.vpr.map")))
+
+    def test_the_three_places_an_entry_row_of_an_unframed_read_is_taken_to(self):
+        name = "fq/forall_invariant_unframed_read.vpr"
+        got = [(m.desc, fresh) for m, fresh in self.fresh(name, {"fq-cover-moved"})]
+        self.assertEqual(len(got), 3)
+        for desc, fresh in got:
+            with self.subTest(desc):
+                self.assertTrue(any("a literal `false`" in p for p in fresh), desc)
+
+    def test_listed_admission_two_classes_of_one_root_read_at_each_others_binder(self):
+        """`a[i] <= a[i + 1]`: both trigger terms are over one root, so a read at the other class's binder is a trigger term of the quantifier too.  No rule reads which class a read of the user's is:
+        the mutant class is generated only over two roots, and this pins what passes."""
+        text, map_text = self.read("part_c/fq_neighbours.vpr")
+        lines = text.split("\n")
+        n = next(i for i, t in enumerate(lines) if t.lstrip().startswith("requires forall q0: Int, q1: Int"))
+        crossed = lines[n].replace("loc(block_of(p_a__0), q0).v_int", "loc(block_of(p_a__0), q1).v_int")
+        self.assertNotEqual(crossed, lines[n])
+        self.assertEqual(lint_viper.lint_vpr("\n".join(lines[:n] + [crossed] + lines[n + 1:]), map_text, "t.vpr", "t.vpr.map"), [])
 
 
 class OffsetClassTests(unittest.TestCase):

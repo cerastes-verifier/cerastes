@@ -15786,14 +15786,21 @@ private:
 
     // ---- quantifiers (record 0061 items 3, 6 and 7; M4.5e1c part B: contracts) ----
 
+    // A leaf of a class's reads (record 0082 item 3): the member steps after the element, empty for a scalar element
+    struct FqLeaf
+    {
+        std::vector<int> path;
+        // `f__wf`: the ghost functions of the leaf's reads, one per state read (the first read's first): each is a trigger of the class's binder, one trigger set per state
+        std::vector<std::string> ghosts;
+    };
     // A read class is a pair (pointer argument, constant `c`) of the reads `base[i + c]` of the quantifier's body.  Binder `q<j>` is the absolute slot of class j.
     struct FqClass
     {
         int arg {0};
         long long c {0};
         std::string binder;
-        // `f__wf`: the ghost functions of the class's reads, one per state read (the first read's first): each is a trigger of its binder, one trigger set per state
-        std::vector<std::string> ghosts;
+        // in the order of their first reads
+        std::vector<FqLeaf> leaves;
         // record 0065 item 10 (Part C4): the constant offset of the class's pointer ARGUMENT (`p + 1`, `&p[1]`): the class's base is the argument's root and its slot is `offset_of(root) + ac + i + c`
         long long ac {0};
     };
@@ -15830,8 +15837,22 @@ private:
     // the copies of the places of a body whose arguments are replaced by the site's (`fq_resolve`)
     std::deque<Expr> fq_arena_;
     std::map<std::pair<const Expr*, const Expr*>, const Expr*> fq_subst_;
-    // the ghost functions of the `__wf` method being built: (the base formal, post-state) -> the element type
-    std::map<std::pair<int, bool>, Type> wf_hvq_;
+    // The key of a ghost function of `f__wf` (record 0082 item 5): one family of locations in one state.  It is the only source of the ghost's name, its type and its facts.
+    struct HvqKey
+    {
+        // the root: a formal's number
+        int root {0};
+        // the member steps from the root to a member array (empty until such an argument is accepted), and the steps after the index to the leaf (empty for a scalar element), outermost first
+        std::vector<int> root_path;
+        std::vector<int> leaf_path;
+        bool post {false};
+        bool operator<(const HvqKey& o) const
+        {
+            return std::tie(root, root_path, leaf_path, post) < std::tie(o.root, o.root_path, o.leaf_path, o.post);
+        }
+    };
+    // the ghost functions of the `__wf` method being built: the key -> the type of its leaf
+    std::map<HvqKey, Type> wf_hvq_;
     // record 0075 item 14 (question 597): the quantifier of the one negated quantifier the lowering is writing now (`binary()`'s `||` rule sets it, `unary()` checks it); null otherwise
     const Expr* neg_site_ {nullptr};
     // the `ensures` clause of a `pure` function being lowered (set around exactly the two sites that lower one: its Viper function and its `__wf` method): `binary()` writes a negated quantifier
@@ -15992,59 +16013,51 @@ private:
         }
         return false;
     }
-    // `i`, `i + c` or `i - c`: the constant (check_program refuses every other index that names the bound variable)
-    static bool fq_index_form(const Expr* idx, int id, long long* c)
-    {
-        const auto is_bound = [&](const Expr* x)
-        {
-            return x != nullptr && x->kind == Expr::Kind::Bound && x->bound_id == id;
-        };
-        if (is_bound(idx))
-        {
-            *c = 0;
-            return true;
-        }
-        if (idx != nullptr && idx->kind == Expr::Kind::Binary &&
-            (idx->bop == BinaryOp::Add || idx->bop == BinaryOp::Sub) && is_bound(idx->a) && idx->b != nullptr &&
-            idx->b->kind == Expr::Kind::Const && vir::dec::valid(idx->b->value) && idx->b->value.size() < 17U)
-        {
-            const long long v {std::stoll(idx->b->value)};
-            *c = idx->bop == BinaryOp::Add ? v : -v;
-            return true;
-        }
-        return false;
-    }
+    // The classes of the body and their leaves, through the one matcher of a read under a binder (`vir::bound_read`, record 0082 item 3)
     void fq_collect(const Expr* e, Fq& q)
     {
         if (e == nullptr)
         {
             return;
         }
-        const int id {q.node->bound_id};
-        if (e->kind == Expr::Kind::Deref && e->a != nullptr && e->a->kind == Expr::Kind::ElemAddr &&
-            e->a->a != nullptr && e->a->a->kind == Expr::Kind::ForallArg && e->a->a->bound_id == id &&
-            fq_mentions(e->a->b, Expr::Kind::Bound, id))
+        const BoundRead read {bound_read(*e, q.node->bound_id)};
+        if (read.kind == BoundRead::Kind::BadIndex)
         {
-            long long c {0};
-            if (!fq_index_form(e->a->b, id, &c))
+            internal_error(e->loc,
+                           "an index that names a quantifier's bound variable in an unsupported form reached lowering");
+            return;
+        }
+        if (read.kind == BoundRead::Kind::Unmatched)
+        {
+            internal_error(e->loc,
+                           "fq_collect: a read under a quantifier whose address names the bound variable and is "
+                           "no class read reached lowering (record 0082 item 3)");
+            return;
+        }
+        if (read.kind == BoundRead::Kind::Class)
+        {
+            const int arg {read.arg->arg_index};
+            size_t j {0U};
+            while (j < q.classes.size() && !(q.classes[j].arg == arg && q.classes[j].c == read.c))
             {
-                internal_error(
-                    e->loc,
-                    "an index that names a quantifier's bound variable in an unsupported form reached lowering");
-                return;
+                ++j;
             }
-            bool known {false};
-            for (const FqClass& k : q.classes)
+            if (j == q.classes.size())
             {
-                known = known || (k.arg == e->a->a->arg_index && k.c == c);
-            }
-            if (!known)
-            {
-                q.classes.push_back(FqClass {e->a->a->arg_index, c, "q" + std::to_string(q.classes.size()), {}, 0});
-                if (static_cast<size_t>(e->a->a->arg_index) < q.aoff.size())
+                q.classes.push_back(FqClass {arg, read.c, "q" + std::to_string(j), {}, 0});
+                if (static_cast<size_t>(arg) < q.aoff.size())
                 {
-                    q.classes.back().ac = q.aoff[static_cast<size_t>(e->a->a->arg_index)];
+                    q.classes.back().ac = q.aoff[static_cast<size_t>(arg)];
                 }
+            }
+            std::vector<FqLeaf>& leaves {q.classes[j].leaves};
+            if (std::none_of(leaves.begin(), leaves.end(),
+                             [&](const FqLeaf& l)
+                             {
+                                 return l.path == read.path;
+                             }))
+            {
+                leaves.push_back(FqLeaf {read.path, {}});
             }
         }
         for (const Expr* x : {e->a, e->b, e->c})
@@ -16056,28 +16069,52 @@ private:
             fq_collect(x, q);
         }
     }
-    // The class of the element address `addr` of the active quantifier's body when its index names the bound variable, else -1.
-    int fq_binder_class(const Expr& addr) const
+    // The class and the leaf of a class read of the active quantifier's body from its address (the operand of its `Deref`); `cls` -1 when it is none
+    struct FqAt
     {
-        if (fq_ == nullptr || addr.kind != Expr::Kind::ElemAddr || addr.a == nullptr ||
-            addr.a->kind != Expr::Kind::ForallArg || addr.a->bound_id != fq_->node->bound_id ||
-            !fq_mentions(addr.b, Expr::Kind::Bound, fq_->node->bound_id))
+        int cls {-1};
+        int leaf {-1};
+    };
+    FqAt fq_binder_class(const Expr& addr) const
+    {
+        if (fq_ == nullptr)
         {
-            return -1;
+            return {};
         }
-        long long c {0};
-        if (!fq_index_form(addr.b, fq_->node->bound_id, &c))
+        const BoundRead read {bound_read_at(addr, fq_->node->bound_id)};
+        if (read.kind != BoundRead::Kind::Class)
         {
-            return -1;
+            return {};
         }
         for (size_t j {0U}; j < fq_->classes.size(); ++j)
         {
-            if (fq_->classes[j].arg == addr.a->arg_index && fq_->classes[j].c == c)
+            const FqClass& k {fq_->classes[j]};
+            if (k.arg != read.arg->arg_index || k.c != read.c)
             {
-                return static_cast<int>(j);
+                continue;
+            }
+            for (size_t l {0U}; l < k.leaves.size(); ++l)
+            {
+                if (k.leaves[l].path == read.path)
+                {
+                    return {static_cast<int>(j), static_cast<int>(l)};
+                }
             }
         }
-        return -1;
+        return {};
+    }
+    // Whether the leaf a read found is one behind member steps: what a consumer that has no rows, triggers or places for a leaf yet refuses
+    bool fq_member_leaf(const FqAt& at) const
+    {
+        return at.cls >= 0 &&
+               !fq_->classes[static_cast<size_t>(at.cls)].leaves[static_cast<size_t>(at.leaf)].path.empty();
+    }
+    // Record 0082 item 3: whether the address `a` of a read under the active quantifier names the bound variable and is no class read (a second index, a load in the chain, a member chain under an
+    // index the binder does not take).  Such a read is never an unindexed one: its address moves with the binder, so no place of the site's own expressions is it
+    bool fq_binder_dependent(const Expr& a) const
+    {
+        const BoundRead::Kind kind {bound_read_at(a, fq_->node->bound_id).kind};
+        return kind != BoundRead::Kind::None && kind != BoundRead::Kind::Unindexed;
     }
     // A place of the body with every argument of the quantifier replaced by the site's own expression (item 4: an argument reads no memory, so a place over it is a
     // place over the formals): the element address of a read the binder does not index, or `*p` of a pointer argument.
@@ -16170,11 +16207,33 @@ private:
     // The ghost functions of two `__wf` methods are program-wide names in Viper (a duplicate across domains is an error), so they are method-qualified, `hvq_<method>__<formal>_<state>`
     // (owner's decision, 2026-11-23; the lint strips the `<method>__` prefix).  False would give the record's first spelling `hvq_<formal>_<state>`, which collides.
     static constexpr bool kHvqUniqueNames {true};
-    // the ghost function of the base formal `formal` in a state (record 0061 item 7: named after the Viper formal)
-    std::string hvq_name(const Function& f, int formal, bool post) const
+    // the ghost function of a key (record 0061 item 7, record 0082 item 5): `hvq_<m>__<root>{_r<k>}{_m<k>}_<pre|post>`, the root named after its Viper formal; with both paths empty, the name of a
+    // scalar element's ghost.  Injective: the root ends in `__` and a number, so the member steps are read off from the right without entering it
+    std::string hvq_name(const Function& f, const HvqKey& key) const
     {
-        return std::string("hvq_") + (kHvqUniqueNames ? method_name(f) + "__" : std::string()) +
-               formal_name(f, formal) + (post ? "_post" : "_pre");
+        std::string out {std::string("hvq_") + (kHvqUniqueNames ? method_name(f) + "__" : std::string()) +
+                         formal_name(f, key.root)};
+        for (const int k : key.root_path)
+        {
+            out += "_r" + std::to_string(k);
+        }
+        for (const int k : key.leaf_path)
+        {
+            out += "_m" + std::to_string(k);
+        }
+        return out + (key.post ? "_post" : "_pre");
+    }
+    // The root of a ghost function's key, from the ROOT NODE of a quantifier's argument or of a scalar read (record 0082 item 5): a formal of `f` whose number is within its parameters.  Anything else
+    // is an internal error and -1: `Expr::index` is a member's number on a member address and 0 on a global's address, so another formal's ghost
+    int hvq_formal_root(const Expr& root, const Function& f, const SrcLoc& loc)
+    {
+        if (root.kind != Expr::Kind::Formal || root.index < 0 || static_cast<size_t>(root.index) >= f.params.size())
+        {
+            internal_error(loc, "the root of a quantified read's ghost function of `" + f.c_name +
+                                    "` is not one of its parameters (record 0082 item 5)");
+            return -1;
+        }
+        return root.index;
     }
     // a failed obligation inside `f`'s body is reported at the quantifier's site, with a note at the operation (question 247)
     static low::Meta fq_site_meta(low::Meta m, const Expr& site)
@@ -16240,6 +16299,17 @@ private:
                            "a quantifier without an element read indexed by its bound variable reached lowering");
             return {low::bool_lit(true), {}};
         }
+        // every class has one leaf, the element itself: the triggers, the rows and the framing of a leaf behind member steps are not built
+        for (const FqClass& k : q.classes)
+        {
+            if (k.leaves.size() != 1U || !k.leaves.front().path.empty())
+            {
+                internal_error(e.loc,
+                               "forall_expr: a read through members under a quantifier's binder reached lowering "
+                               "(record 0082 item 3)");
+                return {low::bool_lit(true), {}};
+            }
+        }
         struct Scope
         {
             Lowerer& l;
@@ -16260,13 +16330,28 @@ private:
         // the joint view: the value
         Full body_full;
         const LV v {lower(*e.a, env, nullptr, Deps {}, body_full)};
+        // In `f__wf` a class's triggers are its leaf's ghost functions, filed by its reads.  A read that files none has recorded why (record 0082 item 5: the root is no parameter): end as the
+        // other internal errors here do, not in the exception `low::forall_` throws for a quantifier with no trigger set.  With nothing recorded, record it here
+        if (wf && std::any_of(q.classes.begin(), q.classes.end(),
+                              [](const FqClass& k)
+                              {
+                                  return k.leaves.front().ghosts.empty();
+                              }))
+        {
+            if (errors_.empty())
+            {
+                internal_error(e.loc, "forall_expr: a read class of a quantifier has no ghost function in `f__wf` "
+                                      "(record 0082 item 5)");
+            }
+            return {low::bool_lit(true), {}};
+        }
         // the trigger term of class `j` (in `f__wf` its `g`-th ghost application)
         const auto trigger_of = [&](size_t j, size_t g) -> E
         {
             const FqClass& k {q.classes[j]};
             if (wf)
             {
-                return low::fn(k.ghosts[g], {low::var(k.binder)});
+                return low::fn(k.leaves.front().ghosts[g], {low::var(k.binder)});
             }
             const E base {q.args[static_cast<size_t>(k.arg)].e};
             if (base == nullptr || base->kind != low::LExpr::Kind::Var)
@@ -16281,7 +16366,7 @@ private:
         // (each a single application over the binder: no computed term, no matching loop), the sets being the products of the classes' states
         const auto states_of = [&](size_t j) -> size_t
         {
-            return wf ? q.classes[j].ghosts.size() : 1U;
+            return wf ? q.classes[j].leaves.front().ghosts.size() : 1U;
         };
         std::vector<low::LVar> binders;
         std::vector<std::vector<E>> sets {{}};
@@ -16376,9 +16461,9 @@ private:
                     const E row_ante {low::and_(range_check(fq_ival(q, view), *e.bound_type), o.guard)};
                     // the row's trigger: the read's own application, else the class's first; a class read in both states has one set per state
                     std::vector<std::vector<E>> row_sets;
-                    if (q.classes[view].ghosts.size() > 1U)
+                    if (q.classes[view].leaves.front().ghosts.size() > 1U)
                     {
-                        for (size_t g {0U}; g < q.classes[view].ghosts.size(); ++g)
+                        for (size_t g {0U}; g < q.classes[view].leaves.front().ghosts.size(); ++g)
                         {
                             row_sets.push_back({trigger_of(view, g)});
                         }
@@ -16477,8 +16562,14 @@ private:
     {
         const Expr* read {e.a};
         const Expr* addr {read != nullptr && read->kind == Expr::Kind::Deref ? read->a : nullptr};
+        if (addr != nullptr && fq_member_leaf(fq_binder_class(*addr)))
+        {
+            internal_error(e.loc, "old_in_invariant: the entry value of a member under a quantifier's binder reached "
+                                  "lowering (record 0082 item 9)");
+            return {inv_dummy(e.type), {}};
+        }
         if (fq_ == nullptr || addr == nullptr || addr->kind != Expr::Kind::ElemAddr || addr->b == nullptr ||
-            addr->b->kind != Expr::Kind::Bound || fq_binder_class(*addr) < 0 || read->type.is_struct())
+            addr->b->kind != Expr::Kind::Bound || fq_binder_class(*addr).cls < 0 || read->type.is_struct())
         {
             internal_error(
                 e.loc,
@@ -16586,7 +16677,15 @@ private:
         // an entry read: taken here, so that nothing the read lowers inside sees the request
         const bool entry {fq_old_};
         fq_old_ = false;
-        const int cls {e.a != nullptr ? fq_binder_class(*e.a) : -1};
+        const FqAt at {e.a != nullptr ? fq_binder_class(*e.a) : FqAt {}};
+        const int cls {at.cls};
+        if (fq_member_leaf(at))
+        {
+            internal_error(e.loc,
+                           "fq_loop_read: a read through members under a quantifier's binder in a loop invariant "
+                           "or a `check` reached lowering (record 0082 item 3)");
+            return {inv_dummy(e.type), {}};
+        }
         if (entry && (cls < 0 || cmode_ != CMode::Inv ||
                       is_named_array(*fq_->roots[static_cast<size_t>(fq_->classes[static_cast<size_t>(cls)].arg)])))
         {
@@ -16597,6 +16696,13 @@ private:
         }
         if (cls < 0)
         {
+            if (e.a == nullptr || fq_binder_dependent(*e.a))
+            {
+                internal_error(
+                    e.loc, "fq_loop_read: a read under a quantifier whose address names the bound variable and is no "
+                           "class read reached lowering (record 0082 item 3)");
+                return {inv_dummy(e.type), {}};
+            }
             if (cmode_ == CMode::None)
             {
                 internal_error(
@@ -16816,7 +16922,14 @@ private:
         std::vector<int> path; // decision 0043 item 9: a place is a root and a member path
         // Record 0061 item 6: under a quantifier's binder the read `p[i + c]` of a pointer argument is the cell at the absolute slot of its class's binder; any other
         // place of the body is a place over the site's own arguments (item 4).
-        const int fq_cls {fq_ != nullptr && e.a != nullptr ? fq_binder_class(*e.a) : -1};
+        const FqAt fq_at {fq_ != nullptr && e.a != nullptr ? fq_binder_class(*e.a) : FqAt {}};
+        const int fq_cls {fq_at.cls};
+        if (fq_member_leaf(fq_at))
+        {
+            internal_error(e.loc, "contract_read: a read through members under a quantifier's binder reached lowering "
+                                  "(record 0082 item 4)");
+            return {low::int_lit("0"), {}};
+        }
         struct ClassReset
         {
             Fq* q;
@@ -16828,6 +16941,12 @@ private:
                 }
             }
         } class_reset {fq_cls >= 0 ? fq_ : nullptr};
+        if (fq_ != nullptr && fq_cls < 0 && e.a != nullptr && fq_binder_dependent(*e.a))
+        {
+            internal_error(e.loc, "contract_read: a read under a quantifier whose address names the bound variable and "
+                                  "is no class read reached lowering (record 0082 item 3)");
+            return {low::int_lit("0"), {}};
+        }
         const Expr* ea {fq_ != nullptr && fq_cls < 0 ? fq_resolve(e.a) : e.a};
         const bool elem {ea != nullptr && ea->kind == Expr::Kind::ElemAddr};
         const Expr* root {ea == nullptr || elem || fq_cls >= 0 ? nullptr : member_root(ea, &path)};
@@ -17021,7 +17140,8 @@ private:
                 std::vector<int> full_path {s.path};
                 full_path.insert(full_path.end(), c.path.begin(), c.path.end());
                 E d {g};
-                if (!(site_key(s) == k && full_path == path))
+                // (a read under a binder is never the very place read, whatever its key and path: it is one of a family)
+                if (fq_cls >= 0 || !(site_key(s) == k && full_path == path))
                 {
                     d = low::and_(d, low::bin(BinOp::Eq, c.recv, p));
                 }
@@ -17092,7 +17212,8 @@ private:
                         continue;
                     }
                     E d {g};
-                    if (!(site_key(s) == k && c.path == path))
+                    // (as at an `owns` atom's cells above: a class read is never the very place read)
+                    if (fq_cls >= 0 || !(site_key(s) == k && c.path == path))
                     {
                         d = low::and_(d, low::bin(BinOp::Eq, c.recv, p));
                     }
@@ -17198,13 +17319,24 @@ private:
             // Record 0061 item 7 (variant M): the read is the ghost function of its base parameter and state at the slot; the framing row (item 7) is one obligation
             // of the class, quantified by the quantifier's own rows
             // (the base formal of the class: the ROOT of its argument, `p` for `p + 1`: record 0065 item 10)
-            const int formal {fq_->roots[static_cast<size_t>(fq_->classes[static_cast<size_t>(fq_cls)].arg)]->index};
-            const std::string ghost {hvq_name(*cf_, formal, post)};
-            wf_hvq_[{formal, post}] = t;
-            FqClass& cl {fq_->classes[static_cast<size_t>(fq_cls)]};
-            if (std::find(cl.ghosts.begin(), cl.ghosts.end(), ghost) == cl.ghosts.end())
+            const Expr& arg_root {*fq_->roots[static_cast<size_t>(fq_->classes[static_cast<size_t>(fq_cls)].arg)]};
+            const int formal {hvq_formal_root(arg_root, *cf_, e.loc)};
+            if (formal < 0)
             {
-                cl.ghosts.push_back(ghost);
+                return {inv_dummy(t), {}};
+            }
+            FqClass& cl {fq_->classes[static_cast<size_t>(fq_cls)]};
+            FqLeaf& leaf {cl.leaves[static_cast<size_t>(fq_at.leaf)]};
+            const HvqKey key {formal, {}, leaf.path, post};
+            if (const auto [at, fresh] {wf_hvq_.emplace(key, t)}; !fresh && at->second != t)
+            {
+                internal_error(e.loc, "two reads give one ghost function of `f__wf` two types, " + at->second.str() +
+                                          " and " + t.str() + " (record 0082 item 5)");
+            }
+            const std::string ghost {hvq_name(*cf_, key)};
+            if (std::find(leaf.ghosts.begin(), leaf.ghosts.end(), ghost) == leaf.ghosts.end())
+            {
+                leaf.ghosts.push_back(ghost);
             }
             const E slot {fq_slot(*fq_, static_cast<size_t>(fq_cls))};
             if (!trivial)
@@ -40477,23 +40609,55 @@ private:
         {
             CtxSave hvq_ctx(*this);
             cmode_ = CMode::Wf;
-            const auto app = [&](int formal, bool post, const E& s)
+            const auto app = [&](const HvqKey& key, const E& at)
             {
-                return low::fn(hvq_name(f, formal, post), {s});
+                return low::fn(hvq_name(f, key), {at});
             };
             const E s {low::var("s")};
-            const auto formal_var = [&](int formal)
+            const auto formal_var = [&](const HvqKey& key)
             {
-                return low::var(formal_name(f, formal));
+                return low::var(formal_name(f, key.root));
             };
             m.ghost_domain = "Hvq_" + fn_.method;
             // Facts (a), (b) and (c) are assumed only for a formal that has a place atom of the element's cell field in the contract (fail closed: a read through a formal
             // with no atom of its own, an alias `q == p`, loses its range fact and its ties, and keeps its framing row; the lint takes the field from the atoms)
-            const auto has_atom_field = [&](int formal, const Type& t)
+            // whether the atom holds the scalar of cell field `sfx` at the member path `leaf`, counted from an element of its range over structures or from the object it names (record 0082 item 5: the
+            // ghost of a leaf asks for the leaf and not for the field, which two `int` leaves share)
+            const auto site_holds_leaf = [&](const AtomSite& site, const std::vector<int>& leaf, const std::string& sfx)
+            {
+                if (site_is_range(site))
+                {
+                    if (!site.path.empty() || !site_pointee(site).is_struct())
+                    {
+                        return false;
+                    }
+                    for (const ElemLeaf& l : elem_leaves_ext(site_pointee(site)))
+                    {
+                        if (l.count == 0U && l.path == leaf && cell_suffix(l.type) == sfx)
+                        {
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+                // (the receivers are not used: only the paths and the types of the atom's cells)
+                for (const Cell& c : site_cells(site, low::var("s")))
+                {
+                    std::vector<int> full {site.path};
+                    full.insert(full.end(), c.path.begin(), c.path.end());
+                    if (full == leaf && cell_suffix(c.type) == sfx)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            const auto has_atom_field = [&](const HvqKey& key, const Type& t)
             {
                 for (const AtomSite& site : fa.sites)
                 {
-                    if (site_key(site) == formal && site_fields(site).count(cell_suffix(t)) != 0U)
+                    if (site_key(site) == key.root && site_fields(site).count(cell_suffix(t)) != 0U &&
+                        (key.leaf_path.empty() || site_holds_leaf(site, key.leaf_path, cell_suffix(t))))
                     {
                         return true;
                     }
@@ -40502,8 +40666,8 @@ private:
             };
             for (const auto& [key, t] : wf_hvq_)
             {
-                m.ghost_fns.push_back(low::LGhostFn {hvq_name(f, key.first, key.second), ltype(t)});
-                if (!has_atom_field(key.first, t))
+                m.ghost_fns.push_back(low::LGhostFn {hvq_name(f, key), ltype(t)});
+                if (!has_atom_field(key, t))
                 {
                     continue;
                 }
@@ -40511,24 +40675,23 @@ private:
                 E range;
                 if (t.is_ptr())
                 {
-                    range = wf_expr(app(key.first, key.second, s), &t);
+                    range = wf_expr(app(key, s), &t);
                 }
                 else if (!no_range(t))
                 {
-                    range = range_check(app(key.first, key.second, s), *t.int_type);
+                    range = range_check(app(key, s), *t.int_type);
                 }
                 if (range)
                 {
-                    hvq_facts.push_back(
-                        low::forall_({low::LVar {"s", low::LType::Int}}, {{app(key.first, key.second, s)}}, range));
+                    hvq_facts.push_back(low::forall_({low::LVar {"s", low::LType::Int}}, {{app(key, s)}}, range));
                 }
             }
             // (b) the scalar tie: a scalar ghost of a read of the same parameter, state and cell field is the application at its slot
             for (const auto& [gk, gt] : wf_ghosts_)
             {
                 const int kr {std::get<0>(gk)};
-                const bool post {std::get<2>(gk)};
-                int formal {-1};
+                // the ghost this scalar read can be tied to: the same root and state, no root path and no leaf path
+                HvqKey key {0, {}, {}, std::get<2>(gk)};
                 E slot;
                 if (is_elem_key(kr))
                 {
@@ -40542,50 +40705,79 @@ private:
                     {
                         continue; // decision 0064 item 4 (trap 2): `addr.a->index` of a row's base is no formal (a row's element has no ghost function: a listed false alarm, slice 2b)
                     }
-                    formal = addr.a->index;
+                    key.root = hvq_formal_root(*addr.a, f, addr.loc);
+                    if (key.root < 0)
+                    {
+                        continue;
+                    }
                     Full scratch;
                     slot = low::bin(addr.elem_form == ElemForm::Sub ? low::BinOp::Sub : low::BinOp::Add,
-                                    low::dom("offset_of", {formal_var(formal)}),
+                                    low::dom("offset_of", {formal_var(key)}),
                                     lower(*addr.b, env, nullptr, Deps {}, scratch).e);
                 }
                 else if (kr >= 0 && static_cast<size_t>(kr) < f.params.size() && std::get<1>(gk).empty())
                 {
-                    formal = kr;
-                    slot = low::bin(low::BinOp::Add, low::dom("offset_of", {formal_var(formal)}), low::int_lit("0"));
+                    key.root = kr;
+                    slot = low::bin(low::BinOp::Add, low::dom("offset_of", {formal_var(key)}), low::int_lit("0"));
                 }
-                const auto it {wf_hvq_.find({formal, post})};
-                if (formal < 0 || it == wf_hvq_.end() || cell_suffix(it->second) != cell_suffix(gt) ||
-                    !has_atom_field(formal, it->second))
+                else
                 {
                     continue;
                 }
-                hvq_facts.push_back(low::bin(low::BinOp::Eq, app(formal, post, slot), low::var(ghost_name(gk))));
+                const auto it {wf_hvq_.find(key)};
+                if (it == wf_hvq_.end() || cell_suffix(it->second) != cell_suffix(gt) ||
+                    !has_atom_field(key, it->second))
+                {
+                    continue;
+                }
+                hvq_facts.push_back(low::bin(low::BinOp::Eq, app(key, slot), low::var(ghost_name(gk))));
             }
-            // (c) two parameters on one block, per state, between pointees of one cell field: their functions are indexed by the absolute slot
+            // (c) two parameters on one block, per state, between pointees of one cell field: their functions are indexed by the absolute slot.  Record 0082 item 5 (c): only between two different
+            // formals, both with no root path (`p = &v[0]`, `q = &v[1]` are one block, and `p->a`, `q->a` two arrays), of equal leaf paths; leaves of one structure type only (a leaf's numbers
+            // name members of ITS structure)
+            const auto formal_root = [&](const HvqKey& key)
+            {
+                return key.root >= 0 && static_cast<size_t>(key.root) < f.params.size() && key.root_path.empty();
+            };
+            const auto leaf_struct = [&](const HvqKey& key) -> const StructType*
+            {
+                const Type& pt {f.params[static_cast<size_t>(key.root)].type};
+                return pt.is_ptr() && pt.pointee->is_struct() ? pt.pointee->struct_type : nullptr;
+            };
             for (auto a {wf_hvq_.begin()}; a != wf_hvq_.end(); ++a)
             {
                 for (auto b {std::next(a)}; b != wf_hvq_.end(); ++b)
                 {
-                    if (a->first.second != b->first.second || a->first.first == b->first.first ||
-                        cell_suffix(a->second) != cell_suffix(b->second) ||
-                        !has_atom_field(a->first.first, a->second) || !has_atom_field(b->first.first, b->second))
+                    const HvqKey& ka {a->first};
+                    const HvqKey& kb {b->first};
+                    if (ka.post != kb.post || ka.root == kb.root || !formal_root(ka) || !formal_root(kb) ||
+                        ka.leaf_path != kb.leaf_path || cell_suffix(a->second) != cell_suffix(b->second) ||
+                        !has_atom_field(ka, a->second) || !has_atom_field(kb, b->second))
                     {
                         continue;
                     }
-                    const bool post {a->first.second};
+                    if (!ka.leaf_path.empty() && (leaf_struct(ka) == nullptr || leaf_struct(ka) != leaf_struct(kb)))
+                    {
+                        continue;
+                    }
                     hvq_facts.push_back(
-                        low::implies(low::bin(low::BinOp::Eq, block_of(formal_var(a->first.first)),
-                                              block_of(formal_var(b->first.first))),
-                                     low::forall_({low::LVar {"s", low::LType::Int}},
-                                                  {{app(a->first.first, post, s)}, {app(b->first.first, post, s)}},
-                                                  low::bin(low::BinOp::Eq, app(a->first.first, post, s),
-                                                           app(b->first.first, post, s)))));
+                        low::implies(low::bin(low::BinOp::Eq, block_of(formal_var(ka)), block_of(formal_var(kb))),
+                                     low::forall_({low::LVar {"s", low::LType::Int}}, {{app(ka, s)}, {app(kb, s)}},
+                                                  low::bin(low::BinOp::Eq, app(ka, s), app(kb, s)))));
                 }
             }
             // (d) a `reads` place keeps its value, only where it is taken and returned: under both atoms' guards
             for (const auto& [key, t] : wf_hvq_)
             {
-                if (!key.second || wf_hvq_.count({key.first, false}) == 0U)
+                if (!key.root_path.empty() || !key.leaf_path.empty())
+                {
+                    internal_error(f.loc, "fact (d) of `" + f.c_name +
+                                              "`'s ghost functions met a member path, whose keep fact is not built "
+                                              "(record 0082 item 5 (d))");
+                    continue;
+                }
+                const HvqKey pre {key.root, key.root_path, key.leaf_path, false};
+                if (!key.post || wf_hvq_.count(pre) == 0U)
                 {
                     continue;
                 }
@@ -40593,7 +40785,7 @@ private:
                 {
                     const AtomSite& rs {fa.sites[static_cast<size_t>(i)]};
                     const bool range {rs.atom->atom == AtomKind::ReadsRange};
-                    if ((!range && rs.atom->atom != AtomKind::Reads) || site_key(rs) != key.first || !rs.path.empty() ||
+                    if ((!range && rs.atom->atom != AtomKind::Reads) || site_key(rs) != key.root || !rs.path.empty() ||
                         !rs.via.empty() || !site_fields(rs).count(cell_suffix(t)) ||
                         site_marker(f, rs) != InitMarker::None)
                     {
@@ -40606,7 +40798,7 @@ private:
                             continue;
                         }
                         const E guards {low::and_(site_guard(rs, env), site_guard(es, env))};
-                        const E p {formal_var(key.first)};
+                        const E p {formal_var(key)};
                         if (range)
                         {
                             Full scratch;
@@ -40615,19 +40807,18 @@ private:
                             const E k {range_offset_value(*rs.atom, env, nullptr, Deps {}, scratch).e};
                             const E lo {lo_raw(p, k)};
                             hvq_facts.push_back(low::implies(
-                                guards, low::forall_({low::LVar {"s", low::LType::Int}},
-                                                     {{app(key.first, true, s)}, {app(key.first, false, s)}},
-                                                     low::implies(low::and_(low::bin(low::BinOp::Le, lo, s),
-                                                                            low::bin(low::BinOp::Lt, s,
-                                                                                     low::bin(low::BinOp::Add, lo, n))),
-                                                                  low::bin(low::BinOp::Eq, app(key.first, true, s),
-                                                                           app(key.first, false, s))))));
+                                guards,
+                                low::forall_({low::LVar {"s", low::LType::Int}}, {{app(key, s)}, {app(pre, s)}},
+                                             low::implies(low::and_(low::bin(low::BinOp::Le, lo, s),
+                                                                    low::bin(low::BinOp::Lt, s,
+                                                                             low::bin(low::BinOp::Add, lo, n))),
+                                                          low::bin(low::BinOp::Eq, app(key, s), app(pre, s))))));
                         }
                         else
                         {
                             const E at {low::dom("offset_of", {p})};
-                            hvq_facts.push_back(low::implies(
-                                guards, low::bin(low::BinOp::Eq, app(key.first, true, at), app(key.first, false, at))));
+                            hvq_facts.push_back(
+                                low::implies(guards, low::bin(low::BinOp::Eq, app(key, at), app(pre, at))));
                         }
                     }
                 }
