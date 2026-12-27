@@ -352,3 +352,6 @@ $ git submodule status --recursive
 *2026-10-20: milestone numbers follow the renumbering of 2026-10-20 (plan.md: old M4 → M5, M5 → M6, M6 → M4.5 for C and M7 for C++, M7 → M8).*
 
 *2026-12-05, M4.5f1 session 1: the JDK pin is a JDK, not a JRE: `scripts/bootstrap.sh` compiles `scripts/viper_tokens/ViperTokens.java` with the pinned JDK's `javac` and `jar` against the pinned `silicon.jar` into `build/tools/viper-tokens.jar` (record 0067 item 17); `scripts/ci.sh` asserts both beside `$CERASTES_JAVA`. No compiler jar and no new download.*
+- **vlibc, the same session's Commit 4 (questions 1028, 1029, 1612):** `3e4d20f` to `3d992b46b0` (vlibc's `main`): contracts on
+  `abs`, `labs`, `llabs`, `strncpy`, `strncmp` and their `vlibc_` twins. Twelve new lines of `tests/vlibc/trusted_contracts.txt`,
+  read by the soundness-auditor (`internal/pending/m5b/p1/auditor-report-13.md`: nothing blocking). The row above names the first pin; the gitlink is the pin.

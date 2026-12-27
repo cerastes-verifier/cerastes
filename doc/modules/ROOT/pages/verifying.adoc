@@ -221,8 +221,8 @@ include::example$verifying/vlibc_explicit.c[tag=source]
 In this version vlibc covers `abort`, `exit` and `_Exit`, whose contract is
 that they do not return (`CERASTES_ENSURES(false)`); `malloc`, `calloc` and
 `free`, whose contracts say what an allocation is and that `free` takes the
-whole of one (xref:memory.adoc#heap[Allocated memory]); and six functions of
-`<string.h>`: `strlen`, `strcmp`, `strcpy`, `memcpy`, `memcmp` and `memset`
+whole of one (xref:memory.adoc#heap[Allocated memory]); `abs`, `labs` and `llabs` (<<abs>>); and eight functions of
+`<string.h>`: `strlen`, `strcmp`, `strncmp`, `strcpy`, `strncpy`, `memcpy`, `memcmp` and `memset`
 (<<string-h>>). Every other function of the C library has no contract yet, and
 a call of one is rejected (`call_without_contract`); `realloc` gets its
 contract in a later milestone.
@@ -253,10 +253,17 @@ only has to hold on the paths that return:
 include::example$verifying/vlibc_exit.c[tag=source]
 ----
 
+[[abs]]
+=== `abs`, `labs` and `llabs`
+
+`abs(j)` returns the absolute value of `j`. Its contract asks that `j` is not the lowest `int`, whose absolute value does not fit: a call that may pass it is a
+`precondition` error. `labs` and `llabs` do the same for `long` and `long long`. vlibc has its own under `vlibc_abs`, `vlibc_labs` and `vlibc_llabs`.
+In pass:[C++] a call of `abs` with a constant (`abs(-3)`) is rejected, since the front end computes it itself: write the number.
+
 [[string-h]]
 === `<string.h>`
 
-The six functions of vlibc's `<string.h>` (and of `<cstring>` in pass:[C++]) take strings
+The eight functions of vlibc's `<string.h>` (and of `<cstring>` in pass:[C++]) take strings
 (xref:annotations.adoc#strings[Strings]) and ranges of characters
 (xref:memory.adoc#ranges[Ranges in contracts]):
 
@@ -271,10 +278,18 @@ The six functions of vlibc's `<string.h>` (and of `<cstring>` in pass:[C++]) tak
 |`s1` and `s2` are strings; the result is 0 exactly when they have the same length and the same
 characters. Nothing is said about the sign of a result that is not 0.
 
+|`strncmp(s1, s2, n)`
+|`s1` and `s2` are strings; the result is 0 exactly when they are equal in their first `n` characters (those after a string's end left out).
+Nothing is said about the sign of a result that is not 0.
+
 |`strcpy(dest, src)`
 |`src` is a string and the function owns the `cerastes_strlen(src) + 1` characters at `dest`, which
 need not hold values yet; afterwards each of them equals the character of `src` at the same index,
 `dest[cerastes_strlen(src)]` is 0, and the result is `dest`.
+
+|`strncpy(dest, src, n)`
+|`src` is a string and the function owns the `n` characters at `dest`, which need not hold values yet; afterwards each holds the character of `src`
+at the same index, those behind the end of `src` are 0, and the result is `dest`. Where `src` has `n` characters or more, `dest` has no terminator and is no string.
 
 |`memcpy(dest, src, n)`
 |The function owns the `n` characters at `dest`, which need not hold values yet, and reads the `n`
@@ -328,18 +343,21 @@ Copy between arrays of `char` instead:
 include::example$error-messages/byte_range_fixed.c[tag=source]
 ----
 
-The C library declares the parameters of `memcpy` and `strcpy` `restrict`; on these
+`strncmp` and `strncpy` ask for more than C does: C lets them read an array without a terminator when it has `n` characters or more, and their contracts ask for
+strings.
+
+The C library declares the parameters of `memcpy`, `strcpy` and `strncpy` `restrict`; on these
 declarations cerastes accepts it, because their contracts already promise everything `restrict` asks of the
 caller (the destination is owned, so nothing else the call reads can overlap it). On a declaration
 of your own `restrict` is still rejected.
 
-vlibc implements the six under its own names, `vlibc_strlen`, `vlibc_strcmp`, `vlibc_strcpy`,
+vlibc implements the eight under its own names, `vlibc_strlen`, `vlibc_strcmp`, `vlibc_strncmp`, `vlibc_strcpy`, `vlibc_strncpy`,
 `vlibc_memcpy`, `vlibc_memcmp` and `vlibc_memset`, in `libvlibc`, with the same contracts, and
 cerastes verifies those implementations against them as part of its own tests (vlibc's
-`src/string.c`). Your program's calls of `strlen` and the others still reach the platform's
+`src/string.c` and `src/string_n.c`). Your program's calls of `strlen` and the others still reach the platform's
 functions, whose contracts stay trusted.
 
-On macOS the system's `<string.h>` makes `memcpy`, `memset`, `strcpy` and some others, in C, macros
+On macOS the system's `<string.h>` makes `memcpy`, `memset`, `strcpy`, `strncpy` and some others, in C, macros
 that call checking versions (`+__builtin___memcpy_chk+` and its kin) unless `+_FORTIFY_SOURCE+` is 0.
 On macOS, when cerastes verifies a file it defines `+_FORTIFY_SOURCE+` as 0, so it reads the plain
 functions; your ordinary build keeps the checking versions (and on Linux an ordinary build at `-O2`

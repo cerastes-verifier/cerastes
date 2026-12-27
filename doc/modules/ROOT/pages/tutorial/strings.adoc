@@ -108,7 +108,7 @@ strings_upcase_zero_error.c:24: error: invariant-preserved: this loop invariant 
 
 == `<string.h>`
 
-`strlen`, `strcmp`, `strcpy`, `memcpy`, `memcmp` and `memset` come with contracts in vlibc's
+`strlen`, `strcmp`, `strncmp`, `strcpy`, `strncpy`, `memcpy`, `memcmp` and `memset` come with contracts in vlibc's
 `<string.h>` (xref:verifying.adoc#string-h[`<string.h>`]). `strcpy` and `memcpy` say what the
 destination holds afterwards, so a later read or `strlen` is known; `strcmp` and `memcmp` say when
 their result is 0:
