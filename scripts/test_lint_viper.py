@@ -48117,5 +48117,135 @@ class ReadOnlyArrayTests(unittest.TestCase):
                 self.said("ro_arr_held", "\n".join(lines), "lend amount" if kind == "lend" else "snapshot of the parameter")
 
 
+class ElementTieTests(unittest.TestCase):
+    """Record 0078 item 7 (S15, Audit AL): a definition check's rows of an element's ghost are read exactly, a framed read that is a whole argument is a framed read, and the pointers of an array member of a `const`
+    structure are compared with what they point at.  The fixtures are REAL output of the built verifier (testdata/part_a, `ro_tie_*`, `ro_arg_*`, `ro_ptr_member`), clean as they stand; each twin edits one thing.
+    A wrong reader here assumes of two elements what Silicon takes on trust: a tie that always holds proves a division by zero."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_a"
+    NAMES = ("ro_tie_int", "ro_tie_matrix", "ro_tie_cast", "ro_tie_keep", "ro_tie_ranges", "ro_arg_int", "ro_arg_struct", "ro_ptr_member", "ro_holder_struct", "ro_holder_int")
+    TIE = "nor a tie of two ghosts as the lowering writes one"
+    INT = "(loc(GB_A__0(), 0) == loc(GB_A__0(), 1)) ==> "
+    MATRIX = "== loc(member(loc(GB_M__0(), 0), 0), 1)) ==>"
+    CAST = "(loc(GB_A__0(), 0 + p_i__0) == loc(GB_A__0(), 2)) ==> (hv_e0_post == hv_e2_post)"
+    RANGE = "requires ((-2147483648) <= hv_e1_post) && (hv_e1_post <= 2147483647)"
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def refused(self, why, name, old, new, count=1):
+        text, mp = self.pair(name)
+        self.assertGreaterEqual(text.count(old), 1, old)
+        problems = lv.lint_vpr(text.replace(old, new, count), mp, "t.vpr", "t.vpr.map")
+        self.assertTrue(any(why in p for p in problems), (new, why, [p[:300] for p in problems[:5]]))
+
+    def test_the_fixtures_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.assertEqual(lv.lint_vpr(*self.pair(name), "t.vpr", "t.vpr.map"), [])
+
+    def test_a_table_read_beside_a_range_atom(self):
+        # `C ? A.v : (K ? A.v : 0)`, `C` the pointer's cover of `A`: the pointer's block, both branches the one cell, else the row is no framed read
+        for name, cell in (("ro_holder_int", "loc(GB_T__0(), 1)"), ("ro_holder_struct", "loc(member(loc(GB_T__0(), 1), 0), 0)")):
+            text, mp = self.pair(name)
+            row = next(x for x in text.split("\n") if x.startswith("  ensures res == "))
+            read = f"? {cell}.v_int : "
+            self.assertEqual(row.count(read), 2, row)
+            cover = row[len("  ensures res == ("):row.index(f" {read}")]
+            for what, new in (("another cell in front", row.replace(read, f"? {cell.replace(', 1)', ', 2)')}.v_int : ", 1)), ("no cover", row.replace(cover, "(true)", 1)),
+                              ("the cover of a table", row.replace("block_of(p_p__0)", "block_of(GB_T__0())")), ("another field in front", row.replace(read, f"? {cell}.d_int : ", 1))):
+                # a row of an `ensures` may read a `const` structure's cell anywhere (Silicon proves it): only a table's read must be framed
+                if what == "no cover" and name == "ro_holder_struct":
+                    continue
+                with self.subTest((name, what)):
+                    self.assertNotEqual(new, row)
+                    self.assertNotEqual(lv.lint_vpr(text.replace(row, new), mp, "t.vpr", "t.vpr.map"), [])
+            with self.subTest((name, "the line as written")):
+                self.assertNotIn("p_p__0", lv.ro_drop_other_cover(row))
+                for other in (row.replace(cover, "(true)", 1), row.replace(cover, f"({cover} || true)", 1)):
+                    self.assertIn("p_p__0", lv.ro_drop_other_cover(other)) if "p_p__0" in other else self.assertEqual(lv.ro_drop_other_cover(other), other)
+
+    def test_a_tie_that_always_holds_is_refused(self):
+        tie = "(hv_e0_post == hv_e1_post)"
+        for cond in ("(true)", "(0 == 0)", "(res == res)", "(res == loc(GB_A__0(), 1))", "(hv_e0_post != hv_e1_post)",
+                     "(loc(GB_A__0(), 0) != loc(GB_A__0(), 1))", "(loc(GB_A__0(), 0) == loc(GB_A__0(), (1 - 1)))", "(loc(GB_A__0(), 0) == loc(GB_A__0(), (1 - 0)))",
+                     "((loc(GB_A__0(), 0) == loc(GB_A__0(), 1)) || true)", "(res == loc(block_of(res), offset_of(res) + 0))"):
+            with self.subTest(cond):
+                self.refused(self.TIE, "ro_tie_int", self.INT + tie, f"{cond} ==> {tie}")
+
+        self.refused("compares a place with itself", "ro_tie_int", self.INT, "(loc(GB_A__0(), 0) == loc(GB_A__0(), 0)) ==> ")
+
+    def test_a_tie_of_a_matrix_with_a_wrong_index_or_turned_around_is_refused(self):
+        self.refused("compares a place with itself", "ro_tie_matrix", self.MATRIX, "== loc(member(loc(GB_M__0(), 0), 0), 0)) ==>")
+        self.refused(self.TIE, "ro_tie_matrix", self.MATRIX, "!= loc(member(loc(GB_M__0(), 0), 0), 1)) ==>")
+
+    def test_an_address_spelled_again_with_a_name_is_no_place_of_the_method(self):
+        new = self.CAST.replace("loc(GB_A__0(), 2)", "loc(GB_A__0(), 0 + ((res - res) + p_i__0))")
+        self.refused(self.TIE, "ro_tie_cast", self.CAST, new)
+
+    def test_one_ghost_has_one_place(self):
+        self.refused("at another place than an earlier tie does", "ro_tie_cast", self.CAST, self.CAST.replace("loc(GB_A__0(), 2)", "loc(GB_A__0(), 0 + p_i__0)"))
+
+    def test_a_place_compared_with_itself_needs_both_ghosts_put_there(self):
+        # two keys of one address (`A[i]`, `A[(long)i]`) are tied by one address twice: legal only with the ties that put both ghosts there
+        text, mp = self.pair("ro_tie_cast")
+        lines = [x for x in text.split("\n") if "==> (hv_e0_post == hv_e2_post)" not in x and "==> (hv_e1_post == hv_e2_post)" not in x]
+        self.assertEqual(len(lines), text.count("\n") + 1 - 2)
+        problems = lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+        self.assertTrue(any("compares a place with itself" in p for p in problems), problems[:5])
+
+    def test_the_range_of_an_elements_ghost_is_a_types_or_an_enumerations(self):
+        for rng in ("requires (5 <= hv_e1_post) && (hv_e1_post <= 5)", "requires (5 <= hv_e1_post) && (hv_e1_post <= 4)", "requires (0 <= hv_e1_post) && (hv_e1_post <= 1)",
+                    "requires ((-128) <= hv_e1_post) && (hv_e1_post <= 127)", "requires ((-2147483648) <= hv_e1_post) && (hv_e1_post <= (-2147483648))"):
+            with self.subTest(rng):
+                self.refused(self.TIE, "ro_tie_int", self.RANGE, rng)
+        fields = {"schar", "enum_1_N"}
+        for lo, hi, want in ((-4, 3, True), (0, 1, True), (0, 255, True), (-128, 127, True), (0, 0, False), (5, 5, False), (5, 4, False), (0, 2, False), (-4, 4, False), (1, 3, False)):
+            with self.subTest((lo, hi)):
+                self.assertIs(lv.ro_ghost_int_range(lo, hi, fields), want)
+        self.assertFalse(lv.ro_ghost_int_range(0, 1, {"int"}))
+
+    def test_a_keep_row_has_its_condition(self):
+        text = self.pair("ro_tie_keep")[0]
+        keeps = [x.strip() for x in text.split("\n") if x.strip().startswith("requires (") and re.search(r" ==> \((hv_e\d+)_post == \1_pre\)$", x)]
+        self.assertEqual(len(keeps), 3)
+        for row in keeps:
+            cond, tie = row[len("requires "):].rsplit(" ==> ", 1)
+            self.assertTrue(lv.ro_keep_condition(cond), cond)
+            self.assertTrue(lv.ro_keep_condition(f"((x > 0) && {cond})"), cond)
+            for other in ("(true)", f"(!{cond})", f"({cond} || true)", "(res == res)", "((true && true) && (0 <= res))"):
+                with self.subTest((tie, other[:40])):
+                    self.assertFalse(lv.ro_keep_condition(other))
+                    self.refused(self.TIE, "ro_tie_keep", row, f"requires {other} ==> {tie}")
+
+    def test_a_cover_of_a_structures_cell_needs_its_bounds(self):
+        cell = "(loc(member(loc(block_of(p), offset_of(p) + i), 0), 0) == loc(member(loc(block_of(p), offset_of(parent_of(block_of(loc(member(loc(block_of(p), offset_of(p) + i), 0), 0))))), 0), 0))"
+        bounds = "((offset_of(p) <= offset_of(x)) && (offset_of(x) < (offset_of(p) + n)))"
+        self.assertTrue(lv.ro_keep_condition(f"({bounds} && {cell})"))
+        self.assertTrue(lv.ro_keep_condition(f"((x > 0) && ({bounds} && {cell}))"))
+        for other in (cell, f"(true && {cell})", f"((true && true) && {cell})", f"(({bounds} && {cell}) || true)"):
+            with self.subTest(other[:40]):
+                self.assertFalse(lv.ro_keep_condition(other))
+
+    def test_a_framed_read_that_is_a_whole_argument(self):
+        for name in ("ro_arg_int", "ro_arg_struct"):
+            text = self.pair(name)[0]
+            self.assertRegex(text, r"c_div\(100, \(\(\(", name)
+        # the bound of the read's condition is still the block's
+        self.refused("the contract's framed read", "ro_arg_int", "< 2)) ? loc(GB_A__0(), 0 + p_i__0).v_int : 0)\n", "< 3)) ? loc(GB_A__0(), 0 + p_i__0).v_int : 0)\n")
+
+    def test_the_parentheses_are_put_around_a_whole_argument_only(self):
+        read = "(c) && (d) ? loc(a, 0).v_int : 0"
+        self.assertEqual(lv.ro_paren_read_arguments(f"f(x, {read})"), f"f(x, ({read}))")
+        self.assertEqual(lv.ro_paren_read_arguments(f"f({read}, x)"), f"f(({read}), x)")
+        self.assertEqual(lv.ro_paren_read_arguments(f"f({read})"), f"f(({read}))")
+        for text in (f"({read})", f"f(x, ({read}))", f"(x == ({read}))", "f(x, loc(a, 0).v_int : 0)", "f(x, c ? loc(a, 0).v_int : 1)"):
+            with self.subTest(text):
+                self.assertEqual(lv.ro_paren_read_arguments(text), text)
+
+    def test_the_pointers_of_an_array_member_are_compared_with_their_targets(self):
+        self.refused("which is not a declared global of the pointee's field", "ro_ptr_member", ".v_ptr_int == loc(GB_g__0(), 0)", ".v_ptr_int == loc(GB_gc__1(), 0)", count=-1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -356,6 +356,7 @@ two binders, over a leaf of an element, or over a `bool`, enumeration or pointer
                              local of the array changed
   ro-arr-ghost-value         a definition check assuming a value of an element's ghost
   ro-arr-tie-changed         a definition check's tie of two ghosts of an element between two other ghosts, or under another condition
+  ro-arr-tie-index           the condition `(A == B)` of such a tie: B's address the first ghost's (a wrong index), its index spelled again as arithmetic, `!=`, or `true` (Audit AL S1)
   ro-arr-lend-term           the bound of a term a lend or a snapshot subtracts for a held element
   ro-arr-body-member         a body naming a cell of an element by another member index
 (A clause that reads `L.v_T` is a user's `*&K` as much as the lowering's.  `ro-clause-value-added` covers a scalar block and a structure's leaf in a holder's `requires` only, where the lint refuses a value
@@ -520,7 +521,7 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "ro-st-clause-permission", "ro-st-clause-flag", "ro-st-clause-null", "ro-st-facts-atom", "ro-st-wf-value", "ro-st-wf-equate", "ro-st-wf-pointer-count",
            "ro-st-facts-length-swap", "ro-st-facts-entry-lost",
            "ro-arr-share", "ro-arr-row-dropped", "ro-arr-row-doubled", "ro-arr-value-type", "ro-arr-length-changed", "ro-arr-lens-dropped", "ro-arr-lens-doubled", "ro-arr-length-widened", "ro-arr-witness-lost",
-           "ro-arr-frame-changed", "ro-arr-unframed", "ro-arr-ghost-value", "ro-arr-tie-changed", "ro-arr-lend-term", "ro-arr-body-member", "ro-arr-copy-flags",
+           "ro-arr-frame-changed", "ro-arr-unframed", "ro-arr-ghost-value", "ro-arr-tie-changed", "ro-arr-tie-index", "ro-arr-lend-term", "ro-arr-body-member", "ro-arr-copy-flags",
            "freeze-dropped", "freeze-doubled", "freeze-quarter", "freeze-whole", "freeze-none", "freeze-field-dropped", "freeze-exit-whole",
            "freeze-exit-liveness-half", "freeze-exit-half-early", "freeze-loop-row-amount",
            "freeze-edge-dropped", "freeze-edge-late", "freeze-exact-row-dropped",
@@ -2233,8 +2234,10 @@ def ro_arr_blocks(lines: list[str]) -> list[str]:
     for text in lines:
         if (m := RO_ARR_UNIT_PERM.match(text)) is None:
             continue
-        g = re.search(r"(GB_[\w$']+)\(\)", m.group("t")).group(1)
-        f = m.group("f")
+        # a pointer's own half rows (a frozen parameter's array) name no global: no unit of a tagged block
+        if (named := re.search(r"(GB_[\w$']+)\(\)", m.group("t"))) is None:
+            continue
+        g, f = named.group(1), m.group("f")
         if m.group("two") or m.group("t").startswith("loc(member(loc(member(") or re.fullmatch(rf"loc\(member\(loc\({re.escape(g)}\(\), k\), [0-9]+\), 0\)", m.group("t")) or f == "bool" or f.startswith(("enum_", "ptr_")):
             found.add(g)
     return sorted(found & tags)
@@ -2276,6 +2279,24 @@ def ro_copy_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
         add("the source temporary bound twice", inserts=[(at, bind, at)])
         add("a statement between the source temporary and its rows", inserts=[(at, "  assert true", at)])
         add("the decay local at another slot", edits={decay: lines[decay - 1].replace("(), 0)", "(), 1)")})
+    return out
+
+
+def ro_arr_tie_index_mutants(name: str, n: int, text: str) -> list[Mutant]:
+    """`ro-arr-tie-index`: the condition of the tie `requires (A == B) ==> (h == h')` of two ghosts of one state, one change."""
+    m = re.match(r"^(?P<ind>\s*)requires \((?P<a>loc\(.+?) == (?P<b>loc\(.+)\) ==> (?P<tie>\(hv_e[\w$']*_(?P<s>pre|post) == hv_e[\w$']*_(?P=s)\))$", text)
+    if m is None:
+        return []
+    a, b = m.group("a"), m.group("b")
+
+    def mutant(what: str, cond: str) -> Mutant:
+        return Mutant("ro-arr-tie-index", n, f"{name}: {what}", edits={n: f"{m.group('ind')}requires {cond} ==> {m.group('tie')}"})
+
+    out = [mutant("a tie's condition turned `!=`", f"({a} != {b})"), mutant("a tie's condition `true`", "(true)")]
+    if a != b:
+        out.append(mutant("a tie whose second address is the first ghost's", f"({a} == {a})"))
+    if (index := re.search(r", ([0-9]+)\)$", b)) is not None:
+        out.append(mutant("a tie's index spelled again as arithmetic", f"({a} == {b[:index.start(1)]}({index.group(1)} - 0){b[index.end(1):]})"))
     return out
 
 
@@ -2340,6 +2361,8 @@ def ro_arr_mutants(lines: list[str], meths: list[Method], classes: frozenset[str
             if a.endswith("_post") and b.endswith("_pre"):
                 add("ro-arr-tie-changed", n, f"{name}: a tie of one ghost's states between two ghosts", edits={n: text[:mm.start(1)] + "hv_e99_post" + text[mm.end(1):]})
             add("ro-arr-tie-changed", n, f"{name}: a tie of two ghosts across the two states", edits={n: text[:mm.start(2)] + ("hv_e99_pre" if a.endswith("_post") else "hv_e99_post") + text[mm.end(2):]})
+        if name.endswith("__wf") and any(b in text for b in names):
+            out += [x for x in ro_arr_tie_index_mutants(name, n, text) if x.cls in classes]
     # the unframed read, after the head of a holder
     for meth in meths:
         if meth.name.endswith("__wf") or not meth.has_body or not in_scope(meth.line + 1):

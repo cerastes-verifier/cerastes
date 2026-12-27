@@ -102,3 +102,25 @@ Open: the value rows marked `none` (`S-am`/`S-cell` `ps` `vlast`/`vlist`/`vzero`
 | wf-requires | facts | drop | M--: not run; S--: not run |
 | wf-requires | facts-len | drop | S--: not run |
 | wf-requires | other | drop | S--: not run |
+
+## Round 4 to 7 (test-mutator-d, 2026-12-27): the kinds above marked "not run", and what catches the 15 that no test noticed
+
+52 keys (position, kind, edit; one kind over all shapes) run on `a1` (`test-mutator-d/round4.py`, `logs/round4.log`): 37 killed by a test of round 4's set, 15 not.
+The open value rows: S-am and S-cell `vlast`, `vlist`, `vzero` at `program_start` are killed by `const_arr_loop.c`, `_ptr.c`, `_bool.c` (round6.py); M-scell `vzero`
+(`ps`, `req`) was noticed by nothing and is now killed by `const_arr_member_zero_rest.c` (new).
+
+For the 15: "lint" = ONE row of the kind dropped, line and map entry, and `audit-al/lint` refuses the file while it passes the base (`lintmut.py`, `logs/lintmut.log`).
+
+| kind (15) | lint | what else catches it | test now |
+|---|---|---|---|
+| `inv` liveness share | refuses (the loop's group is `program_start`'s rows) | `permission` when the loop calls a holder | `const_arr_loop_calls_holder.c` (new) |
+| `as-call` value perm, flag perm, liveness (3 kinds) | refuses each (the rows a holder asserts) | all of a call's dropped: the callee's `requires`, `internal` at the call (`paths.py`) | `negative/const_arr_loop_calls_holder_keep.c` (new): liveness alone, and all three |
+| `as-ret` value perm, flag perm, liveness (3 kinds) | refuses each | all dropped: the method's `ensures`, `internal` | `keep_live` (liveness), `keep_struct` (all three) |
+| `wf-requires` global facts, "other" (2 kinds) | refuses (global facts must be the first `requires`) | -- | none needed |
+| `wf-requires` structure length facts | passes | NOTHING: an assumption of a `__wf` method; dropping it can only make that method fail, never pass | none possible by a wrong program; no positive found that needs it |
+| `wf-assert` other (a contract's own index bound) | passes | Silicon only | `negative/const_arr_bounds_contract.c` (new): the mutant verifies |
+| `as-call`, `as-ret` "flag" (2 kinds) | passes | not group rows: the `uninitialized` check of a global's cell (kinds.py: all 53). Static storage is always initialized, so no program fails one; the `requires`/`ensures` state the flag too | none possible |
+| `as-call`, `as-ret` "facts" (2 kinds) | passes | not group rows: `out-of-bounds` rows of an index (66 of 67; the other a range lend's `permission`) | `const_arr_bounds_{static,local,member}.c` (row `assert bounds` above) |
+
+Where two rows report one thing: at a call or a return the value row and the liveness row carry one message, and every `cerastes_reads` atom takes liveness with the value, so the
+value and flag perm rows alone are redundant for Silicon (their drop is noticed by no program); only the lint holds them.

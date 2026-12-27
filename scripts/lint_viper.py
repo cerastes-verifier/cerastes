@@ -3039,6 +3039,8 @@ def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str],
         addrs += [(g, eln, v[1], target) for g, arrs in sarrs.items() for v in arrs.values() for eln, target in v[3] if target is not None]
         addrs += [(g, d.line, fam.suffix, tm.group(1)) for g, b in (read_only or {}).items() for u in b.units for listed in u.values for fam, vals in zip(u.families, listed) if fam.suffix.startswith("ptr_")
                   for v in vals if (tm := re.fullmatch(r"loc\((GB_[\w$']+)\(\),0\)", v)) is not None]
+        addrs += [(g, d.line, leaf.suffix, tm.group(1)) for g, b in (read_only or {}).items() for leaf in b.leaves if leaf.count is not None and leaf.suffix.startswith("ptr_")
+                  for v in leaf.values if (tm := re.fullmatch(r"loc\((GB_[\w$']+)\(\),0\)", v)) is not None]
         for g, ln, suffix, target in addrs:
             pointee = suffix[len("ptr_"):]
             if read_only is not None and target in read_only and read_only[target].const_object:
@@ -26367,6 +26369,33 @@ def ro_unit_whole(text: str, inner: "Callable[[str], str]") -> str:
     return head + (done[1:-1] if done.startswith("(") and _group_end(done, 0) == len(done) - 1 else done)
 
 
+RO_ARG_READ_TAIL_RE = re.compile(r"\.v_[\w$']+ : (?:0|false|null)(?=[),])")
+
+
+def ro_paren_read_arguments(text: str) -> str:
+    """`text` with every `C ? A.v_T : <zero>` that is a whole argument of a call taken in parentheses, so that the readers below read it as they read any framed read: the lowering writes `c_div(100, C ? A.v_T : 0)`
+    with no parentheses of its own.  An argument stands between the call's `(` or `, ` and `,` or `)`; a conditional in parentheses of its own and one that is part of a longer expression stay as they are."""
+    moved = True
+    while moved:
+        moved = False
+        for m in RO_ARG_READ_TAIL_RE.finditer(text):
+            depth, i = 0, m.start()
+            while i >= 0 and not (depth == 0 and text[i] in "(,"):
+                depth += (text[i] == ")") - (text[i] == "(")
+                i -= 1
+            # a `(` that follows no name is the read's own group, not a call's
+            if i < 0 or (text[i] == "(" and text[m.end()] == ")" and re.search(r"[\w$']\Z", text[:i]) is None):
+                continue
+            start = i + 1 + (text[i + 1] == " ")
+            arg = text[start:m.end()]
+            if len(_split_top(arg, " ? ")) != 2 or not arg.partition(" ? ")[0]:
+                continue
+            text = text[:start] + "(" + arg + ")" + text[m.end():]
+            moved = True
+            break
+    return text
+
+
 def ro_unit_framed(text: str, b: "ROBlock") -> str:
     """`text` with every framed read `(COVER ? A.v_T : <zero>)` of a cell of a unit of the block `b` replaced by `@cread`, innermost first; a read that is not exactly that stays.  Beside another pointer's atom the
     lowering reads the cell where the pointer is its address first, `((p == A) ? A.v_T : <the framed read>)`: that is the same read."""
@@ -26375,6 +26404,7 @@ def ro_unit_framed(text: str, b: "ROBlock") -> str:
 
 def ro_unit_framed_in(text: str, b: "ROBlock") -> str:
     """`ro_unit_framed` over an expression in parentheses."""
+    text = ro_paren_read_arguments(text)
     while True:
         if (tie := ro_unit_tied(text, b)) != text:
             text = tie
@@ -26588,11 +26618,114 @@ RO_GHOST_NAME_RE = re.compile(r"(?<![\w$'])hv_e[0-9]")
 RO_GHOST_BOUND = r"(?:[0-9]+|\(-[0-9]+\))"
 
 
-def ro_ghost_range_or_shape(row: str, lengths: set[tuple[tuple[int, ...], int]]) -> bool:
+def ro_ghost_int_range(lo: int, hi: int, fields: set[str]) -> bool:
+    """Whether `lo..hi` is a range an element's ghost can have in a file whose cell fields are `v_<t>` for the `t` of `fields`: the range of one of its integer types; where the file has an enumeration's field, also a
+    fixed range (an enumeration with an underlying type) or an enumeration's value range (`0..2^k-1`, `-2^k..2^k-1`, never one value and never empty)."""
+    ranges = {**VIEW_INT_RANGES, **PRED_WIDE_RANGES}
+    if any(ranges.get(t) == (lo, hi) for t in fields):
+        return True
+    if not any(t.startswith("enum_") for t in fields):
+        return False
+    return (lo, hi) in ranges.values() or (lo < hi and hi & (hi + 1) == 0 and lo in (0, -(hi + 1)))
+
+
+def ro_element_place(x: str) -> bool:
+    """Whether `x` is a side of a tie `(A == B)` of two elements' ghosts as the lowering writes one: what `ro_wf_place` accepts, and the same steps over an element of a pointer's block,
+    `loc(block_of(P), offset_of(P) + i)` of a place `P`, `i` a literal or an expression that reads a name."""
+    if ro_wf_place(x):
+        return True
+    if (parts := ro_loc_parts(x)) is None:
+        return False
+    block, index = parts
+    if block.startswith("block_of(") and _group_end(block, len("block_of")) == len(block) - 1:
+        base = block[len("block_of("):-1]
+        m = re.fullmatch(rf"offset_of\({re.escape(base)}\) [+-] (?P<i>.+)", index)
+        rest = None if m is None else m.group("i")
+    elif block.startswith("member(") and _group_end(block, len("member")) == len(block) - 1:
+        inner = _split_top(block[len("member("):-1], ", ")
+        if len(inner) != 2 or re.fullmatch(r"0|[1-9][0-9]*", inner[1]) is None:
+            return False
+        base, rest = inner[0], index
+    else:
+        return False
+    if rest is None or not ro_known_index(rest) or re.fullmatch(r"0|[1-9][0-9]*", rest) is None and re.search(r"[A-Za-z_$]", rest) is None:
+        return False
+    return ro_element_place(base)
+
+
+def ro_range_guard(cond: str) -> bool:
+    """`ro_guard_condition` for the range that a `reads` atom gives a pointer's element or that a framed read of a `const` block has: `(((block_of(E) == B) && (LO <= offset_of(E))) && (offset_of(E) < (LO + K)))`,
+    one `LO`; with `LO` `0` also `(offset_of(E) < N)`, and the block test of a constant index folded to `(GB() == GB())`."""
+    if not _one_group(cond):
+        return False
+    outer = _split_top(cond[1:-1], " && ")
+    if len(outer) != 2 or not _one_group(outer[0]):
+        return False
+    inner = _split_top(outer[0][1:-1], " && ")
+    if len(inner) != 2 or not _one_group(inner[0]):
+        return False
+    block = _split_top(inner[0][1:-1], " == ")
+    if len(block) != 2 or not ro_known_block(block[1]):
+        return False
+    low = re.fullmatch(r"\((?P<lo>.+) <= offset_of\((?P<e>.+)\)\)", inner[1])
+    if low is None:
+        return False
+    lo, e = low.group("lo"), low.group("e")
+    folded = block[0] == block[1] and re.fullmatch(r"GB_[\w$']+\(\)", block[0]) is not None
+    if block[0] != f"block_of({e})" and not folded:
+        return False
+    if lo == "0" and re.fullmatch(rf"\(offset_of\({re.escape(e)}\) < [1-9][0-9]*\)", outer[1]) is not None:
+        return True
+    high = re.fullmatch(rf"\(offset_of\({re.escape(e)}\) < \({re.escape(lo)} \+ (?P<k>.+)\)\)", outer[1])
+    return high is not None and ro_known_index(high.group("k"))
+
+
+def ro_bounds_only(cond: str) -> bool:
+    """Whether `cond` is a conjunction of bounds on offsets alone, `(L <= offset_of(E))` and `(offset_of(E) < H)`: what stands in front of the address test of a structure's or a row's cover (`leaf_in_range`)."""
+    if not _one_group(cond):
+        return False
+    if len(sides := _split_top(cond[1:-1], " && ")) > 1:
+        return all(ro_bounds_only(side) for side in sides)
+    return re.fullmatch(r"\((?:.+ <= offset_of\(.+\)|offset_of\(.+\) < .+)\)", cond) is not None
+
+
+def ro_keep_condition(cond: str) -> bool:
+    """Whether `cond` is a condition under which the lowering says that an element keeps its value, `(cond) ==> (h_post == h_pre)`: a framed read's bounds (`ro_guard_condition`, `ro_range_guard`), an address
+    equality `(A == B)` of two different places (a `reads` atom of one cell), a structure's or a row's cover (`(bounds && (A == C))`, `C` the cell of the element at `A`'s `parent_of` offset), an `&&` with one of
+    these (the atoms' guards in front) or an `||` of two such conditions (one cover per leaf).  `true`, a negation, a disjunction with another side and a cover without its bounds are not."""
+    if ro_guard_condition(cond) or ro_range_guard(cond):
+        return True
+    if not _one_group(cond):
+        return False
+    if len(sides := _split_top(cond[1:-1], " || ")) > 1:
+        return all(ro_keep_condition(side) for side in sides)
+    if len(sides := _split_top(cond[1:-1], " && ")) > 1:
+        if len(sides) == 2 and ro_bounds_only(sides[0]) and _one_group(sides[1]) and len(test := _split_top(sides[1][1:-1], " == ")) == 2 and ro_element_place(test[0]) and "parent_of(" in test[1]:
+            return True
+        return any(ro_keep_condition(side) for side in sides)
+    sides = _split_top(cond[1:-1], " == ")
+    return len(sides) == 2 and sides[0] != sides[1] and all(ro_element_place(x) for x in sides) and any(x.startswith("loc(") for x in sides)
+
+
+def ro_tie_sides(cond: str, ghosts: tuple[str, str], body: str) -> tuple[str, str] | None:
+    """(A, B) when `cond` is `(A == B)` of two places (`ro_element_place`), A the first ghost's: the place of an element's ghost (`hv_e..`) is a `loc(..)` that stands in the method's `body` too (the bounds of each
+    element read are asserted there), so an address that is only spelled otherwise is none.  Never `x == loc(block_of(x), offset_of(x) + 0)`, one address twice."""
+    if not _one_group(cond):
+        return None
+    sides = _split_top(cond[1:-1], " == ")
+    if len(sides) != 2 or not all(ro_element_place(x) and (not g.startswith("hv_e") or x.startswith("loc(") and x in body) for g, x in zip(ghosts, sides)):
+        return None
+    a, b = sides
+    if any(x == f"loc(block_of({y}), offset_of({y}) {sign} 0)" for x, y in ((a, b), (b, a)) for sign in "+-"):
+        return None
+    return a, b
+
+
+def ro_ghost_range_or_shape(row: str, lengths: set[tuple[tuple[int, ...], int]], fields: set[str]) -> bool:
     """Whether the `requires` row `row` of a definition check states only an element ghost's type: its integer range, or a pointer's well-formedness (null, or into its block; for a pointer to a structure the
     members' lengths behind a guard, each 1 or one that an allocation of the file states)."""
-    if re.fullmatch(rf"\({RO_GHOST_BOUND} <= (?P<h>hv_e[\w$']*)\) && \((?P=h) <= {RO_GHOST_BOUND}\)", row):
-        return True
+    if (r := re.fullmatch(rf"\((?P<lo>{RO_GHOST_BOUND}) <= (?P<h>hv_e[\w$']*)\) && \((?P=h) <= (?P<hi>{RO_GHOST_BOUND})\)", row)) is not None:
+        return ro_ghost_int_range(int(r.group("lo").strip("()")), int(r.group("hi").strip("()")), fields)
     m = re.match(r"\(?\(?(?P<h>hv_e[\w$']*) == null\)", row)
     if m is None:
         return False
@@ -26611,26 +26744,51 @@ def ro_ghost_range_or_shape(row: str, lengths: set[tuple[tuple[int, ...], int]])
 
 
 def ro_element_ghost_problems(src: Source, methods: list[Decl], add: Callable[[int, str], None]) -> None:
-    """In a file with a read-only tag the lowering assumes NO value of an element's ghost in a definition check (record 0078 item 7): a `requires` row that names one states its type (`ro_ghost_range_or_shape`) or
-    ties two ghosts (`(A == B) ==> (h == h')` of one state, `(C) ==> (h_post == h_pre)` of one ghost, `hvq_..(i) == h` of one state).  Silicon takes these rows on trust, so anything else is an error: a value of a `const` array's element that
-    is wrong would prove what no program does."""
+    """In a file with a read-only tag the lowering assumes NO value of an element's ghost in a definition check (record 0078 item 7): a `requires` row that names one states its type (`ro_ghost_range_or_shape`),
+    ties two ghosts of one state where their places are one (`(A == B) ==> (h == h')`, `ro_tie_sides`), keeps one ghost's value (`(C) ==> (h_post == h_pre)`, `ro_keep_condition`) or ties `hvq_..(i) == h` of one
+    state.  Over a method's ties one ghost has one place, the first side the first ghost's; a tie of a place with itself (two keys of one address) holds only of ghosts that another tie puts there.  Silicon takes
+    these rows on trust, so anything else is an error: a tie that always holds would prove what no program does.  (Not held, as before: a true tie of the ghosts of other cells.)"""
     lengths = {x for found in ro_alloc_lengths(src, methods).values() for x in found}
+    fields = {m.group("t") for line in src.code if (m := re.match(r"field v_(?P<t>[\w$']+)\s*:", line)) is not None}
     for d in methods:
         if not d.name.endswith("__wf"):
             continue
-        for k, ln, row in clause_texts(src, d):
-            if k != "requires" or RO_GHOST_NAME_RE.search(row) is None:
-                continue
-            row = row.strip()
-            if ro_ghost_range_or_shape(row, lengths):
+        rows = [(ln, row.strip()) for k, ln, row in clause_texts(src, d) if k == "requires" and RO_GHOST_NAME_RE.search(row) is not None]
+        if not rows:
+            continue
+        body = "\n".join(src.code[d.body_line - 1:d.end_line or d.body_line]) if d.body_line else ""
+        places: dict[str, str] = {}
+        anchored: set[tuple[str, str]] = set()
+        alone: list[tuple[int, str, tuple[str, str]]] = []
+
+        def bad(ln: int, what: str) -> None:
+            add(ln, f"`method {d.name}` requires: {what}; the lowering assumes no value of an element (record 0078 item 7)")
+
+        for ln, row in rows:
+            if ro_ghost_range_or_shape(row, lengths, fields):
                 continue
             m = RO_TIE_RE.fullmatch(row)
-            if m is not None and ro_ghost_states(m.group("a"), m.group("b")) is not None:
+            states = None if m is None else ro_ghost_states(m.group("a"), m.group("b"))
+            if states == "both" and ro_keep_condition(m.group("cond")):
+                continue
+            ghosts = None if states is None else tuple(re.sub(r"_(?:pre|post)$", "", m.group(x)) for x in "ab")
+            if states == "same" and (sides := ro_tie_sides(m.group("cond"), ghosts, body)) is not None:
+                terms = [re.sub(r"_(?:pre|post)(?![\w$'])", "_@", side) for side in sides]
+                for ghost, term in zip(ghosts, terms):
+                    if ghost.startswith("hv_e") and places.setdefault(ghost, term) != term:
+                        bad(ln, f"this tie puts the ghost `{ghost}` at another place than an earlier tie does")
+                if terms[0] == terms[1]:
+                    alone.append((ln, terms[0], ghosts))
+                else:
+                    anchored.update(zip(ghosts, terms))
                 continue
             # an element's ghost and the quantified ghost of the same state at its index (record 0082): a tie, no value
             if (q := RO_GHOST_QUANTIFIED_RE.fullmatch(row)) is not None and _balanced(q.group("i")):
                 continue
-            add(ln, f"`method {d.name}` requires: this row states something of an element's ghost that is neither its type nor a tie of two ghosts; the lowering assumes no value of an element (record 0078 item 7)")
+            bad(ln, "this row states something of an element's ghost that is neither its type nor a tie of two ghosts as the lowering writes one")
+        for ln, term, ghosts in alone:
+            if not all((ghost, term) in anchored for ghost in ghosts if ghost.startswith("hv_e")):
+                bad(ln, "this tie compares a place with itself, and no tie of two places puts both ghosts there")
 
 
 def ro_unit_uncover(text: str, b: "ROBlock") -> str:
@@ -26953,6 +27111,65 @@ def ro_store_behind_its_row(src: Source, d: Decl, x: int, by_line: "dict[int, li
     return [(e.error_id, e.category) for e in by_line.get(above[0][0], [])] == [("assert.failed", "permission")]
 
 
+def ro_other_cover(cond: str, at: str) -> bool:
+    """Whether `cond` is the cover that a range atom over a POINTER gives the address `at`: `at` is the pointer's cell (`ro_range_guard`'s form of the pointer's block), a cell of a member of the element of its
+    range at `at`'s `parent_of` offset (`(bounds && (at == C))`), or an `||` of those, one per leaf."""
+    if not _one_group(cond):
+        return False
+    if len(sides := _split_top(cond[1:-1], " || ")) > 1:
+        return all(ro_other_cover(side, at) for side in sides)
+    if (m := re.fullmatch(rf"\(\(\(block_of\({re.escape(at)}\) == block_of\((?P<p>(?!GB_)[\w$']+)\)\) && \(offset_of\((?P=p)\) <= offset_of\({re.escape(at)}\)\)\) && "
+                          rf"\(offset_of\({re.escape(at)}\) < \(offset_of\((?P=p)\) \+ (?P<n>.+)\)\)\)", cond)) is not None:
+        return ro_known_index(m.group("n"))
+    sides = _split_top(cond[1:-1], " && ")
+    if len(sides) != 2 or not ro_bounds_only(sides[0]) or not _one_group(sides[1]) or len(test := _split_top(sides[1][1:-1], " == ")) != 2 or test[0] != at:
+        return False
+    m = re.fullmatch(rf"loc\(member\(loc\(block_of\((?P<p>(?!GB_)[\w$']+)\), offset_of\(parent_of\(block_of\({re.escape(at)}\)\)\)\), [0-9]+\), (?:0|offset_of\({re.escape(at)}\))\)", test[1])
+    return m is not None and f"(offset_of({m.group('p')}) <= " in sides[0]
+
+
+def ro_drop_other_cover(line: str) -> str:
+    """`line` as the lowering writes it where no range atom over a pointer stands beside the read of a `const` block's cell.  Beside one, the read is `(C ? A.v_T : (K ? A.v_T : <zero>))` and the bounds demand of a
+    definition check `(C || K)`, `C` the pointer's own cover of `A` (`ro_other_cover`): both readers below take the block's side, `(K ? A.v_T : <zero>)` and `K`.  `C` reads no value of the block, and the two
+    branches read the one cell."""
+    moved = True
+    while moved:
+        moved = False
+        for m in re.finditer(r" (?:\?|\|\|) (?=\()|(?<=\)) \? loc\(", line):
+            depth, start = 0, m.start() - 1
+            while start >= 0:
+                depth += (line[start] == ")") - (line[start] == "(")
+                if depth == 0:
+                    break
+                start -= 1
+            if start < 1 or line[start - 1] != "(" or (end := _group_end(line, start - 1)) < 0:
+                continue
+            cond, rest = line[start:m.start()], line[m.end():end]
+            if m.group() == " ? loc(":
+                last = _group_end(rest := line[m.start() + 3:end], 3)
+                at = rest[:last + 1]
+                head = re.match(r"\.v_(?P<f>[\w$']+) : (?=\()", rest[last + 1:])
+                if head is None:
+                    continue
+                other = rest[last + 1 + head.end():]
+                same = re.search(rf" \? {re.escape(at)}\.v_{re.escape(head.group('f'))} : (?:0|false|null)\)\Z", other)
+                if not (_one_group(other) and same is not None and ro_other_cover(cond, at)):
+                    continue
+                keep = other
+            elif m.group() == " || " and _one_group(rest):
+                at = next((x for k in re.finditer(r"(?<![\w$'.])loc\((?:member\(loc\()*GB_", cond) if (e := _group_end(cond, k.start() + 3)) >= 0
+                           and ro_other_cover(cond, x := cond[k.start():e + 1])), None)
+                if at is None or at not in rest or ro_other_cover(rest, at):
+                    continue
+                keep = rest
+            else:
+                continue
+            line = line[:start - 1] + keep + line[end + 1:]
+            moved = True
+            break
+    return line
+
+
 def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], None], by_line: "dict[int, list[MapEntry]] | None" = None, written: "Source | None" = None) -> ReadOnlyRows:
     """The rules RO1 to RO6 above (`by_line`: the position map's entries, for the row in front of a store in RO5; without them no such store passes.  `written`: the file as written, before any rule blanked a
     line of `src`, where RO5 reads that row and its store; None: `src` is that).  The lines of every row it reads (even a refused one) are in `masked`: the rules that read a method's clauses run on the source without them."""
@@ -27002,6 +27219,7 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         ro_wf_all_ghost_problems(src, methods, {}, add)
         return out
     out.tagged = tagged
+    src = Source([ro_drop_other_cover(code) if "GB_" in code and "block_of(" in code else code for code in src.code], src.comments)
     # --- RO2: `program_start`'s groups
     known: frozenset[str] = frozenset()  # the atoms of `program_start`'s facts row: every other facts row states only these
     found_lens: dict[str, list[tuple[int, str, int, list[str]]]] = {}  # block -> its length-facts rows of `program_start` (record 0078 item 7)
@@ -27388,6 +27606,7 @@ def ro_strip_reads(rest: str, t: str, table: dict[str, ROBlock], names_in: dict[
     """`rest` with every framed read of the tagged block `t` replaced by `@cread` (part-c2-vir.md 2.8), else (`rest`, why one is no framed read): the contract's read of an element is
     `((((block_of(L) == GB_K()) && (0 <= offset_of(L))) && (offset_of(L) < N)) ? L.v_F : 0)`, `L` being `loc(GB_K(), 0 + <index>)`."""
     b0 = table[t]
+    rest = ro_paren_read_arguments(rest)
     # the contract's read of an element (part-c2-vir.md 2.8): `((((block_of(L) == GB_K()) && (0 <= offset_of(L))) && (offset_of(L) < N)) ? L.v_F : 0)`, `L` being `loc(GB_K(), 0 + <index>)`
     cm = re.compile(rf"\(\(\(\({re.escape(t)}\(\) == {re.escape(t)}\(\)\) && \(0 <= offset_of\(loc\({re.escape(t)}\(\), (?P<c>[0-9]+|\(-[0-9]+\))\)\)\)\) && \(offset_of\(loc\({re.escape(t)}\(\), (?P=c)\)\) < {b0.n}\)\) \? loc\({re.escape(t)}\(\), (?P=c)\)\.v_{re.escape(b0.suffix)} : 0\)")
     rest = cm.sub("@cread", rest)  # a read at a constant index folds `block_of(loc(K, c)) == K` to `K == K` and drops the `0 +`

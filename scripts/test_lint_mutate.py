@@ -3325,18 +3325,22 @@ class RoArrClassTests(unittest.TestCase):
     the real lint refuses every one tried (a few per class and file: the whole run is `lint_mutate.py`'s)."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "part_a"
-    FILES = ("ro_arr_elems", "ro_arr_members", "ro_arr_held", "ro_arr_loop", "ro_arr_tied", "ro_copy_ok")
+    FILES = ("ro_arr_elems", "ro_arr_members", "ro_arr_held", "ro_arr_loop", "ro_arr_tied", "ro_copy_ok", "ro_tie_matrix")
     PER_CLASS = 1
 
     def load(self, name):
         return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
 
     def test_the_classes_are_apart_from_the_others(self):
-        self.assertEqual(len(lm.RO_ARR_CLASSES), 16)
+        self.assertEqual(len(lm.RO_ARR_CLASSES), 17)
         self.assertTrue(lm.RO_ARR_CLASSES <= set(lm.CLASSES))
         self.assertFalse(lm.RO_ARR_CLASSES & (lm.RO_CLASSES | lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES | lm.RO_ST_CLASSES | lm.FREEZE_CLASSES | lm.LEND_CLASSES | lm.HELD_CLASSES | lm.RO_CAST_CLASSES))
 
     def test_the_unit_blocks_of_a_file(self):
+        # a file whose half rows are a pointer's (a frozen array's) has them too, and names no global: the generator goes on
+        frozen = self.load("fz_sarr_rows")[0].split("\n")
+        self.assertTrue(any((m := lm.RO_ARR_UNIT_PERM.match(x)) is not None and "GB_" not in m.group("t") for x in frozen))
+        self.assertEqual(lm.ro_arr_blocks(frozen), [])
         self.assertEqual(lm.ro_arr_blocks(self.load("ro_arr_elems")[0].split("\n")), ["GB_B__3", "GB_M__2", "GB_T__1", "GB_Z__4"])
         self.assertEqual(lm.ro_arr_blocks(self.load("ro_arr_members")[0].split("\n")), ["GB_S0__0"])
         # a file of `const` structures alone has none
