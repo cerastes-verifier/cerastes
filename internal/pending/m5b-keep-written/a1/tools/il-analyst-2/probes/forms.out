@@ -1,0 +1,60 @@
+r: ck_template_param pos=14:36..14:36 NOEXPR
+r1: dynamic dik_expression expr-kind=enk_operation/eok_cast
+r2: dynamic dik_expression expr-kind=enk_operation/eok_cast
+r3: dynamic dik_expression expr-kind=enk_operation/eok_cast
+r4: dynamic dik_expression expr-kind=enk_operation/eok_cast
+v_name: ck_integer =0 pos=17:16..17:16 expr=enk_variable is_simple_zero
+v_cname: ck_integer =0 pos=18:17..18:18 expr=enk_variable is_simple_zero
+v_enum: ck_integer =0 pos=19:16..19:17 expr=enk_operation/eok_cast orig_type
+v_enumimpl: ck_integer =1 pos=20:20..20:21 expr=enk_operation/eok_cast orig_type
+v_enumfull: ck_integer =0 pos=21:19..21:19 NOEXPR
+v_paren: ck_integer =0 pos=22:17..22:19 NOEXPR is_simple_zero
+v_cast: ck_integer =0 pos=23:16..23:21 expr=enk_operation/eok_cast is_simple_zero
+v_fcast: ck_integer =0 pos=24:17..24:22 expr=enk_operation/eok_cast is_simple_zero
+v_bcast: ck_integer =0 pos=25:17..25:22 expr=enk_operation/eok_cast is_simple_zero
+v_tcomp: ck_integer =0 pos=26:17..26:24 expr=enk_temp_init
+v_static: ck_integer =0 pos=27:18..27:36 expr=enk_operation/eok_cast is_simple_zero
+v_bit: ck_integer =0 pos=28:15..28:41 expr=enk_builtin_operation
+v_plus: ck_integer =0 pos=29:16..29:17 expr=enk_operation/eok_unary_plus is_simple_zero
+v_minus: ck_integer =0 pos=30:17..30:18 expr=enk_operation/eok_negate
+v_compl: ck_integer =-1 pos=31:17..31:18 expr=enk_operation/eok_complement non_arithmetic
+v_not: ck_integer =1 pos=32:15..32:16 expr=enk_operation/eok_cast orig_type
+v_real: ck_integer =0 pos=33:16..33:23 NOEXPR is_simple_zero
+v_imag: ck_integer =0 pos=34:16..34:23 NOEXPR
+v_ext: ck_integer =0 pos=35:29..35:29 expr=enk_constant is_simple_zero
+v_comma: ck_integer =0 pos=36:17..36:22 expr=enk_operation/eok_comma is_simple_zero
+v_and: ck_integer =0 pos=37:15..37:20 expr=enk_operation/eok_cast orig_type
+v_or: ck_integer =0 pos=38:14..38:19 expr=enk_operation/eok_cast orig_type
+v_q: ck_integer =0 pos=39:13..39:21 expr=enk_operation/eok_question is_simple_zero
+v_qf: ck_integer =0 pos=40:14..40:22 expr=enk_operation/eok_question is_simple_zero
+v_elvis: ck_integer =0 pos=41:17..41:22 expr=enk_operation/eok_question is_simple_zero
+v_qc: ck_integer =0 pos=42:14..42:22 expr=enk_operation/eok_question is_simple_zero
+v_stmt: ck_integer =0 pos=43:16..43:23 expr=enk_statement
+v_expect: dynamic dik_expression expr-kind=enk_operation/eok_cast
+v_abs: ck_integer =0 pos=45:15..45:30 expr=enk_operation/eok_call
+v_labs: dynamic dik_expression expr-kind=enk_operation/eok_cast
+v_fabs: ck_float =(0.0) pos=47:19..47:37 expr=enk_operation/eok_call
+v_ceil: ck_float =(0.0) pos=48:19..48:37 expr=enk_operation/eok_call
+v_copysign: ck_float =(0.0) pos=49:23..49:50 expr=enk_operation/eok_call
+v_strlen: ck_integer =0 pos=50:18..50:37 expr=enk_operation/eok_cast orig_type
+v_cp: ck_integer =1 pos=51:14..51:36 expr=enk_operation/eok_call
+v_f0: ck_integer =0 pos=52:14..52:17 expr=enk_operation/eok_call
+v_fid: ck_integer =0 pos=53:15..53:20 expr=enk_operation/eok_call
+v_fasg: ck_integer =0 pos=54:16..54:21 expr=enk_operation/eok_call
+v_fcomp: ck_integer =0 pos=55:17..55:23 expr=enk_operation/eok_call
+v_arr: ck_integer =0 pos=56:15..56:20 expr=enk_operation/eok_subscript
+v_str: ck_integer =0 pos=57:16..57:22 expr=enk_operation/eok_subscript
+v_mem: ck_integer =0 pos=58:15..58:18 expr=enk_operation/eok_dot_field
+v_memtmp: ck_integer =0 pos=59:18..59:23 expr=enk_operation/eok_dot_field
+v_size: ck_integer =4 pos=60:16..60:26 expr=enk_operation/eok_cast orig_type
+v_noexc: ck_integer =1 pos=61:17..61:27 expr=enk_operation/eok_cast orig_type
+v_align: ck_integer =4 pos=62:17..62:28 expr=enk_operation/eok_cast orig_type
+v_requires: ck_integer =1 pos=63:20..63:35 expr=enk_operation/eok_cast orig_type
+v_offset: ck_integer =0 pos=64:18..64:41 expr=enk_operation/eok_cast orig_type
+v_lambdacap: ck_integer =0 pos=69:21..69:42 expr=enk_operation/eok_dot_member_call
+v_addr: dynamic dik_expression expr-kind=enk_operation/eok_address_of
+r: ck_integer =0 pos=14:36..14:36 NOEXPR is_simple_zero
+r1: dynamic dik_expression expr-kind=enk_variable
+r2: dynamic dik_expression expr-kind=enk_variable
+r3: dynamic dik_expression expr-kind=enk_variable
+r4: dynamic dik_expression expr-kind=enk_variable

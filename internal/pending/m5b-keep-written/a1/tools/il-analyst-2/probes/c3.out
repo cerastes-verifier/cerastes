@@ -1,0 +1,13 @@
+q: ck_integer =20 pos=13:18..13:26 NOEXPR
+r: init_kind initk_function_local
+a: ck_integer =5 pos=2:17..2:17 NOEXPR
+b: dynamic dik_expression expr-kind=enk_builtin_choose_expr
+c: ck_integer =9 pos=4:11..4:39 expr=enk_c11_generic
+d: ck_integer =11 pos=5:11..5:19 expr=enk_statement
+i: ck_integer =13 pos=6:25..6:26 expr=enk_constant
+k: dynamic dik_expression expr-kind=enk_operation/eok_cast
+l: ck_integer =15 pos=8:17..8:20 NOEXPR
+m: ck_integer =16 pos=9:11..9:20 expr=enk_operation/eok_question
+n: ck_integer =17 pos=10:11..10:13 expr=enk_operation/eok_unary_plus
+o: ck_integer =18 pos=11:11..11:17 expr=enk_operation/eok_comma
+p: ck_integer =19 pos=12:11..12:21 NOEXPR
