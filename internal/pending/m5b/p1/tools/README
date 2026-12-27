@@ -16,3 +16,4 @@ Commit 1's proof (edg-backend-e2; not run yet)
   JOBS=12 proof-c1.sh $S/frozen/c1 $S/c1-wt $S/frozen/c1-probe      (the third argument may be `none`: the verdict then says NOT RUN)
 proof-c1.expected lists the differences from Step 0's tip lists that may appear; proof_c1.py does the runs (no Silicon) and the comparison.
 Run it as a unit (unit.sh) or from the foreground; each step goes through memrun (MEM_ONE 16G).
+proof-c2.expected: what Commits 2 and 3 change against Step 0's lists (proof-c1.sh reads it through EXPECTED=). unit.sh: a step as a systemd unit. step0-lane.diff: the probe build of Step 0's lane. The lists themselves (4.6 GB) are gone: a later pin move makes its own base.

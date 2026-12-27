@@ -7,7 +7,7 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is the planning of MA, the assembly lane, and of its rows A1 and A2 (2026-12-26), after the close of S15's session 1 (2026-12-26) and of S14 (2026-12-25); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
+planning sessions and the orchestrator read it and agents do not. The last change is the close of S15's session 2 and of M5b's pin move (2026-12-26), after the planning of MA, the assembly lane, and of its rows A1 and A2 (2026-12-26); the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
 file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the planning of M4.6), `git show
 2bd31a32:plan.md` (before the re-plan of 2026-12-04), `git show 840576e6:plan.md` (before the re-plan of 2026-12-01),
 `git show 1fcc43b:plan.md` (the finished milestones' plans and appendices). The milestones were renumbered on 2026-10-20
@@ -202,9 +202,8 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 9 | **M4.8 C parity close-out** | rows 1, 2, 4 to 8, 10 and 11, M4.5e1f | 1 (2) |
 | 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only | **done** (2026-12-23): 2 sessions (`.claude/plans/s16-leak-receiver-lend.md`); left: `internal/notes/m8.md` and `m4.8.md`, "From S16" |
 
-**Row 11, M5b's pin move** (the owner, question 1001): the EDG pin to the merged fork, with cerastes's side of M5b's fork
-rules. **Planned** (2026-12-25, `.claude/plans/m5b-pin-move.md`): 1 (2); it runs after row 7 and row 8's Commit 2 are in
-`main` (the owner, questions 1041 and 1505); rows 3 and 9 need it.
+**Row 11, M5b's pin move** (the owner, question 1001): **built** (2026-12-26, `.claude/plans/m5b-pin-move.md`): 1 session of the planned 1 (likely 2); EDG `9a224d16f2`, vlibc `3d992b4`; Commits R, 1 to 4 (`9e83b3fe0d`, `5408be799f`, `9ee8ac2ba2`, `53dd9983f8`);
+older wrong verifications closed on the way (questions 1607 to 1615), two gaps stated (1616, 1617). **Done when the joint full check with S15's session 2 is green.** Rows 3 and 9 needed it.
 
 **Row 12, S17 Contracts that also run** (the owner, 2026-12-24): **done** (2026-12-24; its full check, joined with M4.7's and S13's: `8680fa92`, green): 1 session of the planned 1; record 0008, "Amended by S17".
 
@@ -362,13 +361,12 @@ Also before M5 (owner, 2026-10-27, question 11): **done** (2026-12-23), `mutate.
 - A tutorial chapter on generic templates (record 0049 item 4): a template verified once, and one that falls back.
 
 **Sessions** (owner, 2026-10-20; designed in the M4.1 session, details in `internal/notes/m5.md`). The critical path
-is M5a → M5c → M5d → M5e → M5f → M5g. M5b's fork half is done; its pin move is M4's row 11
-(the owner, 2026-12-22, question 1001); upstream is merged once more before M5g only if G2 needs something from it.
+is M5a → M5c → M5d → M5e → M5f → M5g. M5b is built, its pin move (M4's row 11) too; upstream is merged once more before M5g only if G2 needs something from it.
 
 | Session | Scope |
 |---|---|
 | **M5a Eligibility** | the fail-closed checker on prototype IL; a verdict per template (eligible; each parameter opaque or integral; the first offending construct); a `cerastes-fe` listing (`--cerastes_generic`) with golden tests (`// golden-options:`); verification results unchanged |
-| **M5b EDG (box)** | planned 2026-12-22 (`.claude/plans/m5b-edg-fork.md`; `internal/notes/m5b.md`); **the fork half is done (2026-12-24, three sessions of the planned three, likely four)**, no cerastes code: upstream merged; fork commits Q (the first-declaration rule for `predicate`/`pure`) and R (the error of a `decltype(p)` lambda parameter); everything owed (question 1000: preprocessing events, attribute-declarations, the `#if` diagnostic, ghosts in overload resolution, ghosts after an implicit declaration in C); 744 and 745; two unsound forms of `main` closed on the way (1020, 1021); the box suites; the rehearsal. **Left: the pin move** (M4's row 11), with vlibc's `more-functions` (question 1028) |
+| **M5b EDG (box)** | **built**: the fork half (2026-12-24, three sessions of the planned three; `.claude/plans/m5b-edg-fork.md`) and the pin move (M4's row 11, 2026-12-26); what M5 owes from its audits: `internal/notes/m5b.md`, "Owed by M5" |
 | **M5c Generic infrastructure and opaque `T`** | a generic Viper method per eligible template, verified even when never instantiated; an opaque `T` as an empty Viper domain (a tagged lint rule); VeriFast in Docker and the recorded outcomes of the six originals |
 | **M5d Integral `T`** | the limits as ghost formal arguments with VeriFast's linear constraints as `requires` (no axiom, no assume); every symbolic operation checked as signed with symbolic bounds |
 | **M5e Instances, call sites, fallback** | callers call each instance's method; one Silicon run holds the generic method and the instances; the driver decides per template and reports fallbacks as notes |
