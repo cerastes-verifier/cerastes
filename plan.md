@@ -324,25 +324,12 @@ a tutorial chapter at A3. **To M8** (question 1801): AArch64; Intel syntax, NASM
 
 ---
 
-## MF — Formalizations and the oracle: a lane beside M5 to M7 (owner, 2026-12-27)
+## MF — Formalizations and the executable oracle
 
-**Goal:** evidence for cerastes's rules that its own tests cannot give. First an **oracle** that runs the tests
-through independent executable semantics of C; then, for each language feature that no reference covers, a
-**component unit** in Lean 4: the feature's semantics, the rule cerastes applies to it, the proof that the rule is
-sound, and example programs. Its own repository, `cerastes-verifier/formalizations` (BSL-1.0 or Apache-2.0 WITH
-LLVM-exception, as vlibc), with its own toolchain: no pin of cerastes and nothing in `check.sh` changes. The
-decisions, every unit with its trigger, and what is parked: `internal/notes/formalizations.md`.
-
-- **F0** Silicon's six open unsoundness reports, tried against the pin and the emitted shapes (days).
-- **F1 The oracle** (the first milestone; 1 to 4 weeks): the tests with a `main` through Cerberus, CompCert's
-  interpreter, sanitizers and EDG's own lowering to C; every disagreement triaged; two small Lean proofs (a model
-  of the trusted prelude, record 0081's lemma).
-- **Units, each at the planning of the milestone that builds the feature:** compile-time values (M5.0), templates
-  verified once (M5a), requirement contracts (M6 step 1), the free store, temporaries, construction and `const`
-  (M7), virtual functions (after M7); for what M4 built, only when the oracle or a reopened record asks.
-
-**What it hands to cerastes:** a bug it finds is a numbered file in `internal/cerastes_bugs/`, as EDG's are in
-`internal/edg_bugs/`; a wrong program that verifies goes to the owner at once; a cerastes session makes the fix.
+[formalizations](https://github.com/cerastes-verifier/formalizations) owns F0 (pinned Silicon assessment), F1
+(the executable C/C++ oracle), and the first Lean proofs T1 and T3. Its plan is `.codex/plans/mf-f1-oracle.md`.
+The [lane note](internal/notes/formalizations.md) records decisions, component triggers and parked work.
+Confirmed defects go to [cerastes bugs](internal/cerastes_bugs/README.md) for a cerastes remediation session.
 
 ---
 

@@ -1,292 +1,38 @@
-# MF, the formalizations lane: the oracle first, then a component unit per feature as cerastes needs it
+# MF — Formalizations and the executable oracle
 
-Written 2026-12-27 from cerastes `fceea164a0` (`main`), in one research and planning conversation with the owner;
-reorganized as his decisions came. For `plan.md`'s section MF. The Lean code and the harness live in the sibling
-repository `cerastes-verifier/formalizations` (clone: `/home/matt/Documents/cerastes/formalizations`); this note
-and the reports stay in cerastes's `internal/`, as vlibc's plans and notes do, because they quote cerastes's
-notes, questions and audit findings. Nothing of them goes into that repository.
+The code, execution plan and agent definitions live in the sibling
+[formalizations repository](https://github.com/cerastes-verifier/formalizations).
+Its plan is `.codex/plans/mf-f1-oracle.md`. The
+[research archive](../pending/formalizations/README.md) indexes the eight original reports and the EDG lowering
+probe. The [reference updates](references.md) are in section 14.
 
-**Eight decisions by the owner (2026-12-27) govern everything here.** They carry no question numbers: live
-branches reserve numbers, and none of these is a soundness question.
+## Decisions and first milestone
 
-1. **Lean 4.** ("Let's switch to lean then", after a first choice of Rocq; the comparison:
-   `internal/pending/formalizations/research/06-rocq-or-lean.md`.)
-2. **Public beside cerastes, under the libraries' two licences.** ("Ultimately I think we should publicly have
-   these theorems along side cerastes so everything has to be conforming to our licenses anyway"; then: "I want
-   everything under BSL-1.0 + Apache to match the other library components".) Section 1 turns it into a rule for
-   every source.
-3. **The scope is components, formalized as cerastes needs them, with the oracle built first.** ("I was thinking
-   formalize components like virtual functions for c++ classes since that's a stated hole in the thesis"; then, of
-   the order by component: "the new ordering make more sense to me. But we would still need to build our oracle up
-   front as the first real task and then formalize features as we need them?") The wider reading, validating
-   cerastes's own IR and encoder, is parked in section 5.
-4. **CompCert's interpreter may be run as an oracle**: research use. ("It's a literal doctoral project.")
-5. **The repository is `https://github.com/cerastes-verifier/formalizations`** (private on 2026-12-27; it holds
-   GitHub's `LICENSE` with the BSL-1.0 text and a `.gitignore`).
-6. **The first milestone's contents** (F0 and F1 of section 3) "Looks good".
-7. **A cerastes bug that the lane finds is tracked "much like how we track EDG issues so that they can be
-   referenced and actioned"**: `internal/cerastes_bugs/`, one numbered file each (its README has the format).
-8. **It runs on this workstation** ("You may run locally"): Lean through elan, Cerberus through opam, and a Rocq
-   install only to build CompCert's interpreter, installed by a bootstrap script of the formalizations
-   repository. It reads cerastes's tests and its built `cpfe` and writes nothing in cerastes's tree.
+The owner approved Lean 4, original sources under BSL-1.0 or Apache-2.0 WITH LLVM-exception, an oracle first,
+and component proofs driven by cerastes milestones. Read or cite external sources, write original definitions,
+and keep dependency licenses and externally fetched corpora separate from the published tree. Lean, Mathlib and
+FloatLib are the approved proof dependencies. Use CompCert's interpreter as an external research tool and cite it
+when publishing results obtained with it. Toolchain pins and setup belong to formalizations.
 
-**How it was made.** Five research agents, then readings of my own; each has a full report under
-`internal/pending/formalizations/research/` (its `README.md` says what has changed since they were written):
+- **F0 (K1).** Assess Silicon reports #1045, #1046, #1039, #1016, #656 and #573 against the pinned verifier.
+  Compare the published reproductions and controls with shapes that cerastes emits.
+- **F1 (E2, K2).** Compare the expectations for the 714 C and 67 C++ verified tests with a `main` against independent
+  C interpreters and native runs with sanitizers. Compare native C++ with EDG-lowered C. Confirm disagreements
+  using matching cerastes builds. Generated drivers for other tests are future work.
+- **T1 and T3.** Model the prelude axioms and contract satisfiability (records 0033–0036), and prove the attained
+  minimum for permission families (record 0081 item 1).
+- File confirmed defects under [cerastes bugs](../cerastes_bugs/README.md). Notify the owner immediately of wrong
+  verification. Cerastes remediation belongs to Claude's sessions.
 
-| Report | By | Covers |
-|---|---|---|
-| `internal/pending/formalizations/research/01-cerastes-claims.md` | Opus agent, local reading only | what cerastes's records and encoder claim, the complete trusted list, what today's validation cannot show |
-| `internal/pending/formalizations/research/02-c-semantics.md` | Sonnet agent, web and shallow clones | CH2O, CompCert, Cerberus, K, VST, RefinedC, seL4 and others against M4's features |
-| `internal/pending/formalizations/research/03-cpp-semantics.md` | Sonnet agent, web and a BRiCk clone | BRiCk, Ramananandro, CoreC++, Norrish, K; templates, concepts, overload resolution |
-| `internal/pending/formalizations/research/04-viper-pipeline.md` | Sonnet agent, web and Zenodo artifacts | mechanized Viper semantics, back-end and front-end proofs, SMT trust, testing of verifiers |
-| `internal/pending/formalizations/research/05-floats-libraries-assembly.md` | Sonnet agent, web and two clones | Lean/FloatLib against Rocq/Flocq, library specifications, x86-64 models, the ABI, constant time |
-| `internal/pending/formalizations/research/06-rocq-or-lean.md` | the main session, GitHub API only | Flocq against FloatLib by what cerastes needs; what exists in Lean 4 today |
-| `internal/pending/formalizations/research/07-ramananandro-thesis-holes.md` | the main session, the thesis PDF | what Ramananandro's thesis covers and the holes it states (virtual functions, the free store, temporaries, templates) |
-| `internal/pending/formalizations/research/08-edg-lowering-probe.md` | the main session, one probe run | EDG's own lowering of C++ to C as an oracle route and a reference: what it gives and what it erases |
+The [research archive](../pending/formalizations/README.md) retains coverage surveys, source and licensing
+classifications, and the distinctions between observations and unverified claims. Cerastes question 632 keeps the
+Rocq developments as references and uses Lean with FloatLib for proof work.
 
-Reports 01 to 05 were written before the decisions: they speak of a private folder, several weigh Rocq, and their
-priorities are for the wide reading. All eight use licence classes ([port], [ideas]) that decision 2 replaced, and
-call this note "the README". Their facts stand; where they differ from this note, this note holds.
+## Component units and triggers
 
-**Nothing was built, and one program was run** (the probe of report 08). "Exists" means the files or the paper were read, not that a
-development compiles. Each report marks every fact as read today, from memory, or inferred, and lists what it did
-not read; section 10 collects what matters most. I checked against the sources the claims this plan rests on: the
-four axioms and the one tagged `inhale` in `src/viper`, that the lint runs only in `check.sh`, the six open Silicon
-issues, the pinned Silicon version, CompCert's licence text, BRiCk's `model/opsem` directory and its Lean origin,
-Flocq's operation list, FloatLib's README and trust document, the stated holes of Ramananandro's thesis, how
-cerastes's tests carry their annotations, and that the repositories named as starting points exist.
-
-Difficulty ratings and the order are judgement [inferred], the agents' and mine.
-
-**Who reads this.** The lane's planning sessions, all of it. A cerastes planning session reads the row of its
-milestone in section 4 ("Trigger") and the note this research left in its own file (`m5.md`, `m6-m7.md`, `m8.md`,
-`ma.md`, `m4.8.md`, `s10.md`). The corrections it made to the references are `references.md` section 14.
-
----
-
-## 0. The plan in short
-
-| Step | What | Size | When |
-|---|---|---|---|
-| **F0** | **A check that needs nothing:** try Silicon's six open unsoundness reports against the pinned jar and cerastes's emitted shapes (K1) | days | now |
-| **F1** | **The oracle, the first real task:** run cerastes's tests through independent executable semantics of C (Cerberus, CompCert's interpreter) and through sanitizers, and triage every disagreement (E2, K2). Beside it, two small Lean proofs that also shake down the toolchain (T1, T3) | 1 to 4 weeks; days | next |
-| **Units** | **Components, as cerastes needs them:** one unit per language feature that no reference covers, written at the planning of the milestone that builds it | weeks to months per unit | by trigger (section 4) |
-| — | **Parked:** validating cerastes's own IR and encoder (the wide reading) | months | on the owner's word (section 5) |
-
-**Why the oracle comes first.** Nothing today compares cerastes with an independent semantics of C: tests,
-mutants, goldens and audits all compare it with its authors' expectations (report 01 §F). The oracle needs no
-prover, covers everything M4 already built at once, and every component afterwards plugs into it: a unit's Lean
-semantics is executable, so it becomes one more column beside Cerberus on the same programs.
-
-**What a component unit is.** Four parts:
-
-1. **The semantics** of the feature in Lean, with undefined behaviour as an explicit stuck state, executable.
-2. **The rule** cerastes applies to verify the feature, stated over that semantics.
-3. **The theorem** that the rule is sound for the semantics.
-4. **Example programs**, run through the semantics, the oracle and the compilers (g++, clang, EDG).
-
-Parts 1 and 4 give a precise reference where none exists. Parts 2 and 3 are what validate cerastes: the *rule*,
-not that the implementation emits it on every path. That last gap is what the oracle watches, on examples.
-
-**The component queue, in order of need** (section 4 has each unit in full):
-
-| # | Unit | For | The hole it fills |
-|---|---|---|---|
-| U1 | Compile-time values | M5.0 | no semantics of constant evaluation anywhere; EDG is trusted |
-| U2 | Templates verified once | M5 | Ramananandro: "templates are out of the scope of our work"; BRiCk has syntax and no logic |
-| U3 | Concept-requirement contracts | M6 | nothing formal exists for C++20 concepts, with or without contracts |
-| U4 | C++26 contracts as specifications | beside M6 | no formal semantics of P2900 |
-| U5 | The free store: `new` and `delete` | M7 | Ramananandro: "only features objects with a lifetime controlled by statement blocks" |
-| U6 | References and temporaries | M7 | Ramananandro's languages are 3-address: no temporaries |
-| U7 | Construction and destruction, with contracts | M7 | the order is formalized; no proof rule over it is |
-| U8 | `const` and `mutable`; C++17 evaluation order; lambdas | M7 | BRiCk only, which is ideas only |
-| U9 | Virtual functions | after M7 | Ramananandro: no pure virtual functions, exact argument types, no covariant returns, no proof rule |
-| U10 to U17 | C features M4 already built | on a trigger | CH2O's own holes (`const`, untyped `malloc`), and rules no reference has (no wrapping, leaks) |
-| U18 to U20 | Floats and vlibm; libraries; assembly | their lanes | the C float environment; `<string.h>`; the ABI and the asm template language |
-
----
-
-## 1. Two of the decisions, as rules
-
-### Lean 4
-
-- **Hard dependencies are kept to two:** Mathlib (Apache-2.0) and FloatLib (MIT), on Lean's core (Apache-2.0).
-  Everything else in Lean is weeks or months old (`internal/pending/formalizations/research/06` §3) and is read, or adopted one piece at a time
-  after a look.
-- **The pin follows FloatLib's** (`lean-toolchain`, v4.37.0 today, and its Mathlib revision). It moved one Lean
-  version in three weeks: the proof base is bumped on a schedule or pinned and left behind.
-- **The semantics we write also run.** In Lean a definition the proofs are about compiles to the program that the
-  oracle harness runs.
-- **Nothing is installed yet.** This workstation has no elan, Lake, opam or Rocq (checked 2026-12-27).
-- **cerastes's own pins do not change** (record 0001): the Lean toolchain belongs to the formalizations repository.
-- **For cerastes's notes:** this settles the open half of question 632 (the prover for the facts Z3 cannot prove:
-  Lean, with FloatLib). Its other half stands: the Rocq semantics (BRiCk, CH2O, Ramananandro) remain the
-  references that records argue against.
-
-### Published under BSL-1.0 or Apache-2.0 WITH LLVM-exception, as vlibc, vlibm and vlibcpp are
-
-Every file of the repository carries `SPDX-License-Identifier: BSL-1.0 OR Apache-2.0 WITH LLVM-exception`, and the
-repository gets `LICENSE-APACHE` and `LICENSE-BSL` in the libraries' wording ("available under the Apache License
-v2.0 with LLVM Exceptions, or, at your option, under the Boost Software License 1.0"). Today it holds GitHub's
-`LICENSE` with the BSL text only: the first commit of F1 replaces it.
-
-**What "everything" means for sources** (my reading, not legal advice): we can offer under both licences only what
-we wrote. A file adapted from someone else's BSD, MIT or Apache file would carry that licence as well. So
-**nothing is ported, whatever its licence**: every source is read, cited and restated in our own definitions, and
-only dependencies and tools are used as they are. Three classes, and each unit marks its sources with them.
-
-| Mark | Class | What we may do | Sources |
-|---|---|---|---|
-| **[dep]** | a dependency | import it; it keeps its own licence and is never copied into the tree | Lean core and Mathlib (Apache-2.0); FloatLib (MIT; its `third_party/` has licences of its own, to check at the pin); later, after a look: `lean-hardware-float`, `lean-verified-asm`, `lean-c-frontend` (Apache-2.0), `kraken` (MIT), iris-lean (Apache-2.0), Sail's output (Sail BSD-2; sail-x86 MIT) |
-| **[read]** | everything else | read it and cite it; state our own definitions from the paper, the standard or the idea; **never translate or adapt its files** | *permissive:* EDG itself (Apache-2.0 WITH LLVM-exception): its lowering phase and the documentation of it; Cerberus (BSD-2) and cerberus-lean; RefinedC and Caesium (BSD-3); CH2O's Coq files (BSD-3 text); VST (BSD-2); the seL4 C parser files (BSD); the Isabelle AFP entries (BSD): `IEEE_Floating_Point`, the package logic, unbounded separation logic, CoreC++; K (NCSA); VeriFast, ACSL by Example, LAProof, Alive2 (MIT); s2n-bignum (Apache-2.0 OR ISC OR MIT-0); Vale in hacl-star, Vermilion (Apache-2.0); Safe C. *Copyleft, restricted or unlicensed:* BRiCk (LGPL-2.1 with a network addendum; two files AGPL-3.0); CompCert's sources (INRIA Non-Commercial; some files LGPL-2.1 dual); Flocq, VCFloat2 (LGPL-3.0+); CoqInterval (CeCILL-C); the Isabelle Viper developments, `viper-roots` and the Zenodo artifacts (MPL-2.0); Prusti, Gobra, Nagini, VerCors (MPL-2.0); VerKer (GPL-3.0); Crane (LGPL-2.1); Ramananandro's Coq archive and `robobryce/cpp-lean` (no licence granted); the Featherweight Go artifact (no derivatives); `Certora/clean` (CompCert's licence); CH2O's thesis text (CC BY-SA 4.0); the ISO standards (cite clauses, copy no text) |
-| **[tool]** | a program we run | run it; its output is evidence, not part of the tree | Cerberus, sanitizers, Z3, cvc5, TestFloat, the CPU, g++ and clang, EDG's stock `cpfe`; CompCert's interpreter `ccomp -interp`, as research use (decision 4) |
-
-Consequences worth stating once:
-
-- **The working rule** [inferred]: whoever writes a formalization works from the paper and the standard, not with
-  a [read] source open; a reader may first write a prose note of the idea, as cerastes's records do. A Lean file
-  that follows a source file definition by definition is a translation. With a permissive source a slip costs a
-  notice in one file; with BRiCk's AGPL files or CompCert's it costs the tree its licence. This is the rule
-  cerastes already applies to VerCors and BRiCk, now for every source.
-- **Test programs of other projects are inputs, not content** (assumed): the harness fetches CH2O's `tests/`,
-  Cerberus's suites and K's tests into its build directory at a pinned commit and commits none of them. CH2O's
-  examples are taken from its repository (BSD-3), not from the thesis text (CC BY-SA). The GPL `gcc-torture` suite
-  inside Cerberus may be run and never enters the tree.
-- **cerastes's own tests** are read in place from the cerastes checkout; none is copied.
-- **Two labels to distrust.** `Beneficial-AI-Foundation/FloatSpec` is labelled Apache-2.0 but is a port of Flocq
-  (LGPL-3.0+), and `Certora/clean` is a port of CompCert under CompCert's licence. Neither becomes a dependency.
-- **CompCert's interpreter** [read today, CompCert `LICENSE`]: article 2 grants use "solely for educational,
-  research, or evaluation purposes". In return: cite CompCert "in any publication or presentation containing
-  research results obtained in whole or in part through the use of the Software" (article 6); no use "in
-  connection with any activities which purpose is to procure a commercial gain" (article 3), so the harness keeps
-  `ccomp` optional.
-
----
-
-## 2. How to read the rest
-
-**Kind.** **O** = executable oracle or differential harness (evidence, no prover). **L** = ledger (a table that is
-kept). **S** = statement: definitions and the theorem's statement, on paper or in Lean, no proof. **P** =
-machine-checked proof.
-
-**Difficulty**, for one person fluent in Lean; add a learning cost otherwise. Work done by agents may go faster;
-nobody has measured that here.
-
-| | Means |
-|---|---|
-| D1 | days: transcribe or port existing definitions or example programs; a finite check |
-| D2 | 1 to 4 weeks |
-| D3 | 1 to 3 months |
-| D4 | more than 3 months, or research-level: no approach to copy |
-
-**Exposure.** **U** = if the rule were wrong, a wrong program could verify, and Silicon cannot notice. **FC** = a
-mistake would refuse a right program (fail closed).
-
-**IDs.** The letters with numbers (K1, E2, T1, G4, X2, N5 ...) name single pieces of work and are stable: the
-reports and `internal/pending/formalizations/research/06` use them. A unit (U1 ...) groups the pieces that belong to one language feature.
-
-**Deliberately absent:** loops' automatic invariants, the placement of `fold` and `unfold`, kept walks and trigger
-choices. Silicon checks what the encoder emits there, so a mistake fails closed (report 01 §H).
-
----
-
-## 3. Steps 0 and 1: before any component
-
-**The first milestone, accepted by the owner (decision 6):** F0; F1's spike; the first harness over the 781
-programs with a `main`; the native-against-lowered comparison of the 67 C++ tests; the two small proofs T1 and T3.
-**Done when** every disagreement is triaged as a finding (a file in `internal/cerastes_bugs/`), a deliberate
-strictness (a row of the ledger), or a limit of the oracle. Generated drivers for the tests without a `main` are a
-second milestone. Its plan is not written yet: `.claude/plans/mf-f1-oracle.md` when it is.
-
-### F0 (step 0). K1: Silicon's open unsoundness reports (D1, no build)
-
-Run the reproducers of six open reports on the pinned jar (`v.26.08-release`, `6b540aa4`), then try each in the
-shape cerastes emits. All six are open on 2026-12-27; none is mentioned in cerastes's handoff, notes, records,
-status log or questions log (grep).
-
-| Issue | Says | Where cerastes emits the feature |
-|---|---|---|
-| #1045 (2026-12-23) | a function's postcondition can be used to prove itself | `pf_`/`pg_` functions with `ensures` (records 0062, 0069) |
-| #1046 (2026-12-23) | `wildcard` is assumed smaller than infinitely many amounts | 0062 item 12; getters' `unfolding acc(P, wildcard)` |
-| #1039 (2026-11-28) | snapshot maps in functions are unconditionally defined | functions over predicates and quantifiers |
-| #1016 (2026-10-05) | a guarded function call inside a wand is evaluated without its guard | kept walks (0077) |
-| #656, #573 | `old` in wands in postconditions; the package footprint | 0077 |
-
-### F1 (step 1). The oracle (E2 with K2; D2): the first real task
-
-**What it is.** A harness that runs cerastes's existing tests through programs that execute C independently of
-cerastes, and compares verdicts.
-
-| Oracle | Class | Good for | Not for |
-|---|---|---|---|
-| **Cerberus** (C11, maintained) | [tool] | the primary oracle: undefined behaviour of memory, pointers, uninitialized reads, unsequenced races. Its defaults are permissive, so each rule runs under the strict switch it needs: `strict_reads`, `strict_pointer_relationals`, `strict_pointer_equality`, `strict_pointer_arith` | C++; leaks (no report found); whether it accepts cerastes's C23 spellings is not known |
-| **`ccomp -interp -all`** | [tool], optional | a second, independent opinion on memory and pointers, exploring evaluation orders | overflow (it wraps signed arithmetic), unsequenced races (it reports none), general `switch`. Building it needs a Rocq toolchain, for the tool only |
-| **Sanitizers** (`-fsanitize=undefined,address`, and clang's unsigned-overflow check since cerastes reports unsigned wrap) | [tool] | both C and C++; fast; leaks (LeakSanitizer); the oracle for C++ undefined behaviour | anything a sanitizer does not instrument: unsequenced races, most provenance rules |
-| **EDG's own lowering to C** (the stock `build/edg/bin/cpfe` with `--gen_c_file_name`; the owner's suggestion, probed in `internal/pending/formalizations/research/08`) | [tool]; EDG is under cerastes's licence | a second executable route for every C++ test: compile natively with g++ and clang, and through EDG's C, and compare what the programs do. That checks the front end cerastes trusts against other compilers on every test. It also shows what EDG decided: the overload selected, the constant computed | **what is undefined in C++**: lowering erases it. In the probe, reading a destroyed temporary is a `stack-use-after-scope` natively and runs clean as lowered C. It shares EDG's reading with cerastes, so it is not independent of the front end. Its output is GNU C in the Itanium ABI (tables of `long` cast to functions), so Cerberus is unlikely to take it as it stands: not tried |
-
-**What it has to work on** (counted by grep today):
-
-- 3,408 test files expect `verified`; **781 of them have a `main`** (714 `.c`, 67 `.cpp`) and run as they are.
-  1,172 must-fail files have a `main`.
-- The annotations do not get in the way: 11,567 test files write them through the `CERASTES_*` macros and only 82
-  through raw `[[cerastes::...]]` attributes, and `include/cerastes.h` defines the macros empty for a compiler
-  that does not know the attributes.
-- `scripts/run_contracts.py --sweep` already builds every `verified` test with a `main`: the precedent for the
-  harness's selection and build step.
-
-**What its verdicts mean.**
-
-- **A `verified` program in which an oracle reports undefined behaviour is a finding.** This is the strong
-  direction: cerastes claims there is none on any run.
-- **A must-fail program in which the oracle is silent is only information.** Verification fails for some input;
-  one run of `main` may not reach it. The harness records whether the reported line was executed.
-- **A disagreement that is deliberate becomes a row of a ledger** (E1): cerastes is stricter than the standard on
-  purpose (no wrapping, the pointer rules). That ledger of rules against references grows out of the triage; it is
-  not written up front.
-
-**In increments.**
-
-1. **Spike (days).** Build Cerberus; run about twenty tests from different areas and CH2O's own test programs
-   through it; find what it refuses. This settles whether Cerberus can be the primary oracle. In the same spike:
-   the 67 verified `.cpp` tests natively and through EDG's lowering, compared; and one lowered file offered to
-   Cerberus, as it is and with EDG's cfront-like ABI.
-2. **Harness, first version (1 to 2 weeks).** The 714 verified `.c` programs with a `main` under Cerberus and the
-   sanitizers, the 67 `.cpp` under the sanitizers, `ccomp` where it is installed; a verdict table; every
-   disagreement triaged as a finding, a recorded strictness, or a limit of the oracle.
-3. **Drivers (later, the larger part).** Most tests have no `main`. A generated driver calls the function from
-   states that satisfy its `requires`; this is where the oracle's coverage grows from 781 programs towards 3,408.
-4. **Plug-ins.** Each component's executable Lean semantics is added as a column, which also tests the semantics.
-
-**Seeds beyond cerastes's own tests:** [read] CH2O's `tests/` (24 defined, 26 undefined, and Ellison's), Cerberus's
-provenance suite, K's tests. The spike `references.md` §6 recommends (CH2O's examples as tests) is this.
-
-**What it cannot show.** One input and, outside `ccomp -all` and Cerberus's exhaustive mode, one evaluation order.
-C++ has no executable reference semantics at all (K's is unmaintained since 2022). Until a C++ unit exists, the
-oracle there is the compilers with sanitizers for what is undefined, and EDG's lowering for whether the front end
-reads the program as the other compilers do.
-
-**Where it lives:** in the formalizations repository, reading cerastes's tests in place (assumed; the owner
-did not object). Moving it into cerastes's `scripts/`, where `check.sh` could run it, would be a change to
-cerastes for a cerastes planning session.
-
-**What a finding becomes.** A `verified` program with undefined behaviour, or a Silicon report that reproduces in
-an emitted shape, is a wrong verification: it goes to the owner at once and gets a file in
-`internal/cerastes_bugs/`. The fix is a cerastes session's. A report for upstream Silicon is drafted there for the
-owner to file.
-
-### Beside step 1: two small proofs (T1, T3; days)
-
-Worth doing while the Lean toolchain is first set up, because they are small and guard against the one failure in
-which everything verifies.
-
-| ID | What | Why now | D |
-|---|---|---|---|
-| **T1** | **A model of the trusted prelude.** Mechanize the paper model of records 0033 to 0036 (`Ref` as `null` or `loc(Block, Int)`, `Block` as allocated or `member(Ref, Int)`), pick the values it leaves open, and prove the four axioms and the `unique` globals hold in it; then show each family of bodiless methods (`alloc_*`, `zero_arr_*`, `copy_arr_*`, `alloc_struct_*`, `program_start`, the typed views, `fnptr_ext_*`) has a satisfiable contract | an inconsistency in the prelude makes every program verify; today it is checked by `assert false` runs over 16 subsets. Ours alone: two inductive types in plain Lean | D1 to D2 |
-| **T3** | **The least-share lemma** of record 0081 item 1: a finite non-empty family of permission amounts has an attained minimum | it justifies the encoder's only `inhale` (`emit.cpp:552`); [dep] Mathlib | D1 |
-
----
-
-## 4. Step 2: the components, as cerastes needs them
+Each unit defines the feature's executable semantics, states cerastes's verification rule, proves that rule under
+the stated model, and supplies examples for the oracle and compilers. The trigger is when to plan the unit. D1 is
+days, D2 is one to four weeks, D3 is one to three months, and D4 is longer or research-level.
 
 Each unit has the four parts of section 0: semantics, rule, theorem, examples. "Trigger" is when it is written.
 
@@ -343,9 +89,7 @@ proving them from Mathlib's reals is D1 to D2. One of them needs repair first [i
 returns `int`, and `real_ceiling_gt_lemma` gives `real_ceiling(a) > real_ceiling(b)` whenever `a - b >= 1`, for all
 reals; with a bounded `int` that set of lemmas is inconsistent.
 
----
-
-## 5. Parked: validating cerastes's own IR and encoder
+## Parked work
 
 The wide reading of "validate cerastes's behaviour". Not planned; kept because the components do not replace it:
 a unit validates a rule, and the main unsound failure is an obligation the encoder never emits (report 01), which
@@ -373,110 +117,12 @@ only the oracle (on examples) or these items (in general) can see. Reports 01 an
 is a model in Isabelle, not a proof about the Scala code), the termination plugin, Z3's answers, EDG's IL, the
 user's compiler. The levers are K1, E5 and upstream reports.
 
----
+## Decisions still open
 
-## 6. What the references cover, and what they leave
+The owner deferred these until the first component.
 
-| Area | In `plan.md`'s references | Found beyond them | Ours |
-|---|---|---|---|
-| C memory and pointers | CH2O (strictest written arbiter; stale: last push 2022-02) | CompCert's memory model; Cerberus (executable, maintained; C11) and its Lean port (a prototype); Caesium in RefinedC (active); seL4's parser with AutoCorres2; K (stale) | U10; R3 (parked) |
-| C arithmetic | — | every semantics wraps unsigned; CompCert wraps signed too | U13 |
-| Sequencing | CH2O | Krebbers POPL 2014; Cerberus and K report unsequenced races | U14 |
-| `const`; untyped allocation; leaks | — (CH2O lists the first two as not covered) | VSTlib's allocator specification; no reference treats leaks | U11, U12 |
-| C23 | — | no mechanized C23 semantics; no mechanization of TS 6010 (provenance) | U17 |
-| C++ objects, construction, evaluation order | BRiCk; Ramananandro | BRiCk now has an operational model with an adequacy proof, ported from a Lean original that is not public; CoreC++ for multiple inheritance | U6 to U8 |
-| The free store; temporaries | — (stated future work in Ramananandro's thesis) | BRiCk | U5, U6 |
-| Virtual functions | Ramananandro (with the holes of `internal/pending/formalizations/research/07`) | CoreC++; BRiCk | U9 |
-| Templates verified once | — | BRiCk has template syntax and no logic over it; Siek and Taha and Norrish model instantiation only | U2 |
-| Concepts with contracts | — | nothing formal for C++20 concepts as standardized | U3 |
-| Overload resolution, constant evaluation, C++26 contracts | — | K executes overload resolution; nothing for `constexpr` or P2900 | U1, U3, U4 |
-| Viper's semantics | — (no soundness proof of any Viper front end's encoding was found) | Isabelle/HOL only: POPL 2025, PLDI 2024, `viper-roots`, the OOPSLA 2026 state encodings | Z0, Z1 (parked) |
-| cerastes's IR and encoder | — | — | R1, R5, Z2 (parked) |
-| IEEE arithmetic and `<math.h>` | FloatLib | Flocq and its tools (Rocq); the AFP entry with the only SMT-LIB model (Isabelle); `lean-hardware-float` for x87, MXCSR and FMA; VSTlib `spec_math.v` | U18 |
-| The C and C++ libraries | — | VST strlib and allocator; ACSL by Example; VerKer; brick-libcpp | U15, U19 |
-| x86-64 | `references.md` §12 (about 45 entries) | sail-x86 confirmed; s2n-bignum's model has leakage events and ABI register sets; `kraken` and `lean-verified-asm` in Lean | U20 |
-
----
-
-## 7. Decisions still open
-
-None blocks the first milestone. The owner, 2026-12-27: these three "can wait until the first component".
-
-**1. The axiom policy.** FloatLib accepts only Lean's three standard axioms in library proofs and lists everything
-else it trusts in a `TRUST.md`. `bv_decide`, the natural tool for U13 and U20, adds one for compiled checking
-[from memory]. *Suggested:* the three axioms everywhere, `bv_decide`'s extra one only in named modules, and a
-`TRUST.md` of our own from the first commit.
-
-**2. The working rule for sources** (section 1): whether it is strict enough, given that agents will do much of
-the writing; and whether other projects' test programs may be committed under a marked directory instead of
-fetched.
-
-**3. Whether anything of section 5 is un-parked.** My suggestion would be T5 and E3 only, when M4.8 is planned.
-
----
-
-## 8. Sources, by class
-
-Nothing has been downloaded. No source enters the repository's tree: dependencies are fetched by Lake, tools are
-installed by the bootstrap script, and everything marked [read] is read where it is.
-
-| Class | Source | For | Where |
-|---|---|---|---|
-| [tool] | Cerberus; the sanitizers; `ccomp -interp` | the oracle | https://github.com/rems-project/cerberus; https://github.com/AbsInt/CompCert |
-| [tool], [read] | EDG: the stock `cpfe` with its C-generating back end; `doc/source/lower_il.rst`; `lib_src` | the oracle's second route for C++; U5 to U9 | cerastes's `third_party/edg` (built as `build/edg/bin/cpfe`) |
-| [dep] | Mathlib | T3, U13, U19, the reals | https://github.com/leanprover-community/mathlib4 |
-| [dep] | FloatLib | U18 | https://github.com/lean-dojo/FloatLib |
-| [dep], after a look | `lean-hardware-float`; `kraken`, `lean-verified-asm`, `lean-c-frontend`, `lean-verified-c-compiler` | U18; U20 | https://github.com/kim-em |
-| [dep], after a look | Sail and sail-x86 | U20 | https://github.com/rems-project/sail; https://github.com/shina-lab/sail-x86 |
-| [read] | CH2O (Coq files and `tests/`) | the oracle's seeds; U10, U14, U16 | https://github.com/robbertkrebbers/ch2o |
-| [read] | RefinedC (Caesium) | U10, U13, U16 | https://gitlab.mpi-sws.org/iris/refinedc |
-| [read] | VST and VSTlib | U12, U15, U18 | https://github.com/PrincetonUniversity/VST |
-| [read] | AFP: `CoreC++`, `IEEE_Floating_Point`, `Package_logic`, `Separation_Logic_Unbounded` | U9; U18; Z0, Z1 | https://www.isa-afp.org |
-| [read] | K's C and C++ semantics | the oracle's seeds; U3 | https://github.com/kframework/c-semantics |
-| [read] | s2n-bignum; Vale's specifications; Alive2 | U20 | https://github.com/awslabs/s2n-bignum; https://github.com/hacl-star/hacl-star (`vale/specs`) |
-| [read] | ACSL by Example; Vermilion | U15; U18 | their repositories |
-| [read] | BRiCk; Ramananandro's thesis, papers and archive | U5 to U9 | https://github.com/SkylabsAI/BRiCk; http://gallium.inria.fr/~tramanan/cpp/ |
-| [read] | CompCert's sources | U10, U18 | https://github.com/AbsInt/CompCert |
-| [read] | Dardinier's thesis artifact; `viper-roots`; the OOPSLA 2026 artifact | section 5, through the papers | Zenodo 17120271; https://github.com/viperproject/viper-roots; Zenodo 22228778 |
-| [tool] | TestFloat; cvc5; the CPU | U18; E5; U20 | https://github.com/ucb-bar/berkeley-testfloat-3 |
-
-Each report's catalogue has the full list with licences and dates.
-
----
-
-## 9. What this research corrected or added in cerastes's notes
-
-Applied on 2026-12-27, in the commit that added this note: `internal/notes/references.md` section 14 (thirteen
-items on BRiCk, Ramananandro's thesis, CH2O, CompCert's licence, the assembly references, FloatLib, EDG's
-lowering and Silicon's open reports), a note in each of `m5.md`, `m6-m7.md`, `m8.md`, `ma.md`, `m4.8.md` and
-`s10.md`, an addendum to question 632, and `plan.md`'s section MF with three one-line notes.
-
----
-
-## 10. Not confirmed
-
-The plan does not depend on any of these, but the items that use them should check first.
-
-- **Nothing was built:** not Cerberus on cerastes's C23-style tests (step 1's spike is exactly this), not FloatLib
-  or its adapter, not Silicon with cvc5, not sail-x86's Lean output.
-- **EDG's lowering was run once, on one 21-line probe.** Not tried: Cerberus or `ccomp` on lowered C, EDG's
-  cfront-like ABI, a configuration without GNU extensions, EDG's own runtime library, any program that includes a
-  system header. `lower_il.rst` was read in its headings and three sections only.
-- **The Lean sources named "after a look" were not read beyond their READMEs:** `lean-hardware-float`, `kraken`,
-  `lean-verified-asm`, `lean-c-frontend`, `lean-verified-c-compiler` (all created 2026-12-12), cerberus-lean,
-  iris-lean. FloatLib's chapter on limitations and its sources were not read, only its README and `TRUST.md`.
-- **Read only in part:** Ramananandro's thesis (its introduction, future-work sections and one rule, of 351
-  pages); the OOPSLA 2026 state-encodings paper (abstract and introduction); the sail-x86 paper (two pages);
-  cerastes's `encoding.md` §3 and §8 and the bodies of `encode.cpp`, `lower.cpp` and `check.cpp` (not read: report
-  01's rule statements come from the records, about 25 of them by headings only).
-- **From memory or search summaries:** the K, VST and seL4 columns of report 02's coverage matrix; Siek and Taha
-  (never obtained); the Appel and Naumann allocator; CORE-MATH's licence and coverage; the extra axiom behind
-  `bv_decide`; that Cerberus has an exhaustive mode.
-- **The licence reading of section 1 is mine, not legal advice**, and so is the conclusion that dual licensing
-  rules out ported material. A dependency's licence is checked at its pin (FloatLib's `third_party/` above all).
-- **"Not found" is not "does not exist":** the searches were web searches, with no digital-library or
-  citation-graph search. This matters most for U3 (concept contracts), `printf`, `strtol` and `qsort`.
-- **The test counts are greps** (`// expect:` lines; `int main(` at the start of a line), not the harness's own
-  selection.
-- **Report 01's reading of `cerastes_sqrt`** (the ceiling lemma) was not run.
-- **Difficulty ratings** are estimates by the agents and me.
+1. The standing Lean axiom policy, including whether named modules may use the compiled-checking trust
+   associated with `bv_decide`. Keep the theorem dependencies and the trust inventory explicit.
+2. Whether the rules for authors and source provenance need tightening, and whether to allow marked,
+   separately licensed external test programs in the tree instead of fetching them.
+3. Whether to reopen any parked work. The research proposes T5 and E3 for M4.8 planning.

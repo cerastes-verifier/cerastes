@@ -24,7 +24,7 @@ to the handoff.
 | `m4.8-triage.md` | the triage of `m4.8.md` (2026-12-24, by reading only): each entry done, M4.8, M8, S9 or the owner's to say; what to run again; read it first when M4.8 is planned |
 | `m5.md`, `m6-m7.md` | M5.0, M5 (the session designs of 2026-10-20), M6, M7 |
 | `m5b.md` | M5b The EDG fork and the pin move (both done, 2026-12-26): the open audit findings with their homes, what the fork's events carry, M8's list of EDG differences, what M5 owes |
-| `formalizations.md` | MF, the formalizations lane (opened 2026-12-27): the owner's decisions (Lean 4; BSL-1.0 or Apache-2.0 WITH LLVM-exception; components as cerastes needs them; the oracle first), rows F0 and F1, the component units U1 to U20 each with its trigger by milestone, what is parked; its reports: `internal/pending/formalizations/`; the bugs it finds: `internal/cerastes_bugs/` |
+| [formalizations.md](formalizations.md) | MF decisions, component triggers U1–U20 and parked work. [Research archive](../pending/formalizations/README.md) · [cerastes bugs](../cerastes_bugs/README.md) |
 | `ma.md` | MA, the assembly lane (planned 2026-12-26): its rules beside the critical path, the hooks in shared files, and for each row A1 to A8 the scope, what is trusted, the spikes of its planning (A1 and A2 are planned: each section points at its plan, and section 1 holds what the plannings read); its references are `references.md` section 12 |
 | `m8.md` | M8: the known entries, the forms deferred from M4.5e2, M4.5e3 and M4.5e4 (moved by decision 2), known gaps |
 | `s13.md` | S13 Deeper automatic folds: done (2026-12-24) but for the joint full check; a pointer to its plan and record |
