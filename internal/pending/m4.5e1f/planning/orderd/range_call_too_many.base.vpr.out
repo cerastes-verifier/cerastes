@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 10.62s:
+  [0] Assert might fail. Assertion offset_of(t__4) + t__5 <= len(block_of(t__4)) might not hold. (range_call_too_many.base.vpr@255.10--255.240)
+

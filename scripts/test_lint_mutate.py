@@ -2878,6 +2878,114 @@ class ChainClassTests(unittest.TestCase):
             self.assertEqual(lm.generate(f.read_text().split("\n"), lm.CHAIN_CLASSES, "trusted", None), [], f.name)
 
 
+class OrderDClassTests(unittest.TestCase):
+    """Record 0081 item 4 (order D) over `testdata/orderd` (its README): a call of a function that owns a range over structures at an offset writes that range's marked rows in front of its shape
+    row.  The class moves each behind it, the callers' classes mutate the rows where they stand, and the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "orderd"
+    FILES = ("ranges", "element")
+
+    def lines(self, name, data=None):
+        return ((data or self.DATA) / f"{name}.vpr").read_text().split("\n")
+
+    def muts(self, cls, lines, scope="contracts"):
+        return [m for m in lm.generate(lines, frozenset({cls}), scope) if m.cls == cls]
+
+    def test_the_class_is_outside_the_callers_slice(self):
+        self.assertEqual(lm.ORDERD_CLASSES, frozenset({"orderd-row-behind-shape"}))
+        self.assertTrue(lm.ORDERD_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.ORDERD_CLASSES & lm.CALL_CLASSES)
+
+    def test_each_row_in_front_is_moved_behind_the_shape_row(self):
+        for name in self.FILES:
+            lines = self.lines(name)
+            muts = self.muts("orderd-row-behind-shape", lines)
+            with self.subTest(name):
+                self.assertEqual(len(muts), 4)
+                for m in muts:
+                    (n,), ((after, text, source),) = tuple(m.drops), m.inserts
+                    self.assertEqual((text, source, m.carry), (lines[n - 1], n, True))
+                    self.assertLess(n, after)
+                    self.assertIn("<= len(block_of(t__0)))", lines[after - 1])
+                self.assertEqual(self.muts("orderd-row-behind-shape", lines, "trusted"), [])
+        # a range of cells has no row in front
+        self.assertEqual(self.muts("orderd-row-behind-shape", self.lines("e2c3b2_call_owns_ok", self.DATA.parent / "part_c")), [])
+
+    def test_the_callers_classes_mutate_the_rows_in_front(self):
+        for name in self.FILES:
+            lines = self.lines(name)
+            front = {n for m in self.muts("orderd-row-behind-shape", lines) for n in m.drops}
+            with self.subTest(name):
+                self.assertEqual(front, front & {m.line for m in self.muts("call-row-offset-dropped-lo", lines)})
+
+    def test_the_real_lint_refuses_every_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in self.FILES:
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
+            classes = ",".join(sorted(lm.CALL_CLASSES | lm.ORDERD_CLASSES))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+
+
+class LeastClassTests(unittest.TestCase):
+    """Record 0081 item 7's classes over `testdata/least` (the least statement): every class generates its mutants and the lint refuses each one by item 7's own rule."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "least"
+    FILES = ("scalars", "matrix")
+
+    def test_every_class_generates_and_item_7_refuses_every_mutant(self):
+        import lint_viper as lv
+        counts: collections.Counter = collections.Counter()
+        for name in self.FILES:
+            lines = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n")
+            map_text = (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [], name)
+            self.assertEqual(lm.generate(lines, lm.LEAST_CLASSES, "trusted", map_text), [])
+            for m in lm.generate(lines, lm.LEAST_CLASSES, "contracts", map_text):
+                counts[m.cls] += 1
+                text, mapped = lm.apply(lines, map_text, m)
+                self.assertNotEqual(text, "\n".join(lines), (name, m.cls, m.desc))
+                problems = lv.lint_vpr(text, mapped, "F")
+                self.assertTrue(any("record 0081" in p for p in problems), (name, m.cls, m.desc, [p[:200] for p in problems[:4]]))
+        self.assertEqual(set(counts), lm.LEAST_CLASSES, counts)
+        # two statements in each file; an inner bound only in `matrix`
+        self.assertEqual(counts["least-guard-dropped"], 4, counts)
+        self.assertEqual(counts["least-marked-row"], 4, counts)
+        self.assertEqual(counts["least-binding-first-slot"], 4, counts)
+        self.assertEqual(counts["least-inner-bound"], 4, counts)
+
+    def test_a_structure_copys_statements(self):
+        # record 0081 item 5: `copy` has six groups of two statements over `[0, N)`, each with its binding, marked rows and `copy_arr_<t>`; its cells have no inner binder
+        import lint_viper as lv
+        lines = (self.DATA / "copy.vpr").read_text(encoding="utf-8").split("\n")
+        map_text = (self.DATA / "copy.vpr.map").read_text(encoding="utf-8")
+        self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [])
+        counts: collections.Counter = collections.Counter()
+        for m in lm.generate(lines, lm.LEAST_CLASSES, "contracts", map_text):
+            counts[m.cls] += 1
+            text, mapped = lm.apply(lines, map_text, m)
+            self.assertNotEqual(text, "\n".join(lines), (m.cls, m.desc))
+            problems = lv.lint_vpr(text, mapped, "F")
+            self.assertTrue(any("record 0081" in p for p in problems), (m.cls, m.desc, [p[:200] for p in problems[:4]]))
+        self.assertEqual(set(counts), lm.LEAST_CLASSES - {"least-inner-bound"}, counts)
+        for cls in ("least-guard-dropped", "least-witness-range", "least-binding-first-slot", "least-marked-row"):
+            self.assertEqual(counts[cls], 12, (cls, counts))
+
+    def test_the_classes_are_twenty_and_stand_apart(self):
+        self.assertEqual(len(lm.LEAST_CLASSES), 20)
+        self.assertTrue(lm.LEAST_CLASSES <= set(lm.CLASSES))
+        for other in (lm.LEND_CLASSES, lm.HELD_CLASSES, lm.WINDOW_CLASSES, lm.S16_CLASSES, lm.KEPT_CLASSES, lm.RETURN_UNFOLD_CLASSES, lm.RO_CAST_CLASSES, lm.CALL_CLASSES):
+            self.assertFalse(lm.LEAST_CLASSES & other)
+
+
 class RoCastClassTests(unittest.TestCase):
     """The classes of RO5's one admitted store (record 0078 item 3), over `testdata/ro_cast/`: each class generates its mutants and the lint refuses every one by RO5."""
 

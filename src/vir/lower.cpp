@@ -2770,6 +2770,11 @@ private:
         int nbind_leaf {0};
         // record 0078 item 2: the locals `fz__<n>` the freeze of a structure binds its array members' first slots to (a counter of their own, for the same reason); each assigned once
         int nfreeze {0};
+        // record 0081: the least statements written so far (their locals `lm__<n>`, `lw__<n>` take a counter of their own); whether the function may hold a range unevenly (item 2: its body
+        // calls a function whose contract keeps a share); whether the statement being lowered is inside a kept walk's loop, where the first slot stays (item 3)
+        int nleast {0};
+        bool uneven {false};
+        bool in_walk {false};
         // record 0078 item 2: the slots that `alloc_arr_<t>` was asked for, by local array: a freeze's call names exactly as many
         std::map<const Var*, unsigned long long> alloc_slots;
         // Decision 0019: the locals declared without an initializer (by Var::id) each get a ghost flag `d_<name>`, true exactly
@@ -8440,7 +8445,29 @@ private:
                                           : (s.expr->a != nullptr ? place_text(*s.expr->a) : std::string())};
         const std::string dst_text {place_text(*s.addr)};
         const std::string rd_name {new_temp(low::LType::Perm)};
-        assign(out, rd_name, min_perm(value_perm(st, *at.element), flag_perm(st, *at.element)));
+        // record 0081 item 5: after a keeping call the share may differ from element to element: the least of each field over the member's elements, not the first slot's.  The statements
+        // stand directly before `rd`'s binding
+        // the destination's own atom is left out of the count only where both places name an object each, and two different ones: the source's own atom counts
+        const int into {copy_object(s.addr)};
+        const int from {copy_object(s.expr)};
+        const int destination {into != kCopyLocal && from != kCopyUnknown && from != into ? into : kCopyUnknown};
+        if (fn_.uneven && !fn_.in_walk && !may_be_read_only_place(s.expr) &&
+            !many_field_atoms({cell_suffix(*at.element)}, destination))
+        {
+            auto least = [&](const std::string& field)
+            {
+                const E row {range_perm(st, low::int_lit("0"), low::int_lit(n_text), field)};
+                return least_statement(out, low::int_lit(n_text), row, field, false, false);
+            };
+            // one after the other: the statements are numbered and written in this order
+            const E v {least("v_" + sfx)};
+            const E d {least("d_" + sfx)};
+            assign(out, rd_name, min_perm(v, d));
+        }
+        else
+        {
+            assign(out, rd_name, min_perm(value_perm(st, *at.element), flag_perm(st, *at.element)));
+        }
         const E rd {low::var(rd_name)};
         const std::string held {"copies " + quoted(src_text, "an array member") +
                                 ", whose elements the function may not hold (a callee may have kept them)"};
@@ -13107,6 +13134,249 @@ private:
     bool is_element_site(const AtomSite& site) const
     {
         return site_is_range(site) && !site_array(site) && range_atom_is_element(*site.atom);
+    }
+    // ---- record 0081 items 2 and 3: where the least share over a range is written ----
+
+    // Item 2: whether the contract of `c` keeps a share: an atom over cells in its `requires` has no unguarded partner in the `ensures` (the partner relation of `gives_back_reads`:
+    // `atom->amount == j`).  An `owns` atom with no partner keeps one only where a read atom of the `ensures` has no partner of its own (it gives the block back under `reads`).  A guarded pair
+    // counts as keeping: wider, which item 2 allows
+    bool keeps_share(const Function& c)
+    {
+        if (c.pure)
+        {
+            return false;
+        }
+        const FnAtoms& fa {atoms_of(c)};
+        const size_t nreq {static_cast<size_t>(fa.nreq)};
+        auto reads = [&](size_t i)
+        {
+            const AtomKind k {fa.sites[i].atom->atom};
+            return k == AtomKind::Reads || k == AtomKind::ReadsRange;
+        };
+        bool given_as_read {false};
+        for (size_t z {nreq}; z < fa.sites.size(); ++z)
+        {
+            given_as_read = given_as_read || (reads(z) && fa.sites[z].atom->amount >= fa.nreq);
+        }
+        for (size_t j {0U}; j < nreq; ++j)
+        {
+            const AtomKind k {fa.sites[j].atom->atom};
+            const bool owns {k == AtomKind::Owns || k == AtomKind::OwnsRange};
+            if (!reads(j) && !owns)
+            {
+                continue;
+            }
+            bool returned {false};
+            for (size_t z {nreq}; z < fa.sites.size(); ++z)
+            {
+                returned = returned || (fa.sites[z].atom->amount == static_cast<int>(j) && fa.sites[z].guards.empty() &&
+                                        fa.sites[j].guards.empty());
+            }
+            if (!returned && (!owns || given_as_read))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Item 2: whether the body of `f` holds a call of a function whose contract keeps a share (a call through a function pointer is a call of its type's dispatcher, whose contract is the
+    // type's).  A dispatcher never holds a range unevenly
+    bool fn_keeps(const Function& f)
+    {
+        if (f.body == nullptr || f.fn_dispatch != nullptr)
+        {
+            return false;
+        }
+        std::vector<const Function*> callees;
+        vir::calls_in_stmt(f.body, callees, false, true);
+        return std::any_of(callees.begin(), callees.end(),
+                           [&](const Function* c)
+                           {
+                               return keeps_share(*c);
+                           });
+    }
+    // Item 3 (the record's table T-A): whether the base of a lent range may be tied to a read-only block, where the first slot stays.  The argument, behind its conversions and its element or
+    // member steps, is a `const` array of static storage or a string literal, or a pointer local that is no parameter in a function that holds such a block.  Wider than the tie itself, and fail
+    // closed: nothing of the least statement's soundness rests on it
+    bool may_be_read_only(const AtomSite& site, const Expr& call) const
+    {
+        const Expr* a {nullptr};
+        if (site_is_global(site))
+        {
+            a = site.atom->a;
+        }
+        else if (const int k {site_key(site)}; k >= 0 && static_cast<size_t>(k) < call.args.size())
+        {
+            a = call.args[static_cast<size_t>(k)];
+        }
+        return may_be_read_only_place(a);
+    }
+    // The same for a place as written: a copy's source (item 5)
+    bool may_be_read_only_place(const Expr* a) const
+    {
+        while (a != nullptr && (a->kind == Expr::Kind::ReportAt || a->kind == Expr::Kind::Convert ||
+                                a->kind == Expr::Kind::ElemAddr || a->kind == Expr::Kind::MemberAddr))
+        {
+            a = a->a;
+        }
+        if (a == nullptr)
+        {
+            return false;
+        }
+        if (a->kind == Expr::Kind::LiteralAddr)
+        {
+            return true;
+        }
+        if (a->kind == Expr::Kind::GlobalAddr)
+        {
+            return a->global != nullptr && a->global->read_only;
+        }
+        return a->kind == Expr::Kind::Local && a->var != nullptr && !a->var->is_param_copy && a->var->type.is_ptr() &&
+               (!held_globals(*fn_.f).empty() || !held_literals(*fn_.f).empty());
+    }
+    // Item 3, question 1917's time rule: whether the caller's `requires` holds, of the cell fields `lent`, two or more read ranges or two or more `reads` atoms with a cell, whatever is lent:
+    // Silicon's merge of their chunks can take so long that the error of a wrong program does not come.  Counted by SITE: the read ranges (an array part of a `reads` site is one), and the
+    // `reads` sites with a cell
+    bool many_read_atoms(const std::set<std::string>& lent)
+    {
+        const auto of_lent = [&](const Type& t)
+        {
+            return lent.count(cell_suffix(t)) != 0U;
+        };
+        const FnAtoms& caller {atoms_of(*fn_.f)};
+        int ranges {0};
+        int cells {0};
+        for (int j {0}; j < caller.nreq; ++j)
+        {
+            const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+            bool range {false};
+            bool cell {false};
+            if (cs.atom->atom == AtomKind::ReadsRange)
+            {
+                for (const std::string& f : site_fields(cs))
+                {
+                    range = range || lent.count(f) != 0U;
+                }
+            }
+            else if (cs.atom->atom == AtomKind::Reads)
+            {
+                // the places' receivers are not used
+                for (const ArrLeaf& al : site_arrays(cs, low::null_()))
+                {
+                    for (const RLeaf& l : range_rleaves(al.element))
+                    {
+                        range = range || of_lent(l.type);
+                    }
+                }
+                for (const Cell& c : site_cells(cs, low::null_()))
+                {
+                    cell = cell || of_lent(c.type);
+                }
+            }
+            ranges += range ? 1 : 0;
+            cells += cell ? 1 : 0;
+        }
+        return ranges >= 2 || cells >= 2;
+    }
+    // Item 5 (question 1919): the object an array member of a copy is written on, as `site_key` names an atom's: the index of a pointer parameter that the function never assigns, for `*p`
+    // (`p[0]`, `p->m`, and their members); a global's key, for it or a member of it.  `kCopyLocal` for a local object, which no atom names; `kCopyUnknown` for anything else (a pointer local,
+    // a loaded pointer, an element other than `[0]`, an assigned parameter)
+    static constexpr int kCopyUnknown {-1};
+    static constexpr int kCopyLocal {-2};
+    int copy_object(const Expr* a) const
+    {
+        for (;;)
+        {
+            while (a != nullptr && a->kind == Expr::Kind::ReportAt)
+            {
+                a = a->a;
+            }
+            if (a == nullptr)
+            {
+                return kCopyUnknown;
+            }
+            const bool first_element {a->kind == Expr::Kind::ElemAddr && a->elem_form == ElemForm::Subscript &&
+                                      a->b != nullptr && a->b->kind == Expr::Kind::Const && a->b->value == "0"};
+            if (a->kind != Expr::Kind::MemberAddr && !first_element)
+            {
+                break;
+            }
+            a = a->a;
+        }
+        if (a->kind == Expr::Kind::GlobalAddr)
+        {
+            return a->global != nullptr ? kGlobalKeyBase + a->global->id : kCopyUnknown;
+        }
+        if (a->kind == Expr::Kind::AddrOf)
+        {
+            return a->var != nullptr ? kCopyLocal : kCopyUnknown;
+        }
+        int index {-1};
+        if (a->kind == Expr::Kind::Formal)
+        {
+            index = a->index;
+        }
+        else if (a->kind == Expr::Kind::Local && a->var != nullptr && a->var->is_param_copy && !a->var->address_taken)
+        {
+            index = a->var->param_index;
+        }
+        return index >= 0 && static_cast<size_t>(index) < fn_.f->params.size() && fn_.assigned_params.count(index) == 0U
+                   ? index
+                   : kCopyUnknown;
+    }
+    // Item 5, the time rule of a copy, wider than a call's (question 1919): whether the caller's `requires` holds two or more atoms of the cell fields `lent`, read or owned (`reads`, `owns`,
+    // `reads_range`, a string atom, an element atom), by cell or by array part, each atom counted once, the source's own included.  A wrong program with a second one may get no error in time.
+    // An `owns_range` is not counted, nor the atom on the copy's own destination, where `destination` is its key (`copy_object`; `kCopyUnknown`: every atom counts)
+    bool many_field_atoms(const std::set<std::string>& lent, int destination)
+    {
+        const FnAtoms& caller {atoms_of(*fn_.f)};
+        int atoms {0};
+        for (int j {0}; j < caller.nreq; ++j)
+        {
+            const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+            const AtomKind k {cs.atom->atom};
+            if ((k == AtomKind::Reads || k == AtomKind::Owns) && destination != kCopyUnknown && cs.via.empty() &&
+                cs.path.empty() && site_key(cs) == destination)
+            {
+                continue;
+            }
+            if (k == AtomKind::Reads || k == AtomKind::Owns || k == AtomKind::ReadsRange ||
+                (k == AtomKind::OwnsRange && (cs.atom->string_atom || range_atom_is_element(*cs.atom))))
+            {
+                const std::set<std::string> held {site_fields(cs)};
+                atoms += std::any_of(lent.begin(), lent.end(),
+                                     [&](const std::string& f)
+                                     {
+                                         return held.count(f) != 0U;
+                                     })
+                             ? 1
+                             : 0;
+            }
+        }
+        return atoms >= 2;
+    }
+    // Item 1: the least share of the field `field` over a range: a least statement put into `into`, whose local is the value.  `row` is the range's marked row, from that row's own builder:
+    // its receiver, which is also the trigger, and its bounds are the statement's.  `count` is the guard's; `inner` and `deep` say whether the row binds `j` and `l`
+    E least_statement(std::vector<low::LStmt>& into, const E& count, const E& row, const std::string& field, bool inner,
+                      bool deep)
+    {
+        const std::string n {std::to_string(fn_.nleast++)};
+        low::LStmt s;
+        s.kind = low::LStmt::Kind::Least;
+        s.name = "lm__" + n;
+        s.field = field;
+        s.targets.push_back("lw__" + n);
+        if (inner)
+        {
+            s.targets.push_back("lwj__" + n);
+        }
+        if (deep)
+        {
+            s.targets.push_back("lwl__" + n);
+        }
+        s.args = {count, row->args[0U], row->a->a};
+        into.push_back(std::move(s));
+        return low::var("lm__" + n);
     }
     // The text of a written operand: its spelling, else the value of a constant (`1` in `p + 1` may carry no spelling), else nothing
     static std::string spelled_const(const Expr& e)
@@ -20054,12 +20324,19 @@ private:
         };
         std::vector<S> ss;
         std::deque<Type> part_types;
+        // record 0081 item 3: the least statements whose locals the next binding names; `bind` puts them directly before it, in its item
+        std::vector<low::LStmt> lead;
         // Record 0060 item 8 (S44 F-b1, audit round 1 S4): a local, assigned in the place of an item of the call's rows (before the rows that name it).
         auto bind = [&](const E& v, low::LType t) -> E
         {
             const std::string name {new_temp(t)};
             obl(full, nullptr, adep, low::bool_lit(true), {},
                 meta("internal", e.loc, "internal check: an operand of a call's range rows bound to a local"), &pre.ex);
+            for (low::LStmt& s : lead)
+            {
+                full.obls.back().stmts.push_back(std::move(s));
+            }
+            lead.clear();
             assign(full.obls.back().stmts, name, v);
             return low::var(name);
         };
@@ -20532,6 +20809,32 @@ private:
         {
             return chain_ref(low::dom("loc", {block_of(x.root), lo_raw(x.root, x.off)}), path);
         };
+        // record 0081 items 2 and 3: whether a read lend of the range of `x` takes the least share over the range, not the first slot's
+        auto least_here = [&](const S& x)
+        {
+            if (!fn_.uneven || fn_.in_walk || may_be_read_only(*x.site, e))
+            {
+                return false;
+            }
+            return !many_read_atoms(range_fields(x));
+        };
+        // record 0081 item 1: the least share of the field `field` of the leaf `l` over the range of `x`, its statement put into `lead`
+        auto least_share = [&](const S& x, const RLeaf& l, const std::string& field) -> E
+        {
+            const E lo {lo_raw(x.root, x.off)};
+            const E row {
+                range_perm(x.root, lo, low::bin(BinOp::Add, lo, x.count), l.path, field, nullptr, l.count, l.count2)};
+            return least_statement(lead, x.count, row, field, l.count != 0U, l.count2 != 0U);
+        };
+        // record 0081 item 3: a least statement that no binding took would come to stand before another atom's amount
+        auto no_lead = [&]()
+        {
+            if (!lead.empty())
+            {
+                internal_error(e.loc, "a least share of a lent range is named by no binding (record 0081 item 3)");
+                lead.clear();
+            }
+        };
         auto text_of = [&](const S& x)
         {
             const std::string pl {site_phrase(*x.site, quoted(x.place, x.range ? "the range the pointer points to"
@@ -20621,14 +20924,66 @@ private:
         };
         const E none {low::no_perm()};
         const E write {low::write_perm()};
+        // record 0060 item 8: the message of the marked rows of one leaf of a range: the member of every element, in source terms
+        auto leaf_text = [&](const S& x, const RLeaf& l, const std::string& m) -> std::string
+        {
+            // a range of cells: the plain text.  `agg_t` (a structure, a row or a matrix) is also what order D goes by (`owned_first` below)
+            if (!agg_t(*x.t))
+            {
+                return m;
+            }
+            return is_matrix(*x.t) ? m + " (every cell of every row of every matrix)"
+                   : is_row(*x.t)  ? m + " (every cell of every row)"
+                                   : m + " (the member `" + l.text + "` of " +
+                                         (is_element_site(*x.site) ? "the" : "every") + " element)";
+        };
+        // record 0060 item 8: the two marked rows of one leaf, value then flag, inside `if (g) { }` for a guarded atom; a failed one ends its path (S43 G2).  `amount` is null for `write`
+        auto leaf_marked_rows = [&](const S& x, const RLeaf& l, const E& amount, const std::string& message)
+        {
+            const std::string sfx {use_cell_type(l.type)};
+            const E lo {lo_raw(x.root, x.off)};
+            const E hi {low::bin(BinOp::Add, lo, x.count)};
+            obl(full, nullptr, adep, low::bool_lit(true), {},
+                meta("internal", e.loc, "internal check: the marked rows of a call's range atom"), &pre.ex);
+            low::LStmt ifs;
+            std::vector<low::LStmt> rows;
+            for (const char* field : {"v_", "d_"})
+            {
+                emit_marked_row(x.g ? ifs.then_body : rows,
+                                range_perm(x.root, lo, hi, l.path, std::string(field) + sfx, amount, l.count, l.count2),
+                                meta("permission", e.loc, message));
+            }
+            if (x.g)
+            {
+                ifs.kind = low::LStmt::Kind::If;
+                ifs.expr = x.g;
+                rows.push_back(std::move(ifs));
+            }
+            full.obls.back().stmts = std::move(rows);
+        };
+        // record 0081 item 4 (order D, question 1918): the marked rows of an `owns_range` atom over structures, rows or matrices that has a shape row (the element atom included; not a
+        // whole global array, not an array part) stand before it, so that a failed one ends the path before the rows whose failure would be a second error of one mistake.  Rows only
+        // move: no statement between the two places changes the state.  Every other range atom's marked rows follow the amounts ("4b."): over cells both orders print one text, and the
+        // old order keeps the later errors of the path
+        auto owned_first = [&](const S& x)
+        {
+            return x.range && owns_part(x) && !site_array(*x.site) && !x.synth && agg_t(*x.t);
+        };
         // 1. each part of each atom, under its guard: the root's facts, then each leaf cell, then the liveness cell
         for (const S& x : ss)
         {
             const std::string m {text_of(x)};
             if (x.range)
             {
-                // record 0060 item 8: the shape row first (a null pointer, a negative count and a range too long for its object end the path here, one error), then for a
-                // `reads_range` the first slot's two permissions, then the liveness row; the marked rows follow the amounts
+                if (owned_first(x))
+                {
+                    for (const RLeaf& l : leaves_of(x))
+                    {
+                        leaf_marked_rows(x, l, E(), leaf_text(x, l, m));
+                    }
+                }
+                // record 0060 item 8: the shape row (a null pointer, a negative count and a range too long for its object end the path here, one error), then for a
+                // `reads_range` the first slot's two permissions, then the liveness row; the marked rows of every atom that is not `owned_first` follow the amounts
                 if (!site_array(*x.site) && !x.synth)
                 {
                     add(x.g, range_shape(x.root, x.root_ptr, x.count, x.off), m);
@@ -21096,6 +21451,7 @@ private:
         }
         for (size_t xi {0U}; xi < n; ++xi)
         {
+            no_lead();
             const S& x {ss[xi]};
             const int own_formal {own_param(x)};
             if (x.range)
@@ -21130,11 +21486,16 @@ private:
                     // decision 0064 item 7, "Amounts": the least over the first slot of EVERY leaf path (its value and flag permission), the liveness cell and the caller's own read
                     // amounts of every field the range holds
                     E least;
+                    const bool whole {least_here(x)};
                     for (const RLeaf& l : leaves_of(x))
                     {
                         const E first {first_leaf(x, l.first)};
-                        least = least ? min_perm(min_perm(least, value_perm(first, l.type)), flag_perm(first, l.type))
-                                      : min_perm(min_perm(value_perm(first, l.type), flag_perm(first, l.type)), m);
+                        // record 0081 item 3: a leaf of an element atom that is one cell is its own least
+                        const bool over {whole && !(is_element_site(*x.site) && l.count == 0U)};
+                        // one after the other: the statements are numbered and written in this order
+                        const E v {over ? least_share(x, l, "v_" + use_cell_type(l.type)) : value_perm(first, l.type)};
+                        const E d {over ? least_share(x, l, "d_" + use_cell_type(l.type)) : flag_perm(first, l.type)};
+                        least = least ? min_perm(min_perm(least, v), d) : min_perm(min_perm(v, d), m);
                     }
                     const std::set<std::string> held {range_fields(x)};
                     const FnAtoms& caller {atoms_of(*fn_.f)};
@@ -21217,11 +21578,15 @@ private:
                         continue;
                     }
                     // decision 0064 item 7 (Part C2): a member array of structures counts the first slot of EVERY leaf path of its element (the slot itself for an array of scalars)
+                    const bool whole {least_here(ss[zi])};
                     for (const RLeaf& pl : leaves_of(ss[zi]))
                     {
                         const E first {first_leaf(ss[zi], pl.first)};
-                        least = least ? min_perm(min_perm(least, value_perm(first, pl.type)), flag_perm(first, pl.type))
-                                      : min_perm(value_perm(first, pl.type), flag_perm(first, pl.type));
+                        const E v {whole ? least_share(ss[zi], pl, "v_" + use_cell_type(pl.type))
+                                         : value_perm(first, pl.type)};
+                        const E d {whole ? least_share(ss[zi], pl, "d_" + use_cell_type(pl.type))
+                                         : flag_perm(first, pl.type)};
+                        least = least ? min_perm(min_perm(least, v), d) : min_perm(v, d);
                         const FnAtoms& caller {atoms_of(*fn_.f)};
                         for (int j {0}; j < caller.nreq; ++j)
                         {
@@ -21246,6 +21611,7 @@ private:
             const E am {low::perm_div(x.g ? low::ite(x.g, m, write) : m, static_cast<int>(n) + 1)};
             amounts.push_back(site_has_arrays(*x.site) || ss.size() > n ? bind(am, low::LType::Perm) : am);
         }
+        no_lead();
         for (size_t i {0U}; i < n; ++i)
         {
             const std::string m {text_of(ss[i])};
@@ -21253,7 +21619,7 @@ private:
             add(nullptr, low::bin(BinOp::Lt, amounts[i], write), m);
         }
         // 4b. record 0060 item 8, per range atom after the amounts: the two marked rows (value then flag, at `write` or the atom's amount, inside `if (g) { }`; a failed one
-        // ends its path, S43 G2), the flags over the range (`uninitialized`), the type's range under the flag
+        // ends its path, S43 G2; not for an atom whose rows stand in "1.", record 0081 item 4), the flags over the range (`uninitialized`), the type's range under the flag
         for (size_t i {0U}; i < ss.size(); ++i)
         {
             const S& x {ss[i]};
@@ -21263,8 +21629,6 @@ private:
             }
             const std::string m {text_of(x)};
             const bool owns {owns_part(x)};
-            const E lo {lo_raw(x.root, x.off)};
-            const E hi {low::bin(BinOp::Add, lo, x.count)};
             const std::vector<RLeaf> leaves {leaves_of(x)};
             const bool aggregate {agg_t(*x.t)};
             if (is_matrix(*x.t))
@@ -21359,7 +21723,6 @@ private:
             }
             for (const RLeaf& l : leaves)
             {
-                const std::string sfx {use_cell_type(l.type)};
                 // Decision 0064 item 7 (Form P, the amounts): another read range of a DIFFERENT element type (a structure or a scalar) that holds the leaf's field adds its amount where its
                 // leaves cover this leaf's slot `k`, per leaf (the same element type's is the sum above: one path, the same slot)
                 E leaf_amount {marked_amount};
@@ -21383,31 +21746,10 @@ private:
                         }
                     }
                 }
-                // the messages of item 8: the member of every element, in source terms
-                const std::string lm {is_matrix(*x.t) ? m + " (every cell of every row of every matrix)"
-                                      : is_row(*x.t)  ? m + " (every cell of every row)"
-                                      : aggregate     ? m + " (the member `" + l.text + "` of " +
-                                                            (is_element_site(*x.site) ? "the" : "every") + " element)"
-                                                      : m};
-                obl(full, nullptr, adep, low::bool_lit(true), {},
-                    meta("internal", e.loc, "internal check: the marked rows of a call's range atom"), &pre.ex);
+                const std::string lm {leaf_text(x, l, m)};
+                if (!owned_first(x))
                 {
-                    low::LStmt ifs;
-                    std::vector<low::LStmt> rows;
-                    for (const char* field : {"v_", "d_"})
-                    {
-                        emit_marked_row(x.g ? ifs.then_body : rows,
-                                        range_perm(x.root, lo, hi, l.path, std::string(field) + sfx, leaf_amount,
-                                                   l.count, l.count2),
-                                        meta("permission", e.loc, lm));
-                    }
-                    if (x.g)
-                    {
-                        ifs.kind = low::LStmt::Kind::If;
-                        ifs.expr = x.g;
-                        rows.push_back(std::move(ifs));
-                    }
-                    full.obls.back().stmts = std::move(rows);
+                    leaf_marked_rows(x, l, leaf_amount, lm);
                 }
                 // a marked parameter's atom has no flags row and its range holds under the flag (record 0060 item 12, decision 0042 item 5)
                 const bool marked_range {site_marker(callee, *x.site) != InitMarker::None};
@@ -25101,8 +25443,14 @@ private:
                 break;
             }
             case Stmt::Kind::While:
+            {
+                // record 0081 item 3: a kept walk's loop keeps the first slot
+                const bool in_walk {fn_.in_walk};
+                fn_.in_walk = in_walk || walk_of(&s) != nullptr;
                 loop(s, out);
+                fn_.in_walk = in_walk;
                 break;
+            }
             case Stmt::Kind::Store:
                 store(s, out);
                 break;
@@ -37370,7 +37718,8 @@ private:
         }
         if (f.body != nullptr)
         {
-            kept_setup(f); // record 0077
+            kept_setup(f);            // record 0077
+            fn_.uneven = fn_keeps(f); // record 0081 item 2
             find_flagged(*f.body, fn_.flagged);
             // decision 0054 item 5: every owning global and `static` local has its ghosts in every method with a body
             for (const Global& g : prog_.globals())

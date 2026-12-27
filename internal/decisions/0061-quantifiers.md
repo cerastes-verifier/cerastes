@@ -27,7 +27,7 @@
     rejected until e1d. **232** `cerastes_old(p[i])` is allowed in the body of a `pure` function that only an `ensures`
     names. **239** the `must_init` loop filler stays pinned; e1c gives it a verifying sibling.
   - At M4.5e1c's planning (2026-11-23): **238** is a false alarm, not unsoundness; e1c runs its spike (S45 (r)) and
-    the fix is M4.5e1f's; **242** `owns_range`'s row order D is built with 238's fix, in M4.5e1f; `cerastes_old` in a
+    the fix is M4.5e1f's; **242** `owns_range`'s row order D is built with 238's fix, in M4.5e1f (for structures, rows and matrices: record 0081 item 4); `cerastes_old` in a
     loop invariant is in e1c, as its last part and its first cut (item 12).
   - Answered before the session (2026-11-23, inline, handoff §8), each the recommendation: **247** an obligation inside
     `f` is reported at the `forall` site with a note at the operation in `f` (item 7); **248** a trailing argument
@@ -95,7 +95,7 @@ plan's decision table it took.
    | a trailing argument that reads memory (the read is written inside `f`; question 248) | M4.5e2 |
    | `cerastes::old` (the C++ spelling) inside a `pure` body: the front end's `old_outside_ensures` stays (question 251) | M7 |
    | `cerastes_old` in a loop invariant (item 12, cut 1, question 260) and in a `check` | M4.5e2 |
-   | `reads_range`'s minimum amount (238), `owns_range`'s row order D (242) | M4.5e1f |
+   | `reads_range`'s minimum amount (238), `owns_range`'s row order D (242) | M4.5e1f (settled: record 0081 items 1 to 4; order D for structures, rows and matrices) |
 
    The one message in `src/` that names M4.5e1c (`"cerastes::forall" (a quantifier: M4.5e1c)`) is lifted for the
    function form and re-pointed for the lambda form (M7).

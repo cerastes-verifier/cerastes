@@ -3,6 +3,7 @@
 #include "emit.h"
 
 #include <map>
+#include <set>
 #include <stdexcept>
 
 #include "posmap.h"
@@ -246,6 +247,15 @@ public:
     {
         problems_.push_back(std::move(what));
     }
+    // Record 0081 item 1: whether the method being printed has no least statement with the local `name` yet (it is then noted)
+    bool new_least(const std::string& name)
+    {
+        return least_.insert(name).second;
+    }
+    void start_method()
+    {
+        least_.clear();
+    }
     const std::vector<std::string>& problems() const
     {
         return problems_;
@@ -260,6 +270,7 @@ private:
     int line_ {1};
     std::vector<MapEntry> map_;
     std::vector<std::string> problems_;
+    std::set<std::string> least_;
 };
 
 const char* type_name(low::LType t)
@@ -287,6 +298,259 @@ std::string decl(const low::LVar& v)
 }
 
 void stmts(Printer& p, const std::vector<low::LStmt>& body, int indent);
+
+// Record 0081 item 1: the term `e` of a marked row with each binder replaced by its witness local.  Only the node kinds a marked row's receiver and bounds are built of
+E witnessed(Printer& p, const E& e, const std::map<std::string, std::string>& names)
+{
+    switch (e ? e->kind : LExpr::Kind::BoolLit)
+    {
+        case LExpr::Kind::IntLit:
+            return e;
+        case LExpr::Kind::Var:
+        {
+            const auto it {names.find(e->text)};
+            return it == names.end() ? e : low::var(it->second);
+        }
+        case LExpr::Kind::Bin:
+            return low::bin(e->bin, witnessed(p, e->a, names), witnessed(p, e->b, names));
+        case LExpr::Kind::Dom:
+        {
+            std::vector<E> args;
+            for (const E& a : e->args)
+            {
+                args.push_back(witnessed(p, a, names));
+            }
+            return low::dom(e->text, std::move(args));
+        }
+        default:
+            p.problem("a least statement holds a term that no marked row is built of");
+            return e;
+    }
+}
+
+// Whether `t` is a canonical decimal number of at least 1: `[1-9][0-9]*`
+bool least_positive(const std::string& t)
+{
+    return !t.empty() && t[0U] != '0' && t.find_first_not_of("0123456789") == std::string::npos;
+}
+
+// Whether the local `name` may be an operand of a least statement (a count, an offset, a block): no binder, which would capture it in the bound, and no local of a least statement
+bool least_local(const std::string& name)
+{
+    for (const char* other : {"lm__", "lw__", "lwj__", "lwl__"})
+    {
+        if (name.rfind(other, 0U) == 0U)
+        {
+            return false;
+        }
+    }
+    return !name.empty() && name != "k" && name != "j" && name != "l";
+}
+
+// Record 0081 item 1: whether `e` is `(0 <= x) && (x < N)` over the inner binder `x` with `N` a literal of at least 1
+bool least_inner_bound(const E& e, const std::string& x)
+{
+    auto is_binder = [&](const E& v)
+    {
+        return v && v->kind == LExpr::Kind::Var && v->text == x;
+    };
+    if (!e || e->kind != LExpr::Kind::Bin || e->bin != BinOp::And || !e->a || !e->b)
+    {
+        return false;
+    }
+    const E& lo {e->a};
+    const E& hi {e->b};
+    return lo->kind == LExpr::Kind::Bin && lo->bin == BinOp::Le && lo->a && lo->a->kind == LExpr::Kind::IntLit &&
+           lo->a->text == "0" && is_binder(lo->b) && hi->kind == LExpr::Kind::Bin && hi->bin == BinOp::Lt &&
+           is_binder(hi->a) && hi->b && hi->b->kind == LExpr::Kind::IntLit && least_positive(hi->b->text);
+}
+
+// Whether `e` is the application of the Block domain's function `name` to `n` terms
+bool least_dom(const E& e, const char* name, size_t n)
+{
+    return e && e->kind == LExpr::Kind::Dom && e->text == name && e->args.size() == n && e->args[0U] &&
+           (n < 2U || e->args[1U]);
+}
+
+// Record 0081 item 1: whether `e`, the range under the inner bounds, is `(X <= k) && (k < U)` in one of its two forms, with the count of the range the very term `count` of the guard `C > 0`:
+// were they two terms, the guard could hold over an empty range, where no witness exists.  A call's: `X` is `offset_of(B)` or `(offset_of(B) + T)`, the same term in both places, and `U` is
+// `(X + C)`.  A copy's: `X` is 0 and `U` is `C`.  `block` receives `B` (empty for a copy's)
+bool least_outer_range(const E& e, const E& count, std::string& block)
+{
+    auto is_k = [](const E& v)
+    {
+        return v && v->kind == LExpr::Kind::Var && v->text == "k";
+    };
+    auto local_or_literal = [](const E& v)
+    {
+        return v && ((v->kind == LExpr::Kind::Var && least_local(v->text)) || v->kind == LExpr::Kind::IntLit);
+    };
+    // the count is a local or a positive literal
+    if (!local_or_literal(count) || (count->kind == LExpr::Kind::IntLit && !least_positive(count->text)) || !e ||
+        e->kind != LExpr::Kind::Bin || e->bin != BinOp::And || !e->a || !e->b)
+    {
+        return false;
+    }
+    if (e->a->kind != LExpr::Kind::Bin || e->a->bin != BinOp::Le || !e->a->a || !is_k(e->a->b) ||
+        e->b->kind != LExpr::Kind::Bin || e->b->bin != BinOp::Lt || !is_k(e->b->a) || !e->b->b)
+    {
+        return false;
+    }
+    const E& lower {e->a->a};
+    const E& upper {e->b->b};
+    if (lower->kind == LExpr::Kind::IntLit)
+    {
+        block.clear();
+        return lower->text == "0" && expr(upper) == expr(count);
+    }
+    E first {lower};
+    if (lower->kind == LExpr::Kind::Bin && lower->bin == BinOp::Add)
+    {
+        if (!local_or_literal(lower->b))
+        {
+            return false;
+        }
+        first = lower->a;
+    }
+    if (!least_dom(first, "offset_of", 1U) || first->args[0U]->kind != LExpr::Kind::Var ||
+        !least_local(first->args[0U]->text))
+    {
+        return false;
+    }
+    block = first->args[0U]->text;
+    return upper->kind == LExpr::Kind::Bin && upper->bin == BinOp::Add && upper->a && upper->b &&
+           expr(upper->a) == expr(lower) && expr(upper->b) == expr(count);
+}
+
+// Record 0081 item 1: whether `r` is a marked row's receiver over the binders of a statement of `n`: `loc(block_of(B), k)` under `loc(member(R, m), 0|j|l)` steps, `j` inside `l`, each inner
+// binder exactly once, `B` the block of the range (`block`; a copy's range names none).  A receiver that ignored a binder would be harmless for soundness; it is refused all the same
+bool least_receiver(E r, const std::string& block, size_t n)
+{
+    static const char* const binder_names[] {"k", "j", "l"};
+    // the inner binders still expected, from the outermost step in: `l`, then `j`
+    size_t want {n - 1U};
+    while (least_dom(r, "loc", 2U))
+    {
+        const E& head {r->args[0U]};
+        const E& index {r->args[1U]};
+        if (least_dom(head, "block_of", 1U))
+        {
+            return want == 0U && index->kind == LExpr::Kind::Var && index->text == "k" &&
+                   head->args[0U]->kind == LExpr::Kind::Var && least_local(head->args[0U]->text) &&
+                   (block.empty() || head->args[0U]->text == block);
+        }
+        if (!least_dom(head, "member", 2U) || head->args[1U]->kind != LExpr::Kind::IntLit)
+        {
+            return false;
+        }
+        if (want > 0U && index->kind == LExpr::Kind::Var && index->text == binder_names[want])
+        {
+            --want;
+        }
+        else if (index->kind != LExpr::Kind::IntLit || index->text != "0")
+        {
+            return false;
+        }
+        r = head->args[0U];
+    }
+    return false;
+}
+
+// Record 0081 item 1: whether the locals of `s` are `lm__<n>` and, one per binder, `lw__<n>`, `lwj__<n>`, `lwl__<n>` over the same canonical number `<n>`: two witnesses of one name, or one
+// another statement's, would make a formula with no model
+bool least_names(const low::LStmt& s)
+{
+    static const char* const witness_names[] {"lw__", "lwj__", "lwl__"};
+    if (s.name.rfind("lm__", 0U) != 0U)
+    {
+        return false;
+    }
+    const std::string number {s.name.substr(4U)};
+    if (number != "0" && !least_positive(number))
+    {
+        return false;
+    }
+    for (size_t i {0U}; i < s.targets.size(); ++i)
+    {
+        if (s.targets[i] != witness_names[i] + number)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Record 0081 item 1: the least statement.  The bound and the witness are composed here from one set of parts, so that neither can be written without the other; the witness locals stand in
+// no other line.  A statement whose locals are not named over one number, with a number the method has already used, an inner bound below 1, an operand named as a binder or as a local of a
+// least statement, a range over another count than its guard's, or a receiver that is no marked row's, is an internal error: no lint runs on a user's program, so the single writer alone holds
+// these
+void least(Printer& p, const low::LStmt& s, int indent)
+{
+    static const char* const binder_names[] {"k", "j", "l"};
+    const size_t n {s.targets.size()};
+    if (n == 0U || n > 3U || s.args.size() != 3U || s.name.empty() || s.field.empty())
+    {
+        p.problem("a least statement without its parts");
+        return;
+    }
+    if (!least_names(s))
+    {
+        p.problem("a least statement whose locals are not `lm__<n>` and `lw__<n>`, `lwj__<n>`, `lwl__<n>`");
+        return;
+    }
+    if (!p.new_least(s.name))
+    {
+        p.problem("a second least statement with the local `" + s.name + "` in one method");
+        return;
+    }
+    const E& count {s.args[0U]};
+    const E& recv {s.args[1U]};
+    const E& range {s.args[2U]};
+    // the inner bounds, from the innermost out: `((in && in_j) && in_l)`
+    E rest {range};
+    for (size_t i {n - 1U}; i > 0U; --i)
+    {
+        if (!rest || rest->kind != LExpr::Kind::Bin || rest->bin != BinOp::And ||
+            !least_inner_bound(rest->b, binder_names[i]))
+        {
+            p.problem("a least statement over a range whose inner bound is not from 0 to a literal of at least 1");
+            return;
+        }
+        rest = rest->a;
+    }
+    std::string block;
+    if (!least_outer_range(rest, count, block))
+    {
+        p.problem("a least statement whose range is not the one lower bound and the count of its guard");
+        return;
+    }
+    if (!least_receiver(recv, block, n))
+    {
+        p.problem("a least statement whose receiver is not a marked row's over its binders");
+        return;
+    }
+    std::vector<low::LVar> binders;
+    std::map<std::string, std::string> witnesses;
+    for (size_t i {0U}; i < n; ++i)
+    {
+        binders.push_back(low::LVar {binder_names[i], low::LType::Int});
+        witnesses[binder_names[i]] = s.targets[i];
+    }
+    const E lm {low::var(s.name)};
+    const E bound {low::forall_(binders, {{recv}},
+                                low::bin(BinOp::Implies, range, low::bin(BinOp::Le, lm, low::perm_of(recv, s.field))))};
+    const E witness {low::and_(witnessed(p, range, witnesses),
+                               low::bin(BinOp::Eq, lm, low::perm_of(witnessed(p, recv, witnesses), s.field)))};
+    const E formula {
+        low::bin(BinOp::Implies, low::bin(BinOp::Gt, count, low::int_lit("0")), low::and_(bound, witness))};
+    p.line(indent, "var " + s.name + ": Perm");
+    for (const std::string& w : s.targets)
+    {
+        p.line(indent, "var " + w + ": Int");
+    }
+    p.line(indent, "inhale " + expr(formula, true) +
+                       " // cerastes:inhale-ok the least share over a range (record 0081 item 1)");
+}
 
 void stmt(Printer& p, const low::LStmt& s, int indent)
 {
@@ -453,6 +717,9 @@ void stmt(Printer& p, const low::LStmt& s, int indent)
         case K::Block:
             stmts(p, s.stmts, indent);
             break;
+        case K::Least:
+            least(p, s, indent);
+            break;
     }
 }
 
@@ -466,6 +733,7 @@ void stmts(Printer& p, const std::vector<low::LStmt>& body, int indent)
 
 void method(Printer& p, const low::LMethod& m)
 {
+    p.start_method();
     if (!m.ghost_fns.empty())
     {
         // record 0061 item 7 (variant M): the ghost functions of a `__wf` method that reads under a quantifier, in a domain of their own with no axiom

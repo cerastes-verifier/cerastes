@@ -3212,7 +3212,7 @@ void define_three_dim_matrix_parameter_range_cases()
            forward(k, true, nullptr);
        });
     lc("e1e2f_mprange_call_forward_past_fail",
-       "the caller's n matrices forwarded as n + 1: the callee's shape row, the nested length facts of the matrix n and the permission of its cells fail at the call (permission)",
+       "the caller's n matrices forwarded as n + 1: the permission of the callee's cells fails first and ends the path: one error at the call",
        [=](Kit& k)
        {
            Function* g {callee(k, false, true)};
@@ -3223,8 +3223,6 @@ void define_three_dim_matrix_parameter_range_cases()
            f->body = k.blk({k.es(callx)});
            k.done(f);
            k.fail_only("permission", callx->loc, 9U, 0U);
-           k.fail_only("permission", callx->loc, 9U, 4U);
-           k.fail_only("permission", callx->loc, 9U, 5U);
        });
     lc("e1e2f_mprange_call_reads_given_owns_needed_fail",
        "a caller that only reads the matrices gives them to a callee that owns them: the marked rows at the call (permission)",
@@ -3237,7 +3235,7 @@ void define_three_dim_matrix_parameter_range_cases()
            const Expr* callx {k.call(g, {k.pv(f, 0), k.pv(f, 1)})};
            f->body = k.blk({k.es(callx)});
            k.done(f);
-           k.fail_only("permission", callx->loc, 9U, 5U);
+           k.fail_only("permission", callx->loc, 9U, 0U);
        });
     // int f(void) { int c[<n>][2][3] = {0}; rd(c, <count>); check(c[1][1][2] == <want>); return 0; }  with rd reading the range: the values it borrowed are kept
     const auto cube_call = [=](Kit& k, bool reads, bool zero, const char* count,

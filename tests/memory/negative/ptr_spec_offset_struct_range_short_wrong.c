@@ -1,10 +1,10 @@
 // expect: error permission @ L33
-// expect: error permission @ L33
-// expect: error permission @ L42
 // expect: error permission @ L42
 // mode: c23, c++20
 // twin: tests/memory/ptr_spec_offset_struct.c
-// Pins: 0065 item 8 over structures (record 0064 item 7): the caller owns [0, m) with m >= 3 and lends [1, 4) to `set_first_y` (n = 3 at offset 1): structure 3 is outside what it holds, so the call needs a permission the caller does not hold (off by one in the callee's range at its offset, over structures). The second function is the same for the element atom over structures (`owns(p[i])`, the range over ONE structure): the caller owns [0, n) and lends structure n, one past its range Corrected under question 160 after the lane run (audit round C-c, T1 (b)): each call draws TWO permission errors at its line, the shape row ("calls `set_y`, which needs to own `q[n]`") and the marked row of the leaf, the same with "(the member `x` of the element)" / "of every element", both for the one reason this twin is about, as tests/memory/negative/range_struct_forward_one_more.c has them (the same pair at one line, zero offset); the header registers both. Pre-registered from record 0065 item 8, before any run: one permission at the call; UNSURE then: one error or more at the call
+// Pins: 0065 item 8 over structures (record 0064 item 7): the caller owns [0, m) with m >= 3 and lends [1, 4) to `set_first_y` (n = 3 at offset 1): structure 3 is outside what it holds, so the call needs a permission the caller does not hold (off by one in the callee's range at its offset, over structures). The second function is the same for the element atom over structures (`owns(p[i])`, the range over ONE structure): the caller owns [0, n) and lends structure n, one past its range Until M4.5e1f each call drew two permission errors at its line, the shape row and the marked row of the leaf (corrected under question 160, audit round C-c, T1 (b)); each draws one now (record 0081 item 4, order D: the marked rows of an owned range of structures, rows or matrices stand before its shape row). Pre-registered from record 0065 item 8, before any run: one permission at the call; UNSURE then: one error or more at the call
+// M4.5e1f flip F6, `use_elem` (L33): the element atom `owns(p[i])` is a range of one slot; its marked row fails first, "(the member `x` of the element)", and ends the path
+// M4.5e1f flip F6, `use_range` (L42): the same for the range atom at its offset, "(the member `x` of every element)"
 #include <cerastes.h>
 struct P {
   int x;

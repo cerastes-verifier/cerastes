@@ -172,6 +172,12 @@ outcome to the branch of the plan's decision table it took.
    needs the sum row, which item 8 now builds (its fixtures `s44_c_*` predate both the own-amount minimum and the sum
    form: the auditor's `abl/E1_unequal_own_amounts.vpr` shows `s44_c_unequal_fail`'s program verifies with the
    minimum).
+   **Amended (2026-12-26, record 0081 items 1 to 3; question 238 settled):** in a function whose body calls a function
+   whose contract keeps a share, the amount takes the least share over the whole range, defined by the least statement
+   (the encoder's one tagged `inhale`), where it takes `perm(F.v_T)` and `perm(F.d_T)` here; the listed limit is gone
+   at calls for a keeping call (except where 0081 items 2 and 3 keep the first slot: a dispatcher, a kept-walk step, a
+   base tied to a read-only block); a holding that is unequal for another reason keeps the limit. In every other function the
+   text is this item's.
 
 7. **Entry.** The liveness case splits of 0037 item 9 include range atoms. No separation is asserted for ranges (0028
    item 11).
@@ -197,7 +203,12 @@ outcome to the branch of the plan's decision table it took.
      (`src/driver/report.cpp`), and the shape row and the marked rows share a message, so the user sees one
      `permission` at the call where the rows that fail share it.
      *(An order the table does not name, the marked rows before the shape row for
-     `owns_range`, gave one error everywhere in S44 (b) (`s44_b_caller_orderD.vpr`); it is not built.)* The built
+     `owns_range`, gave one error everywhere in S44 (b) (`s44_b_caller_orderD.vpr`); it is not built.)* **Amended
+     (2026-12-27, record 0081 item 4; questions 242 and 1918): order D is built for an `owns_range` over structures, rows
+     or matrices** (an element atom's `owns(p[i])` included; a whole global array and an array part not): its marked rows
+     stand before its shape row, so the forwarder above is one error there, and later errors of a path that only the shape
+     row's failure left alive come once the call is mended. An owned range of cells and `reads_range` keep this order; for
+     order D the pinned fixtures are `s44_b_*orderD*`. The built
      order is pinned by `s44_b_*_orderB*`, the `s44_c_*`, `s44_d_*`, `s44_e_*`, `s44_h_*` and `s44_i_*` fixtures
      (both kinds; S44's addendum), with `reads_range`'s null and too-long twins one error each; the unsuffixed
      `s44_b_*` files keep the planned order as the table's evidence (its two-error null twins). The separation rows
@@ -301,6 +312,8 @@ outcome to the branch of the plan's decision table it took.
       changed here (a marked write row would change every existing program's Viper), listed for M4.8.
     - **Not built** (question 237): a range atom in an invariant is rejected; a loop in a function that assigns its
       range parameter has no range place (a pinned false alarm).
+    - **To be amended by record 0081 item 6** (M4.5e1f, session 2): after a keeping call a read place takes a snapshot
+      of the least share; until then such a loop is a false `permission` (pinned, `range_loop_after_keep_pin.c`).
     - **S44 (g)**, the table's "Expected" branch: a fill loop over an `owns_range` parameter, a search over
       `reads_range` (values kept by `old[lh]`) with a `return` in its body, a copy over two range parameters, a guarded
       range, two overlapping read ranges (with no exclusion: the fallback chain was not entered) and a range beside a
@@ -367,7 +380,7 @@ outcome to the branch of the plan's decision table it took.
     (permission with or without a `Perm` formal as amount, flags, range or `WF`, `old(flag) ==> flag`); marked rows with
     `offset_of` bounds, an amount, and inside `if (g) { }`; the pure quantified `assert` rows of items 8 and 9; the loop
     conjuncts with an amount and a guard; the amount expression of item 6. Nothing else that holds a `forall` is
-    admitted.
+    admitted. **Amended (2026-12-26):** record 0081 item 7 adds the least statement and the amounts that read it.
 
 17. **Categories:** none new. New diagnostic tags only from item 15: `sizeof_array_argument` and
     `array_parameter_mismatch`. **Facts:** P79, S44 (`internal/il-inventory.md`, chapter M4.5e1b): S44's stop rules

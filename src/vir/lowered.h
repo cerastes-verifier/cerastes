@@ -261,7 +261,11 @@ struct LStmt
         // Record 0077 (S14): `package <expr>` and `apply <expr>`, `expr` a Wand; `check` is the line's first map entry (package.failed / apply.failed).  A Package's
         // `then_body` is its script (Fold, Unfold and Apply only; empty: no braces)
         Package,
-        Apply
+        Apply,
+        // Record 0081 item 1: the least statement, the only statement that prints `inhale`, and emit.cpp its single writer.  `name`: `lm__<n>`; `targets`: the witness locals, one per binder
+        // (`lw__<n>`, then `lwj__<n>`, `lwl__<n>`); `field`: the cell field (`v_<sfx>` or `d_<sfx>`); `args`: the count `C`, the receiver `R` of the leaf's marked row (also its trigger) and that
+        // row's bounds `RANGE`
+        Least
     } kind {Kind::Block};
     // CaseSplit (decision 0037 items 8-9): the no-op `if (<expr>) { }`, one line, that makes Silicon branch on whether two terms are equal.
     // Assign: target; Call: the method; Goto, Label: the label; Comment: the text; FieldAssign: the receiver variable
