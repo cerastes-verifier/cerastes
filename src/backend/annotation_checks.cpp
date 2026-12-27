@@ -4126,7 +4126,8 @@ int small_constant_value(an_expr_node_ptr n)
         return -1;
     }
     a_constant_ptr c {n->variant.constant.ptr};
-    if (c == nullptr || c->kind != ck_integer)
+    // an operation's name is a literal that the header's macro writes (record 0084 C1 (b)): anything else names none
+    if (c == nullptr || c->kind != ck_integer || c->origin != cno_literal || c->expr != nullptr || c->local_expr_ref)
     {
         return -1;
     }

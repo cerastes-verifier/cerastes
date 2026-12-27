@@ -874,6 +874,14 @@ std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annot
             add(i, "a query of whether the code is evaluated at compile time (`" + std::string(t[i].text) +
                        "`): compilers may answer it differently (record 0020)");
         }
+        // Record 0084 C6 (question 2016): the front end's own selection by type.  No other compiler has it, and it leaves no
+        // trace in what the front end hands on, so what it picked reads as written.
+        else if (is_identifier(t, i) && t[i].text == "__generic" && !in_system_file(t[i].file))
+        {
+            add(i,
+                "the keyword `__generic`, a selection by type that is the front end's own: no other compiler has it, "
+                "and it leaves no trace of what it picked (record 0084)");
+        }
         else if (cplusplus)
         {
             if (const auto group {statement_expression_at(t, i)})

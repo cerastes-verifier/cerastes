@@ -1,0 +1,57 @@
+probe	context	dependence	template	rc	marks	sizeof_nodes	chains
+M000	bound local	dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+M001	bound local	dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+M002	bound local	non-dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+M003	bound local	non-dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+M004	bound static local	dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+M005	bound static local	dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+M006	bound static local	non-dependent	function template	0	2	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+M007	bound static local	non-dependent	class template member	0	2	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+M008	bound typedef local	dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+M009	bound typedef local	dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+M010	bound typedef local	non-dependent	function template	0	2	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+M011	bound typedef local	non-dependent	class template member	0	2	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+M012	enumerator, local	dependent	function template	0	0	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE')]	
+M013	enumerator, local	dependent	class template member	0	0	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE')]	
+M014	enumerator, local	non-dependent	function template	0	0	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE')]	
+M015	enumerator, local	non-dependent	class template member	0	0	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE')]	
+M016	case label	dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	switch-case-entry.case_value (via constant.expr)
+M017	case label	dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	switch-case-entry.case_value (via constant.expr)
+M018	case label	non-dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	switch-case-entry.case_value (via constant.expr)
+M019	case label	non-dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	switch-case-entry.case_value (via constant.expr)
+M020	initializer, static local	dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+M021	initializer, static local	dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+M022	initializer, static local	non-dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+M023	initializer, static local	non-dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+M024	initializer, auto variable	dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+M025	initializer, auto variable	dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+M026	initializer, auto variable	non-dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+M027	initializer, auto variable	non-dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+M028	static_assert, block	dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+M029	static_assert, block	dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+M030	static_assert, block	non-dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+M031	static_assert, block	non-dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+M032	bound member of local struct	dependent	function template	0	0	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE')]	
+M033	bound member of local struct	dependent	class template member	0	0	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE')]	
+M034	bound member of local struct	non-dependent	function template	0	0	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE')]	
+M035	bound member of local struct	non-dependent	class template member	0	0	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE')]	
+M036	constexpr local	dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+M037	constexpr local	dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+M038	constexpr local	non-dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+M039	constexpr local	non-dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+M040	malloc argument	dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	dynamic-init.expression (via constant.expr)
+M041	malloc argument	dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	dynamic-init.expression (via constant.expr)
+M042	malloc argument	non-dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	dynamic-init.expression (via constant.expr)
+M043	malloc argument	non-dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	dynamic-init.expression (via constant.expr)
+M044	typeof declaration	dependent	function template	0	2	[]	scope-ref[decltype referrer]
+M045	typeof declaration	dependent	class template member	0	2	[]	scope-ref[decltype referrer]
+M046	typeof declaration	non-dependent	function template	0	2	[]	scope-ref[decltype referrer]
+M047	typeof declaration	non-dependent	class template member	0	2	[]	scope-ref[decltype referrer]
+M048	decltype declaration	dependent	function template	0	2	[]	scope-ref[constant-expr referrer]
+M049	decltype declaration	dependent	class template member	0	2	[]	scope-ref[constant-expr referrer]
+M050	decltype declaration	non-dependent	function template	0	2	[]	scope-ref[constant-expr referrer]
+M051	decltype declaration	non-dependent	class template member	0	2	[]	scope-ref[constant-expr referrer]
+M052	check annotation	dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+M053	check annotation	dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+M054	check annotation	non-dependent	function template	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+M055	check annotation	non-dependent	class template member	0	2	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]

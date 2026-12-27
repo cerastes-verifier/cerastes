@@ -330,31 +330,33 @@ encode.cpp ReadThroughExpression (callers struct_initializer, aggregate_value): 
 encode.cpp judge_list: entry of collect_array_elems, collect_matrix_elems, collect_struct_array_slots, collect_deep_slots, collect_init_elems (not in the read_*_global_init functions: S15's).
 encode.cpp check_vouched_constants (C3): the last gate; no value is taken from it.
 
-## Questions 2018, 2020, 2021 (edg-backend-C2); lines of S/dev/src/backend/encode.cpp
-`null_as_written` and `address_as_written` answer true for a constant with no expression, so C1 is asked first in the same function; the line that asks is given.
+## Questions 2018, 2020, 2021 (edg-backend-C2); lines of S/dev/src/backend/encode.cpp at frozen/dev17
+`null_as_written` and `address_as_written` answer true for a constant with no expression, so C1 is asked in the same function: every call stands behind `meets_c1(c) &&` on its own line, or the line named.
+A computed null or address is a note (`note_constant_not_kept`), printed behind every other refusal, and the value goes on as before; it fails the run.
 
-encode.cpp:18854 constant_value: null; asked at 18850
-encode.cpp:20946 address_target: address as an initial value, element, member; asked at 20942
-encode.cpp:21090 read_global_init: null; asked at 21085
-encode.cpp:21952 read_struct_global_init: null leaf; asked at 21947
-encode.cpp:22257 read_array_element: null element; asked at 22252
-encode.cpp:26629 global_member_of_address_constant: asked on the same line; else falls back to encoding
-encode.cpp:26680 global_of_address_constant: asked on the same line; else falls back to encoding
-encode.cpp:31406 conversion (int zero to pointer): asked at 31402
-encode.cpp:32893 fn_source: null function pointer; asked in `null_constant` just above
-encode.cpp:34837 read_variable_markers (owning, marked: "starts null"): asked on the same line
-encode.cpp:39409 heap_is_null (contracts, fold): asked on the same line
-encode.cpp:5474 lone_zero_chain: asked on the same line
-encode.cpp:47278 and 47285 judged_leaves: the leaf has an expression (C1 (a)); inside the null and address functions every constant met has one, or is asked by written_zero
+encode.cpp:5485 lone_zero_written (the designated-member chain that writes no leaf): same line
+encode.cpp:18861 constant_value, null: same line
+encode.cpp:20949 address_target, address as initial value, element, member: same line
+encode.cpp:21087 read_global_init, null: same line
+encode.cpp:21942 read_struct_global_init, null leaf: same line
+encode.cpp:22240 read_array_element, null element: same line
+encode.cpp:26610 global_member_of_address_constant: same condition; else the general road encodes
+encode.cpp:26661 global_of_address_constant: same condition; else the general road encodes
+encode.cpp:31383 conversion (int zero to pointer): same line
+encode.cpp:32869 fn_source, null function pointer: `null_constant` just above asks meets_c1
+encode.cpp:34818 read_variable_markers (owning, marked: "starts null"): same line
+encode.cpp:39388 heap_is_null (contracts, fold): same line
+encode.cpp:47260, 47267 judged_leaves: the leaf has an expression (C1 (a))
+encode.cpp:53954 member_of_const_object (from null_expression and address_expression): a member of a named const object of a verified file, or of a written temporary
+encode.cpp:54178, 54241, 54253 inside the two functions: the constant has an expression, or written_zero asks
 
-## Item 3 of the briefing: who judges under (a), with a program (scratchpad i3; each refused unless said)
-lone_zero_chain: null_as_written (lone.c `{.v = (int)__builtin_strlen("")}`; `{.v = 0}` accepted; a computed `{.v = (int)sizeof(int) - 4}` is read and encoded, not a lone zero)
-global_of/member_of_address_constant: address_as_written, else encoded (gaddr2.cpp `cerastes_live(sizeof(std::string) == 24 ? &g : &g)`)
-is_plain_zero: its own shape test (no expression, or casts over a literal) (plain.cpp, a hand-written assert expansion)
-do ... while (0): the condition is encoded (dowhile.cpp)
-constant_int128: chooses a diagnostic only; the operand is encoded (int128.cpp `x | (sizeof(std::string) - 24)`)
-seq_opcode: a literal only, M4 (seqop.cpp)
-is_zero_constant: diagnostics and registration; the comparison or statement is then encoded or refused (zero.cpp, discard.cpp)
-Folded lists (0b): judged_leaves; copied_object_list takes an object of a verified file only (no program reaches the system-header case: a system_header pragma is refused in a verified file)
-
-member_of_const_object (encode.cpp:53972; called by null_expression and address_expression): a member of a named const object of a verified file or of a written temporary; the member's constant in that written list, or zero where left out.
+## Item 3 of the briefing: who judges under (a), with a program (edg-backend-C2)
+lone_zero_chain: lone_zero_written at its one site without a spelling check (`{.v = (int)__builtin_strlen("")}` refused; `{.v = 0}` accepted); the other sites ask lone_zero_spelling_ok
+global_of/member_of_address_constant: address_as_written, else encoded (`cerastes_live(sizeof(std::string) == 24 ? &g : &g)` refused)
+is_plain_zero: its own shape test, no expression or casts over a literal (a hand-written assert expansion with `sizeof(std::string)` refused)
+do ... while (0): the condition is encoded (`do {} while (sizeof(std::string) - 24);` refused)
+constant_int128: chooses a diagnostic only; the operand is encoded (`x | (sizeof(std::string) - 24)` refused)
+seq_opcode: a literal only, M4 (`cerastes_seq_new_((int)sizeof(std::string) - 23, 1)` refused)
+is_zero_constant: diagnostics and registration; the comparison or statement is then encoded or refused (`a && (x = sizeof(std::string) - 24)` refused)
+Folded lists (0b): judged_leaves; copied_object_list takes an object of a verified file only (no program reaches the system-header case)
+Not judged, found by Audit E and left to edg-backend-C3: the operand of sizeof / _Alignof / __typeof__ (B2, question 2026 ff.), C3 (ii)'s string length under a system macro (B1).

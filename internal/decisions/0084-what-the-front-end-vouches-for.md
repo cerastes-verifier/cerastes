@@ -108,7 +108,15 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   (a) an expression stands behind it, found as a node (its own, or the one that the scope's reference yields: the flag
   alone is no sign), which is then what is judged; **where a constant has both, the reference's expression is the written one
   and is judged:** its own can be shortened (the bound of `int a[sizeof "ab"]` in a function holds `sizeof` of the string's
-  *type*, and the reference keeps `sizeof "ab"`). A constant's node in it is a read, and C1 is asked again;
+  *type*, and the reference keeps `sizeof "ab"`). A constant's node in it is a read, and C1 is asked again.
+  **"Is what is judged" holds for a null pointer and for an address too** (questions 2018, 2020 and 2021; unsound and older: a
+  reader took them from the folded value). *A null pointer* is one whose expression, through parentheses and casts, ends in a
+  zero that meets (b), (c) or (f), in an initialization that writes no value (`P()`), or in a `const` pointer object so
+  initialized (not one of a `static` local). *An address* that is taken from the constant is `&v` or the decay of the named
+  array `v`, through parentheses and casts, `v` the constant's own variable. *A member* of a `const` object or of a written
+  temporary, read by a path of `.` only, is judged by its own constant in that object's own list; one that the list leaves out,
+  itself or with the structure around it, is null, unless a default member initializer stands there. Everything else is refused:
+  a computed value, an element path, a copy, a union, a base class, a `mutable`, `volatile` or weak object;
   (b) it is an integer, a floating or a string constant, the field says "a literal", it has no expression and no reference, and `orig_type` is NULL, or it and the type are
   integer types (the carry vouches that the value is unchanged); a string's bytes are read only through record 0075 item
   10 (d);
@@ -125,7 +133,10 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   out to the constant that the reader started from, was judged too:** each by its own field, or by its expression, read as an
   expression. The member alone is never enough, nor the member with the list next to it (re-read M2, N-c; counsel's third
   call): in `__builtin_choose_expr(sizeof(long) == 8, (struct R){{8, 9}, 1}, (struct R){{10, 11}, 1})` only the outer list holds 0,
-  and `{8, 9}`, 8 and 9 hold "a literal";
+  and `{8, 9}`, 8 and 9 hold "a literal". *As built:* where a folded list stands for a temporary `S{1, 2}`, for `S()` or for a
+  copy of a `const` object of a verified file (`struct S t = u;`), the written list is judged out to its root, each leaf's
+  expression included, the two lists are compared, and the folded one is read, so that the Viper is what it was; a difference is
+  an internal error. The leaves of an automatic `u` are judged at `u`'s own declaration in the same function;
   (f) the field says "an enumerator as named", it has no expression and no reference, it is not itself a definition, its
   type is an enumeration, or the `int` that the IL affiliates with one in C, in whose list exactly one enumerator has its name, that enumerator meets C1, and the two values
   are equal;
@@ -134,6 +145,9 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   Everything else is refused where it is read, `unsupported_expression`, "a constant that the front end computed without
   keeping what was written". A position, a value of zero, a string's kind, a keyword flag and "inside an element" are signs
   no longer; a position outside the verified files excuses nothing that a verified function reads.
+  *One excuse by position is left* (Audit E): `reject_library_size` skips the size of a library's class that a system header
+  writes in its own text. Without it a program that only includes `<filesystem>` is refused (`shared_ptr.h`). No program is known
+  that reads such a value through verified code; home: the C++ library row (record 0083).
 - **C2. Every reader asks C1,** the four that did not and the five that asked in silence included. Record 0020 item 5's
   exception stands here and in C3: a `static_assert` whose condition calls a library function is the front end's alone.
 - **C3. The last gate.** Behind every other refusal, in C and C++: every constant that the IL of a verified function
@@ -154,7 +168,17 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   `auto` shows there), of a compound literal or a `new` written with `[]`, whose own initializer meets C1; cerastes counts the
   list's elements or the string's bytes itself;
   (ii) the type of a string literal that meets C1 and whose token has a written position (record 0075 item 10 (d): the token
-  of a predefined or command-line macro has none);
+  of a predefined or command-line macro has none). *"Written" is read from the front end's records of the macro invocations*, since
+  such a token does have a position: in the literal's range, at any depth, stands no predefined or command-line macro and none
+  that a system or library header defines (`<cerastes.h>` excepted: record 0074 compares its expansions), and a string that
+  `#` made is `#param` or `#__VA_ARGS__` of a macro that the program's text invokes, or stands at the end of one chain of macros
+  that only hand the argument on (`XS(x)` to `S_(x)`; no `##`, no `__VA_OPT__`, no named variadic list), and inside the argument
+  nothing is expanded but macros of `<cerastes.h>` whose bodies are not empty (question 2025: the front end counts white space
+  around an empty expansion otherwise than gcc and clang, and a system macro's text is the library's; `XS(VERSION)` is refused with it). Shown by
+  40,488 generated texts in C and C++: 30,952 accepted, each length equal in the front end, gcc 16 and clang 21. *Not seen by it:* a name that is a macro only in the library that the build links
+  (`XS(LC_ALL)` behind `<string>`, question 2032, older, C++ only), and a literal that touches a macro's name (2029). "Predefined" means the
+  front end's own set: what gcc alone predefines is record 0011 item 4's stated residual. *Refused although right* (re-read E2; a home in half B's next
+  session): the length of a prefixed or raw literal in a bound (`sizeof(u8"ab")`, `sizeof(L"ab")`, `sizeof(R"(ab)")`), since the test takes ordinary literals only;
   (iii) the type of an expression over one of these: the variable, the string, `&`, a decay, a subscript, under `sizeof` and in
   a bound too;
   (iv) the function-name variable of Table O: its declaration and its decay as the argument of a call.
@@ -186,13 +210,20 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   invocation has only its name's position; the driver's check of the annotated reading refuses it, and stays (2010). A `__pragma`
   event is refused outright (its operand's middle tokens have no position; cerastes does not run Microsoft mode). The guard
   asks for `EDG_PREPROCESSING_EVENTS` of at least 2.
-- **C6.** `noexcept(e)` is refused where `e` calls or names a function of the C++ library: its answer is the library's
-  (1615's reason; `f05`). **The keyword `__generic`** (EDG's type-generic
+- **C6.** `noexcept(e)` over a call of a function of the C++ library is refused: its answer is the library's (1615's reason;
+  `f05`). *As built:* record 0020's `side_effect_not_evaluated` refuses every such program that was tried first; the gate's own
+  message stands behind it as a net, and no program is known to reach it (Audit E). Where nothing reads the value
+  (`void g() noexcept(noexcept(std::strlen("")))`) nothing is refused. **The keyword `__generic`** (EDG's type-generic
   selection, a keyword in C only; no other compiler has it: gcc 16 and clang 21 reject a program that uses it, so no wrong
   program is known) is refused in the text of verified code, C and C++, where the names of question 1610 are (the annotated
   reading, after macro expansion: no paste, macro of the command line or of a system header hides it), by its exact name and with
   a text of its own: it leaves no trace, so `n + __generic(1.0,,, x, y, z,,,)` is `n` plus one arm for every reader (re-read M2,
   S1). In C++ it is an ordinary, reserved identifier, and refused all the same. Any other refusal that T-W shows missing is built the same way (2009).
+- **Not closed by C1 to C6: what stands under `sizeof`, `_Alignof`, `__typeof__` and `decltype`** (question 2026, unsound and older; the owner:
+  half B closes it, in a commit of its own). The constant has its expression, `sizeof(e)`, and that is judged; `e` itself is not: its *type* is the
+  front end's, and a compiler can see another one (`_Generic` over a bit-field; `?:` over a null pointer constant that only the front end
+  takes for one: `0 && a`). Facts for the rule: `internal/pending/m5b-keep-written/b1/tables/`. D's "the `_Generic` stays and is refused" is true where its
+  value is used, not under these operators.
 - **Why sound.** A wrong value reaches Viper only through a constant that C1 accepted. (a) is judged as written, by
   rules that T-W checks on every known wrong program. (b), (c), (e) and (f) rest on M2 to M5: the field is set at a handful of
   places, lost wherever a new value is made, an expression is lost or a range grows, and a place that forgets to set it
@@ -202,7 +233,8 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   nothing be read. (a) leans on K and on who made the expression. Trusted beyond
   that: the lexer's value for a token, as before.
   A container that is made anew, or cleared at its top, is refused whatever its members hold.
-- **Half B's duties that the tables found.** `unfold_aggregate` opens an `enk_temp_init` as it opens an `enk_initializer`:
+- **Half B's duties that the tables found.** (*As built:* `unfold_aggregate` does not open an `enk_temp_init`: three refused
+  tests would verify, which nobody asked for (M7); the temporary's list is judged as (e) says.) `unfold_aggregate` opens an `enk_temp_init` as it opens an `enk_initializer`:
   six verified files read the elements of a temporary `S{1, 2}` from the folded list today
   (`memory/struct_literal_member.c`, `struct_literal_value_cpp.cpp`, `struct_value_cpp.cpp`, `struct_value_literal.c`,
   `scalar/constant_front_end_made_values.cpp`;
@@ -250,6 +282,7 @@ runs over every such test and example; every constant fell into a row). "Field" 
 | `&U::n` | `scan_ampersand_operator` | 0 | refused (M7) | no |
 | an element under a conversion in a static list of over 1,000 elements | `cast_operand_full`, `exprutil.c` 10733 | 1 where M5's carry holds, else 0 | (b), else refused (M8) | no |
 | the operand of `12_w`; a class-valued default argument | | 0 | refused (M8) | no |
+| `sizeof(S::m)`, a member named through its class (C++) | the front end keeps the number alone | 0 | none: refused (Audit E; nothing in the constant says what it is; `sizeof(((S *)0)->m)` keeps its expression) | no |
 | a template argument outside a template | no expression is recorded; one constant an instance, the first naming's | 1 for one token of the first naming | none: refused (C3; M5's planning) | no |
 
 Kinds without a row (`ck_complex`, `ck_imaginary`, `ck_label_difference`, `ck_void`, `ck_template_param`): refused.

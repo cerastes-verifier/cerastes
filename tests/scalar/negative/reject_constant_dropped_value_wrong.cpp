@@ -18,7 +18,7 @@
 #include <string_view>
 #include <cerastes.h>
 
-// the front end computes 2; g++ 16, clang 21 and libc++ compute 1
+// the front end computes 1, as g++ 16, clang 21 and libc++ do
 #define DIFF ((int)std::string_view("c").compare("a") + (int)std::string_view("abc").find('c') * 0)
 
 // the compilers return 1

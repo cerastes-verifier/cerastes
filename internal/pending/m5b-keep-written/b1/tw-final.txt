@@ -1,0 +1,62 @@
+1	auditor-i/x/x9.cpp	L7	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+2	auditor-i/w/w1.cpp	L6	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+3	auditor-i/w/w2.cpp	L6	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+4	auditor-i/w/w3.cpp	L6	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+5	auditor-i/x/x7.cpp	L7	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+6	auditor-i/w/w8.cpp	L6	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+7	auditor-i/b/b5.cpp	L11	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+8	auditor-i/b/b4.cpp	L11	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+9	auditor-i/d/d4.cpp	L10	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+10	auditor-i/v/v9.cpp	L10	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+11	auditor-i/v/v8.cpp	L10	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+12	auditor-i/f/f03.cpp	L12	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+13	auditor-i/d/d3.cpp	L10	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+14	auditor-i/w/w4.cpp	L6	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+15	edg-backend-j/u5/max.cpp	L11	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+16	edg-backend-j/u5/clamp.cpp	L11	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+17	edg-backend-j/u5/mid.cpp	L11	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+18	auditor-k/p/a1.cpp	L11	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+19	auditor-k/p/z9.cpp	L11	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+20	auditor-k/p/z6.cpp	L11	cerastes-unsupported_expression	the comma operator in an annotation, or in an expression the compiler 
+21	auditor-k/p/z21.cpp	L12	175	subscript out of range
+22	auditor-k/p/z14.cpp	L12	175	subscript out of range
+23	auditor-k/p/z18.cpp	L12	cerastes-unsupported_expression	an expression of kind enk_sizeof is not supported by "cerastes verify"
+24	auditor-k/p/c2s.cpp	L11	cerastes-unsupported_expression	an array bound that is more than a constant built of literals, enumera
+25	auditor-k/p/z5.cpp	L11	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+26	auditor-n/p/c09.cpp	L12	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+27	auditor-n/p/d14.cpp	L12	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+28	auditor-n/p/g15.cpp	L13	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+29	auditor-n/p/d15.cpp	L12	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+30	auditor-n/p/b03.cpp	L11	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+31	auditor-n/p/d13.cpp	L12	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+32	auditor-n/p/c22.cpp	L12	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+33	auditor-n/p/c08.cpp	L13	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+34	auditor-n/p/m06.cpp	L11	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+35	auditor-n/p/f05.cpp	L10	cerastes-side_effect_not_evaluated	the side effect in this operand of noexcept is never evaluated: the op
+36	auditor-n/p/k02.cpp	L10	cerastes-side_effect_not_evaluated	the side effect in this operand of noexcept is never evaluated: the op
+37	auditor-n/p/u01.cpp	L12	cerastes-unsupported_type	type "std::__1::conditional_t<false, long, int> (a template instance w
+38	auditor-n/p/k01.cpp	L11	cerastes-unsupported_expression	the size of a class of the library (`std::__1::basic_string<char, std:
+39	auditor-n/p/b15.cpp	L11	cerastes-unsupported_expression	the size of a class of the library (`std::__1::basic_string<char, std:
+40	auditor-n/p/u09.cpp	L11	cerastes-unsupported_expression	the size of a class of the library (`std::__1::basic_string<char, std:
+41	auditor-r6/p/a01.cpp	L17	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+42	auditor-r6/p/a02.cpp	L17	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+43	auditor-r6/p/a07.cpp	L17	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+44	auditor-r6/p/a11.cpp	L17	cerastes-unsupported_expression	a struct temporary used as anything but an argument, a returned value,
+45	auditor-r6/p/a12.cpp	L17	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+46	auditor-r6/p/a20.cpp	L17	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+47	auditor-r6/p/b02.cpp	L17	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+48	auditor-r6/p/b03.cpp	L17	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+49	auditor-r6/p/b12.cpp	L17	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+50	auditor-r6/p/b15.cpp	L18	cerastes-side_effect_not_evaluated	the side effect in this operand of noexcept is never evaluated: the op
+51	auditor-r6/p/e05.cpp	L18	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+52	auditor-r6/p/e01.cpp	L18	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+53	auditor-r6/p/e04.cpp	L18	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+54	auditor-r6/p/e09.cpp	L19	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+55	auditor-r6/p/e12.cpp	L18	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+56	auditor-r6/p/e13.cpp	L18	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+57	auditor-r6/p/e14.cpp	L18	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+58	auditor-r6/p/e15.cpp	L18	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+59	auditor-r6/p/e17.cpp	L18	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+60	auditor-r6/p/x01.cpp	L19	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+61	auditor-r6/p/x03.cpp	L19	cerastes-unsupported_expression	a member function call is not supported by "cerastes verify" (decision
+62	auditor-r6/p/s40.cpp	L7	cerastes-unsupported_expression	the size of a class of the library (`std::__1::basic_string<char, std:
