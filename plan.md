@@ -213,7 +213,9 @@ nothing that the `.c` file defines; the read's condition in front of the inserte
 
 **Next: the EDG fork session "keep what was written"** (owner, 2026-12-26, questions 1610 and 1616: "make it the next session"): the front end keeps every written expression behind a constant, prepared for upstream (the owner files it), then cerastes accepts again what 1607 to 1611 and 1614 refuse. The fork half may run beside live sessions, the cerastes half after the joint check (`internal/notes/side-sessions.md`).
 
-Any time, blocking nothing: **the C++ library that the build links** (owner, 2026-12-26, question 1615: cerastes reads libc++, a Linux build links libstdc++; before M5 verifies a program over a library class; the same file, last section); **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
+**The C++ library that the build links** (owner, 2026-12-26, question 1615): **planned** (`.claude/plans/cxx-library.md`, branch `cxx-library`, record 0083, questions 2100 to 2124): 4 (likely 5). On Linux cerastes reads libstdc++ (`--stdlib=`, `--compiler=`), the success line names the library, the refusal of 1615 ends. It runs after keep-written's cerastes half; **its sessions 1 to 3 before M5 verifies a program over a library class,** its session 4 beside M5 (`internal/notes/cxx-library.md`).
+
+Any time, blocking nothing: **M4.5e1f** (M4.6's planning found no port that meets question 238), the vlibc
 `<stdlib.h>` shim session, the vlibc `<string.h>` side session of M4.6 (`.claude/plans/m4-6-vlibc-string.md`: done, on
 vlibc's `main` `c0b172f`, 2026-12-16), the EDG box session and the claims audit (`internal/notes/side-sessions.md`).
 **Moved to M8** by decision 2 of the re-plan of 2026-12-04 (fail closed: their forms are rejected today): **M4.5e3**

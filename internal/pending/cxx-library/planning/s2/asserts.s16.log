@@ -1,0 +1,62 @@
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 255: error #1574: static assertion failed with "R184"
+      static_assert((long long)(std::string_view("c").compare("a")) == 2LL, "R184");
+      ^
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 255: note #3453-D: the final comparison was 1 == 2
+      static_assert((long long)(std::string_view("c").compare("a")) == 2LL, "R184");
+                                                                    ^
+
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 256: error #1574: static assertion failed with "R185"
+      static_assert((long long)(std::string_view("a").compare("c")) == -2LL, "R185");
+      ^
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 256: note #3453-D: the final comparison was -1 == -2
+      static_assert((long long)(std::string_view("a").compare("c")) == -2LL, "R185");
+                                                                    ^
+
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 259: error #1574: static assertion failed with "R188"
+      static_assert((long long)(std::char_traits<char>::compare("c", "a", 1)) == 2LL, "R188");
+      ^
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 259: note #3453-D: the final comparison was 1 == 2
+      static_assert((long long)(std::char_traits<char>::compare("c", "a", 1)) == 2LL, "R188");
+                                                                              ^
+
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 603: warning #1622-D: null argument provided for parameter marked with attribute "nonnull"
+      static_assert(noexcept(std::qsort(nullptr, 0, 0, nullptr)) == 0, "R532");
+                                        ^
+
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 603: warning #1622-D: null argument provided for parameter marked with attribute "nonnull"
+      static_assert(noexcept(std::qsort(nullptr, 0, 0, nullptr)) == 0, "R532");
+                                                       ^
+
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 68: warning #550-D: variable "sv" was set but never used
+      std::string s; std::string_view sv; std::vector<int> v; std::array<int, 3> a {}; std::optional<int> o; std::unique_ptr<int> u; std::shared_ptr<int> sp;
+                                      ^
+
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 68: warning #550-D: variable "a" was set but never used
+      std::string s; std::string_view sv; std::vector<int> v; std::array<int, 3> a {}; std::optional<int> o; std::unique_ptr<int> u; std::shared_ptr<int> sp;
+                                                                                 ^
+
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 68: warning #550-D: variable "o" was set but never used
+      std::string s; std::string_view sv; std::vector<int> v; std::array<int, 3> a {}; std::optional<int> o; std::unique_ptr<int> u; std::shared_ptr<int> sp;
+                                                                                                          ^
+
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 69: warning #550-D: variable "spn" was set but never used
+      std::deque<int> d; std::list<int> l; MapII m; UMapII um; FnV fn; std::span<int> spn; VarIC var; std::any an; Tup<int, char> tp; std::atomic<int> at;
+                                                                                      ^
+
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 69: warning #550-D: variable "var" was set but never used
+      std::deque<int> d; std::list<int> l; MapII m; UMapII um; FnV fn; std::span<int> spn; VarIC var; std::any an; Tup<int, char> tp; std::atomic<int> at;
+                                                                                                 ^
+
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 69: warning #550-D: variable "tp" was set but never used
+      std::deque<int> d; std::list<int> l; MapII m; UMapII um; FnV fn; std::span<int> spn; VarIC var; std::any an; Tup<int, char> tp; std::atomic<int> at;
+                                                                                                                                  ^
+
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 69: warning #550-D: variable "at" was set but never used
+      std::deque<int> d; std::list<int> l; MapII m; UMapII um; FnV fn; std::span<int> spn; VarIC var; std::any an; Tup<int, char> tp; std::atomic<int> at;
+                                                                                                                                                       ^
+
+"/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp", line 70: warning #550-D: variable "i" was set but never used
+      int i = 0; (void)i;
+          ^
+
+3 errors detected in the compilation of "/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp".

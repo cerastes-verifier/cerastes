@@ -1,0 +1,111 @@
+build/h-s16/vpr: run 20261227T003137Z-10c27372, 17 files expected
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/annotations/macro_channel_feature_libcxx.cpp [c++20]
+PASS  tests/annotations/macro_channel_feature_libcxx.cpp [c++20] native-ok: clang
+PASS  tests/annotations/macro_channel_feature_libcxx.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/macro_channel_libcxx_nested_ok.cpp [c++20]
+PASS  tests/annotations/macro_channel_libcxx_nested_ok.cpp [c++20] native-ok: clang
+PASS  tests/annotations/macro_channel_libcxx_nested_ok.cpp [c++20] native-ok: GCC
+FAIL  tests/annotations/negative/config_read_cpp_isascii.cpp [c++20]
+      wrong diagnostic at this line: expected error cerastes-config_macro_read @ L13, got cerastes-call_without_contract @ L13: the call to "isascii" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+FAIL  tests/annotations/negative/config_read_cpp_libcpp_clang_ver.cpp [c++20]
+      missing error: expected cerastes-config_macro_read @ L8
+      expected a rejection (exit status 2), but verification errors were reported (exit status 1):
+        postcondition @ L17: tests/annotations/negative/config_read_cpp_libcpp_clang_ver.cpp:17: error: postcondition: the postcondition of `f` may not hold
+PASS  tests/annotations/negative/macro_channel_feature_libcxx_wrong.cpp [c++20]
+FAIL  tests/annotations/negative/macro_channel_libcxx_code.cpp [c++20]
+      missing error: expected cerastes-program_macro_in_system_file @ L7
+      expected a rejection (exit status 2), but the program verified
+FAIL  tests/annotations/negative/macro_channel_libcxx_nested.cpp [c++20]
+      missing error: expected cerastes-program_macro_in_system_file @ L9
+      expected a rejection (exit status 2), but the program verified
+FAIL  tests/annotations/negative/pp_lone_quote_relex.cpp [c++20]
+      missing error: expected cerastes-preprocessor_state_change @ L10
+      missing error: expected cerastes-preprocessor_state_change @ L18
+      missing error: expected cerastes-preprocessor_state_change @ L22
+      unexpected error: exp_semicolon @ L19: expected a ";"
+      unexpected error: exp_semicolon @ L23: expected a ";"
+FAIL  tests/annotations/negative/pp_system_macro_libcxx.cpp [c++20]
+      wrong diagnostic at this line: expected error cerastes-preprocessor_state_change @ L12, got undefined_identifier @ L12: identifier "_LIBCPP_PUSH_MACROS" is undefined
+      unexpected error: exp_semicolon @ L13: expected a ";"
+PASS  tests/memory/lit_has_include_system.cpp [c++20]
+PASS  tests/memory/lit_has_include_system.cpp [c++20] native-ok: clang
+PASS  tests/memory/lit_has_include_system.cpp [c++20] native-ok: GCC
+PASS  tests/memory/negative/lit_has_include_system_wrong.cpp [c++20]
+PASS  tests/scalar/constant_written_library_header.cpp [c++20]
+PASS  tests/scalar/constant_written_library_header.cpp [c++20] native-ok: clang
+PASS  tests/scalar/constant_written_library_header.cpp [c++20] native-ok: GCC
+PASS  tests/scalar/mode_query_system_headers.cpp [c++20]
+PASS  tests/scalar/mode_query_system_headers.cpp [c++20] native-ok: clang
+PASS  tests/scalar/mode_query_system_headers.cpp [c++20] native-ok: GCC
+PASS  tests/scalar/negative/constant_written_library_header_wrong.cpp [c++20]
+PASS  tests/scalar/negative/mode_query_system_headers_wrong.cpp [c++20]
+FAIL  tests/scalar/negative/noreturn_std_exit_post.cpp [c++20]
+      expected verification errors, but the program was rejected (exit status 2):
+        L13: error #cerastes-call_without_contract: the call to "exit" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+        L16: error #cerastes-call_without_contract: the call to "abort" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+FAIL  tests/scalar/negative/reject_constant_dropped_bound_wrong.cpp [c++20]
+      missing error: expected cerastes-unsupported_expression @ L22
+      missing error: expected cerastes-unsupported_expression @ L35
+      missing error: expected cerastes-unsupported_expression @ L48
+      missing error: expected cerastes-unsupported_expression @ L60
+      missing error: expected cerastes-unsupported_expression @ L72
+      missing error: expected cerastes-unsupported_expression @ L83
+      unexpected error: subscript_out_of_range @ L36: subscript out of range
+FAIL  tests/scalar/negative/reject_constant_dropped_sizeof_wrong.cpp [c++20]
+      unexpected error: cerastes-unsupported_declaration @ L12: a variable length array is not supported by "cerastes verify" (decision 0012)
+FAIL  tests/scalar/negative/reject_library_class_sizeof_wrong.cpp [c++20]
+      wrong diagnostic at this line: expected error cerastes-unsupported_expression @ L15, got subscript_out_of_range @ L15: subscript out of range
+      missing error: expected cerastes-unsupported_expression @ L24
+      wrong diagnostic at this line: expected error cerastes-unsupported_expression @ L34, got subscript_out_of_range @ L34: subscript out of range
+FAIL  tests/scalar/negative/reject_mode_query_names.cpp [c++20]
+      missing error: expected cerastes-unsupported_expression @ L24
+      missing error: expected cerastes-unsupported_expression @ L29
+      wrong diagnostic at this line: expected error cerastes-unsupported_expression @ L34, got not_a_member @ L34: namespace "std" has no member "__libcpp_is_constant_evaluated"
+      missing error: expected cerastes-unsupported_expression @ L39
+      missing error: expected cerastes-unsupported_expression @ L44
+      missing error: expected cerastes-unsupported_expression @ L49
+      missing error: expected cerastes-unsupported_expression @ L54
+      missing error: expected cerastes-unsupported_expression @ L55
+      wrong diagnostic at this line: expected error cerastes-unsupported_expression @ L63, got not_a_member @ L63: namespace "std" has no member "__is_valid_range"
+      missing error: expected cerastes-unsupported_expression @ L69
+      missing error: expected cerastes-unsupported_expression @ L73
+FAIL  tests/scalar/negative/reject_sizeof_std_array.cpp [c++20]
+      wrong diagnostic at this line: expected error cerastes-unsupported_type @ L9, got cerastes-unsupported_expression @ L9: the size of a class of the library (`std::array<char, 4UL>`): it depends on the C++ library that your build links is not supported by "cerastes verify" (decision 0012)
+PASS  tests/scalar/negative/reject_skipped_integral_constant.cpp [c++20]
+PASS  tests/scalar/negative/reject_skipped_is_same_array.cpp [c++20]
+FAIL  tests/scalar/noreturn_std_exit.cpp [c++20]
+      expected verified, but the program was rejected (exit status 2):
+        L13: error #cerastes-call_without_contract: the call to "exit" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+        L16: error #cerastes-call_without_contract: the call to "abort" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+PASS  tests/scalar/noreturn_std_exit.cpp [c++20] native-ok: clang
+PASS  tests/scalar/noreturn_std_exit.cpp [c++20] native-ok: GCC
+PASS  tests/vlibc/array_shim.cpp [c++20]
+PASS  tests/vlibc/array_shim.cpp [c++20] native-ok: clang
+PASS  tests/vlibc/array_shim.cpp [c++20] native-ok: GCC
+FAIL  tests/vlibc/cstdlib_std_exit.cpp [c++20]
+      expected verified, but the program was rejected (exit status 2):
+        L13: error #cerastes-call_without_contract: the call to "_Exit" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+        L16: error #cerastes-call_without_contract: the call to "abort" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+PASS  tests/vlibc/cstdlib_std_exit.cpp [c++20] native-ok: clang
+PASS  tests/vlibc/cstdlib_std_exit.cpp [c++20] native-ok: GCC
+FAIL  tests/vlibc/malloc_cstdlib.cpp [c++20]
+      expected verified, but the program was rejected (exit status 2):
+        L11: error #cerastes-call_without_contract: the call to "malloc" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+        L17: error #cerastes-call_without_contract: the call to "free" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+        L24: error #cerastes-call_without_contract: the call to "calloc" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+        L29: error #cerastes-call_without_contract: the call to "free" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+PASS  tests/vlibc/malloc_cstdlib.cpp [c++20] native-ok: clang
+PASS  tests/vlibc/malloc_cstdlib.cpp [c++20] native-ok: GCC
+PASS  tests/vlibc/negative/array_shim_post.cpp [c++20]
+FAIL  tests/vlibc/negative/cstdlib_std_exit_post.cpp [c++20]
+      expected verification errors, but the program was rejected (exit status 2):
+        L13: error #cerastes-call_without_contract: the call to "_Exit" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+FAIL  tests/vlibc/negative/malloc_cstdlib_double_free.cpp [c++20]
+      expected verification errors, but the program was rejected (exit status 2):
+        L10: error #cerastes-call_without_contract: the call to "malloc" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+        L15: error #cerastes-call_without_contract: the call to "free" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+        L16: error #cerastes-call_without_contract: the call to "free" cannot be verified: the function has no body in a verified file and no contract ("cerastes::requires" or "cerastes::ensures") on a visible declaration
+
+33 passed, 17 failed, 0 skipped, native-ok runs: clang 9, GCC 9

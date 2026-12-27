@@ -1,0 +1,5 @@
+# f3/results-c3-v1_after.tsv: 2301 rows
+   2300 same
+      1 stderr
+# rows that differ
+tests/vlibc/negative/reject_guard_defined_before_stdlib.c	rejected	2	2	stderr	0.2

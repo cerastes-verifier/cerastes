@@ -168,7 +168,6 @@ The owner's words: **"a, but we should add a task somewhere to fix this bug, ups
 
 ## The C++ library that the build links (the owner, 2026-12-26, question 1615)
 
-**What is wrong.** cerastes reads libc++'s headers on every platform; an ordinary build on Linux, by g++ or clang++, links libstdc++. So every value that comes from a class of the library is another library's: `sizeof(std::string)` is 24 here and 32 there, and `char a[32] = {}; a[sizeof(std::string)] = 7;` verified (`internal/pending/m5b/p1/probes/k01.cpp`; both binaries write behind the array). Since the pin move's Commit 3 `sizeof` and `alignof` of a class of the library are refused (record 0020, the amendment of 2026-12-26).
-**The owner's words: "A, but we need to fix this"** (A: the refusal). So the refusal is a stopgap; the fix is that cerastes reads the library that the program is built with. For the session's planning, first the facts: does the front end in cerastes's mode read libstdc++ 15 and 16 (EDG in clang mode; what of `<cerastes.h>` and vlibc leans on libc++: record 0011 item 4's `_LIBCPP_*` rules, the scan's exemptions, the pragma events of libc++'s own macros); how the driver is told (an option, a default by platform, the compiler's own answer);
-what the success line says; which tests change (every C++ test that includes a library header, both libraries); what else of the library differs and is read today (`constexpr` results such as `compare`: question 1614; `noexcept` of its functions; `capacity()`; the five types of question 1617 that are no class: `internal/pending/m5b/p1/auditor-report-16.md`). Until then every new use of the library in M5 to M7 rests on the wrong library on Linux: **before M5 verifies a program over a library class.**
-
+Planned on 2026-12-26: `.claude/plans/cxx-library.md` (four sessions, likely five; record 0083; questions 2100 to 2124).
+What later sessions need: `internal/notes/cxx-library.md`. The planning's measurements and tools:
+`internal/pending/cxx-library/planning/README.md`.

@@ -1,0 +1,13 @@
+/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp: In function ‘int probe()’:
+/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp:255:67: error: static assertion failed: R184
+  255 |     static_assert((long long)(std::string_view("c").compare("a")) == 2LL, "R184");
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+  • the comparison reduces to ‘(1 == 2)’
+/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp:256:67: error: static assertion failed: R185
+  256 |     static_assert((long long)(std::string_view("a").compare("c")) == -2LL, "R185");
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+  • the comparison reduces to ‘(-1 == -2)’
+/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s16.cpp:259:77: error: static assertion failed: R188
+  259 |     static_assert((long long)(std::char_traits<char>::compare("c", "a", 1)) == 2LL, "R188");
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+  • the comparison reduces to ‘(1 == 2)’

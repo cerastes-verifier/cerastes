@@ -1,0 +1,47 @@
+# libstdc++ 16: compilers with only -I <vlibc>/include (today's vlibc), today's driver, the plain forwarder
+form                      g++-16                clang++-21            c3-s16                c3f-s16
+cstdlib                   24                    24                    24                    95
+stdlib.h                  95                    95                    95                    95
+vlibc/stdlib.h            95                    95                    95                    95
+cstdlib,stdlib.h          95                    95                    95                    95
+stdlib.h,cstdlib          95                    95                    95                    95
+vlibc/stdlib.h,cstdlib    95                    95                    95                    95
+cstdlib,vlibc/stdlib.h    95                    95                    95                    95
+string                    24                    24                    24                    95
+algorithm                 24                    24                    24                    95
+cmath                     16                    16                    16                    16
+cmath,cstdlib             24                    24                    24                    95
+cstring                   0                     0                     0                     0
+array                     0                     0                     0                     0
+
+# libstdc++ 16: compilers with the exact vlibc, the exact forwarder
+form                      g++-16@h              clang++-21@h          c3h-s16
+cstdlib                   24                    24                    24
+stdlib.h                  95                    95                    95
+vlibc/stdlib.h            95                    95                    95
+cstdlib,stdlib.h          95                    95                    95
+stdlib.h,cstdlib          95                    95                    95
+vlibc/stdlib.h,cstdlib    95                    95                    95
+cstdlib,vlibc/stdlib.h    95                    95                    95
+string                    24                    24                    24
+algorithm                 24                    24                    24
+cmath                     16                    16                    16
+cmath,cstdlib             24                    24                    24
+cstring                   0                     0                     0
+array                     0                     0                     0
+
+# libc++ 21: clang with the exact vlibc, today's driver, the exact forwarder
+form                      clang++-21 -stdlib=libc3-v1                 c3h-v1
+cstdlib                   115                   115                   115
+stdlib.h                  115                   115                   115
+vlibc/stdlib.h            115                   115                   115
+cstdlib,stdlib.h          115                   115                   115
+stdlib.h,cstdlib          115                   115                   115
+vlibc/stdlib.h,cstdlib    115                   115                   115
+cstdlib,vlibc/stdlib.h    115                   115                   115
+string                    115                   115                   115
+algorithm                 115                   115                   115
+cmath                     0                     0                     0
+cmath,cstdlib             115                   115                   115
+cstring                   0                     0                     0
+array                     115                   115                   115
