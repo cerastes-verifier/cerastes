@@ -1,0 +1,19 @@
+S15 session 2 tools (copied from internal/pending/s15/ (the session before)'s tools and re-pointed at this worktree, $S = build/s15/s2, refs refs/tmp/s15-*, the slice cerastes-s15.slice).
+
+memrun <cmd...>          every verifier run goes through it: slice cerastes-s15.slice (24 GB session, no swap), 10 GB a run (MEM_ONE); a whole runner MEM_ONE=16G
+watchdog.sh [seconds]    orphaned z3/Silicon of this worktree only; log watchdog.log, memory.log
+baseline.sh <name> <rev> <regen jobs> [verifier jobs=2]   frozen worktree+build of <rev> (mkwt.sh), self-test files, regeneration, rejections and raw texts -> $S/<name>
+proof.sh <name> <checkout> <frozen name> <jobs>    the same over a checkout's tests with a frozen binary (REJ=0 leaves the rejections out)
+mkwt.sh, snap.sh (ref refs/tmp/s15-s2-<name>), log.sh (the orchestrator's state log), static-stages.sh
+cmpreg.py a b  cmprej.sh <base> <new>  cmptexts.py a/rej-out b/rej-out  rejtexts.py
+boxcheck.sh              the orchestrator's full check on the box
+Not copied: unfreeze.py, unfreeze_test.py, unfreeze-real/ (record 0078 item 2's inverse: the base of this session has the freeze already).
+
+Added in session 2:
+mklive.sh <dir> <rev> <name>   as mkwt.sh, but a live build (nothing frozen): a second tree for the next commit while the first is audited
+proof-mg.sh              self-test, regeneration and rejection texts of a build from its OWN checkout (the vlibc fixture tests read no other)
+vlrej.py <S>             the 32 vlibc fixture refusals of a frozen build whose checkout is another tree
+bothsides.py <files>     resolves conflicts of append-only documents by keeping both sides (theirs first)
+boxcheck.sh              `run` sets CERASTES_CHECK_KEEP_GOING=1; `boot 48 210g` and `run "" 48 100` are what 2026-12-26 used
+A run of `python3 scripts/test_lint_viper.py` in shards: test-owner's way, `internal/pending/s15/s2/lint-owner-d-report-1.md` (12 shards, 5 minutes, instead of 35).
+All paths point at build/s15/s2: re-point them.
