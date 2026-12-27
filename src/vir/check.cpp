@@ -6028,6 +6028,7 @@ private:
         read_places_.clear();
         member_steps_.clear();
         contract_struct_elem_ok_.clear();
+        forall_member_steps_.clear();
         loop_struct_elem_ok_.clear();
         struct_pos_.clear();
         field_base_.clear();
@@ -7528,14 +7529,20 @@ private:
         }
         if (e->kind == Expr::Kind::Deref && fq != nullptr)
         {
-            const Expr* base {e->a != nullptr && e->a->kind == Expr::Kind::ElemAddr ? e->a->a : e->a};
+            // record 0082 item 4 (question 1963): a read with member steps (`p[i].x`, `p->x`) is marked by the argument's root, an offset argument included; a read without
+            // them keeps its path, a bare parameter as the argument
+            std::vector<int> member_path;
+            const Expr* const at {member_root(e->a, &member_path)};
+            const Expr* base {at != nullptr && at->kind == Expr::Kind::ElemAddr ? at->a : at};
             if (base != nullptr && base->kind == Expr::Kind::ForallArg && base->arg_index >= 0 &&
-                static_cast<size_t>(base->arg_index) < fq->args.size() &&
-                fq->args[static_cast<size_t>(base->arg_index)] != nullptr &&
-                fq->args[static_cast<size_t>(base->arg_index)]->kind == Expr::Kind::Formal &&
-                fq->args[static_cast<size_t>(base->arg_index)]->index == k)
+                static_cast<size_t>(base->arg_index) < fq->args.size())
             {
-                out.push_back({e, in_old});
+                const Expr* const arg {fq->args[static_cast<size_t>(base->arg_index)]};
+                const Expr* const root {member_path.empty() ? arg : forall_arg_root(arg)};
+                if (root != nullptr && root->kind == Expr::Kind::Formal && root->index == k)
+                {
+                    out.push_back({e, in_old});
+                }
             }
         }
         else if (e->kind == Expr::Kind::Deref)
@@ -8114,6 +8121,86 @@ private:
         }
         return false;
     }
+    // Record 0082 items 1 and 2: whether `e`, a `Deref` under a quantifier's binder that is no `p[e]` and no `*p`, reads a member of an element of a pointer argument (`p[i].x`,
+    // `p[i - 1].t.x`, `p[r].x`, `p->x`), where this is built: the `requires` and `ensures` of a function that is no `pure` function and no predicate.  Positive identification:
+    // a class read or an unindexed read of the matcher behind member steps; the argument a pointer to a structure that decision 0064 item 2 accepts as a range's element
+    // (array members of scalars standing directly in it, no `owning` or `ref_to_uninit` member); each step but the last a structure nested by value, the last a leaf (a bool,
+    // an integer, an enumeration or a pointer) of the read's own type.  The pointer argument itself is `forall_shape`'s.
+    bool forall_member_read(const Expr& e, Ctx ctx) const
+    {
+        if ((ctx != Ctx::Requires && ctx != Ctx::Ensures) || fn_ == nullptr || fn_->pure || fn_->predicate)
+        {
+            return false;
+        }
+        const BoundRead read {bound_read(e, cur_forall_->bound_id)};
+        if ((read.kind != BoundRead::Kind::Class && read.kind != BoundRead::Kind::Unindexed) || read.path.empty())
+        {
+            return false;
+        }
+        const Type& pointer {read.arg->type};
+        if (!pointer.is_ptr() || pointer.pointee == nullptr || !pointer.pointee->is_struct())
+        {
+            return false;
+        }
+        const StructType* st {pointer.pointee->struct_type};
+        if (st == nullptr || structs_.count(st) == 0U || !element_arrays_direct_scalars(*st) || struct_has_marked(*st))
+        {
+            return false;
+        }
+        const Type* member {nullptr};
+        for (const int step : read.path)
+        {
+            if (member != nullptr)
+            {
+                st = member->is_struct() ? member->struct_type : nullptr;
+            }
+            if (st == nullptr || step < 0 || static_cast<size_t>(step) >= st->members.size())
+            {
+                return false;
+            }
+            member = &st->members[static_cast<size_t>(step)].type;
+        }
+        return (member->is_bool() || member->is_int() || member->is_ptr()) && *member == e.type;
+    }
+    // The leaf paths the class reads of a subtree hold, by read class (record 0082 item 3; an element read of a scalar has the empty path).
+    void forall_leaves_in(const Expr& q, const Expr* e,
+                          std::map<std::pair<int, long long>, std::set<std::vector<int>>>& out) const
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (const BoundRead read {bound_read(*e, q.bound_id)}; read.kind == BoundRead::Kind::Class)
+        {
+            out[{read.arg->arg_index, read.c}].insert(read.path);
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            forall_leaves_in(q, x, out);
+        }
+        for (const Expr* x : e->args)
+        {
+            forall_leaves_in(q, x, out);
+        }
+    }
+    // Record 0082 item 3 (question 1970): a clause carries one trigger set for each choice of one leaf for each binder, at most 8 (the states are not counted).  The encoder
+    // reports it first (`unsupported_annotation`); this is the backstop.
+    void forall_trigger_sets(const Expr& q)
+    {
+        std::map<std::pair<int, long long>, std::set<std::vector<int>>> leaves;
+        forall_leaves_in(q, q.a, leaves);
+        size_t sets {1U};
+        for (const auto& cls : leaves)
+        {
+            sets *= cls.second.size();
+            if (sets > 8U)
+            {
+                err(q.loc,
+                    "a quantifier whose clause needs more than 8 trigger sets, one for each choice of a member read for each of its read classes (record 0082 item 3; M8)");
+                return;
+            }
+        }
+    }
     // The shape rules of items 3 and 6 on the body of `q` (the read classes), after `expr` checked every node.  `loop_site`: a loop invariant or a `check`, whose bases are variables.
     void forall_shape(const Expr& q, const Expr* e, std::set<std::pair<int, long long>>& classes, bool loop_site)
     {
@@ -8462,6 +8549,7 @@ private:
         {
             forall_multi_class(e, e.a, loop_site);
         }
+        forall_trigger_sets(e);
     }
 
     // One component of a termination measure: an Int expression (decision 0013 item 1), evaluated like a contract
@@ -9711,6 +9799,13 @@ private:
                 case Expr::Kind::Null:
                 case Expr::Kind::Forall: // refused as nested by `forall_node`
                     break;
+                case Expr::Kind::MemberAddr:
+                    // record 0082 item 2: a member step of a read the `Deref` rule admitted; `&p[i].x` and `&p->x` as values are refused with the default's text
+                    if (forall_member_steps_.count(&e) != 0U)
+                    {
+                        break;
+                    }
+                    [[fallthrough]];
                 default:
                     err(e.loc,
                         "a construct in the body of a quantifier that the quantifier does not admit (record 0061 item 4: no atom, call, write, global, local, comma, or the address of a parameter of the function)");
@@ -10084,14 +10179,28 @@ private:
                         "a read through `p + i` or `p - i` in an annotation is not accepted yet (record 0065 items 3 and 7: the element read `*(p + i)`, `*(p - i)` is built in a `requires` and an `ensures` over a pointer parameter; a member of the element, a loop invariant and a quantifier's body are not)");
                     break;
                 }
-                if (cur_forall_ != nullptr &&
-                    (e.a == nullptr || (e.a->kind != Expr::Kind::ElemAddr && e.a->kind != Expr::Kind::ForallArg) ||
-                     (e.a->kind == Expr::Kind::ElemAddr &&
-                      (e.a->a == nullptr || e.a->a->kind != Expr::Kind::ForallArg))))
+                if (cur_forall_ != nullptr)
                 {
-                    err(e.loc,
-                        "a read in the body of a quantifier that is not `p[e]` or `*p` of a pointer argument (record 0061 item 4: members and globals under a binder are M4.5e1e2's, Part F, and 0041 item 12's)");
-                    break;
+                    const bool element {e.a != nullptr && (e.a->kind == Expr::Kind::ForallArg ||
+                                                           (e.a->kind == Expr::Kind::ElemAddr && e.a->a != nullptr &&
+                                                            e.a->a->kind == Expr::Kind::ForallArg))};
+                    // `p[i]`, `p[r]` and `*p` over structures: the matcher answers `Class` or `Unindexed` with an empty path, so no rule by the path refuses them
+                    if (element && e.type.is_struct())
+                    {
+                        err(e.loc,
+                            "a whole structure read as a value in the body of a quantifier (record 0082 item 2: only a member of the element, `p[i].x`, is read there; M8)");
+                        break;
+                    }
+                    if (!element && !forall_member_read(e, ctx))
+                    {
+                        err(e.loc,
+                            "a read in the body of a quantifier that is not `p[e]` or `*p` of a pointer argument (record 0061 item 4: members and globals under a binder are M4.5e1e2's, Part F, and 0041 item 12's)");
+                        break;
+                    }
+                    for (const Expr* step {e.a}; !element && step->kind == Expr::Kind::MemberAddr; step = step->a)
+                    {
+                        forall_member_steps_.insert(step);
+                    }
                 }
                 if (ctx == Ctx::Requires || ctx == Ctx::Ensures)
                 {
@@ -10572,7 +10681,9 @@ private:
                                           ? contract_struct_root(sel)
                                           : place_root(&e)};
                     if (root->kind != Expr::Kind::Formal && root->kind != Expr::Kind::GlobalAddr &&
-                        !(ctx == Ctx::Ensures && root->kind == Expr::Kind::Result))
+                        !(ctx == Ctx::Ensures && root->kind == Expr::Kind::Result) &&
+                        // record 0082 item 2: a member step of an admitted read is rooted at the quantifier's pointer argument
+                        !(root->kind == Expr::Kind::ForallArg && forall_member_steps_.count(&e) != 0U))
                     {
                         err(e.loc,
                             "a member address in a contract that is not rooted at a pointer parameter, a global or, in an `ensures`, the result, or reached from one through loads "
@@ -11223,9 +11334,11 @@ private:
         }
         const Expr* r {member_chain_root(a)};
         // decision 0064 item 7 (Part C2): the base of the element may also be a global array of structures (`g[e].x`) or an array member of structures (`p->v[e].x`, `r->v[e].x`; its
-        // chain must be pure members over a parameter, a global or the result: the ElemAddr case checks it where it stands)
+        // chain must be pure members over a parameter, a global or the result: the ElemAddr case checks it where it stands).  Record 0082 item 2: or the pointer argument
+        // of a quantifier, in a read the `Deref` rule admitted (it stops at every other)
         return r != nullptr && r->kind == Expr::Kind::ElemAddr && r->a != nullptr &&
-                       (r->a->kind == Expr::Kind::Formal || global_array_base(r->a) || member_array_base(r->a))
+                       (r->a->kind == Expr::Kind::Formal || r->a->kind == Expr::Kind::ForallArg ||
+                        global_array_base(r->a) || member_array_base(r->a))
                    ? r
                    : nullptr;
     }
@@ -15070,6 +15183,8 @@ private:
     std::set<const Expr*> member_steps_;
     // the ElemAddr nodes of a pointer parameter to structures that stand under member steps in the place of a read in a contract (`p[e].x`, decision 0064 item 7)
     std::set<const Expr*> contract_struct_elem_ok_;
+    // record 0082 item 2: the MemberAddr nodes of the reads of an element's member that the `Deref` rule admitted under a quantifier's binder
+    std::set<const Expr*> forall_member_steps_;
     // the same in a loop invariant or measure: the ElemAddr nodes of a local pointer to structures under member steps (`p[e].x`, decision 0064 item 10)
     std::set<const Expr*> loop_struct_elem_ok_;
     std::unordered_set<const StructType*> structs_; // the program's struct types

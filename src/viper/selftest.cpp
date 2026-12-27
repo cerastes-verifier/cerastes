@@ -2224,6 +2224,7 @@ int main(int argc, char** argv)
     define_rosg1_cases();
     define_least_cases();
     define_fqk_cases();
+    define_fqm_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

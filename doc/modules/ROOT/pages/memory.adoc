@@ -1370,7 +1370,7 @@ arrays at one index (`p[i] == q[i]`):
 include::example$memory/forall_two_arrays.c[tag=source]
 ----
 
-Such a fact over two reads is used where the program mentions an element of each: after
+Such a fact over two arrays, or over two elements, is used where the program mentions an element of each: after
 `p[i] == q[i]` and `q[i] >= 0`, `p[2] >= 0` follows once the program also reads `q[2]`, and
 is reported as not proved otherwise (a known limit, for a later milestone). In a
 `check`, a quantifier over a local array or a range is checked element by element: every
@@ -1397,8 +1397,43 @@ of two arrays or two offsets (and, in loops and checks, on the second of two rea
 argument other than a parameter (in a contract) or a pointer variable, local array or global
 array (in a loop or a `check`), or one of those at a constant offset that is not negative
 (`p + 1`, `&a[2]`; `p - 1` and `p + k` are rejected), the shapes a loop invariant or a `check` does not accept yet
-(above), structure members and array members under the quantifier, and the positions
+(above), a member of a structure under the quantifier in a loop invariant or a `check`, an array member under the
+quantifier or as its argument, and the positions
 xref:annotations.adoc#forall[forall] lists.
+
+[#quantifiers-structures]
+==== Structures in an array
+
+In a function's contract, `f` may read the members of the structures in a range: `p[i].used`,
+`p[i].pos.x`. Here every item of a table that is in use holds a value that is not negative:
+
+[source,c]
+----
+include::example$memory/forall_struct.c[tag=source]
+----
+
+Each member is a location of its own. `release` writes `p[k].used` and nothing else, so what the clause
+says of every other item still holds, and it asks nothing of an item that is free. This version writes
+the other member instead and leaves `used` as it was; its `ensures` is reported
+(xref:error-messages.adoc#_postcondition[`postcondition`]):
+
+[source,c]
+----
+include::example$memory/forall_struct_error.c[tag=bad]
+----
+
+A caller that passes a table in which an item in use holds a negative value is reported at the call
+(xref:error-messages.adoc#_precondition[`precondition`]).
+
+Under `ensures`, `cerastes_old` reads a member's value on entry, so a function can say which members it
+leaves alone:
+
+[source,c]
+----
+include::example$memory/forall_struct.c[tag=old]
+----
+
+A loop invariant and a `check` do not take such a function yet; xref:annotations.adoc#forall[forall] lists what it may read.
 
 [#array-values]
 === A value computed from an array

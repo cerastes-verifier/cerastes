@@ -206,6 +206,18 @@ status 1) on:
   prior's quantifiers conjuncts of their own (a guard `g ==> ` allowed) and none inside a body; the binders of the facts and of the prior's clauses
   are `s`, `s0`, ... (the ghost functions are named after their method and the Viper formal, `hvq_<method>__<formal>_<state>`: Viper names are program-wide;
   `parse_ghost_name` reads exactly that, the formal a `Ref` formal of the `__wf` method);
+* record 0082 (M4.5e3, Part F1a): a quantifier over members of the indexed element.  A trigger term may be a leaf receiver `loc(member(loc(block_of(X), q), k)..., 0)`; the sets are the
+  product of each binder's own leaf terms, each choice once (`trigger_product_problem`), and a clause (`requires`, `ensures`) reads every leaf term it triggers on.  An application over a
+  binder is a trigger term (its steps included), the element slot under `block_of` or `offset_of`, or an address-free function; a `p->m` beside stands at a formal of the witness.  Built
+  in `requires`, `ensures`, call rows, the `ensures` restated at a `return` and `__wf` only (`_leaf_verdicts`); a loop, a `check` and a `pure` function refuse.  A ghost of a leaf is
+  `hvq_<method>__<formal>_m<k>..._pre|post` (`parse_ghost_key`) and facts (a) to (d) are per leaf, over the atoms of that leaf (`method_leaf_atoms`), (c) of one structure type, (b)'s
+  scalar ghost naming the same leaf steps.  The head line of a method that speaks of a leaf carries `// cerastes:struct-leaves <type>=<path>:<suffix>,...` before the witness
+  (`lint_struct_leaves`): the type of a root is the witness's (a formal) or the callee's (an argument of the call that follows), the field read is the table's, one type has one table, an
+  `alloc_<type>` of the file states every listed leaf and no row of a formal states another field at a listed path (`lint_ghost_leaf_types` for the ghosts).  A leaf's framing row of `__wf`
+  (`leaf_framing_row_problem`): the first trigger set's leaf is the framed one (and the one trigger leaf the antecedent does not read, where there is one), every disjunct is exactly the
+  printed test of the element slot against a site of the method (`method_leaf_sites`) of that leaf and of the read's structure type, under the site's guard, of the clause kind of the
+  ghost's state; any other `permission` row under a leaf quantifier is `false` or a binder-free read's (tests between places); with a leaf table the `__wf` head's type witness is its method's
+  (`lint_wf_witness`);
 * the Viper functions of the `pure` functions of decision 0062 item 12 (M4.5e1d): a top-level `function` whose name starts `pf_` is `pf_<name>__<id>`
   (the pattern is `PF_NAME`, one line), bodied, with exactly one `decreases` line (a measure, or empty for a function that does not apply itself;
   `_` and `*` stay refused by the termination rules); its `ensures` hold no `acc`, `perm`, `old`, `forperm`, `inhale` or `assume`, nor its body; every
@@ -15408,9 +15420,11 @@ def _offset_row_facts(src: Source, md: Decl) -> tuple[list[dict], dict[str, set[
         elif low.startswith(f"offset_of({x})+") and high.startswith(f"({low})+"):
             off, count = _squash(_strip_wrap(low[len(f"offset_of({x})+"):])), high[len(f"({low})+"):]
             off_raw = low[len(f"offset_of({x})+"):]
+        # the count as the row writes it (a compound one in its parentheses, `(p_n__1-1)`): the body's shape lines and tests spell it so, and every comparison of texts needs it
+        count_raw = count
         count = _squash(_strip_wrap(count))
         acc = _row_acc(q)
-        rows.append({"kind": kw, "line": ln, "x": x, "off": off, "off_raw": off_raw, "count": count, "guard": _squash(_strip_wrap(guard)) if guard else "", "high": high,
+        rows.append({"kind": kw, "line": ln, "x": x, "off": off, "off_raw": off_raw, "count": count, "count_raw": count_raw, "guard": _squash(_strip_wrap(guard)) if guard else "", "high": high,
                      "recv": _squash(q[6]) if len(q) > 6 and q[6] else "", "field": acc[0] if acc else None, "amount": acc[1] if acc else None})
     return rows, plain
 
@@ -15720,27 +15734,27 @@ def _equalities(line: str) -> list[tuple[str, str, int, int]]:
             out.append((line[i + len("(block_of("):j - 1], m.group("t"), i, j + m.end()))
 
 
-def _offset_loop_ranges(src: Source, d: Decl) -> dict[str, dict[tuple[str, str], str]]:
-    """Record 0065 items 8 and 25 (Part C), the body of a function whose `requires` holds a range atom at an offset: {X: {(K, N)}} for the formals X that
-    carry one (the rows `_offset_row_facts` reads: K not zero), K and N squashed and unwrapped, as the rows' bounds are."""
+def _offset_loop_ranges(src: Source, d: Decl) -> dict[str, dict[tuple[str, str], tuple[str, str]]]:
+    """Record 0065 items 8 and 25 (Part C), the body of a function whose `requires` holds a range atom at an offset: {X: {(K, N): (K, N as written)}} for the formals X that
+    carry one (the rows `_offset_row_facts` reads: K not zero), the keys squashed and unwrapped, as the rows' bounds are, the values as the row writes them."""
     formals = [m.group("name") for f in method_formals(src, d) if (m := re.match(rf"^\s*(?P<name>{IDENT})\s*:", f))]
     rows, _plain = _offset_row_facts(src, d)
-    out: dict[str, dict[tuple[str, str], str]] = {}
+    out: dict[str, dict[tuple[str, str], tuple[str, str]]] = {}
     for r in rows:
         if r["kind"] == "requires" and r["off"] not in (None, "0") and r["x"] in formals:
-            # (K, N) -> K as the row writes it (squashed, NOT unwrapped): the body's shape lines and tests spell a K that is not one token with its parentheses
-            out.setdefault(r["x"], {}).setdefault((r["off"], r["count"]), r["off_raw"])
+            # (K, N) -> the two as the row writes them (squashed, NOT unwrapped): the body's shape lines and tests spell a K or an N that is not one token with its parentheses
+            out.setdefault(r["x"], {}).setdefault((r["off"], r["count"]), (r["off_raw"], r["count_raw"]))
     return out
 
 
-def _offset_loop_ranges_text(ranges: dict[tuple[str, str], str] | set[tuple[str, str]]) -> str:
+def _offset_loop_ranges_text(ranges: dict[tuple[str, str], tuple[str, str]] | set[tuple[str, str]]) -> str:
     return ", ".join(f"K = `{k}`, N = `{c}`" for k, c in sorted(ranges))
 
 
 _APPLICATION_COUNT = r"(?:[0-9]+|[A-Za-z_$][\w$']*)"
 
 
-def _application_rows_removed(line: str, rest: str, x: str, ranges: dict[tuple[str, str], str]) -> str:
+def _application_rows_removed(line: str, rest: str, x: str, ranges: dict[tuple[str, str], tuple[str, str]]) -> str:
     """Question 540, item 2: `rest` (the text of `line` that L3 and L4 read) without the rows of a `pure` application over X at offset zero, BELOW the
     atom of X (the application's interval `[offset_of(X), offset_of(X) + M)` against the holder's `[offset_of(X) + K, (offset_of(X) + K) + N)`), as the lowering
     writes them and only with the atom's own K and N (the `requires`' text: a changed K or N is not recognised, and the bare `offset_of(X)` stays refused):
@@ -15755,8 +15769,8 @@ def _application_rows_removed(line: str, rest: str, x: str, ranges: dict[tuple[s
         return (rf"\(\(\(block_of\({ex}\) == block_of\({ex}\)\) && \(\(offset_of\({ex}\) \+ {e_kr}\) <= offset_of\({ex}\)\)\) && "
                 rf"\(\(offset_of\({ex}\) \+ {m}\) <= \(\(offset_of\({ex}\) \+ {e_kr}\) \+ {e_c}\)\)\)")
 
-    for (_k, c), kr in ranges.items():
-        e_kr, e_c = re.escape(kr), re.escape(c)
+    for kr, cr in ranges.values():
+        e_kr, e_c = re.escape(kr), re.escape(cr)
         shape = rf"\(\(offset_of\({ex}\) \+ (?P<m>{_APPLICATION_COUNT})\) <= len\(block_of\({ex}\)\)\)\) && "
         rest = re.sub(shape + frame("(?P=m)", e_kr, e_c), "", rest)
         rest = re.sub(frame(_APPLICATION_COUNT, e_kr, e_c), "", rest)
@@ -15766,7 +15780,7 @@ def _application_rows_removed(line: str, rest: str, x: str, ranges: dict[tuple[s
         if len(parts) == 2:
             conclusion = _strip_wrap(parts[1])
             if re.fullmatch(rf"\(offset_of\({ex}\) \+ {_APPLICATION_COUNT}\) <= len\(block_of\({ex}\)\)", conclusion) is not None:
-                own = [f"(((offset_of({x}) + {kr}) + {c}) <= len(block_of({x})))" for (_k, c), kr in ranges.items()]
+                own = [f"(((offset_of({x}) + {kr}) + {cr}) <= len(block_of({x})))" for kr, cr in ranges.values()]
                 if any(o in parts[0] for o in own) and rest.rstrip().endswith(parts[1].strip()):
                     rest = rest.rstrip()[:-len(parts[1].strip())]
     return rest
@@ -15846,12 +15860,12 @@ def lint_offset_loops(src: Source, decls: list[Decl], add: Callable[[int, str], 
                 tail = _squash(line[end:])
                 if t in gate and re.match(rf"^&&\(.*?<=offset_of\({re.escape(_squash(s))}\)\)\)&&\(offset_of\({re.escape(_squash(s))}\)<", tail):
                     ss = _squash(s)
-                    if not any(tail.startswith(f"&&((offset_of({t})+{kr})<=offset_of({ss})))&&(offset_of({ss})<((offset_of({t})+{kr})+{c}))") for (k, c), kr in gate[t].items()):
+                    if not any(tail.startswith(f"&&((offset_of({t})+{kr})<=offset_of({ss})))&&(offset_of({ss})<((offset_of({t})+{kr})+{cr}))") for kr, cr in gate[t].values()):
                         add(n, f"the test that `{s}` lies in the range of `{t}` does not hold its interval "
                                f"`((offset_of({t}) + K) <= offset_of(..)) && (offset_of(..) < ((offset_of({t}) + K) + N))` of the `requires` ({_offset_loop_ranges_text(gate[t])}) "
                                "(record 0065 item 8)")
                 if s in gate and re.match(r"^&&\(.*?<=k\)\)&&\(k<", tail):
-                    if not any(tail.startswith(f"&&((offset_of({s})+{kr})<=k))&&(k<((offset_of({s})+{kr})+{c}))") for (k, c), kr in gate[s].items()):
+                    if not any(tail.startswith(f"&&((offset_of({s})+{kr})<=k))&&(k<((offset_of({s})+{kr})+{cr}))") for kr, cr in gate[s].values()):
                         add(n, f"the sum form of the range of `{s}` over the rows of `{t}` does not hold its interval "
                                f"`((offset_of({s}) + K) <= k) && (k < ((offset_of({s}) + K) + N))` of the `requires` ({_offset_loop_ranges_text(gate[s])}) (record 0065 item 8)")
             # L3 and L4: the shape lines and every other occurrence of `offset_of(X)`
@@ -15861,7 +15875,7 @@ def lint_offset_loops(src: Source, decls: list[Decl], add: Callable[[int, str], 
                     pre = _squash(m.group("pre"))
                     if pre.endswith(f"(offset_of({x})"):
                         continue
-                    if not any(pre.endswith(f"((offset_of({x})+{kr})+{c})") for (_k, c), kr in ranges.items()):
+                    if not any(pre.endswith(f"((offset_of({x})+{kr})+{cr})") for kr, cr in ranges.values()):
                         add(n, f"a shape line `... <= len(block_of({x}))` whose left side is not `((offset_of({x}) + K) + N)` of the `requires` "
                                f"({_offset_loop_ranges_text(ranges)}) (record 0065 item 8)")
                 # a quantifier's own binder `q<j>` (declared by the line's `forall q<j>`): `(q<j> - offset_of(X))` is the element's index relative to X (the
@@ -16503,6 +16517,9 @@ GHOST_PARAM_RE = re.compile(rf"^\s*{IDENT}\s*:\s*(?:Int|Block)\s*$")
 HVA_PARAM_RE = re.compile(rf"^\s*{IDENT}\s*:\s*(?:Int|Bool|Ref|Seq\[Int\])\s*$")  # decision 0062 item 8: one parameter per C parameter
 HVQ_TAIL_RE = re.compile(r"^(?P<p>.+)_(?P<state>pre|post)$")
 HV_NAME_RE = re.compile(r"^hv_.+_(?P<state>pre|post)$")
+# a scalar ghost's name: `hv_<number>` of a formal's own place, `hv_e<number>` of an element read, then the member steps (record 0082 item 5 (b): a tie's scalar ghost has the tied ghost's leaf steps)
+HV_STEPS_RE = re.compile(r"hv_(?P<kind>e?)(?P<number>[0-9]+)(?P<steps>(?:_m(?:0|[1-9][0-9]*))*)_(?:pre|post)")
+HV_TAIL_STEPS_RE = re.compile(r"(?P<steps>(?:_m(?:0|[1-9][0-9]*))+)_(?:pre|post)$")
 GHOST_DOMAIN_RECORD = "0061"
 Q11 = "`forall` outside decision 0061 item 11"
 
@@ -16523,10 +16540,12 @@ ADDRESS_FREE_CALLS = frozenset({"block_of", "offset_of", "len", "old"})
 
 
 class TriggerTerm(NamedTuple):
-    """One term of a trigger set: its binder, its root (the variable X of `loc(block_of(X), q)`, or the ghost function of an application) and the term without whitespace."""
+    """One term of a trigger set: its binder, its root (the variable X of `loc(block_of(X), q)`, or the ghost function of an application), the term without whitespace and, for a leaf receiver over the
+    slot (record 0082 item 3), the leaf path (the member numbers from the element; empty for the slot itself and for a ghost application)."""
     binder: str
     root: str
     text: str
+    path: tuple[int, ...] = ()
 
 
 class GhostName(NamedTuple):
@@ -16534,16 +16553,59 @@ class GhostName(NamedTuple):
     state: str
 
 
-def parse_ghost_name(name: str, method: str, ref_formals: Container[str]) -> GhostName | None:
-    """Record 0082 items 5 and 11 (4): the ghost function of a read under a binder is named exactly `hvq_<method>__<root>_<pre|post>`, `<method>` the `__wf` method's name without `__wf` and `<root>` one of
-    that method's `Ref` formals.  Nothing stands between the root and the state (a root path `_r<k>` and a leaf path `_m<k>` are admitted with the sessions that build them).  Else None."""
+class GhostKey(NamedTuple):
+    """Record 0082 item 5: what a ghost function stands for: a `Ref` formal, the leaf path after the index (empty for a scalar element) and the state."""
+    root: str
+    path: tuple[int, ...]
+    state: str
+
+
+# the leaf path in a ghost's name, outermost first (record 0082 item 5)
+GHOST_STEPS_RE = re.compile(r"(?:_m(?:0|[1-9][0-9]*))+$")
+# a Viper formal of a C parameter ends in `__<number>`, so the member steps of a name are read off from the right without entering it
+FORMAL_END_RE = re.compile(r"__[0-9]+$")
+
+
+def parse_ghost_key(name: str, method: str, ref_formals: Container[str]) -> GhostKey | None:
+    """Record 0082 items 5 and 11 (4): the ghost function of a read under a binder is named exactly `hvq_<method>__<root>{_m<k>}_<pre|post>`, `<method>` the `__wf` method's name without `__wf`, `<root>` one
+    of that method's `Ref` formals and `_m<k>` the steps of the leaf path (only after a root that ends `__<number>`).  A root path `_r<k>` is admitted with the session that builds it.  Else None."""
     prefix = f"hvq_{method}__"
     if not method or not name.startswith(prefix):
         return None
     m = HVQ_TAIL_RE.match(name[len(prefix):])
-    if m is None or m.group("p") not in ref_formals:
+    if m is None:
         return None
-    return GhostName(m.group("p"), m.group("state"))
+    body = m.group("p")
+    if body in ref_formals:
+        return GhostKey(body, (), m.group("state"))
+    steps = GHOST_STEPS_RE.search(body)
+    if steps is None:
+        return None
+    root = body[:steps.start()]
+    if root not in ref_formals or FORMAL_END_RE.search(root) is None:
+        return None
+    return GhostKey(root, tuple(int(k) for k in steps.group()[2:].split("_m")), m.group("state"))
+
+
+def parse_ghost_name(name: str, method: str, ref_formals: Container[str]) -> GhostName | None:
+    """The root and state of `parse_ghost_key`, or None."""
+    key = parse_ghost_key(name, method, ref_formals)
+    return None if key is None else GhostName(key.root, key.state)
+
+
+def ghost_base(name: str) -> str:
+    """A ghost function's name without its state and its leaf steps: the method and root it speaks of."""
+    return GHOST_STEPS_RE.sub("", re.sub(r"_(?:pre|post)$", "", name))
+
+
+def leaf_chain(rc: str) -> tuple[str, tuple[int, ...]]:
+    """(base, leaf path) of the text `rc` (no whitespace): the steps `loc(member(<inner>, k), 0)` taken off from the outside in (decision 0043 item 13's chain); the path is empty, and the base
+    `rc` itself, where `rc` is no such step."""
+    path: list[int] = []
+    while (m := _CHAIN_LOC_RE.match(rc)) is not None and m.group("inner").count("(") == m.group("inner").count(")"):
+        path.append(int(m.group("k")))
+        rc = m.group("inner")
+    return rc, tuple(reversed(path))
 
 
 def _ref_formals(src: Source, d: Decl) -> frozenset[str]:
@@ -16551,12 +16613,17 @@ def _ref_formals(src: Source, d: Decl) -> frozenset[str]:
 
 
 def parse_trigger_term(term: str, binders: Container[str], ghosts: Container[str] | None) -> TriggerTerm | None:
-    """The one reader of a trigger term (record 0082 item 11 (1)).  `ghosts` None: `loc(block_of(X), q)` with X a variable; a set of names (a `__wf` method's): an application `G(q)` of one of them.
-    `q` is one of `binders`.  Anything else: None (the caller refuses)."""
-    m = (HEAP_TERM_RE if ghosts is None else GHOST_TERM_RE).fullmatch(term.strip())
+    """The one reader of a trigger term (record 0082 item 11 (1)).  `ghosts` None: `loc(block_of(X), q)` with X a variable, or a leaf receiver over it (`loc(member(loc(block_of(X), q), k), 0)`,
+    member steps to a leaf, the lowering's `leaf_slot`); a set of names (a `__wf` method's): an application `G(q)` of one of them.  `q` is one of `binders`.  Anything else: None (the caller refuses)."""
+    if ghosts is None:
+        base, path = leaf_chain(_squash(term))
+        m = HEAP_TERM_RE.fullmatch(base if path else term.strip())
+    else:
+        path = ()
+        m = GHOST_TERM_RE.fullmatch(term.strip())
     if m is None or m.group("binder") not in binders or (ghosts is not None and m.group("root") not in ghosts):
         return None
-    return TriggerTerm(m.group("binder"), m.group("root"), _squash(term))
+    return TriggerTerm(m.group("binder"), m.group("root"), _squash(term), path)
 
 
 def trigger_terms(triggers: list[list[str]], binders: list[str], ghosts: Container[str] | None) -> list[TriggerTerm] | None:
@@ -16609,7 +16676,7 @@ def _framing_slot(whole: str, wf_roots: dict[str, set[str]]) -> bool:
     m = HEAP_TERM_RE.fullmatch(whole)
     if m is None or m.group("binder") not in wf_roots:
         return False
-    tail = re.compile(rf"[0-9]__{re.escape(m.group('root'))}_(?:pre|post)$")
+    tail = re.compile(rf"[0-9]__{re.escape(m.group('root'))}(?:_m[0-9]+)*_(?:pre|post)$")
     return all(tail.search(g) for g in wf_roots[m.group("binder")])
 
 
@@ -16650,10 +16717,19 @@ def _binder_free_receiver_ok(rc: str, actuals: bool) -> bool:
     return args[0].startswith("member(") and _group_end(args[0], len("member")) == len(args[0]) - 1
 
 
-def address_term_problem(text: str, names: list[str], terms: frozenset[str], wf_roots: dict[str, set[str]] | None, actuals: bool) -> str | None:
+def _leaf_receiver_ok(rc: str) -> bool:
+    """Record 0082 items 1 and 11 (2): the location of `p->m` or `p[r].m` beside a read under a binder: a leaf receiver whose element slot is the variable X or `loc(block_of(X), offset_of(X) + E)`."""
+    base, path = leaf_chain(rc)
+    return bool(path) and (re.fullmatch(IDENT, base) is not None or _binder_free_receiver_ok(base, False))
+
+
+def address_term_problem(text: str, names: list[str], terms: frozenset[str], wf_roots: dict[str, set[str]] | None, actuals: bool, leaf_ok: bool = False) -> str | None:
     """Record 0082 item 11 (2), over the antecedent and the body of a user quantifier (and a marked row's reach): every application that names a bound variable is a trigger term of the quantifier
     (`terms`, no whitespace), or one that gives no address (`ADDRESS_FREE_CALLS`, the prelude's operator functions), or in an `f__wf` method the framing slot of the binder's ghost; every read of a
-    field is at a trigger term (its value or its flag) or, naming no binder, at an admitted receiver."""
+    field is at a trigger term (its value or its flag) or, naming no binder, at an admitted receiver.  A leaf receiver's own steps are no terms of their own; its element slot stands alone only as the
+    argument of `block_of` or `offset_of` (the framing and membership tests of that read).  `leaf_ok` (a `requires` or `ensures`): a binder-free leaf receiver is admitted too."""
+    slots = {base for t in terms for base, path in [leaf_chain(t)] if path}
+    covered = -1  # the end of the trigger term that the applications now met stand inside
     bound = re.compile(r"(?<![\w$'])(?:" + "|".join(map(re.escape, names)) + r")(?![\w$'])")
     if BINDING_WORD_RE.search(text):
         return "the body holds `let`, `exists`, `forperm`, `unfolding`, `applying` or `asserting`: an address under another name or another bound variable is read by no rule"
@@ -16661,13 +16737,18 @@ def address_term_problem(text: str, names: list[str], terms: frozenset[str], wf_
         end = _group_end(text, m.end() - 1)
         if end < 0:
             return "the body holds an application whose parenthesis is not closed"
-        if not bound.search(text[m.end():end]):
+        if m.start() < covered or not bound.search(text[m.end():end]):
             continue
         whole = _squash(text[m.start():end + 1])
         name = m.group("name")
-        if whole in terms or name in ADDRESS_FREE_CALLS or _KEPT_OPERATOR_RE.fullmatch(name):
+        if whole in terms:
+            covered = end
+            continue
+        if name in ADDRESS_FREE_CALLS or _KEPT_OPERATOR_RE.fullmatch(name):
             continue
         if wf_roots is not None and name == "loc" and _framing_slot(whole, wf_roots):
+            continue
+        if whole in slots and re.search(r"(?<![\w$'.])(?:block_of|offset_of)\($", _squash(text[:m.start()])):
             continue
         return (f"`{whole}` names a bound variable and is no trigger term of the quantifier: every address over a bound variable is its trigger term (a computed `loc` term over a binder, "
                 "`loc(block_of(X), q0 + 1)`, is T1's form, whose instances never end; another root, slot or leaf is a read the trigger does not cover; record 0082 item 11)")
@@ -16679,7 +16760,7 @@ def address_term_problem(text: str, names: list[str], terms: frozenset[str], wf_
         if bound.search(recv):
             if rc not in terms or not m.group("field").startswith(("v_", "d_")):
                 return (f"`{rc}.{m.group('field')}` is a read under a binder that is not the trigger term of its class at the value or the flag field (record 0082 item 11)")
-        elif not _binder_free_receiver_ok(rc, actuals):
+        elif not _binder_free_receiver_ok(rc, actuals) and not (leaf_ok and _leaf_receiver_ok(rc)):
             return (f"the read `{rc}.{m.group('field')}` names no bound variable and its receiver is none of the admitted ones: `X`, `loc(block_of(X), offset_of(X) + E)`, and in a row "
                     "`loc(GB_g(), 0)`, `loc(member(..), k)` (record 0082 item 11)")
     return None
@@ -16882,6 +16963,35 @@ def parse_quantifier(text: str):
     return binders, triggers, rest.strip()
 
 
+def trigger_product_problem(names: list[str], sets: list[dict[str, str]], per_binder: dict[str, dict[str, TriggerTerm]], wf: bool) -> str | None:
+    """Record 0082 item 3: the trigger sets are one per choice of one term per binder, over one binder list: the product of each binder's own terms, every choice once.  A binder's terms are one class's:
+    in a method the leaf receivers over one root (or the element slot alone), in `f__wf` the ghost functions of one root's leaves (or one ghost of the element) in the states read (question 257)."""
+    for b in names:
+        own = per_binder.get(b)
+        if own is None:
+            return f"the binder `{b}` has no trigger term"
+        first = next(iter(own.values()))
+        for t in own.values():
+            if wf:
+                if ghost_base(t.root) != ghost_base(first.root) or bool(GHOST_STEPS_RE.search(re.sub(r"_(?:pre|post)$", "", t.root))) != bool(
+                        GHOST_STEPS_RE.search(re.sub(r"_(?:pre|post)$", "", first.root))):
+                    return f"the trigger sets differ only in the state (`_pre`/`_post`) and the leaf of a class's ghost function, not in its formal or method (`{first.root}` against `{t.root}`)"
+            elif t.root != first.root:
+                return f"the trigger terms of `{b}` are over two roots (`{first.root}` and `{t.root}`): a binder reads one class"
+            elif len(own) > 1 and not t.path:
+                return f"the trigger terms of `{b}` hold the element slot beside another term: a class of an element is read either whole or at its leaves (record 0082 item 3)"
+    want = 1
+    for b in names:
+        want *= len(per_binder[b])
+    choices = {tuple(s[b] for b in names) for s in sets}
+    if len(choices) != len(sets):
+        return "two trigger sets are the same"
+    if len(sets) != want:
+        return (f"the trigger sets are one per choice of one term per binder: {want} of them, found {len(sets)} (a set dropped, merged or crossed between binders is a clause instantiated at "
+                "other terms; record 0082 item 3)")
+    return None
+
+
 def quantifier_problem(q, ghosts: frozenset[str] | None, exact_d: bool = False, actuals: bool = False) -> str | None:
     """Why the parsed quantifier `q` is not a user quantifier of item 11, or None.  `ghosts` None: a method's own clauses (the
     trigger terms are heap cells); a set of names: the quantifier of an `f__wf` method (the terms are applications of those ghost
@@ -16899,36 +17009,34 @@ def quantifier_problem(q, ghosts: frozenset[str] | None, exact_d: bool = False, 
             return f"the binder `{name}` is `{typ}`, not `Int`"
     if len(set(names)) != len(names):
         return "a binder is named twice"
-    if ghosts is None and len(triggers) != 1:
-        return f"a user quantifier has exactly one trigger set, found {len(triggers)}"
     if not triggers:
         return "a user quantifier has a trigger set"
     parsed: list[dict[str, str]] = []  # per set: binder -> the function (or the heap cell's base) of its term
+    sets: list[dict[str, str]] = []  # per set: binder -> the term's text
+    per_binder: dict[str, dict[str, TriggerTerm]] = {}
     terms: set[str] = set()
     for tset in triggers:
         by_binder: dict[str, str] = {}
+        by_text: dict[str, str] = {}
         for term in tset:
             t = parse_trigger_term(term, names, ghosts)
             if t is None:
                 if ghosts is None:
-                    return f"the trigger term `{term}` is not `loc(block_of(X), q<j>)` with X a variable and `q<j>` a binder"
+                    return f"the trigger term `{term}` is not `loc(block_of(X), q<j>)` with X a variable and `q<j>` a binder, or a leaf receiver over it"
                 return f"the trigger term `{term}` is not an application of a ghost function of the `domain-ok 0061` domain to a binder (no heap term in `f__wf`)"
             if t.binder in by_binder:
                 return f"a trigger set holds two terms for the binder `{t.binder}`"
             by_binder[t.binder] = t.root
+            by_text[t.binder] = t.text
+            per_binder.setdefault(t.binder, {})[t.text] = t
             terms.add(t.text)
         if sorted(by_binder) != sorted(names):
             return "each trigger set holds one term per binder (every class's term)"
         parsed.append(by_binder)
-    if len(parsed) > 1:
-        # question 257 (`f__wf` only): a class read in both states gets one set per state, the sets differing only in the `_pre`/`_post` of a class's function
-        state = re.compile(r"_(?:pre|post)$")
-        for by_binder in parsed[1:]:
-            for b in names:
-                if state.sub("", by_binder[b]) != state.sub("", parsed[0][b]):
-                    return f"the trigger sets differ only in the state (`_pre`/`_post`) of a class's ghost function, not in its formal or method (`{parsed[0][b]}` against `{by_binder[b]}`)"
-        if any(parsed[a] == parsed[b] for a in range(len(parsed)) for b in range(a)):
-            return "two trigger sets are the same"
+        sets.append(by_text)
+    why = trigger_product_problem(names, sets, per_binder, ghosts is not None)
+    if why is not None:
+        return why
     if QUANT_FORBIDDEN_RE.search(body):
         return "the body holds `acc`, `perm`, `forperm`, `inhale` or `forall`"
     if ghosts is not None and not _heap_free(body):
@@ -16943,7 +17051,7 @@ def quantifier_problem(q, ghosts: frozenset[str] | None, exact_d: bool = False, 
         return ("the antecedent does not hold the type's range of the bound variable "
                 "(`lo_T <= (q0 - offset_of(X)) && (q0 - offset_of(X)) <= hi_T`; without it the quantifier ranges over values no `i` has)")
     wf_roots = None if ghosts is None else {b: {by_binder[b] for by_binder in parsed} for b in names}
-    why = address_term_problem(body, names, frozenset(terms), wf_roots, actuals)
+    why = address_term_problem(body, names, frozenset(terms), wf_roots, actuals, exact_d)
     if why is not None:
         return why
     # (re-read QL, blocking 2 and 4: the body of a user quantifier is exactly one top-level implication `(D) ==> E` (the printer's text); a top-level `?:` (Viper reads it looser than
@@ -17048,7 +17156,7 @@ def quantifier_tie_problem(binders: list[tuple[str, str]], triggers: list[list[s
         """Whether `x` is the root of the binder's own trigger term: the variable of `loc(block_of(X), q)`, or, in an `f__wf` method, the formal a ghost function `hvq_<method>__<X>_<state>` of the term names."""
         if ghosts is None:
             return roots[name][0] == x
-        return any(g.endswith(f"__{x}_pre") or g.endswith(f"__{x}_post") for g in roots[name])
+        return any(ghost_base(g).endswith(f"__{x}") for g in roots[name])
 
     b0 = names[0]
     parts = _split_top(body, "==>")
@@ -17127,13 +17235,13 @@ def wildcard_row_problem(q) -> str | None:
         return "one trigger set holding `loc(block_of(X), q<j>)`"
     t = parse_trigger_term(triggers[0][0], [k], None)
     if t is None:
-        return "the trigger `loc(block_of(X), q<j>)` with X a variable"
+        return "the trigger `loc(block_of(X), q<j>)` with X a variable, or a leaf receiver over it"
     parts = _split_top(body, "==>")
     if len(parts) != 2:
         return "`reach ==> acc(...)`"
-    acc = _range_acc(_strip_wrap(parts[1]), k, f"block_of({t.root})")
+    acc = _range_acc(_strip_wrap(parts[1]), k, f"block_of({t.root})", t.text if t.path else None)
     if acc is None or acc[1] is None or acc[1].strip() != "wildcard" or not acc[0].startswith(("v_", "d_")):
-        return f"the consequent `acc(loc(block_of({t.root}), {k}).f, wildcard)` of the same base"
+        return f"the consequent `acc(<the trigger term>.f, wildcard)`, the trigger `loc(block_of({t.root}), {k})` or its leaf receiver"
     if QUANT_FORBIDDEN_RE.search(parts[0]) or not _heap_free(parts[0]):
         return "a reach that reads no heap and holds no permission or quantifier"
     why = address_term_problem(parts[0], [k], frozenset({t.text}), None, False)
@@ -17346,6 +17454,7 @@ class RangeAtom:
     count: str | None  # normalized count of a range
     guard: str | None
     offset: str = "0"  # K of a range based at `offset_of(X) + K` (squashed, as the row writes it), "0" for the zero form (the only form in `WfContext.atoms`)
+    path: tuple[int, ...] = ()  # the leaf path of a row over a leaf of a structure (record 0082 item 5; only in `WfContext.leaf_atoms`)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -17376,15 +17485,24 @@ class WfContext:
     offset_atoms: list[RangeAtom] = dataclasses.field(default_factory=list)  # the range atoms of the method at an offset (record 0065 item 8): read ONLY by the two keep-fact rules
     wf_getter: dict | None = None  # the `__wf` method of a getter over a predicate that nests an instance: `getter_nested_wf` (record 0070 item 8), read ONLY by the value-clause assumption
     ref_formals: frozenset[str] = frozenset()  # the `Ref` formals, the roots a ghost's name may spell (record 0082 item 11 (4)); none given: no name is read
+    leaf_atoms: list[RangeAtom] = dataclasses.field(default_factory=list)  # the atoms over a leaf of a structure (record 0082 item 5), read ONLY for a ghost whose name has a leaf path
+    types: dict[str, str] = dataclasses.field(default_factory=dict)  # formal -> the structure type the witness gives it
+    leaves: dict[str, dict[tuple[int, ...], str]] = dataclasses.field(default_factory=dict)  # the method's leaf table: type -> leaf path -> cell field suffix
+    leaf_sites: list["LeafSite"] = dataclasses.field(default_factory=list)  # the atoms that may frame a leaf read, read ONLY by `leaf_framing_row_problem`
+    global_types: dict[str, str] = dataclasses.field(default_factory=dict)  # global `GB_x` -> its structure type, by `program_start`'s witness
 
     @property
     def names(self) -> frozenset[str]:
         return frozenset(self.ghosts)
 
-    def hvq(self, name: str):
-        """The match (groups `p` the Viper formal, `state`) of a ghost function named `hvq_<method>__<formal>_<pre|post>` after THIS method and a `Ref` formal of it (`parse_ghost_name`), else None
-        (Viper names are program-wide: an unqualified name collides between two functions)."""
-        return None if parse_ghost_name(name, self.method, self.ref_formals) is None else HVQ_TAIL_RE.match(name[len(f"hvq_{self.method}__"):])
+    def hvq(self, name: str) -> GhostKey | None:
+        """The key (the Viper formal, the leaf path, the state) of a ghost function named `hvq_<method>__<formal>{_m<k>}_<pre|post>` after THIS method and a `Ref` formal of it (`parse_ghost_key`), else
+        None (Viper names are program-wide: an unqualified name collides between two functions)."""
+        return parse_ghost_key(name, self.method, self.ref_formals)
+
+    def suffix_of(self, key: GhostKey) -> str | None:
+        """The cell field suffix of the key's leaf by the method's leaf table, or None."""
+        return self.leaves.get(self.types.get(key.root, ""), {}).get(key.path)
 
 
 def _formal_names(src: Source, d: Decl) -> list[str]:
@@ -17470,6 +17588,73 @@ def method_offset_atoms(src: Source, d: Decl) -> list[RangeAtom]:
     return out
 
 
+def _leaf_bounds(x: str, k: str, lo: str, hi: str) -> tuple[str, str] | None:
+    """(offset K, count) of the two range conjuncts `lo <= k` and `k < hi` over the root `x`, as `method_atoms` (K "0") and `method_offset_atoms` read them, else None."""
+    high = norm_viper(hi)
+    if norm_viper(lo) == f"offset_of({x})" and high.startswith(f"offset_of({x})+"):
+        return "0", high[len(f"offset_of({x})+"):]
+    low, high = _squash(_strip_wrap(lo)), _squash(_strip_wrap(hi))
+    if not low.startswith(f"offset_of({x})+") or _offset_range_bounds_problem(x, k, low, high) is not None:
+        return None
+    return low[len(f"offset_of({x})+"):], high[len(f"({low})+"):]
+
+
+def method_leaf_atoms(src: Source, d: Decl) -> list[RangeAtom]:
+    """Record 0082 item 5: the atoms of the clauses of method `d` over a leaf of a structure: the range rows `acc(loc(member(loc(block_of(X), k), j), 0).v_T[, amt])` over the slots of a range and
+    the cell rows `acc(loc(member(X, j), 0).v_T[, amt])` (the object at `X`: `X` or `loc(block_of(X), offset_of(X))`), each with its clause's guard.  A row under a `?:` or two guards is none."""
+    perm_formals = {m.group("name") for f in method_formals(src, d) if (m := PERM_FORMAL_RE.match(f))}
+    out: list[RangeAtom] = []
+
+    def amount_ok(amount: str | None) -> bool:
+        return amount is None or amount in perm_formals
+
+    def cells(clause: str, text: str, guard: str | None) -> None:
+        try:
+            conjuncts = _flatten_and(text)
+        except ValueError:
+            return
+        for c in conjuncts:
+            parts = _split_top(c.strip(), "==>")
+            if len(parts) == 2 and guard is None:
+                cells(clause, parts[1], norm_viper(parts[0]))
+                continue
+            if len(parts) != 1:
+                continue
+            m = re.fullmatch(rf"acc\((?P<r>.+)\.(?P<f>v_[\w$']+?)(?:,(?P<amt>{IDENT}))?\)", _squash(_strip_wrap(c)))
+            if m is None or not amount_ok(m.group("amt")):
+                continue
+            base, path = leaf_chain(m.group("r"))
+            x = re.fullmatch(IDENT, base) or re.fullmatch(rf"loc\(block_of\((?P<x>{IDENT})\),offset_of\((?P=x)\)\)", base)
+            if not path or x is None:
+                continue
+            root = x.group("x") if "x" in x.groupdict() else x.group(0)
+            out.append(RangeAtom(clause, "cell", root, m.group("f"), m.group("amt"), None, guard, "0", path))
+
+    for lineno in range(d.line, d.end_line + 1):
+        m = QUANT_STMT_RE.match(src.code[lineno - 1])
+        if m is None or m.group("kw") not in ("requires", "ensures"):
+            continue
+        clause, rest = m.group("kw"), m.group("rest")
+        guard, body = split_guard(rest)
+        if body is not None:
+            q = parse_leaf_row(body)
+            if q is None or q[2]:
+                continue
+            k, b, _extra, cons, lo, hi, trig = q
+            x = BLOCK_BASE_RE.match(_squash(b)).group(1)
+            acc = _range_acc(cons, k, b, trig)
+            bounds = _leaf_bounds(x, k, lo, hi)
+            path = parse_struct_chain(trig, f"loc(block_of({x}),{k})")
+            if acc is None or bounds is None or not path or not acc[0].startswith("v_"):
+                continue
+            amount = acc[1].strip() if acc[1] is not None else None
+            if amount_ok(amount):
+                out.append(RangeAtom(clause, "range", x, acc[0], amount, bounds[1], None if guard is None else norm_viper(guard), bounds[0], path))
+            continue
+        cells(clause, rest, None)
+    return out
+
+
 def _guard_conjuncts(guard: str | None) -> list[str] | None:
     """The sorted normalized conjuncts of a guard (`[]` for none), None if it is not a parenthesized conjunction."""
     if guard is None:
@@ -17504,6 +17689,22 @@ def _keep_atom_guard(atom: RangeAtom, state: str) -> set[str]:
     return out
 
 
+def _struct_pointer_range(qbody: str, app: str) -> bool:
+    """Whether `qbody` is `WF(app) && (app != null && offset_of(app) < len(block_of(app)) ==> <the structure's own member lengths and slot facts>)` (`struct_wf_lens_problem`): the lowering's
+    well-formedness of a pointer to a structure (record 0043 item 8)."""
+    parts = _split_top(_strip_wrap(qbody), "&&")
+    if len(parts) != 2 or not same_viper(_strip_wrap(parts[0]), _view_wf(app)):
+        return False
+    sides = _split_top(_strip_wrap(parts[1]), "==>")
+    if len(sides) != 2 or not same_viper(_strip_wrap(sides[0]), f"{app} != null && offset_of({app}) < len(block_of({app}))"):
+        return False
+    try:
+        lens = [norm_viper(c) for c in _flatten_and(sides[1])]
+    except ValueError:
+        return False
+    return struct_wf_lens_problem(lens, norm_viper(app)) is None
+
+
 def _type_range_problem(field: str, ret: str, ghost: str, s: str, qbody: str) -> str | None:
     """None if `qbody` is the type range of the element type of `field` over the application `ghost(s)` (and `ret` is that type's Viper type)."""
     t = field[len("v_"):]
@@ -17516,7 +17717,9 @@ def _type_range_problem(field: str, ret: str, ghost: str, s: str, qbody: str) ->
     if want == "Bool":
         return "a `Bool` element has no type range (nothing to assume)"
     if want == "Ref":
-        return None if same_viper(qbody, _view_wf(app)) else "the range of a pointer element is its well-formedness (as today's scalar ghost has it)"
+        if same_viper(qbody, _view_wf(app)) or (t.startswith("ptr_struct_") and _struct_pointer_range(qbody, app)):
+            return None
+        return "the range of a pointer element is its well-formedness (a pointer to a structure: its member blocks' lengths under the non-null, in-range guard too, as today's scalar ghost has it)"
     try:
         parts = [norm_viper(x) for x in _flatten_and(qbody)]
     except ValueError:
@@ -17564,6 +17767,16 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
     inner = _strip_wrap(text)
     atoms_of = lambda p: [a for a in ctx.atoms if a.formal == p]  # noqa: E731
     fields_of = lambda p: {a.field for a in ctx.atoms if a.formal == p}  # noqa: E731  (range and cell atoms: reads(*p) and owns(*p) too)
+
+    def atoms_for(key: GhostKey) -> list[RangeAtom]:
+        """The atoms that hold what the ghost of `key` stands for: the formal's element atoms, or (record 0082 item 5) the atoms of its leaf at the table's cell field."""
+        if not key.path:
+            return atoms_of(key.root)
+        t = ctx.suffix_of(key)
+        return [] if t is None else [a for a in ctx.leaf_atoms if a.formal == key.root and a.path == key.path and a.field == f"v_{t}"]
+
+    def fields_for(key: GhostKey) -> set[str]:
+        return {a.field for a in atoms_for(key)}
     flat = _squash(inner)
 
     # the ground forms (no quantifier): (d) of `reads(*p)`, optionally under the two atoms' guards, and (b) the scalar tie
@@ -17574,14 +17787,14 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
         m = re.fullmatch(rf"({IDENT})\((.+)\)==({IDENT})\((.+)\)", flat)
         if m and m.group(1) in ghosts and m.group(3) in ghosts:
             h1, h2 = ctx.hvq(m.group(1)), ctx.hvq(m.group(3))
-            if h1 is None or h2 is None or h1.group("p") != h2.group("p") or {h1.group("state"), h2.group("state")} != {"pre", "post"} \
-                    or m.group(2) != m.group(4) or h1.group("state") != "post":
-                return "the ground form of a kept `reads(*p)` place is `hvq_p_post(offset_of(p)) == hvq_p_pre(offset_of(p))` of one base"
-            p = h1.group("p")
+            if h1 is None or h2 is None or h1.root != h2.root or h1.path != h2.path or {h1.state, h2.state} != {"pre", "post"} \
+                    or m.group(2) != m.group(4) or h1.state != "post":
+                return "the ground form of a kept `reads(*p)` place is `hvq_p_post(offset_of(p)) == hvq_p_pre(offset_of(p))` of one base and one leaf"
+            p = h1.root
             if m.group(2) not in (f"offset_of({p})", f"offset_of({p})+0"):
                 return f"the slot of a `reads(*{p})` place is `offset_of({p})`"
-            reads = [a for a in atoms_of(p) if a.kind == "cell" and a.clause == "requires" and a.amount is not None]
-            partners = [a for a in atoms_of(p) if a.kind == "cell" and a.clause == "ensures" and a.amount is not None]
+            reads = [a for a in atoms_for(h1) if a.kind == "cell" and a.clause == "requires" and a.amount is not None]
+            partners = [a for a in atoms_for(h1) if a.kind == "cell" and a.clause == "ensures" and a.amount is not None]
             for r in reads:
                 for e in partners:
                     if r.field == e.field and r.amount == e.amount and _guard_conjuncts(gtext) == _expected_guard(r, e):
@@ -17593,9 +17806,9 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
             h = ctx.hvq(m.group(1))
             if h is None:
                 return "the ghost functions of a fact are named `hvq_<method>__<formal>_pre` and `_post` after this `__wf` method"
-            p, st = h.group("p"), h.group("state")
-            if not atoms_of(p):
-                return f"`{p}` has no place atom in the method's contract: a read of `{p}` under a binder needs one"
+            p, st = h.root, h.state
+            if not atoms_for(h):
+                return f"`{p}` has no place atom in the method's contract: a read of `{p}` under a binder needs one (a leaf's ghost needs an atom of that leaf)"
             idx = m.group(2)
             if idx != f"offset_of({p})":
                 # the slot below the pointer is `offset_of(p) - e` on purpose (record 0065 item 7: the element read `*(p - i)` is
@@ -17609,6 +17822,14 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
             hv = HV_NAME_RE.match(m.group(3))
             if hv is None or m.group(3) not in ctx.formals:
                 return "the scalar ghost of a tie is a formal of the method named `hv_<id>_pre` or `hv_<id>_post`"
+            tied = HV_STEPS_RE.fullmatch(m.group(3))
+            named = HV_TAIL_STEPS_RE.search(m.group(3))
+            steps = () if named is None else tuple(int(k) for k in named.group("steps").split("_m")[1:])
+            if steps != h.path or (h.path and tied is None):
+                return (f"the scalar ghost of a tie has the tied ghost's leaf steps in its own name (`{m.group(3)}` against the leaf path {list(h.path)}; record 0082 item 5 (b)): a tie to another "
+                        "leaf's read is a wrong fact")
+            if h.path and tied is not None and tied.group("kind") == "" and (number := re.search(r"__([0-9]+)$", p)) is not None and tied.group("number") != number.group(1):
+                return f"the scalar ghost `{m.group(3)}` of a formal's own place names another formal than `{p}` (record 0082 item 5 (b))"
             if hv.group("state") != st:
                 return (f"a tie joins the ghost function and the scalar ghost of ONE state (`hvq_{p}_{st}` against `{m.group(3)}`): "
                         "a state-crossing tie makes the prior vacuous (audit round 1, B2)")
@@ -17654,9 +17875,9 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
         h = ctx.hvq(g)
         if h is None:
             return "the ghost functions of a fact are named `hvq_<method>__<formal>_pre` and `_post` after this `__wf` method"
-        fields = fields_of(h.group("p"))
+        fields = fields_for(h)
         if len(fields) != 1:
-            return f"`{h.group('p')}` has no (or no single) element field in the method's atoms: its type range is the element type's"
+            return f"`{h.root}` has no (or no single) element field in the method's atoms: its type range is the element type's (a leaf's ghost needs an atom of that leaf)"
         return _type_range_problem(next(iter(fields)), ghosts[g], g, s, qbody)
     if len(sets) != 2 or sets[0] == sets[1]:
         return "an assumed fact relates one or two applications: one trigger set each"
@@ -17665,9 +17886,11 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
         return "the ghost functions of a fact are named `hvq_<method>__<formal>_pre` and `_post` after this `__wf` method"
     a, b = sets
     # (d) a reads place keeps its value: tied to a `reads_range` atom with its partner, the atoms' bounds and the conjunction of their guards
-    if hv[0].group("p") == hv[1].group("p") and {hv[0].group("state"), hv[1].group("state")} == {"pre", "post"}:
-        p = hv[0].group("p")
-        post, pre = (a, b) if hv[0].group("state") == "post" else (b, a)
+    if hv[0].root == hv[1].root and {hv[0].state, hv[1].state} == {"pre", "post"}:
+        if hv[0].path != hv[1].path:
+            return "a keep-its-value fact relates the two states of ONE leaf (`post(s) == pre(s)` of the same leaf path; record 0082 item 5 (d))"
+        p = hv[0].root
+        post, pre = (a, b) if hv[0].state == "post" else (b, a)
         parts = _split_top(qbody, "==>")
         if len(parts) != 2 or norm_viper(_strip_wrap(parts[1])) != f"{post}({s})=={pre}({s})":
             return "`forall s :: { post(s) } { pre(s) } offset_of(p) <= s && s < offset_of(p) + n ==> post(s) == pre(s)` of one base"
@@ -17681,8 +17904,9 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
         # the zero form reads `offset_of(p) <= s < offset_of(p) + n` of an atom with no offset; a fact at an offset reads `(offset_of(p) + K) <= s < ((offset_of(p) + K) + n)`
         # of an atom at THAT K and that n (record 0065 item 8)
         offset, count = ("0", ante[1][len(f"{s}<offset_of({p})+"):]) if interval is None else interval
-        reads = [x for x in [*ctx.atoms, *ctx.offset_atoms] if x.formal == p and x.kind == "range" and x.clause == "requires" and x.amount is not None and x.offset == offset]
-        partners = [x for x in [*ctx.atoms, *ctx.offset_atoms] if x.formal == p and x.kind == "range" and x.clause == "ensures" and x.amount is not None and x.offset == offset]
+        held = atoms_for(hv[0]) if hv[0].path else [*ctx.atoms, *ctx.offset_atoms]
+        reads = [x for x in held if x.formal == p and x.kind == "range" and x.clause == "requires" and x.amount is not None and x.offset == offset]
+        partners = [x for x in held if x.formal == p and x.kind == "range" and x.clause == "ensures" and x.amount is not None and x.offset == offset]
         for r in reads:
             for e in partners:
                 if (r.field, r.amount, r.count) == (e.field, e.amount, e.count) and count == r.count \
@@ -17692,12 +17916,16 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
                 "atoms', its guard exactly the conjunction of the two atoms' guards (an unguarded or wider fact lets a wrong contract's `__wf` verify, "
                 "S45 `unsound_evidence_unguarded_keep`)")
     # (c) two parameters on one block, only between parameters whose pointees have the same cell field
-    if hv[0].group("state") == hv[1].group("state") and hv[0].group("p") != hv[1].group("p"):
-        x, y = hv[0].group("p"), hv[1].group("p")
+    if hv[0].state == hv[1].state and hv[0].root != hv[1].root:
+        x, y = hv[0].root, hv[1].root
         if guard is None or norm_viper(guard) not in (f"block_of({x})==block_of({y})", f"block_of({y})==block_of({x})") \
                 or nb_not_equal(qbody, a, b, s):
             return "`block_of(X) == block_of(Y) ==> forall s :: { Gx(s) } { Gy(s) } Gx(s) == Gy(s)` of two parameters in one state"
-        fx, fy = fields_of(x), fields_of(y)
+        if hv[0].path != hv[1].path:
+            return f"two parameters on one block are related only at equal leaf paths (`{x}`: {list(hv[0].path)}, `{y}`: {list(hv[1].path)}; record 0082 item 5 (c))"
+        if hv[0].path and (ctx.types.get(x) is None or ctx.types.get(x) != ctx.types.get(y)):
+            return f"two parameters on one block are related at a leaf only for one structure type (`{x}`: {ctx.types.get(x)}, `{y}`: {ctx.types.get(y)}; record 0082 item 5 (c))"
+        fx, fy = fields_for(hv[0]), fields_for(hv[1])
         if not fx or fx != fy or len(fx) != 1:
             return f"two parameters on one block are related only when their pointees have the same cell field (`{x}`: {sorted(fx)}, `{y}`: {sorted(fy)}; 0028 item 1)"
         return None
@@ -17726,6 +17954,329 @@ def _flatten_and_keeping_quantifiers(text: str, whole: Callable[[str], bool] | N
     for part in parts:
         out += _flatten_and_keeping_quantifiers(part, whole)
     return out
+
+
+class LeafSite(NamedTuple):
+    """One atom of the method an `f__wf` belongs to that may frame a leaf read (record 0082 item 4): a range over the slots of a formal or of a global array of structures, or one cell of an atom over
+    an object (a formal's, a global structure's, one reached through a loaded pointer, or a block's)."""
+    clause: str  # requires or ensures
+    kind: str  # range, cell or garray
+    base: str  # no whitespace: the formal `X`, `loc(GB_g__n(),0)`, the load `<chain>.v_ptr_<type>`, or (garray) `GB_g__n()`
+    path: tuple[int, ...]  # the leaf path
+    field: str  # v_<t>
+    guard: str | None  # the atom's guard as written
+    offset: str = "0"  # K of a range as the row writes it ("0": none)
+    count: str | None = None  # N of a range as the row writes it (a compound one in its parentheses)
+
+
+_GLOBAL_OBJECT_RE = re.compile(r"loc\((?P<g>GB_[\w$']*__(?P<n>[0-9]+))\(\),0\)")
+_LOAD_END_RE = re.compile(r"\.v_ptr_(?P<t>struct_[0-9]+_[A-Za-z0-9_]+)$")
+_SCALAR_GHOST_RE = re.compile(r"(?<![\w$'])hv_(?P<kind>[ge]?)(?P<number>[0-9]+)(?P<steps>(?:_m(?:0|[1-9][0-9]*))*)_(?P<state>pre|post)(?![\w$'])")
+
+
+def method_leaf_sites(src: Source, d: Decl) -> list[LeafSite]:
+    """The sites of the `requires` and `ensures` of method `d` for a leaf read under a binder (`LeafSite`): a `?:` or a marker's wildcard amount makes no site."""
+    out: list[LeafSite] = []
+
+    def cells(clause: str, text: str, guard: str | None) -> None:
+        # a clause is one atom, or a conjunction of them and of facts, at any depth, an atom under its guard `G ==> ..`
+        text = _strip_wrap(text)
+        parts = _split_top(text, "==>")
+        if len(parts) == 2:
+            inner = text[len(parts[0]) + len("==>"):]
+            if not _top_level_has(parts[0].strip(), "?"):
+                cells(clause, inner, parts[0].strip() if guard is None else f"({guard}) && ({parts[0].strip()})")
+            return
+        try:
+            conjuncts = _flatten_and(text)
+        except ValueError:
+            return
+        if len(conjuncts) > 1:
+            for c in conjuncts:
+                cells(clause, c, guard)
+            return
+        if not text.startswith("acc(") or _group_end(text, 3) != len(text) - 1:
+            return
+        args = _split_commas(text[4:-1])
+        if len(args) not in (1, 2) or (len(args) == 2 and args[1].strip() == "wildcard"):
+            return
+        fm = re.fullmatch(r"(?P<recv>.+)\.(?P<f>v_[\w$']+)", _squash(args[0]))
+        if fm is None:
+            return
+        base, path = leaf_chain(fm.group("recv"))
+        slot0 = re.fullmatch(rf"loc\(block_of\((?P<x>{IDENT})\),offset_of\((?P=x)\)\)", base)
+        if slot0 is not None:
+            base = slot0.group("x")
+        if path and (re.fullmatch(IDENT, base) or _GLOBAL_OBJECT_RE.fullmatch(base) or _LOAD_END_RE.search(base)):
+            out.append(LeafSite(clause, "cell", base, path, fm.group("f"), guard))
+
+    for lineno in range(d.line, d.end_line + 1):
+        m = QUANT_STMT_RE.match(src.code[lineno - 1])
+        if m is None or m.group("kw") not in ("requires", "ensures"):
+            continue
+        clause, rest = m.group("kw"), m.group("rest")
+        guard, body = split_guard(rest)
+        if body is not None:
+            q = parse_leaf_row(body)
+            if q is not None and not q[2]:
+                k, b, _extra, cons, lo, hi, trig = q
+                x = BLOCK_BASE_RE.match(_squash(b)).group(1)
+                acc = _range_acc(cons, k, b, trig)
+                path = parse_struct_chain(trig, f"loc(block_of({x}),{k})")
+                low, high = _squash(_strip_wrap(lo)), _squash(_strip_wrap(hi))
+                offset = count = None
+                if low == f"offset_of({x})" and high.startswith(f"offset_of({x})+"):
+                    offset, count = "0", high[len(f"offset_of({x})+"):]
+                elif low.startswith(f"offset_of({x})+") and high.startswith(f"({low})+"):
+                    offset, count = low[len(f"offset_of({x})+"):], high[len(f"({low})+"):]
+                if acc is not None and path and acc[0].startswith("v_") and count is not None and (acc[1] is None or acc[1].strip() != "wildcard"):
+                    out.append(LeafSite(clause, "range", x, path, acc[0], guard, offset, count))
+                continue
+            # a range over the elements of a global array of structures: `0 <= k && k < N` over `loc(GB_g(), k)`
+            head = QUANT_HEAD_RE.match(body.strip())
+            parts = _split_top(head.group("body"), "==>") if head is not None else []
+            if len(parts) != 2:
+                continue
+            k, trig = head.group("k"), norm_viper(head.group("trigger"))
+            base, path = leaf_chain(trig)
+            gm = re.fullmatch(rf"loc\((?P<g>GB_[\w$']*__[0-9]+)\(\),{re.escape(k)}\)", base)
+            try:
+                ante = [_squash(x) for x in _flatten_and(parts[0])]
+            except ValueError:
+                continue
+            if gm is None or not path or len(ante) != 2 or ante[0] != f"0<={k}" or not ante[1].startswith(f"{k}<"):
+                continue
+            acc = _range_acc(_strip_wrap(parts[1]), k, "", trig)
+            if acc is not None and acc[0].startswith("v_") and (acc[1] is None or acc[1].strip() != "wildcard"):
+                out.append(LeafSite(clause, "garray", f"{gm.group('g')}()", path, acc[0], guard, "0", ante[1][len(f"{k}<"):]))
+            continue
+        cells(clause, rest, None)
+    return out
+
+
+def _formal_numbers(formals: Container[str]) -> set[int]:
+    return {int(n.group(1)) for f in formals if not f.startswith(("hv_", "hvq_")) and (n := re.search(r"__([0-9]+)$", f))}
+
+
+def _read_token(recv: str, state: str) -> str:
+    """The token of a heap read `recv.v_x` of a clause, as the ghost of the same place is turned into one: `@F<n>.<steps>.<state>` over the formal numbered n, `@G<n>...` over the global, `@H`
+    for any other (an element's, one reached through a loaded pointer)."""
+    base, path = leaf_chain(recv)
+    steps = "_".join(map(str, path))
+    if re.fullmatch(IDENT, base) and (n := re.search(r"__([0-9]+)$", base)):
+        return f"@F{n.group(1)}.{steps}.{state}"
+    if (g := _GLOBAL_OBJECT_RE.fullmatch(base)) is not None:
+        return f"@G{g.group('n')}.{steps}.{state}"
+    return "@H"
+
+
+def _clause_guard_text(text: str, state: str) -> str:
+    """A clause's guard with each heap read turned into its token; a read under `old(...)` is of the pre-state."""
+    text = _squash(text)
+    out, i = [], 0
+    while (at := text.find("old(", i)) >= 0 and (at == 0 or not (text[at - 1].isalnum() or text[at - 1] in "_$'")):
+        close = _group_end(text, at + 3)
+        if close < 0:
+            break
+        out.append(_replace_reads(text[i:at], state))
+        out.append(_replace_reads(text[at + 4:close], "pre"))
+        i = close + 1
+    out.append(_replace_reads(text[i:], state))
+    return "".join(out)
+
+
+def _replace_reads(text: str, state: str) -> str:
+    spans = []
+    for m in CELL_ACCESS_RE.finditer(text):
+        recv = _receiver(text, m.start())
+        if recv is not None:
+            spans.append((m.start() - len(recv), m.end(), recv))
+    for start, end, recv in sorted(spans, reverse=True):
+        if not any(s <= start and end <= e for s, e, _r in spans if (s, e) != (start, end)):
+            text = text[:start] + _read_token(recv, state) + text[end:]
+    return text
+
+
+def _ghost_guard_text(text: str, numbers: set[int]) -> str:
+    """A framing row's guard with each ghost turned into its token: an application of a read ghost is `@H`, a scalar ghost the place its name gives."""
+    text = _squash(text)
+    while (m := re.search(r"(?<![\w$'])hvq_[\w$']*\(", text)) is not None:
+        close = _group_end(text, m.end() - 1)
+        if close < 0:
+            break
+        text = text[:m.start()] + "@H" + text[close + 1:]
+
+    def token(m: re.Match[str]) -> str:
+        kind, n, state = m.group("kind"), int(m.group("number")), m.group("state")
+        steps = "_".join(m.group("steps").split("_m")[1:])
+        if kind == "g":
+            return f"@G{n}.{steps}.{state}"
+        if kind == "" and n in numbers:
+            return f"@F{n}.{steps}.{state}"
+        return "@H"
+    return _SCALAR_GHOST_RE.sub(token, text)
+
+
+def _guard_key(text: str) -> list[str] | None:
+    try:
+        return sorted(norm_viper(c) for c in _flatten_and(text))
+    except ValueError:
+        return None
+
+
+def _ghost_names_load(ghost: str, load: str, state: str, numbers: set[int]) -> bool:
+    """Whether the scalar ghost `ghost` of an `f__wf` method stands for the load `load` (`<object>.v_ptr_<type>`) of the atom's state: `hv_<n>{_m<k>}` the load at those member steps of the formal
+    numbered n, `hv_g<n>{_m<k>}` the one of the global numbered n.  A ghost of any other load (through a loaded pointer, or an element's) names no place here: its atom frames nothing."""
+    m = _SCALAR_GHOST_RE.fullmatch(ghost)
+    if m is None or m.group("state") != state:
+        return False
+    kind, n = m.group("kind"), int(m.group("number"))
+    steps = tuple(int(k) for k in m.group("steps").split("_m")[1:])
+    base, path = leaf_chain(load[:_LOAD_END_RE.search(load).start()])
+    if kind == "g":
+        g = _GLOBAL_OBJECT_RE.fullmatch(base)
+        return g is not None and int(g.group("n")) == n and path == steps
+    fm = re.search(r"__([0-9]+)$", base) if re.fullmatch(IDENT, base) else None
+    return kind == "" and n in numbers and fm is not None and int(fm.group(1)) == n and path == steps
+
+
+def _site_frames(disjunct: str, site: LeafSite, slot: str, read_type: str, ctx: WfContext) -> bool:
+    """Whether the squashed, unwrapped disjunct is exactly the printed test of `slot` against `site`: the block and interval (range, global array) or offset (cell) test of record 0082 item 4, under
+    the site's guard when it has one; the site's object is of the read's structure type."""
+    block, off = f"block_of({slot})", f"offset_of({slot})"
+    numbers = _formal_numbers(ctx.formals)
+    base = site.base
+    load = _LOAD_END_RE.search(base)
+    if site.kind == "garray":
+        if ctx.global_types.get(base[:-2]) != read_type:
+            return False
+    elif load is not None:
+        if load.group("t") != read_type:
+            return False
+    elif (g := _GLOBAL_OBJECT_RE.fullmatch(base)) is not None:
+        if ctx.global_types.get(g.group("g")) != read_type:
+            return False
+    elif ctx.types.get(base) != read_type:
+        return False
+    bases = [base]
+    if load is not None:
+        bases = [g for g in re.findall(rf"{re.escape(block)}==block_of\((hv_[\w$']+)\)", disjunct)
+                 if _ghost_names_load(g, base, "pre" if site.clause == "requires" else "post", numbers)]
+    for b in bases:
+        if site.kind == "range":
+            lo = f"offset_of({b})" if site.offset == "0" else f"(offset_of({b})+{site.offset})"
+            expected = f"(({block}==block_of({b}))&&({lo}<={off}))&&({off}<({lo}+{site.count}))"
+        elif site.kind == "garray":
+            expected = f"(({block}=={b})&&(0<={off}))&&({off}<{site.count})"
+        else:
+            expected = f"({block}==block_of({b}))&&({off}=={off.replace(slot, b)})"
+        if site.guard is None:
+            if disjunct == _strip_wrap(expected):
+                return True
+            continue
+        parts = _split_top(disjunct, "&&")
+        if len(parts) == 2 and _strip_wrap(parts[1]) == _strip_wrap(expected):
+            mine = _guard_key(_ghost_guard_text(parts[0], numbers))
+            theirs = _guard_key(_clause_guard_text(site.guard, "pre" if site.clause == "requires" else "post"))
+            if mine is not None and mine == theirs:
+                return True
+    return False
+
+
+def _or_parts(text: str) -> list[str]:
+    """The disjuncts of a fully parenthesized `||` chain, each without its outer parentheses and without whitespace."""
+    text = _strip_wrap(text)
+    parts = _split_top(text, "||")
+    if len(parts) == 1:
+        return [_squash(text)]
+    return [d for p in parts for d in _or_parts(p)]
+
+
+def _place_test(disjunct: str, refs: Container[str]) -> bool:
+    """Whether the disjunct of a binder-free read's framing row holds a test between two different places: a conjunct `L==R` (no whitespace) whose sides are each a `loc(..)`, `block_of(..)` or
+    `member(..)` term or a `Ref` formal."""
+    try:
+        conjuncts = _flatten_and(disjunct)
+    except ValueError:
+        return False
+
+    def place(x: str) -> bool:
+        x = _strip_wrap(x)
+        return x.startswith(("loc(", "block_of(", "member(")) or x in refs
+    for c in conjuncts:
+        sides = _split_top(_strip_wrap(c), "==")
+        if len(sides) == 2 and sides[0] != sides[1] and place(sides[0]) and place(sides[1]):
+            return True
+    return False
+
+
+def leaf_framing_row_problem(rest: str, ctx: WfContext, permission: bool = False) -> str | None:
+    """Record 0082 items 4 and 11 (5), the framing rows of an `f__wf` method under a quantifier over a ghost with a leaf path.  A LEAF's framing row is one whose consequent names the element slot
+    `loc(block_of(X), q)`; by positive identification:
+    - the framed leaf is the one of the binder's term in the FIRST trigger set; and, whatever the order, where exactly one of the binder's trigger leaves is not read by the antecedent, it is that one;
+    - the consequent is an `||` of disjuncts that are each exactly the printed test of the slot against a site of the method (`method_leaf_sites`) that holds the framed leaf at the table's field and
+      whose object is of the read's structure type (`_site_frames`);
+    - the site's clause kind is that of the framed ghosts' state (`_pre`: a `requires` atom, `_post`: an `ensures` atom; a row triggered in both states: one kind for all its disjuncts).
+    Any other conclusion of an `assert` whose map entry is `permission` is `false` (an unframed read) or a binder-free read's row: it names no bound variable and each of its disjuncts holds a test
+    between two places (`_place_test`; its own forms are 0061 item 11's)."""
+    text = rest.strip()
+    parts = _split_top(text, "==>")
+    # (a row that begins with its quantifier has no prior: the first `==>` is the quantifier's own, and the whole line is the conclusion)
+    conclusion = _quantifier_spans(text[len(parts[0]) + len("==>"):] if len(parts) > 1 and not FORALL_RE.match(text) else text)
+    for span in _quantifier_spans(text):
+        q = parse_quantifier(span)
+        if q is None:
+            continue
+        binders = [n for n, _t in q[0]]
+        sets: list[list[tuple[str, GhostKey]]] = []  # per set: (binder, key)
+        for s in q[1]:
+            sets.append([(m.group("binder"), k) for t in s if (m := GHOST_TERM_RE.fullmatch(t.strip())) is not None and (k := ctx.hvq(m.group("root"))) is not None])
+        if not any(k.path for s in sets for _b, k in s):
+            continue
+        body = _split_top(q[2], "==>")
+        consequent = _strip_wrap(body[-1])
+        antecedent = q[2][:len(q[2]) - len(body[-1])] if len(body) > 1 else ""
+        slots = {(m.group("x"), m.group("q")) for m in re.finditer(rf"loc\(\s*block_of\(\s*(?P<x>{IDENT})\s*\)\s*,\s*(?P<q>q[0-9]+)\s*\)", consequent)}
+        if not slots:
+            if not (permission and span in conclusion) or _squash(consequent) == "false":
+                continue
+            if any(re.search(rf"(?<![\w$']){re.escape(n)}(?![\w$'])", consequent) for n in binders) or not all(_place_test(d, ctx.ref_formals) for d in _or_parts(consequent)):
+                return ("the consequent of a framing row under a quantifier over members is `false`, a leaf's tests of the element slot `loc(block_of(X), q)` against its sites, or a binder-free "
+                        "read's tests between two places that name no bound variable (record 0082 items 4 and 11 (5))")
+            continue
+        framed: dict[str, GhostKey] = {}
+        for s in sets:
+            for b, k in s:
+                framed.setdefault(b, k)
+        for b, key in framed.items():
+            triggered = {k.path for s in sets for b2, k in s if b2 == b}
+            read = {k.path for m in re.finditer(rf"(?P<g>{IDENT})\(\s*{re.escape(b)}\s*\)", antecedent) if (k := ctx.hvq(m.group("g"))) is not None}
+            unread = triggered - read
+            if len(unread) == 1 and key.path not in unread:
+                return (f"the framing row's first trigger set is over the leaf {list(key.path)}, which its antecedent reads; the only trigger leaf it does not read is {list(next(iter(unread)))}: "
+                        "the row frames the read of that leaf (record 0082 item 3: the row's own leaf is printed first)")
+        if len(slots) != 1:
+            return "the consequent of a leaf's framing row tests one element slot `loc(block_of(X), q)` against sites (record 0082 items 4 and 11 (5))"
+        x, b = next(iter(slots))
+        key = framed.get(b)
+        read_type = ctx.types.get(x)
+        if key is None or b not in binders or not key.path or key.root != x or read_type is None:
+            return f"the framing row's slot `loc(block_of({x}), {b})` is not the element of the framed ghost's root at its binder (record 0082 item 11 (5))"
+        suffix = ctx.suffix_of(key)
+        states = {k.state for s in sets for b2, k in s if b2 == b and k.path == key.path}
+        sites = [s for s in ctx.leaf_sites if s.path == key.path and suffix is not None and s.field == f"v_{suffix}"]
+        slot = f"loc(block_of({x}),{b})"
+        clauses = [c for c, st in (("requires", "pre"), ("ensures", "post")) if st in states]
+        bad = None
+        for clause in clauses:
+            mine = [s for s in sites if s.clause == clause]
+            bad = next((d for d in _or_parts(consequent) if not any(_site_frames(d, s, slot, read_type, ctx) for s in mine)), None)
+            if bad is None:
+                break
+        if bad is not None:
+            return (f"the framing row's disjunct `{bad[:120]}` for the leaf {list(key.path)} of `{x}` is not the test of the slot against a site that holds it: a `{'` or `'.join(clauses)}` atom of "
+                    f"that leaf, of the structure type `{read_type}`, written as the lowering writes it (record 0082 items 4 and 11 (5): a site of another type or leaf frames nothing)")
+    return None
 
 
 def wf_assert_verdict(rest: str, ghosts: frozenset[str]) -> str | None:
@@ -18155,7 +18706,7 @@ def call_row_site_counts(src: Source, d: Decl, lineno: int, decls: list[Decl]) -
     return {}
 
 
-def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines:
+def classify_quantified_lines(src: Source, decls: list[Decl], permission_lines: Container[int] = frozenset()) -> QuantifiedLines:
     """Item 11's lines: a clause or statement of a method that holds a user quantifier (`forall q<j>`), and in an `f__wf` method every one
     that holds a user binder (`q<j>`, `s<j>`) or a ghost application.  Lines of the older shapes (`forall k`) are not here."""
     out = QuantifiedLines()
@@ -18165,6 +18716,7 @@ def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines
             domain_lines.update(range(d.line, d.end_line + 1))
     ghost_types = ghost_function_types(src, decls)
     ghosts = frozenset(ghost_types)
+    leaf_ghosts = any(g.startswith("hvq_") and GHOST_STEPS_RE.search(re.sub(r"_(?:pre|post)$", "", g)) for g in ghosts)
     ghost_re = re.compile(r"(?<![\w$'])(?:" + "|".join(map(re.escape, sorted(ghosts))) + r")\s*\(") if ghosts else None
     pfs = pf_infos(src, decls)
     hva_re = re.compile(r"(?<![\w$'])(?:" + "|".join(map(re.escape, sorted(g for g in ghosts if g.startswith("hva_")))) + r")\s*\(") \
@@ -18182,7 +18734,12 @@ def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines
             ctx = WfContext(ghost_types, frozenset(_formal_names(src, d)), method_atoms(src, base) if base is not None else [], d.name[:-len("__wf")], pfs,
                             method_offset_atoms(src, base) if base is not None else [],
                             getter_nested_wf(src, decls, next((b for b in decls if b.kind == "function" and b.name == d.name[:-len("__wf")] and PG_NAME_RE.match(b.name)), None)),
-                            _ref_formals(src, d))
+                            _ref_formals(src, d),
+                            method_leaf_atoms(src, base) if leaf_ghosts and base is not None and base.kind == "method" else [],
+                            dict(witness_entries(src, d)),
+                            struct_leaf_table(src, d),
+                            method_leaf_sites(src, base) if leaf_ghosts and base is not None and base.kind == "method" else [],
+                            witness_global_types(src, decls) if leaf_ghosts else {})
         for lineno in range(d.line, d.end_line + 1):
             if lineno in domain_lines:
                 continue
@@ -18218,7 +18775,7 @@ def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines
                     why = wf_fact_verdict(rest, ctx)
                 elif kind == "assert":
                     # a row's ghosts are this method's own (`parse_ghost_name`): another name is no trigger term
-                    why = wf_assert_verdict(rest, frozenset(g for g in ghosts if ctx.hvq(g) is not None))
+                    why = wf_assert_verdict(rest, frozenset(g for g in ghosts if ctx.hvq(g) is not None)) or leaf_framing_row_problem(rest, ctx, lineno in permission_lines)
                 else:
                     why = f"a `{kind}` of an `f__wf` method holds no quantifier and no ghost application (item 7's facts are `requires`, its rows `assert`)"
                 out.verdicts[lineno] = (why is None, "" if why is None else f"{Q11}: in an `f__wf` method: {why}", False)
@@ -18243,7 +18800,108 @@ def classify_quantified_lines(src: Source, decls: list[Decl]) -> QuantifiedLines
                         loop_scopes = loop_clause_scopes(src, d)
                     out.verdicts[lineno] = contract_line_verdict(kind, rest, loop_scopes.get(lineno, frozenset()))
     _literal_verdicts(src, decls, out)
+    _leaf_verdicts(src, decls, out)
     return out
+
+
+def _leaf_verdicts(src: Source, decls: list[Decl], out: QuantifiedLines) -> None:
+    """Record 0082 items 1 and 11: a quantifier over a member of the element is built in a `requires` and an `ensures` of a method, in the rows of a call and in the ensures restated at a `return`
+    (and in `__wf` over its ghosts): not in a loop's `invariant`, not in a `check`, not in a `pf_` function.  Every such line that reads a leaf receiver under a quantifier elsewhere is refused."""
+    for d in decls:
+        if d.kind not in ("method", "function"):
+            continue
+        pure = d.kind == "function" and PF_NAME_RE.match(d.name) is not None
+        if d.kind == "method" and d.name.endswith("__wf"):
+            continue
+        for lineno in range(d.line, d.end_line + 1):
+            verdict = out.verdicts.get(lineno)
+            if verdict is None or not verdict[0]:
+                continue
+            code = src.code[lineno - 1]
+            if not USER_QUANT_RE.search(code):
+                continue
+            roots: set[str] = set()
+            leaf = False
+            unwitnessed: str | None = None
+            m = QUANT_STMT_RE.match(code)
+            kind = "" if m is None else m.group("kw")
+            witnessed = {r for r, _t in witness_entries(src, d)}
+            for span in _quantifier_spans(code):
+                q = parse_quantifier(span)
+                if q is None:
+                    continue
+                terms = trigger_terms(q[1], [n for n, _t in q[0]], None)
+                for t in terms or ():
+                    roots.add(t.root)
+                    leaf = leaf or bool(t.path)
+                if kind in ("requires", "ensures"):
+                    # a binder-free member receiver of a clause (`p->m`) stands at a structure formal of the witness alone (record 0082 item 11 (2) and (3))
+                    for f in FIELD_ACCESS_RE.finditer(q[2]):
+                        recv = _receiver(q[2], f.start())
+                        if recv is None:
+                            continue
+                        base, path = leaf_chain(_squash(recv))
+                        if not path or any(re.search(rf"(?<![\w$']){re.escape(n)}(?![\w$'])", base) for n, _t in q[0]):
+                            continue
+                        root = re.match(rf"loc\(block_of\(({IDENT})\),", base) or re.fullmatch(rf"({IDENT})", base)
+                        if root is None or root.group(1) not in witnessed:
+                            unwitnessed = _squash(recv)
+            if unwitnessed is None and kind in ("requires", "ensures") and leaf:
+                unread = _unread_leaf_term(src, d, lineno, kind, code)
+                if unread is not None:
+                    out.verdicts[lineno] = (False, f"{Q11}: the leaf trigger term `{unread}` is read by no field of the clause, though an earlier atom of the same clause kind holds its leaf: a "
+                                                   "clause's trigger sets are over the leaves it reads (record 0082 item 3)", False)
+                    continue
+            if unwitnessed is not None:
+                out.verdicts[lineno] = (False, f"{Q11}: the read at `{unwitnessed}` names no bound variable and its receiver is none of the admitted ones: a leaf receiver of a clause stands at a "
+                                               "structure formal with a witness entry (record 0082 item 11)", False)
+                continue
+            if not leaf:
+                continue
+            why = None
+            if pure:
+                why = "a `pure` function holds no quantifier over a member of the element (M8)"
+            elif kind == "invariant":
+                why = "a loop's invariant holds no quantifier over a member of the element yet (Part F1b)"
+            elif kind == "assert" and not _leaf_row_is_call_or_return(src, decls, d, lineno, roots):
+                why = ("an `assert` over a member of the element is a call's row (every trigger root an argument of the call that follows its rows) or the `ensures` restated at a `return` (every "
+                       "root a parameter): a `check` holds none yet (Part F1b)")
+            if why is not None:
+                out.verdicts[lineno] = (False, f"{Q11}: {why} (record 0082 items 1 and 11)", False)
+
+
+def _unread_leaf_term(src: Source, d: Decl, lineno: int, kind: str, code: str) -> str | None:
+    """A leaf trigger term of a `requires` or `ensures` line whose leaf an earlier atom row of the same clause kind holds, and which no field read of the line's quantifier names; else None.  (A read
+    that nothing frames is its dummy in the clause, so a term of a leaf that no atom holds may be read by nothing.)"""
+    held = {(a.formal, a.path) for a in method_leaf_atoms(src, dataclasses.replace(d, end_line=lineno - 1)) if a.clause == kind}
+    for span in _quantifier_spans(code):
+        q = parse_quantifier(span)
+        if q is None:
+            continue
+        read = {_squash(r) for m in FIELD_ACCESS_RE.finditer(q[2]) if (r := _receiver(q[2], m.start())) is not None}
+        for t in trigger_terms(q[1], [n for n, _t in q[0]], None) or ():
+            if t.path and (t.root, t.path) in held and t.text not in read:
+                return t.text
+    return None
+
+
+def _leaf_row_is_call_or_return(src: Source, decls: list[Decl], d: Decl, lineno: int, roots: set[str]) -> bool:
+    """Whether the `assert` row at `lineno` restates a callee's clause at its arguments (the next statement that is no `assert`, label or blank is a method call that passes every root) or the
+    method's own `ensures` (every root is a `Ref` formal of `d`)."""
+    if roots <= _ref_formals(src, d):
+        return True
+    methods = {x.name for x in decls if x.kind == "method"}
+    stmt = CallStatement()
+    for n in range(lineno + 1, d.end_line + 1):
+        code = src.code[n - 1]
+        if not code.strip() or re.match(r"^\s*(?:assert|label)\b", code):
+            continue
+        m = stmt.match(code)
+        if m is None or m.group("name") not in methods:
+            return False
+        args = {_squash(a) for a in parenthesized_list(code, m.end() - 1)}
+        return roots <= args
+    return False
 
 
 def _literal_verdicts(src: Source, decls: list[Decl], out: QuantifiedLines) -> None:
@@ -21820,6 +22478,253 @@ def lint_struct_witness(src: Source, decls: list[Decl], add: Callable[[int, str]
             if root not in roots:
                 add(lineno, f"the type witness of `{d.name}` has an entry for `{root}`, which its head does not declare as a " +
                     ("`unique function GB_...` global" if d.name == PROGRAM_START else "`Ref` formal or result") + " (decision 0064 item 17)")
+
+
+# ---------------------------------------------------------------------------
+# The leaf table (record 0082 item 11 (3), from session 2): a method whose quantifiers read a member of a structure's element names, on its head line before the witness, the leaves of each such type:
+# `// cerastes:struct-leaves <type>=<path>:<suffix>,... [cerastes:struct-types ...]`
+# ---------------------------------------------------------------------------
+
+LEAVES_TOKEN = "cerastes:struct-leaves"
+_LEAF_PATH = r"(?:0|[1-9][0-9]*)(?:_(?:0|[1-9][0-9]*))*"
+LEAF_WORD_RE = re.compile(rf"^(?P<type>struct_[0-9]+_[A-Za-z0-9_]+)=(?P<leaves>{_LEAF_PATH}:[A-Za-z0-9_$']+(?:,{_LEAF_PATH}:[A-Za-z0-9_$']+)*)$")
+
+
+def leaf_words(src: Source, lineno: int) -> list[str] | None:
+    """The words after `cerastes:struct-leaves` in the comment of line `lineno`, up to the witness's token (None: no table)."""
+    comment = src.comments[lineno - 1] if 1 <= lineno <= len(src.comments) else ""
+    at = comment.find(LEAVES_TOKEN)
+    if at < 0:
+        return None
+    rest = comment[at + len(LEAVES_TOKEN):]
+    end = rest.find(WITNESS_TOKEN)
+    return (rest if end < 0 else rest[:end].removesuffix("// ")).split()
+
+
+def _leaf_entries(word: str) -> tuple[str, list[tuple[tuple[int, ...], str]]] | None:
+    """(type, [(path, suffix)]) of one word of a table, or None."""
+    m = LEAF_WORD_RE.match(word)
+    if m is None:
+        return None
+    out = []
+    for entry in m.group("leaves").split(","):
+        path, suffix = entry.split(":")
+        out.append((tuple(int(k) for k in path.split("_")), suffix))
+    return m.group("type"), out
+
+
+def struct_leaf_table(src: Source, d: Decl) -> dict[str, dict[tuple[int, ...], str]]:
+    """type -> leaf path -> cell field suffix, of the well-formed words of the head line of `d` (a malformed word or a type named twice is left to `lint_struct_leaves`)."""
+    out: dict[str, dict[tuple[int, ...], str]] = {}
+    for w in leaf_words(src, d.line) or []:
+        if (e := _leaf_entries(w)) is not None:
+            out.setdefault(e[0], dict(e[1]))
+    return out
+
+
+def _actual_types(src: Source, decls: list[Decl], d: Decl, lineno: int) -> dict[str, str]:
+    """The structure type of each actual argument (its text without whitespace) of the next method call after line `lineno` of `d`, by the witness of the CALLEE's formal at that position; an
+    argument that two positions type differently has none."""
+    methods = {x.name: x for x in decls if x.kind == "method"}
+    stmt = CallStatement()
+    for n in range(lineno + 1, d.end_line + 1):
+        m = stmt.match(src.code[n - 1])
+        if m is None or m.group("name") not in methods:
+            continue
+        callee = methods[m.group("name")]
+        formals = [fm.group("name") for f in method_formals(src, callee) if (fm := re.match(rf"^\s*(?P<name>{IDENT})\s*:", f))]
+        args = [_squash(a) for a in parenthesized_list(src.code[n - 1], m.end() - 1)]
+        if len(args) != len(formals):
+            return {}
+        witness = dict(witness_entries(src, callee))
+        out: dict[str, str] = {}
+        clash: set[str] = set()
+        for f, a in zip(formals, args):
+            if f in witness and out.setdefault(a, witness[f]) != witness[f]:
+                clash.add(a)
+        return {a: t for a, t in out.items() if a not in clash}
+    return {}
+
+
+def root_struct_type(src: Source, decls: list[Decl], d: Decl, lineno: int, slot: str) -> str | None:
+    """The structure type of the elements at the location `slot` (no whitespace: a variable X or `loc(block_of(X), e)`), read on line `lineno` of method `d`: by the witness of `d` for a formal X,
+    else by the witness of the callee's formal at the position of the next call where the slot (or X) is the actual argument (record 0082 item 11 (3)).  None: no positive answer."""
+    base = re.fullmatch(rf"loc\(block_of\((?P<x>{IDENT})\),.+\)", slot)
+    x = base.group("x") if base is not None else (slot if re.fullmatch(IDENT, slot) else None)
+    if x is None:
+        return None
+    own = dict(witness_entries(src, d))
+    if x in own:
+        return own[x]
+    actuals = _actual_types(src, decls, d, lineno)
+    return actuals.get(slot) or actuals.get(x)
+
+
+def _leaf_uses(src: Source, d: Decl):
+    """Every place of method `d` where a user quantifier speaks of a leaf of a structure's element: (line, slot, path, suffix or None) for each leaf receiver of a quantifier's trigger sets (no
+    suffix) and each field read at a leaf receiver inside a quantifier.  A read that names no binder is one of these on a `requires` or an `ensures` (`p->m`, admitted there as a leaf receiver);
+    in a row it is also the older binder-free receivers (`&s.x` of an array member at a call), so it is judged there only where the type and its table's entry are known."""
+    for lineno in range(d.line, d.end_line + 1):
+        code = src.code[lineno - 1]
+        if not USER_QUANT_RE.search(code):
+            continue
+        clause = re.match(r"^\s*(?:requires|ensures)\b", code) is not None
+        for span in _quantifier_spans(code):
+            q = parse_quantifier(span)
+            if q is None:
+                continue
+            for tset in q[1]:
+                for term in tset:
+                    base, path = leaf_chain(_squash(term))
+                    if path:
+                        yield lineno, base, path, None, True
+            for m in CELL_ACCESS_RE.finditer(q[2]):
+                recv = _receiver(q[2], m.start())
+                if recv is None:
+                    continue
+                base, path = leaf_chain(_squash(recv))
+                if path:
+                    bound = any(re.search(rf"(?<![\w$']){re.escape(n)}(?![\w$'])", base) for n, _t in q[0])
+                    yield lineno, base, path, m.group("type"), bound or clause
+
+
+def lint_wf_witness(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0082 item 11 (3): the framing rows, facts (c) and the sites of a leaf class type a root by the witness of the `__wf` head, so where a method or its `__wf` head has a leaf table that
+    head states the types of its method's head, entry by entry.  (A `pure` function's head has no witness of its own; without a leaf table no rule of this record reads the types, and the older
+    rules and their listed admissions stand: question 440.)"""
+    methods = {d.name: d for d in decls if d.kind == "method"}
+    for d in decls:
+        if d.kind != "method" or not d.name.endswith("__wf") or (base := methods.get(d.name[:-len("__wf")])) is None:
+            continue
+        if leaf_words(src, d.line) is None and leaf_words(src, base.line) is None:
+            continue
+        mine, theirs = dict(witness_entries(src, d)), dict(witness_entries(src, base))
+        if mine != theirs:
+            diff = sorted(set(mine.items()) ^ set(theirs.items()))
+            add(d.line, f"the type witness of `{d.name}` is not the one of `{base.name}`: {', '.join(f'{r}={t}' for r, t in diff[:4])} (record 0082 item 11 (3): the two heads state the same types)")
+
+
+def lint_struct_leaves(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0082 item 11 (3): the leaf table.  The token stands on method head lines only; each word `<type>=<path>:<suffix>,...` lists the type's leaves in declaration order; a type's word is one
+    text in the file; a method whose quantifiers speak of a leaf, or whose ghost functions have a leaf path, names that type's table on its head, and the read's path stands in it with the read's
+    cell field (the type of a root from the witness: a formal's from the method's head, an argument's from the callee's).  The table agrees with every leaf row of the file that the type of its
+    root is known from: an `alloc_<type>` states every entry, and no row of a method's own formal holds another field at a listed path."""
+    by_line = {d.line: d for d in decls if d.kind == "method"}
+    words_of: dict[str, tuple[str, int]] = {}  # type -> (word, line)
+    for lineno in range(1, len(src.code) + 1):
+        words = leaf_words(src, lineno)
+        if words is None:
+            continue
+        d = by_line.get(lineno)
+        if d is None:
+            add(lineno, f"`// {LEAVES_TOKEN}` stands only at the end of a `method` head line (record 0082 item 11 (3))")
+            continue
+        if not d.name.startswith(("f_", "fnptr_call_", "fnptr_ext_")):
+            add(lineno, f"`// {LEAVES_TOKEN}` stands only on the head of a method built from a C function's parameters (record 0082 item 11 (3)), not on `{d.name}`")
+            continue
+        seen: set[str] = set()
+        for w in words:
+            e = _leaf_entries(w)
+            if e is None:
+                add(lineno, f"the leaf table word `{w}` of `{d.name}` is not `<type>=<path>:<suffix>,...` (record 0082 item 11 (3))")
+                continue
+            t, entries = e
+            if t in seen:
+                add(lineno, f"the leaf table of `{d.name}` names `{t}` twice (record 0082 item 11 (3))")
+            seen.add(t)
+            paths = [path for path, _s in entries]
+            if any(b <= a or b[:len(a)] == a for a, b in zip(paths, paths[1:])):
+                add(lineno, f"the leaves of `{t}` are not in declaration order, each path once and none inside another (record 0082 item 11 (3))")
+            first = words_of.setdefault(t, (w, lineno))
+            if first[0] != w:
+                add(lineno, f"the leaf table of `{t}` differs from the one on line {first[1]}: one type has one table (record 0082 item 11 (3))")
+    tables = {t: dict(_leaf_entries(w)[1]) for t, (w, _l) in words_of.items()}
+
+    for d in decls:
+        if d.kind != "method":
+            continue
+        own = struct_leaf_table(src, d)
+        for lineno, slot, path, suffix, strict in _leaf_uses(src, d):
+            t = root_struct_type(src, decls, d, lineno, slot)
+            if not strict and (t is None or path not in own.get(t, {})):
+                continue
+            if t is None:
+                add(lineno, f"the structure type of `{slot}`, whose member a quantifier reads, is in no witness: neither a formal of `{d.name}` nor an argument of the next call (record 0082 item 11 (3))")
+            elif t not in own:
+                add(lineno, f"`{d.name}` has no leaf table for `{t}`, whose member a quantifier reads (`// {LEAVES_TOKEN} {t}=...` on its head; record 0082 item 11 (3))")
+            elif path not in own[t]:
+                add(lineno, f"the leaf path {list(path)} of a read under a quantifier is in no entry of `{d.name}`'s table of `{t}` (record 0082 item 11 (3))")
+            elif suffix is not None and suffix != own[t][path]:
+                add(lineno, f"the leaf {list(path)} of `{t}` is read at the cell field of `{suffix}`, and the table says `{own[t][path]}` (record 0082 item 11 (3))")
+
+    if not tables:
+        return
+    # the rows: an allocation states every leaf of its type, and no row over a formal of the method states another field at a listed path
+    methods = {d.name: d for d in decls if d.kind == "method"}
+    for t, table in tables.items():
+        alloc = methods.get(ALLOC_PREFIX + t)
+        if alloc is None:
+            continue
+        stated: set[tuple[tuple[int, ...], str]] = set()
+        for lineno in range(alloc.line, alloc.end_line + 1):
+            code = src.code[lineno - 1]
+            for m in CELL_ACCESS_RE.finditer(code):
+                recv = _receiver(code, m.start())
+                if recv is None:
+                    continue
+                base, path = leaf_chain(_squash(recv))
+                if path and base == "r":
+                    stated.add((path, m.group("type")))
+        for path, suffix in table.items():
+            if (path, suffix) not in stated:
+                add(alloc.line, f"`{alloc.name}` states no leaf {list(path)} at the cell field of `{suffix}`, which the leaf table of `{t}` lists (record 0082 item 11 (3))")
+    for d in decls:
+        if d.kind != "method":
+            continue
+        own = dict(witness_entries(src, d))
+        if not any(t in tables for t in own.values()):
+            continue
+        for lineno in range(d.line, d.end_line + 1):
+            code = src.code[lineno - 1]
+            for m in CELL_ACCESS_RE.finditer(code):
+                recv = _receiver(code, m.start())
+                if recv is None:
+                    continue
+                base, path = leaf_chain(_squash(recv))
+                if not path:
+                    continue
+                x = re.fullmatch(rf"loc\(block_of\(({IDENT})\),(?:k|offset_of\(\1\)(?:\+[^(),]+)?)\)|({IDENT})", base)
+                root = None if x is None else (x.group(1) or x.group(2))
+                if root is None or root not in own or own[root] not in tables:
+                    continue
+                want = tables[own[root]].get(path)
+                if want is not None and want != m.group("type"):
+                    add(lineno, f"the leaf {list(path)} of `{own[root]}` is read at the cell field of `{m.group('type')}`, and the leaf table says `{want}` (record 0082 item 11 (3))")
+
+
+def lint_ghost_leaf_types(src: Source, decls: list[Decl], domains: dict[str, Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0082 items 5 and 11 (3): a ghost function with a leaf path stands for a leaf of the table of its root's type, and its result is that leaf's Viper type; a structure has no ghost of its
+    whole element (a path-empty ghost over a formal the witness types as a structure)."""
+    wfs = [d for d in decls if d.kind == "method" and d.name.endswith("__wf")]
+    for name, domain in domains.items():
+        for lineno, fn in ghost_domain_functions(src, domain):
+            for wf in wfs:
+                key = parse_ghost_key(fn, wf.name[:-len("__wf")], _ref_formals(src, wf))
+                if key is None:
+                    continue
+                t = dict(witness_entries(src, wf)).get(key.root)
+                if not key.path:
+                    if t is not None:
+                        add(lineno, f"the ghost function `{fn}` of `domain {name}` stands for the whole element of `{key.root}`, a structure `{t}`, which is read at its members alone (record 0082 item 5)")
+                    continue
+                suffix = struct_leaf_table(src, wf).get(t or "", {}).get(key.path)
+                if suffix is None:
+                    add(lineno, f"the ghost function `{fn}` names a leaf path that no leaf table of `{wf.name}` has for the type of `{key.root}` (record 0082 item 11 (3))")
+                    continue
+                want = "Ref" if suffix.startswith("ptr_") else "Bool" if suffix == "bool" else "Int"
+                got = ghost_signature(src, lineno)[1]
+                if got != want:
+                    add(lineno, f"the ghost function `{fn}` of `domain {name}` returns `{got}`, and its leaf is a `{suffix}`, which is `{want}` (record 0082 item 5)")
 
 
 def witness_type_of(src: Source, decls: list[Decl], gb_types: dict[str, str], decl_name: str, root: str) -> str | None:
@@ -29470,6 +30375,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_negated_quantifiers(src, decls, add)
     lint_pf_quantified_framing(src, decls, add)
     lint_root_fields(src, decls, add)
+    lint_struct_leaves(src, decls, add)
+    lint_wf_witness(src, decls, add)
     entries_for_ghosts = parse_map(map_text, "")[0] if map_text is not None else None
     ghost_lines, ghost_pf_lines, ghost_views = lint_ghost_locals(src, decls, entries_for_ghosts, add)
     view_src = Source([ghost_views.get(k, c) for k, c in enumerate(src.code, start=1)], src.comments) if ghost_views else src
@@ -29513,9 +30420,11 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lint_body_index_rows(src, decls, add)
     has_globals, global_facts = lint_globals(src, decls, add, lits.count, ro.table)
     lint_entry_globals_agree(args, has_globals, add)  # Audit ML2 should-fix 1: the account's copy of `gbs` is `lint_globals`' own
-    quantified = classify_quantified_lines(src, decls)
+    # a leaf's framing row is one whose map entry is `permission` (record 0082 item 11 (5)), whatever its consequent says
+    quantified = classify_quantified_lines(src, decls, frozenset(e.vpr_line for e in (parse_map(map_text, "")[0] if map_text is not None else []) if e.category == "permission"))
     lint_ghost_amounts(src, decls, add, quantified.wildcard_rows | string_rows.wildcard | frozenset(n for n, (why, wild) in pf_requires.items() if wild and why is None) | pg_wildcard_rows(src, decls))
     lint_ghost_domain_use(src, decls, ghost_domain_decls, add)
+    lint_ghost_leaf_types(src, decls, ghost_domain_decls, add)
     lint_perm_locals(src, decls, add, lits)
     lint_owner_loop_ghosts(src, decls, add)
     lint_loop_entry_ghosts(src, decls, add)

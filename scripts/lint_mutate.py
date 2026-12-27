@@ -438,6 +438,11 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            # record 0082 item 11 (M4.5e3): a user quantifier's reads, triggers, ghosts and literals; no slice below names these, `FQ_CLASSES` takes them by their prefix
            "fq-read-root", "fq-read-slot", "fq-read-member-index", "fq-read-leaf", "fq-read-crossed", "fq-read-field", "fq-free-receiver", "fq-wf-slot-root", "fq-ghost-suffix", "fq-ghost-root",
            "fq-trigger-root", "fq-false-guard", "fq-false-prior", "fq-true-consequent", "fq-false-consequent", "fq-false-condition", "fq-cover-moved",
+           # record 0082 items 3, 5 and 11 (3) (Part F1a): a read, a trigger, a ghost or a table that speaks of another leaf of the element
+           "fq-leaf-read", "fq-leaf-trigger", "fq-leaf-binder-member", "fq-leaf-field", "fq-leaf-set-dropped", "fq-leaf-set-merged", "fq-leaf-set-crossed", "fq-leaf-table",
+           "fq-leaf-table-dropped", "fq-leaf-ghost", "fq-leaf-tie", "fq-leaf-fact-c", "fq-leaf-fact-d",
+           # record 0082 items 3, 4 and 11: a framing row of a leaf class (its test, its site, its own leaf's set first) and the type witness of the `__wf` head
+           "fq-leaf-frame-test", "fq-leaf-frame-site", "fq-leaf-frame-order", "fq-leaf-wf-witness",
            "loop-test-dropped",
            # record 0081 (M4.5e1f): the least statement; no slice below names these, `LEAST_CLASSES` takes them by their prefix
            "least-guard-dropped", "least-guard-weak", "least-bound-op", "least-witness-op", "least-witness-range", "least-witness-field", "least-inner-bound", "least-split",
@@ -4278,6 +4283,174 @@ def fq_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
     return out
 
 
+# a leaf receiver over a binder's slot (record 0082 item 3), its member steps outermost last
+_FQ_LEAF = re.compile(rf"(?:loc\(member\()+loc\(block_of\((?P<x>{_FQ_NAME})\), (?P<q>q[0-9]+)\)(?:, (?:0|[1-9][0-9]*)\), 0\))+")
+_FQ_TRIGGER_SET = re.compile(r"\{(?P<terms>[^{}]*)\}")
+_FQ_LEAF_GHOST = re.compile(r"(?P<stem>hvq_[\w$']+?__p_[\w$']*?__[0-9]+)(?P<steps>(?:_m[0-9]+)+)_(?P<state>pre|post)")
+_FQ_LEAF_WORD = re.compile(r"(?P<type>struct_[0-9]+_[A-Za-z0-9_]+)=(?P<leaves>[0-9_]+:[\w$']+(?:,[0-9_]+:[\w$']+)*)")
+
+
+def _fq_step(chain: str, other: int) -> str | None:
+    """`chain` with the last member number (the leaf's) replaced by `other`, or None if it is `other` already."""
+    found = list(re.finditer(r", (?P<k>0|[1-9][0-9]*)\), 0\)", chain))
+    if not found or int(found[-1].group("k")) == other:
+        return None
+    m = found[-1]
+    return chain[:m.start("k")] + str(other) + chain[m.end("k"):]
+
+
+def _fq_renamed(lines: list[str], name: str, new: str) -> dict[int, str]:
+    word = re.compile(rf"(?<![\w$']){re.escape(name)}(?![\w$'])")
+    return {i + 1: word.sub(new, t) for i, t in enumerate(lines) if word.search(t)}
+
+
+_FQ_SLOT = r"loc\(block_of\((?P<x>[\w$']+)\), (?P<q>q[0-9]+)\)"
+_FQ_FRAME_BLOCK = re.compile(r"\(block_of\((?P<slot>loc\(block_of\([\w$']+\), q[0-9]+\))\) == (?P<base>block_of\((?:loc\(GB_[\w$']+\(\), 0\)|[\w$']+)\)|GB_[\w$']+\(\))\)")
+
+
+def fq_leaf_frame_mutants(lines: list[str], classes: frozenset[str], map_text: str | None = None) -> list[Mutant]:
+    """The classes `fq-leaf-frame-*` and `fq-leaf-wf-witness` (record 0082 items 3, 4 and 11 (3) and (5)): in a framing row of a leaf class (a consequent over the element slot) one test weakened (the
+    block test dropped or turned round, an interval end dropped or widened), the site moved to an object that holds no atom, the row's own leaf's trigger set printed second behind a guard that reads
+    the other; the `false` of an unframed read's row (map entry `permission`), with or without a prior, turned into a spelling of true; and the type witness of an `f__wf` head changed."""
+    out: list[Mutant] = []
+    permission = {int(f[0]) for raw in (map_text or "").split("\n") if len(f := raw.split("\t")) > 2 and f[0].isdigit() and f[2] == "permission"}
+
+    def add(cls: str, n: int, desc: str, edits: dict[int, str]) -> None:
+        if cls in classes and edits and any(lines[i - 1] != new for i, new in edits.items()):
+            out.append(Mutant(cls, n, desc, edits=edits))
+
+    meth = ""
+    for n, line in enumerate(lines, start=1):
+        if (h := _FQ_HEAD.match(line)) is not None:
+            meth = h.group("name")
+            if meth.endswith("__wf") and "cerastes:struct-types" in line and (w := re.search(r"(?<==)struct_[0-9]+_[A-Za-z0-9_]+(?=\s*$)", line)) is not None:
+                add("fq-leaf-wf-witness", n, f"{meth}: the last type of the witness changed", {n: line[:w.start()] + "struct_97_Zz" + line[w.end():]})
+            continue
+        if not meth.endswith("__wf") or not line.lstrip().startswith("assert ") or not re.search(r"hvq_[\w$']+_m[0-9]+_(?:pre|post)\(q[0-9]+\)", line):
+            continue
+        at = line.rfind(" ==> ")
+        head, tail = line[:at], line[at:]
+        if n in permission and tail in (" ==> false", " ==> false)"):
+            for new in ("(0 == 0)", "(q0 == q0)"):
+                add("fq-leaf-frame-test", n, f"{meth}: the `false` of an unframed read turned into a spelling of true", {n: head + tail.replace("false", new)})
+        first = _FQ_FRAME_BLOCK.search(tail)
+        if first is None:
+            continue
+        slot, base = first.group("slot"), first.group("base")
+
+        def cut(old: str, new: str, cls: str, desc: str) -> None:
+            if old in tail:
+                add(cls, n, f"{meth}: {desc}", {n: head + tail.replace(old, new, 1)})
+
+        cut(first.group(0), "(0 <= len(block_of(" + slot + ")))", "fq-leaf-frame-test", "the block test of a disjunct turned into another spelling of true")
+        cut(first.group(0), f"({base} == block_of({slot}))", "fq-leaf-frame-test", "the sides of a block test swapped")
+        cut(first.group(0), f"(block_of({slot}) == block_of({slot}))", "fq-leaf-frame-test", "the slot against its own block")
+        offset = re.search(rf"\(offset_of\({re.escape(slot)}\) == offset_of\((?:loc\(GB_[\w$']+\(\), 0\)|[\w$']+)\)\)", tail)
+        if offset is not None:
+            cut(offset.group(0), f"(offset_of({slot}) == offset_of({slot}))", "fq-leaf-frame-test", "the offset test of a cell against itself")
+        upper = re.search(rf"offset_of\({re.escape(slot)}\) < \(", tail)
+        if upper is not None:
+            cut(upper.group(0), f"offset_of({slot}) < 1 + (", "fq-leaf-frame-test", "a longer interval")
+        lower = re.search(rf"\((?:offset_of\([\w$']+\)|\(offset_of\([\w$']+\) \+ [^()]+\)|0) <= offset_of\({re.escape(slot)}\)\)", tail)
+        if lower is not None:
+            cut(lower.group(0), "(0 <= 0)", "fq-leaf-frame-test", "the lower end of an interval dropped")
+        # the site moved to an object that no atom of the method holds
+        for old, new in ((base, "block_of(p_zz__97)"),):
+            add("fq-leaf-frame-site", n, f"{meth}: a site moved to an object that holds no atom", {n: head + tail.replace(f"== {base})", f"== {new})", 1)})
+        if (hv := re.search(r"block_of\((?P<g>hv_[\w$']+?)(?P<k>(?:_m[0-9]+)+)_(?P<st>pre|post)\)", tail)) is not None:
+            moved = f"{hv.group('g')}_m97_{hv.group('st')}"
+            add("fq-leaf-frame-site", n, f"{meth}: a site moved to another load", {n: head + tail.replace(f"{hv.group('g')}{hv.group('k')}_{hv.group('st')}", moved)})
+        # the own leaf's set printed second: only where the antecedent reads the second set's ghost, so that the first leaf is the one not read
+        sets = list(_FQ_TRIGGER_SET.finditer(head))
+        sets = [x for x in sets if x.start() > head.find("==> (forall q")]
+        if len(sets) == 2:
+            terms = [x.group("terms").strip() for x in sets]
+            body = head[sets[1].end():]
+            if terms[1] in body and terms[0] not in body:
+                add("fq-leaf-frame-order", n, f"{meth}: the framed leaf's trigger set printed second", {n: head[:sets[0].start()] + "{ " + terms[1] + " } { " + terms[0] + " }" + head[sets[1].end():] + tail})
+    return out
+
+
+def fq_leaf_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """The classes `fq-leaf-*` (record 0082 items 3, 5 and 11 (3)): one change of a leaf under a binder, of the trigger sets that spell the leaves, of a leaf ghost, a fact over it or of the leaf table."""
+    out: list[Mutant] = []
+    heads = [(i + 1, m.group("name")) for i, t in enumerate(lines) if (m := _FQ_HEAD.match(t))]
+
+    def add(cls: str, n: int, desc: str, edits: dict[int, str]) -> None:
+        if cls in classes and edits and any(lines[i - 1] != new for i, new in edits.items()):
+            out.append(Mutant(cls, n, desc, edits=edits))
+
+    for k, (head, meth) in enumerate(heads):
+        stop = heads[k + 1][0] if k + 1 < len(heads) else len(lines) + 1
+        wf = meth.endswith("__wf")
+        for n in range(head, stop):
+            line = lines[n - 1]
+            b = _fq_body_at(line)
+            if b < 0 or line.lstrip().startswith(("//", "function ")):
+                continue
+            kw = line.split()[0]
+            leaves = list(_FQ_LEAF.finditer(line, b))
+            sets = list(_FQ_TRIGGER_SET.finditer(line, 0, b))
+            if leaves:
+                first = leaves[0]
+                # (a read of another leaf of the class is a trigger term of the clause: the lint refuses it only where the leaf it was taken from is then read by no field)
+                reads = [m for m in leaves if re.match(r"\.[vd]_", line[m.end():])]
+                if reads and kw in ("requires", "ensures"):
+                    m = reads[0]
+                    others = [x for x in {int(s) for s in re.findall(r", ([0-9]+)\), 0\)", line)} if x != int(re.findall(r", ([0-9]+)\), 0\)", m.group(0))[-1])]
+                    if sum(1 for r in reads if r.group(0) == m.group(0)) == 1:
+                        for other in sorted(others)[:1]:
+                            if (new := _fq_step(m.group(0), other)) is not None:
+                                add("fq-leaf-read", n, f"{meth}: a read of a leaf at another leaf", {n: line[:m.start()] + new + line[m.end():]})
+                    add("fq-leaf-read", n, f"{meth}: a read of a leaf that no member number names", {n: line[:m.start()] + _fq_step(m.group(0), 97) + line[m.end():]})
+                    field = re.match(r"\.(?P<f>[vd])_(?P<t>[\w$']+)", line[m.end():])
+                    wrong = "uint" if field.group("t") != "uint" else "int"
+                    add("fq-leaf-field", n, f"{meth}: a leaf read at another cell field", {n: line[:m.end()] + f".{field.group('f')}_{wrong}" + line[m.end() + field.end():]})
+                add("fq-leaf-binder-member", n, f"{meth}: the binder as a member number of a leaf receiver", {n: line[:first.start()] + re.sub(r", [0-9]+\), 0\)$", f", {first.group('q')}), 0)", first.group(0)) + line[first.end():]})
+            if sets and any(_FQ_LEAF.search(s.group("terms")) for s in sets):
+                t = next((m for s in sets for m in _FQ_LEAF.finditer(s.group("terms"))), None)
+                at = line.index(t.group(0))
+                add("fq-leaf-trigger", n, f"{meth}: a trigger term at another leaf", {n: line[:at] + (_fq_step(t.group(0), 97) or t.group(0)) + line[at + len(t.group(0)):]})
+                if len(sets) >= 2:
+                    add("fq-leaf-set-dropped", n, f"{meth}: a trigger set dropped", {n: line[:sets[-1].start()] + line[sets[-1].end() + 1:]})
+                    add("fq-leaf-set-merged", n, f"{meth}: two trigger sets made one", {n: line[:sets[0].end() - 1].rstrip() + ", " + line[sets[1].start() + 1:].lstrip()})
+                    two = [m.group(0) for m in _FQ_LEAF.finditer(sets[0].group("terms"))]
+                    # (two leaves of one root and path at the two binders: crossing the binders is the same set written the other way round, no mutant)
+                    if len(two) == 2 and len({t.replace("q0", "q").replace("q1", "q") for t in two}) == 2:
+                        crossed = sets[0].group(0).replace(two[0], "@1").replace(two[1], "@2")
+                        crossed = crossed.replace("@1", two[0].replace(", q0)", ", q1)").replace("q0", "q1")).replace("@2", two[1].replace("q1", "q0"))
+                        add("fq-leaf-set-crossed", n, f"{meth}: the binders of one trigger set crossed", {n: line[:sets[0].start()] + crossed + line[sets[0].end():]})
+        # the leaf table of the head
+        if (w := _FQ_LEAF_WORD.search(lines[head - 1])) is not None and "cerastes:struct-leaves" in lines[head - 1]:
+            entries = w.group("leaves").split(",")
+            path, suffix = entries[0].split(":")
+            wrong = f"{path}:{'uint' if suffix != 'uint' else 'int'}"
+            add("fq-leaf-table", head, f"{meth}: a leaf of the table at another cell field", {head: lines[head - 1][:w.start('leaves')] + ",".join([wrong, *entries[1:]]) + lines[head - 1][w.end('leaves'):]})
+            add("fq-leaf-table-dropped", head, f"{meth}: the leaf table dropped", {head: lines[head - 1][:lines[head - 1].index("// cerastes:struct-leaves")] +
+                                                                              (lines[head - 1][lines[head - 1].index("cerastes:struct-types") - 3:] if "cerastes:struct-types" in lines[head - 1] else "")})
+    # facts over leaf ghosts: a scalar ghost of another leaf (b), another leaf in (c) or (d)
+    for n, line in enumerate(lines, start=1):
+        if not line.lstrip().startswith("requires") or (g := _FQ_LEAF_GHOST.search(line)) is None:
+            continue
+        other = f"{g.group('stem')}{g.group('steps')[:-1]}{(int(g.group('steps')[-1]) + 1) % 10}_{g.group('state')}"
+        tie = re.search(r"== (?P<hv>hv_[\w$']+?)(?P<steps>(?:_m[0-9]+)+)_(?P<st>pre|post)\s*$", line)
+        if tie is not None:
+            new = f"== {tie.group('hv')}{tie.group('steps')[:-1]}{(int(tie.group('steps')[-1]) + 1) % 10}_{tie.group('st')}"
+            add("fq-leaf-tie", n, "a tie to a scalar ghost of another leaf", {n: line[:tie.start()] + new})
+        if "block_of(" in line.split("==>")[0] and " ==> " in line and "forall s" in line:
+            add("fq-leaf-fact-c", n, "a fact about two parameters at two leaves", {n: line.replace(g.group(0), other, 1)})
+        elif "forall s" in line and "_post(" in line and "_pre(" in line:
+            add("fq-leaf-fact-d", n, "a keep fact over another leaf", {n: line.replace(g.group(0), other, 1)})
+    # a leaf ghost renamed to the scalar ghost of the same root, or to a path no leaf has
+    declared = [m.group(1) for t in lines if (m := re.match(r"\s*function (hvq_[\w$']+)\(", t))]
+    for name in [x for x in declared if _FQ_LEAF_GHOST.fullmatch(x)][:2]:
+        g = _FQ_LEAF_GHOST.fullmatch(name)
+        for new in (f"{g.group('stem')}_{g.group('state')}", f"{g.group('stem')}{g.group('steps')}_m97_{g.group('state')}"):
+            if new not in declared:
+                add("fq-leaf-ghost", next(i + 1 for i, t in enumerate(lines) if name in t), f"{name}: the leaf ghost renamed to `{new}`", _fq_renamed(lines, name, new))
+    return out
+
+
 def kept_jump_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
     """Record 0077 item 5 (`kept-jump-step-dropped`): the whole step dropped at a `break` or `return` of a walk (the fold on demand, the step's block and `w_c := v`), leaving the jump's `goto`.  A `break` only where an
     assignment of the cursor stands before it in the walk's loop: before one the cursor is still `w_p`, the step does nothing, and the block that remains may read as the loop's own test."""
@@ -5909,7 +6082,7 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
     if classes & DEEP_CLASSES and scope == "contracts":
         out += deep_mutants(lines, meths, classes)
     if classes & FQ_CLASSES and scope == "contracts":
-        out += fq_mutants(lines, classes)
+        out += fq_mutants(lines, classes) + fq_leaf_mutants(lines, classes) + fq_leaf_frame_mutants(lines, classes, map_text)
     if "loop-test-dropped" in classes and scope == "contracts":
         out += loop_test_mutants(lines, meths, classes)
     if "list-unit-dropped" in classes and scope == "contracts":

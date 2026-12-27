@@ -1288,7 +1288,8 @@ chapter M4.5e1c, with P80's IL facts). No Viper function is emitted for `f`: its
 
 - **The reader (encode.cpp, §8).** `f` is `f` or `&f`, a `pure` function (not a `predicate`) with a verified body that is exactly one `return E;` (an extra block is read
   through; C23 wraps the return in a generated `eok_bool_cast`), result `bool`, no contract, not a member, a template, a lambda or variadic; the bound variable has an integer
-  type other than `bool` and the enumerations; the other parameters are `bool`, integers, enumerations or pointers to them. In `E` the first parameter is `Bound(id, type)` and every
+  type other than `bool` and the enumerations; the other parameters are `bool`, integers, enumerations or pointers to them, or a pointer to a structure that
+  0064 item 2 accepts as a range's element (record 0082, below). In `E` the first parameter is `Bound(id, type)` and every
   other parameter `ForallArg(id, k)`, with the encoded arguments in `Forall::args`; each argument is **evaluated once, at the site, before the binder**: `forall_expr` lowers the
   `args` first, so an argument's own obligations (an overflow in `n + 1`, a division, a conversion) are rows of the site that exist whether or not `f` uses the parameter, and
   an argument reads no memory. `check.cpp` (`forall_node`, `forall_shape`) re-checks what the encoder refuses, so the backstop is never a user's message.
@@ -1337,7 +1338,24 @@ chapter M4.5e1c, with P80's IL facts). No Viper function is emitted for `f`: its
   of `||` (questions 249, 255); in a loop invariant or a `check`, a quantifier that is not a top-level `&&` conjunct (under `||`, in a `?:` arm: question 262). Left to M4.5e2: a body with no read indexed `i`, `i + c`, `i - c`, an index of another form or under a conversion; in a multi-class quantifier a guard that
   reads memory and arithmetic over two classes' reads (255); in a loop invariant or a `check`, arithmetic over the read of a class other than the first (261); `&a[1]`, `p + 1`, a loaded or address-taken pointer as the base; in a loop or a `check`, `*p` of an array argument and a pointer
   argument used as a value; in a `check`, a read the binder does not index and pointer elements (259); an argument that reads memory; `cerastes_old` in a loop invariant (cut 1, question 260)
-  and in a `check`; structure members and global arrays under the binder (M4.5e1e2, Part F). A `pure` function with a contract or a `predicate` named by `cerastes_forall` is e1d's and M4.5f1's.
+  and in a `check`; structure members in a loop invariant and a `check` (record 0082 item 2, not built yet), member arrays and global arrays under the binder (M8 and record 0082 items 6 and 7). A `pure` function with a contract or a `predicate` named by `cerastes_forall` is e1d's and M4.5f1's.
+- **Member reads of an element (record 0082 items 2 to 5, Part F1a: `requires` and `ensures` of a function that is no `pure` function and no predicate).** The accepted read is
+  `p[i ± c].m_1…m_k` (or `p[r].m`, `p->m`, `p` unindexed) ending at a leaf (`bool`, integer, enumeration, pointer), `cerastes_old` of it in an `ensures`. The encoder
+  (`read_forall_function`, `contract_element_address`, `forall_body_ok`'s member-chain rule, `member_reads_under_binder`) and `check.cpp` (`forall_member_read`) accept the
+  same set; a loop invariant and a `check`, a whole element, an array member, a load behind a member and an address as a value are refused. A marked argument is refused by its
+  **root** for a member read (an offset argument included). **VIR** is unchanged: `Deref(MemberAddr*(ElemAddr(ForallArg, i±c)))`, and every walker reads it through
+  `vir::bound_read`, whose `path` is the leaf path. **Lowering:** the class is still (argument, `c`); its leaves are its leaf paths. A leaf's trigger term is its receiver
+  `leaf_slot(X, q<j>, path)` (the cell field's receiver over the slot; an empty path: the element's slot). The clause's trigger sets are the product of one term per class, one
+  per leaf (a row of one leaf read has that leaf's sets first and then, where its text reads other leaves of the class, theirs: Audit TL, B1); a clause with more than 8 sets is refused
+  (`unsupported_annotation`). Framing (item 4): a range atom over the structure type, or a cell of that leaf of such an
+  object (of a cell atom on a pointer to that structure, or of its `owns_block`), frames a leaf read on its **element slot** (`fq_leaf_site`, `fq_leaf_block`, `fq_leaf_cell`); a site of
+  another type or leaf frames nothing. Two kinds of site that item 4 names are **not built** in contracts (question 1979): an object that lies inside the atom's own (`owns(*o)`, the element's
+  structure a member of `*o`) and an array part of structures. They would frame only where the contract says that the argument points into the atom's object, which no contract can say (a
+  member's address, an array's decay and an element's address over anything but a pointer parameter are refused there; `p == &g` of a whole global is accepted, and that site is built),
+  so a read is unframed at most. **`f__wf`:** one
+  ghost per (root, leaf path, state), `hvq_<method>__<formal>_m<k>..._<pre|post>`, so two leaves never share one; facts (b) to (d) per leaf. **The method head line** of a
+  method that names a leaf carries `// cerastes:struct-leaves struct_<n>_<tag>=<path>:<suffix>,...` before the struct-types witness: the lint's table of each element
+  type's leaves; a method without such a read keeps its head line byte for byte.
 - **A negated quantifier in a read `pure` function's `ensures` (record 0075 item 14, question 597).** The clause is exactly `L || !cerastes_forall(f, ...)`: the WHOLE `ensures` clause is the `||` (`r || c || !F` is the `||` of `(r || c)` and `!F`), `L` holds no `cerastes_forall` call, the right operand is one `!` over the call (generated casts peeled, an explicit cast never). `mark_forall_positions` marks it at the clause root only (`depth == 0`, never through `&&`, a nested `||` or a `?:` arm) into `forall_negated_`, when `negated_forall_context()` holds: `cx_.pure_fn` is the routine (a read `pure` function that is no predicate and no lemma), `cx_.annot == Annot::ensures`, not the function's body (`pure_body`, read under `requires_`), a loop invariant, a `check`, the function of a quantifier, `old` or an `owning` count, and the function's `requires` holds no instance (a getter's `ensures` has its own rule). `forall_site_read` accepts a marked call only where the context test still holds. Nothing else changes: the clause is encoded by the ordinary `||` and `!` cases and the quantifier is the same `Forall`, so VIR holds `LOr(L, Not(Forall))`, and `check.cpp` re-identifies the same single position from the tree. Every other position keeps its message (the generic position text, the left-of-`||` text, the loop and `check` text); no text was added.
 
 **Pure functions (M4.5e1d, record 0062).** A `pure` function that an annotation applies, or that carries a `requires`, an `ensures` or a `decreases`, is **read** (record item 2) and

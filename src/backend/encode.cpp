@@ -2084,6 +2084,14 @@ private:
         {
             // `p->a[e]`, `r->a[e]`, `g.a[e]` (decision 0063 item 7): the element's address over the member's block, read like a pointer parameter's element;
             // the member place is a contract place rooted at a parameter, a global or the result
+            if (cx_.forall != nullptr && rooted_at_quantifier_parameter(mn))
+            {
+                // record 0082 item 1: an array member of an element, or of the structure a parameter of the quantifier's function points to
+                reject(
+                    Diag::unsupported_annotation, e->position,
+                    "an element of an array member in the function of a quantifier (`p[i].a[j]`, `p->a[i]`: M8, decision 0082 item 1)");
+                return nullptr;
+            }
             if (cx_.forall != nullptr)
             {
                 reject(
@@ -2187,11 +2195,12 @@ private:
             // `p[e].x` of a pointer parameter to verified structures (decision 0064 item 7, Part C1): the element's address, whose member steps are a contract place
             // (contract_place_address_raw) and whose framing is a range atom's or a structure atom's.  A member step is the only use that stays: the whole element
             // as a value, under `old` or as an atom's place is rejected where it is read.
-            if (b->kind == Expr::Kind::ForallArg)
+            // record 0082 items 1 and 2: under a binder, in the `requires` and `ensures` of an ordinary function only (a loop invariant and a `check` are element_base's)
+            if (b->kind == Expr::Kind::ForallArg && !member_reads_under_binder())
             {
                 reject(
                     Diag::unsupported_annotation, e->position,
-                    "an element of a pointer to a structure in the function of a quantifier (a member of an element under a binder: M4.5e1e2 (continuation), Part F, decision 0064 item 14)");
+                    "a member read in the function of a quantifier in the contract of a `pure` function (M8, decision 0082 item 1)");
                 return nullptr;
             }
             if (const char* why {struct_element_pointee_reason(*b->type.pointee)}; why != nullptr)
@@ -2361,7 +2370,10 @@ private:
             }
         }
         const std::string t {as_value || form != vir::ElemForm::Subscript ? offset_text(ix) : index_text(ix)};
-        if (!named && !as_value &&
+        // under a binder over structures the read is a member's: forall_body_ok applies the rule to every read it admits, and names the member
+        const bool quantified_struct {b->kind == Expr::Kind::ForallArg && b->type.pointee != nullptr &&
+                                      b->type.pointee->is_struct()};
+        if (!named && !as_value && !quantified_struct &&
             reject_marked_read(b, e->position, cx_.old_depth > 0,
                                form == vir::ElemForm::Subscript
                                    ? name + "[" + (t.empty() ? std::string("...") : t) + "]"
@@ -2835,9 +2847,7 @@ private:
             {
                 if (cx_.forall != nullptr)
                 {
-                    reject(
-                        Diag::unsupported_expression, e->position,
-                        "an element of a pointer to a structure in the function of a quantifier (a member of an element under a binder: M4.5e1e2 (continuation), Part F, decision 0064 item 14)");
+                    reject(Diag::unsupported_expression, e->position, kMemberReadInCodeQuantifierText);
                     return false;
                 }
                 if (const char* why {struct_element_pointee_reason(*base_expr->type.pointee)}; why != nullptr)
@@ -8934,7 +8944,11 @@ private:
         if (pf != nullptr && pf->kind == Expr::Kind::ForallArg && cx_.forall != nullptr && pf->arg_index >= 0 &&
             static_cast<size_t>(pf->arg_index) < cx_.forall->args.size())
         {
-            pf = cx_.forall->args[static_cast<size_t>(pf->arg_index)];
+            // record 0082 item 4 (question 1963): over a structure every read is a member step, marked by the argument's root (`p + 1` is `p`'s); a read of a scalar
+            // element keeps the argument as it is
+            const bool member_step {pf->type.is_ptr() && pf->type.pointee != nullptr && pf->type.pointee->is_struct()};
+            const Expr* const arg {cx_.forall->args[static_cast<size_t>(pf->arg_index)]};
+            pf = member_step ? argument_root(arg) : arg;
         }
         if (pf == nullptr || pf->kind != Expr::Kind::Formal || cx_.fn == nullptr || pf->index < 0 ||
             static_cast<size_t>(pf->index) >= cx_.fn->params.size())
@@ -25468,7 +25482,8 @@ private:
             return false;
         }
         const Expr* base {ea->a};
-        if (base->kind == Expr::Kind::Formal)
+        // record 0082 item 2: the pointer argument of a quantifier (contract_element_address tested the position and the argument)
+        if (base->kind == Expr::Kind::Formal || base->kind == Expr::Kind::ForallArg)
         {
             return true;
         }
@@ -28674,6 +28689,62 @@ private:
             forall_classes_in(x, id, out);
         }
     }
+    // The members read of each read class of a subtree (record 0082 item 3; a read of a scalar element has the empty path).
+    static void forall_leaves_in(const Expr* e, int id,
+                                 std::map<std::pair<int, long long>, std::set<std::vector<int>>>& out)
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (const vir::BoundRead r {vir::bound_read(*e, id)}; r.kind == vir::BoundRead::Kind::Class)
+        {
+            out[{r.arg->arg_index, r.c}].insert(r.path);
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            forall_leaves_in(x, id, out);
+        }
+        for (const Expr* x : e->args)
+        {
+            forall_leaves_in(x, id, out);
+        }
+    }
+    // Record 0082 item 3 (question 1970): a clause carries one trigger set for each choice of one member for each read class, at most 8 (check.cpp's
+    // forall_trigger_sets, mirrored).  False after a report.
+    bool forall_trigger_sets_ok(const Expr& body, const ForallSite& q, const a_source_position& at)
+    {
+        std::map<std::pair<int, long long>, std::set<std::vector<int>>> leaves;
+        forall_leaves_in(&body, q.id, leaves);
+        size_t sets {1U};
+        for (const auto& cls : leaves)
+        {
+            sets = sets > 8U ? sets : sets * cls.second.size();
+        }
+        if (sets <= 8U)
+        {
+            return true;
+        }
+        std::string reads;
+        for (const auto& cls : leaves)
+        {
+            if (cls.second.size() < 2U)
+            {
+                continue;
+            }
+            const size_t slot {static_cast<size_t>(cls.first.first) + 1U};
+            const long long c {cls.first.second};
+            std::string element {(slot < q.names.size() ? q.names[slot] : std::string("p")) + "[" + q.names[0U]};
+            element += c > 0 ? " + " + std::to_string(c) : c < 0 ? " - " + std::to_string(-c) : std::string();
+            reads += (reads.empty() ? "" : ", ") + std::to_string(cls.second.size()) + " members of `" + element + "]`";
+        }
+        reject(
+            Diag::unsupported_annotation, at,
+            "a quantifier whose function reads " + reads +
+                ": a quantifier takes at most 8 combinations of one member of each of these elements (split the function into two quantifiers: M8, decision 0082 item 3)");
+        return false;
+    }
+
     // A quantifier with several read classes: the rows of `f__wf` are one per class over that class's own binder, so a guard may not read memory and no
     // computation may combine the reads of two classes (check.cpp's forall_multi_class, mirrored; record 0061 item 7, M8).  The first offence, or null.
     static const char* forall_multi_class_why(const Expr* e, int id)
@@ -28917,6 +28988,15 @@ private:
                         "its first parameter, the quantified variable, is not an integer type (a `bool` and an enumeration are not accepted)");
                 }
             }
+            else if (pt.t.is_ptr() && pt.t.pointee != nullptr && pt.t.pointee->is_struct() &&
+                     pt.t.pointee->struct_type != nullptr)
+            {
+                // record 0082 item 2: a pointer to a structure that decision 0064 item 2 accepts as a range's element
+                if (const char* why {struct_element_pointee_reason(*pt.t.pointee)}; why != nullptr)
+                {
+                    return fail("a parameter points to a structure a quantifier cannot read: " + std::string(why));
+                }
+            }
             else
             {
                 const vir::Type* leaf {&pt.t};
@@ -28927,7 +29007,7 @@ private:
                 if (!leaf->is_bool() && !leaf->is_int())
                 {
                     return fail(
-                        "a parameter is not a `bool`, an integer, an enumeration or a pointer to one of those or to a pointer (a pointer to a structure: M4.5e1e2 (continuation), Part F, decision 0064 item 14)");
+                        "a parameter is not a `bool`, an integer, an enumeration, a pointer to one of those or to a pointer, or a pointer to a structure (a structure by value, a pointer to a pointer to a structure: M8, decision 0082 item 1)");
                 }
             }
             out.params.push_back(std::move(pm));
@@ -28965,10 +29045,94 @@ private:
         return true;
     }
 
-    // What the body of a quantifier's function may hold once encoded (record 0061 item 4): values, the bound variable and the arguments, element reads
-    // through its pointer arguments, and `cerastes_old` of such a read.  Everything else is refused at the site.
-    bool forall_body_ok(const Expr& x, const a_source_position& at)
+    // Record 0082 items 1 and 2: whether the quantifier being read may read a member of an element: one in a `requires` or an `ensures` of a function that is no `pure`
+    // function and no predicate (check.cpp's forall_member_read, mirrored).
+    bool member_reads_under_binder() const
     {
+        return cx_.contract && (cx_.annot == Annot::requires_ || cx_.annot == Annot::ensures) &&
+               cx_.pure_fn == nullptr && cx_.fn != nullptr && !cx_.fn->pure && !cx_.fn->predicate;
+    }
+    static constexpr const char* kMemberReadInCodeQuantifierText {
+        "a member read in the function of a quantifier in a loop invariant or a `check` (`p[i].x`, `p->x`: not built yet, decision 0082 item 2)"};
+    // Whether the expression `n` is reached from a parameter of the quantifier's function: through the operands of members, subscripts, dereferences and conversions.
+    bool rooted_at_quantifier_parameter(an_expr_node_ptr n) const
+    {
+        for (int guard {0}; n != nullptr && cx_.forall != nullptr && guard < 64; ++guard)
+        {
+            if (n->kind == enk_variable)
+            {
+                return n->variant.variable.ptr != nullptr && cx_.forall->slot.count(n->variant.variable.ptr) != 0U;
+            }
+            if (n->kind != enk_operation)
+            {
+                return false;
+            }
+            n = n->variant.operation.operands;
+        }
+        return false;
+    }
+    // Record 0082 items 1 and 2: whether `a` is the address of a member of an element, or of the structure, that a pointer argument of the quantifier gives: member
+    // steps over `p[e]` or over `p`.  `*index` is `e`, null for `p->m`.
+    static bool forall_member_address(const Expr* a, const Expr** index, const Expr** arg)
+    {
+        *index = nullptr;
+        *arg = nullptr;
+        if (a == nullptr || a->kind != Expr::Kind::MemberAddr)
+        {
+            return false;
+        }
+        while (a != nullptr && a->kind == Expr::Kind::MemberAddr)
+        {
+            a = a->a;
+        }
+        if (a != nullptr && a->kind == Expr::Kind::ElemAddr)
+        {
+            *index = a->b;
+            a = a->a;
+        }
+        *arg = a;
+        return a != nullptr && a->kind == Expr::Kind::ForallArg && a->type.is_ptr() && a->type.pointee != nullptr &&
+               a->type.pointee->is_struct();
+    }
+    // Whether the address `a` of a read is, or is an element of, a value read from a member (`*p[i].q`, `p->q[i]`): a load behind a member read.
+    static bool behind_member_load(const Expr* a)
+    {
+        if (a != nullptr && a->kind == Expr::Kind::ElemAddr)
+        {
+            a = a->a;
+        }
+        return a != nullptr && a->kind == Expr::Kind::Deref && a->a != nullptr && a->a->kind == Expr::Kind::MemberAddr;
+    }
+
+    // What the body of a quantifier's function may hold once encoded (record 0061 item 4; record 0082 item 2): values, the bound variable and the arguments, element
+    // reads through its pointer arguments and, in a `requires` or an `ensures`, reads of a leaf member of an element, and `cerastes_old` of such a read.  Everything
+    // else is refused at the site.  `in_old`: `x` stands under `cerastes_old`.
+    bool forall_body_ok(const Expr& x, const a_source_position& at, bool in_old = false)
+    {
+        const Expr* member_index {nullptr};
+        const Expr* member_arg {nullptr};
+        if (x.kind == Expr::Kind::Deref && forall_member_address(x.a, &member_index, &member_arg) &&
+            (x.type.is_bool() || x.type.is_int() || x.type.is_ptr()))
+        {
+            if (!member_reads_under_binder())
+            {
+                reject(Diag::unsupported_expression, at, kMemberReadInCodeQuantifierText);
+                return false;
+            }
+            // record 0082 item 4: the marked rule, by the argument's root, for every read admitted here (`p[i].x`, `p->x`)
+            if (reject_marked_read(member_arg, at, in_old, vir::place_text(*x.a)))
+            {
+                return false;
+            }
+            return member_index == nullptr || forall_body_ok(*member_index, at, in_old);
+        }
+        if (x.kind == Expr::Kind::Deref && behind_member_load(x.a))
+        {
+            reject(
+                Diag::unsupported_annotation, at,
+                "a read through a pointer read from a member in the function of a quantifier (`*p[i].q`: M8, decision 0082 item 1)");
+            return false;
+        }
         switch (x.kind)
         {
             case Expr::Kind::Const:
@@ -28991,16 +29155,17 @@ private:
                     "this expression in the function of a quantifier (its body holds the bound variable, the other parameters and the elements of its pointer parameters: decision 0061 item 4)");
                 return false;
         }
+        const bool below_old {in_old || x.kind == Expr::Kind::Old};
         for (const Expr* y : {x.a, x.b, x.c})
         {
-            if (y != nullptr && !forall_body_ok(*y, at))
+            if (y != nullptr && !forall_body_ok(*y, at, below_old))
             {
                 return false;
             }
         }
         for (const Expr* y : x.args)
         {
-            if (y != nullptr && !forall_body_ok(*y, at))
+            if (y != nullptr && !forall_body_ok(*y, at, below_old))
             {
                 return false;
             }
@@ -29573,6 +29738,10 @@ private:
                     std::string("whose function has ") + why +
                     ", beside reads of several classes (`p[i]` and `p[i + 1]`, or two pointers): each obligation row is over one class's binder (M8, decision 0061 item 7)");
             }
+        }
+        if (cx_.contract && !forall_trigger_sets_ok(*body, q, at))
+        {
+            return nullptr;
         }
         if (!cx_.contract)
         {
