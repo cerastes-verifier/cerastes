@@ -3132,7 +3132,7 @@ A `const` or `constexpr` local, or a parameter's copy, that is a cell is **froze
 `write / 2` from the end of its initialization (`Stmt::freezes`, `Builder::with_freezes`).  The encoder's part is to mark every such cell and to name the
 statement; the permission rows are the lowering's (record 0078 item 2: an `exhale` for a scalar leaf, the method `fz_arr_T` for an array leaf).
 
-- **Which locals** (`declaration()`): a cell (address taken in code, a structure, an array) that `is_const_object` or `is_const_array_object` names.  An
+- **Which locals** (`declaration()`): a cell (address taken in code, a structure, an array) that `is_const_object` or `is_const_array_any_depth` names.  An
   address taken only in a contract or a `check` does not flag the variable (no cell), so such a `&k` stays refused as before.
 - **Which parameters** (the signature's reader, `function_of`): the copy of a parameter whose definition's own variable is `const`, when the copy is a cell
   (a by-value structure, or address-taken).  Not a `pure` function or a lemma, whose parameters are no cells.
@@ -3163,8 +3163,8 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   pointee's `const`; `volatile` and a row of `const` elements keep their refusals (`pointee_volatile_or_const_row`).  `ref_to_uninit` and `must_init` over
   `const` stay refused (`pointee_qualified`, `read_marker`).  Every write through such a pointer meets the store's `permission` row, which no `const` object
   passes.
-- **Not built** (M8 or a later part of S15): a `const` structure result, `const` compound literals, `const` rows and matrices, every `const` object of
-  static storage that would need a cell (the gates of record 0075 item 11 and 0041 item 2 stand).
+- **Not built** (M8 or a later part of S15): a `const` structure result, `const` compound literals, every `const` object of static storage that would need a
+  cell (the gates of record 0075 item 11 and 0041 item 2 stand).
 
 ### `const` scalars and function pointers of static storage (record 0078 item 4, S15 session 2 Part G1: the encoder's side, as built; `encode.cpp`)
 
@@ -3235,3 +3235,64 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   pointer; a namespace-scope constant expression over a structure whose pointer member names a variable defined below it; `1 ? T.f : inc` over a folded
   member (C, and C++ `constexpr`); `struct T { int a[P.x]; };` at namespace scope; `if (T.f)` and `!T.f` over a `constexpr` structure (C++: a function pointer converted to `bool`, as a `constexpr`
   function pointer is).
+
+### `const` arrays of every shape and `sizeof` of a string (record 0078 items 7 and 8, S15 session 3, Parts A and Z: the encoder's side, as built; `encode.cpp`)
+
+- **The any-depth predicate** (`is_const_array_any_depth`: `f_get_type_qualifiers(v->type, FALSE)` walks typerefs and every array level; or `constexpr`)
+  decides every place that may write: the mutable test of the globals' reader, `static_local_decl`'s `const_obj`, `frozen` of a local, `const_array_gate`.
+  `is_const_array_object` keeps its one-level test; `bound_constexpr_array` is its only caller (an array bound reads an element of a one-dimensional integer
+  array only: record 0020).
+- **The gate** (`const_array_accepted`, by positive identification, the three sites): `const_array_shape` (one dimension of `bool`, integers, characters,
+  enumerations or pointers, or of structures, or rows of such cells; three dimensions are `cube`, everything else `other`), no `volatile`/`_Atomic` level,
+  a pointer array's initializer only null constants and addresses of variables (`pointer_cells_only`: a string table keeps its refusal), and at static
+  storage an initializer, or none in C at internal linkage (zeros).  A file-scope array of an accepted shape with external linkage and no initializer (not
+  one dimension of integers, characters or function pointers, which keep their text) says that the initializer is missing.  Anything else: the refusal it had (`const_array_gate` where the one-level test sees
+  the `const`; else `array_vtype`, `const_ok` false, at the level that names it).  After the VIR type is read, `const_array_element_reason` holds an element
+  structure to item 5's leaves and one-dimensional array members (`const_element_struct_reason`: no array of structures, rows or function pointers).
+  `array_vtype`'s `const_ok` now passes down to the rows.  A type with no object behind it (`array_type_reason`: typedef, `typeof`, `sizeof`) accepts a
+  `const` array of an accepted shape; the object is decided at its declaration.
+- **Static storage** is the mutable reader's `Global` with `read_only` set (the same `elems`, `rest`, `leaves`): `array_values_read` ends every array
+  reader (values always known; an exposed block's pointer targets are unknown; `read_only_ready_`).  A block with a data pointer cell is read with the
+  other globals (`pending_globals_`), one with a function-pointer cell with the function-pointer globals.
+- **`const` structures** (locals, parameter copies, static storage): `const_struct_reason` adds `bool`, enumeration and pointer array members, rows of
+  cells (no function pointers) and arrays of element structures; an array member of function pointers stays refused at static storage (item 5).
+- **Addresses.** `ro_root_of_address` walks `&P` or a decay of a member or a row by dot and index steps to a read-only block; `ro_struct_of_address` is
+  its structure case, `ro_new_array_of_address` its case for an array of a new shape (`new_ro_shape`: not one dimension of integers, characters or function
+  pointers, whose readers are unchanged).  The sites are the closed list of item 5 (`register_ro_address`; `register_ro_read_through` for `*`, `->`);
+  a null test registers no element address.  Every built address is checked on its root (`ro_struct_address_ok`: member, element and row decays; a row
+  decay in `row_decay`).  `ro_element_base` reads a folded member or row decay as its written tree.
+- **Folded reads** (`folded_const_path`): an element, row cell or member chain over a new-shape array, or over a structure with a matrix, a member array of
+  structures or a `bool`/pointer array, at literal indexes: the value of the block's cell (`ro_leaf_value`), never the constant's; refused before the
+  initializer is read.  A folded callback from such a read is the cell too (`folded_fn_cell`).  Every cell was read by `read_array_element`, which calls
+  `kept_constant` first (record 0020).
+- **Question 841:** `array_of_integers` (the header exemption) is one dimension of integers or characters only: an element or member of any new shape is
+  a private name in a header's contract, as a static structure's array member is.
+- **A `const` row parameter** (`row_pointer_vtype`): the `const` of a row of cells is dropped, as a scalar pointee's is (`row_of_cells`);
+  `pointees_differ_only_in_const` compares two rows of one bound too, so `is_const_only_pointer_cast` takes a row cast; `conversion` reads such a cast in a
+  row argument as its operand (in C the front end makes a mutable matrix for a `const` row parameter an error, record 0032 item 3: the written cast).
+- **`sizeof` of a string literal** (`sizeof_literal_ok`): the literal stands directly under `sizeof` and passes `literal_is_program_text`, or it is
+  `(MSG)`, the parentheses around one object-like macro of the program (`parenthesized_macro_is_literal`: the invocation at the name's position, then
+  `macro_body_is_literals`).
+- **A pointer cell's constant is judged by how it was written** (question 2018).  A reader of a pointer cell takes the front end's constant (a folded 0 for
+  null; an address it picked), and `(int*)(sizeof(std::string) - 24)` or `sizeof(std::string) == 24 ? &g : &h` need not give another compiler's value.  For the
+  cells of an object that item 7 newly accepts (`has_new_pointer_cells`: a `const` array but a one-dimensional table of function pointers written with an
+  array declarator, and a `const` structure with a member that session 2 refused; the flag `new_pointer_cells_`, set for each object's own initializer,
+  static and automatic) a null is taken only when `null_as_written` accepts it (the literal `0` or `nullptr` through casts, `P()`, no expression, or a `const`
+  pointer object so written) and an address of a variable only when `address_as_written` does (`&v` or the decay of `v`, through casts, `v` the constant's own
+  variable) and the constant keeps an expression (`picked_address`: a written address keeps it; il-evidence part A).  Both functions are shared with record
+  0084 C1 (a).  A zero without an expression is judged by `kept_constant`, which every reader calls first.  A function pointer's value is judged by `fn_source`
+  as before (a name, `&f`, an element of a table), its null as above.  Integer, `bool` and enumeration cells need no rule: their readers encode the written
+  expression (`constant_initializer`).  An object the base accepted (a mutable array, a scalar leaf of a `const` structure, a table of function pointers) keeps
+  what it did.  Refused at the element, `unsupported_expression`.
+**Limits** (fail closed, M8), each with its text:
+
+- A comparison of a `const` pointer cell with an address that the C front end folds (`q[0] == &x`, a callback cell apart): "a comparison of a pointer cell of a
+  `const` object with an address ...: read the cell into a local first" (`comparison`, `const_pointer_cell_read`).
+- In C, an element with an array member copied into a new variable by a literal index in its initializer (`struct S c = T[1];`), which the front end folds to
+  a list without the array's braces: "declare the variable first and assign it" (`struct_initializer`).  The assignment `c = T[1];` is read.
+- A C++ constant expression at namespace scope over an array that holds a pointer (such an array is read after every global): "use the expression in a
+  function body" (`folded_const_path`).
+- `static_assert(sizeof("abc") == 4)`: "write the size, or take the `sizeof` in a function body or an array bound" (record 0024 item 6 keeps the static
+  assertion's own reader).
+- An element of an automatic `constexpr` array as an array bound, and a member of an element in a constant context there: today's refusals.
+- A local variable that is a pointer to a row (`const int (*p)[3] = C;`), as a mutable one: pass the row pointer to a parameter.

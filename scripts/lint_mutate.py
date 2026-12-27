@@ -59,7 +59,9 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   local dropped, the map category of a `fz_arr_` call, and the local assigned behind its freeze
   ; and (Audit LL2) a freeze that stands too late for an initialization: behind a store through an address that a conditional binds in two branches (one branch of an existing store's pointer turned to the frozen
   local), behind a store into an element that `zero_arr_*` had filled, behind a second fill of one array, and the fill itself moved behind a store of its array
-  (`freeze-dropped` ... `freeze-fill-late`)
+  ; and of an array of rows or of structures: from the method `fz_sarr_E` one leaf's clauses or its flag clauses dropped, a hole put in every range, the second binder ended early, two leaves' clauses swapped;
+  an exit's row over every cell of a value leaf dropped, over one element or one cell of each element fewer, in front of the marked rows, or mapped to another category
+  (`freeze-dropped` ... `freeze-cells-row-category`)
 
   The classes of record 0073 item 17 (the nested blocks of a fold on demand; contracts scope, over the bodies):
   deep-head-conjunct-dropped one conjunct of a nested block's head dropped
@@ -340,6 +342,22 @@ Record 0078's `const` structures (S15, Part G2; `L` a leaf's cell or element, `M
   ro-st-wf-equate            a definition check equating two ghosts of a `const` structure's leaves (under a condition on another block, on one address spelled twice, a bounds guard, a guard
                              under `|| true`, under one address respelled with an index that reads a name, Audit GL3 S1), and an existing `(A == B) ==> (h == h')` row with a structure ghost exchanged for another leaf's or its `==` turned `!=` (Audit GL2 S1)
   ro-st-wf-pointer-count     a pointer ghost's well-formedness row with a member length another, 1 where it is more, or with a length of a member the type does not have (Audit GL2 S2)
+Record 0078 item 7 (S15, Part A): the `const` arrays of `bool`, enumerations, pointers, structures and rows, and the same as array members of a `const` structure (the tagged blocks with a unit: a quantified permission over
+two binders, over a leaf of an element, or over a `bool`, enumeration or pointer array), one change in one place:
+  ro-arr-share               a unit's permission row at `write` or `write / 3`
+  ro-arr-row-dropped         a row of a unit's group dropped; `-row-doubled`: stated twice
+  ro-arr-value-type          a listed value of another type (a `bool` as 1, an integer as `true`, a `null` as a `const` block's address)
+  ro-arr-length-changed      a member length of one atom of a length-facts row another; `-lens-dropped`, `-lens-doubled`: the row
+  ro-arr-length-widened      every row of an element's array member widened by a count, with the zero rest of the listed elements, where the file declares the element type's allocation (only that tells; the
+                             row length of a matrix block has no second source, as a mutable matrix global's has none)
+  ro-arr-witness-lost        the type witness entry of an array of structures dropped
+  ro-arr-frame-changed       the bound of the condition of a framed read in a `requires` widened; `-unframed`: a `requires` that reads an element's cell by its address
+  ro-arr-copy-flags          the flags row of a whole-array copy from an element of a `const` array of structures, its bound, its source temporary (another member, bound twice, a statement behind it) or the decay
+                             local of the array changed
+  ro-arr-ghost-value         a definition check assuming a value of an element's ghost
+  ro-arr-tie-changed         a definition check's tie of two ghosts of an element between two other ghosts, or under another condition
+  ro-arr-lend-term           the bound of a term a lend or a snapshot subtracts for a held element
+  ro-arr-body-member         a body naming a cell of an element by another member index
 (A clause that reads `L.v_T` is a user's `*&K` as much as the lowering's.  `ro-clause-value-added` covers a scalar block and a structure's leaf in a holder's `requires` only, where the lint refuses a value
 that is not the block's; in an `ensures` Silicon proves the row, so it is a survivor by design and no mutant.)
   ro-store-added         a field store `loc(block_of(ga_K), offset_of(ga_K) + 0).v_F := 0` added after the address local's assignment (a method that holds the block)
@@ -501,6 +519,8 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "ro-st-address-stored", "ro-st-address-returned", "ro-st-address-arithmetic", "ro-st-acc-added", "ro-st-given", "ro-st-split-body", "ro-st-nonholder-read",
            "ro-st-clause-permission", "ro-st-clause-flag", "ro-st-clause-null", "ro-st-facts-atom", "ro-st-wf-value", "ro-st-wf-equate", "ro-st-wf-pointer-count",
            "ro-st-facts-length-swap", "ro-st-facts-entry-lost",
+           "ro-arr-share", "ro-arr-row-dropped", "ro-arr-row-doubled", "ro-arr-value-type", "ro-arr-length-changed", "ro-arr-lens-dropped", "ro-arr-lens-doubled", "ro-arr-length-widened", "ro-arr-witness-lost",
+           "ro-arr-frame-changed", "ro-arr-unframed", "ro-arr-ghost-value", "ro-arr-tie-changed", "ro-arr-lend-term", "ro-arr-body-member", "ro-arr-copy-flags",
            "freeze-dropped", "freeze-doubled", "freeze-quarter", "freeze-whole", "freeze-none", "freeze-field-dropped", "freeze-exit-whole",
            "freeze-exit-liveness-half", "freeze-exit-half-early", "freeze-loop-row-amount",
            "freeze-edge-dropped", "freeze-edge-late", "freeze-exact-row-dropped",
@@ -509,6 +529,8 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "freeze-share-fraction", "freeze-share-turned", "freeze-share-receiver", "freeze-share-field", "freeze-share-guard", "freeze-share-unfrozen", "freeze-share-owns", "freeze-share-place",
            "freeze-share-cap-dropped", "freeze-moved-down", "freeze-conditional", "freeze-row-weakened", "freeze-exit-dropped", "freeze-call-category", "freeze-reassigned",
            "freeze-conditional-address", "freeze-filled-store", "freeze-second-fill", "freeze-fill-late",
+           "freeze-sarr-leaf-dropped", "freeze-sarr-flag-dropped", "freeze-sarr-hole", "freeze-sarr-bound", "freeze-sarr-order", "freeze-cells-row-dropped", "freeze-cells-row-short", "freeze-cells-row-narrow",
+           "freeze-cells-row-early", "freeze-cells-row-category",
            "ch-zero-dropped", "ch-zero-widened", "ch-zero-narrowed", "ch-zero-value", "ch-zero-flag-dropped", "ch-zero-doubled", "ch-zero-outside", "ch-zero-in-malloc", "ch-tag-zero-claimed", "ch-tag-type-swapped",
            "ch-free-name-char",
            "av-ante-regrouped", "av-conseq-regrouped", "av-wf-regrouped", "av-tag-type", "av-tag-size", "av-tag-record", "av-tag-tail",
@@ -604,8 +626,11 @@ LIT_CLASSES = frozenset(CLASSES[CLASSES.index("lit-facts-dropped"):CLASSES.index
 RO_CLASSES = frozenset(CLASSES[CLASSES.index("ro-share-whole"):CLASSES.index("ro-cell-share-whole")])
 RO_CELL_CLASSES = frozenset(CLASSES[CLASSES.index("ro-cell-share-whole"):CLASSES.index("ro-lv-row-dropped")])
 RO_LV_CLASSES = frozenset(CLASSES[CLASSES.index("ro-lv-row-dropped"):CLASSES.index("ro-st-share-whole")])
-RO_ST_CLASSES = frozenset(CLASSES[CLASSES.index("ro-st-share-whole"):CLASSES.index("freeze-dropped")])
+RO_ST_CLASSES = frozenset(CLASSES[CLASSES.index("ro-st-share-whole"):CLASSES.index("ro-arr-share")])
+RO_ARR_CLASSES = frozenset(CLASSES[CLASSES.index("ro-arr-share"):CLASSES.index("freeze-dropped")])
 FREEZE_CLASSES = frozenset(CLASSES[CLASSES.index("freeze-dropped"):CLASSES.index("ch-zero-dropped")])
+# those of a frozen array of rows or of structures: they generate only where such an array is frozen
+FREEZE_SARR_CLASSES = frozenset(c for c in FREEZE_CLASSES if c.startswith(("freeze-sarr-", "freeze-cells-")))
 CH_CLASSES = frozenset(CLASSES[CLASSES.index("ch-zero-dropped"):CLASSES.index("av-ante-regrouped")])
 AV_CLASSES = frozenset(CLASSES[CLASSES.index("av-ante-regrouped"):CLASSES.index("tg-alloc-struct")])
 TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("arg-decl-dropped")])
@@ -2194,6 +2219,182 @@ def ro_st_entry_mutants(lines: list[str], meths: list[Method], classes: frozense
     return out
 
 
+RO_ARR_UNIT_PERM = re.compile(r"^(?P<ind>\s*)(?P<kw>requires|ensures|invariant) forall k: Int(?P<two>, j: Int)? :: \{ (?P<t>loc\(.+?) \} .+==> acc\((?P=t)\.v_(?P<f>[\w$']+), write / 2\)$")
+RO_ARR_VALUE = re.compile(r"^\s*(?:requires|ensures|invariant) (?P<at>loc\(.+\))\.v_(?P<f>[\w$']+) == (?P<v>.+)$")
+RO_ARR_LENS = re.compile(r"^(?P<ind>\s*)(?P<kw>requires|ensures) forall k: Int :: \{ loc\((?P<b>.+), k\) \} \(\(0 <= k\) && \(k < [0-9]+\)\) ==> (?P<c>.*len\(member\(.*)$")
+RO_ARR_LEN = re.compile(r"(len\(member\(.+?, [0-9]+\)\) == )([0-9]+)")
+RO_ARR_GHOST_RANGE = re.compile(r"^(?P<ind>\s*)requires \(\(?-?[0-9]+\)? <= (?P<h>hv_e[\w$']*)\) && ")
+
+
+def ro_arr_blocks(lines: list[str]) -> list[str]:
+    """The tagged blocks of a file that hold a unit: a permission row over two binders, over a leaf of an element, or over a cell of a `bool`, enumeration or pointer array."""
+    tags = {m.group("g") for text in lines if (m := RO_TAG.match(text))}
+    found: set[str] = set()
+    for text in lines:
+        if (m := RO_ARR_UNIT_PERM.match(text)) is None:
+            continue
+        g = re.search(r"(GB_[\w$']+)\(\)", m.group("t")).group(1)
+        f = m.group("f")
+        if m.group("two") or m.group("t").startswith("loc(member(loc(member(") or re.fullmatch(rf"loc\(member\(loc\({re.escape(g)}\(\), k\), [0-9]+\), 0\)", m.group("t")) or f == "bool" or f.startswith(("enum_", "ptr_")):
+            found.add(g)
+    return sorted(found & tags)
+
+
+RO_COPY_FLAG = re.compile(r"^\s*assert forall k: Int :: \{ loc\(block_of\((?P<t>t__[0-9]+)\), k\) \} \(\(0 <= k\) && \(k < (?P<n>[0-9]+)\)\) ==> loc\(block_of\((?P=t)\), k\)\.d_[\w$']+$")
+
+
+def ro_copy_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """`ro-arr-copy-flags`: the flags row of a whole-array copy from an element of a `const` array of structures, and what places its source, one thing changed: the row's bound, the source temporary at another
+    member or bound twice, a statement between its binding and its rows, the decay local at another slot."""
+    if "ro-arr-copy-flags" not in classes:
+        return []
+    out: list[Mutant] = []
+    for n, text in enumerate(lines, start=1):
+        if (row := RO_COPY_FLAG.match(text)) is None:
+            continue
+        t = row.group("t")
+        at = next((k for k in range(n - 1, 0, -1) if re.match(rf"\s*{t} := loc\(member\(t__[0-9]+, [0-9]+\), 0\)$", lines[k - 1])), None)
+        if at is None:
+            continue
+        bind = lines[at - 1]
+        element = re.search(r"member\((?P<e>t__[0-9]+), ", bind).group("e")
+        head = next((k for k in range(at - 1, 0, -1) if re.match(rf"\s*{element} := loc\(block_of\((?P<g>[\w$']+)\), offset_of\((?P=g)\) \+ [\w$']+\)$", lines[k - 1])), None)
+        if head is None:
+            continue
+        root = re.search(r"block_of\((?P<g>[\w$']+)\)", lines[head - 1]).group("g")
+        decay = next((k for k in range(head - 1, 0, -1) if re.match(rf"\s*{re.escape(root)} := loc\(GB_[\w$']+\(\), 0\)$", lines[k - 1])), None)
+        if decay is None:
+            continue
+        count = int(row.group("n"))
+        member = re.search(r", (?P<m>[0-9]+)\), 0\)$", bind)
+
+        def add(desc: str, **change) -> None:
+            out.append(Mutant("ro-arr-copy-flags", n, desc, **change))
+
+        add("the flags row over one element more", edits={n: text.replace(f"(k < {count})", f"(k < {count + 1})")})
+        add("the source temporary at another member", edits={at: bind[:member.start("m")] + str(int(member.group("m")) + 7) + bind[member.end("m"):]})
+        add("the source temporary bound twice", inserts=[(at, bind, at)])
+        add("a statement between the source temporary and its rows", inserts=[(at, "  assert true", at)])
+        add("the decay local at another slot", edits={decay: lines[decay - 1].replace("(), 0)", "(), 1)")})
+    return out
+
+
+def ro_arr_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
+    """The classes of `RO_ARR_CLASSES` (the docstring's "Record 0078 item 7")."""
+    blocks = ro_arr_blocks(lines)
+    if not blocks:
+        return []
+    heads = sorted((m.line, m) for m in meths)
+    owner: dict[int, Method] = {}
+    for idx, (ln, m) in enumerate(heads):
+        for n in range(ln, (heads[idx + 1][0] if idx + 1 < len(heads) else len(lines) + 1)):
+            owner[n] = m
+    out: list[Mutant] = []
+
+    def add(cls: str, n: int, desc: str, **change) -> None:
+        if cls in classes:
+            out.append(Mutant(cls, n, desc, **change))
+
+    def in_scope(n: int) -> bool:
+        return n in owner and (scope == "contracts" or not owner[n].has_body)
+
+    names = [g + "()" for g in blocks]
+    tags = {m.group("g") for text in lines if (m := RO_TAG.match(text))}
+    start = next((m for m in meths if m.name == "program_start"), None)
+    for n, text in enumerate(lines, start=1):
+        if n not in owner:
+            continue
+        name = owner[n].name
+        named = [g for g in names if g in text]
+        if named and in_scope(n):
+            if (m := RO_ARR_UNIT_PERM.match(text)) is not None:
+                add("ro-arr-share", n, f"{name}: a row of a unit at the whole permission", edits={n: text.replace(", write / 2)", ")")})
+                add("ro-arr-share", n, f"{name}: a row of a unit at `write / 3`", edits={n: text.replace("write / 2)", "write / 3)")})
+                add("ro-arr-row-dropped", n, f"{name}: a permission row of a unit dropped", drops={n})
+                add("ro-arr-row-doubled", n, f"{name}: a permission row of a unit stated twice", double_after=n)
+            if (m := RO_ARR_VALUE.match(text)) is not None and name == "program_start":
+                v = m.group("v")
+                other = "1" if v == "true" else "0" if v == "false" else f"loc({blocks[0]}(), 0)" if v == "null" else "true" if re.fullmatch(r"[0-9]+|\(-[0-9]+\)", v) else None
+                if other is not None:
+                    add("ro-arr-value-type", n, f"{name}: a value `{v}` as `{other}`", edits={n: text[:m.start("v")] + other})
+                add("ro-arr-row-dropped", n, f"{name}: a value row of a unit dropped", drops={n})
+            if RO_ARR_LENS.match(text) and any(g in RO_ARR_LENS.match(text).group("b") for g in blocks):
+                if (mm := RO_ARR_LEN.search(text)) is not None:
+                    add("ro-arr-length-changed", n, f"{name}: a member length of a length row another", edits={n: text[:mm.start(2)] + str(int(mm.group(2)) + 1) + text[mm.end(2):]})
+                if name == "program_start":
+                    add("ro-arr-lens-dropped", n, f"{name}: the length row of a unit dropped", drops={n})
+                    add("ro-arr-lens-doubled", n, f"{name}: the length row of a unit stated twice", double_after=n)
+            if text.lstrip().startswith("requires") and " ? loc(" in text and owner[n].has_body:
+                if (mm := re.search(r"\(offset_of\(loc\((?:member\(loc\()*GB_[\w$']+\(\), 0\)(?:, [0-9]+\), 0\))*\) \+ ([0-9]+)\)\)", text)) is not None and any(b in text for b in names):
+                    add("ro-arr-frame-changed", n, f"{name}: the bound of a framed read widened", edits={n: text[:mm.start(1)] + str(int(mm.group(1)) + 1) + text[mm.end(1):]})
+            if text.lstrip().startswith(("assert ", "t__", "res :=")) and owner[n].has_body and (mm := re.search(r"(loc\(member\(loc\(block_of\(ga_[\w$']+\), offset_of\(ga_[\w$']+\) \+ [\w$']+\), )([0-9]+)(\))", text)) is not None:
+                add("ro-arr-body-member", n, f"{name}: a body names another member of an element", edits={n: text[:mm.start(2)] + str(int(mm.group(2)) + 5) + text[mm.end(2):]})
+        if owner[n].has_body and text.lstrip().startswith(("t__", "kv_", "kd_", "kl_")) and "? (write / 2) : none)" in text:
+            if (mm := re.search(r"\(offset_of\(loc\((?:member\(loc\()*GB_[\w$']+\(\), 0\)(?:, [0-9]+\), 0\))*\) \+ ([0-9]+)\)\)", text)) is not None and any(b in text for b in names):
+                add("ro-arr-lend-term", n, f"{name}: the bound of a term for a held element", edits={n: text[:mm.start(1)] + str(int(mm.group(1)) - 1) + text[mm.end(1):]})
+        if name.endswith("__wf") and (mm := RO_ARR_GHOST_RANGE.match(text)) is not None:
+            for value in ("0", "1"):
+                add("ro-arr-ghost-value", n, f"{name}: {mm.group('h')} assumed to be {value}", inserts=[(n, f"{mm.group('ind')}requires {mm.group('h')} == {value}", n)])
+        if name.endswith("__wf") and text.lstrip().startswith("requires (") and (mm := re.search(r" ==> \((hv_e[\w$']*) == (hv_e[\w$']*)\)$", text)) is not None and any(b in text for b in names):
+            a, b = mm.group(1), mm.group(2)
+            if a.endswith("_post") and b.endswith("_pre"):
+                add("ro-arr-tie-changed", n, f"{name}: a tie of one ghost's states between two ghosts", edits={n: text[:mm.start(1)] + "hv_e99_post" + text[mm.end(1):]})
+            add("ro-arr-tie-changed", n, f"{name}: a tie of two ghosts across the two states", edits={n: text[:mm.start(2)] + ("hv_e99_pre" if a.endswith("_post") else "hv_e99_post") + text[mm.end(2):]})
+    # the unframed read, after the head of a holder
+    for meth in meths:
+        if meth.name.endswith("__wf") or not meth.has_body or not in_scope(meth.line + 1):
+            continue
+        for x in meth.rows:
+            if (m := RO_ARR_UNIT_PERM.match(lines[x - 1])) is not None and lines[x - 1].lstrip().startswith("requires") and any(g in lines[x - 1] for g in names):
+                at = re.sub(r"(?<![\w$'.])k(?![\w$'])", "0", m.group("t"))
+                if m.group("two"):
+                    at = re.sub(r"(?<![\w$'.])j(?![\w$'])", "0", at)
+                ind = lines[x - 1][:len(lines[x - 1]) - len(lines[x - 1].lstrip())]
+                add("ro-arr-unframed", x, f"{meth.name}: a `requires` that reads a cell of an element by its address", inserts=[(x, f"{ind}requires {at}.d_{m.group('f')}", x)])
+                break
+    if start is not None and (w := witness_of(lines[start.line - 1])) is not None:
+        before, entries, after = w
+        for k, entry in enumerate(entries):
+            ref = entry.partition("=")[0]
+            if ref in blocks and any(re.search(rf"forall k: Int :: \{{ loc\({re.escape(ref)}\(\), k\) \}}", l) for l in lines):
+                add("ro-arr-witness-lost", start.line, f"program_start: the entry for `{ref}` dropped", edits={start.line: rebuild(before, entries[:k] + entries[k + 1:], after)})
+    # an element's array member widened by a count: the rows of that family (the group of every clause list), its length atom and the zero rest of every element listed in full
+    typed = set()
+    if start is not None and (w := witness_of(lines[start.line - 1])) is not None:
+        types = set(struct_types(lines))
+        typed = {entry.partition("=")[0] for entry in w[1] if entry.partition("=")[2] in types}
+    if "ro-arr-length-widened" in classes and scope == "contracts":
+        # a row's length of a matrix has no second source in the file (no allocation of a row), so only the arrays whose type has one are widened
+        for g in [g for g in blocks if g in typed]:
+            fam = next((m for text in lines if (m := RO_ARR_UNIT_PERM.match(text)) is not None and m.group("two") and f"{g}(), k)" in m.group("t")), None)
+            if fam is None:
+                continue
+            t = fam.group("t")
+            member = re.fullmatch(r"loc\(member\((?P<slot>.+), (?P<k>[0-9]+)\), j\)", t)
+            count = re.search(r"\(j < ([0-9]+)\)\)\) ==> acc\(" + re.escape(t), next(l for l in lines if t in l and "==> acc(" in l))
+            if member is None or count is None:
+                continue
+            old, new = int(count.group(1)), int(count.group(1)) + 8
+            slot = member.group("slot").replace(", k)", ", {e})")
+            row_of = re.compile(re.escape(f"loc(member({slot}, {member.group('k')}), ").replace(re.escape("{e}"), r"(?:k|[0-9]+)") + r"(?:j|[0-9]+)\)")
+            atom = f"len(member({member.group('slot')}, {member.group('k')})) == {old}"
+            edits: dict[int, str] = {}
+            inserts: list[tuple[int, str, int]] = []
+            for n, text in enumerate(lines, start=1):
+                if atom in text:
+                    edits[n] = text.replace(atom, atom[: -len(str(old))] + str(new))
+                elif row_of.search(text) and f"(j < {old})" in text:
+                    edits[n] = text.replace(f"(j < {old})", f"(j < {new})")
+                elif (m := RO_ARR_VALUE.match(text)) is not None and (c := re.fullmatch(re.escape(f"loc(member({slot}, {member.group('k')}), ").replace(re.escape("{e}"), r"([0-9]+)") + r"([0-9]+)\)", m.group("at"))) is not None \
+                        and int(c.group(2)) == old - 1:
+                    cell = f"loc(member({slot.replace('{e}', c.group(1))}, {member.group('k')}), j)"
+                    kw, ind = text.split()[0], text[:len(text) - len(text.lstrip())]
+                    inserts.append((n, f"{ind}{kw} forall j: Int :: {{ {cell} }} (({old} <= j) && (j < {new})) ==> ({cell}.v_{m.group('f')} == 0)", n))
+            if edits:
+                add("ro-arr-length-widened", min(edits), f"an array member of the elements of `{g}` widened from {old} to {new} cells", edits=edits, inserts=inserts)
+    return out
+
+
 def ro_st_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
     """The classes of `RO_ST_CLASSES` (the docstring's "Record 0078's `const` structures"), in the methods the scope names (`program_start` only under `trusted`)."""
     blocks = ro_st_blocks(lines)
@@ -2457,13 +2658,15 @@ FZ_EXACT_ROW = re.compile(r"^\s*assert perm\(loc\(block_of\([\w$']+\), 0\)\.v_[\
 FZ_PERM_NE = re.compile(rf"(?P<p>perm\({FZ_CELL}\.[vd]_[\w$']+\) != )write\)")
 
 
-FZ_CALL = re.compile(r"^(?P<i>\s*)fz_arr_(?P<t>[\w$']+)\((?P<r>[\w$']+), (?P<n>[0-9]+)\)$")
-FZ_METHOD = re.compile(r"^method fz_arr_(?P<t>[\w$']+)\(")
+FZ_CALL = re.compile(r"^(?P<i>\s*)fz_(?P<k>arr|sarr)_(?P<t>[\w$']+)\((?P<r>[\w$']+), (?P<n>[0-9]+)\)$")
+FZ_METHOD = re.compile(r"^method fz_(?P<k>arr|sarr)_(?P<t>[\w$']+)\(")
+# an exit's row of an array of rows or of structures: every cell of one value leaf at exactly the const share
+FZ_CELLS_ROW = re.compile(r"^\s*assert forall k: Int(?:, j: Int)? :: \{ .+ \} .+ ==> \(perm\(.+\.v_[\w$']+\) == \(write / 2\)\)$")
 FZ_TAG = "// cerastes:trusted-contract the freeze of an array"
 
 
 def fz_runs(lines: list[str]) -> tuple[list[list[int]], list[list[int]]]:
-    """(the freeze runs, the exit runs): the consecutive `exhale` lines and calls of `fz_arr_<t>`; a run that gives a liveness cell up is an exit, one of amounts or calls alone a freeze."""
+    """(the freeze runs, the exit runs): the consecutive `exhale` lines and calls of `fz_arr_<t>` and `fz_sarr_E`; a run that gives a liveness cell up is an exit, one of amounts or calls alone a freeze."""
     runs: list[list[int]] = []
     for n, text in enumerate(lines, start=1):
         if not (text.lstrip().startswith("exhale ") or FZ_CALL.match(text)):
@@ -2522,10 +2725,61 @@ def fz_edge_mutants(lines: list[str], classes: frozenset[str], freezes: list[lis
     return out
 
 
-def fz_call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
-    """The freeze of an array by `fz_arr_<t>`: one line of the method, or one call, changed at a time."""
+FZ_SARR_CLAUSE = re.compile(r"^  (?P<kw>requires|ensures) forall k: Int(?:, j: Int)? :: \{ (?P<leaf>.+?) \} ")
+
+
+def fz_sarr_mutants(lines: list[str], classes: frozenset[str], map_text: str | None) -> list[Mutant]:
+    """The method `fz_sarr_E` (one leaf's clauses, one leaf's flag clauses, a hole in every range, a second binder that ends early, two leaves' clauses swapped) and the exit's row over every cell of a value leaf."""
     out: list[Mutant] = []
-    types = [m.group("t") for text in lines if (m := FZ_METHOD.match(text))]
+    for start, text in enumerate(lines, start=1):
+        if not text.startswith("method fz_sarr_"):
+            continue
+        close = next(k for k in range(start, len(lines) + 1) if lines[k - 1] == "}")
+        clauses = [(n, m) for n in range(start + 1, close) if (m := FZ_SARR_CLAUSE.match(lines[n - 1])) is not None]
+        leaves = list(dict.fromkeys(m.group("leaf") for _n, m in clauses))
+        for leaf in leaves:
+            mine = {n for n, m in clauses if m.group("leaf") == leaf}
+            if "freeze-sarr-leaf-dropped" in classes and len(leaves) > 1:
+                out.append(Mutant("freeze-sarr-leaf-dropped", min(mine), f"the clauses of the leaf `{leaf}` of the method at {start} dropped", drops=mine))
+            if "freeze-sarr-flag-dropped" in classes:
+                flags = {n for n in mine if re.search(r"\.d_[\w$']+", lines[n - 1].split(" ==> ", 1)[1])}
+                out.append(Mutant("freeze-sarr-flag-dropped", min(flags), f"the flag clauses of the leaf `{leaf}` of the method at {start} dropped", drops=flags))
+        if "freeze-sarr-hole" in classes:
+            out.append(Mutant("freeze-sarr-hole", start, f"every range of the method at {start} with a hole", {n: lines[n - 1].replace("(k < n))", "(k < n)) && (k != 1)", 1) for n, _m in clauses}))
+        if "freeze-sarr-bound" in classes and (cm := next((c for n, _m in clauses if (c := re.search(r"\(j < (?P<c>[0-9]+)\)", lines[n - 1]))), None)) is not None:
+            old = cm.group(0)
+            new = f"(j < {int(cm.group('c')) - 1})"
+            out.append(Mutant("freeze-sarr-bound", start, f"the second binder of the method at {start} ends early", {n: lines[n - 1].replace(old, new) for n, _m in clauses if old in lines[n - 1]}))
+        if "freeze-sarr-order" in classes and len(leaves) > 1:
+            first, second = ([n for n, m in clauses if m.group("leaf") == leaf] for leaf in leaves[:2])
+            edits = {n: lines[k - 1] for n, k in zip([*first, *second], [*second, *first])}
+            out.append(Mutant("freeze-sarr-order", start, f"two leaves of the method at {start} swapped", edits))
+    marked = [n for n, text in enumerate(lines, start=1) if text.lstrip().startswith("assert forall")]
+    for n, text in enumerate(lines, start=1):
+        if FZ_CELLS_ROW.match(text) is None:
+            continue
+        if "freeze-cells-row-dropped" in classes:
+            out.append(Mutant("freeze-cells-row-dropped", n, f"the row over every cell at {n} dropped", drops={n}))
+        if "freeze-cells-row-short" in classes and (hm := re.search(r"\(k < (?P<c>[0-9]+)\)", text)) is not None:
+            out.append(Mutant("freeze-cells-row-short", n, f"the row at {n} over one element fewer", {n: text.replace(hm.group(0), f"(k < {int(hm.group('c')) - 1})")}))
+        if "freeze-cells-row-narrow" in classes and (jm := re.search(r"\(j < (?P<c>[0-9]+)\)", text)) is not None:
+            out.append(Mutant("freeze-cells-row-narrow", n, f"the row at {n} over one cell of each element fewer", {n: text.replace(jm.group(0), f"(j < {int(jm.group('c')) - 1})")}))
+        if "freeze-cells-row-early" in classes:
+            # in front of the marked rows of its array
+            top = n
+            while top - 1 >= 1 and top - 1 in marked:
+                top -= 1
+            if top < n:
+                out.append(Mutant("freeze-cells-row-early", n, f"the row at {n} in front of the marked rows", drops={n}, inserts=[(top - 1, text, n)], carry=True))
+        if "freeze-cells-row-category" in classes and map_text is not None:
+            out.append(Mutant("freeze-cells-row-category", n, f"the row at {n} mapped to another category", retags={n: ("permission", "another message")}))
+    return out
+
+
+def fz_call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """The freeze of an array by `fz_arr_<t>` or `fz_sarr_E`: one line of the method, or one call, changed at a time."""
+    out: list[Mutant] = []
+    types = [(m.group("k"), m.group("t")) for text in lines if (m := FZ_METHOD.match(text))]
     for start, text in enumerate(lines, start=1):
         if FZ_METHOD.match(text) is None:
             continue
@@ -2552,9 +2806,10 @@ def fz_call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
         if cm is None:
             continue
         ind, t, r, count = cm.group("i"), cm.group("t"), cm.group("r"), int(cm.group("n"))
+        kind = cm.group("k")
 
-        def call(t2: str, r2: str, c2: int) -> str:
-            return f"{ind}fz_arr_{t2}({r2}, {c2})"
+        def call(t2: str, r2: str, c2: int, k2: str = kind) -> str:
+            return f"{ind}fz_{k2}_{t2}({r2}, {c2})"
 
         start, end = next(((a, b) for a, b in methods if a < n <= b), (1, len(lines)))
         if "freeze-count-less" in classes:
@@ -2567,8 +2822,8 @@ def fz_call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
             for other in sorted(others):
                 out.append(Mutant("freeze-array-swapped", n, f"call at {n} over `{other}`", {n: call(t, other, count)}))
         if "freeze-type-swapped" in classes:
-            for other in sorted(set(types) - {t}) or ["uchar" if t != "uchar" else "int"]:
-                out.append(Mutant("freeze-type-swapped", n, f"call at {n} of the freeze of `{other}`", {n: call(other, r, count)}))
+            for k2, other in sorted(set(types) - {(kind, t)}) or [("arr", "uchar" if t != "uchar" else "int")]:
+                out.append(Mutant("freeze-type-swapped", n, f"call at {n} of the freeze `fz_{k2}_{other}`", {n: call(other, r, count, k2)}))
         if "freeze-call-dropped" in classes:
             out.append(Mutant("freeze-call-dropped", n, f"call at {n} dropped", drops={n}))
         if "freeze-call-doubled" in classes:
@@ -2578,7 +2833,7 @@ def fz_call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
             if store is not None:
                 out.append(Mutant("freeze-call-moved", n, f"call at {n} moved in front of the store at {store}", drops={n}, inserts=[(store - 1, text, n)], carry=True))
         exhaled = next((k for k in range(start, end + 1) if lines[k - 1].lstrip().startswith("exhale ")), 0)
-        if "freeze-call-quantified" in classes and exhaled:
+        if "freeze-call-quantified" in classes and exhaled and kind == "arr":
             # the two rows take the map entries of an `exhale` of the method, so that no rule of the map refuses them
             over = f"{ind}exhale forall k: Int :: {{ loc(block_of({r}), k) }} ((0 <= k) && (k < {count})) ==> acc(loc(block_of({r}), k)."
             out.append(Mutant("freeze-call-quantified", n, f"call at {n} replaced by the two quantified `exhale`s", drops={n}, inserts=[(n, f"{over}v_{t}, write / 2)", exhaled), (n, f"{over}d_{t}, write / 2)", exhaled)]))
@@ -2658,7 +2913,8 @@ def fz_uses(line: str, names: set[str]) -> bool:
     if re.match(rf"(?:{one})\.[vd]_[\w$']+ := ", text) or re.match(rf"loc\((?:block_of|member)\((?:{one})\b[^=]*\.[vd]_[\w$']+ := ", text):
         return True
     am = re.match(r"(?P<lhs>[^=]+?) := (?P<e>.+)$", text)
-    if am is None or (am.group("lhs") in names and am.group("e").startswith("loc(")):
+    if am is None or (am.group("e").startswith("loc(") and (am.group("lhs") in names or re.fullmatch(r"(?:t|fz)__[0-9]+", am.group("lhs")) is not None)):
+        # a temporary of the lowering bound to a slot (of an element of a row or of a structure too, whose name the list may not hold) changes no permission: a freeze moved behind it stands as well
         return False
     # an amount's snapshot (`perm(..)`) reads no cell and keeps no address
     held = re.sub(r"perm\((?:[^()]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\))*\)", "0", am.group("e"))
@@ -2754,6 +3010,9 @@ def fz_audit_mutants(lines: list[str], classes: frozenset[str], freezes: list[li
             return f"{m.group(1)}{m.group(2)} == none || {m.group(2)} == write"
         if (m := re.match(r"^(\s*assert forall .* ==> )(acc\(.*\))$", line)) is not None:
             return f"{m.group(1)}(false ==> {m.group(2)})"
+        if FZ_CELLS_ROW.match(line) is not None:
+            head, _sep, tail = line.rpartition(" ==> ")
+            return f"{head} ==> (false ==> {tail})"
         return None
 
     internal = {int(f[0]) for e in (map_text or "").split("\n") if len(f := e.split("\t")) >= 3 and f[0].isdigit() and f[2] == "internal"}
@@ -2871,6 +3130,7 @@ def freeze_mutants(lines: list[str], classes: frozenset[str], map_text: str | No
                         out.append(Mutant("freeze-field-dropped", n, f"freeze at {n}: the {which} field dropped", {n: m.group(1) + keep}))
     out += fz_edge_mutants(lines, classes, freezes, map_text)
     out += fz_call_mutants(lines, classes)
+    out += fz_sarr_mutants(lines, classes, map_text)
     out += fz_share_mutants(lines, classes, freezes)
     out += fz_audit_mutants(lines, classes, freezes, exits, map_text)
     if "freeze-exact-row-dropped" in classes:
@@ -5901,6 +6161,9 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += ro_lv_mutants(lines, meths, classes, scope)
     if classes & RO_ST_CLASSES or "ro-clause-value-added" in classes:
         out += ro_st_mutants(lines, meths, classes, scope)
+    if classes & RO_ARR_CLASSES:
+        out += ro_arr_mutants(lines, meths, classes, scope)
+        out += ro_copy_mutants(lines, classes) if scope == "contracts" else []
     if classes & FREEZE_CLASSES and scope == "contracts":
         out += freeze_mutants(lines, classes, map_text)
     if classes & RO_CAST_CLASSES and scope == "contracts":

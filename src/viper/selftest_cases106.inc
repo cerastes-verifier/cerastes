@@ -723,41 +723,60 @@ void define_rosg2_cases()
             {
                 l.rest = ArrayRest::Unknown;
             });
+    // record 0078 item 7 lifted the member shapes of these five (they were refusals of their element kind); each pins that a value that is not known is refused in that shape
+    const auto unknown_element = [](Kit&, Global*, GlobalLeaf& l)
+    {
+        GlobalLeaf x;
+        x.kind = GlobalInit::Unknown;
+        l.elems.push_back(x);
+    };
+    // an element (a row or a structure) that lists one value, which is not known
+    const auto unknown_inner = [](bool row)
+    {
+        return [row](Kit&, Global*, GlobalLeaf& l)
+        {
+            GlobalLeaf x;
+            x.kind = GlobalInit::Unknown;
+            GlobalLeaf e;
+            (row ? e.elems : e.leaves).push_back(x);
+            l.elems.push_back(e);
+        };
+    };
     k1_case(
-        "rosg2rej_k1_matrix", "is a matrix or an array of rows",
+        "rosg2rej_k1_matrix", "has a cell 0 without a known value",
         [](Kit& k) -> Type
         {
             return k.prog.array_of(k.prog.array_of(k.i32, 2U), 2U);
         },
-        nothing);
+        unknown_inner(true));
     k1_case(
-        "rosg2rej_k1_array_of_struct", "is an array of structures",
+        "rosg2rej_k1_array_of_struct", "has a member 'x' which has no known value",
         [](Kit& k) -> Type
         {
             return k.prog.array_of(k.st(k.strukt("E", {{"x", k.i32}})), 2U);
         },
-        nothing);
+        unknown_inner(false));
     k1_case(
-        "rosg2rej_k1_array_of_bool", "is an array of `bool`",
+        "rosg2rej_k1_array_of_bool", "has an element 0 without a known value",
         [](Kit& k) -> Type
         {
             return k.prog.array_of(k.bl, 2U);
         },
-        nothing);
+        unknown_element);
     k1_case(
-        "rosg2rej_k1_array_of_enum", "is an array of enumerations",
+        "rosg2rej_k1_array_of_enum", "has an element 0 without a known value",
         [](Kit& k) -> Type
         {
             return k.prog.array_of(k.en("E", 32, false, "0", "1"), 2U);
         },
-        nothing);
+        unknown_element);
     k1_case(
-        "rosg2rej_k1_array_of_pointers", "is an array of pointers",
+        "rosg2rej_k1_array_of_pointers", "has an element 0 without a known value",
         [](Kit& k) -> Type
         {
             return k.prog.array_of(k.ptr(k.i32), 2U);
         },
-        nothing);
+        unknown_element);
     rc("rosg2rej_k1_array_of_fn", "is an array of pointers to functions",
        [=](Kit& k)
        {

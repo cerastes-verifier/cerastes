@@ -1112,10 +1112,10 @@ struct Global
     // its facts the global facts), whose cells, flags and liveness `program_start` hands the program at `write / 2` (never more), and which every function that names it, in its body or its annotations, or
     // calls one that does, holds as an implicit read GROUP (the rows of program_start, no ghost amount, no atom).  The encoder sets it exactly once, after the gate; plain data.  Record 0078 item 4: a
     // `const` SCALAR of static storage whose address is taken (a bool, an integer, an enumeration or a pointer to a function) is such a block of one cell, with the scalar fields above (`init_kind`
-    // Value, `value`, `init`).  Record 0078 item 5: a `const` STRUCTURE of static storage is such a block, with `leaves` (one per struct_object_leaves leaf, every value known; a pointer leaf null or the
-    // address of a global that is not read-only; an array member of integers or characters).  check_program (K1 to K13) refuses anything that is none of these, nor a one-dimensional array of integer or
-    // character cells, or of pointers to functions (record 0076 item 10), with known values, and every use that could write it or let its address leave the positions of K2 (a table of pointers to
-    // functions is only read).
+    // Value, `value`, `init`).  Record 0078 item 5: a `const` STRUCTURE of static storage is such a block, with `leaves` (one per struct_object_leaves leaf, every value known).  Record 0078 item 7: an
+    // array is such a block when its element is a cell (a bool, an integer, an enumeration, a pointer), a row of cells or an element structure (cells and one-dimensional arrays of cells, no array of
+    // pointers to functions), and a structure's array member may be any of the three (no pointers to functions); a pointer cell is null or the address of a global that is not read-only.  check_program
+    // (K1 to K13) refuses everything else, an array of three or more dimensions included, and every use that could write the block or let its address leave the positions of K2.
     bool read_only {false};
 
     bool is_static_local() const

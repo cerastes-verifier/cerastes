@@ -36802,12 +36802,13 @@ class ReadOnlyBlockTests(unittest.TestCase):
         first = self.start_rows(t, "GB_T__0")[0]
         self.refused(self.edit(t, first, lines[first - 1].replace("(k < 8)", "(k < 0)")), "a block of no cells", "a decimal count of at least one")
         self.refused(self.edit(t, first, lines[first - 1].replace("(k < 8)", "(k < 08)")), "a count with a leading zero", "a decimal count of at least one")
-        for field in ("bool", "ptr_int", "enum_1_color", "float"):
+        # record 0078 item 7: an array of `bool`, enumerations or pointers is a read-only block too; its group is read by its own reader, which refuses this one for its other rows
+        for field, said in (("bool", "not the text of a group"), ("ptr_int", "not the text of a group"), ("enum_1_color", "not the text of a group"), ("float", "the cell field")):
             text = t
             for r in self.start_rows(t, "GB_T__0")[:2]:
                 text = self.edit(text, r, text.split("\n")[r - 1].replace("_int,", f"_{field},"))
             with self.subTest(field=field):
-                self.refused(text, f"the field {field}", "the cell field")
+                self.refused(text, f"the field {field}", said)
 
     def test_the_zero_rest_is_the_rest_of_a_partly_listed_block_and_nothing_else(self):
         t = self.TEXT["ro_zero_rest"]
@@ -46495,6 +46496,286 @@ class TestFrozenLocals(unittest.TestCase):
             with self.subTest(other):
                 self.refused(why, name, inserts=[(len(lines) - 1, line, 0) for line in other.split("\n")])
 
+class TestFrozenArrays(unittest.TestCase):
+    """Record 0078 items 2 and 13 over an array of rows or of structures: its freeze is one call of `fz_sarr_E`, a method that stands only as the text generated from the leaves of the element's allocation, and each
+    of its exits states every cell of every value leaf at exactly `write / 2`.  Over `testdata/part_a/fz_sarr_*`: the Viper of tests of this tree through the hook (`rows`: matrices, one zero-filled; `struct`;
+    `nested`: a structure in a structure; `elem_array`: an array member of an element; `members`: array members of a frozen parameter and local; `loop`; `fnptr`: a matrix and an array of structures of function
+    pointers), and `decayed`, the self-test's `fz7_member_array`, whose
+    initializer writes an element's array member through its first slot.  Each test changes one thing; a wrong reader here lets cells stay at `write` behind the freeze."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_a"
+    NAMES = tuple(f"fz_sarr_{n}" for n in ("rows", "struct", "nested", "elem_array", "members", "loop", "decayed", "fnptr"))
+    METHOD = "is not the freeze of an array of record 0078 item 2"
+    CELLS = "does not give up the half of exactly the cells"
+    SHARE = "lack the exact share of every cell"
+    ROWS = "is not behind the rows (category `internal`)"
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def problems(self, name, **mutant):
+        lines, map_text = self.load(name)
+        text, mapped = lm.apply(lines, map_text, lm.Mutant("t", 0, "t", **mutant))
+        self.assertNotEqual((text, mapped), ("\n".join(lines), map_text) if mutant else (None, None))
+        return lv.lint_vpr(text, mapped, "F")
+
+    def refused(self, why, name, **mutant):
+        problems = self.problems(name, **mutant)
+        self.assertTrue(any(why in p for p in problems), (why, [p[:250] for p in problems[:5]]))
+
+    def line(self, name, n):
+        return self.load(name)[0][n - 1]
+
+    def all_at(self, name, *parts):
+        lines, _ = self.load(name)
+        return [n for n, line in enumerate(lines, start=1) if all(p in line for p in parts)]
+
+    def method(self, name, sfx):
+        """(the head, the closing line, the clause lines) of `fz_sarr_<sfx>`."""
+        head = self.all_at(name, f"method fz_sarr_{sfx}(r: Ref, n: Int)")[0]
+        close = next(n for n in range(head, 10**6) if self.line(name, n) == "}")
+        return head, close, [n for n in range(head + 1, close) if self.line(name, n).startswith(("  requires ", "  ensures "))]
+
+    def read(self, name, mutant=None):
+        lines, map_text = self.load(name)
+        text, mapped = lm.apply(lines, map_text, lm.Mutant("t", 0, "t", **mutant)) if mutant else ("\n".join(lines), map_text)
+        src, decls, _seq, _blocks = lv.masked_source(text)
+        return src, decls, lv.lint_freezes(src, decls, mapped, lambda n, why: None)
+
+    def test_the_fixtures_are_clean(self):
+        for name in (*self.NAMES, "ro_arr_mixed"):
+            with self.subTest(name):
+                self.assertEqual(self.problems(name), [])
+
+    def test_the_view_leaves_no_amount_and_no_row_over_every_cell(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                src, decls, freezes = self.read(name)
+                view = freezes.view(src)
+                body = [c for d in decls if d.kind == "method" and d.has_body and d.name not in freezes.methods for c in view.code[d.body_line - 1:d.end_line]]
+                self.assertEqual([c for c in body if "write / 2" in c and ("exhale" in c or "block_of" in c)], [])
+                self.assertEqual([c for c in body if "fz_sarr_" in c], [])
+                self.assertTrue(any(n.startswith("fz_sarr_") for n in freezes.methods))
+
+    def test_the_generated_text(self):
+        # a structure element with a cell, a member of a nested structure and an array member of 3 cells: all `requires`, then all halves, then all values, the leaves in the allocation's order
+        text = lv.freeze_sarr_text("fz_sarr_struct_0_E", (((0,), "int", None), ((1, 0), "uchar", None), ((2,), "int", "3")))
+        a, b, c = ("loc(member(loc(block_of(r), k), 0), 0)", "loc(member(loc(member(loc(block_of(r), k), 1), 0), 0), 0)", "loc(member(loc(block_of(r), k), 2), j)")
+        self.assertEqual(text[0], "method fz_sarr_struct_0_E(r: Ref, n: Int)")
+        self.assertEqual(text[1], f"  requires forall k: Int :: {{ {a} }} ((0 <= k) && (k < n)) ==> acc({a}.v_int)")
+        self.assertEqual(text[4], f"  requires forall k: Int :: {{ {b} }} ((0 <= k) && (k < n)) ==> acc({b}.d_uchar)")
+        self.assertEqual(text[6], f"  requires forall k: Int, j: Int :: {{ {c} }} (((0 <= k) && (k < n)) && ((0 <= j) && (j < 3))) ==> acc({c}.d_int)")
+        self.assertEqual(text[7], f"  ensures forall k: Int :: {{ {a} }} ((0 <= k) && (k < n)) ==> acc({a}.v_int, write / 2)")
+        self.assertEqual(text[13], f"  ensures forall k: Int :: {{ {a} }} ((0 <= k) && (k < n)) ==> ({a}.v_int == old({a}.v_int))")
+        self.assertEqual(text[-3:], ["  decreases", "{", "}"])
+        self.assertEqual(len(text), 1 + 3 * 6 + 3)
+
+    def test_the_method_is_that_of_the_elements_leaves(self):
+        head, close, clauses = self.method("fz_sarr_struct", "struct_0_P")
+        x = "loc(member(loc(block_of(r), k), 0), 0)"
+        y = "loc(member(loc(block_of(r), k), 1), 0)"
+        flags = {n for n in clauses if f"{y}.d_int" in self.line("fz_sarr_struct", n)}
+        leaf = {n for n in clauses if f"{{ {y} }}" in self.line("fz_sarr_struct", n)}
+        first = [n for n in clauses if f"{{ {x} }}" in self.line("fz_sarr_struct", n)]
+        swapped = dict(zip([*first, *sorted(leaf)], [self.line("fz_sarr_struct", n) for n in [*sorted(leaf), *first]]))
+        tag = "// cerastes:trusted-contract the freeze of an array"
+        for what, mutant in (("a leaf's flag clauses dropped", dict(drops=flags)),
+                             ("a leaf dropped", dict(drops=leaf)),
+                             ("a hole in every range", dict(edits={n: self.line("fz_sarr_struct", n).replace("(k < n))", "(k < n)) && (k != 1)", 1) for n in clauses})),
+                             ("every range one element short", dict(edits={n: self.line("fz_sarr_struct", n).replace("(k < n)", "(k < (n - 1))") for n in clauses})),
+                             ("two leaves swapped", dict(edits=swapped)),
+                             ("a half at `write`", dict(edits={clauses[4]: self.line("fz_sarr_struct", clauses[4]).replace(", write / 2)", ")")})),
+                             ("a clause on the values dropped", dict(drops={clauses[-1]})),
+                             ("a clause more", dict(inserts=[(clauses[-1], "  ensures n == 0", 0)])),
+                             ("the body dropped", dict(drops={close - 1, close})),
+                             ("tagged", dict(inserts=[(head - 1, tag, 0)])),
+                             ("a measure that is assumed", dict(edits={close - 2: "  decreases _"})),
+                             ("a statement in the body", dict(inserts=[(close - 1, "  assert true", 0)]))):
+            with self.subTest(what):
+                self.refused(self.METHOD, "fz_sarr_struct", **mutant)
+                self.assertNotIn("fz_sarr_struct_0_P", self.read("fz_sarr_struct", mutant)[2].methods)
+
+    def test_the_second_binder_of_the_method_and_of_an_elements_array_member(self):
+        for name, sfx, bound in (("fz_sarr_rows", "row_int_2", "2"), ("fz_sarr_elem_array", "struct_0_E", "3")):
+            with self.subTest(name):
+                _head, _close, clauses = self.method(name, sfx)
+                edits = {n: self.line(name, n).replace(f"(j < {bound})", f"(j < {int(bound) - 1})") for n in clauses if f"(j < {bound})" in self.line(name, n)}
+                self.assertTrue(edits)
+                self.refused(self.METHOD, name, edits=edits)
+
+    def test_the_name_of_a_rows_method_is_the_rows(self):
+        lines, _ = self.load("fz_sarr_rows")
+        edits = {n: line.replace("fz_sarr_row_int_2", "fz_sarr_row_int_3") for n, line in enumerate(lines, start=1) if "fz_sarr_row_int_2" in line}
+        self.refused("its name is not that of the element", "fz_sarr_rows", edits=edits)
+
+    def test_the_method_stands_once_and_only_where_it_is_called(self):
+        head, close, _clauses = self.method("fz_sarr_struct", "struct_0_P")
+        self.refused("stands once for each element cell type", "fz_sarr_struct", inserts=[(close, self.line("fz_sarr_struct", n), n) for n in range(head, close + 1)])
+        self.refused("that no statement calls", "fz_sarr_struct", drops=set(self.all_at("fz_sarr_struct", "  fz_sarr_struct_0_P(")))
+
+    def test_the_count_of_a_call(self):
+        for name in ("fz_sarr_rows", "fz_sarr_struct", "fz_sarr_nested", "fz_sarr_members"):
+            calls = [n for n, line in enumerate(self.load(name)[0], start=1) if line.lstrip().startswith("fz_sarr_")]
+            self.assertTrue(calls, name)
+            for n in calls:
+                text = self.line(name, n)
+                count = int(text[text.rindex(" ") + 1:-1])
+                for wrong in (count - 1, count + 1):
+                    with self.subTest((name, n, wrong)):
+                        self.refused(self.CELLS, name, edits={n: f"{text[:text.rindex(' ') + 1]}{wrong})"})
+
+    def test_a_call_of_the_other_kind_or_over_another_array(self):
+        n = self.all_at("fz_sarr_struct", "  fz_sarr_struct_0_P(")[0]
+        self.assertTrue(self.problems("fz_sarr_struct", edits={n: self.line("fz_sarr_struct", n).replace("fz_sarr_struct_0_P", "fz_arr_int")}))
+        # over the structure local beside it: its allocation states no leaf of an element
+        self.refused("a call of a `fz_arr_` method is the freeze of one `const` array", "fz_sarr_struct", edits={n: self.line("fz_sarr_struct", n).replace("v_t__1", "v_c__6")})
+
+    def exit_rows(self, name):
+        rows = [n for n, line in enumerate(self.load(name)[0], start=1) if lm.FZ_CELLS_ROW.match(line)]
+        self.assertTrue(rows, name)
+        return rows
+
+    def test_the_row_over_every_cell_of_each_value_leaf(self):
+        for name in self.NAMES:
+            for n in self.exit_rows(name):
+                text = self.line(name, n)
+                with self.subTest((name, n, "dropped")):
+                    self.refused(self.SHARE, name, drops={n})
+                k = text.index("(k < ") + 5
+                short = text[:k] + str(int(text[k:text.index(")", k)]) - 1) + text[text.index(")", k):]
+                with self.subTest((name, n, "one element fewer")):
+                    self.refused(self.SHARE, name, edits={n: short})
+                if "(j < " in text:
+                    j = text.index("(j < ") + 5
+                    with self.subTest((name, n, "one cell fewer")):
+                        self.refused(self.SHARE, name, edits={n: text[:j] + str(int(text[j:text.index(")", j)]) - 1) + text[text.index(")", j):]})
+
+    def test_the_row_over_every_cell_at_another_amount_field_place_or_category(self):
+        n = self.exit_rows("fz_sarr_struct")[0]
+        text = self.line("fz_sarr_struct", n)
+        self.refused(self.SHARE, "fz_sarr_struct", edits={n: text.replace(".v_int) == ", ".d_int) == ")})
+        self.assertTrue(self.problems("fz_sarr_struct", edits={n: text.replace("== (write / 2)", "== write")}))
+        self.assertTrue(self.problems("fz_sarr_struct", edits={n: text.replace("== (write / 2)", ">= (write / 2)")}))
+        self.refused(self.SHARE, "fz_sarr_struct", drops={n}, inserts=[(n - 5, text, n)], carry=True)
+        self.refused(self.SHARE, "fz_sarr_struct", retags={n: ("permission", "another message")})
+
+    def test_the_rows_before_a_freeze_and_the_freeze(self):
+        for name in self.NAMES:
+            call = next(n for n, line in enumerate(self.load(name)[0], start=1) if line.lstrip().startswith("fz_sarr_"))
+            row = next(n for n in range(call - 1, 0, -1) if self.line(name, n).lstrip().startswith("assert forall"))
+            with self.subTest((name, "a row dropped")):
+                self.refused(self.ROWS, name, drops={row})
+            with self.subTest((name, "the call dropped")):
+                self.refused("although the text holds no accepted freeze of it", name, drops={call})
+
+    def test_the_stores_before_the_freeze_are_an_initializers(self):
+        name = "fz_sarr_struct"
+        call = self.all_at(name, "  fz_sarr_struct_0_P(")[0]
+        held = next(n for n in range(call, 0, -1) if not self.line(name, n).lstrip().startswith("assert ") and n != call)
+        start = self.all_at(name, ":= alloc_arr_struct_0_P(3)")[0]
+        first = next(n for n in self.all_at(name, "  t__0.v_int := ") if n > start)
+        bind = next(n for n in self.all_at(name, "  t__0 := loc(member(") if n > start)
+        # a second store into one cell
+        self.refused("a second store into one cell", name, inserts=[(held, self.line(name, first), first)])
+        # the first element's first member written last: not an initializer's order
+        self.refused("out of an initializer's order", name, drops={first, first + 1}, inserts=[(held, self.line(name, first), first), (held, self.line(name, first + 1), first + 1)])
+        # an element past the array, and an index that is not a literal
+        for index in ("3", "v_n__0"):
+            with self.subTest(index):
+                self.refused("is not into one of the local's cells by a constant index", name, edits={bind: self.line(name, bind).replace("offset_of(v_t__1) + 0", f"offset_of(v_t__1) + {index}")})
+
+    def test_the_stores_through_the_first_slot_of_an_elements_array_member(self):
+        name = "fz_sarr_decayed"
+        bind = self.all_at(name, "  t__0 := loc(block_of(loc(member(")[0]
+        text = self.line(name, bind)
+        # a member the element has not, and a cell past the member
+        for what, wrong in (("member", text.replace(", 0), 0)), offset_of", ", 1), 0)), offset_of").replace("+ 0), 0), 0)) + 0)", "+ 0), 1), 0)) + 0)")), ("index", text[:-len(" + 0)")] + " + 2)")):
+            with self.subTest(what):
+                self.assertNotEqual(wrong, text)
+                self.assertTrue(self.problems(name, edits={bind: wrong}))
+
+    def test_a_loop_states_the_share_of_every_leaf(self):
+        rows = self.all_at("fz_sarr_loop", "invariant forall", "acc(loc(member(loc(block_of(v_t__0)", ", write / 2)")
+        self.assertEqual(len(rows), 4)
+        for n in rows:
+            with self.subTest(n):
+                self.refused("behind its freeze states `write / 2`", "fz_sarr_loop", edits={n: self.line("fz_sarr_loop", n).replace(", write / 2)", ")")})
+
+    def test_a_row_over_the_cells_of_function_pointers_is_exempt_only_where_it_is_accepted(self):
+        # the rule of the function pointers' cells reads the file as written: it keeps from an exit's row over every cell only where `lint_freezes` accepted it as that row, in front of an exit
+        name = "fz_sarr_fnptr"
+        rows = [n for n in self.exit_rows(name) if ".v_fn_" in self.line(name, n)]
+        self.assertTrue(rows)
+        for n in rows:
+            text = self.line(name, n)
+            with self.subTest(n):
+                self.refused("something of a function pointer's value", name, edits={n: text.replace("== (write / 2)", "== write")})
+                self.refused("something of a function pointer's value", name, inserts=[(n - 8, text, n)])
+
+    def test_a_mutable_matrix_beside_a_const_one(self):
+        # the length rows of every matrix stand in front of the first group; one that stands inside a `const` matrix's group is out of place
+        lens = self.all_at("ro_arr_mixed", "  ensures forall k: Int :: { loc(GB_U__1(), k) }")[0]
+        inside = self.all_at("ro_arr_mixed", "  ensures loc(member(loc(GB_C__0(), 0), 0), 0).v_int == 1")[0]
+        self.refused("the rows of `GB_C__0` stand out of place", "ro_arr_mixed", drops={lens}, inserts=[(inside, self.line("ro_arr_mixed", lens), lens)], carry=True)
+
+
+class TestReadOnlyCopyFlags(unittest.TestCase):
+    """Record 0078 item 7, `ro_copy_flag_rows`: `struct p t; t = T[i];` over a `const` table whose entries hold an array member prints a flags row over a temporary that names the element's member block, which no
+    other rule roots.  Over `testdata/part_a/ro_copy_*`, the Viper of a correct program and of its three wrong twins (a wrong value, a store into the copy with a claim about the table, `check(false)`), and of the
+    same program over a MUTABLE table (`ro_copy_mutable`), whose copy stays refused (question 390's shape 1; audit round L3, finding 3)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_a"
+    NAMES = ("ro_copy_ok", "ro_copy_wrong", "ro_copy_write_copy", "ro_copy_vac")
+    REFUSED = "`forall` outside the shapes"
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def rows(self, lines, tagged=("GB_T__0",)):
+        src, decls, _seq, _blocks = lv.masked_source("\n".join(lines))
+        return lv.ro_copy_flag_rows(src, decls, list(tagged))
+
+    def test_the_programs_are_clean_and_one_row_of_each_is_read_here(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                lines, map_text = self.load(name)
+                self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [])
+                (row,) = self.rows(lines)
+                self.assertIn(".d_int", lines[row - 1])
+
+    def test_a_mutable_table_stays_refused(self):
+        lines, map_text = self.load("ro_copy_mutable")
+        self.assertTrue(any(self.REFUSED in p for p in lv.lint_vpr("\n".join(lines), map_text, "F")))
+        self.assertEqual(self.rows(lines, ()), set())
+        ok, _map = self.load("ro_copy_ok")
+        self.assertEqual(self.rows(ok, ()), set())
+        self.assertEqual(self.rows(ok, ("GB_U__9",)), set())
+
+    def test_one_thing_changed_and_the_row_is_no_longer_read(self):
+        lines, map_text = self.load("ro_copy_ok")
+        (row,) = self.rows(lines)
+        t = lines[row - 1].split("block_of(")[1].split(")")[0]
+        at = next(n for n, line in enumerate(lines, start=1) if line.strip().startswith(f"{t} := loc(member("))
+        call = next(n for n, line in enumerate(lines, start=1) if line.strip().startswith("copy_arr_int("))
+        acc_row = row - 1
+        element = next(n for n, line in enumerate(lines, start=1) if line.strip().startswith("t__3 := loc(block_of("))
+        for what, mutant in (("another count", dict(edits={row: lines[row - 1].replace("(k < 2)", "(k < 3)")})),
+                             ("another field", dict(edits={row: lines[row - 1].replace(".d_int", ".d_bool")})),
+                             ("a cell member", dict(edits={at: lines[at - 1].replace(", 1), 0)", ", 0), 0)")})),
+                             ("an acc row dropped", dict(drops={acc_row})),
+                             ("the element no slot of the table", dict(edits={element: "  t__3 := loc(member(v_t__1, 1), 0)"})),
+                             ("the element bound twice", dict(inserts=[(element, lines[element - 1], element)])),
+                             ("the copy dropped", dict(drops={call})),
+                             ("a copy of fewer elements", dict(edits={call: lines[call - 1].replace(", 2, t__4)", ", 1, t__4)")})),
+                             ("a copy of another source", dict(edits={call: lines[call - 1].replace(f", {t}, ", ", t__1, ")})),
+                             ("a row under a guard", dict(edits={row: lines[row - 1].replace("==> loc(", "==> (true ==> loc(") + ")"}))):
+            with self.subTest(what):
+                text, mapped = lm.apply(lines, map_text, lm.Mutant("t", 0, "t", **mutant))
+                self.assertNotEqual(text, "\n".join(lines))
+                self.assertEqual(self.rows(text.split("\n")), set())
+                self.assertTrue(lv.lint_vpr(text, mapped, "F"))
+
+
 class ReturnUnfoldTests(unittest.TestCase):
     """Record 0071 item 6, last bullet, and item 14 (question 1421): the guarded `unfold` of a node that the `ensures` hands back by its block, before the block rows of a `return` (in its landing) and of a body's
     end (`read_return_unfolds`).  The fixtures `testdata/return_unfold/` are the encoder's own output (see its README); each mutant is one change of a clean fixture and must be refused for its one reason."""
@@ -47184,10 +47465,13 @@ class ReadOnlyStructTests(unittest.TestCase):
         _block, out = self.parse(rows[0:4] + inner + rows[18:])
         self.assertTrue(any("none inside another" in w for w in out), out)
 
-    def test_the_members_of_a_bool_array_are_refused(self):
-        rows = [t.replace("v_int", "v_bool").replace("d_int", "d_bool") for t in self.rows()[8:14]]
-        _block, out = self.parse(rows + self.rows()[18:])
-        self.assertTrue(any("integers or characters" in w for w in out), out)
+    def test_the_values_of_a_bool_array_member_are_bools_and_one_of_function_pointers_is_refused(self):
+        # record 0078 item 7: an array member of `bool` is accepted, with its own values; one of function pointers stays refused
+        for field, said in (("bool", "value row 0"), ("fn_1_step_fn", "integers, characters")):
+            with self.subTest(field=field):
+                rows = [t.replace("v_int", f"v_{field}").replace("d_int", f"d_{field}") for t in self.rows()[8:14]]
+                _block, out = self.parse(rows + self.rows()[18:])
+                self.assertTrue(any(said in w for w in out), out)
 
     def test_a_global_that_holds_the_address_of_the_structure_is_refused(self):
         name = "loop"
@@ -47658,6 +47942,179 @@ class AuditGL4Tests(unittest.TestCase):
         src, decls = lv.masked_source(text.replace(self.ENTRY, ""))[:2]
         lv.lint_facts_row_untagged_lengths(src, decls, lambda n, m: found.append((n, m)))
         self.assertEqual(len(found), 1, found)
+
+
+class ReadOnlyArrayTests(unittest.TestCase):
+    """Record 0078 item 7 (S15, Part A): a `const` array of `bool`, enumerations, pointers, structures or rows, and the same as an array member of a `const` structure.  The fixtures are REAL output of the built
+    verifier (scripts/testdata/part_a, the `ro_arr_*` files with their maps, sources as `t.c`), clean as they stand; each refusing twin edits ONE thing that the lowering could get wrong."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_a"
+    NAMES = ("ro_arr_elems", "ro_arr_members", "ro_arr_held", "ro_arr_loop", "ro_arr_tied")
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, text, mp):
+        return lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")
+
+    def said(self, name, text, fragment):
+        """The edited `text` of fixture `name` is refused, and one of the problems says `fragment`."""
+        probs = self.problems(text, self.pair(name)[1])
+        self.assertTrue(any(fragment in p for p in probs), (fragment, [p[:400] for p in probs[:8]]))
+
+    def first(self, name, old, new):
+        """The fixture's text with the first occurrence of `old` replaced."""
+        text = self.pair(name)[0]
+        self.assertIn(old, text)
+        return text.replace(old, new, 1)
+
+    def every(self, text, old, new):
+        self.assertIn(old, text)
+        return text.replace(old, new)
+
+    def on_lines(self, text, marks, old, new):
+        """`text` with `old` replaced by `new` on every line that holds one of `marks` (at least one such replacement)."""
+        out, hits = [], 0
+        for line in text.split("\n"):
+            if any(m in line for m in marks) and old in line:
+                line, hits = line.replace(old, new), hits + 1
+            out.append(line)
+        self.assertGreater(hits, 0, old)
+        return "\n".join(out)
+
+    def after(self, text, line_part, new_line):
+        """`text` with `new_line` inserted after the first line that holds `line_part`."""
+        lines = text.split("\n")
+        at = next(i for i, l in enumerate(lines) if line_part in l)
+        return "\n".join(lines[:at + 1] + [new_line] + lines[at + 1:])
+
+    def with_rest_of_row(self, text, row_end, cells, width):
+        """`text` with, after every line that ends in `row_end` (the last listed cell of a full row), the quantifier of the zero rest of that row from `cells` to `width`, in the line's clause."""
+        out, hits = [], 0
+        for line in text.split("\n"):
+            out.append(line)
+            if line.endswith(row_end):
+                head, cell = line.split(" loc(", 1)
+                cell = "loc(" + cell.split(".v_int", 1)[0]
+                cell = cell.rsplit(", ", 1)[0] + ", j)"
+                out.append(f"{head} forall j: Int :: {{ {cell} }} (({cells} <= j) && (j < {width})) ==> ({cell}.v_int == 0)")
+                hits += 1
+        self.assertGreater(hits, 0, row_end)
+        return "\n".join(out)
+
+    def test_the_real_fixtures_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name=name):
+                self.assertEqual(self.problems(*self.pair(name)), [], name)
+
+    # the group of `program_start`
+    def test_a_share_other_than_half_is_refused(self):
+        row = "==> acc(loc(member(loc(member(loc(GB_T__1(), k), 0), 0), 0), 0).v_int, write / 2)"
+        self.said("ro_arr_elems", self.first("ro_arr_elems", row, row.replace(", write / 2)", ")")), "`const` array")
+
+    def test_a_second_liveness_row_is_refused(self):
+        row = "  ensures acc(lvloc(GB_T__1()).lv, write / 2)\n"
+        self.said("ro_arr_elems", self.first("ro_arr_elems", row, row + row), "liveness")
+
+    def test_a_value_of_the_wrong_type_is_refused(self):
+        self.said("ro_arr_elems", self.first("ro_arr_elems", "loc(GB_B__3(), 0).v_bool == true", "loc(GB_B__3(), 0).v_bool == 1"), "`const` array")
+
+    def test_a_pointer_value_to_a_read_only_block_is_refused(self):
+        self.said("ro_arr_elems", self.first("ro_arr_elems", "loc(GB_Z__4(), 0).v_ptr_int == loc(GB_gx__0(), 0)", "loc(GB_Z__4(), 0).v_ptr_int == loc(GB_B__3(), 0)"), "not itself read-only")
+
+    def test_a_zero_rest_that_starts_before_the_listed_values_end_is_refused(self):
+        self.said("ro_arr_elems", self.first("ro_arr_elems", "((2 <= k) && (k < 3)) ==> (loc(member(loc(member(loc(GB_T__1(), k), 0), 0), 0), 0).v_int == 0)",
+                                             "((1 <= k) && (k < 3)) ==> (loc(member(loc(member(loc(GB_T__1(), k), 0), 0), 0), 0).v_int == 0)"), "not the text of a group")
+
+    def test_a_row_that_ends_without_its_zero_rest_is_refused(self):
+        text = self.pair("ro_arr_elems")[0].split("\n")
+        at = next(i for i, l in enumerate(text) if "forall j: Int :: { loc(member(loc(GB_M__2(), 1), 0), j) }" in l)
+        self.said("ro_arr_elems", "\n".join(text[:at] + text[at + 1:]), "`const` array")
+
+    # the length facts of the elements (the one place where a wrong reader is unsound)
+    def test_a_member_length_the_allocation_does_not_state_is_refused(self):
+        text = self.pair("ro_arr_elems")[0]
+        member = ["loc(member(loc(GB_T__1(), k), 1), j)", "loc(member(loc(GB_T__1(), 1), 1), j)"]
+        text = self.on_lines(text, member, "(j < 2)", "(j < 10)")
+        text = self.every(text, "(len(member(loc(GB_T__1(), k), 1)) == 2)", "(len(member(loc(GB_T__1(), k), 1)) == 10)")
+        text = self.with_rest_of_row(text, "loc(member(loc(GB_T__1(), 0), 1), 1).v_int == 3", 2, 10)
+        self.said("ro_arr_elems", text, "not those of `alloc_struct_1_R`")
+
+    def test_a_length_fact_that_is_not_the_groups_is_refused(self):
+        row = "len(member(loc(member(loc(GB_T__1(), k), 0), 0), 0)) == 1"
+        self.said("ro_arr_elems", self.every(self.pair("ro_arr_elems")[0], row, row.replace("== 1", "== 7")), "states exactly the lengths")
+
+    def test_a_missing_or_doubled_length_row_is_refused(self):
+        text = self.pair("ro_arr_elems")[0].split("\n")
+        at = next(i for i, l in enumerate(text) if l.startswith("  ensures forall k: Int :: { loc(GB_M__2(), k) }"))
+        for label, lines in (("missing", text[:at] + text[at + 1:]), ("doubled", text[:at + 1] + text[at:])):
+            with self.subTest(label=label):
+                self.said("ro_arr_elems", "\n".join(lines), "exactly once")
+
+    def test_a_struct_array_without_its_witness_entry_is_refused(self):
+        self.said("ro_arr_elems", self.first("ro_arr_elems", " // cerastes:struct-types GB_T__1=struct_1_R", ""), "no type witness entry names it")
+
+    def test_a_row_length_of_a_member_matrix_the_allocation_does_not_state_is_refused(self):
+        text = self.pair("ro_arr_members")[0]
+        rows = ["loc(member(loc(member(loc(GB_S0__0(), 0), 2), k), 0), j)", "loc(member(loc(member(loc(GB_S0__0(), 0), 2), 1), 0), j)"]
+        text = self.on_lines(text, rows, "(j < 3)", "(j < 4)")
+        text = self.every(text, "(len(member(loc(member(loc(GB_S0__0(), 0), 2), k), 0)) == 3)", "(len(member(loc(member(loc(GB_S0__0(), 0), 2), k), 0)) == 4)")
+        text = self.with_rest_of_row(text, "loc(member(loc(member(loc(GB_S0__0(), 0), 2), 0), 0), 2).v_int == 3", 3, 4)
+        self.said("ro_arr_members", text, "not those of `alloc_struct_1_S`")
+
+    def test_a_bool_member_array_value_of_the_wrong_type_is_refused(self):
+        self.said("ro_arr_members", self.first("ro_arr_members", "loc(member(loc(GB_S0__0(), 0), 0), 0).v_bool == true", "loc(member(loc(GB_S0__0(), 0), 0), 0).v_bool == 1"), "value row 0")
+
+    # the uses: a `requires` row is assumed
+    def test_a_read_of_an_element_whose_frame_is_another_is_refused_in_a_requires(self):
+        old = "(offset_of(parent_of(block_of(loc(member(loc(GB_M__2(), 0 + p_i__0), 0), 1)))) < (offset_of(loc(GB_M__2(), 0)) + 2))"
+        text = self.pair("ro_arr_elems")[0]
+        self.assertIn(old, text)
+        self.said("ro_arr_elems", self.on_lines(text, ["  requires ((("], old, old.replace("+ 2))", "+ 3))")), "outside the contract's framed read")
+
+    def test_an_unframed_read_of_an_element_is_refused_in_a_requires(self):
+        row = "  requires loc(member(loc(GB_M__2(), 0 + p_i__0), 0), 1).v_int == 99"
+        text = self.after(self.pair("ro_arr_elems")[0], "method f_f__0(p_i__0: Int)", row)
+        self.said("ro_arr_elems", text, "outside the contract's framed read")
+
+    def test_a_value_of_an_elements_ghost_is_refused_in_a_definition_check(self):
+        for row in ("  requires hv_e1_pre == 5", "  requires hv_e2_pre", "  requires (hv_e1_pre > 0) ==> (hv_e1_pre == 5)"):
+            with self.subTest(row=row):
+                text = self.after(self.pair("ro_arr_elems")[0], "requires ((-2147483648) <= hv_e1_pre)", row)
+                self.said("ro_arr_elems", text, "assumes no value of an element")
+
+    def test_a_tie_of_two_different_ghosts_is_refused(self):
+        self.said("ro_arr_elems", self.first("ro_arr_elems", "==> (hv_e3_post == hv_e3_pre)", "==> (hv_e4_post == hv_e3_pre)"), "assumes no value of an element")
+
+    def test_a_tie_whose_condition_is_not_the_frame_is_refused(self):
+        old = "(offset_of(loc(GB_B__3(), 0)) < 3)) ==> (hv_e3_post == hv_e3_pre)"
+        self.said("ro_arr_elems", self.first("ro_arr_elems", old, old.replace("< 3", "< 4")), "`method f_f__0__wf`")
+
+    def test_a_tie_over_an_own_address_spelled_again_is_refused(self):
+        row = "  requires (loc(member(loc(GB_T__1(), 0), 0), res - res) == loc(member(loc(GB_T__1(), 0), 0), 0)) ==> (hv_e0_m0_m0_pre == hv_e1_pre)"
+        text = self.after(self.pair("ro_arr_elems")[0], "requires ((-2147483648) <= hv_e4_post)", row)
+        self.said("ro_arr_elems", text, "`method f_f__0__wf`")
+
+    def test_the_read_beside_another_pointers_atom_is_of_the_same_cell(self):
+        text = self.pair("ro_arr_tied")[0]
+        old = "(p_p__0 == loc(member(loc(GB_M__1(), 0 + p_i__1), 0), 0)) ? loc(member(loc(GB_M__1(), 0 + p_i__1), 0), 0).v_int :"
+        self.assertIn(old, text)
+        self.said("ro_arr_tied", self.on_lines(text, ["  requires ((("], old, old.replace("), 0), 0).v_int :", "), 0), 1).v_int :")), "outside the contract's framed read")
+
+    def test_a_cell_named_through_a_wrong_member_chain_is_refused_in_a_body(self):
+        text = self.pair("ro_arr_elems")[0]
+        at = next(l for l in text.split("\n") if l.startswith("  res := ") and "GB_T__1" in l or l.startswith("  assert perm(loc(member(loc(block_of(ga_T__1)"))
+        self.said("ro_arr_elems", text.replace(at, at.replace("offset_of(ga_T__1) + v_i__0), 1), 0)", "offset_of(ga_T__1) + v_i__0), 5), 0)"), 1), "`const` structure's block")
+
+    # the lends and snapshots of another pointer beside a held array
+    def test_a_lend_whose_term_is_another_frame_is_refused(self):
+        text = self.pair("ro_arr_held")[0].split("\n")
+        for kind, mark in (("lend", "  t__"), ("snapshot", "  kv_p_p__0__0 := ")):
+            with self.subTest(kind=kind):
+                at = next(i for i, l in enumerate(text) if l.startswith(mark) and "? (write / 2) : none)" in l and "(offset_of(loc(GB_T__0(), 0)) + 3)" in l)
+                lines = list(text)
+                lines[at] = lines[at].replace("(offset_of(loc(GB_T__0(), 0)) + 3)", "(offset_of(loc(GB_T__0(), 0)) + 2)", 1)
+                self.said("ro_arr_held", "\n".join(lines), "lend amount" if kind == "lend" else "snapshot of the parameter")
 
 
 if __name__ == "__main__":

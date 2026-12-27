@@ -994,7 +994,7 @@ as verified.
 
 Not supported yet, each rejected with a diagnostic: a matrix whose cells are
 structures (`struct point m[2][2];`); a pointer to an array anywhere but a parameter
-(`int (*p)[3] = m;`, `&m[i]`); a `const` matrix and a `const` row parameter; a row as
+(`int (*p)[3] = m;`, `&m[i]`); a `const` array of three dimensions; a row as
 the base of a range in a contract (`cerastes_owns_range(m[i], 3)`);
 `cerastes::owning`, `cerastes::ref_to_uninit` and `cerastes::must_init` on a row
 parameter, and `cerastes::uninit` on a matrix; `sizeof(a[0])` of a row parameter
@@ -1389,8 +1389,7 @@ Not supported yet, each rejected with a diagnostic: designators in an array's
 initializer (`{[2] = 5}`: the front end keeps only the index's computed value,
 which cerastes cannot check as written); an element of the initializer that reads,
 writes or takes the address of the array itself; arrays of more than one
-dimension and of owning pointers; `const` arrays of other than integers, characters
-and function pointers (<<const-arrays>>); a variable length; a range of elements
+dimension and of owning pointers; a variable length; a range of elements
 in a loop invariant, a range or an element whose pointer is not a parameter; and in a
 `forall`, an index other than `i`, `i + c` and `i - c`, arithmetic on reads
 of two arrays or two offsets (and, in loops and checks, on the second of two reads), a pointer
@@ -1747,7 +1746,7 @@ member or element. A function may return the address of its
 `static` local; its caller can use the pointer when the contract says what it
 points to (<<results,Results that give a place>>), and otherwise a use of it is
 reported as xref:error-messages.adoc#_lifetime[`lifetime`]. A `static const`
-array of integers or characters is read-only storage (<<const-arrays>>); a `static const` scalar is a named constant
+array is read-only storage (<<const-arrays>>); a `static const` scalar is a named constant
 (xref:verifying.adoc#constants[Named constants]).
 
 [#static-locals-callbacks]
@@ -1958,7 +1957,7 @@ include::example$memory/function_pointer_table.c[tag=result]
   (`cerastes-function_pointer_recursion`); that no other call comes back is trusted (xref:verifying.adoc#callbacks-that-come-back[What a result means]). What a function of another file, or the function a pointer leads to, can call goes by its
   contract: a callback in an object that its `requires` lets it read. An operation of a table may call another one through
   the object (`o->status(d)`) when that one's contract does not hand it the table.
-* Not supported yet: a `const` array of structures that hold a callback; a pointer to a `const` element (`+step_fn *const *+`) anywhere but as a parameter or a local; a predicate, a list or a tree over a structure with a table in it; an initializer that names its elements (`[2] = f`); copying the
+* Not supported yet: an array of callbacks as a member of a `const` structure with static storage; a pointer to a `const` element (`+step_fn *const *+`) anywhere but as a parameter or a local; a predicate, a list or a tree over a structure with a table in it; an initializer that names its elements (`[2] = f`); copying the
   bytes of a function pointer or of a structure that holds one (`memcpy`, `memset`: assign the structure instead); an allocated block of several;
   a function type that takes or returns such a structure by
   value; a callback in ghost code or in a measure.
@@ -2012,6 +2011,9 @@ An array may be initialized from a literal: `char s[] = "abc";` and `char s[8] =
 global or a `static` local, of `char`, `signed char` or `unsigned char`) hold the literal's characters,
 its terminator when it fits, and zeros after it. A literal longer than the array is rejected.
 
+`sizeof("abc")` is 4, the characters and the terminating zero, for a literal that your files write out, and for a macro of your own that expands to one. In a contract,
+a loop clause or a `CERASTES_CHECK` write such a macro without parentheses, `sizeof MSG`: `sizeof(MSG)` is rejected there, and in a `static_assert` so is every `sizeof` of a literal.
+
 Not supported yet, each rejected: a literal as an arm of `?:`, in a cast to another type than `char *` or `const char *`, as the initializer of a
 member, of an array element, of a global or of a `static` pointer, as a default argument, in a
 contract, a loop clause, a `check`, ghost code or a `pure` function; a pointer to `unsigned char` or
@@ -2021,7 +2023,7 @@ in a predicate, a lemma or a quantifier; `+__FILE__+`, `+__DATE__+`, `+__TIME__+
 raw string literals, a parenthesized literal as an initializer (`= ("abc")`), an array compound literal
 made from a literal, literals from
 a system header's macro or from a `-D` option, and literals made by `#` or by concatenation across
-macros; wide and UTF literals (`L"..."`, `u8"..."`, `u"..."`, `U"..."`); `sizeof("abc")`; and in
+macros; wide and UTF literals (`L"..."`, `u8"..."`, `u"..."`, `U"..."`), also as the operand of `sizeof`; and in
 pass:[C++] `strlen` of a literal, which the compiler folds to a constant. A function other than `main`
 that passes a literal to a callee that keeps it is reported at its `return` (`permission`: it "does not
 give back the share of the string literal").
@@ -2061,8 +2063,8 @@ declares `const`. Such an object can be read, copied, and lent to a function tha
 `cerastes_reads_range(p, n)`, a string); nothing can write it, and nothing owns it: a loop invariant over a pointer to it says
 `cerastes_reads(*p)`, not `cerastes_owns(*p)`. (And a loop that moves a pointer to other objects and writes through
 it says `cerastes_owns(*p)`: under `cerastes_reads(*p)`, in the scope of a `const` local of the same type whose address is taken, the write is reported as
-xref:error-messages.adoc#_permission[`permission`], since the pointer might point at that local.) That holds for integers, pointers and function pointers, for arrays of
-integers, characters or function pointers, and for structures of these:
+xref:error-messages.adoc#_permission[`permission`], since the pointer might point at that local.) That holds for integers, pointers and function pointers, for the arrays
+that <<const-arrays>> describes, and for structures of these:
 
 [source,c]
 ----
@@ -2108,7 +2110,7 @@ yet, each rejected where `&limit` is written: to return it, to store it in memor
 do arithmetic on it, to take it in a contract, an invariant or a `check`, in a `pure` function, a predicate or a lemma, and `cerastes_owns` or `cerastes_reads` of it.
 
 A `const` structure with static storage, at file scope or `static const` in a function, with a braced list of constants is such an object too, whether or
-not its address is taken. Its members are integers, `bool`, enumerations, pointers, callbacks, arrays of integers or characters, and structures of
+not its address is taken. Its members are integers, `bool`, enumerations, pointers, callbacks, arrays of these but of callbacks, also of two dimensions or of structures, and structures of
 these. In pass:[C++] a `constexpr` structure is one as well, and a `static_assert` may read its members. Every function that reads a member by name knows its value, and
 its contract may use it:
 
@@ -2171,11 +2173,31 @@ program takes, not even where the declaration has no initializer; and an initial
 [[const-arrays]]
 == `const` arrays
 
-An array of `const` integers, characters or function pointers (<<callback-tables>>) with an initializer is read-only. As a local it is a
+An array declared `const` is read-only. Its elements are integers, characters, `bool`, enumerations, pointers, function pointers (<<callback-tables>>) or structures,
+and it may have two dimensions; its type may come from a typedef or `typeof`. As a local it is a
 `const` object like any other (<<const-objects>>). As a global or a `static`
 local it is an object like a string literal: the program reads it, every function that reads it (and
-every function that calls one that does, and `main`) knows its values, and nothing may write it. It
-may be subscripted (in C a constant index must be a plain number: `K[1 + 1]`, `K[N - 1]` and
+every function that calls one that does, and `main`) knows its values, and nothing may write it. So a table of a program is
+an ordinary `static const` array, and a contract may speak of its entries:
+
+[source,c]
+----
+include::example$memory/const_table.c[tag=source]
+----
+
+An index must be shown to be inside the table, as in any array:
+
+[source,c]
+----
+include::example$memory/const_table_error.c[tag=source]
+----
+
+[source,console]
+----
+const_table_error.c:22: error: out-of-bounds: reads `prices[i]`, whose index may be outside `prices`
+----
+
+A `const` array may be subscripted (in C a constant index must be a plain number: `K[1 + 1]`, `K[N - 1]` and
 `*(K + 1)` are rejected), measured with `sizeof`, and passed, or a pointer into it, to a function of yours
 whose contract reads a range or takes a string (not to `memcpy`, `memcmp` or `memset`, which refuse a
 global or `static` array: xref:verifying.adoc#string-h[`<string.h>`]):
@@ -2185,12 +2207,25 @@ global or `static` array: xref:verifying.adoc#string-h[`<string.h>`]):
 include::example$memory/const_arrays.c[tag=source]
 ----
 
-Not supported yet, each rejected: a `const` array of `bool`, enumerations, `volatile` or `_Atomic`
+A row of a `const` matrix (`M[1]`) is passed to a parameter like `+const int *p+`, and the whole matrix to one like `const int m[][3]`. In C the front end refuses a matrix that is not `const` there (`incompatible_param`), though
+gcc and clang take it: write the cast, `(const int (*)[3])m`. pass:[C++] needs none.
+
+In C, a `static const` array without an initializer holds zeros, and so do the elements that a list leaves out. In an array with static storage, an element that is a pointer is null or the address
+of a global or `static` object that is not `const`; in a local array it may also be a pointer variable's value or the address of a local. Write a null pointer as `NULL`, `0` or `nullptr`, not as a computed value. The object it points to is an ordinary one, which a function needs its own permission for.
+
+*Declare a table `static const`, also inside a function.* A loop that writes through a pointer forgets the values of a `const` local array whose elements hold the written type
+(a `check` after the loop, or an invariant that needs them, is then reported, unless the invariant states them), and keeps those of a `static const` one. Local arrays of structures or rows are slower too, above all several of them
+beside a loop. What a table costs depends on the size of an entry more than on their number: a table of 32 entries of two numbers verifies in under ten seconds, while
+of tables whose entries hold a structure and an array of four numbers, one with four entries takes about ten seconds, two in one function about forty, and three may not
+finish within the default time limit, in which case nothing is reported as verified.
+
+Not supported yet, each rejected: string literals as elements (`+static const char *const names[] = {"a", "b"};+`) or as rows (`+const char s[3][8] = {"ab"};+`); an array of three dimensions; a structure as element
+that itself holds a matrix, an array of structures or an array of callbacks; the address of another `const` object with static storage as an element; in C, a file-scope `const` array without `static` and without an initializer, and a variable initialized with an element that has an array member (`struct s c = T[1];`: declare it, then assign); `volatile` or `_Atomic`
 elements; `K[i]` under `old`, in a quantifier, as the argument of a `pure` function or in a measure; a
 `pure` function, a predicate, a lemma, a contract of a function without a body, or the contract of `main`
-that names the array; `return K` and `K == p`; a call that passes a pointer into the array to a function
+that names the array; a contract in a header that names an element of the header's own table, unless it is an integer of an array of one dimension; `return K` and `K == p`; in C, in code, a comparison of a pointer element with an address in one expression (`q[0] == &x`: read the element into a variable first); a call that passes a pointer into the array to a function
 that also reads it itself (`permission`); and the rest of `const`:
-`const` members, a function whose result is a `const` structure, `const` arrays of structures, of pointers to objects or of rows, the address of a whole
+`const` members, a function whose result is a `const` structure, the address of a whole
 `const` array (`&K`), and `cerastes_owns` or `cerastes_reads` of a `const` array by its name.
 
 [[program-arguments]]
@@ -3832,7 +3867,7 @@ These are rejected with a diagnostic, never approximated
   `a[k]` in the function of a quantifier (copy the value into a local before the
   loop);
 * globals defined in another file, `volatile`, `_Atomic` and
-  thread-local globals, and `const` arrays of structures, pointers to objects or rows (<<const-arrays>>);
+  thread-local globals, and `const` arrays of string literals or of three dimensions (<<const-arrays>>);
 * an array of four or more dimensions, an array of three dimensions as a global, a
   `static` local or a member of a structure (<<three-dimensions>>), an array of arrays whose
   cells are structures (`struct point m[2][2]`), and an element structure with an

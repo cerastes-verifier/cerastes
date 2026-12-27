@@ -3060,7 +3060,8 @@ class TestFreezeClasses(unittest.TestCase):
                 if m.cls in share:
                     # an amount that is not the pinned one is refused by the rule of the `Perm` locals
                     self.assertTrue(any("`Perm` local" in p for p in problems), (name, m.cls, m.desc, problems[:3]))
-        self.assertEqual(seen, lm.FREEZE_CLASSES)
+        # the classes of a frozen array of rows or of structures are reached over their own fixtures (`TestFreezeSarrClasses`)
+        self.assertEqual(seen, lm.FREEZE_CLASSES - lm.FREEZE_SARR_CLASSES)
 
     def test_the_late_freezes_of_audit_ll2_are_reached(self):
         # a freeze behind a store through a conditional address, behind a store into an element the fill had written, behind a second fill, and the fill behind a store: both arrays of each fixture
@@ -3070,12 +3071,38 @@ class TestFreezeClasses(unittest.TestCase):
             for c in classes:
                 self.assertEqual(sum(1 for m in muts if m.cls == c), 2, (name, c))
 
-    def test_the_classes_are_the_forty_four_and_stand_apart(self):
-        self.assertEqual(len(lm.FREEZE_CLASSES), 44)
+    def test_the_classes_are_the_fifty_four_and_stand_apart(self):
+        self.assertEqual(len(lm.FREEZE_CLASSES), 54)
+        self.assertEqual(len(lm.FREEZE_SARR_CLASSES), 10)
         self.assertTrue(lm.FREEZE_CLASSES <= set(lm.CLASSES))
         self.assertFalse(lm.FREEZE_CLASSES & (lm.RO_CLASSES | lm.LEND_CLASSES | lm.CH_CLASSES))
         lines, map_text, _muts = self.mutants("scalar_array")
         self.assertEqual(lm.generate(lines, lm.FREEZE_CLASSES, "trusted", map_text), [])
+
+
+class TestFreezeSarrClasses(unittest.TestCase):
+    """The freeze classes over a frozen array of rows or of structures, `testdata/part_a/fz_sarr_*`: the method `fz_sarr_E` and the exit's rows over every cell are reached, and the lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_a"
+
+    def test_every_mutant_of_a_frozen_array_is_refused(self):
+        import lint_viper as lv
+        seen = set()
+        for name in ("rows", "struct", "nested", "elem_array", "members", "loop", "decayed", "fnptr"):
+            lines = (self.DATA / f"fz_sarr_{name}.vpr").read_text(encoding="utf-8").split("\n")
+            map_text = (self.DATA / f"fz_sarr_{name}.vpr.map").read_text(encoding="utf-8")
+            self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [], name)
+            made = lm.generate(lines, lm.FREEZE_CLASSES, "contracts", map_text)
+            self.assertTrue(any(m.cls in lm.FREEZE_SARR_CLASSES for m in made), name)
+            for m in made:
+                seen.add(m.cls)
+                text, mapped = lm.apply(lines, map_text, m)
+                problems = lv.lint_vpr(text, mapped, "F")
+                self.assertNotEqual(problems, [], (name, m.cls, m.desc))
+                if m.cls in lm.FREEZE_SARR_CLASSES:
+                    # refused by the rule of the freeze itself
+                    self.assertTrue(any("record 0078" in p for p in problems), (name, m.cls, m.desc, problems[:3]))
+        self.assertLessEqual(lm.FREEZE_SARR_CLASSES, seen)
 
 
 class RoCellClassTests(unittest.TestCase):
@@ -3291,6 +3318,70 @@ class RoStClassTests(unittest.TestCase):
         m = first("ro-st-liveness-per-leaf")
         self.assertEqual({row for _a, row, _t in m.inserts}, {lines[m.line - 1]})
         self.assertEqual(len(m.inserts), 3)
+
+
+class RoArrClassTests(unittest.TestCase):
+    """Record 0078 item 7 (S15, Part A): the classes of the `const` arrays of units (`ro-arr-*`), over the `ro_arr_*` files of `testdata/part_a/`, real output of the built verifier: each class generates mutants, and
+    the real lint refuses every one tried (a few per class and file: the whole run is `lint_mutate.py`'s)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_a"
+    FILES = ("ro_arr_elems", "ro_arr_members", "ro_arr_held", "ro_arr_loop", "ro_arr_tied", "ro_copy_ok")
+    PER_CLASS = 1
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def test_the_classes_are_apart_from_the_others(self):
+        self.assertEqual(len(lm.RO_ARR_CLASSES), 16)
+        self.assertTrue(lm.RO_ARR_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.RO_ARR_CLASSES & (lm.RO_CLASSES | lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES | lm.RO_ST_CLASSES | lm.FREEZE_CLASSES | lm.LEND_CLASSES | lm.HELD_CLASSES | lm.RO_CAST_CLASSES))
+
+    def test_the_unit_blocks_of_a_file(self):
+        self.assertEqual(lm.ro_arr_blocks(self.load("ro_arr_elems")[0].split("\n")), ["GB_B__3", "GB_M__2", "GB_T__1", "GB_Z__4"])
+        self.assertEqual(lm.ro_arr_blocks(self.load("ro_arr_members")[0].split("\n")), ["GB_S0__0"])
+        # a file of `const` structures alone has none
+        other = (self.DATA.parent / "part_g2" / "emitted_ro_struct_loop.vpr").read_text(encoding="utf-8").split("\n")
+        self.assertEqual(lm.ro_arr_blocks(other), [])
+        self.assertEqual(lm.generate(other, lm.RO_ARR_CLASSES, "contracts"), [])
+
+    def test_every_mutant_tried_is_refused_and_every_class_has_some(self):
+        import lint_viper as lv
+
+        seen = set()
+        for name in self.FILES:
+            text, mp = self.load(name)
+            tried: dict[str, int] = {}
+            for m in lm.generate(text.split("\n"), lm.RO_ARR_CLASSES, "contracts", mp):
+                if tried.setdefault(m.cls, 0) >= self.PER_CLASS:
+                    continue
+                tried[m.cls] += 1
+                mt, mm = lm.apply(text.split("\n"), mp, m)
+                self.assertNotEqual(mt, text, m.desc)
+                self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
+                seen.add(m.cls)
+        self.assertEqual(sorted(seen), sorted(lm.RO_ARR_CLASSES))
+
+    def test_every_change_to_a_copys_flags_row_is_refused(self):
+        import lint_viper as lv
+
+        for name in ("ro_copy_ok", "ro_copy_wrong", "ro_copy_write_copy", "ro_copy_vac"):
+            text, mp = self.load(name)
+            muts = lm.generate(text.split("\n"), frozenset({"ro-arr-copy-flags"}), "contracts", mp)
+            self.assertEqual(len(muts), 5, name)
+            for m in muts:
+                mt, mm = lm.apply(text.split("\n"), mp, m)
+                self.assertNotEqual(mt, text, m.desc)
+                self.assertTrue(any("outside the shapes" in p for p in lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")), (name, m.desc))
+
+    def test_the_widened_array_member_is_consistent_in_all_but_the_allocation(self):
+        import lint_viper as lv
+
+        text, mp = self.load("ro_arr_elems")
+        muts = lm.generate(text.split("\n"), frozenset({"ro-arr-length-widened"}), "contracts", mp)
+        self.assertEqual(len(muts), 1, [m.desc for m in muts])
+        mt, mm = lm.apply(text.split("\n"), mp, muts[0])
+        probs = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+        self.assertTrue(any("not those of `alloc_struct_1_R`" in p for p in probs), [p[:300] for p in probs[:6]])
 
 
 if __name__ == "__main__":

@@ -479,6 +479,16 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **Shard the lint suites** (12 shards: 5 minutes instead of 35), but look at the sum of the tests.
 - **A holiday box:** 40 jobs with the long tier in 210 GB peaked at 172 GiB in the tests stage's first minutes (measured 2026-12-27, 01:4xZ; the JVM's starting heap grows with the container's limit, so a higher limit makes every process bigger); by the same arithmetic 48 would have had almost no margin (about 197 to 205 GB; not measured). The pin move's session gave the warning: ask a neighbour to read the start command.
 
+## From S15 session 3 (2026-12-27)
+
+- **When a declaration becomes legal, list the helpers that only its refusal kept narrow.** `bound_constexpr_array` (C++ bounds) and `array_of_integers` (question 841) both accepted more kinds than anybody had decided; nobody saw it while the declarations were refused.
+- **A soundness finding that another session sends is tried on the working tree at once.** Question 2018 (a null pointer the front end computed) had six new places in this session's tree and none in `main`; it was closed before the audit and never committed.
+- **Try a proposed net against the fault it is for, before the rule is written:** a freeze one element, one column, one leaf or a middle element short verified with the exit rows as first proposed; the row over every cell costs nothing and sees all four.
+- **Read an agent's "exact text" off the build** before a second agent builds on it: a state file held two unrelated lines as the text of a new row.
+- **A comparison that finds nothing to compare must fail:** one printed "0 differ" over 0 files. And a frozen build is compared with the headers of its OWN checkout: 230 differences were a wrong include path.
+- **Predict an outcome only after running the file:** 7 of the 21 outcomes put to the owner in question 1532 were wrong, and he had to be asked twice.
+- **Rehearse the merge with a live row while your audit runs** (`git merge-tree`, a build, the programs that use both rows): an hour that nobody waits for.
+
 ## From M4.5e1f session 1 (2026-12-26 and 27)
 
 - **Compare a green log's START with the time of the file's last edit.** A whole lint run of 33 minutes was green and had loaded the lint five minutes before its last change; counsel found it. A script that takes checksums before and after the run settles it (`tools/lintfinal2.sh`).

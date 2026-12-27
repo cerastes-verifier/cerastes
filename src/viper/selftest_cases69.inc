@@ -969,22 +969,32 @@ void define_ro_cases()
         k.done(f);
     };
     // ---- K1: what a read-only block is ----
+    // record 0078 item 7 lifted the shapes of these five (they were refusals of their element kind); each pins that a value that is not known is refused in that shape
     rc("rorej_k1_bool", k1,
        [=](Kit& k)
        {
            Global* g {k.prog.add_global("K", k.prog.array_of(k.bl, 2U), k.at(), nullptr)};
+           GlobalLeaf l;
+           l.kind = GlobalInit::Unknown;
+           g->elems.push_back(l);
            g->read_only = true;
        });
     rc("rorej_k1_enum", k1,
        [=](Kit& k)
        {
            Global* g {k.prog.add_global("K", k.prog.array_of(k.en("E", 32, true, "0", "2"), 2U), k.at(), nullptr)};
+           GlobalLeaf l;
+           l.kind = GlobalInit::Unknown;
+           g->elems.push_back(l);
            g->read_only = true;
        });
     rc("rorej_k1_pointer_elem", k1,
        [=](Kit& k)
        {
            Global* g {k.prog.add_global("K", k.prog.array_of(k.ptr(k.i32), 2U), k.at(), nullptr)};
+           GlobalLeaf l;
+           l.kind = GlobalInit::Unknown;
+           g->elems.push_back(l);
            g->read_only = true;
        });
     rc("rorej_k1_struct_elem", k1,
@@ -992,12 +1002,22 @@ void define_ro_cases()
        {
            StructType* S {k.strukt("S", {{"x", k.i32}})};
            Global* g {k.prog.add_global("K", k.prog.array_of(k.st(S), 2U), k.at(), nullptr)};
+           GlobalLeaf x;
+           x.kind = GlobalInit::Unknown;
+           GlobalLeaf l;
+           l.leaves.push_back(x);
+           g->elems.push_back(l);
            g->read_only = true;
        });
     rc("rorej_k1_row", k1,
        [=](Kit& k)
        {
            Global* g {k.prog.add_global("K", k.prog.array_of(k.prog.array_of(k.i32, 2U), 2U), k.at(), nullptr)};
+           GlobalLeaf c;
+           c.kind = GlobalInit::Unknown;
+           GlobalLeaf l;
+           l.elems.push_back(c);
+           g->elems.push_back(l);
            g->read_only = true;
        });
     rc("rorej_k1_unknown_value", k1,

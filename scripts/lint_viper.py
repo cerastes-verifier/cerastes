@@ -3009,12 +3009,13 @@ def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str],
             for g, b in (read_only or {}).items():
                 # a read-only block's group was read by `lint_read_only` (record 0075 item 11): to this rule it is an array global of its `n` cells, a `const` structure a structure global of its leaves (record 0078 item 5)
                 if g in gbs and g not in rows and g not in srows and g not in arows:
-                    if b.leaves:
+                    if b.const_object and b.chains:
                         srows[g] = (d.line, [(leaf.path, leaf.suffix, m.group("g") if (m := re.fullmatch(r"loc\((?P<g>GB_[\w$']+)\(\),0\)", leaf.values[0])) else None)
                                              for leaf in b.leaves if leaf.count is None])
                         sarrs[g] = {leaf.path: (d.line, leaf.suffix, leaf.count, []) for leaf in b.leaves if leaf.count is not None}
+                        sarrs[g].update({u.base: (d.line, u.families[0].suffix, u.n, []) for u in b.units})
                     else:
-                        arows[g] = (d.line, b.suffix, b.n, [])
+                        arows[g] = (d.line, b.units[0].families[0].suffix if b.units else b.suffix, b.n, [])
             # the facts follow the rows: with a row that is wrong or missing the expected facts are unknown, and the row is the problem
             missing = [g for g in gbs if g not in rows and g not in srows and g not in arows]
             facts_atoms = None if row_problems or missing or not gbs else global_facts_atoms_of(
@@ -3036,9 +3037,11 @@ def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str],
         addrs += [(g, ln, suffix, target) for g, (ln, leaves) in srows.items() for _c, suffix, target in leaves if target is not None]
         addrs += [(g, eln, suffix, target) for g, (_l, suffix, _n, elems) in arows.items() for eln, target in elems if target is not None]
         addrs += [(g, eln, v[1], target) for g, arrs in sarrs.items() for v in arrs.values() for eln, target in v[3] if target is not None]
+        addrs += [(g, d.line, fam.suffix, tm.group(1)) for g, b in (read_only or {}).items() for u in b.units for listed in u.values for fam, vals in zip(u.families, listed) if fam.suffix.startswith("ptr_")
+                  for v in vals if (tm := re.fullmatch(r"loc\((GB_[\w$']+)\(\),0\)", v)) is not None]
         for g, ln, suffix, target in addrs:
             pointee = suffix[len("ptr_"):]
-            if read_only is not None and target in read_only and read_only[target].subject:
+            if read_only is not None and target in read_only and read_only[target].const_object:
                 add(ln, f"the row of `{g}` holds the address of the `const` object `{target}`: a global whose value is the address of a read-only scalar or structure is not built (record 0078 items 9 and 11)")
             elif target in rows:
                 if rows[target][1] != pointee:
@@ -12041,12 +12044,15 @@ def _landing_scope_exits(src: Source, d: Decl, x: str, at: int, landings: Landin
 # is one of two shapes.  (The freeze of a local declared directly in a `switch` body, whose one exit stands behind the break label, is also lowered before
 # each `goto l_brk__<n>` above it in the text.)  (1) The freeze: once for each local the method allocates (a parameter's copy is allocated like any local), in the block of the
 # allocation, the whole of the allocation's cells, one `exhale acc(R.v_T, write / 2) && acc(R.d_T, write / 2)` per scalar cell and one call `fz_arr_T(r, N)` per array leaf (read as the two ranges `[0, N)` of
-# `v_T` and `d_T` over the block of `r`), never the liveness cell, behind the rows that state the cells are held at `write` (category `internal`).  Every statement and row of these shapes is read whole: a
+# `v_T` and `d_T` over the block of `r`) or, for an array of rows or of structures, one call `fz_sarr_E(r, N)` (read as, for every cell leaf of the element as the allocation states it, the value and the flag
+# over all `N` elements; `FzMethod.call_elems`), never the liveness cell, behind the rows that state the cells are held at `write` (category `internal`).  Every statement and row of these shapes is read whole: a
 # conjunct is one `acc(..)`, a disjunct one comparison of one field's amount.  Between the allocation and the declaration's freeze each cell is stored once at most, the elements of an array are written as an
 # initializer writes them (its one zero fill first, then element 0, 1, 2 and so on) and no address of the local leaves it: a temporary bound to one is bound once
 # (`_initialization_problem`): a freeze that stood behind a later store would leave that store unchecked.  (2) The exits of a frozen local behind its freeze (by the place of the jump, not of a landing):
 # the whole allocation at `write / 2`, the liveness cell whole, and the rows before the exit state the same amounts.  Exits and loop rows over a frozen local's whole array before the freeze are today's, at
-# `write`.  A quantified `exhale` at `write / 2` is a run of a frozen array's scope exit and no freeze.  An accepted line is rewritten to its form without the amount (the freeze lines are blanked), so every other rule reads the text of a program without a freeze; the lines that fail are reported and
+# `write`.  A quantified `exhale` at `write / 2` is a run of a frozen array's scope exit and no freeze.  An exit of an array of rows or of structures also states, for every value leaf, that EVERY cell is held at exactly
+# `write / 2` (`perm(L.v_T) == write / 2` over all elements and, for a row or an array member, all its cells): that row is what catches a freeze that covers too little.  A `fz_sarr_E` stands only as the
+# text generated from the leaves of the element of an array it is called on (`freeze_sarr_text`): the allocation's leaf list, never the printed method's.  An accepted line is rewritten to its form without the amount (the freeze lines are blanked), so every other rule reads the text of a program without a freeze; the lines that fail are reported and
 # left as they are.  One more place states the half: a loop's written `reads` atom takes at most the share of what its pointer's cell holds at the entry, where a cell of that field was frozen before the loop
 # (`_share_snapshots`); such a snapshot is read below as the plain `perm(..)`.  What the text cannot show: that a frozen local is exactly a `const` object (internal/notes/s9.md).
 FREEZE_AMOUNT = "write/2"
@@ -12067,13 +12073,18 @@ FZ_FIRST_CELL_RE = re.compile(r"^loc\(block_of\((?P<e>.+)\),0\)\.(?P<f>v_[\w$']+
 FZ_HALF_PERM_RE = re.compile(r"\(\s*write\s*/\s*2\s*\)")
 FZ_HALF_ACC_RE = re.compile(r",\s*write\s*/\s*2\s*\)")
 FZ_METHOD_PREFIX = "fz_arr_"
+FZ_SARR_PREFIX = "fz_sarr_"
 FZ_TEMP_WORD_RE = re.compile(r"(?:t|fz)__[0-9]+")
 FZ_FIELD_READ_RE = re.compile(r"\.(?:[vd]_[\w$']+|lv|tok)(?![\w$'])")
 FZ_ASSIGN_RE = re.compile(r"^(?P<lhs>[A-Za-z_][\w$']*) := (?P<e>.+)$")
 # a statement that is one call of a method, with or without targets
 FZ_ANY_CALL_RE = re.compile(r"^(?:[A-Za-z_][\w$']*(?:, [A-Za-z_][\w$']*)* := )?(?P<m>[A-Za-z_][\w$']*)\((?P<args>.*)\)$")
-FZ_METHOD_WORD_RE = re.compile(r"(?<![\w$'.])fz_arr_[\w$']*\s*\(")
-FZ_CALL_RE = re.compile(r"^fz_arr_(?P<t>[\w$']+)\((?P<r>[A-Za-z_][\w$']*), (?P<n>[0-9]+)\)$")
+FZ_METHOD_WORD_RE = re.compile(r"(?<![\w$'.])fz_(?:arr|sarr)_[\w$']*\s*\(")
+FZ_CALL_RE = re.compile(r"^fz_(?P<k>arr|sarr)_(?P<t>[\w$']+)\((?P<r>[A-Za-z_][\w$']*), (?P<n>[0-9]+)\)$")
+# the head of a quantified row over a leaf of the elements of an array of rows or of structures, and the two kinds of layer of its trigger (`fz_elem_row`)
+FZ_ELEM_HEAD_RE = re.compile(r"^forall k: Int(?P<two>, j: Int)? :: \{ (?P<trigger>[^{}]*?) \} (?P<body>.*)$", re.S)
+FZ_ELEM_LAYER_RE = re.compile(r"^loc\(member\((?P<e>.+),(?P<m>[0-9]+)\),(?P<i>[0-9]+|j)\)$")
+FZ_ELEM_SLOT_RE = re.compile(r"^loc\((?P<b>.+),k\)$")
 FZ_SHARE_SNAPSHOT_RE = re.compile(r"^(?P<lhs>aw_(?P<k>[vd])(?P<atom>[0-9]+__[0-9]+)) := (?P<e>.+) \? \(write / 2\) : perm\((?P<l>.+\.(?P<f>[vd])_[\w$']+)\)$")
 
 
@@ -12102,22 +12113,154 @@ def freeze_method_problem(src: Source, d: Decl) -> str | None:
     return None
 
 
-def is_pinned_freeze(src: Source, d: Decl | None) -> bool:
-    """Whether `d` is a `fz_arr_<t>` with exactly the pinned text: only such a method is kept from the older rules (the global facts, the shapes of a quantified row, the rows at `label l_end`), by its clauses and
-    not by its name."""
-    return d is not None and d.kind == "method" and d.name.startswith(FZ_METHOD_PREFIX) and freeze_method_problem(src, d) is None
+def fz_member_cell(recv: str) -> str:
+    """The squashed receiver `recv` with every decayed array member `loc(block_of(P), offset_of(P) + J)`, `P` its first slot `loc(member(S, m), 0)` and J a literal, written as `loc(member(S, m), J)`: the same cell
+    by the axioms of `domain Block` (`block_of(loc(b, i)) == b`, `offset_of(loc(b, i)) == i`).  Read through the chains of `loc(member(..), I)` and of the form itself; every other text is left as it is."""
+    if (m := FZ_ELEM_LAYER_RE.match(recv)) is not None:
+        return f"loc(member({fz_member_cell(m.group('e'))},{m.group('m')}),{m.group('i')})"
+    if not recv.startswith("loc(block_of(") or _group_end(recv, 3) != len(recv) - 1:
+        return recv
+    args = _split_top(recv[4:-1], ",")
+    if len(args) != 2 or not args[0].startswith("block_of(") or _group_end(args[0], 8) != len(args[0]) - 1:
+        return recv
+    first = args[0][9:-1]
+    index = re.fullmatch(re.escape(f"offset_of({first})") + r"\+(?P<j>[0-9]+)", args[1])
+    if index is None:
+        return recv
+    member = FZ_ELEM_LAYER_RE.match(fz_member_cell(first))
+    if member is None or member.group("i") != "0":
+        return recv
+    return f"loc(member({member.group('e')},{member.group('m')}),{index.group('j')})"
 
 
-def lint_freeze_methods(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
-    """Each `fz_arr_<t>` of the file is the pinned method, stands once, and is there only if some statement calls it."""
-    methods = [d for d in decls if d.kind == "method" and d.name.startswith(FZ_METHOD_PREFIX)]
+class FzElem(NamedTuple):
+    """A quantified row over one cell leaf of every element of an array of rows or of structures (`fz_elem_row`)."""
+    base: str  # the block the elements are slots of, squashed: `block_of(x)` or `member(x,m)`
+    steps: tuple[int, ...]  # the member indices from the element's slot to the leaf, outermost first (a row: `(0,)`)
+    hi: str  # the count of the elements
+    inner: str | None  # the count of the cells of a row or of an array member (the second binder `j`), None for a single cell
+    recv: str  # the trigger, squashed: the cell the row speaks of
+    cons: str  # the consequent, one wrap stripped, squashed
+
+
+def fz_elem_row(rest: str) -> FzElem | None:
+    """What follows `assert`, `exhale`, `invariant` or `ensures` as `forall k: Int[, j: Int] :: { L } (range) ==> BODY` where `L` is the cell of a leaf of the element `loc(B, k)`: one `loc(member(.., m), 0)` for each
+    member step down from the slot (the last one `loc(member(.., m), j)` under the second binder) and the range is `0 <= k < HI` (`&& 0 <= j < C`).  None for any other text."""
+    head = FZ_ELEM_HEAD_RE.match(rest.strip())
+    if head is None:
+        return None
+    two = head.group("two") is not None
+    trigger = _squash(head.group("trigger"))
+    cur, steps, want = trigger, [], "j" if two else "0"
+    while (lm := FZ_ELEM_LAYER_RE.match(cur)) is not None:
+        if lm.group("i") != want:
+            return None
+        steps.insert(0, int(lm.group("m")))
+        cur, want = lm.group("e"), "0"
+    slot = FZ_ELEM_SLOT_RE.match(cur)
+    if slot is None or not steps:
+        return None
+    parts = _split_top(head.group("body"), "==>")
+    if len(parts) != 2:
+        return None
+    try:
+        ante = [_squash(x) for x in _flatten_and(parts[0])]
+    except ValueError:
+        return None
+    if len(ante) != (4 if two else 2):
+        return None
+    hi = re.fullmatch(r"k<(?P<hi>[^<>=]+)", ante[1])
+    if ante[0] != "0<=k" or hi is None:
+        return None
+    inner = None
+    if two:
+        cm = re.fullmatch(r"j<(?P<c>[1-9][0-9]*)", ante[3])
+        if ante[2] != "0<=j" or cm is None:
+            return None
+        inner = cm.group("c")
+    return FzElem(slot.group("b"), tuple(steps), hi.group("hi"), inner, trigger, _squash(_strip_wrap(parts[1])))
+
+
+def fz_elem_acc(row: FzElem) -> FzAcc | None:
+    """The consequent of `row` when it is one `acc` of the row's own cell."""
+    cons = row.cons
+    if not cons.startswith("acc(") or _group_end(cons, 3) != len(cons) - 1:
+        return None
+    got = fz_accs(cons)
+    return got[0] if got is not None and len(got) == 1 and got[0].recv == row.recv else None
+
+
+# the leaves of an element as `fz_sarr_E` halves them: (the member steps, the cell suffix, the count of the second binder or None), in the allocation's order
+FzShape = tuple
+
+
+def freeze_sarr_text(name: str, shape: FzShape) -> list[str]:
+    """`method <name>` as the lowering writes the freeze of an array of rows or of structures (record 0078 item 2), line by line, GENERATED from the leaves of the element (`shape`): for every leaf, over every element
+    (and every cell of a row or array member) `write` of the value and the flag is taken and half of each comes back with the cell's value; all `requires` come first, then all halves, then all values; an empty
+    `decreases` and a body with no statement (Silicon proves it from that body)."""
+    takes: list[str] = []
+    halves: list[str] = []
+    values: list[str] = []
+    for steps, t, inner in shape:
+        recv = "loc(block_of(r), k)"
+        for i, m in enumerate(steps):
+            recv = f"loc(member({recv}, {m}), {'j' if inner is not None and i == len(steps) - 1 else '0'})"
+        if inner is None:
+            over = f"forall k: Int :: {{ {recv} }} ((0 <= k) && (k < n)) ==> "
+        else:
+            over = f"forall k: Int, j: Int :: {{ {recv} }} (((0 <= k) && (k < n)) && ((0 <= j) && (j < {inner}))) ==> "
+        fields = (f"v_{t}", f"d_{t}")
+        takes += [f"  requires {over}acc({recv}.{f})" for f in fields]
+        halves += [f"  ensures {over}acc({recv}.{f}, write / 2)" for f in fields]
+        values += [f"  ensures {over}({recv}.{f} == old({recv}.{f}))" for f in fields]
+    return [f"method {name}(r: Ref, n: Int)", *takes, *halves, *values, "  decreases", "{", "}"]
+
+
+def freeze_sarr_problem(src: Source, d: Decl, shapes: list[FzShape]) -> tuple[str | None, FzShape | None]:
+    """(why the method `d`, whose name starts `fz_sarr_`, is not the pinned freeze of an array of rows or of structures, None) or (None, the leaves whose generated text it is).  `shapes`: the leaves of the element of
+    each array the unit calls it on, read from that array's allocation."""
+    if trusted_tag(src, d.line) is not None:
+        return "it has a trusted-contract tag: nothing about it is trusted", None
+    if not shapes:
+        return "no call of it is over an array of rows or of structures whose allocation the lint reads", None
+    sfx = d.name[len(FZ_SARR_PREFIX):]
+    got = [src.code[n - 1].rstrip() for n in range(d.line, d.end_line + 1) if src.code[n - 1].strip()]
+    why = "its name is not that of the element it is called on (`fz_sarr_row_<cell>_<count>` for a row, `fz_sarr_struct_..` for a structure)"
+    for shape in shapes:
+        row = len(shape) == 1 and shape[0][0] == (0,) and shape[0][2] is not None and sfx == f"row_{shape[0][1]}_{shape[0][2]}"
+        if not (row or sfx.startswith("struct_")):
+            continue
+        want = freeze_sarr_text(d.name, shape)
+        if got == want:
+            return None, shape
+        k = next((i for i, (a, b) in enumerate(zip(got, want)) if a != b), min(len(got), len(want)))
+        why = ("its text is not the one generated from the leaves of its element's allocation: expected " + (f"`{want[k].strip()}`" if k < len(want) else "no further line")
+               + (f", found `{got[k].strip()}`" if k < len(got) else ", and the declaration ends before it"))
+    return why, None
+
+
+def is_pinned_freeze(src: Source, d: Decl | None, shapes: list[FzShape] | None = None) -> bool:
+    """Whether `d` is a `fz_arr_<t>` with exactly the pinned text, or a `fz_sarr_E` with exactly the text generated from the leaves of an array it is called on (`shapes`): only such a method is kept from the older
+    rules (the global facts, the shapes of a quantified row, the rows at `label l_end`), by its clauses and not by its name."""
+    if d is None or d.kind != "method":
+        return False
+    if d.name.startswith(FZ_SARR_PREFIX):
+        return freeze_sarr_problem(src, d, shapes or [])[0] is None
+    return d.name.startswith(FZ_METHOD_PREFIX) and freeze_method_problem(src, d) is None
+
+
+def lint_freeze_methods(src: Source, decls: list[Decl], add: Callable[[int, str], None], shapes: dict[str, list[FzShape]]) -> None:
+    """Each `fz_arr_<t>` and `fz_sarr_E` of the file is the pinned method, stands once, and is there only if some statement calls it."""
+    methods = [d for d in decls if d.kind == "method" and d.name.startswith((FZ_METHOD_PREFIX, FZ_SARR_PREFIX))]
     if not methods:
         return
     called = {m.group().rstrip("( \t") for d in decls if d.kind == "method" and d.has_body for n in range(d.body_line, d.end_line + 1) for m in FZ_METHOD_WORD_RE.finditer(src.code[n - 1])}
     seen: set[str] = set()
     for d in methods:
-        why = freeze_method_problem(src, d)
-        if why is not None:
+        why = freeze_sarr_problem(src, d, shapes.get(d.name, []))[0] if d.name.startswith(FZ_SARR_PREFIX) else freeze_method_problem(src, d)
+        if why is not None and d.name not in called:
+            add(d.line, f"`method {d.name}` that no statement calls: a program without a frozen array of this element type does not carry it (record 0078 item 2)")
+        elif why is not None:
             add(d.line, f"`method {d.name}` is not the freeze of an array of record 0078 item 2: {why}")
         elif d.name in seen:
             add(d.line, f"a second `method {d.name}`: the freeze of an array stands once for each element cell type (record 0078 item 2)")
@@ -12129,7 +12272,9 @@ def lint_freeze_methods(src: Source, decls: list[Decl], add: Callable[[int, str]
 class FreezeView(NamedTuple):
     rewritten: dict[int, str]
     rows: set[int]  # the freezes' own rows (category `internal`): read here, blanked for the older rules, and their marked entries are this rule's
-    methods: frozenset[str]  # the pinned `fz_arr_<t>`s: read here by their whole text, blanked in the view, and no method of the older rules (a call of one still takes its map entry)
+    methods: frozenset[str]  # the pinned `fz_arr_<t>`s and `fz_sarr_E`s: read here by their whole text, blanked in the view, and no method of the older rules (a call of one still takes its map entry)
+    lines: frozenset[int]  # the first lines of those declarations (another declaration of one of the names is none of them)
+    cells: set[int]  # the exits' accepted rows over every cell of a value leaf (`perm(..) == write / 2`): read whole here
 
     def view(self, src: Source) -> Source:
         if not self.rewritten:
@@ -12227,10 +12372,11 @@ def fz_comparison(term: str, op: str) -> tuple[str, str] | None:
 class FzMethod:
     """One method body as `lint_freezes` reads it: its statements by line, the blocks around each, the locals it allocates and the definitions of its temporaries."""
 
-    def __init__(self, src: Source, d: Decl, by_name: dict[str, Decl]) -> None:
+    def __init__(self, src: Source, d: Decl, by_name: dict[str, Decl], sarr: dict[str, FzShape] | None = None) -> None:
         self.d = d
         self.raw = src.code
-        self.freezers = {name[len(FZ_METHOD_PREFIX):] for name, decl in by_name.items() if is_pinned_freeze(src, decl)}
+        self.freezers = {name[len(FZ_METHOD_PREFIX):] for name, decl in by_name.items() if name.startswith(FZ_METHOD_PREFIX) and is_pinned_freeze(src, decl)}
+        self.sarr = sarr or {}  # the pinned `fz_sarr_E`s of the unit: name -> the leaves whose generated text each is
         self.methods = frozenset(by_name)  # what a statement can call; a domain's function (`loc`) is no call
         self.text = {n: src.code[n - 1].strip() for n in range(d.body_line, d.end_line + 1)}
         self.lines = [n for n, t in self.text.items() if t]
@@ -12244,10 +12390,13 @@ class FzMethod:
             elif (m := FZ_ALLOC_RE.match(self.text[n])) is not None:
                 allocs.setdefault(m.group("x"), []).append((n, m.group("f"), _squash(m.group("a"))))
         self.alloc = {x: a[0] for x, a in allocs.items() if len(a) == 1}
-        self.leaves: dict[str, frozenset | None] = {x: self._leaves(by_name.get(f), arg, src) for x, (_n, f, arg) in self.alloc.items()}
+        # per local, the leaves of the elements of its arrays of rows and of structures, in the allocation's order: (the block, the member steps, the field, the count, the second binder's count)
+        self.elems: dict[str, list[tuple[str, tuple[int, ...], str, str, str | None]]] = {}
+        self.leaves: dict[str, frozenset | None] = {x: self._leaves(by_name.get(f), arg, src, self.elems.setdefault(x, [])) for x, (_n, f, arg) in self.alloc.items()}
 
-    def _leaves(self, alloc: Decl | None, arg: str, src: Source) -> frozenset | None:
-        """What the trusted allocation `alloc` gives, rooted at `r`: ("cell", R, field) and ("range", B, field, lo, hi); None when the lint cannot read it (an array of rows or of structures, a matrix)."""
+    def _leaves(self, alloc: Decl | None, arg: str, src: Source, elems: list) -> frozenset | None:
+        """What the trusted allocation `alloc` gives, rooted at `r`: ("cell", R, field), ("range", B, field, lo, hi) and ("elem", B, steps, field, count, inner) (a leaf of every element of an array of rows or of
+        structures, `elems` in the allocation's order); None when the lint cannot read it (a matrix of matrices, an element with a matrix member)."""
         if alloc is None or alloc.has_body:
             return None
         out: set = set()
@@ -12259,7 +12408,19 @@ class FzMethod:
             if rest.lstrip("(").startswith("forall"):
                 q = fz_quant(rest)
                 if q is None:
-                    return None
+                    e = fz_elem_row(rest)
+                    a = None if e is None else fz_elem_acc(e)
+                    if a is None:
+                        # a row with no permission (a length fact, a flag) has nothing to halve; one with a permission that is not read makes the allocation unreadable
+                        if "acc(" in rest:
+                            return None
+                        continue
+                    if a.amount is not None:
+                        return None
+                    hi = arg if e.hi == "n" else e.hi
+                    out.add(("elem", e.base, e.steps, a.field, hi, e.inner))
+                    elems.append((e.base, e.steps, a.field, hi, e.inner))
+                    continue
                 if q.acc is None:
                     if "acc(" in rest:
                         return None
@@ -12323,10 +12484,50 @@ class FzMethod:
         for _ in range(8):
             if recv in self.alloc:
                 return recv
+            recv = fz_member_cell(recv)
             m = FZ_LOC_MEMBER_RE.match(recv) or FZ_LOC_BLOCK_RE.match(recv)
             if m is None:
                 return None
             recv = self.resolve(m.group("e"), at)
+        return None
+
+    def element_slot(self, recv: str, x: str, at: int) -> tuple[str, int] | None:
+        """(the block rooted at `r`, K) of a receiver that is the slot K, a literal, of an array of `x`: `loc(block_of(X), offset_of(X) + K)` of an array local or `loc(member(E, m), K)` of a structure's array member."""
+        if (bm := FZ_LOC_BLOCK_RE.match(recv)) is not None:
+            im = re.fullmatch(r"offset_of\((?P<e>.+)\)\+(?P<i>[0-9]+)", bm.group("i"))
+            inner = self.cell(bm.group("e"), at)
+            if im is None or im.group("e") != bm.group("e") or inner is None or inner != (x, "r"):
+                return None
+            return "block_of(r)", int(im.group("i"))
+        if (mm := FZ_LOC_MEMBER_RE.match(recv)) is not None:
+            inner = self.cell(mm.group("e"), at)
+            if inner is None or inner[0] != x or re.fullmatch(r"[0-9]+", mm.group("i")) is None:
+                return None
+            return f"member({inner[1]},{mm.group('k')})", int(mm.group("i"))
+        return None
+
+    def elem_store(self, x: str, recv: str, field: str, at: int) -> tuple | None:
+        """(block, (steps, field), position) of the store into a cell of an element of an array of rows or of structures of `x`, by constant indices; None when `recv` is none of them.  The position is (the element,
+        the leaf's place in the allocation's order, the cell of a row or array member, value before flag): what an initializer writes in increasing order."""
+        rows = self.elems.get(x, [])
+        cur, steps, leaf_index = fz_member_cell(recv), [], 0
+        for depth in range(8):
+            if (lm := FZ_ELEM_LAYER_RE.match(cur)) is None or lm.group("i") == "j":
+                return None
+            if depth == 0:
+                leaf_index = int(lm.group("i"))
+            elif lm.group("i") != "0":
+                return None
+            steps.insert(0, int(lm.group("m")))
+            cur = lm.group("e")
+            if (slot := self.element_slot(cur, x, at)) is None:
+                continue
+            block, element = slot
+            value = "v_" + field[2:]
+            mine = [e for e in rows if e[0] == block and e[2].startswith("v_")]
+            for rank, (_b, its, name, hi, inner) in enumerate(mine):
+                if its == tuple(steps) and name == value and hi.isdigit() and element < int(hi) and (leaf_index < int(inner) if inner is not None else leaf_index == 0):
+                    return (block, (tuple(steps), field), (element, rank, leaf_index, 0 if field.startswith("v_") else 1))
         return None
 
     def keys_of(self, code: str, at: int) -> list[tuple[str, tuple, str | None]] | None:
@@ -12335,7 +12536,12 @@ class FzMethod:
         rest = code.split(" ", 1)[1] if " " in code else ""
         if rest.lstrip("(").startswith("forall"):
             q = fz_quant(rest)
-            if q is None or q.acc is None:
+            if q is None:
+                e = fz_elem_row(rest)
+                a = None if e is None else fz_elem_acc(e)
+                got = None if a is None else self.block(e.base, at)
+                return None if got is None else [(got[0], ("elem", got[1], e.steps, a.field, e.hi, e.inner), a.amount)]
+            if q.acc is None:
                 return None
             got = self.block(q.base, at)
             if got is None:
@@ -12364,17 +12570,39 @@ class FzMethod:
             out.append((c[0], ("cell", c[1], a.field), a.amount))
         return out
 
-    def call_keys(self, at: int) -> list[tuple[str, tuple, str | None]] | None:
-        """(X, the leaf, `write / 2`) of the call `fz_arr_T(r, N)` of line `at`: the two ranges `[0, N)` of `v_T` and `d_T` over the block of `r`, which is an allocated local or the `fz__` temporary, bound once, that
-        names a structure's array member.  None for any other call of a method of that name, and where the unit's `fz_arr_T` is not the pinned one."""
-        cm = FZ_CALL_RE.match(self.text[at])
-        if cm is None or cm.group("t") not in self.freezers:
-            return None
+    def _freeze_block(self, cm: re.Match, at: int) -> tuple[str, str] | None:
+        """(X, the block rooted at `r`) that a freeze call's first argument names: an allocated local, or the `fz__` temporary, bound once, that names a structure's array member."""
         r = cm.group("r")
         if r not in self.alloc and not (FZ_OWN_TEMP_RE.fullmatch(r) and len(self.temps.get(r, [])) == 1):
             return None
-        got = self.block(f"block_of({r})", at)
-        if got is None:
+        return self.block(f"block_of({r})", at)
+
+    def call_elems(self, at: int) -> tuple[str, str, FzShape, str] | None:
+        """(X, the block rooted at `r`, the leaves of its elements, N) of the call `fz_sarr_E(r, N)` of line `at`: the leaves are those the allocation of `X` states for that block, the value and the flag of each."""
+        cm = FZ_CALL_RE.match(self.text[at])
+        if cm is None or cm.group("k") != "sarr" or (got := self._freeze_block(cm, at)) is None:
+            return None
+        rows = [e for e in self.elems.get(got[0], []) if e[0] == got[1]]
+        values = tuple((steps, field[2:], inner) for _b, steps, field, _hi, inner in rows if field.startswith("v_"))
+        flags = tuple((steps, field[2:], inner) for _b, steps, field, _hi, inner in rows if field.startswith("d_"))
+        if not values or values != flags or len({hi for _b, _s, _f, hi, _i in rows}) != 1:
+            return None
+        return got[0], got[1], values, cm.group("n")
+
+    def call_keys(self, at: int) -> list[tuple[str, tuple, str | None]] | None:
+        """(X, the leaf, `write / 2`) of the call `fz_arr_T(r, N)` of line `at`: the two ranges `[0, N)` of `v_T` and `d_T` over the block of `r`, which is an allocated local or the `fz__` temporary, bound once, that
+        names a structure's array member.  Of `fz_sarr_E(r, N)`: the value and the flag of every leaf of the elements of `r`'s array, over `[0, N)`.  None for any other call of a method of that name, and where
+        the unit's method is not the pinned one of those leaves."""
+        cm = FZ_CALL_RE.match(self.text[at])
+        if cm is None:
+            return None
+        if cm.group("k") == "sarr":
+            elems = self.call_elems(at)
+            if elems is None or self.sarr.get(FZ_SARR_PREFIX + cm.group("t")) != elems[2]:
+                return None
+            x, block, shape, n = elems
+            return [(x, ("elem", block, steps, f"{f}_{t}", n, inner), FREEZE_AMOUNT) for steps, t, inner in shape for f in ("v", "d")]
+        if cm.group("t") not in self.freezers or (got := self._freeze_block(cm, at)) is None:
             return None
         return [(got[0], ("range", got[1], f"{f}_{cm.group('t')}", "0", cm.group("n")), FREEZE_AMOUNT) for f in ("v", "d")]
 
@@ -12382,7 +12610,18 @@ class FzMethod:
         """(X, the leaf, the amount claimed held) of the permission an `assert` states: a marked range row, `!((perm(R.f) != a) || ...)` or `perm(lvloc(..).lv) == write`."""
         rest = code[len("assert "):]
         if rest.lstrip("(").startswith("forall"):
-            return self.keys_of(code, at) or []
+            if (keys := self.keys_of(code, at)) is not None:
+                return keys
+            # the exact share of EVERY cell of one value leaf of an array of rows or of structures (record 0078 item 2): `forall .. ==> (perm(L.v_T) == write / 2)`
+            e = fz_elem_row(rest)
+            comparison = None if e is None else fz_comparison(e.cons, "==")
+            if comparison is None or not comparison[0].startswith(e.recv + ".v_") or re.fullmatch(r"v_[\w$']+", field := comparison[0][len(e.recv) + 1:]) is None:
+                return []
+            got = self.block(e.base, at)
+            if got is None:
+                return []
+            amount = _strip_wrap(comparison[1])
+            return [(got[0], ("exact_elem", got[1], e.steps, field, e.hi, e.inner), None if amount == "write" else amount)]
         terms: list[tuple[str, str]] = []
         if rest.startswith("!") and _one_group(rest[1:]):
             for term in _flatten_or(rest[1:]):
@@ -12450,21 +12689,33 @@ def lint_freezes(src: Source, decls: list[Decl], map_text: str | None, add: Call
         by_line.setdefault(e.vpr_line, []).append(e)
     rewritten: dict[int, str] = {}
     rows: set[int] = set()
-    lint_freeze_methods(src, decls, add)
-    pinned = [d for d in decls if is_pinned_freeze(src, d)]
+    cells: set[int] = set()
+    # the leaves each `fz_sarr_E` is called on, read from the allocation of each such array: what its text is generated from
+    shapes: dict[str, list[FzShape]] = {}
+    for d in decls:
+        if d.kind == "method" and d.has_body and any(FZ_SARR_PREFIX in src.code[n - 1] for n in range(d.body_line, d.end_line + 1)):
+            m = FzMethod(src, d, by_name)
+            for n in m.lines:
+                if (got := m.call_elems(n)) is not None:
+                    shapes.setdefault(FZ_SARR_PREFIX + FZ_CALL_RE.match(m.text[n]).group("t"), []).append(got[2])
+    lint_freeze_methods(src, decls, add, shapes)
+    sarr = {d.name: freeze_sarr_problem(src, d, shapes.get(d.name, []))[1] for d in decls if d.kind == "method" and d.name.startswith(FZ_SARR_PREFIX)}
+    sarr = {name: shape for name, shape in sarr.items() if shape is not None}
+    pinned = [d for d in decls if is_pinned_freeze(src, d, shapes.get(d.name))]
     for d in decls:
         if d.kind == "method" and d.has_body:
-            _method_freezes(src, d, by_name, by_line, add, rewritten, rows)
+            _method_freezes(src, d, by_name, by_line, add, rewritten, rows, sarr, cells)
     for d in pinned:
         rewritten.update({n: "" for n in range(d.line, d.end_line + 1)})
-    return FreezeView(rewritten, rows, frozenset(d.name for d in pinned))
+    return FreezeView(rewritten, rows, frozenset(d.name for d in pinned), frozenset(d.line for d in pinned), cells)
 
 
-def _method_freezes(src: Source, d: Decl, by_name: dict[str, Decl], by_line: dict[int, list[MapEntry]], add: Callable[[int, str], None], rewritten: dict[int, str], read: set[int]) -> None:
+def _method_freezes(src: Source, d: Decl, by_name: dict[str, Decl], by_line: dict[int, list[MapEntry]], add: Callable[[int, str], None], rewritten: dict[int, str], read: set[int],
+                    sarr: dict[str, FzShape], cells: set[int]) -> None:
     lines = [src.code[n - 1].strip() for n in range(d.body_line, d.end_line + 1)]
     if not any(re.search(r"(?<![\w$'])write\s*/", t) or (t.startswith("exhale ") and fz_partial(t)) or FZ_METHOD_WORD_RE.search(t) for t in lines):
         return
-    m = FzMethod(src, d, by_name)
+    m = FzMethod(src, d, by_name, sarr)
     exhales = [n for n in m.lines if m.text[n].startswith("exhale ")]
     calls = {n for n in m.lines if FZ_METHOD_WORD_RE.search(m.text[n])}
     keys: dict[int, list | None] = {n: m.keys_of(m.text[n], n) for n in exhales}
@@ -12499,8 +12750,8 @@ def _method_freezes(src: Source, d: Decl, by_name: dict[str, Decl], by_line: dic
         k = keys[n]
         roots = {x for x, _l, _a in k} if k else set()
         if len(roots) != 1 or any(a != FREEZE_AMOUNT for _x, _l, a in k):
-            add(n, "a call of a `fz_arr_` method is the freeze of one `const` array and nothing else: `fz_arr_T(r, N)` of the unit's own method, `r` the array's first slot and `N` a literal "
-                   "(record 0078 items 2 and 13)" if n in calls else
+            add(n, "a call of a `fz_arr_` method is the freeze of one `const` array and nothing else: `fz_arr_T(r, N)` (for rows and structures `fz_sarr_E(r, N)`) of the unit's own method, `r` the array's first "
+                   "slot and `N` a literal (record 0078 items 2 and 13)" if n in calls else
                    "an `exhale` with an amount below `write` is the freeze of one `const` local at `write / 2` or a scope exit of a frozen one, and nothing else (record 0078 items 2 and 13)")
             continue
         (x,) = roots
@@ -12561,7 +12812,7 @@ def _method_freezes(src: Source, d: Decl, by_name: dict[str, Decl], by_line: dic
     for x, runs in exits.items():
         for run in runs:
             if x in frozen:
-                _frozen_exit(m, x, run, keys, frozen, by_line, add, rewritten)
+                _frozen_exit(m, x, run, keys, frozen, by_line, add, rewritten, cells)
                 continue
             bad = [n for n in run if fz_partial(m.text[n])]
             if bad:
@@ -12582,7 +12833,7 @@ def _freeze_problem(m: FzMethod, x: str, group: list[int], keys: dict[int, list 
     at, chain = m.alloc[x][0], m.chains[m.alloc[x][0]]
     leaves = m.leaves[x]
     if leaves is None:
-        return "is of a local whose allocation the lint cannot read (an array of rows or of structures)"
+        return "is of a local whose allocation the lint cannot read"
     if any(n < at or (m.chains[n][:len(chain)] != chain if edge else m.chains[n] != chain) for n in group) or m.point(group[0]) != group[0]:
         return "does not stand in the block where the local's cells are allocated, below the allocation"
     if any(FZ_PLAIN_TEMP_RE.search(m.text[n]) for n in group):
@@ -12599,8 +12850,8 @@ def _freeze_problem(m: FzMethod, x: str, group: list[int], keys: dict[int, list 
 
         elif not (len(stmt) == 2 and stmt[0][1][0] == stmt[1][1][0] == "cell" and stmt[0][1][1] == stmt[1][1][1]
                   and stmt[0][1][2].startswith("v_") and stmt[1][1][2] == "d_" + stmt[0][1][2][2:] and len(_flatten_and(text[len("exhale "):])) == 2):
-            return ("has a statement that is not the value and the flag of one cell at `write / 2` (`exhale acc(R.v_T, write / 2) && acc(R.d_T, write / 2)`) or a call `fz_arr_T(r, N)` (a quantified `exhale` "
-                    "at `write / 2` is no freeze)")
+            return ("has a statement that is not the value and the flag of one cell at `write / 2` (`exhale acc(R.v_T, write / 2) && acc(R.d_T, write / 2)`) or a call `fz_arr_T(r, N)` / `fz_sarr_E(r, N)` (a "
+                    "quantified `exhale` at `write / 2` is no freeze)")
         given += [leaf for _x, leaf, _a in stmt]
     if len(given) != len(set(given)) or set(given) != leaves:
         return "does not give up the half of exactly the cells of the allocation, each once"
@@ -12651,6 +12902,7 @@ def _initialization_problem(m: FzMethod, x: str, main: list[int], freeze_lines: 
     whole: set[tuple] = set()  # the ranges a copy has written
     filled: set[str] = set()  # the arrays (their blocks) a zero fill has written
     following: dict[tuple, int] = {}  # (block, field) -> the element the next store writes
+    reached: dict[str, tuple] = {}  # an array of rows or of structures (its block) -> the position of its last store: an initializer writes forwards
     for n in m.lines:
         if not m.alloc[x][0] < n < main[0] or n in freeze_lines or n in calls:
             continue
@@ -12669,7 +12921,11 @@ def _initialization_problem(m: FzMethod, x: str, main: list[int], freeze_lines: 
             if key in stored or key[:2] in whole:
                 return f"stands behind line {n}, a second store into one cell of the local: the initialization has ended before it"
             stored.add(key)
-            if key[2] != "":
+            if isinstance(key[2], tuple):
+                if key[2] <= reached.get(key[0], ()):
+                    return f"stands behind line {n}, a store into an array of the local out of an initializer's order: its elements, their members and a row's cells are written forwards, and what is left out is zero-filled"
+                reached[key[0]] = key[2]
+            elif key[2] != "":
                 if key[2] != following.get(key[:2], 0):
                     return f"stands behind line {n}, a store into an array of the local out of an initializer's order: the elements are written 0, 1, 2 and so on, and what is left out is zero-filled"
                 following[key[:2]] = key[2] + 1
@@ -12694,7 +12950,7 @@ def _initialization_problem(m: FzMethod, x: str, main: list[int], freeze_lines: 
                 if any(mentions(a, n) for a in args[1:]):
                     return f"stands behind line {n}, which copies from the local"
                 got = m.block(f"block_of({_squash(args[0])})", n)
-                if got is None:
+                if got is None or any(e[0] == got[1] for e in m.elems.get(got[0], [])):
                     return f"stands behind the copy of line {n}, whose destination is not one of the local's arrays"
                 for f in ("v", "d"):
                     rng = (got[1], f"{f}_{name[len(ARR_COPY_PREFIX):]}")
@@ -12722,6 +12978,8 @@ def _stored_cell(m: FzMethod, x: str, recv: str, field: str, at: int) -> tuple |
     recv = m.resolve(recv, at)
     if (got := m.cell(recv, at)) is not None and got[0] == x and ("cell", got[1], field) in leaves:
         return (got[1], field, "")
+    if (elem := m.elem_store(x, recv, field, at)) is not None:
+        return elem
     if (bm := FZ_LOC_BLOCK_RE.match(recv)) is not None:
         im = re.fullmatch(r"offset_of\((?P<e>.+)\)\+(?P<i>[0-9]+)", bm.group("i"))
         inner = m.cell(bm.group("e"), at)
@@ -12741,7 +12999,8 @@ def _stored_cell(m: FzMethod, x: str, recv: str, field: str, at: int) -> tuple |
     return None
 
 
-def _frozen_exit(m: FzMethod, x: str, run: list[int], keys: dict[int, list | None], frozen: dict[str, int], by_line: dict[int, list[MapEntry]], add: Callable[[int, str], None], rewritten: dict[int, str]) -> None:
+def _frozen_exit(m: FzMethod, x: str, run: list[int], keys: dict[int, list | None], frozen: dict[str, int], by_line: dict[int, list[MapEntry]], add: Callable[[int, str], None], rewritten: dict[int, str],
+                 cells: set[int]) -> None:
     half = m.behind(x, frozen, run[0])
     want = FREEZE_AMOUNT if half else None
     amount_text = "`write / 2`" if half else "`write`"
@@ -12776,7 +13035,18 @@ def _frozen_exit(m: FzMethod, x: str, run: list[int], keys: dict[int, list | Non
         return
     exact: set[int] = set()
     if half:
-        for leaf in sorted(leaves):
+        # an array of rows or of structures: EVERY cell of every value leaf at exactly the share (record 0078 item 2): what a freeze that covers too little leaves at `write` fails there
+        for leaf in sorted(leaves, key=repr):
+            if leaf[0] == "elem" and leaf[3].startswith("v_"):
+                marked = [k for k, got, _a in mine if got == leaf]
+                rows = [k for k, got, a in mine if got == ("exact_elem", *leaf[1:]) and a == FREEZE_AMOUNT and len(found := by_line.get(k, [])) == 1 and found[0].category == "internal"]
+                if not marked or not rows or rows[0] < max(marked):
+                    add(run[0], f"the rows before a scope exit of the frozen local `{x}` {where} lack the exact share of every cell of a leaf of an array of rows or of structures "
+                                "(`forall .. :: perm(..v_T) == write / 2` over all elements and cells, category `internal`, behind the marked rows: record 0078 item 2)")
+                    return
+                exact.update(rows)
+                cells.update(rows)
+                continue
             if leaf[0] != "range" or not leaf[2].startswith("v_"):
                 continue
             marked = [k for k, got, _a in mine if got == leaf]
@@ -12931,7 +13201,7 @@ def _jumps_past(m: FzMethod, x: str, main: list[int], runs: list[list[int]]) -> 
                 continue
             if k in ends:
                 break
-            if not (t.startswith(("assert ", "exhale ", FZ_METHOD_PREFIX)) or FZ_TEMP_RE.match(t)):
+            if not (t.startswith(("assert ", "exhale ", FZ_METHOD_PREFIX, FZ_SARR_PREFIX)) or FZ_TEMP_RE.match(t)):
                 out.add(n)
                 break
         else:
@@ -16218,6 +16488,56 @@ def lint_copy_source_rows(src: Source, decls: list[Decl], add: Callable[[int, st
             if m.group("kw") != "assert" or guard is not None or q[2] or flag is None:
                 add(n, f"a row over the block of `{x}`, which an element copy's roots bind (the array leaf of an element, decision 0064 items 3, 12 and 17), is not the source's flags row "
                        "`assert forall k :: { loc(block_of(t), k) } 0 <= k && k < M ==> loc(block_of(t), k).d_<t>`: the root makes a place known for that row form only")
+
+
+RO_COPY_FLAG_RE = re.compile(r"^assert forall k: Int :: \{ loc\(block_of\((?P<t>t__[0-9]+)\), k\) \} \(\(0 <= k\) && \(k < (?P<n>[0-9]+)\)\) ==> loc\(block_of\((?P=t)\), k\)\.d_(?P<s>[\w$']+)$")
+
+
+def ro_copy_flag_rows(src: Source, decls: list[Decl], tagged: list[str]) -> set[int]:
+    """The lines of the flags row of a whole-array copy whose source is an array member of an element of a READ-ONLY array of structures (`struct p t; t = T[i];` over a `const` table; record 0078 item 7): the row
+    `assert forall k :: { loc(block_of(t), k) } 0 <= k && k < M ==> loc(block_of(t), k).d_<s>` where, in this order and with nothing else between them, `E := loc(block_of(G), offset_of(G) + i)`, `t := loc(member(E, m),
+    0)`, the amount's binding, `none < amount`, the two `acc` rows over `t`, the flags row, and further `assert`s up to `copy_arr_<s>(d, t, M, amount)`; `t`, `E` and `G` are each assigned once, `G` is `loc(GB(), 0)` of
+    a block tagged read-only, and `alloc_<type of GB's element>` states the flags of `M` cells of the field `d_<s>` at the member `m`.  The same row over an element of a MUTABLE global stays refused (question 390's
+    shape 1, `bound_locals`).  The row is an `assert`: it adds no fact, and a source whose flags do not hold fails at the trusted copy's own `requires` on them, so this admission can hide no fault."""
+    types = witness_global_types(src, decls) if tagged else {}
+    by_name = {d.name: d for d in decls if d.kind == "method"}
+    out: set[int] = set()
+    for d in decls:
+        if d.kind != "method" or not d.has_body or not tagged:
+            continue
+        lines = [(n, t) for n in range(d.body_line, d.end_line + 1) if (t := src.code[n - 1].strip())]
+        assigns: dict[str, list[str]] = {}
+        for _n, t in lines:
+            if (am := FZ_ASSIGN_RE.match(t)) is not None:
+                assigns.setdefault(am.group("lhs"), []).append(am.group("e"))
+        once = {x: rhs[0] for x, rhs in assigns.items() if len(rhs) == 1}
+        for at, (n, text) in enumerate(lines):
+            if (row := RO_COPY_FLAG_RE.match(text)) is None or at < 6:
+                continue
+            t, count, suffix = row.group("t"), row.group("n"), row.group("s")
+            member = re.fullmatch(r"loc\(member\((?P<e>t__[0-9]+), (?P<m>[0-9]+)\), 0\)", once.get(t, ""))
+            element = None if member is None else re.fullmatch(r"loc\(block_of\((?P<g>[\w$']+)\), offset_of\((?P=g)\) \+ (?:[0-9]+|[A-Za-z_][\w$']*)\)", once.get(member.group("e"), ""))
+            root = None if element is None else re.fullmatch(r"loc\((?P<gb>GB_[\w$']+)\(\), 0\)", once.get(element.group("g"), ""))
+            if root is None or root.group("gb") not in tagged:
+                continue
+            alloc = by_name.get(ALLOC_PREFIX + types.get(root.group("gb"), ""))
+            of_member = f"loc(member(r, {member.group('m')}), j)"
+            want = f"ensures forall j: Int :: {{ {of_member} }} ((0 <= j) && (j < {count})) ==> acc({of_member}.d_{suffix})"
+            if alloc is None or all(src.code[k - 1].strip() != want for k in range(alloc.line, alloc.end_line + 1)):
+                continue
+            (_, e_line), (_, t_line), (_, amount_line), (_, some), (_, values), (_, flags) = lines[at - 6:at]
+            bound = re.fullmatch(rf"(?P<a>t__[0-9]+) := \(perm\({t}\.v_{re.escape(suffix)}\) < perm\({t}\.d_{re.escape(suffix)}\)\) \? perm\({t}\.v_{re.escape(suffix)}\) : perm\({t}\.d_{re.escape(suffix)}\)", amount_line)
+            if bound is None:
+                continue
+            amount = bound.group("a")
+            over = f"assert forall k: Int :: {{ loc(block_of({t}), k) }} ((0 <= k) && (k < {count})) ==> acc(loc(block_of({t}), k)."
+            if not (e_line == f"{member.group('e')} := {once[member.group('e')]}" and t_line == f"{t} := {once[t]}" and some == f"assert none < {amount}"
+                    and values == f"{over}v_{suffix}, {amount})" and flags == f"{over}d_{suffix}, {amount})"):
+                continue
+            call = next((later for _k, later in lines[at + 1:] if not later.startswith("assert ")), "")
+            if re.fullmatch(rf"copy_arr_{re.escape(suffix)}\(t__[0-9]+, {t}, {count}, {amount}\)", call) is not None:
+                out.add(n)
+    return out
 
 
 def _block_type_range(cons: str, cell: str, t: str) -> bool:
@@ -24580,6 +24900,10 @@ def lint_literals(src: Source, decls: list[Decl], add: Callable[[int, str], None
 # states its type's lengths).  These rules cover the ghosts `hv_g` of the `const` structures ONLY: a row about an element's ghost `hv_e..`, a formal's `hv_<n>..` or `res` is not read (the S9 admission).
 # THE GLOBAL FACTS ROW in a file with a tag is compared as `program_start`'s atoms, so it is read under no root's table; every global whose member lengths stand in it has its witness entry (`lint_facts_row_witness`),
 # and question 380 reads its lengths in `program_start` too (Audit GL2 B1, S4).
+# A `const` ARRAY OF UNITS (record 0078 item 7: elements that are `bool`, enumerations, pointers, structures or rows; the same as an array member of a `const` structure) is read by the functions from `ro_unit_rows` on:
+# every row of its group is generated from the leaf families and the listed values (`ro_parse_unit`); the quantified length facts of its elements stand once in `program_start` and are held to the group and to the
+# element type's allocation (`ro_lens_problems`: the one place where a wrong reader is unsound); a clause reads a cell only in the lowering's framed read (`ro_unit_framed`), and every other line names the block
+# only in addresses (`ro_unit_nodes`); a definition check assumes no value of an element's ghost (`ro_element_ghost_problems`).
 RO_TAG_WORD = "cerastes:read-only-global"
 RO_TAG_RE = re.compile(r"^//[ \t]*cerastes:read-only-global[ \t]+(?P<name>GB_[A-Za-z0-9_$']+)[ \t]*$")
 RO_GROUP_HEAD_RE = re.compile(r"^forallk:Int::\{loc\((GB_[\w$']+)\(\),k\)\}\(\(0<=k\)&&\(k<([0-9]+)\)\)==>acc\(loc\(\1\(\),k\)\.v_([\w$']+),write/2\)$")
@@ -24677,11 +25001,23 @@ class ROBlock:
     values: tuple[int, ...]
     cell: bool = False
     leaves: tuple[ROLeaf, ...] = ()
+    units: "tuple[ROUnit, ...]" = ()
+    rows: tuple[str, ...] = ()
+
+    @property
+    def chains(self) -> bool:
+        """Whether a line names the block's cells by member chains: a structure, or a `const` array of the elements of record 0078 item 7."""
+        return bool(self.leaves) or bool(self.units)
 
     @property
     def subject(self) -> bool:
-        """Whether the block is a scalar or a structure: a clause or a statement of a holder names its cells (`loc(..)` chains) and is checked by what it does with them; an array's rows are read by their framed forms."""
-        return self.cell or bool(self.leaves)
+        """Whether a clause or a statement of a holder names the block's cells (`loc(..)` chains) and is checked by what it does with them: a scalar, a structure or an array of units; the older arrays' rows are read by their framed forms."""
+        return self.cell or self.chains
+
+    @property
+    def const_object(self) -> bool:
+        """Whether the block is a scalar or a structure (never an array): its address is no value of a global."""
+        return self.cell or self.chains and not any(u.base is None for u in self.units)
 
 
 def ro_member_block(name: str, path: tuple[int, ...]) -> str:
@@ -24706,7 +25042,7 @@ def ro_leaf_rows(name: str, leaf: ROLeaf) -> list[str]:
     rows = [head + f"acc(loc({m},k).v_{f},write/2)", head + f"acc(loc({m},k).d_{f},write/2)", head + f"loc({m},k).d_{f}"]
     rows += [f"loc({m},{j}).v_{f}=={c}" for j, c in enumerate(leaf.values)]
     if len(leaf.values) < leaf.count:
-        rows.append(f"forallk:Int::{{loc({m},k)}}(({len(leaf.values)}<=k)&&(k<{leaf.count}))==>(loc({m},k).v_{f}==0)")
+        rows.append(f"forallk:Int::{{loc({m},k)}}(({len(leaf.values)}<=k)&&(k<{leaf.count}))==>(loc({m},k).v_{f}=={ro_zero(f)})")
     return rows
 
 
@@ -24721,12 +25057,15 @@ class ReadOnlyRows:
     marked_rows: set[int] = dataclasses.field(default_factory=set)
     plain_rows: set[int] = dataclasses.field(default_factory=set)
     lend_rows: set[int] = dataclasses.field(default_factory=set)
+    lens_lines: set[int] = dataclasses.field(default_factory=set)  # the methods' length-facts rows of the `const` arrays of units (masked; the dispatcher's and the trusted method's clauses still compare them)
 
 
 def ro_group_texts(b: ROBlock) -> list[str]:
     """The rows of one tagged block's group, whitespace out, every parenthesis kept (part-c2-vir.md 2.2): the value and flag permission rows at `write / 2`, the flag row, one value row per listed cell, the zero rest
     (only when a cell is not listed), the liveness row at `write / 2`."""
     nm, f = b.name, b.suffix
+    if b.rows:
+        return list(b.rows)
     if b.leaves:
         return [r for leaf in b.leaves for r in ro_leaf_rows(nm, leaf)] + [f"acc(lvloc({nm}()).lv,write/2)"]
     if b.cell:
@@ -24782,7 +25121,11 @@ def ro_head_name(t: str) -> str | None:
     if m is not None:
         return m.group(1)
     leaf = ro_leaf_head(t)
-    return leaf[0] if leaf is not None else None
+    if leaf is not None:
+        return leaf[0]
+    if RO_UNIT_HEAD_RE.match(t) is None or (g := RO_GB_WORD_RE.search(t)) is None:
+        return None
+    return g.group() if ro_unit_base_of(g.group(), t) is not None or ro_unit_family(g.group(), None, t) is not None else None
 
 
 RO_CELL_ENUM_SUFFIX_RE = re.compile(r"enum_[1-9][0-9]*_[A-Za-z0-9_]+", re.A)
@@ -25040,7 +25383,7 @@ def ro_contradicted_value(row: str, table: dict[str, ROBlock]) -> str | None:
                 if at == "".join(ro_slot(name, leaf.path).split()):
                     value = leaf.values[0]
             elif (em := re.fullmatch(re.escape("loc(" + "".join(ro_member_block(name, leaf.path).split()) + ",") + r"([0-9]+)\)", at)) is not None and int(em.group(1)) < leaf.count:
-                value = leaf.values[int(em.group(1))] if int(em.group(1)) < len(leaf.values) else "0"
+                value = leaf.values[int(em.group(1))] if int(em.group(1)) < len(leaf.values) else ro_zero(leaf.suffix)
         if value is not None and value != v:
             return f"states that a cell of the `const` object `{name}` holds `{v}`, where `program_start`'s row says `{value}`: no state has it, and a holder that nothing calls would prove anything from it (Audit GL S2)"
     return None
@@ -25100,6 +25443,9 @@ def ro_struct_addresses(text: str, b: "ROBlock", reads: bool = True, flags: str 
     which holds no value): `loc(GB(), 0)`, `loc(member(<slot>, k), 0)` of a leaf or of a nested structure, `loc(member(<slot>, k), <index>)` of an array member's element.  With `reads`, a read `A.v_T` or `A.d_T` of
     such a cell (T its field) and the value and amount forms over an address are replaced too, innermost first, so that an element's index may itself read the block.  An address left in an index, or one that is
     no leaf, stays as written (it names the block).  `flags`: which flag reads are replaced, "all" (a statement), "none" (a `requires` or an `ensures`), "guarded" (a loop's invariant: `? A.d_T : false` only)."""
+    if b.units:
+        rest, found = ro_unit_nodes(text, b, reads, flags)
+        return rest, [node.suffix for node in found]
     kinds = {leaf.path: (leaf.count is not None, leaf.suffix) for leaf in b.leaves}
     slots = {leaf.path[:i] for leaf in b.leaves for i in range(len(leaf.path))}
     keys: dict[tuple[tuple[int, ...], str], int] = {}
@@ -25208,6 +25554,8 @@ def ro_struct_body_strip(rest: str, b: "ROBlock", rx: "re.Pattern[str]", method_
     whole value of a local that is not `res`."""
     if ro_heap_subject_names(rest, "acc", rx):
         return rest, f"holds an `acc` or `forperm` over the `const` structure `{b.name}` outside the rows of its group"
+    if b.units:
+        rest = ro_unit_uncover(ro_unit_framed(rest, b), b)
     rest, _suffixes = ro_struct_addresses(rest, b)
     rest = re.sub(r"(?<![\w$'.])block_of\(@ad[0-9]+\) [!=]= block_of\(@ad[0-9]+\)", "@blk", rest)
     rest = re.sub(r"(@ad([0-9]+)) [!=]= @self\2(?![0-9])", "@same", rest)
@@ -25229,6 +25577,8 @@ RO_GHOST_EQUAL_RE = re.compile(r"(?P<cond>.+) ==> \((?P<a>hv[\w$']*) == (?P<b>hv
 
 def ro_struct_guard_only(text: str, b: "ROBlock") -> str:
     """`text` with the address terms a definition check writes of the structure block `b` taken out: the block and offset terms of an element's bounds guard."""
+    if b.units:
+        text = ro_unit_uncover(ro_unit_framed(text, b), b)
     text, _suffixes = ro_struct_addresses(text, b, reads=False)
     text = re.sub(r"(?<![\w$'.])block_of\(@ad[0-9]+\) [!=]= block_of\(@ad[0-9]+\)", "@blk", text)
     text = re.sub(r"(?<![\w$'.])offset_of\(@ad[0-9]+\)", "@off", text)
@@ -25453,7 +25803,10 @@ def ro_wf_ghost_problems(rows: list[tuple[int, str]], table: dict[str, ROBlock],
 
 def ro_exit_rows(b: ROBlock) -> list[tuple[str, str]]:
     """The rows a holder asserts of the block `b` at a `return` and before a call, in order, as (kind, row of the group): the value and flag permissions, then the liveness row (kind `L`); of a structure, the two
-    permissions of every leaf in turn (kinds `V<i>`, `D<i>`), then the one liveness row."""
+    permissions of every leaf in turn (kinds `V<i>`, `D<i>`), then the one liveness row; of a block with units, every permission row of its group in turn (kinds `P<i>`), then the liveness row."""
+    if b.rows:
+        perms = [r for r in b.rows[:-1] if re.fullmatch(r"(?:forall[^=]*(?:<=[^=]*)*==>)?acc\(loc\(.*,write/2\)", r)]
+        return [(f"P{i}", r) for i, r in enumerate(perms)] + [("L", b.rows[-1])]
     if not b.leaves:
         rows = ro_group_texts(b)
         return [("V", rows[0]), ("D", rows[1]), ("L", rows[-1])]
@@ -25558,17 +25911,30 @@ def ro_parse_struct_group(rows: list[tuple[int, str]], i: int, name: str, add: C
     """The group of a `const` structure (record 0078 items 5 and 6) that starts at `rows[i]`: leaf by leaf in the order of the members, each leaf once and no leaf inside another, then ONE liveness row for the
     block."""
     leaves: list[ROLeaf] = []
+    units: list[ROUnit] = []
+    ordered: list[tuple[int, ...]] = []  # the member paths of the leaves and units, as they stand
     live = f"acc(lvloc({name}()).lv,write/2)"
     j = i
     while j < len(rows) and rows[j][1] != live:
         ln, t = rows[j]
+        if (base := ro_unit_base_of(name, t)) is not None:
+            if ordered and (base <= ordered[-1] or base[:len(ordered[-1])] == ordered[-1]):
+                add(ln, f"the leaves of `{name}` stand in the order of the members, each once and none inside another: {base} after {ordered[-1]} (record 0078 item 6)")
+                return None, skip(j + 1)
+            unit, after = ro_parse_unit(rows, j, name, base, add, tagged, gbs)
+            if unit is None:
+                return None, skip(max(after, j + 1))
+            units.append(unit)
+            ordered.append(base)
+            j = after
+            continue
         head = ro_leaf_head(t)
         if head is None or head[0] != name:
             add(ln, f"the group of the `const` structure `{name}` is, leaf by leaf, a leaf's permissions, flags and values, then one liveness row; this row starts no leaf (record 0078 items 5 and 6)")
             return None, skip(j + 1)
         _g, path, f, count = head
-        if leaves and (path <= leaves[-1].path or path[:len(leaves[-1].path)] == leaves[-1].path):
-            add(ln, f"the leaves of `{name}` stand in the order of the members, each once and none inside another: {path} after {leaves[-1].path} (a leaf stated twice would hand out more than the const share of its cell; record 0078 item 6)")
+        if ordered and (path <= ordered[-1] or path[:len(ordered[-1])] == ordered[-1]):
+            add(ln, f"the leaves of `{name}` stand in the order of the members, each once and none inside another: {path} after {ordered[-1]} (a leaf stated twice would hand out more than the const share of its cell; record 0078 item 6)")
             return None, skip(j + 1)
         if count is None:
             at = "".join(ro_slot(name, path).split())
@@ -25578,20 +25944,19 @@ def ro_parse_struct_group(rows: list[tuple[int, str]], i: int, name: str, add: C
                 return None, skip(j + 1)
             leaf = ROLeaf(path, f, None, (value,))
         else:
-            if f not in VIEW_INT_RANGES and RO_CELL_WIDE_SUFFIX_RE.fullmatch(f) is None:
-                add(ln, f"the array member {path} of `{name}` has the cell field `v_{f}`: an array member of a `const` structure is an array of integers or characters (record 0078 item 5)")
+            if ro_cell_range(f) is None and not f.startswith("ptr_") or is_fn_suffix(f):
+                add(ln, f"the array member {path} of `{name}` has the cell field `v_{f}`: an array member of a `const` structure is an array of integers, characters, `bool`, enumerations or pointers (record 0078 items 5 and 7)")
                 return None, skip(j + 1)
-            lo, hi = ro_cell_range(f)
             m = "".join(ro_member_block(name, path).split())
-            vre = re.compile(rf"^loc\({re.escape(m)},([0-9]+)\)\.v_{re.escape(f)}==(?:([0-9]+)|\((-[0-9]+)\))$")
+            vre = re.compile(rf"^loc\({re.escape(m)},([0-9]+)\)\.v_{re.escape(f)}==.*$")
             values: list[str] = []
             k = j + 3
             while k < len(rows) and (vm := vre.match(rows[k][1])) is not None:
-                lit = ro_int_literal(vm.group(2), vm.group(3))
-                if lit is None or str(int(vm.group(1))) != vm.group(1) or int(vm.group(1)) != len(values) or len(values) >= count or not lo <= lit[0] <= hi:
+                value, _why = ro_leaf_value(name, f"loc({m},{vm.group(1)})", f, rows[k][1], tagged, gbs)
+                if value is None or str(int(vm.group(1))) != vm.group(1) or int(vm.group(1)) != len(values) or len(values) >= count:
                     add(rows[k][0], f"value row {len(values)} of the array member {path} of `{name}` is `loc(member(..), {len(values)}).v_{f} == <literal>` within the field's range, one per listed element of its {count} (record 0078 item 5)")
                     return None, skip(k + 1)
-                values.append(lit[1])
+                values.append(value)
                 k += 1
             leaf = ROLeaf(path, f, count, tuple(values))
         want = ro_leaf_rows(name, leaf)
@@ -25602,11 +25967,690 @@ def ro_parse_struct_group(rows: list[tuple[int, str]], i: int, name: str, add: C
                                                                "quantified permissions, the flags, one value row per listed element, the zero rest only when an element is not listed; record 0078 items 5 and 6)")
             return None, skip(j + max(at, 1))
         leaves.append(leaf)
+        ordered.append(path)
         j += len(want)
-    if not leaves or j >= len(rows):
+    if not leaves and not units or j >= len(rows):
         add(rows[i][0], f"the group of the `const` structure `{name}` ends with its one liveness row, `acc(lvloc({name}()).lv, write / 2)`, after at least one leaf (record 0078 item 6)")
         return None, skip(j)
-    return ROBlock(name, 1, "", (), leaves=tuple(leaves)), j + 1
+    block = ROBlock(name, 1, "", (), leaves=tuple(leaves), units=tuple(units))
+    if units:
+        block.rows = tuple(t for _l, t in rows[i:j + 1])
+    return block, j + 1
+
+
+# ---------------------------------------------------------------------------
+# A `const` array whose elements are `bool`, enumerations, pointers, structures or rows, and the same as an array member of a `const` structure (record 0078 item 7, Part A).
+# Such an array is one or more UNITS: an array of `n` slots in a block (`GB()`, or an array member's `member(loc(GB(), 0), a)`), whose element is a set of leaf FAMILIES: the element itself (an array of
+# `bool`, enumerations or pointers: the empty path), a cell behind member steps (a structure's leaf, a nested structure's), or `C` cells behind member steps (a row, an element's array member).  A row is the
+# one family `(0,)` of `M` cells, so a matrix and an array of structures are one shape.  Every row of a unit's group is generated here from the families, the count and the listed values, and compared with the
+# file's row byte for byte; the families are read from the permission rows and the values from the value rows, so nothing is accepted that is not one of the generated rows.
+
+
+@dataclasses.dataclass(frozen=True)
+class ROFamily:
+    """A leaf family of a unit: the member steps from an element's slot, the cell's field suffix, and the number of cells behind the last step (None: one cell)."""
+    path: tuple[int, ...]
+    suffix: str
+    count: int | None
+
+
+@dataclasses.dataclass(frozen=True)
+class ROUnit:
+    """A `const` array of `n` slots: `base` is None for the block `GB()` itself, else the member path of an array member of a `const` structure; `values` holds, per listed element and per family, the listed
+    literals (the cells past them, and the elements past the listed ones, are zero)."""
+    base: tuple[int, ...] | None
+    n: int
+    families: tuple[ROFamily, ...]
+    values: tuple[tuple[tuple[str, ...], ...], ...]
+
+
+def ro_zero(f: str) -> str:
+    """The zero of a cell of the field `v_<f>`, as a row writes it: the value of a `const` object's cell that no listed value names, and the dummy of a framed read."""
+    return "false" if f == "bool" else "null" if f.startswith("ptr_") else "0"
+
+
+def ro_unit_base(name: str, base: tuple[int, ...] | None) -> str:
+    """The block of a unit's slots, as the lowering writes it."""
+    return f"{name}()" if base is None else ro_member_block(name, base)
+
+
+def ro_unit_term(slot: str, path: tuple[int, ...], last: str | int) -> str:
+    """The receiver of the leaf behind the member steps `path` from the slot `slot` (`last`: the cell's index in the block of the last step)."""
+    if not path:
+        return slot
+    for k in path[:-1]:
+        slot = f"loc(member({slot}, {k}), 0)"
+    return f"loc(member({slot}, {path[-1]}), {last})"
+
+
+def ro_unit_receiver(block: str, fam: ROFamily, e: str | int, c: str | int | None) -> str:
+    """The receiver of the family `fam` of the element `e` of the block `block` (`c`: the cell's index, None for a family of one cell)."""
+    return ro_unit_term(f"loc({block}, {e})", fam.path, 0 if fam.count is None else c)
+
+
+def ro_unit_rows(name: str, u: ROUnit) -> list[str]:
+    """The rows of one unit's group, spaces out: per family the value and flag permissions at `write / 2` and the flags; then element by element the listed values (a family of `C` cells: its listed cells and,
+    when they are fewer than `C`, one quantifier of the zero rest of that row); then, when not every element is listed, per family the quantifier of the zero rest of the elements."""
+    block = ro_unit_base(name, u.base)
+    rows: list[str] = []
+    for fam in u.families:
+        if fam.count is None:
+            r = ro_unit_receiver(block, fam, "k", None)
+            head = f"forall k: Int :: {{ {r} }} ((0 <= k) && (k < {u.n})) ==> "
+        else:
+            r = ro_unit_receiver(block, fam, "k", "j")
+            head = f"forall k: Int, j: Int :: {{ {r} }} (((0 <= k) && (k < {u.n})) && ((0 <= j) && (j < {fam.count}))) ==> "
+        f = fam.suffix
+        rows += [f"{head}acc({r}.v_{f}, write / 2)", f"{head}acc({r}.d_{f}, write / 2)", f"{head}{r}.d_{f}"]
+    for e, listed in enumerate(u.values):
+        for fam, vals in zip(u.families, listed):
+            f = fam.suffix
+            if fam.count is None:
+                rows.append(f"{ro_unit_receiver(block, fam, e, None)}.v_{f} == {vals[0]}")
+                continue
+            rows += [f"{ro_unit_receiver(block, fam, e, c)}.v_{f} == {v}" for c, v in enumerate(vals)]
+            if len(vals) < fam.count:
+                r = ro_unit_receiver(block, fam, e, "j")
+                rows.append(f"forall j: Int :: {{ {r} }} (({len(vals)} <= j) && (j < {fam.count})) ==> ({r}.v_{f} == {ro_zero(f)})")
+    if len(u.values) < u.n:
+        for fam in u.families:
+            f = fam.suffix
+            if fam.count is None:
+                r = ro_unit_receiver(block, fam, "k", None)
+                rows.append(f"forall k: Int :: {{ {r} }} (({len(u.values)} <= k) && (k < {u.n})) ==> ({r}.v_{f} == {ro_zero(f)})")
+            else:
+                r = ro_unit_receiver(block, fam, "k", "j")
+                rows.append(f"forall k: Int, j: Int :: {{ {r} }} ((({len(u.values)} <= k) && (k < {u.n})) && ((0 <= j) && (j < {fam.count}))) ==> ({r}.v_{f} == {ro_zero(f)})")
+    return ["".join(r.split()) for r in rows]
+
+
+def ro_unit_slot_path(name: str, base: tuple[int, ...] | None, term: str, index: str) -> tuple[tuple[int, ...], str] | None:
+    """(member path from the element's slot, the last step's cell index) of the whitespace-free receiver `term` of an element at `index` of the unit's block, else None."""
+    block = "".join(ro_unit_base(name, base).split())
+    if term == f"loc({block},{index})":
+        return (), index
+    m = re.fullmatch(r"loc\(member\((?P<in>.+),(?P<k>0|[1-9][0-9]*)\),(?P<last>[0-9]+|[jk])\)", term)
+    if m is None:
+        return None
+    inner = ro_unit_slot_path(name, base, m.group("in"), index)
+    if inner is None or (inner[0] and inner[1] != "0"):
+        return None
+    return inner[0] + (int(m.group("k")),), m.group("last")
+
+
+RO_UNIT_HEAD_RE = re.compile(r"^forallk:Int(?P<two>,j:Int)?::\{(?P<t>[^{}]+)\}(?:\(\(0<=k\)&&\(k<(?P<n>[0-9]+)\)\)|\(\(\(0<=k\)&&\(k<(?P<n2>[0-9]+)\)\)&&\(\(0<=j\)&&\(j<(?P<c>[0-9]+)\)\)\))"
+                              r"==>acc\((?P=t)\.v_(?P<f>[\w$']+),write/2\)$")
+
+
+def ro_unit_family(name: str, base: tuple[int, ...] | None, t: str) -> tuple[ROFamily, int] | None:
+    """(family, n) when the row `t` is the value permission of a leaf family of the unit at `base`, else None."""
+    m = RO_UNIT_HEAD_RE.match(t)
+    if m is None:
+        return None
+    two = m.group("two") is not None
+    n_text = m.group("n2") if two else m.group("n")
+    if (n_text is None) or str(int(n_text)) != n_text or int(n_text) < 1:
+        return None
+    got = ro_unit_slot_path(name, base, m.group("t"), "k")
+    if got is None:
+        return None
+    path, last = got
+    if two:
+        c_text = m.group("c")
+        if not path or last != "j" or str(int(c_text)) != c_text or int(c_text) < 1:
+            return None
+        return ROFamily(path, m.group("f"), int(c_text)), int(n_text)
+    if path and last != "0" or not path and last != "k":
+        return None
+    return ROFamily(path, m.group("f"), None), int(n_text)
+
+
+def ro_unit_base_of(name: str, t: str) -> tuple[int, ...] | None:
+    """The array member of the `const` structure `name` whose unit the row `t` opens (the member path), else None."""
+    m = re.match(rf"^forallk:Int(?:,j:Int)?::\{{(?:loc\(member\()+loc\((?P<m>{RO_MEMBER}),k\),", t)
+    got = None if m is None else ro_member_path(m.group("m"))
+    return None if got is None or got[0] != name else got[1]
+
+
+def ro_parse_unit(rows: list[tuple[int, str]], i: int, name: str, base: tuple[int, ...] | None, add: Callable[[int, str], None], tagged: frozenset[str],
+                  gbs: frozenset[str]) -> tuple[ROUnit | None, int]:
+    """The unit at `base` of the block `name` that starts at `rows[i]`: (the unit, the index after its last row), or (None, an index to go on from) with the problem added."""
+    ln = rows[i][0]
+    families: list[ROFamily] = []
+    n = 0
+    j = i
+    while j < len(rows) and (got := ro_unit_family(name, base, rows[j][1])) is not None:
+        fam, count = got
+        if families and (count != n or fam.path <= families[-1].path or fam.path[:len(families[-1].path)] == families[-1].path):
+            add(rows[j][0], f"the leaves of the elements of the `const` array `{name}` stand in the order of the members, each once, none inside another, over one count of elements (record 0078 items 6 and 7)")
+            return None, j + 1
+        if not (ro_cell_range(fam.suffix) is not None or fam.suffix.startswith("ptr_")):
+            add(rows[j][0], f"the cell field `v_{fam.suffix}` of an element of the `const` array `{name}` is none of a cell of a `const` object (record 0078 item 7)")
+            return None, j + 1
+        families.append(fam)
+        n = count
+        j += 3
+    if not families:
+        add(ln, f"the group of the `const` array `{name}` starts with the value permission of its element's first leaf at `write / 2`, `forall .. ==> acc(<cell>.v_T, write / 2)` (record 0078 item 7)")
+        return None, i + 1
+    if any(not f.path for f in families) and (len(families) != 1 or base is not None):
+        add(ln, f"the `const` array `{name}` has a cell at the element's own slot beside other leaves: an element is a cell, or a structure or a row of them (record 0078 item 7)")
+        return None, j
+    block = ro_unit_base(name, base)
+    values: list[tuple[tuple[str, ...], ...]] = []
+    while j < len(rows) and len(values) < n:
+        e = len(values)
+        first = families[0]
+        at0 = "".join(ro_unit_receiver(block, first, e, 0).split()) if first.count is not None else "".join(ro_unit_receiver(block, first, e, None).split())
+        partial0 = "".join(ro_unit_receiver(block, first, e, "j").split()) if first.count is not None else None
+        if not (rows[j][1].startswith(f"{at0}.v_{first.suffix}==") or partial0 is not None and rows[j][1].startswith(f"forallj:Int::{{{partial0}}}")):
+            break
+        listed: list[tuple[str, ...]] = []
+        for fam in families:
+            vals: list[str] = []
+            want = 1 if fam.count is None else fam.count
+            while len(vals) < want and j < len(rows):
+                at = "".join(ro_unit_receiver(block, fam, e, len(vals)).split()) if fam.count is not None else "".join(ro_unit_receiver(block, fam, e, None).split())
+                if not rows[j][1].startswith(f"{at}.v_{fam.suffix}=="):
+                    break
+                value, why = ro_leaf_value(name, at, fam.suffix, rows[j][1], tagged, gbs)
+                if value is None:
+                    add(rows[j][0], f"a value of the element {e} of the `const` array `{name}`: {why}")
+                    return None, j + 1
+                vals.append(value)
+                j += 1
+            if fam.count is None and not vals:
+                add(rows[min(j, len(rows) - 1)][0], f"the element {e} of the `const` array `{name}` is listed leaf by leaf, each once (record 0078 item 7)")
+                return None, j + 1
+            if fam.count is not None and len(vals) < fam.count:
+                if j >= len(rows) or not rows[j][1].startswith(f"forallj:Int::{{{''.join(ro_unit_receiver(block, fam, e, 'j').split())}}}"):
+                    add(rows[min(j, len(rows) - 1)][0], f"the cells of the element {e} of the `const` array `{name}` that the list leaves out have their zero rest right after them (record 0078 item 7)")
+                    return None, j + 1
+                j += 1
+            listed.append(tuple(vals))
+        values.append(tuple(listed))
+    if len(values) < n:
+        j += len(families)
+    unit = ROUnit(base, n, tuple(families), tuple(values))
+    want_rows = ro_unit_rows(name, unit)
+    got = [t for _l, t in rows[i:i + len(want_rows)]]
+    if got != want_rows:
+        at = next((x for x in range(len(want_rows)) if x >= len(got) or got[x] != want_rows[x]), 0)
+        add(rows[i + at][0] if i + at < len(rows) else ln, f"the group of the `const` array `{name}` is not the text of a group at `write / 2` (row {at}: per leaf the two permissions and the flags, the listed values "
+                                                           "element by element, the zero rest of a row or of the elements only when the list does not reach them; record 0078 items 6 and 7)")
+        return None, i + max(at, 1)
+    return unit, i + len(want_rows)
+
+
+def ro_unit_len_atoms(u: ROUnit, block: str) -> set[str]:
+    """The atoms (as `norm_viper` text) of the length facts of the elements of the unit `u` over the slot `loc(block, k)`: the length of every member block (an array leaf's count, else 1) and, for a nested
+    structure, that its slot is none of its enclosing ones."""
+    root = f"loc({block}, k)"
+
+    def slot(path: tuple[int, ...]) -> str:
+        s = root
+        for k in path:
+            s = f"loc(member({s}, {k}), 0)"
+        return s
+
+    counts = {f.path: f.count for f in u.families if f.path}
+    blocks = {p[:i] for p in counts for i in range(1, len(p) + 1)}
+    nested = {p[:i] for p in counts for i in range(1, len(p))}
+    atoms = [f"len(member({slot(b[:-1])}, {b[-1]})) == {counts.get(b) or 1}" for b in sorted(blocks)]
+    atoms += [f"{slot(a)} != {slot(b)}" for b in sorted(nested) for a in sorted({()} | nested) if len(b) > len(a) and b[:len(a)] == a]
+    return {norm_viper(a) for a in atoms}
+
+
+RO_LENS_ROW_RE = re.compile(r"^forallk:Int::\{loc\((?P<b>[^{}]+),k\)\}\(\(0<=k\)&&\(k<(?P<n>[0-9]+)\)\)==>(?P<cons>.*)$")
+
+
+def ro_lens_row(t: str) -> tuple[str, int, list[str]] | None:
+    """(the block, the count, the atoms) of a quantified length-facts row (whitespace out): `forall k :: { loc(B, k) } 0 <= k < n ==> (len(member(..)) == N && .. && X != Y && ..)`; else None."""
+    m = RO_LENS_ROW_RE.match(t)
+    if m is None or "acc(" in m.group("cons"):
+        return None
+    atoms = norm_viper(m.group("cons")).split("&&")
+    if not all(re.fullmatch(r"len\(member\(.+,[0-9]+\)\)==[1-9][0-9]*", a) or "!=" in a and "==" not in a for a in atoms):
+        return None
+    return m.group("b"), int(m.group("n")), atoms
+
+
+def ro_block_lens(b: "ROBlock") -> dict[str, tuple[int, set[str]]]:
+    """For each unit of the block `b` that has member blocks in its elements: the slots' block -> (count, atoms) of its quantified length-facts row."""
+    out: dict[str, tuple[int, set[str]]] = {}
+    for u in b.units:
+        if any(f.path for f in u.families):
+            block = "".join(ro_unit_base(b.name, u.base).split())
+            out[block] = (u.n, ro_unit_len_atoms(u, ro_unit_base(b.name, u.base)))
+    return out
+
+
+def ro_alloc_len_rows(src: Source, d: Decl) -> dict[str, set[str]]:
+    """The quantified length facts of the structure allocation `d`, with its own root `r`: the slots' block -> the atoms."""
+    out: dict[str, set[str]] = {}
+    for _k, _ln, text in clause_texts(src, d):
+        got = ro_lens_row(LIT_BLANKS_RE.sub("", text))
+        if got is not None:
+            out[got[0]] = set(got[2])
+    return out
+
+
+def ro_lens_problems(src: Source, decls: list[Decl], methods: list[Decl], table: dict[str, "ROBlock"], found: dict[str, list[tuple[int, str, int, list[str]]]], add: Callable[[int, str], None], line: int) -> None:
+    """Record 0078 item 7: the length facts of the elements of a `const` array are facts of the element's type, taken on trust, so they are held to the group's families and, where the file declares the
+    type's allocation, to that allocation, member by member of the path (`len == 10` of a member of 4 elements would let an element past it be read)."""
+    gb_types = witness_global_types(src, decls)
+    types = struct_alloc_types(decls)
+    lengths = ro_alloc_lengths(src, methods)
+    allocs = {d.name[len(ALLOC_PREFIX):]: d for d in methods if d.name.startswith(ALLOC_PREFIX) and STRUCT_ALLOC_RE.match(d.name[len(ALLOC_PREFIX):])}
+    for name, b in table.items():
+        if not b.units:
+            continue
+        want = ro_block_lens(b)
+        rows: dict[str, list[tuple[int, int, list[str]]]] = {}
+        for ln, block, n, atoms in found.get(name, []):
+            rows.setdefault(block, []).append((ln, n, atoms))
+        for block, got in rows.items():
+            if block not in want:
+                add(got[0][0], f"a length-facts row over `{block}`, which no `const` array of the block `{name}` with a structure or row element has (record 0078 item 7)")
+        for block, (n, atoms) in want.items():
+            got = rows.get(block, [])
+            if len(got) != 1:
+                add(got[1][0] if got else line, f"the `const` array `{name}` has its length-facts row over `{block}` exactly once, right after the global facts row (here {len(got)}; record 0078 item 7)")
+            elif got[0][1] != n or set(got[0][2]) != atoms or len(got[0][2]) != len(atoms):
+                add(got[0][0], f"the length-facts row of the `const` array `{name}` over `{block}` states exactly the lengths of the element's member blocks (those of its group's leaves) over its {n} elements "
+                               "(record 0078 item 7)")
+        t = gb_types.get(name)
+        top = [u for u in b.units if u.base is None]
+        if top and any(f.path for f in top[0].families):
+            fams = top[0].families
+            matrix = len(fams) == 1 and fams[0].path == (0,) and fams[0].count is not None
+            if t is None:
+                if not matrix:
+                    add(line, f"the elements of the `const` array `{name}` are structures, and no type witness entry names it (`// {WITNESS_TOKEN} {name}=struct_<id>_<tag>` at the end of the head of "
+                              "`program_start`; record 0064 item 17, record 0078 item 7)")
+                continue
+            paths = {(p[:i], (f.count if i == len(f.path) and f.count else 1)) for f in fams for p in (f.path,) for i in range(1, len(p) + 1)}
+            if t in types:
+                if paths != lengths[t]:
+                    add(line, f"the member lengths of the elements of the `const` array `{name}` are not those of `alloc_{t}`, member by member of the path (record 0078 item 7)")
+            elif any(n != 1 for _p, n in paths):
+                add(line, f"the type witness entry of `{name}` names `{t}`, which no `alloc_{t}` method of the file declares, where an element has an array member (decision 0063 item 15; record 0078 item 7)")
+        elif any(u.base is not None for u in b.units) and t is not None and t in allocs:
+            root = f"loc({name}(),0)"
+            declared = {blk.replace("member(r,", f"member({root},"): {a.replace("member(r,", f"member({root},") for a in atoms} for blk, atoms in ro_alloc_len_rows(src, allocs[t]).items()}
+            have = {block: atoms for block, (_n, atoms) in want.items()}
+            if have != declared:
+                add(line, f"the length facts of the array members of the `const` structure `{name}` are not those of `alloc_{t}`, member by member of the path (record 0078 item 7)")
+        elif any(u.base is not None and any(f.count not in (None, 1) for f in u.families) for u in b.units):
+            add(line, f"the `const` structure `{name}` has a member array whose elements have an array member, and no type witness entry names a type with an allocation in the file (decision 0063 item 15; record 0078 item 7)")
+
+
+# The uses of a unit's cells (record 0078 item 7).  A clause reads an element of a `const` array only through the lowering's framed read, `(COVER ? A.v_T : <zero>)`, `COVER` the condition that the address `A`
+# is a cell of the array, which is generated here from `A` and compared with the file's text (a `requires` row is assumed: an element read outside its frame could be stated false in every state).  Every other
+# line names a unit's block only in addresses that `ro_unit_nodes` reads, step by step, and the forms of `ro_struct_values`.
+
+
+def ro_loc_parts(x: str) -> tuple[str, str] | None:
+    """(block, index) of the address `x` when it is one `loc(B, i)`, else None."""
+    if not x.startswith("loc(") or _group_end(x, 3) != len(x) - 1:
+        return None
+    parts = _split_top(x[4:-1], ", ")
+    return (parts[0], parts[1]) if len(parts) == 2 else None
+
+
+def ro_unit_cell(b: "ROBlock", x: str) -> "tuple[ROUnit, ROFamily] | None":
+    """(unit, family) when the spaced text `x` is the address of one cell of an element of a unit of the block `b`: the leaf's member steps from the slot `loc(B, e)` of the unit's block `B`."""
+    for u in b.units:
+        block = ro_unit_base(b.name, u.base)
+        for fam in u.families:
+            y = x
+            ok = True
+            for n, k in enumerate(reversed(fam.path)):
+                got = ro_loc_parts(y)
+                if got is None or not got[0].startswith("member(") or _group_end(got[0], 6) != len(got[0]) - 1 or got[1] != "0" and not (n == 0 and fam.count is not None):
+                    ok = False
+                    break
+                inner = _split_top(got[0][7:-1], ", ")
+                if len(inner) != 2 or inner[1] != str(k):
+                    ok = False
+                    break
+                y = inner[0]
+            got = ro_loc_parts(y) if ok else None
+            if got is not None and got[0] == block:
+                return u, fam
+    return None
+
+
+def ro_unit_covers(b: "ROBlock", u: "ROUnit", suffix: str, at: str) -> list[str]:
+    """The conditions under which the framed read of the address `at`, of a cell of the field `suffix`, of the unit `u` reads it (`range_covers_cell` in lower.cpp): one membership test per family of that field,
+    joined as the lowering joins them; for an array of cells alone also the form of a constant index, `block_of` folded."""
+    block = ro_unit_base(b.name, u.base)
+    first = f"loc({block}, 0)"
+    if len(u.families) == 1 and not u.families[0].path:
+        return [f"(((block_of({at}) == {b.name}()) && (0 <= offset_of({at}))) && (offset_of({at}) < {u.n}))", f"((({b.name}() == {b.name}()) && (0 <= offset_of({at}))) && (offset_of({at}) < {u.n}))"]
+    cover = None
+    for fam in u.families:
+        if fam.suffix != suffix:
+            continue
+        one = ro_family_cover(block, fam.path, fam.count, u.n, at)
+        cover = one if cover is None else f"({cover} || {one})"
+    return [] if cover is None else [cover]
+
+
+def ro_family_cover(block: str, path: tuple[int, ...], count: int | None, n: int, at: str) -> str:
+    """The condition that the address `at` is a cell of the leaf behind the member steps `path` (`count` cells, None: one) of an element of the `n` slots of the block `block` (`leaf_in_range` in lower.cpp)."""
+    first = f"loc({block}, 0)"
+    slots = block if block.endswith("()") and "(loc(" not in block else f"block_of({first})"
+    x = at
+    for _ in path:
+        x = f"parent_of(block_of({x}))"
+    here = f"offset_of({x})"
+    lo = f"offset_of({first})"
+    one = f"(({lo} <= {here}) && ({here} < ({lo} + {n})))"
+    if count is not None:
+        one = f"({one} && ((0 <= offset_of({at})) && (offset_of({at}) < {count})))"
+    cell = ro_unit_term(f"loc({slots}, {here})", path, f"offset_of({at})" if count is not None else "0")
+    return f"({one} && ({at} == {cell}))"
+
+
+RO_FRAMED_TAIL_RE = re.compile(r"\.v_(?P<f>[\w$']+) : (?P<d>0|false|null)\)")
+
+
+RO_ROW_WORD_RE = re.compile(r"^\s*(?:assert|requires|ensures|invariant)\s+")
+
+
+def ro_unit_whole(text: str, inner: "Callable[[str], str]") -> str:
+    """`inner` over the expression of the row or statement `text`, taken in parentheses, so that a conditional or a condition that is the whole expression is one like any other."""
+    m = RO_ROW_WORD_RE.match(text)
+    head, body = (m.group(0), text[m.end():]) if m is not None else ("", text)
+    done = inner(f"({body})")
+    return head + (done[1:-1] if done.startswith("(") and _group_end(done, 0) == len(done) - 1 else done)
+
+
+def ro_unit_framed(text: str, b: "ROBlock") -> str:
+    """`text` with every framed read `(COVER ? A.v_T : <zero>)` of a cell of a unit of the block `b` replaced by `@cread`, innermost first; a read that is not exactly that stays.  Beside another pointer's atom the
+    lowering reads the cell where the pointer is its address first, `((p == A) ? A.v_T : <the framed read>)`: that is the same read."""
+    return ro_unit_whole(text, lambda body: ro_unit_framed_in(body, b))
+
+
+def ro_unit_framed_in(text: str, b: "ROBlock") -> str:
+    """`ro_unit_framed` over an expression in parentheses."""
+    while True:
+        if (tie := ro_unit_tied(text, b)) != text:
+            text = tie
+            continue
+        for m in re.finditer(r" \? loc\(", text):
+            start = m.start() + 3
+            end = _group_end(text, start + 3)
+            if end < 0:
+                continue
+            at = text[start:end + 1]
+            tail = RO_FRAMED_TAIL_RE.match(text, end + 1)
+            if tail is None or (got := ro_unit_cell(b, at)) is None or tail.group("f") != got[1].suffix or tail.group("d") != ro_zero(got[1].suffix):
+                continue
+            done = tail.end()
+            for cover in ro_unit_covers(b, got[0], got[1].suffix, at):
+                want = f"({cover} ? {at}.v_{got[1].suffix} : {ro_zero(got[1].suffix)})"
+                if text[:done].endswith(want):
+                    text = text[:done - len(want)] + "@cread" + text[done:]
+                    break
+            else:
+                continue
+            break
+        else:
+            return text
+
+
+class RONode(NamedTuple):
+    """An address of a block with units: `unit` is None on the structure's own side, else the index of the unit; `path` the member steps from the structure (or from an element's slot); `suffix` the field of the
+    cell it addresses (None: a slot); `array`: a cell of an array, where `offset_of(A) + i` is another one."""
+    unit: int | None
+    path: tuple[int, ...]
+    suffix: str | None
+    array: bool
+
+
+def ro_unit_nodes(text: str, b: "ROBlock", reads: bool = True, flags: str = "all") -> tuple[str, "list[RONode]"]:
+    """`ro_struct_addresses` for a block with units: `text` with every address of `b` that the lowering writes replaced by `@ad<i>`, and per i what it addresses.  The roots are the structure's slot
+    `loc(GB(), 0)`, an element's slot `loc(GB(), e)` of an array block, and the block's address local; a step is a member `loc(member(A, k), i)` or, inside an array, `loc(block_of(A), offset_of(A) + i)`."""
+    found: list[RONode] = []
+    keys: dict[tuple[RONode, str], int] = {}
+
+    def token(node: RONode, index: str) -> str:
+        if (node, index) not in keys:
+            keys[node, index] = len(found)
+            found.append(node)
+        return f"@ad{keys[node, index]}"
+
+    name = b.name
+    local = "ga_" + name[len("GB_"):]
+    text = re.sub(rf"(?<![\w$'.]){re.escape(local)}(?![\w$'])", f"loc({name}(), 0)", text)
+    top = [n for n, u in enumerate(b.units) if u.base is None]
+    leaves = {leaf.path: leaf for leaf in b.leaves}
+    bases = {u.base: n for n, u in enumerate(b.units) if u.base is not None}
+    prefixes = {p[:i] for p in [*leaves, *bases] for i in range(1, len(p))}
+
+    def element(u: int) -> RONode:
+        unit = b.units[u]
+        bare = len(unit.families) == 1 and not unit.families[0].path
+        return RONode(u, (), unit.families[0].suffix if bare else None, True)
+
+    def child(at: RONode, k: int, index: str) -> RONode | None:
+        q = at.path + (k,)
+        if at.unit is None:
+            if q in bases:
+                return element(bases[q])
+            if q in leaves:
+                leaf = leaves[q]
+                return RONode(None, q, leaf.suffix, leaf.count is not None) if leaf.count is not None or index == "0" else None
+            return RONode(None, q, None, False) if q in prefixes and index == "0" else None
+        families = b.units[at.unit].families
+        for fam in families:
+            if fam.path == q:
+                return RONode(at.unit, q, fam.suffix, fam.count is not None) if fam.count is not None or index == "0" else None
+        if index == "0" and any(fam.path[:len(q)] == q for fam in families):
+            return RONode(at.unit, q, None, False)
+        return None
+
+    def clean(index: str) -> bool:
+        return bool(index) and "@ad" not in index and name not in index
+
+    root_re = re.compile(rf"(?<![\w$'.])loc\({re.escape(name)}\(\), ")
+    step_re = re.compile(r"(?<![\w$'.])loc\((?P<kind>member|block_of)\(@ad(?P<i>[0-9]+)(?:, (?P<k>0|[1-9][0-9]*))?\), ")
+
+    def one_step(text: str) -> str:
+        for m in root_re.finditer(text):
+            end = _group_end(text, m.start() + 3)
+            index = text[m.end():end] if end >= 0 else ""
+            if not clean(index):
+                continue
+            if top:
+                new = token(element(top[0]), index)
+            elif index == "0":
+                new = token(RONode(None, (), None, False), index)
+            else:
+                continue
+            return text[:m.start()] + new + text[end + 1:]
+        for m in step_re.finditer(text):
+            end = _group_end(text, m.start() + 3)
+            index = text[m.end():end] if end >= 0 else ""
+            at = found[int(m.group("i"))]
+            if m.group("kind") == "block_of":
+                head = f"offset_of(@ad{m.group('i')})"
+                if m.group("k") is not None or not at.array or not (index.startswith((head + " + ", head + " - "))) or not clean(index[len(head) + 3:]):
+                    continue
+                new = token(at, index)
+            else:
+                if m.group("k") is None or not clean(index) or (got := child(at, int(m.group("k")), index)) is None:
+                    continue
+                new = token(got, index)
+            return text[:m.start()] + new + text[end + 1:]
+        return text
+
+    while True:
+        before = text
+        while (moved := one_step(text)) != text:
+            text = moved
+        if reads:
+            text = ro_struct_values(text, [node.suffix for node in found], flags)
+
+        def member_len(m: "re.Match[str]") -> str:
+            return "@len" if child(found[int(m.group("i"))], int(m.group("k")), "0") is not None else m.group()
+
+        text = re.sub(r"(?<![\w$'.])len\(member\(@ad(?P<i>[0-9]+), (?P<k>0|[1-9][0-9]*)\)\)", member_len, text)
+        if text == before:
+            return text, found
+
+
+def ro_unit_tied(text: str, b: "ROBlock") -> str:
+    """`text` with one `((X == A) ? A.v_T : @cread)`, either order of the test, `X` a known address and `A` a cell of a unit of `b`, replaced by `@cread`."""
+    for m in re.finditer(r" \? (?=loc\()", text):
+        end = _group_end(text, m.end() + 3)
+        at = text[m.end():end + 1] if end >= 0 else ""
+        if not at or (got := ro_unit_cell(b, at)) is None:
+            continue
+        tail = f"{at}.v_{got[1].suffix} : @cread)"
+        if not text.startswith(tail, m.end()) or m.start() == 0 or text[m.start() - 1] != ")":
+            continue
+        depth = 0
+        start = m.start() - 1
+        while start >= 0:
+            depth += (text[start] == ")") - (text[start] == "(")
+            if depth == 0:
+                break
+            start -= 1
+        if start < 1 or text[start - 1] != "(":
+            continue
+        sides = _split_top(text[start + 1:m.start() - 1], " == ")
+        if len(sides) != 2 or at not in sides or not ro_known_address(sides[1 - sides.index(at)]):
+            continue
+        return text[:start - 1] + "@cread" + text[m.end() + len(tail):]
+    return text
+
+
+def ro_unit_read_unframed(text: str, b: "ROBlock") -> bool:
+    """Whether the clause row `text` (framed reads already taken out) reads the value or the flag of a cell of a unit of the block `b` outside a framed read."""
+    rest, found = ro_unit_nodes(text, b, reads=False)
+    return any(found[int(m.group(1))].unit is not None for m in re.finditer(r"@ad([0-9]+)\.[vd]_", rest))
+
+
+RO_TIE_RE = re.compile(r"(?P<cond>.+) ==> \((?P<a>hv[\w$']*) == (?P<b>hv[\w$']*)\)")
+
+
+def ro_ghost_states(a: str, b: str) -> str | None:
+    """"same" where the ghosts `a` and `b` are both of one state (`_pre` or `_post`), "both" where they are the two states of one ghost (`a` the later), else None."""
+    for state in ("_pre", "_post"):
+        if a.endswith(state) and b.endswith(state):
+            return "same"
+    return "both" if a.endswith("_post") and b.endswith("_pre") and a[:-len("_post")] == b[:-len("_pre")] else None
+
+
+def ro_tie_address(x: str, table: dict[str, "ROBlock"]) -> bool:
+    """Whether `x` is a known address that, where it names a tagged block, is a cell of a `const` array: an element of an array of integers, characters or functions (`loc(GB(), i)`) or a unit's cell; no other
+    spelling of a block's address is one (Audit GL3 S1: an own address spelled again passes as another object's)."""
+    if not ro_known_address(x):
+        return False
+    for g in {m.group() for m in RO_GB_WORD_RE.finditer(x) if m.group() in table}:
+        b = table[g]
+        got = ro_loc_parts(x)
+        if not (b.units and ro_unit_cell(b, x) is not None or not b.chains and not b.cell and got is not None and got[0] == f"{g}()" and RO_GB_WORD_RE.search(got[1]) is None):
+            return False
+    return True
+
+
+def ro_unit_wf_row(text: str, names: list[str], table: dict[str, "ROBlock"]) -> bool:
+    """Whether the `requires` row `text` of a definition check is a tie the lowering writes of a `const` array's element: `(A == B) ==> (h == h')`, two addresses that are one hold one value in one state; or
+    `(COVER) ==> (h_post == h_pre)`, a cell of the array is never written, `COVER` the framed read's own condition for one of its addresses (`ro_unit_covers`).  The ghosts are elements' (`hv_e`): a
+    structure's members are tied by `ro_struct_wf_row`."""
+    m = RO_TIE_RE.fullmatch(text.strip())
+    if m is None or (states := ro_ghost_states(m.group("a"), m.group("b"))) is None or not (m.group("a").startswith("hv_e") and m.group("b").startswith("hv_e")):
+        return False
+    cond = m.group("cond")
+    if states == "same":
+        if not (cond.startswith("(") and _group_end(cond, 0) == len(cond) - 1):
+            return False
+        sides = _split_top(cond[1:-1], " == ")
+        return len(sides) == 2 and all(ro_tie_address(x, table) for x in sides)
+    for mm in re.finditer(r"(?<![\w$'.])loc\(", cond):
+        end = _group_end(cond, mm.end() - 1)
+        if end < 0:
+            continue
+        at = cond[mm.start():end + 1]
+        for t in names:
+            b = table[t]
+            if b.units and (got := ro_unit_cell(b, at)) is not None and cond in ro_unit_covers(b, got[0], got[1].suffix, at):
+                return True
+    return False
+
+
+RO_GHOST_QUANTIFIED_RE = re.compile(r"hvq_[\w$']+_(?P<s>pre|post)\((?P<i>.+)\) == hv_e[\w$']*_(?P=s)")
+RO_GHOST_NAME_RE = re.compile(r"(?<![\w$'])hv_e[0-9]")
+RO_GHOST_BOUND = r"(?:[0-9]+|\(-[0-9]+\))"
+
+
+def ro_ghost_range_or_shape(row: str, lengths: set[tuple[tuple[int, ...], int]]) -> bool:
+    """Whether the `requires` row `row` of a definition check states only an element ghost's type: its integer range, or a pointer's well-formedness (null, or into its block; for a pointer to a structure the
+    members' lengths behind a guard, each 1 or one that an allocation of the file states)."""
+    if re.fullmatch(rf"\({RO_GHOST_BOUND} <= (?P<h>hv_e[\w$']*)\) && \((?P=h) <= {RO_GHOST_BOUND}\)", row):
+        return True
+    m = re.match(r"\(?\(?(?P<h>hv_e[\w$']*) == null\)", row)
+    if m is None:
+        return False
+    h = m.group("h")
+    plain = f"({h} == null) || ((({h} == loc(block_of({h}), offset_of({h}))) && (0 <= offset_of({h}))) && (offset_of({h}) <= len(block_of({h}))))"
+    if row == plain:
+        return True
+    head = f"({plain}) && ((({h} != null) && (offset_of({h}) < len(block_of({h})))) ==> "
+    if not row.startswith(head) or not row.endswith(")"):
+        return False
+    rest = row[len(head):-1]
+    fact = re.compile(rf"len\((?:member\(loc\()*(?:member\({re.escape(h)}, [0-9]+\))(?:, 0\), [0-9]+\))*\) == [0-9]+")
+    if fact.search(rest) is None or re.fullmatch(r"[()& ]*", fact.sub("", rest)) is None:
+        return False
+    return all(path is not None and (n == 1 or (path, n) in lengths) for path, n in ro_member_lengths(rest, h, True))
+
+
+def ro_element_ghost_problems(src: Source, methods: list[Decl], add: Callable[[int, str], None]) -> None:
+    """In a file with a read-only tag the lowering assumes NO value of an element's ghost in a definition check (record 0078 item 7): a `requires` row that names one states its type (`ro_ghost_range_or_shape`) or
+    ties two ghosts (`(A == B) ==> (h == h')` of one state, `(C) ==> (h_post == h_pre)` of one ghost, `hvq_..(i) == h` of one state).  Silicon takes these rows on trust, so anything else is an error: a value of a `const` array's element that
+    is wrong would prove what no program does."""
+    lengths = {x for found in ro_alloc_lengths(src, methods).values() for x in found}
+    for d in methods:
+        if not d.name.endswith("__wf"):
+            continue
+        for k, ln, row in clause_texts(src, d):
+            if k != "requires" or RO_GHOST_NAME_RE.search(row) is None:
+                continue
+            row = row.strip()
+            if ro_ghost_range_or_shape(row, lengths):
+                continue
+            m = RO_TIE_RE.fullmatch(row)
+            if m is not None and ro_ghost_states(m.group("a"), m.group("b")) is not None:
+                continue
+            # an element's ghost and the quantified ghost of the same state at its index (record 0082): a tie, no value
+            if (q := RO_GHOST_QUANTIFIED_RE.fullmatch(row)) is not None and _balanced(q.group("i")):
+                continue
+            add(ln, f"`method {d.name}` requires: this row states something of an element's ghost that is neither its type nor a tie of two ghosts; the lowering assumes no value of an element (record 0078 item 7)")
+
+
+def ro_unit_uncover(text: str, b: "ROBlock") -> str:
+    """`text` with the conditions of a framed read that stand alone (a definition check's and a body's bounds demand, an `assert`) replaced by `@cov`: each generated from the address it names (`ro_unit_covers`),
+    and nothing else."""
+    return ro_unit_whole(text, lambda body: ro_unit_uncover_in(body, b))
+
+
+def ro_unit_uncover_in(text: str, b: "ROBlock") -> str:
+    """`ro_unit_uncover` over an expression in parentheses."""
+    addresses: list[str] = []
+    for m in re.finditer(r"(?<![\w$'.])loc\(", text):
+        end = _group_end(text, m.end() - 1)
+        if end >= 0 and (at := text[m.start():end + 1]) not in addresses and ro_unit_cell(b, at) is not None:
+            addresses.append(at)
+    for at in sorted(addresses, key=len, reverse=True):
+        got = ro_unit_cell(b, at)
+        for cover in ro_unit_covers(b, got[0], got[1].suffix, at):
+            text = text.replace(cover, "@cov")
+    return text
 
 
 def ro_parse_group(rows: list[tuple[int, str]], i: int, add: Callable[[int, str], None], tagged: frozenset[str] = frozenset(), gbs: frozenset[str] = frozenset()) -> tuple[ROBlock | None, int]:
@@ -25624,6 +26668,17 @@ def ro_parse_group(rows: list[tuple[int, str]], i: int, add: Callable[[int, str]
         return ro_parse_cell_group(rows, i, cm.group(1), cm.group(2), add, skip)
     if (leaf := ro_leaf_head(t)) is not None:
         return ro_parse_struct_group(rows, i, leaf[0], add, skip, tagged, gbs)
+    if ro_unit_base_of(name, t) is not None:
+        return ro_parse_struct_group(rows, i, name, add, skip, tagged, gbs)
+    if ro_unit_family(name, None, t) is not None and (m is None or m.group(3) == "bool" or m.group(3).startswith(("enum_", "ptr_"))):
+        unit, j = ro_parse_unit(rows, i, name, None, add, tagged, gbs)
+        if unit is None:
+            return None, skip(max(j, i + 1))
+        live = f"acc(lvloc({name}()).lv,write/2)"
+        if j >= len(rows) or rows[j][1] != live:
+            add(rows[min(j, len(rows) - 1)][0], f"the group of the `const` array `{name}` ends with its one liveness row, `acc(lvloc({name}()).lv, write / 2)`, after its elements' rows (record 0078 item 6)")
+            return None, skip(j)
+        return ROBlock(name, unit.n, "", (), units=(unit,), rows=tuple(x for _l, x in rows[i:j + 1])), j + 1
     if m is None:
         add(ln, f"the first row of the group of the read-only block `{name}` is `forall k: Int :: {{ loc({name}(), k) }} ((0 <= k) && (k < N)) ==> acc(loc({name}(), k).v_F, write / 2)` (the share is the literal `write / 2`, "
                 "record 0075 item 11)")
@@ -25696,17 +26751,21 @@ def ro_once_problems(rows: list[tuple[int, str]], expect: dict[str, int], add: C
 
 def ro_scan_rows(rows: list[tuple[int, str]], table: dict[str, ROBlock], add: Callable[[int, str], None], where: str, orig: dict[int, str] | None = None,
                  names_in: dict[str, "re.Pattern[str]"] | None = None, guard_ok: bool = False, known: frozenset[str] | None = None, cells_ok: bool = True,
-                 loop: bool = False) -> tuple[list[tuple[str, int, int]], set[int]]:
+                 loop: bool = False, lens: frozenset[str] = frozenset(), assumed: bool = False) -> tuple[list[tuple[str, int, int]], set[int]]:
     """The groups of a method's clause rows (a `requires`, an `ensures` or one loop's invariants; line and whitespace-free text): [(block, first line, index of its first row)] and the lines consumed.  A group is exactly
     `ro_group_texts` of `program_start`'s block; a row of a group that does not start one, a group of another share or of an untagged block, and a permission row over a tagged block that is none are problems.
     With `orig` (the rows' own text by line) and `names_in`, a row that names a tagged block and is none of the group, the global facts row and a clause with the framed read of an element is a problem too (Audit CL3 S3).
     `known` are the atoms of `program_start`'s facts row; `cells_ok` False: the method holds no group (bodyless, `__wf`, the entry's contract), so no row of it names a scalar block; `loop`: the rows are a loop's
-    invariants."""
+    invariants; `lens`: the length-facts rows of `program_start` for the `const` arrays of units (a `requires` may state one, byte for byte: record 0078 item 7); `assumed`: the rows are a `requires`."""
     found: list[tuple[str, int, int]] = []
     consumed: set[int] = set()
     i = 0
     while i < len(rows):
         ln, t = rows[i]
+        if t in lens:
+            consumed.add(ln)
+            i += 1
+            continue
         names = [m.group() for m in RO_GB_WORD_RE.finditer(t)]
         tagged_names = [x for x in names if x in table]
         if not tagged_names:
@@ -25731,14 +26790,17 @@ def ro_scan_rows(rows: list[tuple[int, str]], table: dict[str, ROBlock], add: Ca
             i += 1
             continue
         only_cells = all(table[x].subject for x in tagged_names)
-        if guard_ok and orig is not None and all(table[x].leaves for x in tagged_names) and ro_struct_wf_row(orig.get(ln, t), list(dict.fromkeys(tagged_names)), table):
+        if guard_ok and orig is not None and all(table[x].chains for x in tagged_names) and ro_struct_wf_row(orig.get(ln, t), list(dict.fromkeys(tagged_names)), table):
+            i += 1
+            continue
+        if guard_ok and orig is not None and ro_unit_wf_row(orig.get(ln, t), list(dict.fromkeys(tagged_names)), table):
             i += 1
             continue
         if not cells_ok and names_in is not None and any(table[x].subject for x in tagged_names):
             add(ln, f"{where}: this row names a `const` object's scalar or structure block in a method that holds no group of it (a method without a body, a definition check and the entry's contract name none; record 0078 items 4 and 5)")
         elif not only_cells and re.search(r"acc\(|perm\(|forperm|old\(|old\[", t) is not None:
             add(ln, f"{where}: a permission row that names the read-only block `{name}` and is not its group (record 0075 item 11: a function holds a read-only block only as the group, `write / 2` of its cells, once; part-c2-vir.md section 4, RO4)")
-        elif orig is not None and names_in is not None and (why := ro_clause_row_problem(orig.get(ln, t), list(dict.fromkeys(tagged_names)), table, names_in, guard_ok, loop)) is not None:
+        elif orig is not None and names_in is not None and (why := ro_clause_row_problem(orig.get(ln, t), list(dict.fromkeys(tagged_names)), table, names_in, guard_ok, loop, assumed)) is not None:
             add(ln, f"{where}: this row {why} (record 0075 item 11, Audit CL3 S3: the rows of a clause that name a block are its group, the facts row and the framed read; nothing is assumed of a block but program_start's rows)")
         i += 1
     return found, consumed
@@ -25942,7 +27004,11 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
     out.tagged = tagged
     # --- RO2: `program_start`'s groups
     known: frozenset[str] = frozenset()  # the atoms of `program_start`'s facts row: every other facts row states only these
+    found_lens: dict[str, list[tuple[int, str, int, list[str]]]] = {}  # block -> its length-facts rows of `program_start` (record 0078 item 7)
+    lens_rows: set[str] = set()
+    ps_line = 0
     for d in ps:
+        ps_line = d.line
         ens = [(ln, LIT_BLANKS_RE.sub("", t)) for k, ln, t in clause_texts(src, d) if k == "ensures"]
         i = 0
         order: list[str] = []
@@ -25951,6 +27017,13 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         while i < len(ens):
             ln, t = ens[i]
             names = [m.group() for m in RO_GB_WORD_RE.finditer(t)]
+            lens = ro_lens_row(t)
+            if lens is not None and (lg := RO_GB_WORD_RE.search(lens[0])) is not None and lg.group() in tagged:
+                found_lens.setdefault(lg.group(), []).append((ln, lens[0], lens[1], lens[2]))
+                lens_rows.add(t)
+                out.masked.add(ln)
+                i += 1
+                continue
             if ro_head_name(t) in tagged:
                 block, j = ro_parse_group(ens, i, add, frozenset(tagged), frozenset(gbs))
                 out.masked.update(l for l, _t in ens[i:j])
@@ -25974,7 +27047,10 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         seen_owner: list[str] = []
         for ln, t in ens:
             m_owner = RO_GB_WORD_RE.search(t)
-            if ro_is_facts_row(t, known) or m_owner is None or m_owner.group() not in gbs:
+            if ro_is_facts_row(t, known) or t in lens_rows or m_owner is None or m_owner.group() not in gbs:
+                continue
+            if not seen_owner and ro_lens_row(t) is not None:
+                # the quantified length rows of every global array of arrays or of structures stand together in front of the first group (record 0078 item 7): a mutable block's there is no row out of place
                 continue
             g_owner = m_owner.group()
             if seen_owner and seen_owner[-1] == g_owner:
@@ -25991,6 +27067,9 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
     table = out.table
     if len(table) != len(tagged):
         return out  # `program_start` is refused for it; the rules below read its table
+    ro_lens_problems(src, decls, methods, table, found_lens, add, ps_line)
+    ro_element_ghost_problems(src, methods, add)
+    lens_texts = frozenset(lens_rows)
     names_in = {t: ro_name_re(t) for t in tagged}
     method_names = {d.name for d in methods}
     entry_names = {d.name for d in methods if d.has_body and is_entry_call(first_statement(src, d)[0])}
@@ -26005,7 +27084,7 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         reqs = [(ln, LIT_BLANKS_RE.sub("", t)) for k, ln, t in clause_texts(src, d) if k == "requires"]
         ens = [(ln, LIT_BLANKS_RE.sub("", t)) for k, ln, t in clause_texts(src, d) if k == "ensures"]
         quiet = lambda _l, _w: None
-        _gr, c1 = ro_scan_rows(reqs, table, quiet, "")
+        _gr, c1 = ro_scan_rows(reqs, table, quiet, "", lens=lens_texts)
         _ge, c2 = ro_scan_rows(ens, table, quiet, "")
         loop_consumed: set[int] = set()
         if d.has_body:
@@ -26059,7 +27138,7 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         for kw in ("requires", "ensures"):
             rows = [(ln, LIT_BLANKS_RE.sub("", t)) for k, ln, t in clause_texts(src, d) if k == kw]
             found, consumed = ro_scan_rows(rows, table, add, f"`method {d.name}` {kw}", {ln: t for k, ln, t in clause_texts(src, d) if k == kw}, names_in,
-                                          kw == "requires" and d.name.endswith("__wf"), known, holder_ok)
+                                          kw == "requires" and d.name.endswith("__wf"), known, holder_ok, lens=lens_texts if kw == "requires" else frozenset(), assumed=kw == "requires")
             out.masked |= consumed
             ro_once_problems(rows, {t: 1 if t in want else 0 for t in tagged}, add, f"`method {d.name}` {kw}", d.line)
             if kw == "requires" and holder_ok:
@@ -26094,6 +27173,7 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
             if got and got != all_ids:
                 add(found[0][1], f"`method {d.name}`: the invariants of a loop hold the groups of every read-only block the method holds, once, in tag order, or none (here {all_ids}; found {got}; record 0075 item 11)")
     out.masked |= pre_masked
+    out.lens_lines = {ln for d in methods if d.name != PROGRAM_START for k, ln, t in clause_texts(src, d) if k == "requires" and LIT_BLANKS_RE.sub("", t) in lens_texts}
     ro_wf_all_ghost_problems(src, methods, table, add)
     # --- RO3a, RO4, RO5, RO6: a method's body
     for d in methods:
@@ -26212,7 +27292,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
     tainted: set[str] = set()
     assigned: list[tuple[set[str], str]] = []
     cell_blocks = [b for b in table.values() if b.cell]
-    struct_blocks = [b for b in table.values() if b.leaves]
+    struct_blocks = [b for b in table.values() if b.chains]
 
     def value_left(code: str, b: ROBlock) -> str:
         # a scalar's or a structure's read, permission, bounds term or null test holds no address of the block (its value is a number, a `bool`, a function, null or another global): none of them ties a local to it
@@ -26281,7 +27361,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
             continue
         if wf and (cells := [t for t in hits if t in table and table[t].cell]):
             add(x, f"`method {d.name}`: a definition check (`__wf`) holds no group, and this line names the `const` object `{cells[0]}` (record 0078 item 4)")
-        if wf and (structs := [t for t in hits if t in table and table[t].leaves]):
+        if wf and (structs := [t for t in hits if t in table and table[t].chains]):
             rest = s.strip()
             for t in structs:
                 rest = ro_struct_guard_only(rest, table[t])
@@ -26289,8 +27369,8 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
                 add(x, f"`method {d.name}`: a definition check (`__wf`) holds no group, and this line names the `const` structure `{structs[0]}` outside the bounds guard of an element (record 0078 item 5)")
         if not hits or wf:
             continue
-        # an empty split assumes and runs nothing; where one of its blocks is a scalar or a structure it may put a `const` array's element beside it (Audit GL2 B2)
-        if ro_alias_split(s) and any(t in table and table[t].subject for t in hits):
+        # an empty split assumes and runs nothing; where one of its blocks is a scalar or a structure, or the file has a `const` array of units, it may put a `const` array's element beside it (Audit GL2 B2)
+        if ro_alias_split(s) and (any(t in table and table[t].subject for t in hits) or any(b.units for b in table.values())):
             continue
         why = ro_body_line_problem(s, hits, table, names_in, method_names)
         if why is not None:
@@ -26356,10 +27436,12 @@ def ro_guard_row(text: str, t: str, table: dict[str, ROBlock], names_in: dict[st
     return "starts like the bounds guard of a framed read and is not `(guard) ==> (v_post == v_pre)`"
 
 
-def ro_clause_row_problem(text: str, names: list[str], table: dict[str, ROBlock], names_in: dict[str, "re.Pattern[str]"], guard_ok: bool = False, loop: bool = False) -> str | None:
+def ro_clause_row_problem(text: str, names: list[str], table: dict[str, ROBlock], names_in: dict[str, "re.Pattern[str]"], guard_ok: bool = False, loop: bool = False,
+                          assumed: bool = False) -> str | None:
     """Why a row of a holder's `requires`, `ensures` or a loop's invariants that names a tagged block is none of the lowering's, else None (Audit CL3 S3): the rows the encoder writes there that name a block are its group (read
     by `ro_scan_rows`), the global facts row, and a user's clause that reads an element, in which the block's name stands only in the contract's framed read of an element (`ro_strip_reads`)."""
     rest = text.strip()
+    names = [*names, *(t for t in table if t not in names and table[t].units and names_in[t].search(rest))]
     for t in names:
         if guard_ok and t in table and not table[t].subject and (g := ro_guard_row(rest, t, table, names_in)) is not None:
             return None if g == "" else g
@@ -26367,7 +27449,11 @@ def ro_clause_row_problem(text: str, names: list[str], table: dict[str, ROBlock]
         if t in table:
             if table[t].cell:
                 rest, why = ro_cell_clause_strip(rest, table[t], names_in[t], loop)
-            elif table[t].leaves:
+            elif table[t].chains:
+                if table[t].units:
+                    rest = ro_unit_framed(rest, table[t])
+                    if assumed and ro_unit_read_unframed(rest, table[t]):
+                        return "reads an element of a `const` array outside the contract's framed read of it (a `requires` row is assumed; record 0078 item 7)"
                 rest, why = ro_struct_clause_strip(rest, table[t], names_in[t], loop)
             else:
                 rest, why = ro_strip_reads(rest, t, table, names_in)
@@ -26422,7 +27508,7 @@ def ro_body_line_problem(code: str, hits: list[str], table: dict[str, ROBlock], 
             rest = rest[:at] + "@loc" + rest[j:]
         rest = re.sub(rf"offset_of\({re.escape(a)}\)", "@off", rest)
         rest = re.sub(rf"len\(block_of\({re.escape(a)}\)\)", "@len", rest)
-    if any(t in table and table[t].leaves and names_in[t].search(rest) for t in hits):
+    if any(t in table and table[t].chains and names_in[t].search(rest) for t in hits):
         return ("uses a `const` structure's block in a place the lowering does not write it: an address `A` of it (the block's, a member's, an array element's) only in the reads of its cell, their permissions, the bounds "
                 "terms, a null test, as a whole argument of a call of a method of the file, or as the whole value of a local that is not `res` (record 0078 items 4 and 5)")
     if any(t in table and table[t].cell and names_in[t].search(rest) for t in hits):
@@ -26894,7 +27980,38 @@ def held_cell_row(t: str) -> tuple[str, str, str, str, str] | None:
         return m.group("b"), m.group("lo"), m.group("hi"), m.group("s"), m.group("f")
     if (m := HELD_SCALAR_ROW_RE.match(t) or HELD_LEAF_CELL_ROW_RE.match(t)) is not None:
         return m.group("b"), "0", "1", m.group("s"), m.group("f")
-    return None
+    return held_element_row(t)
+
+
+# the value row of one leaf family of a held `const` array's elements (record 0078 item 7): `forall k :: { R } 0 <= k < N ==> acc(R.v_F, S)`, or over two binders for a row or an element's array member
+HELD_ELEMENT_ROW_RE = re.compile(r"^forall k: Int(?P<two>, j: Int)? :: \{ (?P<r>loc\(member\(loc\(.+?) \} (?:\(\(0 <= k\) && \(k < (?P<n>[0-9]+)\)\)|\(\(\(0 <= k\) && \(k < (?P<n2>[0-9]+)\)\) && \(\(0 <= j\) && "
+                                 r"\(j < (?P<c>[0-9]+)\)\)\)) ==> acc\((?P=r)\.v_(?P<f>[\w$']+), (?P<s>write / [0-9]+)\)$")
+
+
+def held_element_row(t: str) -> tuple[str, str, str, str, str] | None:
+    """(`@<block>`, `<member steps>:<cells>`, N, S, F) of the value row of a leaf family of the elements of a held `const` array, else None.  The first entry starts with `@` so that a term is generated from the
+    family (`ro_family_cover`), and it differs for each family of the block."""
+    m = HELD_ELEMENT_ROW_RE.match(t)
+    if m is None:
+        return None
+    two = m.group("two") is not None
+    term, path, index = m.group("r"), [], "j" if two else "0"
+    while True:
+        got = ro_loc_parts(term)
+        if got is None or not got[0].startswith("member(") or _group_end(got[0], 6) != len(got[0]) - 1 or got[1] != index:
+            return None
+        inner = _split_top(got[0][7:-1], ", ")
+        if len(inner) != 2 or re.fullmatch(r"0|[1-9][0-9]*", inner[1]) is None:
+            return None
+        path.insert(0, int(inner[1]))
+        term, index = inner[0], "0"
+        if (slot := ro_loc_parts(term)) is not None and slot[1] == "k":
+            break
+    block = ro_loc_parts(term)[0]
+    if re.fullmatch(r"GB_[\w$']+\(\)|member\(loc\(.*GB_[\w$']+\(\).*", block) is None:
+        return None
+    count = m.group("c") if two else ""
+    return f"@{block}|{'.'.join(str(k) for k in path)}|{count}", "", m.group("n2") if two else m.group("n"), m.group("s"), m.group("f")
 
 
 SNAPSHOT_ASSIGN_RE = re.compile(rf"^(?P<head>\s*(?P<name>k[lvd]_[\w$']*)\s*:=\s*)(?P<rhs>.*?)\s*$")
@@ -26935,7 +28052,13 @@ def held_snapshot_terms_live(x: str, groups: list[tuple[str, str]]) -> list[str]
 
 def held_snapshot_terms_cell(x: str, groups: list[tuple[str, str, str, str]]) -> list[str]:
     """The terms of the value or flag snapshot of the place `x`, one per carried group `(B, LO, HI, S)` whose cells have the snapshot's field."""
-    return [f"((((block_of({x}) == {b}) && ({lo} <= offset_of({x}))) && (offset_of({x}) < {hi})) ? ({s}) : none)" for b, lo, hi, s in groups]
+    return [held_element_term(x, b, hi, s) if b.startswith("@") else f"((((block_of({x}) == {b}) && ({lo} <= offset_of({x}))) && (offset_of({x}) < {hi})) ? ({s}) : none)" for b, lo, hi, s in groups]
+
+
+def held_element_term(x: str, family: str, n: str, s: str) -> str:
+    """The term of the place `x` for a leaf family of a held `const` array (`held_element_row`'s first entry)."""
+    block, path, count = family[1:].split("|")
+    return f"({ro_family_cover(block, tuple(int(k) for k in path.split('.')), int(count) if count else None, int(n), x)} ? ({s}) : none)"
 
 
 def _held_snapshot_problem(rhs: str, expected: str) -> bool:
@@ -29347,7 +30470,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     decls = [d for d in decls if d.name not in kept.wrappers]
     freezes = lint_freezes(src, decls, map_text, add)  # record 0078 items 2 and 13: the freeze of a `const` local; an accepted row is read below without its amount, the freeze's own rows not at all
     # the pinned methods themselves, taken before the view blanks them: another declaration of the same name is no freeze and stays where the older rules read it
-    freeze_decls = [d for d in decls if is_pinned_freeze(src, d)]
+    freeze_decls = [d for d in decls if d.line in freezes.lines]
     src = freezes.view(src)
     decls = [d for d in decls if d not in freeze_decls]
     args = lint_entry_args(src, decls, add)  # record 0075 items 17 and 18 (Part M): the entry's arguments; its thirteen rows of `program_start` are read here and blanked for the rules that read that method's clauses
@@ -29359,9 +30482,11 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     lits.masked |= ro.masked | args.masked
     full = src
     holder_rows = lits.marked_returns | lits.plain_returns | ro.marked_rows | ro.plain_rows | ro.lend_rows
-    map_text = lint_fnptr(full, decls, map_text, map_name or name + MAP_SUFFIX, lits.masked | ro.masked, holder_rows, add, problems)
+    map_text = lint_fnptr(full, decls, map_text, map_name or name + MAP_SUFFIX, (lits.masked | ro.masked) - ro.lens_lines, holder_rows, add, problems)
     lint_static_atoms(full, decls, lits.masked | ro.masked, add)
-    lint_fn_cells(unviewed, [*decls, *freeze_decls], add, ro.masked)  # record 0076 items 2 and 9: the unit as written, before any rule rewrote a line it accepted
+    # record 0076 items 2 and 9: the unit as written, before any rule rewrote a line it accepted; a pinned freeze's lines and an exit's accepted row over every cell are read whole by `lint_freezes`
+    frozen_lines = freezes.cells | {n for d in freeze_decls for n in range(d.line, d.end_line + 1)}
+    lint_fn_cells(unviewed, [*decls, *freeze_decls], add, ro.masked, frozen_lines)
     bound_lines = lint_str_fz_applications(src, decls, blocks, add)
     string_rows = lint_string_atoms(lits.view(src), decls, add, lits.table)
     for lineno in sorted(seq_lines):
@@ -29556,6 +30681,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     view_lines: set[int] = set()
     lint_views(src, decls, add, has_globals, global_facts, view_lines)
     view_lines |= string_rows.skip  # the nonzero rows and the permission rows of a string atom (`lint_string_atoms` read them)
+    view_lines |= ro_copy_flag_rows(src, decls, ro.tagged)  # record 0078 item 7: the flags row of a copy from an element of a `const` array of structures
     lint_marked_kept_rows(src, decls, add)
 
     if map_text is None:
@@ -31301,12 +32427,13 @@ def fn_copy_rows(src: Source, decls: list[Decl]) -> set[int]:
     return out
 
 
-def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None], ro_rows: set[int] | frozenset[int] = frozenset()) -> None:
+def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None], ro_rows: set[int] | frozenset[int] = frozenset(), freeze_rows: set[int] | frozenset[int] = frozenset()) -> None:
     """Record 0076 item 2 over the cells of item 9 and the elements of item 10: no range or other fact about the value of a function pointer's cell, on any line of the unit, the clauses of a method
     without a body (which are assumed) included, a quantified row's too.  Also: no function or domain reads or holds one; a user's predicate holds the cell of a member of its own structure and reads its
     value in its member clauses alone (item 9; their form and place are `pred_body_problem`'s), a node predicate (`PL_`) holds the permissions of one and never reads it, and no predicate holds a
     quantified permission over one (a predicate over a structure with a table member is not built).  A quantified permission of a method is an array's, range's or block's row, whose shape the older
-    rules pin; `ro_rows` are the lines of the read-only groups that `lint_read_only` read."""
+    rules pin; `ro_rows` are the lines of the read-only groups that `lint_read_only` read, `freeze_rows` the lines that `lint_freezes` accepted as their whole text (a pinned freeze's method, an exit's row over
+    every cell)."""
     methods = frozenset(d.name for d in decls if d.kind == "method")
     apps = frozenset(callback_getters(src, decls))
     # record 0076 item 24 (iii): a getter's body reads a callback's cell, which `lint_getters` judges; every other line of a function or domain reads none
@@ -31318,8 +32445,9 @@ def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None
     predicates = user_predicates + [(first, last, "") for first, last in node_predicates]
     # the methods whose quantified rows may state null of an element: they are the trusted zero fills
     zero_methods = [(d.line, d.end_line) for d in decls if d.kind == "method" and not d.has_body and (d.name == PROGRAM_START or d.name.startswith(ARR_ZERO_PREFIX))]
-    # the rows of a pinned `fz_arr_<t>` (record 0078 item 2) state that a slot keeps its value, which Silicon proves from the method's body: read by `lint_freeze_methods` as their whole text
-    copy_rows = fn_copy_rows(src, decls) | {n for d in decls if is_pinned_freeze(src, d) for n in range(d.line, d.end_line + 1)}
+    # the rows of a pinned `fz_arr_<t>` or `fz_sarr_E` (record 0078 item 2) state that a slot keeps its value, which Silicon proves from the method's body, and an exit of a frozen array of rows or of structures
+    # states the share of every cell: each read by `lint_freezes` as its whole text
+    copy_rows = fn_copy_rows(src, decls) | freeze_rows
     for n, code in fn_logical_lines(src):
         if "_fn_" not in code or FNPTR_FIELD_RE.match(code):
             continue
