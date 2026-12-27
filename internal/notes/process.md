@@ -501,3 +501,16 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **`git diff <snapshot>` shows an untracked file as deleted, and `format.sh --check` does not see one:** `git add -N` for every new file as soon as it exists.
 - **Two sessions, one check:** the second one runs it, in the container that the first one has bootstrapped; a deadline in the agreement keeps the first one's fallback alive until the check has started.
 - **"Lost to load" is a guess until the lost test has run alone on a quiet server,** several times, the number fixed before the first run and every result reported. The check's own rerun is not quiet (others' jobs: load 107 when it began). Here the third of three runs reached the limit with the server at a load of 17 on 172 cores: the test is unstable, and accepting "load" twice had hidden it.
+
+## From S18 session 1 (2026-12-27)
+
+- **A rule that starts from an annotation misses the contracts that show none:** a `_Noreturn` (`ensures false`) and a plain function type (the empty contract) each let a wrong program through, one audit round each. Ask of a rule about contracts: "what gives a declaration a meaning for the other file although nothing is written?" The third round closed it by going over every kind of declaration, with an internal error for an unknown one: do that in the first.
+- **A point that an implementer calls "not a hole today" goes to the next re-read as a question of its own.** It was one (Re-read H2-R2); the reason given ("M8 refuses it") held for one of three forms.
+- **When two findings have one cause, close the cause with independent nets, and ask counsel for a table of every use** ("if this entry is wrong, is the program refused?"). Two holes came from trusting one of several readings of an odd literal; the third audit, with a fuzzer that finds the old bug by itself, found none.
+- **What exempts takes the narrowest reading, what refuses the widest.** One range used for both was the first hole.
+- **A plan written on an older base meets tests that came after it:** T-H1's survey found two tests of the pin move that pinned the very form the plan refuses, before any code: one question to the owner, answered in a minute, instead of a red run at the end.
+- **Try the way out that a question names before the question is asked:** `-D_GNU_SOURCE`, offered with 1721, is refused by an older rule.
+- **The harness's own header check, not a private one, before the drafts are called done:** 34 tests lacked a `twin:` line.
+- **Audit on a frozen snapshot while the next part is built in a tree of its own** (as S15 did): Part H2 was built during Audit H and lost no time.
+- **A script that checks and then lands stops at the first failed check** (`set -e`, or `&&`): the first landing of Commit 1 went ahead over a red docs check.
+- **A run whose output nobody kept is a run to repeat:** counsel asked for one log that the state log only named.

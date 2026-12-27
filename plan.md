@@ -208,8 +208,8 @@ older wrong verifications closed on the way (questions 1607 to 1615), two gaps s
 **Row 12, S17 Contracts that also run** (the owner, 2026-12-24): **done** (2026-12-24; its full check, joined with M4.7's and S13's: `8680fa92`, green): 1 session of the planned 1; record 0008, "Amended by S17".
 
 **Row 13, S18** (the owner, 2026-12-25, questions 842 (b) and 1210 (b)): nothing of a `.c` file reaches a header; the read's
-condition in front of the inserted `unfold`. **Planned** (2026-12-25, `.claude/plans/s18-header-contracts-and-guarded-links.md`):
-2 (3); it runs after row 11's Commit 1 and S15's session 2 (question 1704); row 9 needs it.
+condition in front of the inserted `unfold`. `.claude/plans/s18-header-contracts-and-guarded-links.md`: 2 (3) sessions, **1 used**: 842 is
+built (2026-12-27, on the branch `s18`, no full check yet); session 2: 1210 and the row's full check (`internal/notes/s18.md`); row 9 needs it.
 
 **Next: the EDG fork session "keep what was written"** (owner, 2026-12-26, questions 1610 and 1616: "make it the next session"): the front end keeps every written expression behind a constant, prepared for upstream (the owner files it), then cerastes accepts again what 1607 to 1611 and 1614 refuse. The fork half may run beside live sessions, the cerastes half after the joint check (`internal/notes/side-sessions.md`).
 

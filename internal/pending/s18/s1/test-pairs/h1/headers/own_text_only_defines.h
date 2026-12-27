@@ -1,0 +1,4 @@
+#ifndef OWN_TEXT_ONLY_DEFINES_H
+#define OWN_TEXT_ONLY_DEFINES_H
+#define OWN_TEXT_LAST 1
+#endif
