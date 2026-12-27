@@ -2902,6 +2902,97 @@ void test_pragma_operators(Checks& c)
              "pragma operator, refused: a text that cannot be split");
 }
 
+// Record 0020, the amendment of 2026-12-26, item 4 (evaluation_mode_findings): a query of the evaluation mode, and in C++ a
+// statement expression that holds a statement, at a token of a verified file.  `s.h` is the system file here; `p.c` is the program.
+void test_evaluation_modes(Checks& c)
+{
+    auto system_file = [](const std::string& name)
+    {
+        return name == "s.h";
+    };
+    const std::string head {"# 1 \"p.c\"\n"};
+    const std::string in_s {"# 1 \"s.h\"\n"};
+    const std::string in_p {"# 3 \"p.c\"\n"};
+    const std::string query {"a query of whether the code is evaluated at compile time (`"};
+    const std::string answer {"`): compilers may answer it differently (record 0020)"};
+    const std::string statement {"a statement expression"};
+    auto none = [&](const std::string& text, const std::string& what, bool cplusplus = true)
+    {
+        const std::vector<ReadingDifference> d {evaluation_mode_findings(head + text, cplusplus, system_file)};
+        c.expect(d.empty(), "evaluation mode, accepted: " + what +
+                                (d.empty() ? std::string() : " (" + d.front().what + ", " + d.front().token + ")"));
+    };
+    // every finding as `line token what`, in order
+    auto found = [&](const std::string& text, const std::vector<std::string>& expected, const std::string& what,
+                     bool cplusplus = true)
+    {
+        std::vector<std::string> got;
+        for (const ReadingDifference& d : evaluation_mode_findings(head + text, cplusplus, system_file))
+        {
+            got.push_back(std::to_string(d.line) + " " + d.token + " " + d.what);
+        }
+        std::string shown;
+        for (const std::string& g : got)
+        {
+            shown += " [" + g + "]";
+        }
+        c.expect(got == expected, "evaluation mode, refused: " + what + " (got" + shown + ")");
+    };
+    for (const bool cplusplus : {false, true})
+    {
+        for (const std::string name : {"__builtin_is_constant_evaluated", "__libcpp_is_constant_evaluated",
+                                       "is_constant_evaluated", "__builtin_constant_p", "__builtin_object_size",
+                                       "__builtin_dynamic_object_size", "__is_valid_range", "consteval"})
+        {
+            found("int a = " + name + ";\n", {"1 " + name + " " + query + name + answer},
+                  name + (cplusplus ? " in C++" : " in C"), cplusplus);
+        }
+    }
+    none("char const* s = \"__builtin_constant_p consteval is_constant_evaluated\";\n", "the names in a string");
+    none("auto s = u8\"is_constant_evaluated\"; auto t = R\"(consteval)\";\n", "the names in literals with a prefix");
+    none("constexpr int my__builtin_constant_p = 1, constevaluated = 2, __builtin_constant_pa = 3;\n", "longer names");
+    none(in_s + "int a = __builtin_constant_p(1); consteval int f();\n", "in a system header");
+    none("#pragma consteval\nint a;\n", "a `#` line");
+    found("if consteval { } else { }\n", {"1 consteval " + query + "consteval" + answer}, "if consteval");
+    found(in_s + "int a;\n" + in_p + "consteval int f();\n", {"3 consteval " + query + "consteval" + answer},
+          "behind a system header");
+    found("int a = __builtin_constant_p(1) + __builtin_object_size(p, 0);\nint b = consteval;\n",
+          {"1 __builtin_constant_p " + query + "__builtin_constant_p" + answer,
+           "2 consteval " + query + "consteval" + answer},
+          "one report a line");
+    found("# 1 \"other.h\"\nint a = __is_valid_range;\n", {"1 __is_valid_range " + query + "__is_valid_range" + answer},
+          "a header that is not a system one");
+
+    found("int a = ({ int i = 0; i; });\n", {"1 ( " + statement}, "a statement expression");
+    found("int a = ( {\n f ( ) ;\n } ) ;\n", {"1 ( " + statement}, "on three lines");
+    found("int a = f(({ 1; }), 2);\n", {"1 ( " + statement}, "an argument");
+    found("int a = sizeof ({ int i; i; });\n", {"1 ( " + statement}, "under sizeof");
+    found("int a = (__extension__ ({ 1; }));\n", {"1 ( " + statement}, "behind __extension__");
+    found("int a = ( <% 1; %> );\n", {"1 ( " + statement}, "digraphs");
+    found("int a = ({ { ; } });\n", {"1 ( " + statement}, "the `;` in an inner block");
+    found("int a = (_Pragma(\"once\") { 1; } _Pragma(\"once\"));\n", {"1 ( " + statement}, "pragma operators between");
+    found("int a = (\n#pragma pack()\n{ 1; }\n#pragma pack()\n);\n", {"1 ( " + statement}, "`#` lines between");
+    found("int a = ({ __builtin_constant_p(1); });\n", {"1 ( " + statement}, "one report for a line with both");
+    found(in_s + "( { a; }\n" + in_p + ");\n", {"3 ) " + statement}, "the `)` from the program");
+    for (const std::string body :
+         {"if (int i = 1) { }", "while (f()) { }", "for (;f();) { }", "switch (i) case 1: { }", "do { } while (f())",
+          "try { } catch (...) { }", "goto l", "return", "asm (\"\")", "__asm (\"\")", "__asm__ (\"\")"})
+    {
+        found("int a = (({ " + body + " }), 3);\n", {"1 ( " + statement}, "without a `;`: " + body);
+    }
+    found("int a = (({ if (int i = 1) { while (f(++i)) {} } }), 3);\n", {"1 ( " + statement}, "statements with no `;`");
+    none("f({iff, whiles, doit, returns, asmx}); g({\"if\", 'd'}); h({sizeof(int)});\n", "lists with no statement");
+    none("int a = ({ 1; });\n", "a statement expression in C", false);
+    none("f({1, 2}); g(({}), 3); h({{1}, {2}});\n", "braced initializer lists and an empty group");
+    none("f({1}, ({2}));\n", "lists that hold no `;`");
+    none("void operator()() { a; } if (x) { y; } for (;;) { z; }\n", "parentheses before blocks");
+    none("auto x = (int[]){1, 2}; f([] { return 1; });\n", "a compound literal and a lambda");
+    none(in_s + "int a = ({ int i = 0; i; });\n", "in a system header");
+    none(in_s + "#define X\nint a = ({ 1; });\n" + in_p + "int b = a;\n", "a system header's own");
+    c.expect(evaluation_mode_findings(head + "int a = '1;\n", true, system_file).size() == 1U,
+             "evaluation mode, refused: a text that cannot be split");
+}
+
 // The front end's output shows every token boundary that a macro expansion makes (--separate_pp_tokens), and tokenize takes it
 // there: each pair of spellings, both from expansions (`ID(T1)ID(T2)`) and one followed by source text (`ID(T1)y`), comes out
 // of the front end as the two tokens.
@@ -3010,6 +3101,7 @@ int run_selftest(const SiliconTools& tools)
     test_pragma_listing(c);
     test_two_readings(c);
     test_pragma_operators(c);
+    test_evaluation_modes(c);
     test_reading_tokens(c, /*cplusplus=*/false);
     test_reading_tokens(c, /*cplusplus=*/true);
     test_silicon_output(c);

@@ -225,6 +225,9 @@ public:
     Encoder() : b_(prog_) {}
 
     void run(const IlEntities& ents);
+    // The refusals of the constants that kept_constant noted, `unsupported_expression`, one a line, as text into `out`: the
+    // driver reports them behind its own gates (question 1610), so a program refused for another reason keeps that error alone.
+    void collect_constants_not_kept(VerifyOutput& out);
     const IlEntities* ents_ {nullptr}; // the entities of the run (secondary declarations, decision 0040 item 3)
 
     // After run(): the program, when nothing was rejected.
@@ -5140,7 +5143,7 @@ private:
         a_constant_ptr in {c->variant.aggregate.first_constant};
         if (in->kind == ck_integer)
         {
-            return decimal_value(in) == "0";
+            return constant_as_written(in) && integer_text(in) == "0";
         }
         return in->kind == ck_aggregate && !in->explicit_braces_on_aggregate && lone_zero_chain(in, depth + 1);
     }
@@ -18294,6 +18297,7 @@ private:
     // Also used for the value of a `case` label (0014 item 6).
     const Expr* constant_value(a_constant_ptr c, const a_source_position& pos)
     {
+        kept_constant(c, pos);
         if (c == nullptr)
         {
             reject(Diag::unsupported_expression, pos, "a constant that cannot be read");
@@ -18586,7 +18590,85 @@ private:
                 return seq_class_of(t).kind != SeqClassKind::none;
         }
     }
+    // The class, structure or union of the C++ library (declared in namespace `std` or inside it) that `t` is, is a reference to,
+    // is an array of, or holds as a member or a base; null when none.  Its size and alignment are those of the library that the
+    // front end reads (libc++), while a build may link another.
+    static a_type_ptr library_class_in(a_type_ptr t, int depth = 0)
+    {
+        t = t != nullptr ? skip_typerefs(t) : nullptr;
+        if (t == nullptr)
+        {
+            return nullptr;
+        }
+        if (depth > 32)
+        {
+            return t; // nested past reading: refused
+        }
+        if (t->kind == tk_pointer && t->variant.pointer.is_reference)
+        {
+            return library_class_in(t->variant.pointer.type, depth + 1);
+        }
+        if (t->kind == tk_array)
+        {
+            return library_class_in(t->variant.array.element_type, depth + 1);
+        }
+        if (t->kind != tk_class && t->kind != tk_struct && t->kind != tk_union)
+        {
+            return nullptr;
+        }
+        if (in_std_namespace(t->source_corresp.parent_scope))
+        {
+            return t;
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr; f = f->next)
+        {
+            // a member that is a reference has the size of a pointer
+            a_type_ptr ft {f->type != nullptr ? skip_typerefs(f->type) : nullptr};
+            if (ft != nullptr && ft->kind == tk_pointer)
+            {
+                continue;
+            }
+            if (a_type_ptr x {library_class_in(ft, depth + 1)})
+            {
+                return x;
+            }
+        }
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        for (a_base_class_ptr b {extra != nullptr ? extra->base_classes : nullptr}; b != nullptr; b = b->next)
+        {
+            if (a_type_ptr x {library_class_in(b->type, depth + 1)})
+            {
+                return x;
+            }
+        }
+        return nullptr;
+    }
+
+    // `sizeof` or `alignof` of a class of the C++ library, at a place in a verified file.
+    bool reject_library_size(an_expr_node_ptr node, const a_source_position& at)
+    {
+        const auto& si {node->variant.sizeof_info};
+        a_type_ptr t {si.is_type ? si.variant.type : (si.variant.expr != nullptr ? si.variant.expr->type : nullptr)};
+        a_type_ptr x {at.seq != 0U && !in_verified_file(at) ? nullptr : library_class_in(t)};
+        if (x == nullptr)
+        {
+            return false;
+        }
+        reject(Diag::unsupported_expression, at,
+               std::string(node->kind == enk_alignof ? "the alignment" : "the size") + " of a class of the library (`" +
+                   (x->source_corresp.name != nullptr ? render_name(&x->source_corresp, iek_type) : render_type(x)) +
+                   "`): it depends on the C++ library that your build links");
+        return true;
+    }
+
+    // Whether the operand of a `sizeof`, `_Alignof` or `__datasizeof` is refused: by the rules on what it computes, which give the
+    // reason when they refuse, and else by the one on the classes of the C++ library.
     bool reject_computed_sizeof_operand(an_expr_node_ptr node, const a_source_position& at)
+    {
+        return reject_uncomputable_sizeof(node, at) || reject_library_size(node, at);
+    }
+
+    bool reject_uncomputable_sizeof(an_expr_node_ptr node, const a_source_position& at)
     {
         const auto& si {node->variant.sizeof_info};
         a_type_ptr t {si.is_type ? si.variant.type : (si.variant.expr != nullptr ? si.variant.expr->type : nullptr)};
@@ -18933,6 +19015,7 @@ private:
         {
             return SaResult::skipped; // a dependent assertion of a template: the template is rejected
         }
+        kept_constant(c, sa->position); // ahead of every skip below (question 1610)
         if (c->kind != ck_integer)
         {
             // `static_assert(1.5)`: not an integer or a bool; rejected with its type (decision 0024 item 2).
@@ -20106,6 +20189,7 @@ private:
     // from the front end's value (audit B2: the C++ front end folds `&g == &h` and `&g + 1 == &h`); one with none (an initializer) is read directly.
     const Expr* address_constant(a_constant_ptr c, const a_source_position& pos)
     {
+        kept_constant(c, pos);
         VType t;
         const bool row_arg {cx_.row_arg_const != nullptr && cx_.row_arg_const == c};
         // record 0076 item 9: the address of a function-pointer cell: the value's function type is its variable's, which the destination compares
@@ -21047,6 +21131,7 @@ private:
                 return refuse("an initializer element that is not a constant (dynamic initialization)");
             }
             a_constant_ptr ec {el.c};
+            kept_constant(ec, el.at);
             if (is_fn_type(lt))
             {
                 const Expr* init {fn_initial_constant(lt, ec, el.at)};
@@ -21336,6 +21421,7 @@ private:
             return refuse(
                 "an initializer element whose original expression the front end did not keep (a braced list of 1,002 elements or more: its elements under a conversion lose it; decision 0063 item 9)");
         }
+        kept_constant(ec, el.at);
         if (is_fn_type(et))
         {
             // record 0076 item 10: an element that is a function pointer holds a function's number or 0; each name is a conversion site
@@ -22469,6 +22555,12 @@ private:
     // A variable is positive identification: a parameter or automatic local of this body, or a named constant cerastes registered; every other one is refused.
     std::vector<a_routine_ptr>
         spec_bodies_; // the specification functions with a body in a verified file, as the run loop meets them
+    // Question 1607 (record 0020): in C++ GCC evaluates the bound of a variably modified type where the front end keeps no statement for it (the cast's in
+    // `sizeof(((int (*)[n++])0)[0][0])`, a `__typeof__`'s, a `static` local initializer's) and keeps it only on the function's scope (`vla_dimensions`).  So a verified
+    // function whose scopes hold such a dimension is refused, whatever the bound is.  These are the functions met, each with its first bound's place, and those whose
+    // `stmk_set_vla_size` statement was refused, which have their report already.
+    std::vector<std::pair<a_routine_ptr, a_source_position>> vla_bounds_;
+    std::set<a_routine_ptr> vla_statement_refused_;
     // the statement, expression or variable being walked, for an entry that has no position of its own
     a_source_position mention_at_ {};
     std::set<a_constant_ptr> mention_constants_; // looked at in this body
@@ -22857,6 +22949,444 @@ private:
     }
     // At the end of the run, and only where nothing else was refused: a program with a refusal is refused already, and a body that is read is refused by its reader, in
     // the reader's words.
+    // The first dimension of a variable length array that `sp` or a scope inside it holds, or null.
+    static a_vla_dimension_ptr first_vla_dimension(a_scope_ptr sp)
+    {
+        if (sp->vla_dimensions != nullptr)
+        {
+            return sp->vla_dimensions;
+        }
+        for (a_scope_ptr inner {sp->scopes}; inner != nullptr; inner = inner->next)
+        {
+            if (a_vla_dimension_ptr d {first_vla_dimension(inner)})
+            {
+                return d;
+            }
+        }
+        return nullptr;
+    }
+
+    // Question 1607: notes `r` with the place of its first run-time array bound, the expression's where it has one and the function's otherwise.  C is not concerned:
+    // GCC and Clang agree there on which bounds are evaluated.
+    void note_vla_bounds(a_routine_ptr r)
+    {
+        if (il_header.source_language == sl_C)
+        {
+            return;
+        }
+        a_scope_ptr sp {body_scope(r)};
+        a_vla_dimension_ptr d {sp != nullptr ? first_vla_dimension(sp) : nullptr};
+        if (d == nullptr)
+        {
+            return;
+        }
+        // a copy of a variably modified type has no expression of its own
+        if (d->original_dimension != nullptr)
+        {
+            d = d->original_dimension;
+        }
+        const bool placed {d->dimension_expr != nullptr && d->dimension_expr->position.seq != 0U};
+        vla_bounds_.emplace_back(r, placed ? d->dimension_expr->position : r->source_corresp.decl_position);
+    }
+
+    // Question 1607: one report a function, after every body was read, where no statement's refusal reported it.
+    void reject_vla_bounds()
+    {
+        for (const auto& [r, at] : vla_bounds_)
+        {
+            if (vla_statement_refused_.count(r) != 0U)
+            {
+                continue;
+            }
+            cx_ = Ctx();
+            cx_.routine = r;
+            cx_.stmt_pos = r->source_corresp.decl_position;
+            reject(Diag::unsupported_declaration, at, "a variable length array");
+        }
+        cx_ = Ctx();
+    }
+
+    // Question 1608 (record 0020): the front end takes the value of a lambda at compile time, or only its type, in `sizeof`, `__typeof__`, `decltype`, `noexcept`, an
+    // array bound or a template argument, and no reader meets the expression.  GCC can still run it (an array bound it cannot evaluate at compile time is a variable
+    // length array), so a lambda is refused wherever it stands in a verified file.  Every lambda leaves its closure class in the IL, whatever folded it.  A contract's or
+    // an invariant's lambda is refused by its own rules; a lambda on a line that has a report already gets no second one.
+    void reject_unread_lambdas(const IlEntities& ents)
+    {
+        std::vector<a_source_position> found;
+        for (a_type_ptr u : ents.types)
+        {
+            if ((u->kind != tk_class && u->kind != tk_struct) || u->variant.class_struct_union.extra_info == nullptr ||
+                !u->variant.class_struct_union.extra_info->is_lambda_closure_class)
+            {
+                continue;
+            }
+            const a_source_position p {u->source_corresp.decl_position};
+            if (p.seq != 0U && in_verified_file(p) && !is_annotation_lambda(u))
+            {
+                found.push_back(p);
+            }
+        }
+        std::sort(found.begin(), found.end(),
+                  [](const a_source_position& a, const a_source_position& b)
+                  {
+                      return a.seq != b.seq ? a.seq < b.seq : a.column < b.column;
+                  });
+        for (const a_source_position& p : found)
+        {
+            cx_ = Ctx();
+            cx_.stmt_pos = p;
+            if (!rejection_on_line(p))
+            {
+                reject(Diag::unsupported_expression, p,
+                       "a lambda in an operand that is only measured or folded (`sizeof`, `decltype`, an array bound)");
+            }
+        }
+        cx_ = Ctx();
+    }
+
+    // ---- Question 1609 (record 0020): the bound of an array type in C++ is an expression of a closed list -------------------------------------------------------
+    // GNU C++ lets a bound that is no constant be a run-time one: where GCC's compile-time evaluation of a bound fails or differs (its loop limit, a loop in a
+    // statement expression, `__builtin_constant_p` at -O2), it evaluates the bound in the program, where the front end folded it and cerastes sees a constant.  So a
+    // bound is accepted only when what the program wrote is on the list; anything else, a node kind not named here too, is refused.
+
+    // A named constant of the list: a `const` or `constexpr` integer object, not volatile and no parameter, whose initialization is accepted: a file-scope one as
+    // decision 0017 holds it (`named_`), a local one when its initializer is on the list itself.
+    static constexpr int bound_form_depth {200};
+
+    bool bound_named_variable(a_variable_ptr v, int depth)
+    {
+        if (depth > bound_form_depth || v->is_parameter || !is_const_object(v) ||
+            (f_get_type_qualifiers(v->type, TRUE) & TQ_VOLATILE) != 0U || !is_integral_or_enum_type(v->type))
+        {
+            return false;
+        }
+        if (v->source_corresp.enclosing_routine == nullptr)
+        {
+            return named_.count(v) != 0U;
+        }
+        if (v->init_kind == initk_static)
+        {
+            return bound_constant(v->initializer.constant, false, depth + 1);
+        }
+        if (v->init_kind == initk_dynamic && v->initializer.dynamic != nullptr)
+        {
+            a_dynamic_init_ptr d {v->initializer.dynamic};
+            if (d->kind == dik_constant)
+            {
+                return bound_constant(d->variant.constant.ptr, false, depth + 1);
+            }
+            if (d->kind == dik_expression)
+            {
+                return bound_form(d->variant.expression, false, depth + 1);
+            }
+        }
+        return false;
+    }
+
+    // An element (or a row) of an array of integers of a verified file that is `constexpr`, or `const` and initialized with constants: reading it has no effect.  `n`
+    // is the subscript's first operand.
+    bool bound_constexpr_array(an_expr_node_ptr n, int depth)
+    {
+        if (n == nullptr || depth > bound_form_depth)
+        {
+            return false;
+        }
+        if (n->kind == enk_operation)
+        {
+            const an_expr_operator_kind k {n->variant.operation.kind};
+            an_expr_node_ptr first {n->variant.operation.operands};
+            if (k == eok_array_to_pointer || k == eok_parens)
+            {
+                return bound_constexpr_array(first, depth + 1);
+            }
+            return k == eok_subscript && bound_constexpr_array(first, depth + 1) &&
+                   bound_form(first->next, false, depth + 1);
+        }
+        if (n->kind != enk_variable)
+        {
+            return false;
+        }
+        a_variable_ptr v {n->variant.variable.ptr};
+        a_type_ptr t {skip_typerefs(v->type)};
+        while (t->kind == tk_array)
+        {
+            t = skip_typerefs(t->variant.array.element_type);
+        }
+        const bool fixed {v->is_constexpr || (is_const_array_object(v) && v->init_kind == initk_static)};
+        return fixed && !v->is_parameter && (f_get_type_qualifiers(v->type, TRUE) & TQ_VOLATILE) == 0U &&
+               is_integral_or_enum_type(t) && in_verified_file(v->source_corresp.decl_position) &&
+               rejected_globals_.count(v) == 0U;
+    }
+
+    bool bound_constant(a_constant_ptr c, bool operand, int depth)
+    {
+        if (c == nullptr || depth > bound_form_depth)
+        {
+            return false;
+        }
+        if (c->is_named_constant_definition)
+        {
+            return c->kind == ck_integer; // an enumerator: its initializer has rules of its own (decision 0018 item 10)
+        }
+        if (c->expr != nullptr || c->local_expr_ref)
+        {
+            return bound_form(expr_node_from_constant(c), operand, depth + 1);
+        }
+        // a literal; under `sizeof` or `alignof` a string or floating literal too
+        return constant_as_written(c) &&
+               (c->kind == ck_integer || (operand && (c->kind == ck_string || c->kind == ck_float)));
+    }
+
+    // Whether `e` is on the list.  `operand`: `e` stands under `sizeof` or `alignof`, where nothing is evaluated, so it may also name an object or a part of one
+    // (`sizeof(a) / sizeof(a[0])`); every array type that such an operand holds is judged on its own.
+    bool bound_form(an_expr_node_ptr e, bool operand, int depth)
+    {
+        // under `sizeof` too, nothing with a run-time bound: the bound of such a type is evaluated
+        if (e == nullptr || depth > bound_form_depth || is_variably_modified_type(e->type))
+        {
+            return false;
+        }
+        switch (e->kind)
+        {
+            case enk_constant:
+                return bound_constant(e->variant.constant.ptr, operand, depth + 1);
+            case enk_variable:
+                return operand || bound_named_variable(e->variant.variable.ptr, depth + 1);
+            case enk_field:
+                return operand;
+            case enk_sizeof:
+            case enk_alignof:
+            {
+                const bool listed {e->variant.sizeof_info.is_type
+                                       ? !is_variably_modified_type(e->variant.sizeof_info.variant.type)
+                                       : bound_form(e->variant.sizeof_info.variant.expr, true, depth + 1)};
+                if (listed)
+                {
+                    reject_library_size(e, e->position); // reported there; the bound is not reported again
+                }
+                return listed;
+            }
+            case enk_operation:
+                break;
+            default:
+                return false;
+        }
+        switch (e->variant.operation.kind)
+        {
+            case eok_parens:
+            case eok_negate:
+            case eok_unary_plus:
+            case eok_complement:
+            case eok_not:
+            case eok_add:
+            case eok_subtract:
+            case eok_multiply:
+            case eok_divide:
+            case eok_remainder:
+            case eok_shiftl:
+            case eok_shiftr:
+            case eok_and:
+            case eok_or:
+            case eok_xor:
+            case eok_eq:
+            case eok_ne:
+            case eok_gt:
+            case eok_lt:
+            case eok_ge:
+            case eok_le:
+            case eok_land:
+            case eok_lor:
+            case eok_question:
+                break;
+            case eok_cast:
+            case eok_bool_cast:
+                if (!operand && !(is_integral_or_enum_type(e->type) &&
+                                  is_integral_or_enum_type(e->variant.operation.operands->type)))
+                {
+                    return false;
+                }
+                break;
+            case eok_subscript:
+                if (!operand)
+                {
+                    return bound_constexpr_array(e, depth + 1);
+                }
+                break;
+            case eok_indirect:
+            case eok_ref_indirect:
+            case eok_address_of:
+            case eok_reference_to:
+            case eok_array_to_pointer:
+            case eok_dot_field:
+            case eok_points_to_field:
+            case eok_padd:
+            case eok_lvalue_cast:
+            case eok_lvalue_adjust:
+                if (!operand)
+                {
+                    return false;
+                }
+                break;
+            default:
+                return false;
+        }
+        for (an_expr_node_ptr o {e->variant.operation.operands}; o != nullptr; o = o->next)
+        {
+            if (!bound_form(o, operand, depth + 1))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Every type that an entry of the IL names, and every type that one of those names: the array type of a cast, of `__typeof__` or of a template argument is on no
+    // list.
+    // The types met so far: each once, in the order met.
+    struct NamedTypes
+    {
+        std::set<a_type_ptr> seen;
+        std::vector<a_type_ptr> types;
+    };
+    static NamedTypes*& named_types_out()
+    {
+        static NamedTypes* out {nullptr};
+        return out;
+    }
+    static char* note_named_type(char* entry, an_il_entry_kind kind)
+    {
+        if (entry != nullptr && kind == iek_type)
+        {
+            a_type_ptr t {reinterpret_cast<a_type_ptr>(entry)};
+            if (named_types_out()->seen.insert(t).second)
+            {
+                named_types_out()->types.push_back(t);
+            }
+        }
+        return entry;
+    }
+    static void skip_entry(char*, an_il_entry_kind) {}
+    static std::vector<a_type_ptr> named_types()
+    {
+        NamedTypes found;
+        named_types_out() = &found;
+        walk_file_scope_il(skip_entry, nullptr, note_named_type, nullptr, nullptr, /*clear_fe_pointers=*/FALSE);
+        for (a_memory_region_number region {FILE_SCOPE_REGION_NUMBER + 1}; region <= highest_used_region_number;
+             ++region)
+        {
+            if (mem_region_table[region] != nullptr)
+            {
+                walk_routine_scope_il(region, skip_entry, nullptr, note_named_type, nullptr, nullptr,
+                                      /*clear_fe_pointers=*/FALSE);
+            }
+        }
+        // by index: the walk of a type appends the types it names
+        for (std::size_t i {0U}; i < found.types.size(); ++i)
+        {
+            walk_il_subtree(skip_entry, nullptr, note_named_type, nullptr, nullptr, /*clear_fe_pointers=*/FALSE,
+                            reinterpret_cast<char*>(found.types[i]), iek_type);
+        }
+        named_types_out() = nullptr;
+        return std::move(found.types);
+    }
+
+    // Question 1609.  Two places hold what the program wrote as a bound.  An array type holds its bound's expression, or the function's scope does
+    // (`lerk_array_bound`).  The front end may drop the array type itself and keep the bound only as a constant expression of the function (`lerk_constant_expr`: an
+    // untaken arm inside a template argument), which nothing ties to a bound, so every integer constant expression that a verified function keeps is held to the
+    // list.  One report a line, not on a line that has one.
+    void reject_bounds(const IlEntities& ents)
+    {
+        if (il_header.source_language == sl_C)
+        {
+            return;
+        }
+        std::vector<std::pair<a_source_position, a_routine_ptr>> found;
+        // a refused bound without a position is reported without a place
+        auto judge = [&found](bool accepted, const a_source_position& at, a_routine_ptr r)
+        {
+            if (!accepted && (at.seq == 0U || in_verified_file(at)))
+            {
+                found.emplace_back(at, r);
+            }
+        };
+        cx_ = Ctx();
+        for (a_type_ptr t : named_types())
+        {
+            if (t->kind != tk_array || t->variant.array.is_variable_size_array ||
+                t->variant.array.is_template_dependent_size_array || t->variant.array.bound_constant == nullptr)
+            {
+                continue;
+            }
+            a_constant_ptr c {t->variant.array.bound_constant};
+            // the bound's value is the type's: a bound is always written, so one whose constant holds neither its expression nor its
+            // position was dropped (a shared constant, which may have lost the mark of a call); refused behind the driver's gates
+            if (!t->variant.array.constant_bound_expr_in_local_expr_node_ref && c->expr == nullptr &&
+                !c->local_expr_ref && !c->is_named_constant_definition &&
+                (c->is_result_of_constexpr_call || c->source_corresp.decl_position.seq == 0U))
+            {
+                note_constant_not_kept(t->source_corresp.decl_position);
+                continue;
+            }
+            an_expr_node_ptr n {nullptr};
+            bool accepted {false};
+            if (t->variant.array.constant_bound_expr_in_local_expr_node_ref)
+            {
+                n = find_local_expr_node(reinterpret_cast<char*>(t), lerk_array_bound);
+                accepted = bound_form(n, false, 0);
+            }
+            else
+            {
+                if (!c->is_named_constant_definition && (c->expr != nullptr || c->local_expr_ref))
+                {
+                    n = expr_node_from_constant(c);
+                }
+                accepted = bound_constant(c, false, 0);
+            }
+            judge(accepted, n != nullptr && n->position.seq != 0U ? n->position : t->source_corresp.decl_position,
+                  nullptr);
+        }
+        for (a_routine_ptr r : ents.routines)
+        {
+            a_scope_ptr sp {body_scope(r)};
+            if (sp == nullptr || is_annotation_routine(r))
+            {
+                continue;
+            }
+            for (a_local_expr_node_ref_ptr ref {sp->expr_node_refs}; ref != nullptr; ref = ref->next)
+            {
+                const bool bound {ref->kind == lerk_array_bound};
+                const bool integer_constant {
+                    ref->kind == lerk_constant_expr && ref->referrer.kind == iek_constant &&
+                    is_integral_or_enum_type(reinterpret_cast<a_constant_ptr>(ref->referrer.ptr)->type)};
+                if (bound || integer_constant)
+                {
+                    judge(bound_form(ref->expr, false, 0),
+                          ref->expr->position.seq != 0U ? ref->expr->position : r->source_corresp.decl_position, r);
+                }
+            }
+        }
+        std::stable_sort(found.begin(), found.end(),
+                         [](const auto& a, const auto& b)
+                         {
+                             return a.first.seq != b.first.seq ? a.first.seq < b.first.seq
+                                                               : a.first.column < b.first.column;
+                         });
+        for (const auto& [at, r] : found)
+        {
+            cx_ = Ctx();
+            cx_.routine = r;
+            cx_.stmt_pos = at;
+            if (!rejection_on_line(at))
+            {
+                reject(
+                    Diag::unsupported_expression, at,
+                    "an array bound that is more than a constant built of literals, enumerators and named constants: "
+                    "compilers may evaluate it in the program");
+            }
+        }
+        cx_ = Ctx();
+    }
+
     void reject_mentions_in_spec_bodies()
     {
         if (reported_count() != 0U)
@@ -23084,6 +23614,7 @@ private:
         const char* nm {c->source_corresp.name};
         cx_ = Ctx();
         cx_.stmt_pos = p;
+        kept_constant(c, p);
         if (c->expr == nullptr && !c->local_expr_ref)
         {
             // Decision 0024 item 5: a written initializer that is a character literal above its type's range (`E = '\xff'`) has a
@@ -30457,7 +30988,7 @@ private:
         const bool folded_value {c->type != nullptr && il_fn_depth(c->type) == 0 &&
                                  (c->expr != nullptr || c->local_expr_ref)};
         const bool null_constant {c->kind == ck_integer && c->type != nullptr && is_pointer_type(c->type) &&
-                                  decimal_value(c) == "0"};
+                                  constant_as_written(c) && integer_text(c) == "0"};
         if (folded_value && (null_constant || (c->kind == ck_address && c->variant.address.kind == abk_routine)))
         {
             an_expr_node_ptr x {peel_fn_casts(expr_node_from_constant(c))};
@@ -36940,7 +37471,7 @@ private:
             return false;
         }
         a_constant_ptr c {e->variant.constant.ptr};
-        return c->kind == ck_integer && decimal_value(c) == "0";
+        return c->kind == ck_integer && constant_as_written(c) && integer_text(c) == "0";
     }
 
     // The operation `kind` of `e` (after peeling) with exactly `n` operands, or an empty list.
@@ -42886,6 +43417,7 @@ private:
     // pointer, a function's address held directly (a constant with a source tree is read by that tree, as anywhere else) or, for a pointer, the address of an object.
     const Expr* fn_initial_constant(const vir::Type& want, a_constant_ptr c, const a_source_position& at)
     {
+        kept_constant(c, at);
         an_expr_node probe {};
         probe.kind = enk_constant;
         probe.type = c->type;
@@ -44675,6 +45207,7 @@ private:
     // The value of one element of an initializer list (a constant is read like a scalar initializer under the front end's fold), of its member's type.
     const Expr* init_element_value(const vir::StructType& st, const InitElem& el)
     {
+        const FrontEndsOwn element {*this, true};
         // the leaf's type; an element of an array member is the array's element type, or the cell of an element that is a structure (decision 0063 item 6, 0064 item 9)
         const vir::Type lt {init_leaf_type(st, el)};
         const Expr* x {nullptr};
@@ -47909,12 +48442,18 @@ private:
                     inner.push_back(b_.case_label(nullptr, loc_of(c->position)));
                     continue;
                 }
+                const AtCaseLabel label {*this};
                 if (sw_enum != nullptr)
                 {
                     // Rule 1: the front end's value of the case is the value of an enumerator (`case 4:` over RED, GREEN, BLUE is not).
                     if (en->case_value->kind != ck_integer)
                     {
                         reject(Diag::unsupported_statement, c->position, "a case value that is not an integer");
+                        ok = false;
+                        continue;
+                    }
+                    if (!kept_constant(en->case_value, c->position))
+                    {
                         ok = false;
                         continue;
                     }
@@ -48548,6 +49087,7 @@ private:
                 return;
             case stmk_vla_decl:
             case stmk_set_vla_size:
+                vla_statement_refused_.insert(cx_.routine);
                 reject(Diag::unsupported_declaration, s->position, "a variable length array");
                 return;
             case stmk_coroutine:
@@ -49178,11 +49718,11 @@ private:
     // The value of an integer constant as a 128-bit number; false when it does not fit (the rule then does not apply).
     static bool constant_int128(a_constant_ptr c, __int128* out)
     {
-        if (c == nullptr)
+        if (c == nullptr || !constant_as_written(c))
         {
             return false;
         }
-        const std::string s {decimal_value(c)};
+        const std::string s {integer_text(c)};
         size_t i {0U};
         bool neg {false};
         if (i < s.size() && (s[i] == '-' || s[i] == '+'))
@@ -50682,11 +51222,110 @@ private:
         return enumeration_operand(n, &eo) ? eo.entry : nullptr;
     }
 
-    // The decimal value of an integer constant.
-    static std::string decimal_value(a_constant_ptr c)
+    static constexpr const char* kConstantNotKept {
+        "a constant that the front end computed without keeping what was written"};
+
+    // The digits of an integer constant.
+    static std::string integer_text(a_constant_ptr c)
     {
         return std::string(decimal_str_for_integer_constant(c).as_temp_characters());
     }
+
+    // The decimal value of an integer constant.  One that is not as written is reported at the statement that reads it (constant_as_written).
+    std::string decimal_value(a_constant_ptr c)
+    {
+        kept_constant(c, cx_.stmt_pos);
+        return integer_text(c);
+    }
+
+    // ---- constants as written (record 0020, the amendment of 2026-12-26, question 1610) ----
+    // The front end computes some values where it cannot keep what was written (interpret.c, evaluate_expr: the expression's tree spans
+    // two memory regions; an element of an aggregate that it evaluated) and then keeps no expression, and another compiler may compute
+    // another value.  A constant is as written when it holds its expression (a_constant::expr, or the function's local reference to it).
+    // One without it is refused when a call was evaluated for it (is_result_of_constexpr_call, interpret.c: `call_seen`, a builtin's
+    // too); its position then says nothing (a case label's constant takes the label's).  Without a call the front end only did the
+    // language's own arithmetic; but a constant that it shares loses that mark (il.c, alloc_shareable_constant), and a shared one has
+    // no position, so without a position it must be one of the front end's own kinds, named here:
+    //  - a written literal or enumerator holds its position (such a constant is never shared, il.c, constant_is_shareable);
+    //  - a string literal's constant (ck_string): its bytes are the text;
+    //  - a zero (an integer, `false`, a null character, an enumeration's 0, a null pointer): the value of `{}` and `T()`, of an element
+    //    or member that a braced list does not write, and of the `return` that the front end adds at the end of `main`.  Not for the
+    //    bound of an array type (reject_bounds), where a computed 0 that lost its mark could stand;
+    //  - while a FrontEndsOwn is alive, an element of an aggregate that init_element_value reads (the literals of a temporary
+    //    `S{1, 2}`; an aggregate's list holds no shared constant, so the mark of a call is on it).
+    // `zero`: whether the zero kind is applied (not for a `case` label, whose converted value holds the zero in its expression).
+    static bool constant_as_written(a_constant_ptr c, bool front_ends_own = false, bool zero = true)
+    {
+        if (c->expr != nullptr || c->local_expr_ref)
+        {
+            return true;
+        }
+        if (c->is_result_of_constexpr_call)
+        {
+            return false;
+        }
+        return front_ends_own || c->source_corresp.decl_position.seq != 0U || c->is_named_constant_definition ||
+               c->kind == ck_string || (zero && c->kind == ck_integer && integer_text(c) == "0");
+    }
+
+    // Marks what is read while it lives as the front end's own (constant_as_written), when `own`.
+    struct FrontEndsOwn
+    {
+        FrontEndsOwn(Encoder& e, bool own) : encoder {e}, was {e.front_ends_own_}
+        {
+            encoder.front_ends_own_ = was || own;
+        }
+        FrontEndsOwn(const FrontEndsOwn&) = delete;
+        FrontEndsOwn& operator=(const FrontEndsOwn&) = delete;
+        ~FrontEndsOwn()
+        {
+            encoder.front_ends_own_ = was;
+        }
+        Encoder& encoder;
+        bool was;
+    };
+    bool front_ends_own_ {false};
+
+    // While the value of a `case` label is read: a computed zero that lost its mark could stand there, as at a bound.
+    struct AtCaseLabel
+    {
+        explicit AtCaseLabel(Encoder& e) : encoder {e}, was {e.at_case_label_}
+        {
+            encoder.at_case_label_ = true;
+        }
+        AtCaseLabel(const AtCaseLabel&) = delete;
+        AtCaseLabel& operator=(const AtCaseLabel&) = delete;
+        ~AtCaseLabel()
+        {
+            encoder.at_case_label_ = was;
+        }
+        Encoder& encoder;
+        bool was;
+    };
+    bool at_case_label_ {false};
+
+    // The one check of a constant whose value is used.  It takes the constant and the nearest position known and returns false when
+    // the constant is not as written and that position is in a verified file (or there is none), noting the position for
+    // report_constants_not_kept.  Every note fails the run unless its line is refused already, so a caller may go on, and stops
+    // only if it has nothing safe to go on with.
+    bool kept_constant(a_constant_ptr c, const a_source_position& at)
+    {
+        if (c == nullptr || constant_as_written(c, front_ends_own_, !at_case_label_) ||
+            (at.seq != 0U && !in_verified_file(at)))
+        {
+            return true;
+        }
+        note_constant_not_kept(at);
+        return false;
+    }
+    void note_constant_not_kept(const a_source_position& at)
+    {
+        if (!cx_.suppress && (at.seq == 0U || in_verified_file(at)))
+        {
+            constants_not_kept_.push_back(position_for(report_position(at)));
+        }
+    }
+    std::vector<DiagPos> constants_not_kept_;
 
     // ---- enumerations (decision 0018) ----
     // An enumerator: the constant that defines it (il_def.h:4930, is_named_constant_definition).  Its uses are this constant
@@ -52382,6 +53021,10 @@ void Encoder::run(const IlEntities& ents)
             a_routine_type_supplement_ptr rx {routine_supplement(r)};
             check_attributes(r->source_corresp.attributes, rx != nullptr && rx->does_not_return);
         }
+        if (body != nullptr)
+        {
+            note_vla_bounds(r); // question 1607: every function this reader keeps, a specification function included
+        }
         if (is_spec_routine(r))
         {
             if (routine_is_spec_only(r))
@@ -52542,6 +53185,7 @@ void Encoder::run(const IlEntities& ents)
     {
         encode_body(r);
     }
+    reject_vla_bounds(); // question 1607: after the bodies, so that a statement's refusal of the same array stands alone
     check_unused_contract_types(); // record 0076 item 1: after every reader of a type
     complete_fn_types(); // record 0076 item 7: the dispatchers, their edges and the recursion refusal, before any reader of the call graph
     add_static_local_atoms(); // decision 0041 item 12: before any contract is read to classify calls or loops
@@ -52556,6 +53200,8 @@ void Encoder::run(const IlEntities& ents)
     sweep_unread_ghost_code(ghost_vars_read_, ghost_stmts_read_, ghost_routines_read_, /*encoded=*/true);
     reject_mentions_in_spec_bodies();    // near the end: see there
     reject_private_names_in_contracts(); // last: see there
+    reject_unread_lambdas(ents); // question 1608: after every refusal, so that a line reported already keeps its report
+    reject_bounds(ents);         // question 1609: behind the lambda's refusal, which says more
 }
 
 // Decision 0025 item 5 (amends 0024 item 2): once nothing has been rejected, every static assertion of a verified file that a function
@@ -52993,6 +53639,24 @@ void collect_refused_pragmas(VerifyOutput& out)
     out.refused_pragma_count = static_cast<int>(errors.size());
 }
 
+void Encoder::collect_constants_not_kept(VerifyOutput& out)
+{
+    std::sort(constants_not_kept_.begin(), constants_not_kept_.end(),
+              [](const DiagPos& a, const DiagPos& b)
+              {
+                  return std::tie(a.seq, a.line, a.col) < std::tie(b.seq, b.line, b.col);
+              });
+    std::set<std::pair<std::string, unsigned long>> lines;
+    for (const DiagPos& at : constants_not_kept_)
+    {
+        if (lines.emplace(at.file, at.line).second)
+        {
+            out.constants_not_kept += rendered_error(Diag::unsupported_expression, at, {kConstantNotKept});
+            ++out.constants_not_kept_count;
+        }
+    }
+}
+
 } // namespace
 
 void verify_encode()
@@ -53047,6 +53711,7 @@ void verify_encode()
 
     Encoder enc;
     enc.run(collect_entities());
+    enc.collect_constants_not_kept(cfg.out);
     if (reported_count() != 0U)
     {
         return;
@@ -53082,6 +53747,11 @@ void verify_encode()
         return;
     }
     if (report_unaccounted_attributes())
+    {
+        return;
+    }
+    // Decision 0011 item 7: the type-transforming builtins, behind the two gates above.
+    if (report_type_transform_builtins())
     {
         return;
     }

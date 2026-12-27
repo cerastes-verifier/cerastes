@@ -881,6 +881,28 @@ int verify_command(int argc, char** argv)
         std::fflush(stderr);
         return r.exit_code;
     }
+    // Record 0020, the amendment of 2026-12-26, item 4: a query of the evaluation mode, and in C++ a statement expression,
+    // in the text of a verified file.
+    if (const cerastes::ReadingsResult r {readings.check_evaluation_modes(
+            [](const std::string& name)
+            {
+                return cerastes::is_system_file(name);
+            })};
+        r.exit_code != 0)
+    {
+        std::fputs(r.err.c_str(), stderr);
+        std::fflush(stderr);
+        return r.exit_code;
+    }
+    // Record 0020, question 1610: a constant of a verified file that the front end computed and kept nothing of.
+    if (!cfg.out.constants_not_kept.empty())
+    {
+        std::fputs(cfg.out.constants_not_kept.c_str(), stderr);
+        std::fprintf(stderr, "%d error%s detected in the compilation of \"%s\".\n", cfg.out.constants_not_kept_count,
+                     cfg.out.constants_not_kept_count == 1 ? "" : "s", a.file.c_str());
+        std::fflush(stderr);
+        return 2;
+    }
     // Record 0076 item 8: a pragma that no verified file may hold.  Last, so that a program refused for another reason keeps
     // that error alone.
     if (!cfg.out.refused_pragmas.empty())
