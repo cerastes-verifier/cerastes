@@ -15454,6 +15454,78 @@ def _offset_callee_ranges(src: Source, callee: Decl, formal_names: list[str]) ->
     return out
 
 
+def _owned_acc_row(qt: str) -> tuple[str, str, str, bool] | None:
+    """Record 0081 item 4: (X, the lower and the upper bound of the first bound variable, whether the receiver is a LEAF of an element) of a quantified permission row WITHOUT an amount over
+    `loc(block_of(X), ..)`, `acc(R.f)` with R the row's trigger: a cell of a range (`parse_range_quantifier_full`) or a leaf of the elements of a range of structures, rows or matrices
+    (`parse_leaf_row`, `parse_index_row`); None for any other row."""
+    bounds = _first_range_of_row(qt)
+    if bounds is None:
+        return None
+    q = parse_range_quantifier_full(qt)
+    leaf = q is None
+    if q is None:
+        q = parse_leaf_row(qt)
+    if q is not None:
+        acc = None if q[2] else _row_acc(q)
+    else:
+        ir = parse_index_row(qt)
+        acc = None if ir.extras else index_acc(ir)
+    if acc is None or acc[1] is not None:
+        return None
+    return bounds[0], _squash(_strip_wrap(bounds[1])), _squash(_strip_wrap(bounds[2])), leaf
+
+
+def _offset_owned_leaf_ranges(src: Source, callee: Decl, formal_names: list[str]) -> set[tuple[int, str, str]]:
+    """Record 0081 item 4 (order D): the ranges of `_offset_callee_ranges` that the callee OWNS over structures, rows or matrices, read from its `requires`: a permission row without an amount
+    over a leaf of the range's elements.  A call writes the marked rows of such a range BEFORE its shape row; of any other range, behind it."""
+    out: set[tuple[int, str, str]] = set()
+    for kw, _ln, text in clause_texts(src, callee):
+        if kw != "requires" or not FORALL_RE.search(text):
+            continue
+        _guard, qt = split_guard(text)
+        row = _owned_acc_row(qt) if qt is not None else None
+        if row is None or not row[3] or row[0] not in formal_names:
+            continue
+        x, low, high, _leaf = row
+        if low.startswith(f"offset_of({x})+") and high.startswith(f"({low})+"):
+            out.add((formal_names.index(x), _squash(_strip_wrap(low[len(f"offset_of({x})+"):])), _squash(_strip_wrap(high[len(f"({low})+"):]))))
+    return out
+
+
+def _call_owned_row(line: str) -> tuple[str, str, str, bool] | None:
+    """`_owned_acc_row` of an unguarded `assert` statement."""
+    st = QUANT_STMT_RE.match(line)
+    if st is None or st.group("kw") != "assert" or not FORALL_RE.search(line):
+        return None
+    guard, qt = split_guard(st.group("rest"))
+    return _owned_acc_row(qt) if guard is None and qt is not None else None
+
+
+def _owned_rows_above(src: Source, a: str, q: int, floor: int) -> int:
+    """The first line of the contiguous run of owned permission rows over `a`, bare or inside `if (g) {` and `}`, right above line `q`; `q` when there is none."""
+    def row(w: int) -> bool:
+        found = _call_owned_row(" ".join(src.code[w - 1].split()))
+        return found is not None and found[0] == a
+
+    start, w = q, q - 1
+    while w > floor:
+        line = src.code[w - 1].strip()
+        if not line:
+            w -= 1
+        elif row(w):
+            start, w = w, w - 1
+        elif line == "}":
+            v = w - 1
+            while v > floor and row(v):
+                v -= 1
+            if v == w - 1 or re.fullmatch(r"if \(.*\) \{", src.code[v - 1].strip()) is None:
+                break
+            start, w = v, v - 1
+        else:
+            break
+    return start
+
+
 def _offset_call_shape_re(a: str) -> re.Pattern[str]:
     """The shape row of a call's range at an offset, with the bound locals T and N captured (a range over structures holds the structure type's
     length facts after the well-formedness conjunct: `(wf && (((A != null) && (offset_of(A) < len(block_of(A)))) ==> <len(member(A, j)) == c ...>))`)."""
@@ -15477,15 +15549,20 @@ def lint_offset_calls(src: Source, decls: list[Decl], add: Callable[[int, str], 
     row and the call, `offset_of(A)` occurs only as `offset_of(A) + T` (a dropped offset, two bounds on different locals, a bare separation end, a row
     at offset zero are refused) and in the shape row's own well-formedness conjunct; (R) a quantified row over A holds the bounds
     `((offset_of(A) + T) <= k) && (k < ((offset_of(A) + T) + N))`, and the sum form of another range's interval over A's rows holds that range's.
+    Order D (record 0081 item 4, question 1918): where the callee OWNS the range and its elements are structures, rows or matrices (`_offset_owned_leaf_ranges`), the group starts at the first
+    marked row of the contiguous run right above the shape row (`_owned_rows_above`; an assignment ends the run, so A, T and N are assigned before it or a row is left outside it): the base A
+    is not assigned from there to the call, (U) and (R) read from there, and no owned marked row of the range stands behind the shape row or above the run (the old order is refused).  Of every other range no owned marked row stands
+    before its shape row.  Nothing between the last call before the shape row and the group's first line (the run's first row, or the shape row) names `block_of(A)` or `offset_of(A)`: a
+    row there is read by no rule.
     It does NOT read: the amounts, guards and kept flags (their own rules; the amount of a reads range's first slot is `_range_amount_inner`'s), that
     every row of a group is present, the count N of a separation row's interval end, and where A comes from."""
     by_name = {x.name: x for x in decls if x.kind == "method"}
-    callees: dict[str, tuple[list[str], list[tuple[int, str, str]]]] = {}
+    callees: dict[str, tuple[list[str], list[tuple[int, str, str]], set[tuple[int, str, str]]]] = {}
     for name, c in by_name.items():
         formals = [m.group("name") for f in method_formals(src, c) if (m := re.match(rf"^\s*(?P<name>{IDENT})\s*:", f))]
         ranges = _offset_callee_ranges(src, c, formals) if formals else []
         if ranges:
-            callees[name] = (formals, ranges)
+            callees[name] = (formals, ranges, _offset_owned_leaf_ranges(src, c, formals))
     if not callees:
         return
     stmt = CallStatement()
@@ -15504,12 +15581,12 @@ def lint_offset_calls(src: Source, decls: list[Decl], add: Callable[[int, str], 
             if m is None or m.group("name") not in callees:
                 continue
             callee = m.group("name")
-            formals, ranges = callees[callee]
+            formals, ranges, owned_leaves = callees[callee]
             args = [a.strip() for a in parenthesized_list(src.code[n - 1], m.end() - 1)]
             if len(args) != len(formals):
                 add(n, f"the call of `{callee}` has {len(args)} arguments for {len(formals)} formals: the range at an offset it passes cannot be read (record 0065 item 8)")
                 continue
-            found: list[tuple[str, str, str, int]] = []
+            found: list[tuple[str, str, str, int, int]] = []
             for pos, k, cnt in ranges:
                 a = args[pos]
                 if re.fullmatch(IDENT, a) is None:
@@ -15545,6 +15622,34 @@ def lint_offset_calls(src: Source, decls: list[Decl], add: Callable[[int, str], 
                            f"`((offset_of({a}) + T) + N) <= len(block_of({a}))` precedes it (record 0065 item 8)")
                     continue
                 q, t, cn = shape
+                leading = (pos, k, cnt) in owned_leaves
+                run = _owned_rows_above(src, a, q, d.body_line)
+                start = run if leading else q
+                # this call's rows stand behind the last call before its shape row (the calls of a full expression stand behind all of their rows)
+                before = next((w for w in range(q - 1, d.body_line, -1) if (cm := stmt.match(src.code[w - 1])) is not None and cm.group("name") in by_name), d.body_line)
+                mine = [w for w in range(before + 1, n)
+                        if (row := _call_owned_row(" ".join(src.code[w - 1].split()))) is not None and row[:3] == (a, f"offset_of({a})+{t}", f"(offset_of({a})+{t})+{cn}")]
+                told: set[int] = set()
+                if not leading:
+                    told = {*([run] if run < q else []), *(w for w in mine if w < q)}
+                    for w in sorted(told):
+                        add(w, f"an owned marked row of `{a}` stands before the range's shape row (line {q}): only an owned range over structures, rows or matrices writes its rows "
+                               "in front (record 0081 item 4)")
+                else:
+                    told = {w for w in mine if not start <= w < q}
+                    for w in mine:
+                        if w in told:
+                            add(w, f"an owned marked row of the range of `{a}` over structures, rows or matrices does not stand in the run right above its shape row (line {q}) "
+                                   "(record 0081 item 4)")
+                    for w, _value in assigns.get(a, []):
+                        if start <= w < n:
+                            add(w, f"the base `{a}` of the call's range is assigned between its first marked row (line {start}) and the call (record 0081 item 4)")
+                # a row over the base in front of the group is read by no rule, whatever its bounds or amount: the base is the call's own temporary, so no line there names its block
+                named = re.compile(rf"(?:block_of|offset_of)\({re.escape(a)}\)")
+                for w in range(before + 1, start):
+                    if w not in told and named.search(src.code[w - 1]):
+                        add(w, f"a line in front of the group of the range of `{a}` (line {start}) names its block or offset: a row of the range stands in the run right above its shape row "
+                               f"(line {q}) or behind it (record 0081 item 4)")
                 for local, want, what in ((t, exps[0], "offset"), (cn, exps[1], "count")):
                     hits = assigns.get(local, [])
                     if local == want:
@@ -15554,16 +15659,16 @@ def lint_offset_calls(src: Source, decls: list[Decl], add: Callable[[int, str], 
                     if len(hits) != 1 or hits[0][0] >= q or hits[0][1] not in wants:
                         add(q, f"the range's {what} local `{local}` is not assigned once, before its shape row, the call's `{want}` ({what} of `{callee}`): it is "
                                f"{', '.join(f'`{h[1]}` at line {h[0]}' for h in hits) or 'never assigned'} (record 0065 item 8)")
-                found.append((a, t, cn, q))
+                found.append((a, t, cn, q, start))
             seen: set[tuple[str, str, str]] = set()
-            for a, t, cn, q in found:
+            for a, t, cn, q, start in found:
                 if (a, t, cn) in seen:
                     continue
                 seen.add((a, t, cn))
                 bare = re.compile(rf"offset_of\({re.escape(a)}\)(?! \+ {re.escape(t)}(?![\w$']))")
                 interval = f"(((offset_of({a}) + {t}) <= k) && (k < ((offset_of({a}) + {t}) + {cn})))"
                 wf = f"(({a} == null) || ((({a} == loc(block_of({a}), offset_of({a}))) && (0 <= offset_of({a}))) && (offset_of({a}) <= len(block_of({a})))))"
-                for w in range(q, n):
+                for w in range(start, n):
                     line = " ".join(src.code[w - 1].split())
                     if w == q:
                         line = line.replace(wf, "").replace(f"(offset_of({a}) < len(block_of({a})))", "")
@@ -15574,7 +15679,7 @@ def lint_offset_calls(src: Source, decls: list[Decl], add: Callable[[int, str], 
                     if line.startswith("assert forall") and f"loc(block_of({a}), k)" in head:
                         if interval not in head:
                             add(w, f"a quantified row over `{a}` does not run over `{interval}`: the offset and the count of the call's range (record 0065 item 8)")
-                        for b, tb, cb, _qb in found:
+                        for b, tb, cb, _qb, _sb in found:
                             if b != a and f"block_of({b}) == block_of({a})" in line:
                                 wanted = f"((offset_of({b}) + {tb}) <= k)) && (k < ((offset_of({b}) + {tb}) + {cb}))"
                                 if wanted not in line:

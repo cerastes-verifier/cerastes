@@ -204,9 +204,11 @@ outcome to the branch of the plan's decision table it took.
      `permission` at the call where the rows that fail share it.
      *(An order the table does not name, the marked rows before the shape row for
      `owns_range`, gave one error everywhere in S44 (b) (`s44_b_caller_orderD.vpr`); it is not built.)* **Amended
-     (2026-12-26, record 0081 item 4; question 242): order D is adopted (code: M4.5e1f, Commit 2).** An `owns_range`'s marked rows (an element
-     atom's `owns(p[i])` included, a whole global array and an array part not) stand before its shape row, so the
-     forwarder above and an argument the caller holds nothing of are one error each; `reads_range` keeps this order. The built
+     (2026-12-27, record 0081 item 4; questions 242 and 1918): order D is built for an `owns_range` over structures, rows
+     or matrices** (an element atom's `owns(p[i])` included; a whole global array and an array part not): its marked rows
+     stand before its shape row, so the forwarder above is one error there, and later errors of a path that only the shape
+     row's failure left alive come once the call is mended. An owned range of cells and `reads_range` keep this order; for
+     order D the pinned fixtures are `s44_b_*orderD*`. The built
      order is pinned by `s44_b_*_orderB*`, the `s44_c_*`, `s44_d_*`, `s44_e_*`, `s44_h_*` and `s44_i_*` fixtures
      (both kinds; S44's addendum), with `reads_range`'s null and too-long twins one error each; the unsuffixed
      `s44_b_*` files keep the planned order as the table's evidence (its two-error null twins). The separation rows

@@ -1,7 +1,7 @@
 // expect: error permission @ L25
 // mode: c23, c++20
 // twin: tests/memory/range_struct_owning.c
-// Pins: 0060 item 13 over structures: the call says four elements, owning(n) takes owns_range(p, 4) and the caller holds three: the shape row fails at the call (permission), once, and the path ends (as range_owning_param_short.c)
+// Pins: 0060 item 13 over structures: the call says four elements, owning(n) takes owns_range(p, 4) and the caller holds three: the first marked row, of the member `x`, fails at the call (permission) (record 0081 item 4, order D: the marked rows of an owned range of structures, rows or matrices stand before its shape row), once, and the path ends (as range_owning_param_short.c)
 // Pre-registered from record 0064 items 7, 8 and 10 (Part C1), before any run: permission at the call
 #include <cerastes.h>
 #include <stddef.h>

@@ -809,6 +809,240 @@ void define_least_cases()
            // the rows of the call: the shape, first-slot and liveness rows, `none < amount` (the least over the range: none at p[1]), which fails
            k.fail_only("permission", lend->loc, 9U, 3U);
        });
+
+    // ---- order D (record 0081 item 4): the marked rows of an `owns_range` over structures, rows or matrices stand before its shape row at a call; over cells they keep their place ----
+    // struct P { int x; int y; }; void g(struct P *p, int n) requires(owns_range(p, n)) ensures(the same) {}
+    // void f(struct P *p, int n) requires(owns_range(p, n) && n > 0 && n < 100) ensures(owns_range(p, n)) { g(p, n [+ 1]); }
+    const auto struct_forward = [](Kit& k, bool more) -> SrcLoc
+    {
+        StructType* P {k.strukt("P", {{"x", k.i32}, {"y", k.i32}})};
+        const Type sp {k.ptr(k.st(P))};
+        const auto own = [](Kit& kk, Function* h)
+        {
+            return kk.b.range_atom(AtomKind::OwnsRange, least_fx(kk, h, 0), least_fx(kk, h, 1), 0, kk.at());
+        };
+        Function* g {k.fn("g", k.vd, {{"p", sp}, {"n", k.i32}})};
+        k.req(g, own(k, g));
+        k.ens(g, own(k, g));
+        g->body = k.blk({});
+        k.done(g);
+        Function* f {k.fn("f", k.vd, {{"p", sp}, {"n", k.i32}})};
+        k.req(f, k.land(own(k, f),
+                        k.land(k.gt(least_fx(k, f, 1), least_n(k, "0")), k.lt(least_fx(k, f, 1), least_n(k, "100")))));
+        k.ens(f, own(k, f));
+        const Expr* c {k.call(g, {k.pv(f, 0), more ? k.add(k.pv(f, 1), least_n(k, "1")) : k.pv(f, 1)})};
+        f->body = k.blk({k.es(c)});
+        k.done(f);
+        return c->loc;
+    };
+    lc("orderd_struct_forward",
+       "a range of structures forwarded whole to a callee that owns it: the marked rows before the shape row pass",
+       [=](Kit& k)
+       {
+           struct_forward(k, false);
+       });
+    lc("orderd_struct_forward_one_more_fail",
+       "the same forwarding one element more than it owns: one error, the marked row of the member `x`, which ends the path before the shape row and the length facts",
+       [=](Kit& k)
+       {
+           const SrcLoc at {struct_forward(k, true)};
+           // the permission rows of the member `x`: its value row (first, the one that fails), its flag row and its type's range under the flag
+           k.fail_only("permission", at, 3U, 0U, "(the member `x` of every element)");
+       });
+
+    // void g(struct P *p, int n) requires(n == 0 || owns_range(p, n)) ensures(the same) {}
+    // void f(struct P *p, int n) requires(owns_range(p, n) && n > 0 && n < 100) ensures(owns_range(p, n)) { g(p, n [+ 1]); }
+    const auto guarded_forward = [](Kit& k, bool more) -> SrcLoc
+    {
+        StructType* P {k.strukt("P", {{"x", k.i32}, {"y", k.i32}})};
+        const Type sp {k.ptr(k.st(P))};
+        const auto own = [](Kit& kk, Function* h)
+        {
+            return kk.b.range_atom(AtomKind::OwnsRange, least_fx(kk, h, 0), least_fx(kk, h, 1), 0, kk.at());
+        };
+        Function* g {k.fn("g", k.vd, {{"p", sp}, {"n", k.i32}})};
+        k.req(g, k.lor(k.eq_c(least_fx(k, g, 1), k.i32, "0"), own(k, g)));
+        k.ens(g, k.lor(k.eq_c(least_fx(k, g, 1), k.i32, "0"), own(k, g)));
+        g->body = k.blk({});
+        k.done(g);
+        Function* f {k.fn("f", k.vd, {{"p", sp}, {"n", k.i32}})};
+        k.req(f, k.land(own(k, f),
+                        k.land(k.gt(least_fx(k, f, 1), least_n(k, "0")), k.lt(least_fx(k, f, 1), least_n(k, "100")))));
+        k.ens(f, own(k, f));
+        const Expr* c {k.call(g, {k.pv(f, 0), more ? k.add(k.pv(f, 1), least_n(k, "1")) : k.pv(f, 1)})};
+        f->body = k.blk({k.es(c)});
+        k.done(f);
+        // at the call each leaf's marked rows stand in an `if (g) { }` and the shape row, under the same guard, follows the last of them
+        k.text_checks.push_back(
+            [](const std::string& t) -> std::string
+            {
+                std::vector<std::string> lines;
+                std::istringstream in(t);
+                std::string l;
+                while (std::getline(in, l))
+                {
+                    const size_t at {l.find_first_not_of(' ')};
+                    lines.push_back(at == std::string::npos ? std::string {} : l.substr(at));
+                }
+                const auto block = [&](size_t i)
+                {
+                    return lines[i].rfind("if (", 0U) == 0U && lines[i + 1U].rfind("assert forall ", 0U) == 0U &&
+                           lines[i + 2U].rfind("assert forall ", 0U) == 0U && lines[i + 3U] == "}";
+                };
+                for (size_t i {0U}; i + 8U < lines.size(); ++i)
+                {
+                    if (block(i) && block(i + 4U) && lines[i + 8U].find(" ==> (") != std::string::npos &&
+                        lines[i + 8U].find("len(block_of(t__") != std::string::npos)
+                    {
+                        return std::string {};
+                    }
+                }
+                return std::string {
+                    "the call's marked rows in `if (g) { }` do not stand directly before the shape row"};
+            });
+        return c->loc;
+    };
+    lc("orderd_guarded_forward",
+       "a guarded owned range forwarded whole: the marked rows in `if (g) { }` before the shape row pass",
+       [=](Kit& k)
+       {
+           guarded_forward(k, false);
+       });
+    lc("orderd_guarded_forward_one_more_fail",
+       "the same forwarding one element more than it owns: one error, the first marked row, which ends the path",
+       [=](Kit& k)
+       {
+           k.fail_only("permission", guarded_forward(k, true), 12U, 0U);
+       });
+
+    // void h(struct P *a, int na, struct P *b, int nb) requires(owns_range(a, na) && owns_range(b, nb)) ensures(the same) {}
+    // void f(struct P *p, int n, struct P *q, int m) requires(owns_range(p, n) && owns_range(q, m) && n > 0 && m > 0 && m < 100) ensures(both) { h(p, n, q, m [+ 1]); }
+    const auto two_owned = [](Kit& k, bool more) -> SrcLoc
+    {
+        StructType* P {k.strukt("P", {{"x", k.i32}, {"y", k.i32}})};
+        const Type sp {k.ptr(k.st(P))};
+        const auto own = [](Kit& kk, Function* h, int p, int n, int amount)
+        {
+            return kk.b.range_atom(AtomKind::OwnsRange, least_fx(kk, h, p), least_fx(kk, h, n), amount, kk.at());
+        };
+        Function* h {k.fn("h", k.vd, {{"a", sp}, {"na", k.i32}, {"b", sp}, {"nb", k.i32}})};
+        k.req(h, k.land(own(k, h, 0, 1, 0), own(k, h, 2, 3, 1)));
+        k.ens(h, k.land(own(k, h, 0, 1, 0), own(k, h, 2, 3, 1)));
+        h->body = k.blk({});
+        k.done(h);
+        Function* f {k.fn("f", k.vd, {{"p", sp}, {"n", k.i32}, {"q", sp}, {"m", k.i32}})};
+        k.req(f, k.land(k.land(own(k, f, 0, 1, 0), own(k, f, 2, 3, 1)),
+                        k.land(k.gt(least_fx(k, f, 1), least_n(k, "0")),
+                               k.land(k.gt(least_fx(k, f, 3), least_n(k, "0")),
+                                      k.lt(least_fx(k, f, 3), least_n(k, "100"))))));
+        k.ens(f, k.land(own(k, f, 0, 1, 0), own(k, f, 2, 3, 1)));
+        const Expr* c {
+            k.call(h, {k.pv(f, 0), k.pv(f, 1), k.pv(f, 2), more ? k.add(k.pv(f, 3), least_n(k, "1")) : k.pv(f, 3)})};
+        f->body = k.blk({k.es(c)});
+        k.done(f);
+        return c->loc;
+    };
+    lc("orderd_two_owned", "two owned ranges forwarded whole: each atom's marked rows before its own shape row pass",
+       [=](Kit& k)
+       {
+           two_owned(k, false);
+       });
+    lc("orderd_two_owned_second_more_fail",
+       "the same with the second range one element longer than the caller owns: the first atom's rows pass and the second's first marked row is the one error",
+       [=](Kit& k)
+       {
+           // the rows of the call: the first atom's marked rows (0 to 3), shape and liveness rows (4, 5); the second atom's marked value row of `x` (6) is the one that fails
+           k.fail_only("permission", two_owned(k, true), 26U, 6U);
+       });
+
+    // over cells the rows keep their order: the shape row before the marked rows (record 0081 item 4, question 1918)
+    // void g(int *p, int n) requires(owns_range(p, n)) ensures(the same) {}  void f(int *p, int n) requires(owns_range(p, n)) ensures(the same) { g(p, n); }
+    lc("orderd_cells_keep_order",
+       "a range of cells forwarded whole: the shape row of the call stands before the first marked row",
+       [](Kit& k)
+       {
+           const Type ip {k.ptr(k.i32)};
+           const auto own = [](Kit& kk, Function* h)
+           {
+               return kk.b.range_atom(AtomKind::OwnsRange, least_fx(kk, h, 0), least_fx(kk, h, 1), 0, kk.at());
+           };
+           Function* g {k.fn("g", k.vd, {{"p", ip}, {"n", k.i32}})};
+           k.req(g, own(k, g));
+           k.ens(g, own(k, g));
+           g->body = k.blk({});
+           k.done(g);
+           Function* f {k.fn("f", k.vd, {{"p", ip}, {"n", k.i32}})};
+           k.req(f, own(k, f));
+           k.ens(f, own(k, f));
+           f->body = k.blk({k.es(k.call(g, {k.pv(f, 0), k.pv(f, 1)}))});
+           k.done(f);
+           k.text_checks.push_back(
+               [](const std::string& t) -> std::string
+               {
+                   std::istringstream in(t);
+                   std::string l;
+                   bool shape {false};
+                   while (std::getline(in, l))
+                   {
+                       const size_t at {l.find_first_not_of(' ')};
+                       const std::string line {at == std::string::npos ? std::string {} : l.substr(at)};
+                       if (line.rfind("assert forall ", 0U) == 0U && line.find("block_of(t__") != std::string::npos &&
+                           line.find(" ==> acc(") != std::string::npos)
+                       {
+                           return shape ? std::string {}
+                                        : std::string {"a marked row of the call stands before its shape row"};
+                       }
+                       shape = shape ||
+                               (line.rfind("assert ", 0U) == 0U && line.find("len(block_of(t__") != std::string::npos);
+                   }
+                   return std::string {"the call has no marked row"};
+               });
+       });
+
+    // A later wrong call after a wrong one (record 0081 item 4; Audit D, S1): the first call's count may pass the array's end.
+    // void t(T *p, int n) requires(owns_range(p, n)) ensures(the same) {}  void w(int n) requires(n >= 0 && n <= 5) { T a[4] = {0}; T b[2] = {0}; t(a, n); t(b, 3); }
+    const auto later = [](Kit& k, bool structs) -> std::pair<SrcLoc, SrcLoc>
+    {
+        StructType* P {k.strukt("P", {{"x", k.i32}, {"y", k.i32}})};
+        const Type elem {structs ? k.st(P) : k.i32};
+        const Type ep {k.ptr(elem)};
+        const auto own = [](Kit& kk, Function* h)
+        {
+            return kk.b.range_atom(AtomKind::OwnsRange, least_fx(kk, h, 0), least_fx(kk, h, 1), 0, kk.at());
+        };
+        Function* g {k.fn("t", k.vd, {{"p", ep}, {"n", k.i32}})};
+        k.req(g, own(k, g));
+        k.ens(g, own(k, g));
+        g->body = k.blk({});
+        k.done(g);
+        Function* f {k.fn("w", k.vd, {{"n", k.i32}})};
+        k.req(f, k.land(k.gt(least_fx(k, f, 0), least_n(k, "-1")), k.lt(least_fx(k, f, 0), least_n(k, "6"))));
+        Var* a {f->new_local("a", k.prog.array_of(elem, 4U), k.at())};
+        f->mark_address_taken(a);
+        a->zero_filled = true;
+        Var* b {f->new_local("b", k.prog.array_of(elem, 2U), k.at())};
+        f->mark_address_taken(b);
+        b->zero_filled = true;
+        const Expr* first {k.call(g, {k.b.elem_addr(k.addr(a), least_n(k, "0"), k.at()), k.pv(f, 0)})};
+        const Expr* second {k.call(g, {k.b.elem_addr(k.addr(b), least_n(k, "0"), k.at()), least_n(k, "3")})};
+        f->body = k.blkc({k.decl(a, nullptr), k.decl(b, nullptr), k.es(first), k.es(second)});
+        k.done(f);
+        return {first->loc, second->loc};
+    };
+    lc("orderd_later_hidden_struct_fail",
+       "over structures: the first call's marked row fails and ends the path, so the later wrong call is not reported: one error, as record 0081 item 4 states",
+       [=](Kit& k)
+       {
+           k.fail_only("permission", later(k, true).first, 12U, 0U);
+       });
+    lc("orderd_later_reported_cells_fail",
+       "the same over cells: the first call's shape row fails and Silicon goes on under it, so the later wrong call is reported too: two errors",
+       [=](Kit& k)
+       {
+           const auto [first, second] = later(k, false);
+           k.fail_only("permission", first, 8U, 0U);
+           k.fail_only("permission", second, 8U, 0U);
+       });
 }
 
 } // namespace

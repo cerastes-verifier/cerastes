@@ -390,6 +390,8 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "least-guard-dropped", "least-guard-weak", "least-bound-op", "least-witness-op", "least-witness-range", "least-witness-field", "least-inner-bound", "least-split",
            "least-var-moved", "least-var-doubled", "least-var-dropped", "least-lm-assigned", "least-lm-other", "least-between", "least-doubled", "least-binding-first-slot",
            "least-reason", "least-bare-inhale", "least-marked-row", "least-in-wf",
+           # record 0081 item 4 (order D): no slice below names it, `ORDERD_CLASSES` takes it by its prefix
+           "orderd-row-behind-shape",
            "kept-step-guard-dropped", "kept-script-line-dropped", "kept-sides-swapped", "kept-wand-row-dropped", "kept-wand-row-weakened", "kept-giveback-line-dropped", "kept-giveback-fold-dropped",
            "kept-package-outside",
            "kept-link-row-dropped", "kept-link-row-weakened", "kept-link-row-reaimed",
@@ -545,6 +547,7 @@ HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.inde
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 RO_CAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-cast-"))
 LEAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("least-"))
+ORDERD_CLASSES = frozenset(c for c in CLASSES if c.startswith("orderd-"))
 KEPT_CLASSES = frozenset(CLASSES[CLASSES.index("kept-step-guard-dropped"):CLASSES.index("deep-head-conjunct-dropped")])
 DEEP_CLASSES = frozenset(CLASSES[CLASSES.index("deep-head-conjunct-dropped"):CLASSES.index("chain-head-conjunct")])
 CHAIN_CLASSES = frozenset(CLASSES[CLASSES.index("chain-head-conjunct"):CLASSES.index("landing-jump-swapped")])
@@ -983,6 +986,32 @@ def least_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
     return out
 
 
+def _rows_in_front(lines: list[str], a: str, q: int) -> tuple[int, list[int]]:
+    """Record 0081 item 4 (order D): (the first line, the row lines) of the contiguous run of permission rows without an amount over `a`, bare or inside `if (g) {` and `}`, right above
+    line `q`; (q, []) when there is none."""
+    def row(w: int) -> bool:
+        text = lines[w - 1].strip()
+        return (text.startswith("assert forall ") and f"loc(block_of({a}), k)" in text.split("==>")[0] and re.search(r"==> acc\(.*\.[vd]_[\w$']+\)$", text) is not None)
+
+    start, rows, w = q, [], q - 1
+    while w > 1:
+        if row(w):
+            start = w
+            rows.append(w)
+            w -= 1
+        elif lines[w - 1].strip() == "}":
+            v = w - 1
+            while v > 1 and row(v):
+                v -= 1
+            if v == w - 1 or not lines[v - 1].strip().startswith("if ("):
+                break
+            rows.extend(range(w - 1, v, -1))
+            start, w = v, v - 1
+        else:
+            break
+    return start, rows[::-1]
+
+
 def call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
     """The call classes: per range at an offset passed to a call, the rows, the shape row, the bindings, the separation rows and the sum forms between
     the shape row and the call (record 0065 item 8; the window of `lint_offset_calls`, found here by its own regexes)."""
@@ -1000,7 +1029,11 @@ def call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
     for q, call, a, t, cn in groups:
         low = f"(offset_of({a}) + {t}) <= k"
         full = f"((offset_of({a}) + {t}) + {cn})"
-        for n in range(q, call):
+        start, front = _rows_in_front(lines, a, q)
+        if "orderd-row-behind-shape" in classes:
+            for n in front:
+                out.append(Mutant("orderd-row-behind-shape", n, "a marked row in front of the shape row moved behind it", drops={n}, inserts=[(q, lines[n - 1], n)], carry=True))
+        for n in range(start, call):
             text = lines[n - 1]
             head = text.split("==>")[0]
             if text.lstrip().startswith("assert forall") and f"loc(block_of({a}), k)" in head and low in head:
@@ -5199,7 +5232,7 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += list_unit_mutants(lines, meths)
     if classes & CHAIN_CLASSES and scope == "contracts":
         out += chain_mutants(lines, meths, classes)
-    if classes & CALL_CLASSES and scope == "contracts":
+    if classes & (CALL_CLASSES | ORDERD_CLASSES) and scope == "contracts":
         out += call_mutants(lines, classes)
     if classes & LOOP_CLASSES and scope == "contracts":
         for meth in meths:

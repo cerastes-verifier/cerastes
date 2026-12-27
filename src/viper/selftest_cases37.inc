@@ -1258,7 +1258,7 @@ void define_part_e_row_range_cases()
        });
     // void f(int (*a)[3], int n) requires(owns_range(a, n) && n > 1) ensures(owns_range(a, n)) { wr(a, n + 1); }  (the caller holds n rows and passes n + 1)
     lc("e1e2e_rowrange_call_forward_past_fail",
-       "the caller's n rows forwarded as n + 1: the callee's shape row, the length fact of the row n and the permission of its cells fail at the call (the pin of tests/memory/negative/array_rows_forward_past.c)",
+       "the caller's n rows forwarded as n + 1: the permission of the callee's cells fails first and ends the path: one error at the call (the pin of tests/memory/negative/array_rows_forward_past.c)",
        [=](Kit& k)
        {
            Function* g {callee(k, false, true)};
@@ -1268,14 +1268,11 @@ void define_part_e_row_range_cases()
            const Expr* callx {k.call(g, {k.pv(f, 0), k.add(k.pv(f, 1), N(k, "1"))})};
            f->body = k.blk({k.es(callx)});
            k.done(f);
-           // nine permission rows at the call, three of which fail (the first path-ending marked row ends it): the shape row (`offset + n + 1 <= len`), the length fact of the rows
-           // `[offset, offset + n + 1)` (both: "calls `wr`, which needs to own the range ..., without owning it") and the value permission of the cells of every row (the same text, with
-           // " (every cell of every row)"); the driver prints one error for the first two (one position, one message) and one for the third: three rows, two errors
+           // nine permission rows at the call; the first, the value permission of the cells of every row ("calls `wr`, which needs to own the range ..., without owning it (every cell of
+           // every row)"), fails and ends its path (record 0081 item 4: before the shape row and the length fact, which failed too): one row, one error
            k.fail_only("permission", callx->loc, 9U, 0U);
-           k.fail_only("permission", callx->loc, 9U, 4U);
-           k.fail_only("permission", callx->loc, 9U, 5U);
        });
-    // (a parameter's range cut to 3 rows where the caller holds only n > 1 fails three rows, the shape row, the length fact of the third row and its cells' permission; the matrix case below, whose block length is known, fails the shape row alone)
+    // (a parameter's range cut to 3 rows where the caller holds only n > 1 fails at the cells' permission alone, the first row, which ends the path (record 0081 item 4); the matrix case below, whose block length is known, fails the shape row alone)
     lc("e1e2e_rowrange_call_reads_given_owns_needed_fail",
        "a caller that only reads the rows gives them to a callee that owns them: the marked rows at the call (permission)",
        [=](Kit& k)
@@ -1287,8 +1284,8 @@ void define_part_e_row_range_cases()
            const Expr* callx {k.call(g, {k.pv(f, 0), k.pv(f, 1)})};
            f->body = k.blk({k.es(callx)});
            k.done(f);
-           // a failed marked row ends its path (S43 G2): Silicon reports the first, the value permission of the row cells (the sixth row of the call)
-           k.fail_only("permission", callx->loc, 9U, 5U);
+           // a failed marked row ends its path (S43 G2): Silicon reports the first, the value permission of the row cells (the first row of the call, record 0081 item 4)
+           k.fail_only("permission", callx->loc, 9U, 0U);
        });
     // int f(void) { int m[<rows>][3] = {0}; rd(m, <count>); check(m[1][2] == <want>); return 0; }  with rd reading the range: the values it borrowed are kept
     const auto matrix_call = [=](Kit& k, const char* count, const char* want) -> std::pair<const Expr*, const Stmt*>
@@ -3596,7 +3593,7 @@ void define_part_e_matrix_member_cases()
        "pairf(gm, 2, &gm[1][2]): the cell is inside the range: the call's atoms overlap (permission, once at the call)",
        [=](Kit& k)
        {
-           k.fail_only("permission", gpair(k, "2")->loc, 20U, 9U);
+           k.fail_only("permission", gpair(k, "2")->loc, 20U, 11U);
        });
     // struct U u; zero fill of u.m; zz(u.m, <count>); [u.m[0][0] = 1;] check(u.m[1][2] == <want>)
     const auto mcall = [=](Kit& k, int mode, const char* count, bool write, const char* want) -> Called
@@ -3666,7 +3663,7 @@ void define_part_e_matrix_member_cases()
        "pairf(u.m, 2, &u.m[1][2]): the cell is inside the range: the call's atoms overlap (permission, once at the call)",
        [=](Kit& k)
        {
-           k.fail_only("permission", mpair(k, "2")->loc, 20U, 9U);
+           k.fail_only("permission", mpair(k, "2")->loc, 20U, 11U);
        });
     // the whole member matrix of a GLOBAL structure given to a row parameter: main() { zz(gu.m, <count>); check(gu.m[1][2] == <want>); }   (zz and pairf are defined with the whole-matrix cases below)
     const auto gu_row_call = [=](Kit& k, int mode, const char* count, const char* want) -> Called
@@ -3729,7 +3726,7 @@ void define_part_e_matrix_member_cases()
        "pairf(gu.m, 2, &gu.m[1][2]): the cell is inside the range (permission, once at the call)",
        [=](Kit& k)
        {
-           k.fail_only("permission", gu_pair(k, "2")->loc, 20U, 9U);
+           k.fail_only("permission", gu_pair(k, "2")->loc, 20U, 11U);
        });
     // void f(struct U *p) requires(<owns | reads>(*p)) ensures(<owns | reads>(*p)) { zz(p->m, <count>); }   (a function that holds the structure through its atom gives the member's rows on)
     const auto p_row_call = [=](Kit& k, bool owns, int mode, const char* count,
@@ -3780,7 +3777,7 @@ void define_part_e_matrix_member_cases()
        "f holds *p only for reading and gives the rows to an owns_range callee: the marked rows at the call (permission)",
        [=](Kit& k)
        {
-           k.fail_only("permission", p_row_call(k, false, 1, "2")->loc, 9U, 5U);
+           k.fail_only("permission", p_row_call(k, false, 1, "2")->loc, 9U, 0U);
        });
     // ---- loops in the function of a local structure with a matrix member (item 10): the member is an array place of the loop whose one leaf is the row ----
     auto inc = [](Kit& k, Var* i)
@@ -5278,7 +5275,7 @@ void define_part_e_struct_array_leaf_range_cases()
        "f holds reads_range(p, n) and calls g, which needs to own it: a marked row at write permission fails (permission); the path ends there",
        [=](Kit& k)
        {
-           k.fail_only("permission", forward(k, "7", false, true), 12U, 5U);
+           k.fail_only("permission", forward(k, "7", false, true), 12U, 0U);
        });
     // void f(void) { struct P v[3] = {0} or no initializer; int r = g(&v[0], <n>); check(r == 7); [check(v[1].a[2] == 0);] }
     const auto local_call = [=](Kit& k, unsigned len, const char* n, bool zero, bool owns, bool kept) -> SrcLoc
@@ -5315,7 +5312,7 @@ void define_part_e_struct_array_leaf_range_cases()
            local_call(k, 3U, "3", true, false, true);
        });
     lc("e1e2e_srange_call_local_array_too_long_fail",
-       "struct P v[3] = {0}; g(&v[0], 4): the shape row of the range fails (permission at the call)",
+       "struct P v[3] = {0}; g(&v[0], 4): the first marked row of the range fails (permission at the call)",
        [=](Kit& k)
        {
            k.fail_only("permission", local_call(k, 3U, "4", true, true, false), 12U, 0U);

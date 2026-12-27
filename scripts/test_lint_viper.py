@@ -249,6 +249,214 @@ class InhaleTests(unittest.TestCase):
         self.assertTrue(self.problems("  var z: Int := 0; inhale z == 0"))
 
 
+class OrderDCallTests(unittest.TestCase):
+    """Record 0081 item 4 and item 7 (4): a call of a function that OWNS a range over structures at an offset writes that range's marked rows in front of its shape row (order D), and
+    `lint_offset_calls` reads the group from the first of them; of every other range no owned marked row stands in front.  testdata/orderd (its README): `ranges` (two ranges, one at an offset)
+    and `element` (rows with an inner bound variable)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "orderd"
+    # per fixture: the base, the count's local and the offset's local of its range at an offset
+    NAMES = {"ranges": ("t__0", "t__1", "t__2"), "element": ("t__0", "t__1", "t__2")}
+    RUN = "does not stand in the run right above its shape row"
+    FRONT = "stands before the range's shape row"
+    BASE = "is assigned between its first marked row"
+    BARE = "without the call's offset"
+    AHEAD = "names its block or offset"
+
+    def load(self, name, data=None):
+        data = data or self.DATA
+        return (data / f"{name}.vpr").read_text().split("\n"), (data / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    def refused(self, lines, mp, reason, line=None):
+        found = self.problems(lines, mp)
+        self.assertTrue(any(reason in p and (line is None or p.startswith(f"t.vpr:{line}: ")) for p in found), (reason, line, [p[:300] for p in found]))
+
+    def group(self, lines, base, count, offset):
+        """(the shape row, the marked rows in front of it), 0-based."""
+        shape = next(k for k, l in enumerate(lines) if l.lstrip().startswith("assert (") and f"(((offset_of({base}) + {offset}) + {count}) <= len(block_of({base})))" in l)
+        run = []
+        k = shape - 1
+        while lines[k].lstrip().startswith("assert forall ") and f"loc(block_of({base}), k)" in lines[k] and re.search(r"==> acc\(.*\.[vd]_\w+\)$", lines[k]):
+            run.insert(0, k)
+            k -= 1
+        self.assertEqual(len(run), 4)
+        return shape, run
+
+    def test_the_fixtures_lint_clean_with_their_rows_in_front(self):
+        for name, names in self.NAMES.items():
+            with self.subTest(name):
+                lines, mp = self.load(name)
+                self.group(lines, *names)
+                self.assertEqual(self.problems(lines, mp), [])
+
+    def test_a_row_left_behind_the_shape_row_is_refused(self):
+        for name, names in self.NAMES.items():
+            lines, mp = self.load(name)
+            shape, run = self.group(lines, *names)
+            for k in run:
+                moved = lines[:k] + lines[k + 1:shape + 1] + [lines[k]] + lines[shape + 1:]
+                with self.subTest(name=name, row=k + 1):
+                    self.refused(moved, mp, self.RUN, shape + 1)
+            with self.subTest(name=name, order="the old one"):
+                old = lines[:run[0]] + [lines[shape]] + [lines[k] for k in run] + lines[shape + 1:]
+                for at in range(run[0] + 2, run[0] + 2 + len(run)):
+                    self.refused(old, mp, self.RUN, at)
+
+    def test_the_second_call_of_a_full_expression_has_its_rows_in_front_too(self):
+        # both calls' rows stand before both calls: the call before the second's is not where its rows start
+        lines, mp = self.load("two_calls")
+        self.assertEqual(self.problems(lines, mp), [])
+        for names in (("t__0", "t__1", "t__2"), ("t__5", "t__6", "t__7")):
+            shape, run = self.group(lines, *names)
+            for k in run:
+                moved = lines[:k] + lines[k + 1:shape + 1] + [lines[k]] + lines[shape + 1:]
+                with self.subTest(base=names[0], row=k + 1):
+                    self.refused(moved, mp, self.RUN, shape + 1)
+
+    def test_a_row_above_the_run_is_refused(self):
+        for name, names in self.NAMES.items():
+            lines, mp = self.load(name)
+            _shape, run = self.group(lines, *names)
+            above = lines[:run[0] - 1] + [lines[run[0]], lines[run[0] - 1]] + lines[run[0] + 1:]
+            with self.subTest(name):
+                self.refused(above, mp, self.RUN, run[0])
+
+    def test_the_base_the_offset_and_the_count_are_assigned_before_the_run(self):
+        for name, (base, count, offset) in self.NAMES.items():
+            lines, mp = self.load(name)
+            shape, run = self.group(lines, base, count, offset)
+            for local in (base, count, offset):
+                stated = next(l for l in lines[:run[0]][::-1] if l.startswith(f"  {local} := "))
+                with self.subTest(name=name, local=local, where="between the run and the shape row"):
+                    self.refused(lines[:shape] + [stated] + lines[shape:], mp, self.RUN)
+                with self.subTest(name=name, local=local, where="moved between the run and the shape row"):
+                    at = max(k for k in range(run[0]) if lines[k] == stated)
+                    self.refused(lines[:at] + lines[at + 1:shape] + [stated] + lines[shape:], mp, self.RUN)
+            for local in (count, offset):
+                at = max(k for k in range(run[0]) if lines[k].startswith(f"  {local} := "))
+                with self.subTest(name=name, local=local, where="inside the run"):
+                    inside = lines[:at] + lines[at + 1:run[0] + 1] + [lines[at]] + lines[run[0] + 1:]
+                    # an assignment ends the run, so the rows above it are outside it
+                    self.refused(inside, mp, self.RUN)
+            stated = next(l for l in lines[:run[0]][::-1] if l.startswith(f"  {base} := "))
+            with self.subTest(name=name, where="behind the shape row"):
+                self.refused(lines[:shape + 1] + [stated] + lines[shape + 1:], mp, self.BASE, shape + 2)
+            with self.subTest(name=name, where="inside the run"):
+                self.refused(lines[:run[1]] + [stated] + lines[run[1]:], mp, self.RUN)
+
+    @staticmethod
+    def wrong_rows(row, base):
+        """`row`, a marked row of `base`, made wrong in ways that leave it outside the run or unread by the run's own reading."""
+        count = re.sub(rf"(\(k < \(\(offset_of\({base}\) \+ t__\d+\) \+ )t__\d+", r"\g<1>t__99", row, count=1)
+        start = re.sub(rf"\(\(offset_of\({base}\) \+ t__\d+\) <= k\)", f"(offset_of({base}) <= k)", row, count=1)
+        assert count != row and start != row, row
+        return {"another count": count, "no offset": start, "an amount": row.removesuffix(")") + ", 1/2)", "an amount and another count": count.removesuffix(")") + ", 1/2)",
+                "an amount and no offset": start.removesuffix(")") + ", 1/2)"}
+
+    def test_a_wrong_row_in_front_of_the_run_is_refused(self):
+        # Audit DL, F1: a row with wrong bounds or an amount is no row of the run and none of the range's own, so only the block it names tells
+        for name, (base, count, offset) in self.NAMES.items():
+            lines, mp = self.load(name)
+            _shape, run = self.group(lines, base, count, offset)
+            for what, row in self.wrong_rows(lines[run[0]], base).items():
+                if what.startswith("an amount"):
+                    # in the first row's place
+                    with self.subTest(name=name, row=what):
+                        self.refused(lines[:run[0]] + [row] + lines[run[0] + 1:], mp, self.AHEAD, run[0] + 1)
+                for between in ("  t__99 := 5", "  label l_x", "  assert true"):
+                    with self.subTest(name=name, row=what, between=between.strip()):
+                        self.refused(lines[:run[0]] + [row, between] + lines[run[0]:], mp, self.AHEAD, run[0] + 1)
+
+    def test_a_wrong_row_in_front_of_a_range_of_cells_is_refused(self):
+        lines, mp = self.load("e2c3b2_call_owns_ok", Path(__file__).resolve().parent / "testdata" / "part_c")
+        shape = next(k for k, l in enumerate(lines) if "(((offset_of(t__6) + t__8) + t__7) <= len(block_of(t__6)))" in l and l.lstrip().startswith("assert ("))
+        row = next(l for l in lines[shape:] if l.lstrip().startswith("assert forall ") and "loc(block_of(t__6), k)" in l and re.search(r"==> acc\(.*\.[vd]_\w+\)$", l))
+        for what, wrong in self.wrong_rows(row, "t__6").items():
+            if what.startswith("an amount"):
+                with self.subTest(row=what):
+                    self.refused(lines[:shape] + [wrong] + lines[shape:], mp, self.AHEAD, shape + 1)
+            for between in ("  t__99 := 5", "  label l_x", "  assert true"):
+                with self.subTest(row=what, between=between.strip()):
+                    self.refused(lines[:shape] + [wrong, between] + lines[shape:], mp, self.AHEAD, shape + 1)
+
+    def test_the_rows_in_front_are_read_as_the_rest_of_the_group(self):
+        for name, (base, count, offset) in self.NAMES.items():
+            lines, mp = self.load(name)
+            _shape, run = self.group(lines, base, count, offset)
+            for k in (run[0], run[-1]):
+                low = f"(offset_of({base}) + {offset}) <= k"
+                self.assertIn(low, lines[k])
+                with self.subTest(name=name, row=k + 1):
+                    self.refused(lines[:k] + [lines[k].replace(low, f"offset_of({base}) <= k", 1)] + lines[k + 1:], mp, self.BARE, k + 1)
+
+    def test_a_range_of_cells_keeps_its_rows_behind_the_shape_row(self):
+        lines, mp = self.load("e2c3b2_call_owns_ok", Path(__file__).resolve().parent / "testdata" / "part_c")
+        shape = next(k for k, l in enumerate(lines) if "(((offset_of(t__6) + t__8) + t__7) <= len(block_of(t__6)))" in l and l.lstrip().startswith("assert ("))
+        rows = [k for k, l in enumerate(lines) if l.lstrip().startswith("assert forall ") and "loc(block_of(t__6), k)" in l and re.search(r"==> acc\(.*\.[vd]_\w+\)$", l)]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(self.problems(lines, mp), [])
+        for moved in (rows[:1], rows[1:], rows):
+            front = lines[:shape] + [lines[k] for k in moved] + [l for k, l in enumerate(lines[shape:], shape) if k not in moved]
+            with self.subTest(moved=[k + 1 for k in moved]):
+                self.refused(front, mp, self.FRONT, shape + 1)
+        # a row whose bounds are wrong names another range: it is still a row of the base right above the shape row
+        other = lines[rows[0]].replace("(offset_of(t__6) + t__8) <= k", "offset_of(t__6) <= k", 1)
+        self.assertNotEqual(other, lines[rows[0]])
+        self.refused(lines[:shape] + [other] + lines[shape:], mp, self.FRONT, shape + 1)
+        # further above the shape row, before the binding of the offset: still in front of it
+        at = next(k for k, l in enumerate(lines) if l == "  t__8 := 2")
+        above = lines[:at] + [lines[rows[0]]] + [l for k, l in enumerate(lines[at:], at) if k != rows[0]]
+        self.refused(above, mp, self.FRONT, at + 1)
+
+    def test_what_the_callee_owns_decides_the_order(self):
+        lines, mp = self.load("ranges")
+        # the callee's rows of the range at an offset with an amount: it reads the range, and no row stands in front
+        lent = [re.sub(r"(==> acc\(.*\.[vd]_\w+)\)$", r"\1, amt_0)", l) if l.lstrip().startswith("requires forall ") and "(offset_of(p_p__0) + 2) <= k" in l else l for l in lines]
+        self.assertNotEqual(lent, lines)
+        self.refused(lent, mp, self.FRONT)
+        with mock.patch.object(lv, "_offset_owned_leaf_ranges", lambda *a: set()):
+            self.refused(lines, mp, self.FRONT)
+
+    def test_a_run_holds_its_rows_bare_or_under_their_guard(self):
+        lines, _mp = self.load("ranges")
+        shape, run = self.group(lines, *self.NAMES["ranges"])
+
+        def start(rows, floor=0):
+            text = "\n".join(lines[:run[0]] + rows + lines[shape:])
+            return lv._owned_rows_above(lv.split_source(text), "t__0", run[0] + len(rows) + 1, floor)
+
+        a, b, c, d = (lines[k] for k in run)
+        first = run[0] + 1
+        self.assertEqual(start([a, b, c, d]), first)
+        self.assertEqual(start(["  if (c) {", "  " + a, "  " + b, "  }", "  if (c) {", "  " + c, "  " + d, "  }"]), first)
+        self.assertEqual(start(["  if (c) {", "  " + a, "  }", "", "  " + b]), first)
+        # a block that holds anything else, one that is no `if`, and a brace of its own end the run
+        self.assertEqual(start(["  if (c) {", "  x := 1", "  " + a, "  }", "  " + b]), first + 4)
+        self.assertEqual(start(["  while (c) {", "  " + a, "  }", "  " + b]), first + 3)
+        self.assertEqual(start(["  if (c) {", "  }", "  " + b]), first + 2)
+        self.assertEqual(start([a, "  " + "assert true", b]), first + 2)
+        # rows of another base are no rows of this run
+        self.assertEqual(lv._owned_rows_above(lv.split_source("\n".join(lines)), "t__3", shape + 1, 0), shape + 1)
+        self.assertEqual(lv._owned_rows_above(lv.split_source("\n".join(lines)), "t__0", shape + 1, 0), first)
+
+    def test_what_is_no_owned_row(self):
+        for name in self.NAMES:
+            lines, _mp = self.load(name)
+            _shape, run = self.group(lines, *self.NAMES[name])
+            for k in (run[0], run[-1]):
+                row = lines[k].strip()
+                self.assertEqual(lv._call_owned_row(row)[0], "t__0")
+                head, cons = row.split(" ==> ", 1)
+                binders, bounds = head.split(" } ", 1)
+                for other in (f"{head} ==> ((t__9 > 0) ==> {cons})", "assert (t__9 > 0) ==> (" + row.removeprefix("assert ") + ")", row.removesuffix(")") + ", amt_0)",
+                              "exhale " + row.removeprefix("assert "), row + " && false", f"{binders} }} ({bounds} && (t__9 > 0)) ==> {cons}"):
+                    with self.subTest(name=name, row=k + 1, other=other[:60] + ".." + other[-60:]):
+                        self.assertIsNone(lv._call_owned_row(other))
+
+
 class ElementRowAtOffsetTests(unittest.TestCase):
     """M4.5e1f: the rows of an element atom at an offset over a structure with an array member (`reads(p[i])`), a text the lowering wrote before and no test had: `element_row_at_offset` admits
     `(offset_of(X) + K) <= k && k < ((offset_of(X) + K) + N)` under an inner bound variable, N one slot.  `testdata/least/element_array.base.vpr` (no least statement in it)."""

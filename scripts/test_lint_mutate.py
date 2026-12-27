@@ -2801,6 +2801,63 @@ class ChainClassTests(unittest.TestCase):
             self.assertEqual(lm.generate(f.read_text().split("\n"), lm.CHAIN_CLASSES, "trusted", None), [], f.name)
 
 
+class OrderDClassTests(unittest.TestCase):
+    """Record 0081 item 4 (order D) over `testdata/orderd` (its README): a call of a function that owns a range over structures at an offset writes that range's marked rows in front of its shape
+    row.  The class moves each behind it, the callers' classes mutate the rows where they stand, and the real lint refuses every mutant."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "orderd"
+    FILES = ("ranges", "element")
+
+    def lines(self, name, data=None):
+        return ((data or self.DATA) / f"{name}.vpr").read_text().split("\n")
+
+    def muts(self, cls, lines, scope="contracts"):
+        return [m for m in lm.generate(lines, frozenset({cls}), scope) if m.cls == cls]
+
+    def test_the_class_is_outside_the_callers_slice(self):
+        self.assertEqual(lm.ORDERD_CLASSES, frozenset({"orderd-row-behind-shape"}))
+        self.assertTrue(lm.ORDERD_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.ORDERD_CLASSES & lm.CALL_CLASSES)
+
+    def test_each_row_in_front_is_moved_behind_the_shape_row(self):
+        for name in self.FILES:
+            lines = self.lines(name)
+            muts = self.muts("orderd-row-behind-shape", lines)
+            with self.subTest(name):
+                self.assertEqual(len(muts), 4)
+                for m in muts:
+                    (n,), ((after, text, source),) = tuple(m.drops), m.inserts
+                    self.assertEqual((text, source, m.carry), (lines[n - 1], n, True))
+                    self.assertLess(n, after)
+                    self.assertIn("<= len(block_of(t__0)))", lines[after - 1])
+                self.assertEqual(self.muts("orderd-row-behind-shape", lines, "trusted"), [])
+        # a range of cells has no row in front
+        self.assertEqual(self.muts("orderd-row-behind-shape", self.lines("e2c3b2_call_owns_ok", self.DATA.parent / "part_c")), [])
+
+    def test_the_callers_classes_mutate_the_rows_in_front(self):
+        for name in self.FILES:
+            lines = self.lines(name)
+            front = {n for m in self.muts("orderd-row-behind-shape", lines) for n in m.drops}
+            with self.subTest(name):
+                self.assertEqual(front, front & {m.line for m in self.muts("call-row-offset-dropped-lo", lines)})
+
+    def test_the_real_lint_refuses_every_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in self.FILES:
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
+            classes = ",".join(sorted(lm.CALL_CLASSES | lm.ORDERD_CLASSES))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+
+
 class LeastClassTests(unittest.TestCase):
     """Record 0081 item 7's classes over `testdata/least` (the least statement): every class generates its mutants and the lint refuses each one by item 7's own rule."""
 

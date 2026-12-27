@@ -3332,7 +3332,7 @@ void define_e2c3b2_cases()
        "gs(q, q, 3): q[2..5) and q[0..3) share q[2]: permission at the call (the leaf rows of the two ranges)",
        [=](Kit& k)
        {
-           k.fail_only("permission", sgcall(k, "3")->loc, 26U, 4U);
+           k.fail_only("permission", sgcall(k, "3")->loc, 26U, 12U);
        });
     // hs(struct P *p, struct P *c, int n) requires(1 <= n <= 100 && owns_range(p + 2, n) && owns(*c)); hs(q, &q[IDX], 3)
     const auto shcall = [=](Kit& k, int idx) -> const Expr*
@@ -3373,13 +3373,13 @@ void define_e2c3b2_cases()
        "hs(q, &q[2], 3): the cell is the range's first element: permission at the call",
        [=](Kit& k)
        {
-           k.fail_only("permission", shcall(k, 2)->loc, 29U, 12U);
+           k.fail_only("permission", shcall(k, 2)->loc, 29U, 16U);
        });
     lc("e2c3b2_struct_sep_cell_last_fail",
        "hs(q, &q[4], 3): the cell is the range's last element: permission at the call",
        [=](Kit& k)
        {
-           k.fail_only("permission", shcall(k, 4)->loc, 29U, 12U);
+           k.fail_only("permission", shcall(k, 4)->loc, 29U, 16U);
        });
 }
 

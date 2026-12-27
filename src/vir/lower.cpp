@@ -20270,14 +20270,66 @@ private:
         };
         const E none {low::no_perm()};
         const E write {low::write_perm()};
+        // record 0060 item 8: the message of the marked rows of one leaf of a range: the member of every element, in source terms
+        auto leaf_text = [&](const S& x, const RLeaf& l, const std::string& m) -> std::string
+        {
+            // a range of cells: the plain text.  `agg_t` (a structure, a row or a matrix) is also what order D goes by (`owned_first` below)
+            if (!agg_t(*x.t))
+            {
+                return m;
+            }
+            return is_matrix(*x.t) ? m + " (every cell of every row of every matrix)"
+                   : is_row(*x.t)  ? m + " (every cell of every row)"
+                                   : m + " (the member `" + l.text + "` of " +
+                                         (is_element_site(*x.site) ? "the" : "every") + " element)";
+        };
+        // record 0060 item 8: the two marked rows of one leaf, value then flag, inside `if (g) { }` for a guarded atom; a failed one ends its path (S43 G2).  `amount` is null for `write`
+        auto leaf_marked_rows = [&](const S& x, const RLeaf& l, const E& amount, const std::string& message)
+        {
+            const std::string sfx {use_cell_type(l.type)};
+            const E lo {lo_raw(x.root, x.off)};
+            const E hi {low::bin(BinOp::Add, lo, x.count)};
+            obl(full, nullptr, adep, low::bool_lit(true), {},
+                meta("internal", e.loc, "internal check: the marked rows of a call's range atom"), &pre.ex);
+            low::LStmt ifs;
+            std::vector<low::LStmt> rows;
+            for (const char* field : {"v_", "d_"})
+            {
+                emit_marked_row(x.g ? ifs.then_body : rows,
+                                range_perm(x.root, lo, hi, l.path, std::string(field) + sfx, amount, l.count, l.count2),
+                                meta("permission", e.loc, message));
+            }
+            if (x.g)
+            {
+                ifs.kind = low::LStmt::Kind::If;
+                ifs.expr = x.g;
+                rows.push_back(std::move(ifs));
+            }
+            full.obls.back().stmts = std::move(rows);
+        };
+        // record 0081 item 4 (order D, question 1918): the marked rows of an `owns_range` atom over structures, rows or matrices that has a shape row (the element atom included; not a
+        // whole global array, not an array part) stand before it, so that a failed one ends the path before the rows whose failure would be a second error of one mistake.  Rows only
+        // move: no statement between the two places changes the state.  Every other range atom's marked rows follow the amounts ("4b."): over cells both orders print one text, and the
+        // old order keeps the later errors of the path
+        auto owned_first = [&](const S& x)
+        {
+            return x.range && owns_part(x) && !site_array(*x.site) && !x.synth && agg_t(*x.t);
+        };
         // 1. each part of each atom, under its guard: the root's facts, then each leaf cell, then the liveness cell
         for (const S& x : ss)
         {
             const std::string m {text_of(x)};
             if (x.range)
             {
-                // record 0060 item 8: the shape row first (a null pointer, a negative count and a range too long for its object end the path here, one error), then for a
-                // `reads_range` the first slot's two permissions, then the liveness row; the marked rows follow the amounts
+                if (owned_first(x))
+                {
+                    for (const RLeaf& l : leaves_of(x))
+                    {
+                        leaf_marked_rows(x, l, E(), leaf_text(x, l, m));
+                    }
+                }
+                // record 0060 item 8: the shape row (a null pointer, a negative count and a range too long for its object end the path here, one error), then for a
+                // `reads_range` the first slot's two permissions, then the liveness row; the marked rows of every atom that is not `owned_first` follow the amounts
                 if (!site_array(*x.site) && !x.synth)
                 {
                     add(x.g, range_shape(x.root, x.root_ptr, x.count, x.off), m);
@@ -20850,7 +20902,7 @@ private:
             add(nullptr, low::bin(BinOp::Lt, amounts[i], write), m);
         }
         // 4b. record 0060 item 8, per range atom after the amounts: the two marked rows (value then flag, at `write` or the atom's amount, inside `if (g) { }`; a failed one
-        // ends its path, S43 G2), the flags over the range (`uninitialized`), the type's range under the flag
+        // ends its path, S43 G2; not for an atom whose rows stand in "1.", record 0081 item 4), the flags over the range (`uninitialized`), the type's range under the flag
         for (size_t i {0U}; i < ss.size(); ++i)
         {
             const S& x {ss[i]};
@@ -20860,8 +20912,6 @@ private:
             }
             const std::string m {text_of(x)};
             const bool owns {owns_part(x)};
-            const E lo {lo_raw(x.root, x.off)};
-            const E hi {low::bin(BinOp::Add, lo, x.count)};
             const std::vector<RLeaf> leaves {leaves_of(x)};
             const bool aggregate {agg_t(*x.t)};
             if (is_matrix(*x.t))
@@ -20956,7 +21006,6 @@ private:
             }
             for (const RLeaf& l : leaves)
             {
-                const std::string sfx {use_cell_type(l.type)};
                 // Decision 0064 item 7 (Form P, the amounts): another read range of a DIFFERENT element type (a structure or a scalar) that holds the leaf's field adds its amount where its
                 // leaves cover this leaf's slot `k`, per leaf (the same element type's is the sum above: one path, the same slot)
                 E leaf_amount {marked_amount};
@@ -20980,31 +21029,10 @@ private:
                         }
                     }
                 }
-                // the messages of item 8: the member of every element, in source terms
-                const std::string lm {is_matrix(*x.t) ? m + " (every cell of every row of every matrix)"
-                                      : is_row(*x.t)  ? m + " (every cell of every row)"
-                                      : aggregate     ? m + " (the member `" + l.text + "` of " +
-                                                            (is_element_site(*x.site) ? "the" : "every") + " element)"
-                                                      : m};
-                obl(full, nullptr, adep, low::bool_lit(true), {},
-                    meta("internal", e.loc, "internal check: the marked rows of a call's range atom"), &pre.ex);
+                const std::string lm {leaf_text(x, l, m)};
+                if (!owned_first(x))
                 {
-                    low::LStmt ifs;
-                    std::vector<low::LStmt> rows;
-                    for (const char* field : {"v_", "d_"})
-                    {
-                        emit_marked_row(x.g ? ifs.then_body : rows,
-                                        range_perm(x.root, lo, hi, l.path, std::string(field) + sfx, leaf_amount,
-                                                   l.count, l.count2),
-                                        meta("permission", e.loc, lm));
-                    }
-                    if (x.g)
-                    {
-                        ifs.kind = low::LStmt::Kind::If;
-                        ifs.expr = x.g;
-                        rows.push_back(std::move(ifs));
-                    }
-                    full.obls.back().stmts = std::move(rows);
+                    leaf_marked_rows(x, l, leaf_amount, lm);
                 }
                 // a marked parameter's atom has no flags row and its range holds under the flag (record 0060 item 12, decision 0042 item 5)
                 const bool marked_range {site_marker(callee, *x.site) != InitMarker::None};
