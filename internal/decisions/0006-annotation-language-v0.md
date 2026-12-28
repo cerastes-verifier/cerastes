@@ -129,10 +129,10 @@ summarized here):
        That includes every `forall`.
 
      Such a contract must be written once, not repeated.
-     *2026-12-28 (question 2039):* and constants that are written differently, although the front end folds them to
-     one value: `r <= 2 * 50` against `r <= 100`, `r == 4` against `r == (int)sizeof(int)`. Before, such a second
-     contract was taken for the first and its text dropped, so that nobody judged it, and a compiler can give it another
-     value (record 0084 C7). A macro that writes the same text on both declarations is the same contract.
+     *2026-12-28 (question 2039):* the comparison takes two constants with one value for the same, however they are written
+     (`r <= 2 * 50` and `r <= 100`). The front end used to drop the later text then, so that nobody judged it, and a
+     compiler can give it another value (`r == (int)sizeof(...)`, record 0084 C7). It keeps the text on the later
+     declaration now, and cerastes refuses one that holds an expression it does not judge there.
    - **Explicit specializations** must match the primary template's contract
      (orchestrator, extending the owner's rule). A specialization may repeat
      the contract or carry none, in which case it has the primary's, but it
