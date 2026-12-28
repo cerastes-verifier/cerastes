@@ -49,7 +49,7 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
    `Z3_EXE` cannot change a result. `build/env.sh` gains `CERASTES_VERIFY`. *The C++ library is a table of the installed
    ones, chosen per run: record 0083 items 1 to 3.*
 4. **What is verified** (owner): every function body in a file that is not a system file. A **system file** is
-   one under the driver's own system include directories (the SDK, libc++, the clang resource directory), or
+   one under the driver's own system include directories (the platform's, the chosen C++ library's (record 0083), the clang resource directory), or
    exactly cerastes's own `include/cerastes.h` (that directory sits in a writable checkout, so only the one file
    is exempt), decided **by path**, never by EDG's system-header flag, so a linemarker with flag 3 or
    `#pragma clang system_header` in user code cannot exempt it.
@@ -142,11 +142,11 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      floating-point flags and its distribution's defaults set (`__OPTIMIZE__`, `__NO_INLINE__`, `_FORTIFY_SOURCE`, GCC
      defining 3 at `-O1` and up on Ubuntu, glibc's derived `__USE_FORTIFY_LEVEL`, `__SSP_STRONG__`, `__PIC__`,
      `__FAST_MATH__`, `__cpp_exceptions`, ...; group B); the C++ library's identity (`_LIBCPP_VERSION`, `__GLIBCXX__`:
-     cerastes reads libc++, a native g++ libstdc++; group C); the compiler's identity and version (`__clang__`,
+     cerastes reads the library that its success line names, a build may have another one or another version (0083); group C); the compiler's identity and version (`__clang__`,
      `__GNUC__`, 4 under cerastes and 16 under gcc 16, `__VERSION__`, ...; group D); and its capability probes, which
      the front end answers for itself (`__has_builtin`, `__has_feature`, `__has_attribute`, ...; group E); and the
      public names that the build's own headers define and cerastes's do not, or the other way (cerastes reads clang's
-     `<float.h>` and `<tgmath.h>` and, in C++, libc++; a gcc build reads gcc's own and libstdc++: `<float.h>`'s C23
+     `<float.h>` and `<tgmath.h>` and, in C++, one C++ library (libc++ until 2026-12-28, libstdc++ by default on Linux since: 0083 item 2); a gcc build reads gcc's own: `<float.h>`'s C23
      `FLT_SNAN`, `DBL_SNAN`, `*_IS_IEC_60559` and the decimal-float `DEC32_*` to `DEC128_*`, `DEC_EVAL_METHOD`, 46 C23
      `<tgmath.h>` macros `acospi` to `ufromfpx`, and in C++ glibc's `isascii`, `toascii`, the `is*_l` family, `timeradd`,
      `ITIMER_*` and the others one C++ library suppresses; group H, Audit A's B3, question 675). The names are
@@ -244,7 +244,7 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      is not closed); the 87 names glibc derives from `_REENTRANT` under `-pthread` and `-fopenmp` (`PTHREAD_*`,
      `CLOCK_*`, ...); **the C++ library's configuration** (about 364 `_LIBCPP_*` names that cerastes defines and a
      libstdc++ build does not, about 440 `_GLIBCXX_*` the other way, `_LIBCPP_STD_VER` among them: only the version and
-     ABI names are listed); and the long tail of reserved implementation names (beginning with an underscore) that
+     ABI names are listed; *since record 0083 a build with the library that the success line names has the same headers, and what stays open is what those headers make of the compiler that reads them*); and the long tail of reserved implementation names (beginning with an underscore) that
      differ in value or presence (format, type and width families, header guards, attribute spellings), which a
      program reads only against the standard's reservation (the public names whose presence differs at the default
      flags are group H, but `static_assert`, `thread_local` and cerastes's own headers' macros, above); and a system
@@ -786,5 +786,53 @@ configuration of the build: under optimization (`__OPTIMIZE__`) glibc's `<libint
 libraries `locale.h` is the only public name). The front end has no such reading. A pipe with a header's name in a `-I` directory holds the reading until its time limit, then exit status 3.
 **The front end's, until the next change of the EDG fork (question 2143, the owner's (a)):** a header that is a character device (a link to `/dev/null`): the compilers read it as empty, the front end
 passes it by in every reading.
-**Not this rule's; refused from the C++ library row's session 2 on (question 2142, the owner's (a)):** `#include_next` in a file of the program that was not found through a searched directory (beside the
+**Not this rule's; refused by the next amendment (question 2142, the owner's (a)):** `#include_next` in a file of the program that was not found through a searched directory (beside the
 program, or by quotes beside another header): gcc and the front end begin the search at its start, clang 21 goes on from the includer's place.
+
+## Amendment (2026-12-28, the C++ library row, session 2): two more texts that the compilers read otherwise, and four names (items 4 and 7)
+
+**(1) `#include_next` in the program's own files** (question 2142, the owner's (a); unsound for a build with clang, older). Where the
+file was not found through a searched directory, gcc and the front end begin the search at its start and clang goes on from the
+includer's place: with `#include_next "limits.h"` in a header beside the program and a `limits.h` of the user's beside it, a program
+verified whose clang binary reads behind an array (`internal/pending/cxx-library/s1/q2140/incnext/`). *Rule:* an `#include_next`
+directive in the text of a file of the program (not a system file, not a file of vlibc's shim) is refused, `ambiguous_source_text`, at
+the directive, in every spelling (a digraph `%:`, line splices, blanks and comments between the `#` and the name) and in a skipped group too, as the other texts of item 4's reader.
+A text that only looks like one (in a comment, a literal) is none. The directive cannot come from a macro. (`#import`, which also depends on
+more than its text, is refused by the front end, #11.)
+
+**(2) A function of the platform's that the program declares again with another exception specification** (question 2149, the owner's
+(a); C++ only; unsound, older). `noexcept` is part of a function's type in C++17. Measured on this workstation (g++ 16 and 15, clang 21,
+the front end at `27b2162025`; programs: `internal/pending/cxx-library/s2/advisor-probes/`):
+| the program's declaration | g++ | clang | the front end |
+|---|---|---|---|
+| `extern "C" void abort(void);` after `<stdlib.h>` (glibc's has `noexcept`) | the type loses it, silently | keeps it, silently | keeps it or loses it, by function and order |
+| the same before `<stdlib.h>` | error | error | error #536 |
+| `extern "C" int puts(const char*) noexcept;` after `<stdio.h>` (glibc's has none) | not added, silently | error | **added**, with a warning |
+| the same before `<stdio.h>` | not added, silently | error | error #541 |
+*Rule:* in C++, a declaration in a file of the program, whatever its place (a block's own, a friend, a definition), of a function that a
+file outside the program (a system file or vlibc's shim) declares too, is refused where the two declarations, each as it is written,
+differ in whether the function can throw: `ambiguous_source_text`, at the program's declaration, with the remedy in its words (include
+the header and leave the declaration out, or write the header's `noexcept`). The comparison is with the platform's own declaration, not
+with the type that the front end merged. Where cerastes cannot tell what one of the two says, the program is refused too.
+What a declaration says: it cannot throw where it has `noexcept`, `noexcept(E)` with E true, or `throw()`, after macro replacement
+(glibc's `__THROW`); a `nothrow` attribute is compared on its own, and a difference in it is a difference. The comparison is with each
+declaration outside the program; where those differ among themselves the program's is refused whatever it says. A declaration with C
+language linkage of the same name in another namespace declares the same function (after `namespace my { extern "C" void abort(void); }`
+the operator `noexcept` over `my::abort()` is false for g++ and true for clang and the front end).
+*Not refused:* a declaration that says the same as every declaration of the function outside the program. A function that only the
+program declares has the program's type for every reader, but not one answer under the operator `noexcept`: g++ and clang know `abs`,
+`malloc` and their like without a header (`noexcept(abs(1))` is true for them after a program's own `extern "C" int abs(int);`, false for
+the front end). No such program verifies today, in code or in a constant expression: a call in the operand is refused as a side effect
+that is never evaluated (record 0020) unless the function is `pure`, and a `pure` one is refused there as a specification call. **A
+session that lifts either refusal owes this one a rule of its own first** (0084 C6 does not cover it: its reader takes for a library
+function only what a system file declares).
+
+**(3) Four feature-test macros join the closed list** (question 2137; it narrows the owner's 672 (ii) for these names):
+`__cpp_modules`, which only the front end predefines, and `__cpp_lib_modules`, which libstdc++'s headers define from it (group A);
+`__cpp_lib_is_layout_compatible` and `__cpp_lib_is_pointer_interconvertible`, which g++ alone has (group D). The list has **227 names**
+(A 22, B 46, C 4, D 37, E 11, H 107).
+
+**(4) The names of cerastes's own headers** leave item 4's "Not on the list, on purpose": record 0083 item 10.
+
+(1) and (2) are reported among the last gates, in a run that has no other report, so that a program refused for another reason keeps
+its error; an existing test whose outcome changes is a question to the owner.
