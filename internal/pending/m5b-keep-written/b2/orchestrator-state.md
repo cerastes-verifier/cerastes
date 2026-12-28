@@ -181,3 +181,4 @@ Fable: at most 2 calls (handoff §3: "two calls are free"). Cap: about 10 h from
 - 23:16Z cxx-library's table on a9f3546302: 3 of 599 left (add_const as a function pointer's parameter; later3.cpp): NOT tonight, joined with 2043; page states both; J1 is cut with a9f3546302.
 - 23:16Z CLOSE committed: 7fc816d757. Left: the read of the joined tree, then the last scratch.
 - 23:18Z **2043 ANSWERED by the owner: "A"**: handed to the C++ library row (notes/cxx-library.md).
+- 23:20Z SESSION CLOSED: tip 9f2cc5b0a8; last scratch removed.
