@@ -1,0 +1,21 @@
+M5b keep-written, session b2, Commit 4: bounds, pragma operators, overloads (record 0084 C4, C5, C8)
+
+C4 (question 2019): sizeof of a call in a C++ array's size, where the call can
+mean one function only and no header of the C++ library is read. C5: a pragma
+operator is the platform's only if its operand is too. C8 (question 2038 (B)):
+an overload picked by a zero that is not written as 0, by a string literal over
+char * or by a braced list that builds a class is refused; compilers choose
+differently there. Where the reach of a call is in doubt (an inline namespace,
+C linkage, an overloaded function as an argument), all of the program's
+declarations count.
+
+Back: the length of prefixed and raw literals in an array's size, a
+static_assert over a system header's enumerator, a copy of a part that a const
+table leaves out. Four tests that pinned these refusals verify now and leave
+negative/ (question 2035, the owner's word); an element's address stays
+refused (M8).
+
+With Commits 2 and 3 this is the code of which every Viper file was compared
+with main's (Commit 2's message).
+
+Audits: Q, B, B2, Z, Z2 (Opus).

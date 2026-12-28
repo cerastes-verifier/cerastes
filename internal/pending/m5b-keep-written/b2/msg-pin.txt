@@ -1,0 +1,16 @@
+M5b keep-written, session b2, Commit 1: the EDG pin moves to 9613577df0
+
+A header that is /dev/null (question 2143, EDG bug 0046) or that cannot be
+opened (question 2036, EDG bug 0047) was passed by, and the next one of that
+name was read; both verified programs that no compiler builds so. It is read
+as empty now, or is an error.
+
+New in the IL, for the next commit: the operand of sizeof and alignof is kept
+inside a function (question 2030), with a mark on a type that was written; a
+contract written again on a later declaration is kept (question 2039). Guards
+refuse a front end without the two. One cast for macOS (a call of
+std::to_string that is ambiguous there, from c64f820526).
+
+The fork's six suites on the pin: only the known differences (6 and 5). Read
+by Audits F1, F3, F4, F5 and G (Opus). The regeneration of every Viper file and the
+refusal texts are compared on the session's final code, which holds this pin.

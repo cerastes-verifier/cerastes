@@ -471,6 +471,22 @@ position, which C5's chain reads).
   tip by today's encoder** (58 with exit status 2; rows 27, 29, 47 and 48 with 3), also the 33 that verify at the pin: the expression
   that was dropped is back, and today's rules refuse what it holds.
 
+## As built (half B, session b2, 2026-12-28)
+
+Commits: the pin `404ac20508` (EDG `9613577df0`; the walker's listing `1d45ccd40d`), C7 `b4663038b0`, literals and words `710b8cd676` (records 0011 and 0074's side:
+`src/driver/two_readings.cpp`), C4, C5, C8 and what came back `98e16868c9`. Audits in the order they read: `internal/pending/m5b-keep-written/b2/auditor-report-*.md`.
+
+- **C7** stands in the last gate (`encode.cpp`): `gate_node` and `gate_type` ask `agreed_type` for the operand of every `sizeof`, `alignof`, typeof, `decltype` and deduced type that they reach, a closed list
+  (`agreed_operation`, `agreed_conditional`, `agreed_call`, `agreed_constant`, `agreed_initialization`, `agreed_statement_expression`); what is not on it is refused. The front end's `sizeof_info.is_written_type` says that a
+  type was written; without it an operand was dropped. A `static_assert`'s condition that cerastes does not read is not asked.
+- **A later contract** (question 2039) comes from `a_routine::unattached_contract_attributes`, and of a redeclared typedef from its secondary entry; `judge_later_contract` takes names of the program, literals, operators and written
+  types, nothing of the library, no member of an instance, no builtin.
+- **Empty braces** are judged in the driver (`EmptyBraces`, `check_empty_braces`) over the macro-expanded reading, with the names that the encoder hands over (`VerifyOutput::braced_names`). It classifies tokens. Five reads found
+  four ways round it before the beginning of a template's arguments was made certain without any table. **The lasting form is a mark by the fork on the value of an empty list, as `is_written_type` is for `sizeof`** (`m8.md`).
+- **C8** counts declarations by scope (`reaches_several`, `using_brings`); 1,471 generated layouts on which g++ 16 and clang++ 21 differ are refused (re-read Z2).
+- **Measured:** every Viper file and position map of the verified and `error` tests (37,672) is main's, byte for byte; of 7,110 refusals five change their outcome, on the owner's word; 9,580 C++ runs pass the gates.
+- **Not closed here** (unsound, on the page): questions 1617, 2040, 2041, 2042, all the C++ library row's.
+
 ## Consequences
 
 - **Read by the Fable advisor:** the text of `365e4e492e`. What came after it (C3 on template arguments, C6's keyword, D, M6 on strings, C1 (e) on
