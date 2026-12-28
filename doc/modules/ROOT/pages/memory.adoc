@@ -2232,6 +2232,8 @@ const_find_error.c:30: error: permission: writes `*p` without owning it: the obj
 The contract of `find` says only that `p` points somewhere into the string, so the message cannot name the `const` array; where a
 pointer's object is known, it does: "but `word` is a `const` object".
 
+To let the caller pass `p` on as a string, the contract says that the result is one: xref:annotations.adoc#string-results[A result inside a string].
+
 `cerastes_owns`, `cerastes_owns_range`, `cerastes_owns_block`, `cerastes_owns_string` and `cerastes::owning` over a pointer to `const` ask for an
 object that may be written, as they do without the `const`. A block from `malloc` has no declared type, so it is not a `const` object, also where the
 pointer that owns it points to `const`; `free((void *)p)` frees it. The cast may remove or add `const` directly at the object the pointer points to,

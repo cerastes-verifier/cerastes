@@ -20580,6 +20580,37 @@ private:
 
     // ---- expressions ----
 
+    // Record 0075 item 4: what `cerastes_strlen(p)` of the parameter `formal` is here: the ghost `sl_<p>` of the function's own contract and body, or, in a callee's env at a call, the temporary the call
+    // bound it to.  Null (and an internal error) for anything but a parameter with a string atom
+    E ghost_length(const Expr& formal, const Env& env, const SrcLoc& loc)
+    {
+        if (formal.kind != Expr::Kind::Formal || formal.index < 0 ||
+            static_cast<size_t>(formal.index) >= (env.ghost_len.empty() ? fn_.f->params.size() : env.ghost_len.size()))
+        {
+            internal_error(
+                loc, "the ghost length of something other than a parameter reached lowering (record 0075 item 4)");
+            return nullptr;
+        }
+        const size_t k {static_cast<size_t>(formal.index)};
+        if (!env.ghost_len.empty())
+        {
+            if (env.ghost_len[k] == nullptr)
+            {
+                internal_error(
+                    loc,
+                    "the ghost length of a parameter that holds no string atom, in a call's contract, reached lowering (record 0075 item 4)");
+            }
+            return env.ghost_len[k];
+        }
+        if (string_atom_of(*fn_.f, static_cast<int>(k)) == nullptr)
+        {
+            internal_error(
+                loc, "the ghost length of a parameter that holds no string atom reached lowering (record 0075 item 4)");
+            return nullptr;
+        }
+        return low::var(ghost_len_name(*fn_.f, static_cast<int>(k)));
+    }
+
     // `lower` records the node's place in the tree (decision 0039 item 4) and lowers it.
     LV lower(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
@@ -20846,38 +20877,42 @@ private:
             case Expr::Kind::SeqDrop:
             case Expr::Kind::SeqEq:
                 return seq_node(e, env, guard, gdep, full);
+            // record 0078 item 12: the atom on a result claims nothing of its own (the two orderings left of it in its chain place the result in `[s, s + n]` and `s`'s atom says where the first
+            // zero stands), so it lowers to `true`; a function with a body proves the orderings
+            case Expr::Kind::StrResult:
+                return {low::bool_lit(true), {}};
+            // record 0078 item 12: `cerastes_strlen(r)` is `ghost(s) - (offset_of(r) - offset_of(s))`, `ghost(s)` what `cerastes_strlen(s)` is here.  A total term with no row of its own: it
+            // stands only behind the atom (check.cpp `result_string_rules`), so under the guard of its chain it lies in `[0, ghost(s)]`, inside `size_t`
+            case Expr::Kind::StrRest:
+            {
+                if (e.a == nullptr || e.a->kind != Expr::Kind::Result || e.b == nullptr ||
+                    e.b->kind != Expr::Kind::Formal)
+                {
+                    internal_error(
+                        e.loc,
+                        "the length of a result's string other than of the result and a parameter reached lowering (record 0078 item 12)");
+                    return {low::int_lit("0"), {}};
+                }
+                const E g {ghost_length(*e.b, env, e.loc)};
+                if (g == nullptr)
+                {
+                    return {low::int_lit("0"), {}};
+                }
+                const LV r {lower(*e.a, env, guard, gdep, full)};
+                const LV base {lower(*e.b, env, guard, gdep, full)};
+                return {low::bin(low::BinOp::Sub, g, low::bin(low::BinOp::Sub, off_of(r.e), off_of(base.e))),
+                        join(r.dep, base.dep)};
+            }
             // record 0075 item 4: the ghost length of a string parameter, an immutable Viper formal of the function (no frame, no snapshot, no row); at a call, the temporary the call bound it to
             case Expr::Kind::StrLen:
             {
-                if (e.a == nullptr || e.a->kind != Expr::Kind::Formal || e.a->index < 0 ||
-                    static_cast<size_t>(e.a->index) >=
-                        (env.ghost_len.empty() ? fn_.f->params.size() : env.ghost_len.size()))
+                if (e.a == nullptr)
                 {
-                    internal_error(
-                        e.loc,
-                        "the ghost length of something other than a parameter reached lowering (record 0075 item 4)");
+                    internal_error(e.loc, "the ghost length of nothing reached lowering (record 0075 item 4)");
                     return {low::int_lit("0"), {}};
                 }
-                const size_t k {static_cast<size_t>(e.a->index)};
-                if (!env.ghost_len.empty())
-                {
-                    if (env.ghost_len[k] == nullptr)
-                    {
-                        internal_error(
-                            e.loc,
-                            "the ghost length of a parameter that holds no string atom, in a call's contract, reached lowering (record 0075 item 4)");
-                        return {low::int_lit("0"), {}};
-                    }
-                    return {env.ghost_len[k], {}};
-                }
-                if (string_atom_of(*fn_.f, static_cast<int>(k)) == nullptr)
-                {
-                    internal_error(
-                        e.loc,
-                        "the ghost length of a parameter that holds no string atom reached lowering (record 0075 item 4)");
-                    return {low::int_lit("0"), {}};
-                }
-                return {low::var(ghost_len_name(*fn_.f, static_cast<int>(k))), {}};
+                const E g {ghost_length(*e.a, env, e.loc)};
+                return {g != nullptr ? g : low::int_lit("0"), {}};
             }
             case Expr::Kind::Atom:
                 // a written atom's rows are the loop's own (decision 0040 item 5); its own loads are reads of the
