@@ -1,0 +1,6 @@
+$ cerastes verify internal/pending/s18/planning/spikes/p1/a.c --std=c23   (frozen/join2, 67c4f6525e)
+"internal/pending/s18/planning/spikes/p1/a.c", line 2: error #cerastes-unsupported_annotation: this stands above `#include "h.h"` (line 3), and the name `N` is also in "internal/pending/s18/planning/spikes/p1/h.h", line 6: a header means the same in every file only if nothing of this file comes before it; write it below the includes, or in a header
+  #define N 3
+  ^
+
+1 error detected in the compilation of "internal/pending/s18/planning/spikes/p1/a.c".

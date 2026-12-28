@@ -16,12 +16,14 @@ def text(p):
     return t
 def files(d): return {str(p.relative_to(d)) for p in d.rglob('*') if p.is_file() and p.name not in SKIP}
 J, B = Path(sys.argv[1]), Path(sys.argv[2])
-sides = [(a.split('=', 1)[0], Path(a.split('=', 1)[1])) for a in sys.argv[3:]]
+# <name>-=<dir>: a side that is older than the base in part: a file it lacks counts as the base's, not as deleted
+raw = [a.split('=', 1) for a in sys.argv[3:]]; older = {n[:-1] for n, _d in raw if n.endswith('-')}
+sides = [(n.rstrip('-'), Path(d)) for n, d in raw]
 fj, fb = files(J), files(B); fs = {n: files(d) for n, d in sides}
 count = {}; bad = []
 for f in sorted(fj | fb | set().union(*fs.values())):
     b = text(B / f) if f in fb else None
-    own = [(n, text(d / f) if f in fs[n] else None) for n, d in sides]
+    own = [(n, text(d / f) if f in fs[n] else b if n in older else None) for n, d in sides]
     own = [(n, t) for n, t in own if t != b]
     j = text(J / f) if f in fj else None
     vals = {t for _n, t in own}

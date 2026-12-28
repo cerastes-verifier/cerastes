@@ -1,0 +1,2 @@
+$ cerastes verify build/s18/s2/orch/e2e/first/a.c --std=c23   (frozen/join2, 67c4f6525e)
+build/s18/s2/orch/e2e/first/a.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

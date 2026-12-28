@@ -176,8 +176,8 @@ EOF
 
 part)
   # part <part> <jobs> [ref]: one part of the check, detached; log build/s18-<part>.log, exit and end time build/s18-<part>.exit
-  P=${2:?part}; J=${3:?jobs}; ref=$(full_ref "${4:-}"); C=$(commit_of "$ref")
-  [[ "$P" == long || "$P" =~ ^tests-[1-7]-of-7$ ]] || die "not a part of this machine: $P"
+  P=${2:?part}; J=${3:?jobs}; C=$(commit_of "${4:-67c4f6525e92e4f8fdf6485df4b19452f75fdb7f}")
+  [[ "$P" == long || "$P" == static || "$P" =~ ^tests-[1-7]-of-7$ ]] || die "not a part of this machine: $P"
   [[ "$J" =~ ^[1-9][0-9]*$ ]] || die "not a job count: $J"
   LONG=0; [[ "$P" != long ]] || LONG=1
   box "$C" "$J" "$P" "$LONG" <<EOF
@@ -249,7 +249,7 @@ for k in boot check; do
 done
 [[ -e $L/build/s18-boot-start ]] && printf 'boot started %s\n' "$(cat "$L/build/s18-boot-start")"
 [[ -e $L/build/s18-start ]] && printf 'check started %s\n' "$(cat "$L/build/s18-start")"
-for log in "$L"/build/s18-long.log "$L"/build/s18-tests-*.log; do
+for log in "$L"/build/s18-long.log "$L"/build/s18-static.log "$L"/build/s18-tests-*.log; do
   [[ -e $log ]] || continue
   p=${log##*/s18-}; p=${p%.log}
   echo "=== part $p: started $(cat "$L/build/s18-$p.start" 2>/dev/null), exit and end $(tr '\n' ' ' 2>/dev/null < "$L/build/s18-$p.exit")"

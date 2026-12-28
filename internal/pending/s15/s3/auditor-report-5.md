@@ -1,0 +1,27 @@
+VERDICT: PASS. No wrong program verified. 0 blocking, 0 should fix, 6 notes. HEAD f7956220ce; Audit J (Opus), 15:20 to 16:03 EST, 231 runs (138 refusals, 69 exit 1, 18 exit 3, 3 verified by me, the 2 joint tests, 1 direct Silicon run).
+Everything is [R] (run here) unless marked [I] (read in the code only). Programs: `p/ q/ r/ x/` here; outputs `out/<name>.txt` (`_pp` = `--std=c++20`); times and exit codes `results.txt`. Command of each run: `memrun timeout 400 build/cerastes verify <file> --std=c23|c++20 --timeout=<s> --keep-vpr=...` (`run.sh`, `runpp.sh`). `// F` marks a line that must fail; `cmp.py` compares. In m02 and m05 my mark is on the clause; the error stands on the body line below.
+
+## Q1 `contract_read` (src/vir/lower.cpp:18018)
+- A class read gets no read-only disjunct. `fq_cls < 0` at 18103 stops it, and so does the shape [I]: its address is rooted at `ForallArg`, so `ro_element_chain` (15591), the 0075/0078 blocks after it (they ask for a `GlobalAddr` base or a non-null `root`) all answer no. An unindexed read resolves to a `Formal`: no too.
+- Runs: quantifier over an unowned `p` beside `T[1].x` (a01), range one short (a03), `ensures` without the range (a04), `cerastes_old` of an unowned member (a05), unowned `p[r].x` (a07), guarded range (o06), `reads(p->x)` read at `.y` (o06), `forall` over 2 on `reads(*p)` (o01), offset range (p05): each `permission`. `T[n].x` with free `n` (a09): `permission`.
+## Q2 tables lent and held
+- Lent: static, member (`K.v`, `K.w` in one block), zero-filled, frozen local, local in a loop body, by-value `const` structure, `&T[1]`, `&K.in`, `constexpr`/namespace/`inline` tables, through a pointer local, conditionally `T` or a mutable array: every wrong entry fails at the call, one leaf or nested leaf at a time (b01-b10, k02, l01-l05, m01b, m04, o01, o02a-c, p02, p04, q01, x01). Leaves: int, bool, enum, object and function pointer, beside an array member.
+- A callee that keeps the share (b04, q03) and a range past the end (b05e, h of m04, p05): `permission` (a frozen local whose share is kept: `lifetime`, q03:14). Values after the call are right, wrong ones fail.
+- Holder with a quantified parameter: the table and an owned or read range of one type in one contract, two states (m02, m05, r01), loops (m03b, o04), recursion (l05), `pure` application (r03), lemma (p06c), holder calling a holder (s1a, s1b, s1d), table and parameter lent in one call (q02a verified, true; q02c; q02f). `check(false)` fails in every shape that ended.
+- The table lent to its own holder is refused at the call (b07, s1b, s1d: `permission`), so the two shares never add up.
+## Q3 keys
+- No confusion found. `HvqKey`'s root comes from `hvq_formal_root` (17132), a formal only; the tie (b) skips a `GlobalAddr` or `MemberAddr` base (42014-42035). `held_groups`/`held_cells` read no ghost: amounts and empty splits only [I]. c01, c02, c03, m06, p01: a bound on `p[i].x` never bounds `T[k].x`; `V`/`T`, `K.v`/`K.w`, `A[0].s`/`A[1].s` stay apart (`division-by-zero`, `overflow`).
+## Q4 the checker
+- No spelling passes: 53 programs in both modes and 10 C++ ones (r/, x/y*): `T`, `&T[0]`, `K.v`, casts, `*&T`, `T + 0`, `1 ? T : T`, comma, a `const` pointer to `T`, `T` or `K.n` named in the function, `T` under `old`, `p == T`, in `requires`, `ensures`, `check`, a loop invariant (h07b, h08b; h07 to h09 had my syntax error). All exit 2 but h06, a frozen `int` array in a `check`, which is accepted by design and fails as it must.
+
+## Notes (nothing is unsound)
+N1. The guard `fq_cls < 0` at 18103 is a second net: no program can tell it from its absence [I]. No test can pin it.
+N2. None of the five joint tests pins Q3 (a table read in a contract beside a quantified bound). `q/m06.c` (f2, f3, f4) would.
+N3. Exit 3 in place of a message: `const struct P *q = T; both(q, 3)` with `both` a holder of `T` (m01b:15,16; "Silicon's own check of the precondition"). Older: the same with `int` (n01) and without a quantifier (n02); listed in internal/notes/m8.md. Fail closed.
+N4. Texts: src/backend/encode.cpp:36646 still lists "a `const` array, S15" as not accepted (seen in o03b). A `const` table as a quantifier's argument in a contract is refused with "only a `check` or a loop invariant takes a named global array: M4.5e1e2" (r/d00), but a `check` refuses it too, naming M8 (r/h01); record 0082 item 1 says the message names M8.
+N5. Cost, not from the merge: a structure of 7 leaves lent as a range gives a 3.3 MB line per call and Silicon runs out of heap (k01; question 1528). A failing quantified precondition over two ranges: 159 s with the table (q02f), no verdict in 170 s with a second parameter or a mutable global instead (q02d, q02e).
+N6. Not determined: `e(K.v, &K)` and `e(m, &K)` with elements of two leaves, no verdict in 150 to 170 s (s1c, s1e, s1f, s1h; s1i without a quantifier as well). With one leaf it is settled: s1l verifies (true), `check(false)` (s1j) and the wrong entry (s1k) fail. To settle: s1h alone with a longer limit.
+## Not reached
+Callback entries, the Viper lint, the self-test cases, the merge's Viper comparison (36,672 files) and its refusal runs: none re-run. All my processes have ended.
+
+**Added by the orchestrator (16:35 New York), on note 6:** `s1h.c` alone, 1,400 s: no verdict. The same shape with one element of two members: right program verified, `check(false)` fails, with the quantifier and without (20 to 22 s, C23); with two elements no verdict in 600 s. So it is cost; no contradiction was found.
