@@ -28474,7 +28474,8 @@ private:
         if (n != nullptr && n->kind == enk_constant && n->variant.constant.ptr != nullptr &&
             n->variant.constant.ptr->kind == ck_integer && t != nullptr && t->kind == tk_array &&
             !t->variant.array.is_vla && !t->variant.array.is_variable_size_array &&
-            integer_text(n->variant.constant.ptr) == std::to_string(t->variant.array.variant.number_of_elements))
+            integer_text(n->variant.constant.ptr) ==
+                std::to_string(static_cast<unsigned long long>(t->variant.array.variant.number_of_elements)))
         {
             // the walk may reach the count before the statement (the hidden variable stands on the scope): it is passed over at the end
             gate_->passed.insert(n->variant.constant.ptr);

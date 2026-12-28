@@ -34,6 +34,7 @@ import io
 import json
 import os
 import re
+import resource
 import shlex
 import shutil
 import signal
@@ -25496,6 +25497,182 @@ class UserHeaderPassedByTests(unittest.TestCase):
                 self.assertEqual(run.stderr.count("error #"), 1, out)
                 self.assertIn(self.OLDER_TAG, run.stderr, out)
                 self.assertNotIn(self.TAG, run.stderr, out)
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class CharacterDeviceHeaderTests(unittest.TestCase):
+    """Question 2143 (EDG bug 0046): gcc and clang open a header that is a link to `/dev/null` as an empty file, the usual
+    trick to blank a header out; the front end took only a regular file, passed it by and read the platform's header
+    instead, so `#ifdef INT_MAX` verified the arm that no build takes.  scripts/check_paths.py refuses a link in the tree, so
+    the directory is made here.  Each link has a neighbour that is an empty regular file, and the two give one result."""
+
+    PROGRAM = ("#include %s\nint a[%d] = {0};\nint main(void)\n{\n#ifdef INT_MAX\n  return a[0];\n#else\n  return a[1];\n"
+               "#endif\n}\n")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def layout(self, name, program, header, empty, inc):
+        """A directory with `p.c` and, beside it or in `inc/`, `header`: a link to /dev/null, or an empty regular file."""
+        where = self.tmp / name
+        directory = where / "inc" if inc else where
+        directory.mkdir(parents=True)
+        (where / "p.c").write_text(program)
+        if empty:
+            (directory / header).write_bytes(b"")
+        else:
+            os.symlink(os.devnull, directory / header)
+        return where
+
+    def verify(self, where, *options):
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", "p.c", rt.VERIFY_STD_OPTIONS["c23"], *options], cwd=where,
+                              capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_a_link_beside_the_program_is_read_as_an_empty_file(self):
+        program = self.PROGRAM % ('"limits.h"', 1)
+        for empty in (False, True):
+            with self.subTest(empty_regular_file=empty):
+                run = self.verify(self.layout(f"beside{empty}", program, "limits.h", empty, False))
+                self.assertEqual(run.returncode, 1, run.stdout + run.stderr[-4000:])
+                self.assertEqual([line.split(": ", 2)[:2] for line in run.stdout.splitlines() if ": error: " in line],
+                                 [["p.c:8", "error"]], run.stdout)
+                self.assertIn("p.c:8: error: out-of-bounds: ", run.stdout)
+
+    def test_the_same_program_in_bounds_verifies(self):
+        # the twin of the test above: the same link, and both arms index inside the array
+        run = self.verify(self.layout("inbounds", self.PROGRAM % ('"limits.h"', 2), "limits.h", False, False))
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+
+    def test_a_link_in_an_include_directory_is_not_passed_by_for_the_platforms_header(self):
+        # `-I inc` with `inc/limits.h` a link: gcc and clang read the empty file.  The front end searches the user's directories
+        # after the platform's, and the comparison with the compilers' order (question 2129) refuses the difference: the link
+        # must be read there too, or nothing differs and the program verifies
+        program = self.PROGRAM % ("<limits.h>", 1)
+        for empty in (False, True):
+            with self.subTest(empty_regular_file=empty):
+                run = self.verify(self.layout(f"inc{empty}", program, "limits.h", empty, True), "-I", "inc")
+                self.assertEqual(run.returncode, 2, run.stdout + run.stderr[-4000:])
+                self.assertIn('"p.c", line 6: error #cerastes-user_header_passed_by:', run.stderr, run.stderr[-4000:])
+                self.assertIn('where a compiler reads "inc/limits.h"', run.stderr, run.stderr[-4000:])
+
+    # the header further along the path is not read: `d1/n.h` is a link, `d2/n.h` a real header that a verified function would see
+    BEHIND = ("#include <cerastes.h>\n#include <n.h>\nint f(void)\n    CERASTES_ENSURES(r, r == %d)\n{\n#ifdef FOUND2\n"
+              "    return 1;\n#else\n    return 0;\n#endif\n}\n")
+
+    def behind(self, name, claim):
+        where = self.layout(name, self.BEHIND % claim, "n.h", False, False)
+        (where / "d1").mkdir()
+        os.replace(where / "n.h", where / "d1" / "n.h")
+        (where / "d2").mkdir()
+        (where / "d2" / "n.h").write_text("#define FOUND2 1\n")
+        return where
+
+    def test_the_header_behind_a_link_in_the_first_directory_is_not_read(self):
+        run = self.verify(self.behind("behind", 0), "-I", "d1", "-I", "d2")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+
+    def test_a_claim_of_the_header_behind_the_link_fails(self):
+        # the twin: 1 is what the program returns where `d2/n.h` is read
+        run = self.verify(self.behind("behindclaim", 1), "-I", "d1", "-I", "d2")
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr[-4000:])
+        self.assertIn("p.c:9: error: postcondition: ", run.stdout)
+
+    def test_a_link_under_a_name_that_no_platform_header_has_is_read(self):
+        # before the fork change the front end refused both: "cannot open source file ...: not a regular file"
+        for inc, include, options in ((False, '"blank.h"', ()), (True, "<blank.h>", ("-I", "inc"))):
+            with self.subTest(include=include):
+                program = "#include <cerastes.h>\n#include %s\nint f(void)\n    CERASTES_ENSURES(r, r == 1)\n{\n  return 1;\n}\n" % include
+                run = self.verify(self.layout(f"blank{inc}", program, "blank.h", False, inc), *options)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class HeaderThatCannotBeOpenedTests(unittest.TestCase):
+    """Question 2036 (A), Audit G of M5b keep-written: the front end passes by a header in the search only where the
+    compilers go on too, which is where it is not there, a part of its path is no directory, or it is a directory.  Every
+    other failure to open it ends the search with an error: it went on in silence before and read the next directory's file,
+    where a compiler stops, or opens the first one by its relative name (a working directory that is closed, or too long).
+    A character device other than `/dev/null` is refused too."""
+
+    PROGRAM = ("#include <cerastes.h>\n#include <%s>\nint f(void)\n    CERASTES_ENSURES(r, r == 1)\n{\n#ifdef FOUND2\n"
+               "    return 1;\n#else\n    return 0;\n#endif\n}\n")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def layout(self, name, header="n.h"):
+        """A directory with `p.c`, an empty `d1/` and `d2/` with the header, which defines FOUND2."""
+        where = self.tmp / name
+        (where / "d1").mkdir(parents=True)
+        (where / "d2" / header).parent.mkdir(parents=True, exist_ok=True)
+        (where / "d2" / header).write_text("#define FOUND2 1\n")
+        (where / "p.c").write_text(self.PROGRAM % header)
+        return where
+
+    def verify(self, where, limit=None):
+        def bound():
+            resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", "p.c", rt.VERIFY_STD_OPTIONS["c23"], "-I", "d1", "-I", "d2"],
+                              cwd=where, capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S,
+                              preexec_fn=bound if limit else None)
+
+    def assert_cannot_open(self, run):
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr[-4000:])
+        self.assertIn('"p.c", line 2: ', run.stderr, run.stderr[-4000:])
+        self.assertIn("cannot open source file", run.stderr, run.stderr[-4000:])
+
+    def test_what_the_compilers_go_on_from_is_passed_by(self):
+        # the accepted side: gcc and clang pass by each of these and read `d2`'s header
+        for name, header in (("absent", "n.h"), ("directory", "n.h"), ("dangling", "n.h"), ("notdir", "sub/n.h")):
+            with self.subTest(name):
+                where = self.layout("go" + name, header)
+                if name == "directory":
+                    (where / "d1" / "n.h").mkdir()
+                elif name == "dangling":
+                    os.symlink("nothing", where / "d1" / "n.h")
+                elif name == "notdir":
+                    (where / "d1" / "sub").write_text("")
+                run = self.verify(where)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+
+    @unittest.skipIf(os.geteuid() == 0, "root opens every file")
+    def test_a_header_or_directory_without_permission_is_not_passed_by(self):
+        for name in ("header", "directory"):
+            with self.subTest(name):
+                where = self.layout("closed" + name)
+                closed = where / "d1" / "n.h"
+                closed.write_text("")
+                if name == "directory":
+                    closed = where / "d1"
+                mode = closed.stat().st_mode
+                closed.chmod(0)
+                try:
+                    self.assert_cannot_open(self.verify(where))
+                finally:
+                    closed.chmod(mode)
+
+    def test_a_link_loop_is_not_passed_by(self):
+        where = self.layout("loop")
+        os.symlink("n.h", where / "d1" / "n.h")
+        self.assert_cannot_open(self.verify(where))
+
+    def test_a_link_to_another_character_device_is_refused(self):
+        # clang reads `/dev/zero` as empty, gcc reads without end.  The address space is bounded, so that a front end that
+        # reads it stops with another error and not with the machine's memory
+        where = self.layout("zero")
+        os.symlink("/dev/zero", where / "d1" / "n.h")
+        self.assert_cannot_open(self.verify(where, limit=4 * 1024 ** 3))
 
 
 if __name__ == "__main__":
