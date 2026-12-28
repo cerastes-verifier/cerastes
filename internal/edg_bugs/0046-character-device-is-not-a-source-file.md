@@ -1,7 +1,7 @@
 # A header that is a character device (`/dev/null`) is passed by, and another file is read in its place
 
 Found: 2026-12-28, in M5b "keep what was written", half B (question 2143). Reproduced on upstream `main`
-(`6c9d69db9f`), Linux x86-64, `linux-clang-debug`. Status: fixed on branch `0046` (commit `63b0279891`), merged
+(`6c9d69db9f`), Linux x86-64, `linux-clang-debug`. Status: fixed on branch `0046` (commit `84b81e94a5`), merged
 into the fork's `cerastes`; not filed.
 
 Labels: `bug`, `preprocessor`
