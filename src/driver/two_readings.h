@@ -14,6 +14,7 @@
 
 #include <chrono>
 #include <functional>
+#include <map>
 #include <optional>
 #include <set>
 #include <string>
@@ -22,6 +23,8 @@
 namespace cerastes {
 
 struct IncludeFacts;
+// Every name of the program with its `braced_name` bits (verify_config.h)
+using BracedNames = std::map<std::string, unsigned, std::less<>>;
 
 // The hidden command: `cerastes --cerastes_preprocess annotated|erased <EDG arguments>`; it adds --separate_pp_tokens.
 constexpr const char kPreprocessCommand[] {"--cerastes_preprocess"};
@@ -37,6 +40,10 @@ struct ReadingDifference
     std::string what;        // a clause for the diagnostic
     // the two tokens that differ are both string literals: `__DATE__` and `__TIME__` differ by the clock of the two runs
     bool literals {false};
+    // a finding of evaluation_mode_findings that is refused as `ambiguous_source_text`, not as `unsupported_expression`
+    bool ambiguous_text {false};
+    // the column of the caret, where the token alone does not say it
+    size_t column {std::string::npos};
 };
 
 // Compares two outputs of the preprocess-only mode: the annotated reading with what <cerastes.h>'s macros add taken away (the
@@ -57,7 +64,8 @@ std::optional<ReadingDifference> split_pragma_operator(const std::string& annota
 // Record 0020, the amendment of 2026-12-26, item 4: what in a verified file another compiler may evaluate differently from the
 // front end in an operand that is only measured or folded.  In the annotated reading, at a token of a file that `system_file`
 // does not take for a system file (as above): a query of the evaluation mode (an identifier that holds `constant_evaluated`, a
-// name of the closed list, the keyword `consteval`) and, in C++, a statement expression that holds a statement (`(` directly
+// name of the closed list, the keyword `consteval`); in C++ an integer literal above 2^63 - 1 without a `u` that g++ types as
+// signed (record 0084, question 2038; `ambiguous_text`); and, in C++, a statement expression that holds a statement (`(` directly
 // followed by `{` whose matching `}` is directly followed by `)`, and a `;` or a keyword that begins a statement inside).  One report a line, the first in the order of the output;
 // `what` is the whole clause of the diagnostic.  A text that cannot be split is reported too.
 std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annotated, bool cplusplus,
@@ -75,6 +83,14 @@ std::vector<ReadingDifference> computed_noexcept_findings(const std::string& ann
 // The findings as the errors of a run, one text each, without the summary line
 std::vector<std::string> computed_noexcept_errors(const std::string& annotated,
                                                   const std::function<bool(const std::string&)>& system_file);
+
+// Record 0084 C7 (v): of a value made by an empty braced list the front end keeps the resulting type alone, no name of what
+// stands in front of the braces.  In the annotated reading of a C++ program, every `{` directly followed by `}` in a file
+// that is no system file: what stands in front is nothing that names a type, a class, enumeration or namespace head, a
+// declarator, or a name that `names` (the back end's, verify_config.h) shows to be harmless.  Everything else is reported, one
+// report a line, at the name.  A text that cannot be split is reported too.
+std::vector<ReadingDifference> empty_braces_findings(const std::string& annotated, const BracedNames& names,
+                                                     const std::function<bool(const std::string&)>& system_file);
 
 // Record 0011, amendment of 2026-12-28 (session 2), (8) (question 2042): in the erased reading of a C++ program, at the
 // tokens of a file that `system_file` does not take for a system file.  Only where the front end may drop an operand, so that
@@ -250,6 +266,11 @@ public:
 
     // After finish() has accepted: evaluation_mode_findings over the annotated reading, its refusals rendered.
     ReadingsResult check_evaluation_modes(const std::function<bool(const std::string&)>& system_file) const;
+
+    // After finish() has accepted: empty_braces_findings over the annotated reading, its refusals rendered (C++ only).
+    // `names` is null where the back end did not gather them: a tool failure, for nothing can be judged then.
+    ReadingsResult check_empty_braces(const std::function<bool(const std::string&)>& system_file,
+                                      const BracedNames* names) const;
 
     // Both readings again, each also writing the front end's raw listing of every line it reads (`--list`), for the lines
     // that it skips (pragma_gate.h).  `fail_one`: the second run is given a listing it cannot open (a self-test hook).

@@ -89,7 +89,8 @@ struct IlEntities
     std::vector<std::pair<char*, an_il_entry_kind>> entities;
     std::map<a_type_ptr, std::vector<a_source_position>> type_secondary_decls;
     std::vector<a_template_ptr> templates;
-    std::vector<a_variable_ptr> variables; // those not declared inside a routine
+    std::vector<a_using_decl_ptr> using_decls; // of every scope, function and block scopes included (record 0084 C8)
+    std::vector<a_variable_ptr> variables;     // those not declared inside a routine
     // Record 0076 item 8 (question 836): the variables of every scope, function bodies and parameters included, that an asm
     // label puts in a register (`asm_name_is_valid` FALSE, so `reg` is the valid field, il_def.h:11373).
     std::vector<a_variable_ptr> register_label_variables;
@@ -120,6 +121,8 @@ struct IlEntities
     std::map<a_routine_ptr, std::vector<SecondaryDecl>> secondary_decls;
     // The other declarations of a template (the entity of an a_src_seq_secondary_decl, `declared_type` of the written declaration)
     std::vector<std::pair<a_template_ptr, SecondaryDecl>> template_secondary_decls;
+    // The other declarations of a name for a type, which may write a contract again (record 0084 C7, question 2039).
+    std::map<a_type_ptr, std::vector<SecondaryDecl>> type_redeclarations;
     // Decision 0041 item 2: the other declarations of a file-scope variable (a_src_seq_secondary_decl entries whose entity is the variable): one in a
     // system file makes the variable shared with the runtime (`environ`), which is rejected.
     std::map<a_variable_ptr, std::vector<a_source_position>> variable_secondary_decls;

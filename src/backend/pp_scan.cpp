@@ -2555,6 +2555,20 @@ const char* const kCommandLineCause {
 const char* const kSuffixCause {
     "a raw string's prefix right after the closing quote of a literal (Clang reads a raw string there in a skipped group, GCC and "
     "the front end a suffix of the literal): put a space between them"};
+const char* const kTouchingNameCause {
+    "a name right after the closing quote of a string or character literal, which the compilers do not all read alike (GCC ends "
+    "the literal there where the name is a macro's and expands it, the front end reads a user-defined literal's suffix): put a "
+    "space between them"};
+const char* const kLiteralBytesCause {
+    "a byte that is no UTF-8 character in a string or character literal (the front end converts such bytes where the literal is "
+    "or becomes one with a prefix, GCC and Clang do not): write it as a `\\x` escape"};
+const char* const kRawBlankCause {
+    "a raw string literal that holds a backslash, blanks and a line's end (GCC writes one space in place of the blanks, Clang "
+    "and the front end keep them): remove the blanks or the backslash"};
+const char* const kRawDirectiveCause {
+    "a raw string literal that goes over a line's end in a directive (the front end keeps a line's end there as the two "
+    "characters `\\n` and drops a backslash at a line's end, GCC and Clang do not): write it on one line, or outside the "
+    "macro"};
 const char* const kNumberSuffixCause {
     "a raw string's prefix right after a number, which the compilers do not all end in the same place: put a space before the "
     "prefix"};
@@ -2661,8 +2675,26 @@ void check_code(const Spliced& sp, size_t from, size_t to, Spelling spelling, Li
     }
 }
 
-// (4c): a raw string's prefix and its quote right at s[i], after the closing quote of a literal
-void check_after_literal(const Spliced& sp, size_t i, bool cplusplus, LineFindings& found)
+// Whether a name starts at s[i] that the compilers may not all take for the suffix of the literal that ends there: every name but
+// one that begins with one `_` and no second (question 2029: GCC 16 ends the literal before any other name where it is a macro's
+// at that moment, the front end never does).  A universal character name is one too.
+bool name_after_literal(const std::string& s, size_t i)
+{
+    if (i >= s.size())
+    {
+        return false;
+    }
+    if (s[i] == '_')
+    {
+        return i + 1U < s.size() && s[i + 1U] == '_';
+    }
+    std::uint32_t value {0U};
+    return is_id_start(s[i]) || ucn_at(s, i, value) != 0U;
+}
+
+// (4c): a raw string's prefix and its quote right at s[i], after the closing quote of a literal; else, where `names` says that the
+// reading's literal is one there, another name that not all take for its suffix
+void check_after_literal(const Spliced& sp, size_t i, bool cplusplus, bool names, LineFindings& found)
 {
     if (!cplusplus)
     {
@@ -2674,8 +2706,48 @@ void check_after_literal(const Spliced& sp, size_t i, bool cplusplus, LineFindin
         if (sp.s.compare(i, opening.size(), opening) == 0)
         {
             found.add(sp.line[i], Rank::token, kSuffixCause, true);
+            return;
         }
     }
+    if (names && name_after_literal(sp.s, i))
+    {
+        found.add(sp.line[i], Rank::token, kTouchingNameCause, true);
+    }
+}
+
+// (4a'') s[from, to) is a literal's content: a byte there that is no UTF-8 character
+void check_literal_bytes(const std::string& s, size_t from, size_t to, unsigned long line, LineFindings& found)
+{
+    for (size_t k {from}; k < to;)
+    {
+        if (static_cast<unsigned char>(s[k]) < 0x80U)
+        {
+            ++k;
+            continue;
+        }
+        std::uint32_t value {0U};
+        const size_t length {utf8_at(s, k, value)};
+        if (length == 0U)
+        {
+            found.add(line, Rank::token, kLiteralBytesCause, true);
+            return;
+        }
+        k += length;
+    }
+}
+
+// Whether text[from, to) holds a backslash, one blank or more, and a line's end (rule (4''') of pp_scan.h)
+bool holds_blank_splice(const std::string& text, size_t from, size_t to)
+{
+    for (size_t k {text.find('\\', from)}; k < to; k = text.find('\\', k + 1U))
+    {
+        const size_t j {text.find_first_not_of(" \t\f\v", k + 1U)};
+        if (j != std::string::npos && j > k + 1U && j < to && (text[j] == '\n' || text.compare(j, 2U, "\r\n") == 0))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 // (2), the floor, which rests on no table and no reading: a logical line whose directive is `include`, `include_next`, `import`,
@@ -2796,6 +2868,7 @@ void read_line_ends(const Spliced& sp, const std::string& text, const AskedText&
         return end == std::string::npos ? n : end;
     };
     bool line_start {true};             // only blanks and comments since the newline: a `#` here starts a directive
+    bool directive_line {false};        // the line is a directive's, from its `#` on, whatever follows it
     bool after_hash {false};            // the next token names the directive
     bool after_name {false};            // the previous token is the directive's name
     bool pragma_name {false};           // the previous token is the directive name `pragma`
@@ -2835,6 +2908,19 @@ void read_line_ends(const Spliced& sp, const std::string& text, const AskedText&
     {
         check_code(sp, std::max(from, header_end), to, ask.spelling, found);
     };
+    // Whether what the reading takes for a literal is one whose value or end matters.  Not in the front end's skipped groups, where
+    // a digit separator opens a character literal (`0x1'ff'ff`), and not in the text of a `#error`, `#warning` or `#pragma` line.
+    // A `#pragma` line may be left out only because `pp_accepted_pragma` accepts no line with a word behind a literal: a wider list
+    // there needs rule (4') on those lines.
+    const auto literal_is_read = [&]
+    {
+        return reading.separator && directive != "error" && directive != "warning" && directive != "pragma";
+    };
+    // after a literal that ends before s[at]
+    const auto after_literal = [&](size_t at)
+    {
+        check_after_literal(sp, at, ask.cplusplus, literal_is_read(), found);
+    };
     size_t i {0U};
     while (i < n)
     {
@@ -2845,6 +2931,7 @@ void read_line_ends(const Spliced& sp, const std::string& text, const AskedText&
             token_on_line = false;
             percent_last = false;
             line_start = true;
+            directive_line = false;
             after_hash = false;
             after_name = false;
             pragma_name = false;
@@ -2927,7 +3014,7 @@ void read_line_ends(const Spliced& sp, const std::string& text, const AskedText&
             i = end;
             if (closed)
             {
-                check_after_literal(sp, i, ask.cplusplus, found);
+                after_literal(i);
             }
             continue;
         }
@@ -2954,6 +3041,7 @@ void read_line_ends(const Spliced& sp, const std::string& text, const AskedText&
             if (was_line_start)
             {
                 after_hash = true;
+                directive_line = true;
             }
             else if (directive == "if" || directive == "elif" || object_list)
             {
@@ -3053,6 +3141,13 @@ void read_line_ends(const Spliced& sp, const std::string& text, const AskedText&
                         found.add(sp.line[joined], Rank::token, kRawCloseCause, true);
                     }
                     const size_t end {close == std::string::npos ? text.size() : close + closing.size()};
+                    // (4'') the front end rewrites such a literal of a directive, and a macro's holds what it rewrote.  The text of a
+                    // `#warning` or `#error` line is no value of the program
+                    if (directive_line && directive != "warning" && directive != "error" &&
+                        text.find('\n', sp.raw[i]) < end)
+                    {
+                        found.add(sp.line[start], Rank::token, kRawDirectiveCause, true);
+                    }
                     size_t k {j + 1U};
                     for (; k < n && sp.raw[k] < end; ++k)
                     {
@@ -3066,8 +3161,16 @@ void read_line_ends(const Spliced& sp, const std::string& text, const AskedText&
                     {
                         end_state = closing;
                     }
+                    if (holds_blank_splice(text, sp.raw[i], end))
+                    {
+                        found.add(sp.line[start], Rank::token, kRawBlankCause, true);
+                    }
+                    if (literal_is_read())
+                    {
+                        check_literal_bytes(text, sp.raw[i], end, sp.line[start], found);
+                    }
                     i = k;
-                    check_after_literal(sp, i, ask.cplusplus, found);
+                    after_literal(i);
                     continue;
                 }
                 found.add(sp.line[start], Rank::token, kDelimiterCause, true);
@@ -3106,8 +3209,12 @@ void read_line_ends(const Spliced& sp, const std::string& text, const AskedText&
                 i = end_of_line(i);
                 continue;
             }
+            if (literal_is_read())
+            {
+                check_literal_bytes(s, i, end, sp.line[i], found);
+            }
             i = end;
-            check_after_literal(sp, i, ask.cplusplus, found);
+            after_literal(i);
             continue;
         }
         // (6): a `%` that no operand follows is a paste's operand (`CAT(%, :)` forms `#`); `<%` is a brace

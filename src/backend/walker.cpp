@@ -91,9 +91,12 @@ struct Collected
 };
 Collected g_collected;
 std::set<an_attribute_ptr> g_printed; // attributes already in the output
-// Copies of the attributes of secondary declarations (a_src_seq_secondary_decl.attributes, il_def.h:2160-2166):
-// with GENERATE_SOURCE_SEQUENCE_LISTS (decision 0024) EDG records each attribute of a secondary declaration twice,
-// once on the entity and once here (decls.c, wrapup_sse_for_simple_decl).  The entity's list is what is printed.
+// Attributes that repeat what the entity's own list has, which is what is printed:
+// - copies of the attributes of secondary declarations (a_src_seq_secondary_decl.attributes, il_def.h:2160-2166): with
+//   GENERATE_SOURCE_SEQUENCE_LISTS (decision 0024) EDG records each attribute of a secondary declaration twice, once on
+//   the entity and once here (decls.c, wrapup_sse_for_simple_decl);
+// - the contracts that a later declaration wrote again, equivalent to the routine's and so not on its list
+//   (a_routine.unattached_contract_attributes, il_def.h:13387; record 0084 C7).
 std::set<an_attribute_ptr> g_secondary_copies;
 // unrecognized attributes of a redeclaration's function type (see `collect`)
 std::set<an_attribute_ptr> g_fn_type_attrs;
@@ -170,6 +173,12 @@ void collect(char* entry, an_il_entry_kind kind)
             if (g_collected.routine_set.insert(r).second)
             {
                 g_collected.routines.push_back(r);
+            }
+            // The front end puts only registered must-match attributes on this list (attribute.c,
+            // reconcile_must_match_attributes): of the cerastes namespace `requires`, `ensures` and `decreases`.
+            for (an_attribute_ptr a {r->unattached_contract_attributes}; a; a = a->next)
+            {
+                g_secondary_copies.insert(a);
             }
             note_scp_owner(&r->source_corresp, kind, "routine", true);
             break;

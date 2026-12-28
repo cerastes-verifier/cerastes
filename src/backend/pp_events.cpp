@@ -132,17 +132,37 @@ std::size_t holding_invocations(const a_preprocessing_event& e)
     return outside_every_macro(e) ? 0U : e.n_invocations;
 }
 
+// Whether the event is a pragma operator's, which has the positions of its operand's tokens (macro.h, a_preprocessing_event)
+bool has_operand(const a_preprocessing_event& e)
+{
+    return e.kind == ppek_pragma_operator || e.kind == ppek_microsoft_pragma_operator;
+}
+
+// Record 0084 C5: the "(", the operand's first and last token and the ")" of a pragma operator, and the places where those tokens
+// were written, lie in system files.  A null position (a token that the front end did not scan, or one that it made out of a macro
+// of the command line or of its own) does not.
+bool platform_operand(const a_preprocessing_event& e)
+{
+    return !has_operand(e) || (platform_position(e.lparen_position) && platform_position(e.operand_position) &&
+                               platform_position(e.operand_end_position) && platform_position(e.rparen_position));
+}
+
 // Record 0074, item 18, the amendment's rule 2: an event that the program's text had no part in.  An operator that stands
 // outside every macro is refused in a system file too, whatever made its operand: the program can supply the operand
 // without a macro (a header that ends in a bare `_Pragma` takes the program's own `("...")` behind the `#include`), no scan
 // reads a system header, and a whole operator there as a header's last text binds to the program's loop (record 0017 item
-// 4).  A system macro that ends in the operator, or a `_Pragma (` that such a macro leaves open, is the same hole with an
-// event that is accepted: the driver's check of the annotated reading closes these split forms (two_readings.h,
-// split_pragma_operator), and them only.  A whole operator inside a system macro as a header's last text (`DO(GCC ivdep)`)
-// stays accepted (record 0017 item 4; the rule is owed to M8).
+// 4).  Record 0084 C5: since version 2 of the events the chain also holds the macros of the operand, and the operator's place
+// says nothing of where the operand came from, so that the operand's positions are asked too (`platform_operand`): a system
+// macro that ends in the operator, or a `_Pragma (` that such a macro leaves open, takes the program's operand.  What the
+// event does not show is a header that ends inside a macro's argument, which the program goes on with (an invocation has only
+// its name's position): the driver's check of the annotated reading closes that and the other split forms (two_readings.h,
+// split_pragma_operator).  That check also closes the one form that this gate accepts alone beside these: `_Pragma(`, the
+// string and `)` from three system headers in turn.  A `__pragma` operator is refused: its operand's middle tokens have no position.  A whole operator
+// inside a system macro as a header's last text (`DO(GCC ivdep)`) stays accepted (record 0017 item 4; the rule is owed to M8).
 bool accepted_pp_event(const a_preprocessing_event& e)
 {
-    if (outside_every_macro(e) || !platform_position(e.position))
+    if (e.kind == ppek_microsoft_pragma_operator || outside_every_macro(e) || !platform_position(e.position) ||
+        !platform_operand(e))
     {
         return false;
     }
@@ -156,6 +176,36 @@ bool accepted_pp_event(const a_preprocessing_event& e)
     }
     return true;
 }
+
+// Record 0084 C5: the operator is a system header's, the macros of the chain are all defined in system files, and a token of
+// the operand is written in a file of the program: the program writes the operand, in whole or in part.  Only the written places
+// are asked (`orig_seq`): the other places of a system macro's operand are the program's where the program invokes the macro.
+bool operand_from_program(const a_preprocessing_event& e)
+{
+    const auto written_by_program = [](const a_source_position& p)
+    {
+        return file_class(p.orig_seq) == FileClass::verified;
+    };
+    if (!has_operand(e) || outside_every_macro(e) || file_class(e.position.orig_seq) != FileClass::platform ||
+        !(written_by_program(e.lparen_position) || written_by_program(e.operand_position) ||
+          written_by_program(e.operand_end_position) || written_by_program(e.rparen_position)))
+    {
+        return false;
+    }
+    for (std::size_t i {0U}; i < e.n_invocations; ++i)
+    {
+        if (!platform_position(e.invocations[i].definition_position))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// The message's text for such an operator (the other two are pp_reasons.h's)
+const char* const kStateChangeSystemOperator {
+    "takes its operand, in whole or in part, from the program while its operator is a system header's, so another compiler may "
+    "run a pragma that no check of cerastes has seen: it is not allowed in a program cerastes verifies"};
 
 bool inside_annotation(const a_preprocessing_event& e)
 {
@@ -309,11 +359,24 @@ void report_pp_event(const a_preprocessing_event& e)
         const a_source_position& p {e.invocations[i].definition_position};
         candidates.emplace_back(p.seq, p.column);
     }
+    // Record 0084 C5: the operand's tokens, behind every other candidate, so that they move no report that has a place in the
+    // program: they count where an operator of a system header's macro takes its operand from the program.  Not for an operator
+    // outside every macro, whose report stands at the `#include` with the words about its operand.
+    if (has_operand(e) && !outside_every_macro(e))
+    {
+        for (const a_source_position* p :
+             {&e.lparen_position, &e.operand_position, &e.operand_end_position, &e.rparen_position})
+        {
+            candidates.emplace_back(p->seq, p->column);
+            candidates.emplace_back(p->orig_seq, p->orig_column);
+        }
+    }
     // An operator that a system header writes outside every macro is refused for its operand, which the event does not hold.
     const bool operand {outside_every_macro(e) && platform_position(e.position) && e.kind != ppek_counter_expansion &&
                         !inside_annotation(e)};
+    const char* const expansion {operand_from_program(e) ? kStateChangeSystemOperator : kStateChangeExpansion};
     report_event(Diag::preprocessor_state_change, candidates,
-                 {event_subject(e), operand ? kStateChangeOperand : kStateChangeExpansion});
+                 {event_subject(e), operand ? kStateChangeOperand : expansion});
 }
 
 // ---- attributes (record 0011, the amendment) --------------------------------------------------------------------------

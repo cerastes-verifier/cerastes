@@ -271,6 +271,12 @@ the same order, with equivalent arguments. Parameters are compared by
 position, so you may rename them. A declaration without a contract has the
 function's contract.
 
+Two contracts count as the same where they differ only in how a number is written (`r \<= 100` and
+`r \<= 0x64`). Each text is still looked at on its own, because a compiler could give a constant another value than
+cerastes does. A contract that you write a second time may therefore not name anything of the pass:[C++] library
+(`std::size_t` too), a member of a template's instance, or a builtin such as `offsetof`: write such a contract
+once, on the first declaration.
+
 [source,cpp]
 ----
 include::example$annotations/redeclaration.cpp[tag=same]

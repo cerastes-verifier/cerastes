@@ -16,12 +16,12 @@ int pick(wchar_t* q)
   return 1;
 }
 
-// The call stands in a default argument that no call here uses: cerastes refuses a call of `wcschr` that it evaluates (no contract) before this row's report, and a `decltype` of one (record 0084 C7).
+// The call stands in a default argument that no call here uses: `cerastes verify` refuses an evaluated call of `wcschr` (no contract), and a `decltype` of one (record 0084 C7), before this row's report.
 // So this file itself runs no differently in any build.  With a caller `g()` added, the index `g() - 1` of a one-element array is out of bounds in the g++ 16 build and not in the clang++ 21 build.
 
+const wchar_t* text() { static wchar_t w[2] = {L'a', 0}; return w; }
 
-
-int g(int x = pick(std::wcschr((const wchar_t*)nullptr, L'a')))  // <- here
+int g(int x = pick(std::wcschr(text(), L'a')))  // <- here
     CERASTES_ENSURES(r, r == x)
 {
   return x;

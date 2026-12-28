@@ -34,6 +34,7 @@ import io
 import json
 import os
 import re
+import resource
 import shlex
 import shutil
 import signal
@@ -20947,8 +20948,11 @@ class SystemFixtureTests(unittest.TestCase):
                                  "sysfix_own_condition_character.h", "sysfix_own_condition_elif.h",
                                  "sysfix_own_condition_if.h", "sysfix_own_condition_reached.h",
                                  "sysfix_own_condition_steered.h", "sysfix_own_condition_use.h",
-                                 "sysfix_pop_macro.h", "sysfix_pragma_bare.h", "sysfix_pragma_half_tail.h",
-                                 "sysfix_pragma_macro_places.h", "sysfix_pragma_macro_tail.h",
+                                 "sysfix_pop_macro.h", "sysfix_pragma_bare.h", "sysfix_pragma_close.h", "sysfix_pragma_counter.h",
+                                 "sysfix_pragma_half_tail.h",
+                                 "sysfix_pragma_macro_open_paren.h", "sysfix_pragma_macro_places.h",
+                                 "sysfix_pragma_macro_rest.h", "sysfix_pragma_macro_tail.h",
+                                 "sysfix_pragma_macro_unclosed.h",
                                  "sysfix_pragma_macro_whole.h", "sysfix_pragma_open_macro.h",
                                  "sysfix_pragma_open_macro_push.h", "sysfix_pragma_open_macro_word.h",
                                  "sysfix_pragma_open_tail.h", "sysfix_pragma_operand.h",
@@ -21187,6 +21191,34 @@ class EventsReaderTests(unittest.TestCase):
         (line1, column1, written_line1, written_column1), (line2, column2, written_line2, written_column2) = places
         self.assertEqual((line1 == written_line1, column1 == written_column1), (True, False), places)
         self.assertEqual((line2 == written_line2, column2 == written_column2), (False, True), places)
+
+    def test_an_operand_position_in_the_programs_text_makes_the_event_the_programs_own(self):
+        # Record 0084 C5: the "(", the string and the ")" of a pragma operator stand in system files, each by itself.  In each
+        # program one of the three is written by the program, and the operator and its one macro are a system header's.  The
+        # driver's check of the annotated reading refuses the three programs too, so that only the event's class shows C5
+        # (tests/memory/negative/system_pragma_split_*.c).  The twin: the whole operator from one header is accepted.
+        frame = "#include <cerastes.h>\nint f(void)\n{\n%s\n  return 1;\n}\n"
+        cases = (
+            ("lparen", "#include <sysfix_pragma_macro_tail.h>\n  (\n#include <sysfix_pragma_macro_rest.h>", self.OWN),
+            ("string", '#include <sysfix_pragma_macro_open_paren.h>\n  "GCC diagnostic push"\n'
+                       "#include <sysfix_pragma_close.h>", self.OWN),
+            ("rparen", "#include <sysfix_pragma_macro_unclosed.h>\n  )", self.OWN),
+        )
+        for name, body, verdict in cases:
+            with self.subTest(name):
+                run = self.verify("p.c", frame % body, SYSTEM_FIXTURE_HOOK, self.LIST)
+                self.refused(run)
+                self.assertEqual(self.events(run), [("_Pragma", verdict, (("SF_OP", "system file"),))], run.stderr[-4000:])
+                # the refusal says where the operand came from
+                self.assertIn("takes its operand, in whole or in part, from the program while its operator is a system header's",
+                              run.stderr, run.stderr[-4000:])
+        with self.subTest("whole"):
+            # the twin: both operators of the header are accepted; the program's `__COUNTER__` is what refuses the run
+            run = self.verify("w.c", frame % "#include <sysfix_pragma_macro_whole.h>\n  (void)__COUNTER__;",
+                              SYSTEM_FIXTURE_HOOK, self.LIST)
+            self.refused(run)
+            whole = ("_Pragma", "accepted", (("SF_OP", "system file"),))
+            self.assertEqual(self.events(run), [whole, whole, ("__COUNTER__", self.OWN, ())], run.stderr[-4000:])
 
     def test_a_system_headers_operator_outside_every_macro_has_an_empty_chain_and_is_refused(self):
         # record 0074 item 18, rule 2: an accepted operator event has a chain that is not empty.  Both of the header's
@@ -22834,6 +22866,58 @@ class CommandLineCommaPasteTests(unittest.TestCase):
                 self.assertEqual((run.returncode, run.stderr), (0, ""), run)
                 parsed = rt.parse_verify_output(run.stdout, run.stderr)
                 self.assertEqual((parsed.verified, parsed.errors, parsed.problems), (["main.c"], [], []), run.stdout)
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class LiteralBytesTests(unittest.TestCase):
+    """Question 2025, its fourth case: a byte that is no UTF-8 character in a literal behind a macro.  The front end converts such
+    bytes where the literal is or becomes one with a prefix, gcc and clang do not, so `sizeof(u8"\xc0\xaf")` verified as 2 where
+    both binaries return 3.  The harness reads a test as UTF-8, so no test file can hold the bytes.  Each literal has a neighbour
+    that is valid UTF-8 or writes the bytes as escapes, and that one verifies."""
+
+    PROGRAM = (b"#include <cerastes.h>\n"
+               b"#define M LITERAL\n"
+               b"unsigned long f(void)\n"
+               b"    CERASTES_ENSURES(r, r == CLAIM)\n"
+               b"{\n"
+               b"  char b[sizeof(M)];\n"
+               b"  return sizeof(b);\n"
+               b"}\n")
+    # each claim is the front end's own value, so that only the refusal fails the test (the binaries return 3, 3, 12)
+    REFUSED = (("u8", b'u8"\xc0\xaf"', 2), ("ordinary", b'"\xc0\xaf"', 3), ("wide", b'L"\xc0\xaf"', 8))
+    VERIFIED = (("u8 of a letter outside ASCII", b'u8"\xc3\xa9"', 3), ("ordinary, the same letter", b'"\xc3\xa9"', 3),
+                ("u8 of the two bytes as escapes", b'u8"\\xc0\\xaf"', 3), ("ordinary, the same escapes", b'"\\xc0\\xaf"', 3))
+
+    def run_verify(self, mode, literal, claim):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = self.PROGRAM.replace(b"LITERAL", literal).replace(b"CLAIM", str(claim).encode())
+            (Path(tmp) / "main.c").write_bytes(source)
+            env = rt.load_env()
+            command = rt.VERIFY_COMMAND if rt.VERIFY_COMMAND is not None else [env["CERASTES_VERIFY"]]
+            return subprocess.run([*command, "verify", "main.c", mode], capture_output=True, text=True,
+                                  errors="replace", env=env, cwd=tmp, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_a_byte_that_is_no_utf_8_in_a_literal_is_refused_at_its_line(self):
+        registry = rt.load_registry(rt.load_env())
+        for mode in ("--std=c23", "--std=c++20"):
+            for name, literal, claim in self.REFUSED:
+                with self.subTest(mode=mode, literal=name):
+                    run = self.run_verify(mode, literal, claim)
+                    self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+                    parsed = rt.parse_fe_diagnostics(run.stderr)
+                    self.assertEqual(parsed.problems, [], run.stderr)
+                    self.assertEqual([(d.tag(registry), d.line) for d in parsed.diags if d.severity == "error"],
+                                     [("cerastes-ambiguous_source_text", 2)], run.stderr)
+
+    def test_the_same_program_with_valid_bytes_is_verified(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            for name, literal, claim in self.VERIFIED:
+                with self.subTest(mode=mode, literal=name):
+                    run = self.run_verify(mode, literal, claim)
+                    self.assertEqual((run.returncode, run.stderr), (0, ""), run)
+                    parsed = rt.parse_verify_output(run.stdout, run.stderr)
+                    self.assertEqual((parsed.verified, parsed.errors, parsed.problems), (["main.c"], [], []), run.stdout)
 
 
 class EvaluatedOtherwiseLiveTests(unittest.TestCase):
@@ -25942,6 +26026,239 @@ class IncludeEvidenceTests(unittest.TestCase):
         plain = self.verify(self.ACCEPTED["after the shim"][1], "c23")
         self.assertEqual(plain.returncode, 0, plain.stderr)
         self.assertNotIn("include_evidence", plain.stdout)
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class CharacterDeviceHeaderTests(unittest.TestCase):
+    """Question 2143 (EDG bug 0046): gcc and clang open a header that is a link to `/dev/null` as an empty file, the usual
+    trick to blank a header out; the front end took only a regular file, passed it by and read the platform's header
+    instead, so `#ifdef INT_MAX` verified the arm that no build takes.  scripts/check_paths.py refuses a link in the tree, so
+    the directory is made here.  Each link has a neighbour that is an empty regular file, and the two give one result."""
+
+    PROGRAM = ("#include %s\nint a[%d] = {0};\nint main(void)\n{\n#ifdef INT_MAX\n  return a[0];\n#else\n  return a[1];\n"
+               "#endif\n}\n")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def layout(self, name, program, header, empty, inc):
+        """A directory with `p.c` and, beside it or in `inc/`, `header`: a link to /dev/null, or an empty regular file."""
+        where = self.tmp / name
+        directory = where / "inc" if inc else where
+        directory.mkdir(parents=True)
+        (where / "p.c").write_text(program)
+        if empty:
+            (directory / header).write_bytes(b"")
+        else:
+            os.symlink(os.devnull, directory / header)
+        return where
+
+    def verify(self, where, *options):
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", "p.c", rt.VERIFY_STD_OPTIONS["c23"], *options], cwd=where,
+                              capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_a_link_beside_the_program_is_read_as_an_empty_file(self):
+        program = self.PROGRAM % ('"limits.h"', 1)
+        for empty in (False, True):
+            with self.subTest(empty_regular_file=empty):
+                run = self.verify(self.layout(f"beside{empty}", program, "limits.h", empty, False))
+                self.assertEqual(run.returncode, 1, run.stdout + run.stderr[-4000:])
+                self.assertEqual([line.split(": ", 2)[:2] for line in run.stdout.splitlines() if ": error: " in line],
+                                 [["p.c:8", "error"]], run.stdout)
+                self.assertIn("p.c:8: error: out-of-bounds: ", run.stdout)
+
+    def test_the_same_program_in_bounds_verifies(self):
+        # the twin of the test above: the same link, and both arms index inside the array
+        run = self.verify(self.layout("inbounds", self.PROGRAM % ('"limits.h"', 2), "limits.h", False, False))
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+
+    def test_a_link_in_an_include_directory_is_not_passed_by_for_the_platforms_header(self):
+        # `-I inc` with `inc/limits.h` a link: gcc and clang read the empty file.  The front end searches the user's directories
+        # after the platform's, and the comparison with the compilers' order (question 2129) refuses the difference: the link
+        # must be read there too, or nothing differs and the program verifies
+        program = self.PROGRAM % ("<limits.h>", 1)
+        for empty in (False, True):
+            with self.subTest(empty_regular_file=empty):
+                run = self.verify(self.layout(f"inc{empty}", program, "limits.h", empty, True), "-I", "inc")
+                self.assertEqual(run.returncode, 2, run.stdout + run.stderr[-4000:])
+                self.assertIn('"p.c", line 6: error #cerastes-user_header_passed_by:', run.stderr, run.stderr[-4000:])
+                self.assertIn('where a compiler reads "inc/limits.h"', run.stderr, run.stderr[-4000:])
+
+    # the header further along the path is not read: `d1/n.h` is a link, `d2/n.h` a real header that a verified function would see
+    BEHIND = ("#include <cerastes.h>\n#include <n.h>\nint f(void)\n    CERASTES_ENSURES(r, r == %d)\n{\n#ifdef FOUND2\n"
+              "    return 1;\n#else\n    return 0;\n#endif\n}\n")
+
+    def behind(self, name, claim):
+        where = self.layout(name, self.BEHIND % claim, "n.h", False, False)
+        (where / "d1").mkdir()
+        os.replace(where / "n.h", where / "d1" / "n.h")
+        (where / "d2").mkdir()
+        (where / "d2" / "n.h").write_text("#define FOUND2 1\n")
+        return where
+
+    def test_the_header_behind_a_link_in_the_first_directory_is_not_read(self):
+        run = self.verify(self.behind("behind", 0), "-I", "d1", "-I", "d2")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+
+    def test_a_claim_of_the_header_behind_the_link_fails(self):
+        # the twin: 1 is what the program returns where `d2/n.h` is read
+        run = self.verify(self.behind("behindclaim", 1), "-I", "d1", "-I", "d2")
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr[-4000:])
+        self.assertIn("p.c:9: error: postcondition: ", run.stdout)
+
+    def test_a_link_under_a_name_that_no_platform_header_has_is_read(self):
+        # before the fork change the front end refused both: "cannot open source file ...: not a regular file"
+        for inc, include, options in ((False, '"blank.h"', ()), (True, "<blank.h>", ("-I", "inc"))):
+            with self.subTest(include=include):
+                program = "#include <cerastes.h>\n#include %s\nint f(void)\n    CERASTES_ENSURES(r, r == 1)\n{\n  return 1;\n}\n" % include
+                run = self.verify(self.layout(f"blank{inc}", program, "blank.h", False, inc), *options)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class HeaderThatCannotBeOpenedTests(unittest.TestCase):
+    """Question 2036 (A), Audit G of M5b keep-written: the front end passes by a header in the search only where the
+    compilers go on too, which is where it is not there, a part of its path is no directory, or it is a directory.  Every
+    other failure to open it ends the search with an error: it went on in silence before and read the next directory's file,
+    where a compiler stops, or opens the first one by its relative name (a working directory that is closed, or too long).
+    A character device other than `/dev/null` is refused too."""
+
+    PROGRAM = ("#include <cerastes.h>\n#include <%s>\nint f(void)\n    CERASTES_ENSURES(r, r == 1)\n{\n#ifdef FOUND2\n"
+               "    return 1;\n#else\n    return 0;\n#endif\n}\n")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def layout(self, name, header="n.h"):
+        """A directory with `p.c`, an empty `d1/` and `d2/` with the header, which defines FOUND2."""
+        where = self.tmp / name
+        (where / "d1").mkdir(parents=True)
+        (where / "d2" / header).parent.mkdir(parents=True, exist_ok=True)
+        (where / "d2" / header).write_text("#define FOUND2 1\n")
+        (where / "p.c").write_text(self.PROGRAM % header)
+        return where
+
+    def verify(self, where, limit=None):
+        def bound():
+            resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", "p.c", rt.VERIFY_STD_OPTIONS["c23"], "-I", "d1", "-I", "d2"],
+                              cwd=where, capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S,
+                              preexec_fn=bound if limit else None)
+
+    def assert_cannot_open(self, run):
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr[-4000:])
+        self.assertIn('"p.c", line 2: ', run.stderr, run.stderr[-4000:])
+        self.assertIn("cannot open source file", run.stderr, run.stderr[-4000:])
+
+    def test_what_the_compilers_go_on_from_is_passed_by(self):
+        # the accepted side: gcc and clang pass by each of these and read `d2`'s header
+        for name, header in (("absent", "n.h"), ("directory", "n.h"), ("dangling", "n.h"), ("notdir", "sub/n.h")):
+            with self.subTest(name):
+                where = self.layout("go" + name, header)
+                if name == "directory":
+                    (where / "d1" / "n.h").mkdir()
+                elif name == "dangling":
+                    os.symlink("nothing", where / "d1" / "n.h")
+                elif name == "notdir":
+                    (where / "d1" / "sub").write_text("")
+                run = self.verify(where)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+
+    @unittest.skipIf(os.geteuid() == 0, "root opens every file")
+    def test_a_header_or_directory_without_permission_is_not_passed_by(self):
+        for name in ("header", "directory"):
+            with self.subTest(name):
+                where = self.layout("closed" + name)
+                closed = where / "d1" / "n.h"
+                closed.write_text("")
+                if name == "directory":
+                    closed = where / "d1"
+                mode = closed.stat().st_mode
+                closed.chmod(0)
+                try:
+                    self.assert_cannot_open(self.verify(where))
+                finally:
+                    closed.chmod(mode)
+
+    def test_a_link_loop_is_not_passed_by(self):
+        where = self.layout("loop")
+        os.symlink("n.h", where / "d1" / "n.h")
+        self.assert_cannot_open(self.verify(where))
+
+    def test_a_link_to_another_character_device_is_refused(self):
+        # clang reads `/dev/zero` as empty, gcc reads without end.  The address space is bounded, so that a front end that
+        # reads it stops with another error and not with the machine's memory
+        where = self.layout("zero")
+        os.symlink("/dev/zero", where / "d1" / "n.h")
+        self.assert_cannot_open(self.verify(where, limit=4 * 1024 ** 3))
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class SystemEnumeratorMessageTests(unittest.TestCase):
+    """Records 0018 and 0084: a system file's enumerator that is refused says why.  The harness compares a rejection by its
+    tag and line alone, so that the words are pinned here.  In the size of an array the report said "a constant that the front
+    end computed without keeping what was written"."""
+
+    CAUSE = "an enumerator of an enumeration declared in a system file"
+    REGEN = "--cerastes_verify_selftest=silicon_timeout"
+
+    def test_the_message_names_the_system_enumeration_wherever_the_value_is_refused(self):
+        env = rt.load_env()
+        cases = (("value", "int f(void)\n{\n  int x = IPPROTO_TCP;\n  return x;\n}\n"),
+                 ("bound", "int f(void)\n{\n  char b[IPPROTO_TCP];\n  return (int)sizeof b;\n}\n"),
+                 ("index", "static const int t[10] = {0};\nint f(void)\n{\n  return t[IPPROTO_TCP];\n}\n"))
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, body in cases:
+                with self.subTest(name):
+                    (Path(tmp) / "p.c").write_text("#include <netinet/in.h>\n#include <cerastes.h>\n" + body)
+                    run = subprocess.run([env["CERASTES_VERIFY"], "verify", "p.c", rt.VERIFY_STD_OPTIONS["c23"], self.REGEN],
+                                         cwd=tmp, capture_output=True, text=True, env=env, timeout=rt.VERIFY_TIMEOUT_S)
+                    self.assertEqual(run.returncode, 2, run.stdout + run.stderr[-4000:])
+                    errors = [line for line in run.stderr.splitlines() if "error #" in line]
+                    self.assertEqual(len(errors), 1, run.stderr[-4000:])
+                    self.assertIn("error #cerastes-unsupported_expression:", errors[0])
+                    self.assertIn(self.CAUSE, errors[0])
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class TrigraphLengthTests(unittest.TestCase):
+    """Record 0084 C3 (ii), question 2035 (3): the length of a string that holds a trigraph spelling is the count of its
+    characters in an array's size, as in C23 and C++17 on.  The front end warns (`trigraph_ignored`), and a verified test
+    cannot name that warning (VERIFY_WARNING_TAGS), so the form is pinned here."""
+
+    PROGRAM = ('#include <cerastes.h>\nvoid f() { [[maybe_unused]] char b[sizeof("??=")]; '
+               'CERASTES_CHECK(sizeof b == %d); }\n')
+
+    def verify(self, claim):
+        env = rt.load_env()
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "p.cpp").write_text(self.PROGRAM % claim)
+            return subprocess.run([env["CERASTES_VERIFY"], "verify", "p.cpp", rt.VERIFY_STD_OPTIONS["c++20"]], cwd=tmp,
+                                  capture_output=True, text=True, env=env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_the_length_is_the_count_of_the_characters(self):
+        run = self.verify(4)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+        self.assertIn("warning #1406", run.stderr, run.stderr[-4000:])
+
+    def test_another_length_is_reported(self):
+        # the twin: a trigraph that were replaced would make the string one character
+        run = self.verify(2)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr[-4000:])
+        self.assertIn("p.cpp:2: error: check: ", run.stdout)
 
 
 if __name__ == "__main__":

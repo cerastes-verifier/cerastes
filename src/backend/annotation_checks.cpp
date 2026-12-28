@@ -3890,6 +3890,7 @@ void check_initializers()
 // expressions are excused (mark_typeof_copies).
 std::vector<an_expr_node_ptr> g_attribute_nodes;
 bool g_marking_attribute_arguments {false};
+std::set<an_expr_node_ptr> g_specification_nodes; // `stands_in_specification`
 
 // ---- R4a/R4b: every use of a specification function outside annotations and specification bodies -----
 // The walks above find the uses in bodies and initializers.  A use can also hang off a type (an array bound,
@@ -4403,6 +4404,8 @@ void mark_exempt_nodes()
         }
     }
     mark_ghost_values(); // before the `typeof` copies: those of a ghost value's sequence operations are excused as an attribute argument's are
+    // what stands in a specification outside every type (record 0084 C7)
+    g_specification_nodes = g_exempt_nodes;
     mark_typeof_copies();
 }
 
@@ -4431,13 +4434,23 @@ a_type_ptr class_behind(a_type_ptr t)
 // One of the four routines the sequence macros of <cerastes.h> expand to (record 0074 item 2), decided by name alone as the body walk does
 // (il_query.cpp is_spec_function_name): a program that predeclares, redeclares or defines one of them does not escape the rule, and a routine of the program's
 // own with one of these reserved names is refused in a type in code too (fail closed).  A sequence expression of the header's macros in a type in code
-// (`__typeof__(cerastes_seq_len(s))`, a typedef, an array bound, `noexcept(...)`, an enumerator) is a use of a specification function like any other.  Only these
-// four: `cerastes_forall` and `cerastes_old_value_` stay as they were.
+// (`__typeof__(cerastes_seq_len(s))`, a typedef, an array bound, `noexcept(...)`, an enumerator) is a use of a specification function like any other.
 bool is_sequence_header_routine(a_routine_ptr r)
 {
     const char* n {r->source_corresp.name};
     return n != nullptr && (std::strcmp(n, "cerastes_seq_new_") == 0 || std::strcmp(n, "cerastes_seq_op_") == 0 ||
                             std::strcmp(n, "cerastes_seq_at_") == 0 || std::strcmp(n, "cerastes_seq_len_") == 0);
+}
+
+// The routines that `cerastes_old`, `cerastes_old_value`, `cerastes_whole` and `cerastes_unfolding` of <cerastes.h> expand to, by their reserved names alone as
+// above: in a type in code too they are uses of specification functions (record 0084 C7, re-read T2: under `__typeof__` in code the front end reads the macros'
+// casts and comma, and the compilers only the value, whose qualifiers and array type differ).  In annotations and `pure` bodies they are exempt as all is there.
+// (`cerastes_forall` in a type in code stays as it was.)
+bool is_entry_value_header_routine(a_routine_ptr r)
+{
+    const char* n {r->source_corresp.name};
+    return n != nullptr && (std::strcmp(n, "cerastes_old_") == 0 || std::strcmp(n, "cerastes_old_value_") == 0 ||
+                            std::strcmp(n, "cerastes_whole_") == 0 || std::strcmp(n, "cerastes_unfolding_") == 0);
 }
 
 // is_spec_routine for a routine named by many nodes: decided once, and the (costly) qualified name is
@@ -4452,7 +4465,7 @@ bool is_spec_routine_cached(a_routine_ptr r)
     }
     bool result {marked(r, Annot::predicate) || marked(r, Annot::pure) ||
                  (is_spec_name(r->source_corresp.name) && is_spec_routine(r)) || is_sequence_header_routine(r) ||
-                 seq_class_routine(r) != SeqMember::none};
+                 is_entry_value_header_routine(r) || seq_class_routine(r) != SeqMember::none};
     cache[r] = result;
     return result;
 }
@@ -6466,6 +6479,11 @@ bool is_annotation_lambda(a_type_ptr closure)
 bool is_annotation_routine(a_routine_ptr r)
 {
     return g_annotation_lambda_routines.count(r) != 0U;
+}
+
+bool stands_in_specification(an_expr_node_ptr e, bool in_copy)
+{
+    return (in_copy ? g_exempt_nodes : g_specification_nodes).count(e) != 0U;
 }
 
 bool report_type_transform_builtins()

@@ -1,0 +1,9 @@
+M5b keep-written, session b2, Commit 1b: the walker's listing leaves out a contract that is written again
+
+Eleven goldens failed on Commit 1 by added lines: the front end keeps the
+contract of a later declaration now (question 2039), and the listing showed
+it on an "<unknown owner>". It is set aside like the other copies of a later
+declaration's attributes, so every declaration of a function shows its one
+contract again. No golden changes. Found by the C++ library session.
+
+Read by Audit Z (Opus).
