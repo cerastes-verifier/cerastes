@@ -63,6 +63,10 @@ struct Token
     size_t file {0U};
     unsigned long line {0U};
     bool directive {false}; // a whole `#` line that is no line marker
+    // compare_build alone sets these two: how many tokens stand before this one in its output, and, where it is a token of
+    // cerastes's headers, the file that makes it one (mark_header_tokens); else npos
+    size_t index {0U};
+    size_t owner {static_cast<size_t>(-1)};
 };
 
 struct FileEntry
@@ -1093,6 +1097,279 @@ std::vector<ReadingDifference> computed_noexcept_findings(const std::string& ann
     return found;
 }
 
+// ---- functions with the GNU attribute `noreturn` (record 0011, amendment of 2026-12-28, session 2, (8)) ----
+
+// Whether `word`, followed by `(`, introduces an operand that the front end may drop, so that the back end sees no mention in it:
+// `decltype`, `sizeof`, `noexcept`, `typeid` and their kin, `__builtin_constant_p`, and the front end's trait builtins (the
+// keywords of third_party/edg/src/fe_init.c and the `type_transform_names` of symbol_tbl.c)
+bool drops_operand(std::string_view word)
+{
+    constexpr std::string_view words[] {"decltype",
+                                        "__decltype",
+                                        "typeof",
+                                        "__typeof__",
+                                        "__typeof",
+                                        "typeof_unqual",
+                                        "sizeof",
+                                        "alignof",
+                                        "_Alignof",
+                                        "__alignof__",
+                                        "__alignof",
+                                        "noexcept",
+                                        "typeid",
+                                        "__underlying_type",
+                                        "__array_rank",
+                                        "__array_extent",
+                                        "__decay",
+                                        "__make_signed",
+                                        "__make_unsigned",
+                                        "__bases",
+                                        "__direct_bases",
+                                        "__integer_pack",
+                                        "__datasizeof",
+                                        "__edg_is_deducible",
+                                        "__builtin_types_compatible_p",
+                                        "__builtin_has_attribute",
+                                        "__builtin_constant_p"};
+    constexpr std::string_view stems[] {"__is_", "__has_", "__reference_", "__builtin_is_", "__remove_", "__add_"};
+    return std::find(std::begin(words), std::end(words), word) != std::end(words) ||
+           std::any_of(std::begin(stems), std::end(stems),
+                       [word](std::string_view stem)
+                       {
+                           return word.substr(0U, stem.size()) == stem;
+                       });
+}
+
+std::vector<ReadingDifference> noreturn_findings(const std::string& erased,
+                                                 const std::function<bool(const std::string&)>& system_file,
+                                                 const NoreturnFacts& facts)
+{
+    std::vector<ReadingDifference> found;
+    Stream s;
+    unsigned long bad_line {0U};
+    size_t bad_file {0U};
+    if (!tokenize(erased, true, s, bad_line, bad_file))
+    {
+        ReadingDifference d;
+        d.file = s.files[bad_file].name;
+        d.line = bad_line;
+        d.what = "text that cannot be split into tokens";
+        found.push_back(std::move(d));
+        return found;
+    }
+    SystemFiles in_system_file {s, system_file};
+    // the tokens without the `#` lines
+    std::vector<Token> t;
+    for (const Token& token : s.tokens)
+    {
+        if (!token.directive)
+        {
+            t.push_back(token);
+        }
+    }
+    auto is = [&](size_t i, std::string_view text)
+    {
+        return i < t.size() && t[i].text == text;
+    };
+    auto is_word = [&](size_t i)
+    {
+        return i < t.size() && is_id_start(t[i].text[0U]);
+    };
+    auto opens = [&](size_t i)
+    {
+        return is(i, "(") || is(i, "[") || is(i, "{") || is(i, "<:") || is(i, "<%");
+    };
+    // the token that closes the bracket at `i`; the last token where none does
+    auto close_of = [&](size_t i)
+    {
+        size_t depth {0U};
+        for (size_t k {i}; k < t.size(); ++k)
+        {
+            if (opens(k))
+            {
+                ++depth;
+            }
+            else if ((is(k, ")") || is(k, "]") || is(k, "}") || is(k, ":>") || is(k, "%>")) && --depth == 0U)
+            {
+                return k;
+            }
+        }
+        return t.size() - 1U;
+    };
+    // Whether the `<` at `i` may open a template argument list: behind a name or `template`, or behind an operator's name (not
+    // the `<` of `operator<` itself)
+    auto may_open = [&](size_t i)
+    {
+        return i > 0U && ((is_word(i - 1U) && !is(i - 1U, "operator")) || (i > 1U && is(i - 2U, "operator")) ||
+                          (i > 2U && is(i - 3U, "operator")));
+    };
+    // Where the list that the `<` at `i` may open ends: the `>` or `>>` that matches it, the groups within passed over whole.
+    // A `<` within that is a comparison leaves it unmatched: then the last `>` or `>>` of the group that holds the `<`, before
+    // that group's next `;`.  0 where there is none, and the `<` is a comparison.
+    auto angle_of = [&](size_t i)
+    {
+        int depth {1};
+        size_t last {0U};
+        for (size_t k {i + 1U}; k < t.size(); ++k)
+        {
+            if (opens(k))
+            {
+                k = close_of(k);
+            }
+            else if (is(k, ")") || is(k, "]") || is(k, "}") || is(k, ":>") || is(k, "%>") || is(k, ";"))
+            {
+                break;
+            }
+            // (a token behind `operator` is the operator's name)
+            else if (is(k - 1U, "operator"))
+            {
+                continue;
+            }
+            else if (is(k, "<") && (may_open(k) || is(k - 1U, "]")))
+            {
+                ++depth;
+            }
+            else if (is(k, ">") || is(k, ">>"))
+            {
+                last = k;
+                depth -= is(k, ">") ? 1 : 2;
+                if (depth <= 0)
+                {
+                    break;
+                }
+            }
+        }
+        return last;
+    };
+    auto operator_word = [](std::string_view w)
+    {
+        constexpr std::string_view words[] {"and",    "or",    "bitand", "bitor", "xor",
+                                            "and_eq", "or_eq", "xor_eq", "not_eq"};
+        return std::find(std::begin(words), std::end(words), w) != std::end(words);
+    };
+    // the token behind the unary operand that begins at `i`: prefix operators, then everything that can continue a primary
+    // expression or a cast.  A token too many only refuses more.
+    auto behind_operand = [&](size_t i)
+    {
+        size_t k {i};
+        while (is(k, "&") || is(k, "&&") || is(k, "bitand") || is(k, "*") || is(k, "+") || is(k, "-") || is(k, "!") ||
+               is(k, "not") || is(k, "~") || is(k, "compl") || is(k, "++") || is(k, "--"))
+        {
+            ++k;
+        }
+        while (k < t.size())
+        {
+            if (opens(k))
+            {
+                k = close_of(k) + 1U;
+            }
+            else if (is(k, "<") && is_word(k - 1U) && angle_of(k) != 0U)
+            {
+                k = angle_of(k) + 1U;
+            }
+            else if ((is_word(k) && !operator_word(t[k].text)) || is(k, "::") || is(k, ".") || is(k, "->") ||
+                     is(k, "++") || is(k, "--") || std::isdigit(static_cast<unsigned char>(t[k].text[0U])) != 0 ||
+                     t[k].text[0U] == '"' || t[k].text[0U] == '\'')
+            {
+                ++k;
+            }
+            else
+            {
+                break;
+            }
+        }
+        return k;
+    };
+    // a `[[cerastes::...]]` group written by hand stands in this reading too: no compiler evaluates what it holds
+    std::vector<bool> contract(t.size(), false);
+    for (size_t i {0U}; i < t.size(); ++i)
+    {
+        if (is(i, "[") && is(i + 1U, "[") &&
+            ((is(i + 2U, "cerastes") && is(i + 3U, "::")) || (is(i + 2U, "using") && is(i + 3U, "cerastes"))))
+        {
+            const size_t end {close_of(i)};
+            for (; i < end; ++i)
+            {
+                contract[i] = true;
+            }
+            contract[end] = true;
+        }
+    }
+    // the tokens of the operands that the front end may drop
+    std::vector<bool> dropped(t.size(), false);
+    auto drop = [&](size_t from, size_t behind)
+    {
+        for (size_t k {from}; k < behind && k < t.size(); ++k)
+        {
+            dropped[k] = true;
+        }
+    };
+    for (size_t i {0U}; i < t.size(); ++i)
+    {
+        const std::string_view word {t[i].text};
+        if (contract[i])
+        {
+            continue;
+        }
+        if (word == "requires")
+        {
+            // a requires-expression with or without a parameter list; a requires-clause's `(` is taken for the list too
+            size_t k {i + 1U};
+            if (is(k, "("))
+            {
+                drop(k, close_of(k) + 1U);
+                k = close_of(k) + 1U;
+            }
+            if (is(k, "{") || is(k, "<%"))
+            {
+                drop(k, close_of(k) + 1U);
+            }
+        }
+        else if (word == "sizeof" || word == "alignof" || word == "_Alignof" || word == "__alignof__" ||
+                 word == "__alignof")
+        {
+            drop(i + 1U, behind_operand(is(i + 1U, "...") ? i + 2U : i + 1U));
+        }
+        else if (is(i + 1U, "(") && drops_operand(word))
+        {
+            drop(i + 1U, close_of(i + 1U) + 1U);
+        }
+        else if (word == "<" && !in_system_file(t[i].file) && may_open(i))
+        {
+            // a template argument
+            if (const size_t end {angle_of(i)}; end != 0U)
+            {
+                drop(i + 1U, end);
+            }
+        }
+    }
+    std::set<std::pair<std::string, unsigned long>> lines {facts.reported};
+    for (size_t i {0U}; i < t.size(); ++i)
+    {
+        const std::string name {t[i].text};
+        if (!dropped[i] || contract[i] || facts.names.count(name) == 0U || in_system_file(t[i].file))
+        {
+            continue;
+        }
+        // the one excuse: a direct call
+        const std::string_view before {i > 0U ? t[i - 1U].text : std::string_view()};
+        if (is(i + 1U, "(") && before != "." && before != "->" && before != "&" && before != "bitand" && before != "*")
+        {
+            continue;
+        }
+        if (lines.emplace(canonical_path(s.files[t[i].file].name), t[i].line).second)
+        {
+            found.push_back(at_token(
+                s, t[i],
+                "`" + name +
+                    "`, the name of a function with the GNU attribute `noreturn`, under `decltype`, `sizeof`, `noexcept`, a "
+                    "type trait, in a template argument or in a requires-expression, where it is no direct call: Clang keeps "
+                    "the attribute in the function's type, GCC and cerastes do not (record 0011)"));
+        }
+    }
+    return found;
+}
+
 std::optional<IncludeStream> include_stream(const std::string& annotated, bool cplusplus,
                                             const std::function<std::optional<IncludeKind>(const std::string&)>& kind)
 {
@@ -1344,9 +1621,9 @@ std::optional<ReadingDifference> compare_readings(const std::string& annotated, 
 namespace {
 
 // What two_readings_signal_cleanup() needs; plain data, set before a child exists and cleared after it is reaped.
-volatile sig_atomic_t g_pids[3] {0, 0, 0};
-// the output and the errors of each run, then the listings of the listing runs
-char g_files[8][1024] {"", "", "", "", "", "", "", ""};
+volatile sig_atomic_t g_pids[4] {0, 0, 0, 0};
+// the output and the errors of each run, then the raw listing of each
+char g_files[12][1024] {"", "", "", "", "", "", "", "", "", "", "", ""};
 char g_dir[1024] {""};
 
 std::string own_executable()
@@ -1465,6 +1742,12 @@ static_assert(!kExpressionMessage.empty(), "diagnostics.def lacks the tag");
 
 constexpr std::string_view kUserFirstMessage {message_of_tag("user_header_passed_by")};
 static_assert(!kUserFirstMessage.empty(), "diagnostics.def lacks the tag");
+
+constexpr std::string_view kLineMessage {message_of_tag("line_directive_in_verify")};
+static_assert(!kLineMessage.empty(), "diagnostics.def lacks the tag");
+
+constexpr std::string_view kHeaderNameMessage {message_of_tag("verifier_header_name")};
+static_assert(!kHeaderNameMessage.empty(), "diagnostics.def lacks the tag");
 
 // Whether two names of an output are one file for the report: the same name, the same place, or the same bytes.
 bool one_file(const std::string& a, const std::string& b)
@@ -1947,6 +2230,888 @@ std::optional<ReadingDifference> compare_user_first(const std::string& annotated
     return d;
 }
 
+// ---- another compiler's build, compared (decision 0083 item 10, question 2156) -------------------------
+
+namespace {
+
+// F: <cerastes.h>, at index 0, and the files of vlibc's shim directory.  A file of an output is one of them by its canonical
+// path or by its bytes.
+class HeaderFiles
+{
+public:
+    HeaderFiles(const std::string& header, const std::string& shim)
+    {
+        add(header);
+        std::vector<std::string> names;
+        std::error_code ec;
+        for (std::filesystem::directory_iterator it {shim, ec}, end; !ec && it != end; it.increment(ec))
+        {
+            names.push_back(it->path().string());
+        }
+        std::sort(names.begin(), names.end());
+        for (const std::string& name : names)
+        {
+            add(name);
+        }
+        m_complete = !ec && !names.empty() && m_complete;
+    }
+
+    // False where <cerastes.h> or the shim directory could not be read: nothing can be compared then
+    bool complete() const
+    {
+        return m_complete;
+    }
+
+    size_t size() const
+    {
+        return m_files.size();
+    }
+
+    // The index in F of the file that an output names `name`, or kNone
+    size_t index(const std::string& name)
+    {
+        if (name.empty())
+        {
+            return kNone;
+        }
+        const auto known {m_asked.find(name)};
+        if (known != m_asked.end())
+        {
+            return known->second;
+        }
+        size_t found {kNone};
+        const std::string place {canonical_path(name)};
+        for (size_t i {0U}; i < m_files.size() && found == kNone; ++i)
+        {
+            if (!place.empty() && place == m_files[i].place)
+            {
+                found = i;
+            }
+        }
+        if (std::string bytes; found == kNone && read_file(name, bytes))
+        {
+            for (size_t i {0U}; i < m_files.size() && found == kNone; ++i)
+            {
+                if (bytes == m_files[i].bytes)
+                {
+                    found = i;
+                }
+            }
+        }
+        m_asked.emplace(name, found);
+        return found;
+    }
+
+    // How a program includes the file `i` by its name
+    std::string written(size_t i) const
+    {
+        const std::string name {std::filesystem::path(m_files[i].place).filename().string()};
+        return i == 0U ? "<" + name + ">" : "<vlibc/" + name + ">";
+    }
+
+private:
+    struct File
+    {
+        std::string place;
+        std::string bytes;
+    };
+
+    void add(const std::string& name)
+    {
+        File f {canonical_path(name), ""};
+        m_complete = !f.place.empty() && read_file(f.place, f.bytes) && m_complete;
+        m_files.push_back(std::move(f));
+    }
+
+    std::vector<File> m_files;
+    std::map<std::string, size_t> m_asked;
+    bool m_complete {true};
+};
+
+// Numbers the tokens of `s` and marks those of cerastes's headers: a token whose own file is one of F, by F's index, and a
+// token from a <stddef.h> that a file of F includes directly (with what that includes), by a number behind F's that `others`
+// gives the token's file.
+void mark_header_tokens(Stream& s, HeaderFiles& headers, std::map<std::string, size_t>& others)
+{
+    std::vector<size_t> in_f; // of each file of the stream, its index in F, or kNone
+    std::vector<bool> stddef; // and whether it is a <stddef.h>
+    for (const FileEntry& f : s.files)
+    {
+        in_f.push_back(headers.index(f.name));
+        stddef.push_back(std::filesystem::path(f.name).filename() == "stddef.h");
+    }
+    std::vector<size_t> owner(s.files.size(), kNone); // of a file's tokens, where it stands below such a <stddef.h>
+    std::vector<size_t> open;                         // the files that are open, the primary file first
+    bool below {false};                               // such a <stddef.h> is among them
+    size_t next {0U};                                 // the next marker
+    for (size_t k {0U}; k < s.tokens.size(); ++k)
+    {
+        for (; next < s.markers.size() && s.markers[next].tokens <= k; ++next)
+        {
+            const size_t file {s.markers[next].file};
+            size_t back {open.size()};
+            while (back > 0U && open[back - 1U] != file)
+            {
+                --back;
+            }
+            if (back == 0U)
+            {
+                open.push_back(file);
+            }
+            else
+            {
+                open.resize(back);
+            }
+            below = false;
+            for (size_t i {1U}; i < open.size(); ++i)
+            {
+                below = below || (stddef[open[i]] && in_f[open[i - 1U]] != kNone);
+            }
+        }
+        Token& t {s.tokens[k]};
+        t.index = k;
+        t.owner = in_f[t.file];
+        if (t.owner == kNone && below)
+        {
+            if (owner[t.file] == kNone)
+            {
+                const std::string& name {s.files[t.file].name};
+                const std::string place {canonical_path(name)};
+                owner[t.file] =
+                    headers.size() + others.emplace(place.empty() ? name : place, others.size()).first->second;
+            }
+            t.owner = owner[t.file];
+        }
+    }
+}
+
+// `{` of `extern "C"` or `extern "C++"`
+bool is_linkage_brace(const std::vector<Token>& t, size_t i)
+{
+    return is_token(t, i, "{") && i >= 2U && (is_token(t, i - 1U, "\"C\"") || is_token(t, i - 1U, "\"C++\"")) &&
+           is_token(t, i - 2U, "extern");
+}
+
+// The brackets that are open at a token, a linkage specification's left out
+struct Brackets
+{
+    struct Bracket
+    {
+        size_t at {0U};
+        bool header {false}; // a token of cerastes's headers opened it
+    };
+    std::vector<Bracket> open;
+    std::vector<bool> linkage; // of every open bracket: whether it is a linkage specification's
+
+    void pass(const std::vector<Token>& t, size_t i)
+    {
+        if (opens(t, i))
+        {
+            linkage.push_back(is_linkage_brace(t, i));
+            if (!linkage.back())
+            {
+                open.push_back({i, t[i].owner != kNone});
+            }
+        }
+        else if (closes(t, i) && !linkage.empty())
+        {
+            if (!linkage.back() && !open.empty())
+            {
+                open.pop_back();
+            }
+            linkage.pop_back();
+        }
+    }
+};
+
+bool is_name(const std::vector<Token>& t, size_t i)
+{
+    return is_identifier(t, i) && t[i].text.find_first_of("\"'") == std::string_view::npos;
+}
+
+// The keywords and the reserved words of the front end that a declaration of cerastes's headers can hold
+bool is_keyword(std::string_view word)
+{
+    static const std::set<std::string_view> words {"alignas",
+                                                   "alignof",
+                                                   "auto",
+                                                   "bool",
+                                                   "break",
+                                                   "case",
+                                                   "catch",
+                                                   "char",
+                                                   "class",
+                                                   "concept",
+                                                   "const",
+                                                   "consteval",
+                                                   "constexpr",
+                                                   "constinit",
+                                                   "continue",
+                                                   "decltype",
+                                                   "default",
+                                                   "delete",
+                                                   "do",
+                                                   "double",
+                                                   "else",
+                                                   "enum",
+                                                   "explicit",
+                                                   "extern",
+                                                   "false",
+                                                   "float",
+                                                   "for",
+                                                   "friend",
+                                                   "goto",
+                                                   "if",
+                                                   "inline",
+                                                   "int",
+                                                   "long",
+                                                   "mutable",
+                                                   "namespace",
+                                                   "new",
+                                                   "noexcept",
+                                                   "nullptr",
+                                                   "operator",
+                                                   "private",
+                                                   "protected",
+                                                   "public",
+                                                   "register",
+                                                   "requires",
+                                                   "restrict",
+                                                   "return",
+                                                   "short",
+                                                   "signed",
+                                                   "sizeof",
+                                                   "static",
+                                                   "static_assert",
+                                                   "struct",
+                                                   "switch",
+                                                   "template",
+                                                   "this",
+                                                   "thread_local",
+                                                   "throw",
+                                                   "true",
+                                                   "try",
+                                                   "typedef",
+                                                   "typeid",
+                                                   "typename",
+                                                   "typeof",
+                                                   "union",
+                                                   "unsigned",
+                                                   "using",
+                                                   "virtual",
+                                                   "void",
+                                                   "volatile",
+                                                   "while",
+                                                   "_Atomic",
+                                                   "_Bool",
+                                                   "_Noreturn",
+                                                   "_Static_assert",
+                                                   "__attribute__",
+                                                   "__const",
+                                                   "__extension__",
+                                                   "__inline",
+                                                   "__inline__",
+                                                   "__restrict",
+                                                   "__restrict__",
+                                                   "__signed__",
+                                                   "__thread",
+                                                   "__typeof__",
+                                                   "__volatile__"};
+    return words.count(word) != 0U;
+}
+
+// A name that a file of F declares at `i`: at its outermost level every identifier that is no keyword, `(name)` and `(*name)`
+// among them
+bool header_declares(const std::vector<Token>& t, size_t i, const Brackets& b)
+{
+    if (!is_name(t, i) || is_keyword(t[i].text))
+    {
+        return false;
+    }
+    return b.open.empty() || (b.open.size() == 1U && is_token(t, b.open.front().at, "(") && is_token(t, i + 1U, ")") &&
+                              (is_token(t, i - 1U, "(") || (is_token(t, i - 1U, "*") && is_token(t, i - 2U, "("))));
+}
+
+// A name that a system file declares at `i`
+bool system_declares(const std::vector<Token>& t, size_t i, const Brackets& b)
+{
+    return b.open.empty() && (is_token(t, i + 1U, "(") || is_token(t, i + 1U, ";")) &&
+           !(i > 0U && (is_token(t, i - 1U, "::") || is_token(t, i - 1U, ".") || is_token(t, i - 1U, "->")));
+}
+
+bool has_header_prefix(std::string_view name)
+{
+    return name.rfind("cerastes", 0U) == 0U || name.rfind("vlibc_", 0U) == 0U || name.rfind("__vlibc_", 0U) == 0U;
+}
+
+// The names of F's in an erased reading
+struct HeaderNames
+{
+    std::map<std::string, size_t>
+        names;                        // each with the first file of F (or of its <stddef.h>) that writes or declares it
+    std::set<std::string> outermost;  // those that F declares at its outermost level, without cerastes's prefixes
+    std::optional<size_t> unexpected; // a token of F that the rule cannot judge
+};
+
+HeaderNames header_names(const std::vector<Token>& t, SystemFiles& system)
+{
+    HeaderNames out;
+    std::set<std::string> platform; // what a system file has declared so far
+    Brackets b;
+    for (size_t i {0U}; i < t.size(); ++i)
+    {
+        b.pass(t, i);
+        if (!is_name(t, i))
+        {
+            continue;
+        }
+        const std::string name {t[i].text};
+        if (t[i].owner == kNone)
+        {
+            if (system(t[i].file) && system_declares(t, i, b))
+            {
+                platform.insert(name);
+            }
+            continue;
+        }
+        if (b.open.empty() && (name == "operator" || name == "enum"))
+        {
+            out.unexpected = i;
+        }
+        if (has_header_prefix(name))
+        {
+            out.names.emplace(name, t[i].owner);
+        }
+        else if (header_declares(t, i, b))
+        {
+            out.outermost.insert(name);
+            if (platform.count(name) == 0U)
+            {
+                out.names.emplace(name, t[i].owner);
+            }
+        }
+    }
+    return out;
+}
+
+// The index after the group of cerastes's attributes alone that opens at `i`, written as a list or with `using cerastes:`, or
+// kNone.  Another compiler ignores such a group whole.
+size_t cerastes_attributes_end(const std::vector<Token>& t, size_t i)
+{
+    if (!is_token(t, i, "[") || !is_token(t, i + 1U, "["))
+    {
+        return kNone;
+    }
+    const size_t end {group_end(t, i)};
+    if (end == kNone)
+    {
+        return kNone;
+    }
+    if (is_token(t, i + 2U, "using"))
+    {
+        return is_token(t, i + 3U, "cerastes") && is_token(t, i + 4U, ":") ? end : kNone;
+    }
+    for (size_t k {i + 2U}; is_token(t, k, "cerastes") && is_token(t, k + 1U, "::") && is_identifier(t, k + 2U);)
+    {
+        k += 3U;
+        if (is_token(t, k, "("))
+        {
+            k = group_end(t, k);
+            if (k == kNone)
+            {
+                return kNone;
+            }
+        }
+        if (is_token(t, k, "]") && k + 2U == end)
+        {
+            return end;
+        }
+        if (!is_token(t, k, ","))
+        {
+            break;
+        }
+        ++k;
+    }
+    return kNone;
+}
+
+// Where a report about the token `t` of `s` stands: at the token where its file is the program's own, else at the `#include`
+// line of the program's own text that reached it
+ReadingDifference own_place(const Stream& s, const Token& t, const std::function<bool(const std::string&)>& own_file,
+                            std::string what)
+{
+    ReadingDifference d {at_token(s, t, std::move(what))};
+    if (d.file.empty() || own_file(d.file))
+    {
+        return d;
+    }
+    const std::vector<IncludeEntry> entries {include_entries(s)};
+    const IncludeEntry* reached {nullptr};
+    for (const IncludeEntry& e : entries)
+    {
+        if (e.file == t.file && e.tokens <= t.index)
+        {
+            reached = &e;
+        }
+    }
+    if (reached == nullptr)
+    {
+        return d;
+    }
+    while (!(!s.files[reached->includer].name.empty() && own_file(s.files[reached->includer].name)) &&
+           reached->parent != kNone)
+    {
+        reached = &entries[reached->parent];
+    }
+    d.file = s.files[reached->includer].name;
+    d.line = reached->line;
+    d.token.clear();
+    return d;
+}
+
+// Item 10 (4), "Place": the first token of cerastes's headers that stands inside a bracket of the program's, or behind a token
+// of the program's that ends no declaration.  A `#` line and a `_Pragma` with its operand (which the output keeps as tokens, and
+// libc++'s headers end with one) are looked past: the token before them is the one that must end a declaration.
+std::optional<std::pair<size_t, std::string>> misplaced_header_token(const std::vector<Token>& t)
+{
+    Brackets b;
+    size_t last {kNone}; // the last token that is none of the headers', of a `#` line or of a `_Pragma`
+    size_t pragma {0U};  // the end of a `_Pragma` with its operand
+    for (size_t i {0U}; i < t.size(); ++i)
+    {
+        if (t[i].owner != kNone)
+        {
+            for (const Brackets::Bracket& open : b.open)
+            {
+                if (!open.header)
+                {
+                    return std::make_pair(i, "inside the `" + std::string(t[open.at].text) + "` of line " +
+                                                 std::to_string(t[open.at].line));
+                }
+            }
+            if (last != kNone && !is_token(t, last, ";") && !is_token(t, last, "}") && !is_linkage_brace(t, last))
+            {
+                return std::make_pair(i, "behind the `" + std::string(t[last].text) + "` of line " +
+                                             std::to_string(t[last].line) + ", which ends no declaration");
+            }
+        }
+        b.pass(t, i);
+        if (t[i].owner == kNone && is_token(t, i, "_Pragma") && is_token(t, i + 1U, "("))
+        {
+            if (const size_t end {group_end(t, i + 1U)}; end != kNone)
+            {
+                pragma = end;
+            }
+        }
+        if (t[i].owner == kNone && !t[i].directive && i >= pragma)
+        {
+            last = i;
+        }
+    }
+    return std::nullopt;
+}
+
+// The three streams of compare_build.  False (with `bad`) where one cannot be split.
+bool split_build_readings(const std::array<const std::string*, 3U>& texts, bool cplusplus,
+                          std::array<Stream, 3U>& streams, ReadingDifference& bad)
+{
+    constexpr std::array<const char*, 3U> kWhich {"cerastes's reading", "another compiler's reading",
+                                                  "the reading without vlibc's shim directory"};
+    for (size_t k {0U}; k < 3U; ++k)
+    {
+        unsigned long line {0U};
+        size_t file {0U};
+        if (!tokenize(*texts[k], cplusplus, streams[k], line, file))
+        {
+            bad.file = streams[k].files[file].name;
+            bad.line = line;
+            bad.what = std::string(kWhich[k]) + " of the program cannot be split into tokens here";
+            return false;
+        }
+    }
+    return true;
+}
+
+constexpr const char* kBuild {
+    "another compiler's build reads the platform's header where cerastes reads vlibc's, and "};
+
+} // namespace
+
+std::optional<std::set<std::pair<std::string, unsigned long>>>
+line_directives(const std::string& listing, const std::string& output, bool cplusplus,
+                const std::function<bool(const std::string&)>& system_file)
+{
+    Stream s;
+    unsigned long bad_line {0U};
+    size_t bad_file {0U};
+    if (!tokenize(output, cplusplus, s, bad_line, bad_file))
+    {
+        return std::nullopt;
+    }
+    std::set<std::pair<std::string, unsigned long>> found;
+    for (const FileEntry& f : s.files)
+    {
+        if (f.name.find_first_of("\n\r") != std::string::npos)
+        {
+            found.emplace("", 0UL);
+            return found;
+        }
+    }
+    struct Open
+    {
+        std::string name;
+        unsigned long lines {0U}; // how many of its lines are listed, read or skipped
+    };
+    std::vector<Open> open;
+    for (size_t from {0U}; from < listing.size();)
+    {
+        const size_t end {listing.find('\n', from)};
+        if (end == std::string::npos || end == from)
+        {
+            return std::nullopt;
+        }
+        const std::string_view line {std::string_view(listing).substr(from, end - from)};
+        from = end + 1U;
+        if (line[0U] == 'N' || line[0U] == 'S')
+        {
+            if (open.empty())
+            {
+                return std::nullopt;
+            }
+            ++open.back().lines;
+        }
+        else if (line[0U] == 'L')
+        {
+            const size_t first {line.find('"')};
+            const size_t last {line.rfind('"')};
+            if (line.rfind("L ", 0U) != 0U || first == std::string_view::npos || last <= first)
+            {
+                return std::nullopt;
+            }
+            const std::string name {line.substr(first + 1U, last - first - 1U)};
+            const std::string_view kind {line.substr(last + 1U)};
+            if (kind == " 1" || (kind.empty() && open.empty()))
+            {
+                open.push_back({name, 0U});
+            }
+            else if (kind == " 2" && open.size() > 1U)
+            {
+                open.pop_back();
+            }
+            else if (!kind.empty())
+            {
+                return std::nullopt;
+            }
+            else if (!system_file(open.back().name))
+            {
+                // the line stands before the directive's own
+                found.emplace(open.back().name, open.back().lines + 1U);
+            }
+        }
+        // the other lines: an expansion (`X`) and the diagnostics
+    }
+    // every file that was entered is left again
+    if (open.size() != 1U)
+    {
+        return std::nullopt;
+    }
+    return found;
+}
+
+std::optional<bool> opens_shim_directory(const std::string& erased, bool cplusplus, const std::string& header,
+                                         const std::string& shim)
+{
+    HeaderFiles headers {header, shim};
+    Stream s;
+    unsigned long line {0U};
+    size_t file {0U};
+    if (!headers.complete() || !tokenize(erased, cplusplus, s, line, file))
+    {
+        return std::nullopt;
+    }
+    return std::any_of(s.files.begin(), s.files.end(),
+                       [&headers](const FileEntry& f)
+                       {
+                           const size_t i {headers.index(f.name)};
+                           return i != kNone && i != 0U;
+                       });
+}
+
+std::optional<std::set<std::string>> header_outermost_names(const std::string& erased, bool cplusplus,
+                                                            const std::string& header, const std::string& shim)
+{
+    HeaderFiles headers {header, shim};
+    Stream s;
+    unsigned long line {0U};
+    size_t file {0U};
+    if (!headers.complete() || !tokenize(erased, cplusplus, s, line, file))
+    {
+        return std::nullopt;
+    }
+    std::map<std::string, size_t> others;
+    mark_header_tokens(s, headers, others);
+    for (FileEntry& f : s.files)
+    {
+        f.header = headers.index(f.name) == 0U;
+    }
+    const Erased kept {take_away(s, false, cplusplus)};
+    const std::function<bool(const std::string&)> none {[](const std::string&)
+                                                        {
+                                                            return false;
+                                                        }};
+    SystemFiles system {s, none};
+    const HeaderNames names {header_names(kept.tokens, system)};
+    if (kept.bad || names.unexpected)
+    {
+        return std::nullopt;
+    }
+    return names.outermost;
+}
+
+std::optional<ReadingDifference> compare_build(const std::string& annotated, const std::string& erased,
+                                               const std::string& build, bool cplusplus, const std::string& header,
+                                               const std::string& shim,
+                                               const std::function<bool(const std::string&)>& own_file,
+                                               const std::function<bool(const std::string&)>& system_file,
+                                               bool& inconsistent)
+{
+    inconsistent = false;
+    HeaderFiles headers {header, shim};
+    std::array<Stream, 3U> streams; // the annotated reading, for its files; E; B
+    if (ReadingDifference bad; !split_build_readings({&annotated, &erased, &build}, cplusplus, streams, bad))
+    {
+        return bad;
+    }
+    Stream& run {streams[0U]};
+    Stream& e {streams[1U]};
+    Stream& b {streams[2U]};
+    if (!headers.complete())
+    {
+        inconsistent = true;
+        return std::nullopt;
+    }
+    std::map<std::string, size_t> others;
+    for (Stream* s : {&e, &b})
+    {
+        mark_header_tokens(*s, headers, others);
+        for (FileEntry& f : s->files)
+        {
+            f.header = headers.index(f.name) == 0U;
+        }
+    }
+    const Erased kept_e {take_away(e, false, cplusplus)};
+    if (kept_e.bad)
+    {
+        return own_place(e, *kept_e.bad, own_file, kept_e.why + " (another compiler's reading)");
+    }
+    const Erased kept_b {take_away(b, false, cplusplus)};
+    if (kept_b.bad)
+    {
+        return own_place(b, *kept_b.bad, own_file, kBuild + kept_b.why);
+    }
+    const std::vector<Token>& x {kept_e.tokens};
+    const std::vector<Token>& y {kept_b.tokens};
+
+    // (1) Program: without the headers' tokens, the two are one sequence
+    size_t i {0U};
+    size_t j {0U};
+    for (;;)
+    {
+        while (i < x.size() && x[i].owner != kNone)
+        {
+            ++i;
+        }
+        while (j < y.size() && y[j].owner != kNone)
+        {
+            ++j;
+        }
+        if (i >= x.size() || j >= y.size() || x[i].text != y[j].text || x[i].directive != y[j].directive)
+        {
+            break;
+        }
+        ++i;
+        ++j;
+    }
+    if (i < x.size() || j < y.size())
+    {
+        const std::string what {std::string(kBuild) + "compiles another program: cerastes reads " + shown(x, i) +
+                                " here and the build reads " + shown(y, j)};
+        ReadingDifference d {i < x.size() ? own_place(e, x[i], own_file, what) : own_place(b, y[j], own_file, what)};
+        d.literals = i < x.size() && j < y.size() && is_string_literal(x[i]) && is_string_literal(y[j]);
+        return d;
+    }
+
+    // (2) Files: the build opens no file that the run did not open
+    if (const std::optional<size_t> unread {unread_file(run, b)})
+    {
+        ReadingDifference d;
+        const std::vector<IncludeEntry> entries {include_entries(b)};
+        const IncludeEntry* reached {nullptr};
+        for (const IncludeEntry& each : entries)
+        {
+            if (each.file == *unread)
+            {
+                reached = &each;
+                break;
+            }
+        }
+        if (reached != nullptr)
+        {
+            while (!(!b.files[reached->includer].name.empty() && own_file(b.files[reached->includer].name)) &&
+                   reached->parent != kNone)
+            {
+                reached = &entries[reached->parent];
+            }
+            d.file = b.files[reached->includer].name;
+            d.line = reached->line;
+        }
+        d.what = std::string(kBuild) + "reads \"" + b.files[*unread].name + "\", whose text cerastes has not checked";
+        return d;
+    }
+
+    // (3) F's text: a file of F that the build reads has its text of the erased reading (and so has what a <stddef.h> of F
+    // gives the build)
+    std::map<size_t, std::vector<std::string_view>> in_e;
+    std::map<size_t, std::vector<std::string_view>> in_b;
+    for (const Token& t : x)
+    {
+        if (t.owner != kNone)
+        {
+            in_e[t.owner].push_back(t.text);
+        }
+    }
+    for (const Token& t : y)
+    {
+        if (t.owner != kNone)
+        {
+            in_b[t.owner].push_back(t.text);
+        }
+    }
+    for (const FileEntry& f : b.files)
+    {
+        if (const size_t k {headers.index(f.name)}; k != kNone)
+        {
+            in_b[k]; // a file that the build reads without a token of it
+        }
+    }
+    for (const auto& [owner, tokens] : in_b)
+    {
+        if (tokens == in_e[owner])
+        {
+            continue;
+        }
+        // the report at the `#include` that reached the file first in the build
+        ReadingDifference d;
+        std::string file {"a <stddef.h> of cerastes's headers"};
+        const std::vector<IncludeEntry> entries {include_entries(b)};
+        for (const IncludeEntry& each : entries)
+        {
+            const size_t k {headers.index(b.files[each.file].name)};
+            const bool its {owner < headers.size()
+                                ? k == owner
+                                : others.count(canonical_path(b.files[each.file].name)) != 0U &&
+                                      headers.size() + others[canonical_path(b.files[each.file].name)] == owner};
+            if (!its)
+            {
+                continue;
+            }
+            const IncludeEntry* reached {&each};
+            while (!(!b.files[reached->includer].name.empty() && own_file(b.files[reached->includer].name)) &&
+                   reached->parent != kNone)
+            {
+                reached = &entries[reached->parent];
+            }
+            d.file = b.files[reached->includer].name;
+            d.line = reached->line;
+            break;
+        }
+        if (owner < headers.size())
+        {
+            file = headers.written(owner);
+        }
+        d.what = std::string(kBuild) + "reads " + file +
+                 " as another text than cerastes does: what the program defines above it changes it";
+        return d;
+    }
+
+    // (4) Place
+    for (const bool of_build : {false, true})
+    {
+        const std::vector<Token>& t {of_build ? y : x};
+        if (const std::optional<std::pair<size_t, std::string>> at {misplaced_header_token(t)})
+        {
+            const Token& token {t[at->first]};
+            const std::string file {token.owner < headers.size() ? headers.written(token.owner)
+                                                                 : std::string("<stddef.h>")};
+            return own_place(
+                of_build ? b : e, token, own_file,
+                std::string(of_build ? "another compiler's build" : "cerastes") + " reads the declarations of " + file +
+                    " " + at->second +
+                    ", so that they need not mean there what they mean at the top of a file: include it at "
+                    "namespace scope, between two declarations");
+        }
+    }
+
+    // (5) Names: the build has a declaration of each name of F's before the program or a system file uses it
+    SystemFiles system_e {e, system_file};
+    const HeaderNames names {header_names(x, system_e)};
+    if (names.unexpected)
+    {
+        inconsistent = true;
+        return std::nullopt;
+    }
+    SystemFiles system_b {b, system_file};
+    std::set<std::string> declared; // by F or by a system file, so far in the build
+    Brackets brackets;
+    size_t group {0U}; // the end of a group of cerastes's attributes
+    for (size_t k {0U}; k < y.size(); ++k)
+    {
+        brackets.pass(y, k);
+        if (y[k].owner == kNone && k >= group)
+        {
+            if (const size_t end {cerastes_attributes_end(y, k)}; end != kNone)
+            {
+                group = end;
+            }
+        }
+        if (k < group || !is_name(y, k))
+        {
+            continue;
+        }
+        const std::string name {y[k].text};
+        const auto found {names.names.find(name)};
+        if (found == names.names.end())
+        {
+            continue;
+        }
+        if (y[k].owner != kNone)
+        {
+            if (header_declares(y, k, brackets))
+            {
+                declared.insert(name);
+            }
+            continue;
+        }
+        if (declared.count(name) != 0U)
+        {
+            continue;
+        }
+        if (system_b(y[k].file) && system_declares(y, k, brackets))
+        {
+            declared.insert(name);
+            continue;
+        }
+        const std::string file {found->second < headers.size() ? headers.written(found->second)
+                                                               : std::string("<stddef.h>")};
+        return own_place(
+            b, y[k], own_file,
+            "cerastes has the name \"" + name + "\" from " + file +
+                " and another compiler's build has no declaration of it before this place: write `#include " + file +
+                "` above it, or use another name");
+    }
+    return std::nullopt;
+}
+
 TwoReadings::~TwoReadings()
 {
     stop();
@@ -1954,7 +3119,7 @@ TwoReadings::~TwoReadings()
 
 void TwoReadings::stop()
 {
-    for (int k {0}; k < 3; ++k)
+    for (int k {0}; k < 4; ++k)
     {
         Child& c {m_children[k]};
         if (c.pid > 0)
@@ -2022,6 +3187,8 @@ bool TwoReadings::start(const std::vector<std::string>& edg, const std::vector<s
         m_user_first.insert(m_user_first.end() - 1, "-E");
     }
     m_third.reset();
+    m_build.reset();
+    m_directives.clear();
     m_header = header;
     m_primary = primary;
     m_cplusplus = cplusplus;
@@ -2056,65 +3223,75 @@ bool TwoReadings::spawn(std::string& why)
     }
     m_dir = buf.data();
     std::snprintf(g_dir, sizeof g_dir, "%s", m_dir.c_str());
+    for (int k {0}; k < count(); ++k)
+    {
+        if (!spawn_one(k, why))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// The reading `k`: 0 annotated, 1 erased, 2 erased with the user's directories first, 3 the build's (erased, without vlibc's
+// shim directory)
+bool TwoReadings::spawn_one(int k, std::string& why)
+{
     const std::string self {own_executable()};
     if (self.empty())
     {
         why = "cannot find the running executable";
         return false;
     }
-    for (int k {0}; k < count(); ++k)
+    Child& c {m_children[k]};
+    // the third and the fourth reading are erased ones, of other command lines
+    const char* reading {k == 0 ? kAnnotatedReading : kErasedReading};
+    const std::string name {k == 2 ? "user_first" : (k == 3 ? "build" : reading)};
+    c.out = m_dir + "/" + name + ".i";
+    c.err = m_dir + "/" + name + ".err";
+    std::snprintf(g_files[2 * k], sizeof g_files[0], "%s", c.out.c_str());
+    std::snprintf(g_files[2 * k + 1], sizeof g_files[0], "%s", c.err.c_str());
+    std::vector<std::string> args {self, kPreprocessCommand, reading};
+    const std::vector<std::string>& words {k == 2 ? m_user_first : (k == 3 ? m_build_words : m_edg)};
+    args.insert(args.end(), words.begin(), words.end());
+    // Every reading is listed: the erased ones for their line directives (add_line_directives), and the annotated one with
+    // them so that the readings are printed alike (with `--list` the front end writes a comment inside a `#` line as blanks).
+    // The self-test hook `listing_failure`: the second run cannot open its listing.
+    c.listing = m_dir + (m_fail_listing && k == 1 ? "/missing/" : "/") + name + ".lst";
+    std::snprintf(g_files[8 + k], sizeof g_files[0], "%s", c.listing.c_str());
+    // before the source file, which stays last
+    args.insert(args.end() - 1, {"--list", c.listing});
+    std::vector<char*> argv;
+    for (std::string& s : args)
     {
-        Child& c {m_children[k]};
-        // the third reading is an erased one, of another command line
-        const char* reading {k == 0 ? kAnnotatedReading : kErasedReading};
-        const std::string name {k == 2 ? "user_first" : reading};
-        c.out = m_dir + "/" + name + ".i";
-        c.err = m_dir + "/" + name + ".err";
-        std::snprintf(g_files[2 * k], sizeof g_files[0], "%s", c.out.c_str());
-        std::snprintf(g_files[2 * k + 1], sizeof g_files[0], "%s", c.err.c_str());
-        std::vector<std::string> args {self, kPreprocessCommand, reading};
-        const std::vector<std::string>& words {k == 2 ? m_user_first : m_edg};
-        args.insert(args.end(), words.begin(), words.end());
-        if (m_listing)
-        {
-            // the self-test hook `listing_failure`: the second run cannot open its listing
-            c.listing = m_dir + (m_fail_listing && k == 1 ? "/missing/" : "/") + reading + ".lst";
-            std::snprintf(g_files[6 + k], sizeof g_files[0], "%s", c.listing.c_str());
-            // before the source file, which stays last
-            args.insert(args.end() - 1, {"--list", c.listing});
-        }
-        std::vector<char*> argv;
-        for (std::string& s : args)
-        {
-            argv.push_back(s.data());
-        }
-        argv.push_back(nullptr);
-        posix_spawn_file_actions_t fa;
-        posix_spawn_file_actions_init(&fa);
-        posix_spawn_file_actions_addopen(&fa, 0, "/dev/null", O_RDONLY, 0U);
-        posix_spawn_file_actions_addopen(&fa, 1, c.out.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600U);
-        posix_spawn_file_actions_addopen(&fa, 2, c.err.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600U);
-        posix_spawnattr_t attr;
-        posix_spawnattr_init(&attr);
-        sigset_t none;
-        sigset_t all;
-        sigemptyset(&none);
-        sigfillset(&all);
-        posix_spawnattr_setsigmask(&attr, &none);
-        posix_spawnattr_setsigdefault(&attr, &all);
-        posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF);
-        pid_t pid {0};
-        const int rc {::posix_spawn(&pid, self.c_str(), &fa, &attr, argv.data(), environ)};
-        posix_spawn_file_actions_destroy(&fa);
-        posix_spawnattr_destroy(&attr);
-        if (rc != 0)
-        {
-            why = std::string("cannot run the preprocessor: ") + std::strerror(rc);
-            return false;
-        }
-        c.pid = pid;
-        g_pids[k] = pid;
+        argv.push_back(s.data());
     }
+    argv.push_back(nullptr);
+    posix_spawn_file_actions_t fa;
+    posix_spawn_file_actions_init(&fa);
+    posix_spawn_file_actions_addopen(&fa, 0, "/dev/null", O_RDONLY, 0U);
+    posix_spawn_file_actions_addopen(&fa, 1, c.out.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600U);
+    posix_spawn_file_actions_addopen(&fa, 2, c.err.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600U);
+    posix_spawnattr_t attr;
+    posix_spawnattr_init(&attr);
+    sigset_t none;
+    sigset_t all;
+    sigemptyset(&none);
+    sigfillset(&all);
+    posix_spawnattr_setsigmask(&attr, &none);
+    posix_spawnattr_setsigdefault(&attr, &all);
+    posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETSIGMASK | POSIX_SPAWN_SETSIGDEF);
+    pid_t pid {0};
+    const int rc {::posix_spawn(&pid, self.c_str(), &fa, &attr, argv.data(), environ)};
+    posix_spawn_file_actions_destroy(&fa);
+    posix_spawnattr_destroy(&attr);
+    if (rc != 0)
+    {
+        why = std::string("cannot run the preprocessor: ") + std::strerror(rc);
+        return false;
+    }
+    c.pid = pid;
+    g_pids[k] = pid;
     return true;
 }
 
@@ -2123,30 +3300,195 @@ bool TwoReadings::wait(std::string& why)
     const auto deadline {std::chrono::steady_clock::now() + std::chrono::seconds(kTimeoutSeconds)};
     for (int k {0}; k < count(); ++k)
     {
-        Child& c {m_children[k]};
-        for (;;)
+        if (!wait_one(k, deadline, why))
         {
-            const pid_t w {::waitpid(c.pid, &c.status, WNOHANG)};
-            if (w == c.pid)
-            {
-                c.pid = 0;
-                g_pids[k] = 0;
-                break;
-            }
-            if (w < 0 && errno != EINTR)
-            {
-                why = std::string("cannot wait for the preprocessor: ") + std::strerror(errno);
-                return false;
-            }
-            if (std::chrono::steady_clock::now() >= deadline)
-            {
-                why = "the preprocessor did not finish within " + std::to_string(kTimeoutSeconds) + " seconds";
-                return false;
-            }
-            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+            return false;
         }
     }
     return true;
+}
+
+bool TwoReadings::wait_one(int k, std::chrono::steady_clock::time_point deadline, std::string& why)
+{
+    Child& c {m_children[k]};
+    for (;;)
+    {
+        const pid_t w {::waitpid(c.pid, &c.status, WNOHANG)};
+        if (w == c.pid)
+        {
+            c.pid = 0;
+            g_pids[k] = 0;
+            return true;
+        }
+        if (w < 0 && errno != EINTR)
+        {
+            why = std::string("cannot wait for the preprocessor: ") + std::strerror(errno);
+            return false;
+        }
+        if (std::chrono::steady_clock::now() >= deadline)
+        {
+            why = "the preprocessor did not finish within " + std::to_string(kTimeoutSeconds) + " seconds";
+            return false;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(2));
+    }
+}
+
+void TwoReadings::set_build_reading(const std::vector<std::string>& edg, const std::string& shim,
+                                    std::function<bool(const std::string&)> system_file)
+{
+    m_build_words = edg;
+    m_build_words.insert(m_build_words.end() - 1, "-E");
+    m_shim = shim;
+    m_system_file = std::move(system_file);
+    m_build.reset();
+}
+
+ReadingsResult TwoReadings::build_reading(const std::string& annotated, const std::string& erased,
+                                          const std::function<bool(const std::string&)>& own_file)
+{
+    auto tool_failure = [](const std::string& why)
+    {
+        return ReadingsResult {3, "cerastes: error: " + why + " (the program was not checked)\n"};
+    };
+    auto refusal = [this](const ReadingDifference& d)
+    {
+        return ReadingsResult {
+            2, render(d, "verifier_header_name", filled(kHeaderNameMessage, {d.what}), m_primary, m_cplusplus)};
+    };
+    const std::optional<bool> opened {opens_shim_directory(erased, m_cplusplus, m_header, m_shim)};
+    if (!opened)
+    {
+        return tool_failure("cannot read <cerastes.h>, vlibc's headers or the preprocessor's output");
+    }
+    if (!*opened)
+    {
+        return ReadingsResult {};
+    }
+    // As in finish(): a difference between two string literals is the clock's (`__TIME__`) until it stays.  The erased reading
+    // runs again beside the build's then, so that both are of one second.
+    std::string e {erased};
+    for (int attempt {0};; ++attempt)
+    {
+        std::string why;
+        const std::vector<int> runs {attempt == 0 ? std::vector<int> {3} : std::vector<int> {1, 3}};
+        for (const int k : runs)
+        {
+            if (!spawn_one(k, why))
+            {
+                return tool_failure(why);
+            }
+        }
+        const auto deadline {std::chrono::steady_clock::now() + std::chrono::seconds(kTimeoutSeconds)};
+        for (const int k : runs)
+        {
+            if (!wait_one(k, deadline, why))
+            {
+                return tool_failure(why);
+            }
+        }
+        if (attempt > 0)
+        {
+            const Child& c {m_children[1]};
+            if (!WIFEXITED(c.status) || WEXITSTATUS(c.status) != 0 || !read_file(c.out, e))
+            {
+                return tool_failure("the preprocessor failed");
+            }
+        }
+        const Child& c {m_children[3]};
+        std::string out;
+        std::string err;
+        if (!read_file(c.out, out) || !read_file(c.err, err))
+        {
+            return tool_failure("cannot read the preprocessor's output");
+        }
+        if (!WIFEXITED(c.status))
+        {
+            return tool_failure("the preprocessor was killed by a signal");
+        }
+        if (const int status {WEXITSTATUS(c.status)}; status != 0)
+        {
+            const ReadingDifference failed {first_error(
+                err,
+                std::string(kBuild) +
+                    "the front end does not accept the program as that build reads it: the reading without vlibc's "
+                    "shim directory")};
+            if (err.find("nternal error") != std::string::npos || (status != 2 && status != 4) || failed.file.empty())
+            {
+                return tool_failure("the preprocessor failed");
+            }
+            return refusal(failed);
+        }
+        if (!add_line_directives(3, out))
+        {
+            return tool_failure("cannot read the preprocessor's listing");
+        }
+        if (!m_directives.empty())
+        {
+            // the comparison goes by the names of the files, which such a directive changes; check_build_reading reports it
+            return ReadingsResult {};
+        }
+        bool inconsistent {false};
+        const std::optional<ReadingDifference> d {
+            compare_build(annotated, e, out, m_cplusplus, m_header, m_shim, own_file, m_system_file, inconsistent)};
+        if (inconsistent)
+        {
+            return ReadingsResult {3, "cerastes: internal error: a header of cerastes cannot be read, or declares an "
+                                      "operator or an enumeration at its outermost level (record 0083 item 10)\n"};
+        }
+        if (d && d->literals && attempt < 2)
+        {
+            continue;
+        }
+        return d ? refusal(*d) : ReadingsResult {};
+    }
+}
+
+bool TwoReadings::add_line_directives(int k, const std::string& output)
+{
+    std::string listing;
+    if (!read_file(m_children[k].listing, listing))
+    {
+        return false;
+    }
+    // without a test of system files, every directive counts
+    const std::function<bool(const std::string&)> none {[](const std::string&)
+                                                        {
+                                                            return false;
+                                                        }};
+    const auto found {line_directives(listing, output, m_cplusplus, m_system_file ? m_system_file : none)};
+    if (!found)
+    {
+        return false;
+    }
+    m_directives.insert(found->begin(), found->end());
+    return true;
+}
+
+ReadingsResult TwoReadings::check_build_reading() const
+{
+    if (!m_directives.empty())
+    {
+        std::string err;
+        for (const auto& [file, line] : m_directives)
+        {
+            ReadingDifference d;
+            d.file = file;
+            d.line = line;
+            err += render_error(d, "line_directive_in_verify", std::string(kLineMessage), m_cplusplus);
+        }
+        return ReadingsResult {2, err + summary(m_directives.size(), m_primary)};
+    }
+    if (m_build_words.empty())
+    {
+        return ReadingsResult {};
+    }
+    if (!m_build)
+    {
+        return ReadingsResult {3, "cerastes: error: the reading of the program as its build reads it was not compared "
+                                  "(the program was not checked)\n"};
+    }
+    return *m_build;
 }
 
 ReadingsResult TwoReadings::finish(const std::function<bool(const std::string&)>& own_file)
@@ -2231,6 +3573,17 @@ ReadingsResult TwoReadings::finish(const std::function<bool(const std::string&)>
                                                       filled(kUserFirstMessage, {first->what}), m_primary, m_cplusplus)}
                           : ReadingsResult {};
         }
+        for (int k {1}; k < count(); ++k)
+        {
+            if (WEXITSTATUS(m_children[k].status) == 0 && !add_line_directives(k, out[k]))
+            {
+                return tool_failure("cannot read the preprocessor's listing");
+            }
+        }
+        if (!m_build_words.empty())
+        {
+            m_build = build_reading(out[0], out[1], own_file);
+        }
         return ReadingsResult {};
     }
 }
@@ -2294,6 +3647,18 @@ std::vector<std::string> computed_noexcept_errors(const std::string& annotated,
 {
     std::vector<std::string> errors;
     for (const ReadingDifference& d : computed_noexcept_findings(annotated, system_file))
+    {
+        errors.push_back(render_error(d, "unsupported_expression", filled(kExpressionMessage, {d.what}), true));
+    }
+    return errors;
+}
+
+std::vector<std::string> noreturn_errors(const std::string& erased,
+                                         const std::function<bool(const std::string&)>& system_file,
+                                         const NoreturnFacts& facts)
+{
+    std::vector<std::string> errors;
+    for (const ReadingDifference& d : noreturn_findings(erased, system_file, facts))
     {
         errors.push_back(render_error(d, "unsupported_expression", filled(kExpressionMessage, {d.what}), true));
     }

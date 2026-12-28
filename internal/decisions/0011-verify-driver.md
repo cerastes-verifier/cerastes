@@ -821,9 +821,7 @@ language linkage of the same name in another namespace declares the same functio
 the operator `noexcept` over `my::abort()` is false for g++ and true for clang and the front end).
 *Not refused:* a declaration that says the same as every declaration of the function outside the program. A function that only the
 program declares has, for every reader, the program's `noexcept` in its type (clang alone keeps `__attribute__((noreturn))` in the type of
-a function too, g++ and the front end do not: a type that is chosen by a comparison of two function types then picks another overload.
-*Open, unsound and older:* question 2042; `internal/pending/cxx-library/s2/audit-w3/e2.cpp`. Record 0084 C7 refuses that program for its
-library member under `decltype`, not for this difference, which shows without one; `[[noreturn]]` does not have it, half B's session), but not one answer under the operator `noexcept`: g++ and clang know `abs`,
+a function too: (8)), but not one answer under the operator `noexcept`: g++ and clang know `abs`,
 `malloc` and their like without a header (`noexcept(abs(1))` is true for them after a program's own `extern "C" int abs(int);`, false for
 the front end). *In code, in a bound, a `case` label, an enumerator, a `static_assert`* such an operand is refused today as a side effect
 that is never evaluated (record 0020), or as a specification call where the function is `pure`; **a session that lifts either refusal owes
@@ -847,9 +845,10 @@ with a text that says that it is a function. No such function has a contract, so
 of `<strings.h>` differ in the same way (older; unsound); a token rule would refuse every variable called `index`: closed by record
 0084 C7, which refuses the call of a library function under `decltype`, `sizeof` and in a deduced type.
 
-**(6)** *Open until this session's next commit (questions 2040 and 2154, the owner's (a) to both; unsound, older, C and C++):* macros on
+**(6)** *Open until this session's third commit (questions 2040 and 2154, the owner's (a) to both; unsound, older, C and C++):* macros on
 which gcc, clang and the front end differ, those of the headers that each compiler brings itself and a few `__cpp_*` among them
-(`__cpp_constexpr`), and the spelling of an ordinary macro that a program sees by pasting.
+(`__cpp_constexpr`), and the spelling of an ordinary macro that a program sees by pasting. Built once and not approved by its audit
+(`internal/pending/cxx-library/s2/auditor-report-x3.md`).
 
 **(7) The operand of a `noexcept(E)` specifier** (question 2155, the owner's (a); C++ only; unsound, older; Audit W2b). The front end
 computes E, the value is part of the function's type, and an overload over a pointer to the function is chosen by it. After `extern "C"
@@ -864,5 +863,24 @@ pointer. `noexcept (` is taken for the specifier unless the token before it can 
 `>`, `}` or a name can be refused too, where nothing else refuses the program (fail closed). System files and vlibc's headers are not
 asked. (`throw()` and a bare `noexcept` have no operand.) No existing test or example changes (25,936 runs).
 
-(1), (2), (5) and (7) are reported among the last gates, in a run that has no other report, so that a program refused for another reason keeps
+**(8) Functions with the GNU attribute `noreturn`** (question 2042, the owner's (a); C++ only; unsound, older; found by Audit W3, measured by
+half B's session). clang keeps the attribute in a function's type, g++ and the front end do not (on a pointer's declarator g++ keeps it
+too), so a comparison of two function types picks another overload (`internal/pending/cxx-library/s2/audit-w3/e2.cpp`: verified, clang's
+binary reads outside an array). *Rule:* in C++, a function to which any declaration of the unit gives the attribute
+(`__attribute__((noreturn))`, `((__noreturn__))`, `[[gnu::noreturn]]`; a system header's `abort`, `exit`, `std::terminate` too) is named in
+a file of the program only as the function of a direct call, in a declaration of it, or in a using-declaration. Every other mention is
+refused (`unsupported_expression`, at the name): its address, `decltype`, `__typeof__`, `sizeof`, `noexcept`, a template argument, an
+initializer of `auto`, an argument of a call; the attribute on an operator, a conversion or a literal operator is refused itself. The
+standard `[[noreturn]]` alone does not count: no compiler has it in the type. Written anywhere but on a function the attribute is refused
+already (item 7). It is judged on the IL's mentions, which are all of them in evaluated code, and, where the front end can drop
+an operand (inside `decltype`, `typeof`, `sizeof`, `alignof`, `noexcept`, `typeid`, a type trait's builtin, a requires-expression, and
+between the `<` and `>` of a template argument list: Audit X4, `audit-x4/d1.cpp`), on the tokens of the erased reading: there every token of such a name is refused but the one of a direct call, with no other excuse (the first
+form had four, and Audit X2 brought twelve programs through them: `internal/pending/cxx-library/s2/audit-x2/`). A function whose name holds
+a character outside ASCII may not have the attribute. *Refused though right:* `(abort)()`; a variable or a member of the program's called
+like such a function under `sizeof` or `decltype` (`sizeof(err)` beside `<err.h>`), or between a `<` and a later `>` in
+one expression (`x < err && y > 0`); a call `die<int>(0)` in such an operand; any mention in
+a function body that a trailing `requires (...)` directly precedes. A mention through a `#define` inside `decltype` is reported at both places. A variable, a member, a parameter or a function of the
+program's called `err`, `exit` or `abort` is no mention elsewhere. *Flips:* none in 26,089 runs.
+
+(1), (2), (5), (7) and (8) are reported among the last gates, in a run that has no other report, so that a program refused for another reason keeps
 its error; an existing test whose outcome changes is a question to the owner.

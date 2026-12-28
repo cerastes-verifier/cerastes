@@ -9,6 +9,8 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <tuple>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -101,6 +103,14 @@ struct LateError
     std::vector<SourcePlace> includes;
 };
 
+// Record 0011, amendment of 2026-12-28 (session 2), (8): what the driver's check of the erased reading takes from the IL of a
+// C++ program (two_readings.h, noreturn_findings).  Files by canonical path.
+struct NoreturnFacts
+{
+    std::set<std::string> names; // the functions to which a declaration gives the GNU attribute `noreturn`
+    std::set<std::pair<std::string, unsigned long>> reported; // lines that the back end refuses already
+};
+
 // Record 0083 item 5: whether the definition `text` ("#define NAME list") of a library's version macro says the major version
 // `major` of a row: the list is one decimal number, that of `_LIBCPP_VERSION` in ten-thousands.
 bool says_major_version(const std::string& text, const std::string& macro, int major);
@@ -128,6 +138,7 @@ struct VerifyOutput
     IncludeFacts includes;
     // Filled last too, and reported by the driver behind the includes check and the third reading
     std::vector<LateError> late_errors;
+    NoreturnFacts noreturn;
     // For the `include_evidence` self-test hook only: the `#include` lines that the back end itself took for processed
     std::vector<SourcePlace> evidenced_includes;
     bool read_cxx_library {false}; // a file under cxx_libraries.front().dirs was read

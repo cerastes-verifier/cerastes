@@ -340,18 +340,39 @@ and a success line that names it.
    platform's only where the platform's headers declare or define it in this unit, so behind `#define _STDLIB_H` the names `labs`,
    `malloc`, `strlen`, `NULL`, `EXIT_FAILURE` are the shim's and refused (question 2152). *Left:* in C such a program has `size_t` for
    cerastes alone; no wrong program was found (the build has no such type and does not compile).
-   **What the first commit of this rule does not close** *(Audit W2a; each a wrong program that verifies, all older than the rule, none opened
-   by it; programs: `internal/pending/cxx-library/s2/audit-w2a/`)*: (a) a `<vlibc/...>` line that brings nothing in the build, because the
-   platform's or the library's header was read before (`#include <string>`, `#include <vlibc/cstdlib>`, `#ifdef VLIBC_CSTDLIB`), or a
-   reserved guard was defined or taken away around it; (b) a name of the platform's that the build declares only later; (c) `namespace
-   cerastes` inside the arguments of a macro that also gets a `[[`; (d) a name that is pasted, where the same pieces stand elsewhere too;
-   (e) in C++ two types of `<cerastes.h>`'s (`cerastes_seq_tag_`, `cerastes_seq_any_`); (f) a macro of the command line whose body holds
-   a name, read by a system header above the program's own include; (g) *no unusual name needed (counsel; `counsel-2/n5v.cpp`, `n6v.c`):* one of
-   vlibc's headers included inside a namespace or a block of the program's, behind a bare `<stdlib.h>`: the build declares `labs` there,
-   cerastes read it at global scope before, and a call picks another function. To (a) belongs, too, a file that only the build opens. **A list of the ways a name can arrive grew in every
-   read of this rule** (the advisor's, the builder's, this audit's), which is the sign of question 2140: two results are to be compared
-   instead. *Next commit of this session:* the program is preprocessed once more as the build has it, without vlibc's shim directory, and
-   the two are compared (question 2156); the rule above stays in front of the comparison.
+   **The comparison** *(question 2156; the session's second commit; in front of it the rule above stays, which only refuses more)*. The
+   rule above lets six kinds of program through, all older than it (Audit W2a's five and counsel's: `internal/pending/cxx-library/s2/audit-w2a/`,
+   `counsel-2/`), one of them without any unusual name: `<vlibc/stdlib.h>` included inside a namespace behind a bare `<stdlib.h>`. A list of the ways a
+   name can arrive had grown in every read of it, so, as for question 2140, two results are compared: the program as cerastes reads it, and
+   as its build does.
+   F is `<cerastes.h>` and the files of vlibc's shim directory, by canonical path or by their bytes; a token is F's when its innermost
+   file is in F, or when it comes from a `<stddef.h>` that a file of F includes directly (with what that includes). E is the erased
+   reading. Where E opened a file of the shim directory, the program is preprocessed once more, erased, with the user's `-I` directories
+   first and without the driver's shim directory: B. The program is refused (`verifier_header_name`) unless all of these hold.
+   (1) *Program.* E and B without F's tokens are the same token sequence. (2) *Files.* B opens no file that the run did not open (by
+   name, canonical path or bytes). (3) *F's text.* For each file of F that B reads, its tokens in B are its tokens in E. (4) *Place.* In
+   E and in B, F's tokens stand inside no bracket that a token outside F opened, `extern "C" {` and `extern "C++" {` excepted, and the
+   last token outside F before them that is neither a `#` line nor a `_Pragma(...)` is none, `;`, `}` or that `{` (*as built:* the
+   preprocessed text keeps both, and libc++'s headers end with a `_Pragma`; neither excuses what stands before it). (5) *Names.* Each
+   identifier token outside F in B, annotation groups taken away, whose spelling is a name of F's has a declaration of it before it in
+   B, by F or by a system file.
+   The names of F's are every identifier in F's tokens in E that begins with `cerastes`, `vlibc_` or `__vlibc_`, and every other name
+   that F declares at its outermost level in E with no declaration by a system file before it.
+   A system file declares a name where it stands outside all brackets but `extern "C"`'s, not after `::`, `.` or `->`, directly before
+   `(` or `;`. At F's outermost level every identifier that is no keyword is a declared name, `(name)` and `(*name)` included; an
+   `operator` or `enum` there is an internal error. A B that the front end refuses is a refusal at that place.
+   The report stands at the program's own token, else at its `#include` line; it is made last, in a run with no other report.
+   **`#line` directives and linemarkers in every reading** (Audit X1; `audit-x1/l2.cpp`): the conditions take a token's file from the
+   preprocessed text, and such a directive writes that text; 0011's gate sees only those that the verified reading processes. So each of the
+   other readings (E, B, and the one with the user's `-I` first) is run with the front end's raw listing, which has a line for every one that
+   was processed, and a program with one in a file of its own is refused, `line_directive_in_verify`. One in a group that no reading takes
+   stays accepted. "What the program's build reads" is meant but for what the program guards with `__CERASTES__`, which is defined in E and B:
+   such a program says that the two builds differ (0008).
+   *How it is built:* on the third reading's machinery (`compare_build` in `src/driver/two_readings.cpp`); B is started when E's output
+   names a file of the shim directory, so a program without one costs nothing. Measured, new against old: 0 to 0.2 s, 0.4 s behind
+   `<string>`; the listings 7 to 170 ms a reading. A file of F that B reads without a token counts as different in (3); in (5) an attribute group is passed over only when all of
+   it is cerastes's. *Refused though right:* one of vlibc's headers or `<cerastes.h>` included inside a namespace or a function, or after an unfinished
+   declaration; a macro of the program's over a word of F's text between the two reads. *Flips:* none in 25,957 runs for each library.
    **A flip of an existing test is a question to the owner.**
 11. **What part W found that a compiler reads otherwise** *(2142, 2149, the owner's (a); 2137, by the 15-minute rule)*: `#include_next` in
    the program's own files, a function of the platform's declared again with another exception specification, and four feature-test

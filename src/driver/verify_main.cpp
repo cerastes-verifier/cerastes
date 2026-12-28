@@ -533,6 +533,9 @@ struct EdgCommand
     std::vector<std::string> library_dirs;
     // the words of the third reading, the user's directories first (0011, 2026-12-28); empty without a user `-I`
     std::vector<std::string> user_first;
+    // the words of the build's reading, without vlibc's shim directory (decision 0083 item 10), and that directory
+    std::vector<std::string> build;
+    std::string shim;
     std::vector<std::string> vlibc_source_dirs; // decision 0075 item 15
     std::string system_fixture_dir;             // decision 0075 item 10 (l): "" unless the self-test option names it
     int rc {0}; // nonzero: a refusal or a tool failure was printed, this is the exit status
@@ -730,6 +733,20 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     {
         out.user_first = cerastes::user_directories_first(edg, a.includes, sys_includes);
     }
+    // Decision 0083 item 10, the build's reading: the driver's words without the shim directory's option (never the user's own
+    // words for that directory), the user's directories first.
+    out.shim = vlibc_shim;
+    for (const std::string& w : edg)
+    {
+        if (w != (probe ? "-I" : "--sys_include=") + vlibc_shim)
+        {
+            out.build.push_back(w);
+        }
+    }
+    if (!a.includes.empty())
+    {
+        out.build = cerastes::user_directories_first(out.build, a.includes, sys_includes);
+    }
     for (const std::string& d : a.includes)
     {
         edg.push_back("-I" + d);
@@ -741,6 +758,7 @@ EdgCommand build_edg_command(const Args& a, bool probe)
         {
             out.user_first.push_back(m);
         }
+        out.build.push_back(m);
     }
     return out;
 }
@@ -790,6 +808,9 @@ int verify_command(int argc, char** argv)
     {
         user_first_edg.push_back(a.file);
     }
+    // and that of the program's build (decision 0083 item 10)
+    std::vector<std::string> build_edg {std::move(cmd.build)};
+    build_edg.push_back(a.file);
     // EDG's diagnostics go to a file of ours first, so that the driver can tell an internal error from a missing
     // source file; they are copied to standard error as they are.
     std::string diag_dir;
@@ -884,6 +905,11 @@ int verify_command(int argc, char** argv)
     // front end (and, with a user `-I`, a third time); the readings are compared only once nothing else has refused the program.
     cerastes::TwoReadings readings;
     std::string readings_problem;
+    readings.set_build_reading(build_edg, cmd.shim,
+                               [](const std::string& name)
+                               {
+                                   return cerastes::is_system_file(name);
+                               });
     const bool readings_started {readings.start(reading_edg, user_first_edg, a.file, a.std_mode != "c23",
                                                 std::string(CERASTES_TOOL_INCLUDE_DIR) + "/cerastes.h",
                                                 readings_problem)};
@@ -1006,6 +1032,8 @@ int verify_command(int argc, char** argv)
     }
     // (the annotated reading, kept for the check of the includes below: the listing runs remove the readings' files)
     const std::optional<std::string> annotated {readings.output(false)};
+    // (and the erased one, the text that a compiler reads, for the check of `noreturn` below)
+    const std::optional<std::string> erased {readings.output(true)};
     // Record 0017's closed list of pragmas, after everything else (a last gate): a pragma line that is not on it, unless the
     // front end skipped it in both readings.
     if (!cfg.out.unlisted_pragmas.empty())
@@ -1049,20 +1077,38 @@ int verify_command(int argc, char** argv)
     // and reported with the others
     if (a.std_mode != "c23")
     {
-        if (!annotated)
+        if (!annotated || !erased)
         {
             std::fprintf(stderr,
                          "cerastes: error: cannot read the preprocessor's output (the program was not checked)\n");
             return 3;
         }
-        for (std::string& error : cerastes::computed_noexcept_errors(*annotated,
-                                                                     [&own_file](const std::string& name)
-                                                                     {
-                                                                         return !own_file(name);
-                                                                     }))
+        // (their lines, so that one line gets one report between (7) and (8))
+        auto program = [&own_file](const std::string& name)
+        {
+            return !own_file(name);
+        };
+        const std::vector<cerastes::ReadingDifference> operands {
+            cerastes::computed_noexcept_findings(*annotated, program)};
+        const std::vector<std::string> operand_errors {cerastes::computed_noexcept_errors(*annotated, program)};
+        for (std::size_t i {0U}; i < operand_errors.size(); ++i)
         {
             cerastes::LateError late;
-            late.error = std::move(error);
+            late.error = operand_errors[i];
+            late.one_a_line = true;
+            late.read = {cerastes::canonical_path(operands[i].file), operands[i].line};
+            cfg.out.late_errors.push_back(std::move(late));
+        }
+        // (8) of that amendment (question 2042): functions with the GNU attribute `noreturn`
+        const std::vector<cerastes::ReadingDifference> mentions {
+            cerastes::noreturn_findings(*erased, program, cfg.out.noreturn)};
+        const std::vector<std::string> mention_errors {cerastes::noreturn_errors(*erased, program, cfg.out.noreturn)};
+        for (std::size_t i {0U}; i < mention_errors.size(); ++i)
+        {
+            cerastes::LateError late;
+            late.error = mention_errors[i];
+            late.one_a_line = true;
+            late.read = {cerastes::canonical_path(mentions[i].file), mentions[i].line};
             cfg.out.late_errors.push_back(std::move(late));
         }
     }
@@ -1079,6 +1125,16 @@ int verify_command(int argc, char** argv)
             std::fflush(stderr);
             return r.exit_code;
         }
+    }
+
+    // Decision 0083 item 10, "Another compiler's build, compared": the program that is built, which reads the platform's headers
+    // behind <stdlib.h>, <cstdlib> and <string.h>, is the one that was verified.  Made last, so that it stands in no run that has
+    // another report.
+    if (const cerastes::ReadingsResult r {readings.check_build_reading()}; r.exit_code != 0)
+    {
+        std::fputs(r.err.c_str(), stderr);
+        std::fflush(stderr);
+        return r.exit_code;
     }
 
     cerastes::PipelineOptions po;

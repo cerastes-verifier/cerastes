@@ -916,6 +916,263 @@ void reads_of_names(const std::vector<FileRecord>& records, std::vector<Late>& l
     collect_name_reads(name_reads(target), target, sink);
 }
 
+// ---- (8) functions with the GNU attribute `noreturn` -----------------------------------------------------------------------------
+
+// Clang keeps the attribute in the function's type, GCC and the front end do not (on a pointer's declarator GCC keeps it too), so
+// a comparison of two function types picks another overload (decision 0011, amendment of 2026-12-28, (8); question 2042).
+// `[[noreturn]]` is not in the type for any of the three: every other spelling counts, `[[gnu::noreturn]]` among them
+// (an_attribute::family and ::namespace_name, il_def.h).
+bool is_type_noreturn(an_attribute_ptr a)
+{
+    return a->kind == ak_noreturn && (a->family != af_std || a->namespace_name != nullptr);
+}
+
+struct WalkedEntries
+{
+    std::vector<an_expr_node_ptr> nodes;
+};
+
+WalkedEntries* g_walked {nullptr};
+
+void walked_entry(char* entry, an_il_entry_kind kind)
+{
+    if (kind == iek_expr_node)
+    {
+        g_walked->nodes.push_back(reinterpret_cast<an_expr_node_ptr>(entry));
+    }
+}
+
+WalkedEntries walk_everything()
+{
+    WalkedEntries out;
+    g_walked = &out;
+    walk_file_scope_il(walked_entry, nullptr, nullptr, nullptr, nullptr, /*clear_fe_pointers=*/FALSE);
+    for (a_memory_region_number region {FILE_SCOPE_REGION_NUMBER + 1}; region <= highest_used_region_number; ++region)
+    {
+        if (mem_region_table[region] != nullptr)
+        {
+            walk_routine_scope_il(region, walked_entry, nullptr, nullptr, nullptr, nullptr,
+                                  /*clear_fe_pointers=*/FALSE);
+        }
+    }
+    g_walked = nullptr;
+    return out;
+}
+
+// A place in a file of the program: its file by canonical path, and line and column.  An empty file: none.
+struct ProgramPlace
+{
+    std::string file;
+    unsigned long line {0U};
+    unsigned long col {0U};
+};
+
+ProgramPlace program_place(const a_source_position& p)
+{
+    if (p.seq == 0U)
+    {
+        return {};
+    }
+    const DiagPos at {diag_position(p)};
+    if (!at.known)
+    {
+        return {};
+    }
+    const std::string full {canonical_path(at.full_name)};
+    if (full.empty() || is_system_file(full) || is_library_file(full) ||
+        is_vlibc_source_file(verify_config().vlibc_source_dirs, full))
+    {
+        return {};
+    }
+    return {full, at.line, at.col};
+}
+
+// The name of an entity, "" for none
+std::string entity_name(const a_source_correspondence& sc)
+{
+    return sc.name != nullptr ? std::string {sc.name} : std::string {};
+}
+
+bool is_call(an_expr_operator_kind k)
+{
+    return k == eok_call || k == eok_dot_member_call || k == eok_points_to_member_call;
+}
+
+// The routine that a call node names directly, else nullptr
+an_expr_node_ptr callee_of(an_expr_node_ptr n)
+{
+    if (n->kind != enk_operation || !is_call(n->variant.operation.kind))
+    {
+        return nullptr;
+    }
+    an_expr_node_ptr f {n->variant.operation.operands};
+    if (f != nullptr && f->kind == enk_operation &&
+        (f->variant.operation.kind == eok_dot_static || f->variant.operation.kind == eok_points_to_static))
+    {
+        f = f->variant.operation.operands != nullptr ? f->variant.operation.operands->next : nullptr;
+    }
+    return f != nullptr && f->kind == enk_routine ? f : nullptr;
+}
+
+// One report a line between this rule and that of the `noexcept` operand (the driver's): the error carries its line
+void add_at_line(std::vector<Late>& out, std::vector<unsigned long> order, const DiagPos& at, const std::string& what)
+{
+    add(out, Diag::unsupported_expression, std::move(order), at, what);
+    out.back().error.one_a_line = true;
+    out.back().error.read = {canonical_path(at.full_name), at.line};
+}
+
+void noreturn_functions(const std::vector<FileRecord>& records, std::vector<Late>& out, NoreturnFacts& facts)
+{
+    if (il_header.source_language == sl_C)
+    {
+        return;
+    }
+    const IlEntities e {collect_entities()};
+    // every list of attributes of a function or a function template, its declarations' included
+    std::vector<std::pair<a_routine_ptr, an_attribute_ptr>> lists;
+    for (a_routine_ptr r : e.routines)
+    {
+        lists.emplace_back(r, r->source_corresp.attributes);
+    }
+    for (const auto& [r, list] : e.secondary_decls)
+    {
+        for (const IlEntities::SecondaryDecl& d : list)
+        {
+            lists.emplace_back(r, d.attributes);
+        }
+    }
+    for (a_template_ptr t : e.templates)
+    {
+        if (t->kind == templk_function || t->kind == templk_member_function)
+        {
+            lists.emplace_back(t->prototype_instantiation.routine, t->source_corresp.attributes);
+        }
+    }
+    for (const auto& [t, d] : e.template_secondary_decls)
+    {
+        if (t->kind == templk_function || t->kind == templk_member_function)
+        {
+            lists.emplace_back(t->prototype_instantiation.routine, d.attributes);
+        }
+    }
+    std::set<a_routine_ptr> marked;
+    for (const auto& [r, first] : lists)
+    {
+        for (an_attribute_ptr a {first}; a != nullptr; a = a->next)
+        {
+            if (!is_type_noreturn(a))
+            {
+                continue;
+            }
+            const ProgramPlace at {program_place(a->position)};
+            if (r != nullptr)
+            {
+                marked.insert(r);
+                const std::string name {entity_name(r->source_corresp)};
+                // the front end spells such a character as `\u00e9`, the program's text as itself: the driver's check of the
+                // operands that the front end drops could not match the two
+                if (!at.file.empty() &&
+                    std::any_of(name.begin(), name.end(),
+                                [](char ch)
+                                {
+                                    return ch == '\\' || static_cast<unsigned char>(ch) >= 0x80U;
+                                }) &&
+                    facts.reported.insert({at.file, at.line}).second)
+                {
+                    add_at_line(
+                        out, order_at(records, a->position), diag_position(a->position),
+                        "the GNU attribute `noreturn` on a function whose name holds a character outside ASCII: "
+                        "Clang keeps the attribute in the function's type, GCC and cerastes do not (record 0011)");
+                }
+                // an operator (a lambda's among them), a conversion or a literal operator is named without its name
+                if (!at.file.empty() &&
+                    (r->special_kind == sfk_operator || r->special_kind == sfk_conversion ||
+                     r->special_kind == sfk_udl_operator) &&
+                    facts.reported.insert({at.file, at.line}).second)
+                {
+                    add_at_line(
+                        out, order_at(records, a->position), diag_position(a->position),
+                        "the GNU attribute `noreturn` on an operator, which is named without its name: Clang keeps the "
+                        "attribute in the function's type, GCC and cerastes do not (record 0011)");
+                }
+            }
+        }
+    }
+    // an instance of a marked template
+    auto is_marked = [&](a_routine_ptr r)
+    {
+        if (r == nullptr)
+        {
+            return false;
+        }
+        if (marked.count(r) != 0U)
+        {
+            return true;
+        }
+        const a_template_ptr t {r->assoc_template};
+        return t != nullptr && (t->kind == templk_function || t->kind == templk_member_function) &&
+               marked.count(t->prototype_instantiation.routine) != 0U;
+    };
+    for (a_routine_ptr r : marked)
+    {
+        const std::string name {entity_name(r->source_corresp)};
+        if (!name.empty() && r->special_kind != sfk_operator && r->special_kind != sfk_conversion &&
+            r->special_kind != sfk_udl_operator)
+        {
+            facts.names.insert(name);
+        }
+    }
+    if (marked.empty())
+    {
+        return;
+    }
+    // a mention of a marked function that is no call of it
+    auto mention = [&](a_routine_ptr r, const a_source_position& p)
+    {
+        const ProgramPlace at {program_place(p)};
+        if (!at.file.empty() && facts.reported.insert({at.file, at.line}).second)
+        {
+            add_at_line(
+                out, order_at(records, p), diag_position(p),
+                "`" + entity_name(r->source_corresp) +
+                    "`, a function with the GNU attribute `noreturn`, named other than in a direct call: Clang keeps the "
+                    "attribute in the function's type, GCC and cerastes do not (record 0011)");
+        }
+    };
+    const WalkedEntries walked {walk_everything()};
+    std::set<an_expr_node_ptr> callees;
+    for (an_expr_node_ptr n : walked.nodes)
+    {
+        if (an_expr_node_ptr f {callee_of(n)})
+        {
+            callees.insert(f);
+        }
+    }
+    auto routine_reference = [&](a_routine_ptr r, const a_source_position& p, bool callee)
+    {
+        if (!callee && is_marked(r))
+        {
+            mention(r, p);
+        }
+    };
+    for (an_expr_node_ptr n : walked.nodes)
+    {
+        if (n->kind == enk_routine)
+        {
+            routine_reference(n->variant.routine.ptr, n->position, callees.count(n) != 0U);
+        }
+        else if (n->kind == enk_constant && n->variant.constant.ptr != nullptr)
+        {
+            const a_constant_ptr c {n->variant.constant.ptr};
+            if (c->kind == ck_address && c->variant.address.kind == abk_routine)
+            {
+                routine_reference(c->variant.address.variant.routine, n->position, false);
+            }
+        }
+    }
+}
+
 } // namespace
 
 void collect_late_errors(VerifyOutput& out)
@@ -925,6 +1182,7 @@ void collect_late_errors(VerifyOutput& out)
     reads_of_names(records, late, out);
     include_next_of_the_program(records, late);
     other_exception_specifications(records, late);
+    noreturn_functions(records, late, out.noreturn);
     std::stable_sort(late.begin(), late.end(),
                      [](const Late& a, const Late& b)
                      {

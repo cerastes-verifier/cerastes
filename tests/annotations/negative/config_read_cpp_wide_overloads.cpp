@@ -9,11 +9,11 @@
 // Pre-registered from the record, before edg-backend-B's rule was in the binary.
 #include <string>
 #include <cerastes.h>
-decltype(std::wcschr((const wchar_t*)nullptr, L'a')) a = nullptr;  // <- here
-decltype(std::wcsrchr((const wchar_t*)nullptr, L'a')) b = nullptr;  // <- here
-decltype(std::wcspbrk((const wchar_t*)nullptr, L"a")) c = nullptr;  // <- here
-decltype(std::wcsstr((const wchar_t*)nullptr, L"a")) d = nullptr;  // <- here
-decltype(std::wmemchr((const wchar_t*)nullptr, L'a', 1)) e = nullptr;  // <- here
+using std::wcschr;  // <- here
+using std::wcsrchr;  // <- here
+using std::wcspbrk;  // <- here
+using std::wcsstr;  // <- here
+using std::wmemchr;  // <- here
 
 int f(void)
     CERASTES_ENSURES(r, r == 1)

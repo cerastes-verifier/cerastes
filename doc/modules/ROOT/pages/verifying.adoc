@@ -1840,10 +1840,9 @@ preprocessor skips. An `#include` counts if the preprocessor reads that line; on
 not count. A name in the value of a `-D` is rejected if your files do not include its header at all. Include the header at the top of the file, `<cerastes.h>` for its names and `<vlibc/stdlib.h>` or `<vlibc/string.h>` for vlibc's, and none of
 this concerns you. To choose code by whether cerastes reads it, test `+__CERASTES__+`.
 
-*Known gap: a wrong program can be reported as verified.* A few unusual programs still get past this check: one that tests
-`+VLIBC_CSTDLIB+` after `<vlibc/cstdlib>` and another library header, one that defines or removes the guard of a system header around an `#include`, one
-that forms such a name by pasting while the same pieces stand elsewhere in the file, one that is given such a name with `-D` before it includes the header, and one that includes `<vlibc/stdlib.h>` or `<vlibc/string.h>` inside a namespace
-or a function: include them at the top of the file.
+cerastes also reads your program a second time the way your compiler does, without vlibc's versions of the system headers, and rejects it with the same error
+if anything of yours is different then. That finds, for example, an `#include <vlibc/stdlib.h>` inside a namespace or a function: your compiler
+declares the functions there, and cerastes had read them at the top of the file. Include these headers at the top of the file.
 
 [#keep-vpr]
 == Keeping the Viper program
@@ -2223,7 +2222,7 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   ghost sequences and ghost code that xref:annotations.adoc#sequences[Ghost sequences] and
   xref:annotations.adoc#ghost-code[Ghost code] list as rejected (`cerastes-sequence`, `cerastes-ghost`).
 * *Values computed while the program is compiled.* cerastes's front end computes constants itself, and your build may give
-  another value: `std::string().capacity()` is 22 in pass:[libc++], which cerastes reads, and 15 in pass:[libstdc++], which GCC and Clang link on Linux. So cerastes accepts a constant only where it sees what you wrote for it:
+  another value: `std::string().capacity()` is 15 in pass:[libstdc++] and 22 in pass:[libc++], and the front end is not the compiler that computes it in your build. So cerastes accepts a constant only where it sees what you wrote for it:
   a number, a character, an enumerator, a named constant, or an expression that it can judge as code. These are rejected:
 ** the value of a library function as a constant (pass:[C++]): in a `case` label, an array's size, an array's elements, an initializer, a `noexcept(...)`;
 ** a null pointer or an address that is computed, `+(int *)(sizeof(std::string) - 24)+` or `+static int *p = (sizeof(std::string) == 24) ? &a : &b;+`: write `nullptr`, `NULL` or `0`, and `&a`;
@@ -2240,17 +2239,17 @@ Where the front end computed a number and kept nothing of what was written, the 
 +
 *Known gap: a wrong program can be reported as verified* (pass:[C++]). A string or a character that touches a macro's name, `+"%"PRId64+` without a space, is one word for cerastes and two for GCC, which expands the macro and warns (`-Wliteral-suffix`): write the space.
 * *`+_Generic+` in C.* It picks an expression by a type, and compilers do not always agree on that type (the operand may be a bit-field), so it is rejected where its value is used, whatever it picks (under `sizeof` it is not: see the known gap above).
-* *The size of a class of the pass:[C++] library* (`sizeof(std::string)`, `alignof` too). cerastes reads pass:[libc++], and your build may link pass:[libstdc++], as GCC and Clang do on Linux: `std::string` has 24 bytes in the one and 32 in the other.
-  The same holds for a class of yours that has one as a member or a base. A type that is no class, such as `std::size_t`, is accepted, and so is a structure of the C library, such as `std::tm`.
-  *At least three such types are a known gap: a wrong program can be reported as verified.* `std::filesystem::perm_options`, `std::messages_base::catalog` and `std::regex_traits<char>::char_class_type` have another size in the two libraries, so `sizeof` of one, or a value that fits the type in only one of them, is not what your program has.
-  `std::streamoff` and `std::ios_base::openmode` are other types in the two, so a call can pick another overload. With `pass:[--stdlib=libstdc++]` cerastes reads the types of a program that is built with pass:[libstdc++].
+* *The size of a class of the pass:[C++] library* (`sizeof(std::string)`, `alignof` too), and that of a class of yours that has one as a member or a base. `std::string` has 32 bytes in
+  pass:[libstdc++] and 24 in pass:[libc++]; since cerastes reads the library that its success line names (<<cxx-library>>), a later version accepts it. A type that is no class, such as
+  `std::size_t` or `std::streamoff`, is accepted, and it is the type of that library: in a build with another library it can have another size, or be another type, so that a call picks another overload.
 * *Code that only one compiler runs* (pass:[C++]). GCC takes an array whose size is not a constant, and then computes the size when the program runs, also where nothing reads it
   (in `+sizeof(((int (*)[next()])p)[0][0])+` GCC calls `next` and Clang does not). So the size of an array may only be built of numbers, characters, enumerators, named constants, `sizeof` and arithmetic
   over these, wherever the array type stands; and a lambda and a GNU statement expression (`+({ ...; })+`) are rejected even where they are only measured.
 * *A computed `noexcept(...)` in a declaration* (pass:[C++]): `int f() noexcept(sizeof(int) == 4);`. The value is part of the function's type, and compilers do not always compute
   the same one (GCC and Clang know that `abs` cannot throw even where your own declaration does not say so). Write `noexcept`, `noexcept(true)` or `noexcept(false)`; a macro that stands for one of these is accepted.
-  *Known gap: a wrong program can be reported as verified.* For Clang `+__attribute__((noreturn))+` is part of a function's type too, for GCC and cerastes it is not, so a program that compares
-  two function types can pick another overload with Clang. Write `[[noreturn]]`.
+* *A function with `+__attribute__((noreturn))+`, mentioned other than in a call* (pass:[C++]): `&die`, `decltype(exit)`. For Clang the attribute is part of the function's type, for GCC it
+  is not. Calling it is accepted, and `[[noreturn]]` on a function of your own has no such difference. A variable of yours that is
+  called like such a function of a header you include (`err` and `<err.h>`) can be rejected under `sizeof`, `decltype` or between `<` and `>`: rename it.
 * *Questions about the compiler's own work:* whatever asks whether it runs at compile time, `std::is_constant_evaluated`, `if consteval` and, in C too, `+__builtin_constant_p+` and `+__builtin_object_size+`:
   a program could do one thing while it is compiled and another when it runs. The word `+__generic+`, a selection by type that only cerastes's front end knows. And the compilers' own type builtins, such as `+__remove_pointer(int *)+`: write `std::remove_pointer_t<int *>` from
   `<type_traits>`.
