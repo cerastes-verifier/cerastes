@@ -33,3 +33,24 @@ that read before the loop is asked over"); the auditor's `one_p1` is over a poin
 row is refused; the column header's hash is this one, and the paragraph above about `9a04bba8` is the run before it.
 
 Added by the orchestrator (counsel 3, point 4): **the framing rows of a binder-free `q->y` dropped** (Audit BL's plants `S/auditor-bl/v/bf_p1.vpr`, `bf_p2.vpr`; its Silicon run: the error of `negative/forall_struct_loop_binder_free.c` is lost, the file verifies): both lint clean (exit 0) on lint_viper.py 280bde25d872: the limit and its carrier stand. The sentence above that narrower plants of the converse cover are refused was measured on 7d5da089, not on 280bde25.
+
+**mutator-a2, Part A2 (lint_viper.py `6094e5c786567ca0f0b36b00e9c4ea2a7f641acead755b5522235ca527e2cf2a`, frozen `o2`, c23; files in `S/mutator-a2/carriers/`, `CERASTES_JOBS=1`).**
+
+| fault | file, planted lines (change) | test that turns red, its `expect:` | before -> after | lint |
+|---|---|---|---|---|
+| (3) `old` of a leaf's value read dropped, the clause's only `old` read of that member (`old_dropped_o2.vpr`, `plant_old.py`) | `forall_struct_old_loop_wrong`, L465-466 of `f_claims_x` | `negative/forall_struct_old_loop_wrong.c` (`claims_x`), `invariant-preserved @ L75` | L75 lost in the Silicon run | REFUSED (L465, "the old flag line .. serves no value read of it under `old` here"): no limit, no row |
+| 0082 item 11 (6): `old` dropped from one of two reads of a member under `old` in one clause that reads the member in both states (`old_one_of_two.vpr`, `plant_two.py`) | the same file, L669, L685-L687, L706 of `f_two_reads`: `old(T ? R.v_int : 0)` of the `== 1` read -> `(T ? R.v_int : 0)` wherever it stands; the `>= 0` read keeps its `old` | the same file (`two_reads`), `invariant-preserved @ L112` | L112 lost (L33 L47 L61 L75 L89 stay): carrier | clean (planted and unplanted): a limit with its carrier |
+
+**mutator-a2, the two further limits of A2 (counsel report 4 points 1 and 12; the same lint `6094e5c786567ca0f0b3`, frozen `o2`, c23; `plant_rows.py`).**
+
+| fault | file, planted lines (change) | test that turns red, its `expect:` | before -> after | lint |
+|---|---|---|---|---|
+| an `old` added to one of two current reads of a member in one clause (`old_added.vpr`) | `forall_struct_old_loop_rows_wrong`, L103-104 of `f_adds`: the second current read (`== 0`) `(T ? R.v_int : 0)` -> `old(T ? R.v_int : 0)` | `negative/forall_struct_old_loop_rows_wrong.c` (`adds`), `invariant-preserved @ L51` | L51 lost (L65 L78 stay): carrier | clean: a limit with its carrier |
+| two reads of one leaf in one clause, one current and one under `old`: the entry read's framing rows gone and the old flag line over the current read's conditions (`old_rows.vpr`; Audit OL's `a1`) | the same file, `f_raised`: L198, L234 (the framing row of the entry read, both runs) deleted, map renumbered; L214 takes L213's antecedent before `==> old(..)` | the same file (`raised`), `permission @ L65` | L65 lost (L51 L78 stay): carrier | clean: a limit with its carrier |
+
+**mutator-a2, Audit OL blocking 1 (c) and (d) (lint `6094e5c786567ca0f0b3`, frozen `o2`, c23; `plant_two_more.py`, one planted file `swaps_two_clauses.vpr`, one Silicon run).**
+
+| fault | file, planted lines (change) | test that turns red, its `expect:` | before -> after | lint |
+|---|---|---|---|---|
+| the states of the two reads of a member in one clause exchanged (`p[k].y <= old(p[k].y)` lowered as `old(p[k].y) <= p[k].y`) | `forall_struct_old_loop_rows_wrong`, L428-429 of `f_swaps` (the clause wherever it stands) | `negative/forall_struct_old_loop_rows_wrong.c` (`swaps`), `invariant-preserved @ L101` | L101 lost (L51 L65 L78 stay): carrier | clean: a limit with its carrier |
+| a second clause's entry-read rows standing over the first clause's conditions | the same file, L521, L539, L560 of `f_two_clauses` (framing rows and flag line): `k < n` -> `k < n - 1` | the same file (`two_clauses`), `permission @ L115` | L115 lost (L51 L65 L78 stay): carrier | clean: a limit with its carrier |

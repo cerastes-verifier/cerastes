@@ -11599,9 +11599,208 @@ class LeafLoopRealTests(unittest.TestCase):
         self.refused(with_head(lines[head].replace(word.group(), f" v_zz__99:{word.group(2)}")), mp, "is no `Ref` local", "no such local")
         self.refused(with_head(lines[head].replace(word.group(), word.group() + word.group())), mp, "a root has one word", "twice")
 
-    def test_old_of_a_member_waits_for_part_a2(self):
+    def test_old_around_a_flag_line_leaves_the_current_read_without_one(self):
         n = self.flags()[0]
-        self.refused(*self.edited("leaf_loop_fill", n, "==> (", "==> old("), "with Part A2 alone")
+        self.refused(*self.edited("leaf_loop_fill", n, "==> (", "==> old("), "no line of the loop asserts that it holds a value")
+
+
+class LeafOldRealTests(unittest.TestCase):
+    """Record 0082 item 9 (Part A2): `old(..)` of a member in a loop's invariant, over the lowering's own text (testdata/fq/leaf_old_*: the VIR self-test's `fqm_old_keep`, `_bool`, `_offset` and
+    `_two_types`, and the tool's text for C programs: a guarded range atom, a clause that reads old values alone, two ranges of one type, a scalar `old` beside a member).  Each twin changes one
+    thing of a clean file and is refused."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "fq"
+    FILES = ("leaf_old_keep", "leaf_old_bool", "leaf_old_offset", "leaf_old_types", "leaf_old_guard", "leaf_old_only", "leaf_old_two", "leaf_old_mixed", "leaf_old_clauses")
+    FORM = "`old(..)` in a quantifier over a member of the element is"
+    UNFRAMED = "under `old`, and no framing row"
+    NO_FLAG = "asserts that it held a value"
+    NOT_ITS_OWN = "under `old` and has no `old` flag line of its own"
+    IDLE = "serves no value read of it"
+    Y = "loc(member(loc(block_of(v_p__0), q0), 1), 0)"
+    X = "loc(member(loc(block_of(v_p__0), q0), 0), 0)"
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return [p for p in lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map") if any(w in p for w in ("decision 0061", "`forall`", "record 0082"))]
+
+    def refused(self, lines, mp, fragment, label=""):
+        found = self.problems(lines, mp)
+        self.assertTrue(any(fragment in p for p in found), (label, [p[:300] for p in found]))
+
+    def invariants(self, lines, *needles, without=()):
+        return [i for i, l in enumerate(lines) if l.strip().startswith("invariant ") and all(n in l for n in needles) and not any(n in l for n in without)]
+
+    def clause(self, lines):
+        """The clause over a member that reads it under `old` (no prior quantifier)."""
+        return next(i for i in self.invariants(lines, "invariant forall q0", "old(") if "overflow" not in lines[i])
+
+    def old_flag(self, lines, field=".d_int"):
+        return next(i for i in self.invariants(lines, "==> old(", f"{field} : false))", without=("overflow",)))
+
+    def framings(self, lines, term):
+        return [i for i, l in enumerate(lines) if l.strip().startswith("assert ") and "==> (forall q0" in l and f":: {{ {term} }}" in l and "==> (((block_of(" in l.replace("==> ((((block_of(", "==> (((block_of(")]
+
+    def edit(self, lines, n, old, new, count=1):
+        self.assertIn(old, lines[n], (old, lines[n][-600:]))
+        lines[n] = lines[n].replace(old, new) if count == 0 else lines[n].replace(old, new, count)
+
+    def old_value(self, lines, n):
+        """The span of the first `old(..)` of the line that reads a value."""
+        at = next(m.start() for m in re.finditer(r"old\(", lines[n]) if ".v_" in lines[n][m.start():lv._group_end(lines[n], m.start() + 3)])
+        return at, lv._group_end(lines[n], at + 3)
+
+    def in_old(self, lines, n, old, new):
+        at, close = self.old_value(lines, n)
+        self.assertIn(old, lines[n][at:close], (old, lines[n][at:close]))
+        lines[n] = lines[n][:at] + lines[n][at:close].replace(old, new, 1) + lines[n][close:]
+
+    def test_the_emitted_old_reads_are_clean(self):
+        for name in self.FILES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(*self.load(name)), [])
+
+    def test_the_tests_under_old_are_those_of_the_slot_against_every_requires_range_of_the_leaf(self):
+        for name, label, old, new in (
+                ("leaf_old_keep", "another object", "== block_of(p_p__0))", "== block_of(p_zz__9))"),
+                ("leaf_old_keep", "the body's copy for the parameter", "== block_of(p_p__0))", "== block_of(v_p__0))"),
+                ("leaf_old_keep", "a longer interval", "+ p_n__1))", "+ p_n__1 + 1))"),
+                ("leaf_old_keep", "the lower end moved", "<= offset_of(loc(", "< offset_of(loc("),
+                ("leaf_old_offset", "the offset dropped", "((offset_of(p_p__0) + 1) <= ", "(offset_of(p_p__0) <= "),
+                ("leaf_old_types", "another structure type's range", "block_of(p_q__1)", "block_of(p_p__0)"),
+                ("leaf_old_guard", "the atom's guard dropped", "(!(((p_p__0 == null) ? 1 : 0) != 0)) && ", ""),
+                ("leaf_old_keep", "the dummy", " : 0", " : 1")):
+            with self.subTest(label):
+                lines, mp = self.load(name)
+                if label == "another structure type's range":
+                    old, new = "offset_of(p_q__1) <= ", "offset_of(p_p__0) <= "
+                self.in_old(lines, self.clause(lines), old, new)
+                self.refused(lines, mp, self.FORM, label)
+
+    def test_one_of_two_ranges_dropped_from_the_tests_under_old_is_refused(self):
+        lines, mp = self.load("leaf_old_two")
+        n = self.clause(lines)
+        at, close = self.old_value(lines, n)
+        inner = lines[n][at + 4:close]
+        test_p, rest = inner.split(" ? ", 1)
+        read, tail = rest.split(" : (", 1)
+        self.assertIn(" ? ", tail)
+        lines[n] = lines[n][:at + 4] + f"{test_p} ? {read} : 0" + lines[n][close:]
+        self.refused(lines, mp, self.FORM)
+
+    def test_the_read_under_old_is_the_value_or_the_flag_of_the_leaf_with_its_own_dummy(self):
+        lines, mp = self.load("leaf_old_bool")
+        for n in self.invariants(lines, "v_bool : false"):
+            lines[n] = re.sub(r"v_bool : false\)", "v_bool : 0)", lines[n])
+        self.refused(lines, mp, self.FORM, "`0` for a `bool`")
+        lines, mp = self.load("leaf_old_keep")
+        self.in_old(lines, self.clause(lines), " : 0", " : false")
+        self.refused(lines, mp, self.FORM, "`false` for an integer")
+        lines, mp = self.load("leaf_old_keep")
+        self.in_old(lines, self.clause(lines), " : 0", " : null")
+        self.refused(lines, mp, self.FORM, "a pointer's `null`")
+
+    def test_old_without_a_test_or_of_another_expression_is_refused(self):
+        lines, mp = self.load("leaf_old_keep")
+        n = self.clause(lines)
+        at, close = self.old_value(lines, n)
+        lines[n] = lines[n][:at] + f"old({self.Y}.v_int)" + lines[n][close + 1:]
+        self.refused(lines, mp, self.FORM, "no test")
+        lines, mp = self.load("leaf_old_keep")
+        self.edit(lines, n, "old(", "old[lh_0](")
+        self.refused(lines, mp, self.FORM, "a labelled state")
+
+    def test_a_parameter_the_body_assigns_has_no_entry_value_read_through_its_copy(self):
+        lines, mp = self.load("leaf_old_keep")
+        at = next(i for i, l in enumerate(lines) if l.strip() == "v_p__0 := p_p__0")
+        lines.insert(at + 1, "  v_p__0 := p_p__0")
+        self.refused(lines, mp.replace("\n", "\n"), self.FORM)
+
+    def test_old_dropped_or_added_on_a_value_or_a_flag_line(self):
+        lines, mp = self.load("leaf_old_keep")
+        n = self.clause(lines)
+        at, _close = self.old_value(lines, n)
+        lines[n] = lines[n][:at] + lines[n][at + 3:]
+        self.refused(lines, mp, self.IDLE, "the value's `old` dropped, flag line and framing rows left")
+        lines, mp = self.load("leaf_old_keep")
+        self.edit(lines, self.old_flag(lines), "==> old(", "==> (")
+        self.refused(lines, mp, self.NO_FLAG, "the flag line's `old` dropped")
+        lines, mp = self.load("leaf_old_keep")
+        n = self.clause(lines)
+        close = lines[n].index(f"? {self.Y}.v_int : 0) == old(") + len(f"? {self.Y}.v_int : 0")
+        depth, start = 0, close
+        while True:
+            depth += {")": 1, "(": -1}.get(lines[n][start], 0)
+            if depth == 0:
+                break
+            start -= 1
+        lines[n] = lines[n][:start] + "old" + lines[n][start:]
+        self.refused(lines, mp, self.IDLE, "`old` added to the current value")
+
+    def test_an_old_read_has_its_own_flag_line_in_the_loop(self):
+        lines, mp = self.load("leaf_old_keep")
+        new, new_map = lm.apply(lines, mp, lm.Mutant("row-dropped", self.old_flag(lines) + 1, "", drops={self.old_flag(lines) + 1}))
+        self.refused(new.split("\n"), new_map, self.NO_FLAG)
+        lines, mp = self.load("leaf_old_only")
+        n = self.old_flag(lines, ".d_bool")
+        new, new_map = lm.apply(lines, mp, lm.Mutant("row-dropped", n + 1, "", drops={n + 1}))
+        self.refused(new.split("\n"), new_map, self.NO_FLAG)
+
+    def test_an_old_flag_line_is_asked_over_what_its_framing_row_is_asked_over(self):
+        for name in ("leaf_old_keep", "leaf_old_guard"):
+            with self.subTest(name):
+                lines, mp = self.load(name)
+                n = self.old_flag(lines)
+                self.edit(lines, n, ") ==> old(", " && (q0 > 0)) ==> old(")
+                self.refused(lines, mp, "old flag line of", name)
+
+    def test_each_clause_that_reads_an_old_value_has_its_own_old_flag_line(self):
+        lines, mp = self.load("leaf_old_clauses")
+        last = self.invariants(lines, "invariant forall q0", "old(", without=("overflow",))[-1]
+        flags = [i for i in self.invariants(lines, "==> old(", ".d_int : false))") if i < last]
+        drops = {i + 1 for i in flags if i > self.invariants(lines, "invariant forall q0", "old(", without=("overflow",))[0]}
+        self.assertEqual(len(drops), 2)
+        new, new_map = lm.apply(lines, mp, lm.Mutant("row-dropped", min(drops), "", drops=drops))
+        self.refused(new.split("\n"), new_map, self.NOT_ITS_OWN)
+
+    def test_an_old_read_has_a_framing_row_in_each_run(self):
+        lines, mp = self.load("leaf_old_only")
+        rows = self.framings(lines, self.X)
+        head = next(i for i, l in enumerate(lines) if l.strip().startswith("while "))
+        for label, gone in (("before the loop", [i for i in rows if i < head]), ("at the end of the body", [i for i in rows if i > head])):
+            with self.subTest(label):
+                drops = {i + 1 for i in gone}
+                self.assertTrue(drops, label)
+                new, new_map = lm.apply(lines, mp, lm.Mutant("row-dropped", min(drops), "", drops=drops))
+                self.refused(new.split("\n"), new_map, self.UNFRAMED, label)
+
+    def test_a_row_over_the_places_of_the_loop_alone_frames_no_old_read_and_one_over_requires_alone_no_current_one(self):
+        lines, mp = self.load("leaf_old_keep")
+        rows = set(self.framings(lines, self.Y))
+        places = self.invariants(lines, "acc(", ".v_int)") + self.invariants(lines, "acc(", ".d_int)")
+        for i in places:
+            self.edit(lines, i, "+ p_n__1))", "+ p_n__1 - 1))")
+        self.refused(lines, mp, "no framing row before the loop is its read's", "a current read over rows the loop's places do not give")
+        for i in rows:
+            self.edit(lines, i, "+ p_n__1))", "+ p_n__1 - 1))")
+        self.refused(lines, mp, self.UNFRAMED, "an old read over rows that are not the `requires` ranges")
+
+    def test_the_two_leaves_of_a_read_under_old_are_not_each_others(self):
+        for name, one, other in (("leaf_old_keep", self.Y, self.X), ("leaf_old_bool", self.X, self.Y)):
+            with self.subTest(name):
+                lines, mp = self.load(name)
+                self.in_old(lines, self.clause(lines), one + ".v_", other + ".v_")
+                self.refused(lines, mp, "record 0082", name)
+
+    def test_old_stands_in_no_check(self):
+        lines, mp = self.load("leaf_check_writes")
+        n = next(i for i, l in enumerate(lines) if l.strip().startswith("assert forall q0") and ".v_" in l and "acc(" not in l)
+        at = lines[n].rindex(".v_")
+        start = lines[n].rindex("loc(member(", 0, at)
+        end = at + re.match(r"\.v_[\w$']+", lines[n][at:]).end()
+        lines[n] = lines[n][:start] + "old(" + lines[n][start:end] + ")" + lines[n][end:]
+        self.refused(lines, mp, "stands in no `check`")
 
 
 class LeafWfTests(unittest.TestCase):

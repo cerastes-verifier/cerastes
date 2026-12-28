@@ -464,7 +464,7 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            # record 0082 items 3, 4 and 11: a framing row of a leaf class (its test, its site, its own leaf's set first) and the type witness of the `__wf` head
            "fq-leaf-frame-test", "fq-leaf-frame-site", "fq-leaf-frame-order", "fq-leaf-wf-witness",
            # record 0082 items 2, 4 and 11 (5) (Part F1b): the rows of a loop and of a `check` over a member of the element
-           "fq-leaf-loop-test", "fq-leaf-loop-row", "fq-leaf-loop-flag", "fq-leaf-loop-bound", "fq-leaf-check-flag", "fq-leaf-check-reach", "fq-leaf-cover",
+           "fq-leaf-loop-test", "fq-leaf-loop-row", "fq-leaf-loop-flag", "fq-leaf-loop-bound", "fq-leaf-check-flag", "fq-leaf-check-reach", "fq-leaf-cover", "fq-leaf-old",
            "loop-test-dropped",
            # record 0081 (M4.5e1f): the least statement; no slice below names these, `LEAST_CLASSES` takes them by their prefix
            "least-guard-dropped", "least-guard-weak", "least-bound-op", "least-witness-op", "least-witness-range", "least-witness-field", "least-inner-bound", "least-split",
@@ -4598,6 +4598,76 @@ _FQ_LEAF_GHOST = re.compile(r"(?P<stem>hvq_[\w$']+?__p_[\w$']*?__[0-9]+)(?P<step
 _FQ_LEAF_WORD = re.compile(r"(?P<type>struct_[0-9]+_[A-Za-z0-9_]+)=(?P<leaves>[0-9_]+:[\w$']+(?:,[0-9_]+:[\w$']+)*)")
 
 
+def _fq_close(text: str, start: int) -> int:
+    """The index of the `)` matching the `(` at `start`, or -1."""
+    depth = 0
+    for i in range(start, len(text)):
+        depth += {"(": 1, ")": -1}.get(text[i], 0)
+        if depth == 0:
+            return i
+    return -1
+
+
+def _fq_old_mutants(lines: list[str], add: "Callable") -> None:
+    """Record 0082 item 9 (Part A2): the reads under `old(..)` of a member in a loop's invariant, and the framing rows they stand on: an `old` dropped or added on a value or a flag, the tests or the
+    dummy of the read under it changed, one of two tests dropped, the old flag line dropped, every copy of a framing row of a run dropped."""
+    meth = ""
+    for n, line in enumerate(lines, start=1):
+        if (h := _FQ_HEAD.match(line)) is not None:
+            meth = h.group("name")
+            continue
+        if meth.endswith("__wf") or "forall q" not in line:
+            continue
+        stripped = line.strip()
+        if stripped.startswith("assert ") and " ==> (((block_of(" in line.replace("((((block_of(", "(((block_of(") and n > 1 and lines[n - 2].strip() == stripped:
+            # two identical rows of one run (the current read's and the read's under `old`): all of them gone
+            group = {n - 1, n}
+            if not (n < len(lines) and lines[n].strip() == stripped):
+                add("fq-leaf-old", n, f"{meth}: every copy of a framing row of a run dropped", drops=group)
+            continue
+        if not stripped.startswith("invariant "):
+            continue
+        cut = line.rfind("forall q")
+        spans: list[tuple[int, int, str]] = []  # (the `old(`, its `)`, the term read under it)
+        for m in re.finditer(r"(?<![\w$'])old\(", line[cut:]):
+            at = cut + m.start()
+            close = _fq_close(line, at + 3)
+            term = None if close < 0 else _FQ_LOOP_TERM.search(line[at:close])
+            if term is not None:
+                spans.append((at, close, term.group(0)))
+        twin = sum(1 for other in lines if other.strip() == stripped) > 1
+        read_old = [t for _a, _c, t in spans]
+        for at, close, term in spans:
+            inner = line[at + 4:close]
+            outer_flag = line[:at].rstrip().endswith("==>")
+            if read_old.count(term) == 1 and not (twin and outer_flag):
+                add("fq-leaf-old", n, f"{meth}: an `old` dropped from a read", {n: line[:at] + line[at + 3:]})
+
+            def put(new: str, what: str) -> None:
+                add("fq-leaf-old", n, f"{meth}: {what}", {n: line[:at + 4] + new + line[close:]})
+            if "<= offset_of(loc(" in inner:
+                put(inner.replace("<= offset_of(loc(", "< offset_of(loc(", 1), "the lower end of a test under `old` moved")
+            if (base := re.search(r"== block_of\((?P<p>[\w$']+)\)\)", inner)) is not None:
+                put(inner.replace(base.group(0), "== block_of(p_zz__97))", 1), "a test under `old` against another object")
+            if inner.endswith(" : 0"):
+                put(inner[:-1] + "1", "the dummy of a read under `old` changed")
+            elif inner.endswith(" : false"):
+                put(inner[:-5] + "true", "the dummy of a read under `old` changed")
+            depth = 0
+            for i, ch in enumerate(inner):
+                depth += {"(": 1, ")": -1}.get(ch, 0)
+                if depth == 0 and inner.startswith(" : (", i + 1):
+                    deeper = i + 4
+                    end = _fq_close(inner, deeper)
+                    if end >= 0 and " ? " in inner[deeper:end]:
+                        dummy = "false" if inner[:end].endswith("false") else "0"
+                        put(inner[:deeper] + dummy + inner[end + 1:], "one of the tests under `old` dropped")
+                    break
+        # an `old` added: a flag line of the current state read at the entry
+        if (flag := re.search(r" ==> (?P<body>\(\(.* \? loc\(member\(.*\.d_[\w$']+ : false\))\)$", line)) is not None and "old(" not in line[flag.start():] and not twin:
+            add("fq-leaf-old", n, f"{meth}: an `old` put around a flag line's read", {n: line[:flag.start("body")] + "old" + line[flag.start("body"):]})
+
+
 def _fq_step(chain: str, other: int) -> str | None:
     """`chain` with the last member number (the leaf's) replaced by `other`, or None if it is `other` already."""
     found = list(re.finditer(r", (?P<k>0|[1-9][0-9]*)\), 0\)", chain))
@@ -4737,6 +4807,8 @@ def fq_leaf_row_mutants(lines: list[str], classes: frozenset[str], map_text: str
             n -= 1
         if own_lines and "forall q" in lines[clause - 1]:
             add("fq-leaf-loop-flag", clause, "every flag and bound line of one clause dropped", drops=own_lines)
+
+    _fq_old_mutants(lines, add)
 
     meth = ""
     for n, line in enumerate(lines, start=1):

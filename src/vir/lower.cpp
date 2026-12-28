@@ -17792,25 +17792,21 @@ private:
     // An element read in the body of a quantifier in a loop invariant (Inv) or a `check` (None), record 0061 items 9 and 10.  A read the binder indexes is the cell at the absolute slot of its
     // class's binder; its obligations are tagged with the class and `forall_expr` quantifies them (an invariant: `inv_reads_` carries the framing; a check: `fq_check_rows`).  In an invariant a read the
     // binder does not index is the plain invariant read over the site's own expressions; in a check `check_program` refuses one.
-    // `cerastes_old(a[k])` under a binder in a loop invariant (record 0065 item 14, decided in session 4): the read's value in Viper's unlabeled `old(...)`, the method's entry state.  Only the shape
-    // `Deref(ElemAddr(ForallArg, Bound))` of the quantifier's body reaches here (check_program accepts nothing else); anything else is an internal error, never the plain read (that would make
-    // `a[k] == old(a[k])` a tautology)
+    // `cerastes_old(a[k])` under a binder in a loop invariant (record 0065 item 14, decided in session 4), and of a member of the element, `cerastes_old(a[k].m)` (record 0082 item 9): the read's value in
+    // Viper's unlabeled `old(...)`, the method's entry state.  Only the shape `Deref(ElemAddr(ForallArg, Bound))` of the quantifier's body, with member steps over the element address or without, reaches here
+    // (check_program accepts nothing else); anything else is an internal error, never the plain read (that would make `a[k] == old(a[k])` a tautology)
     LV old_in_invariant(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
         const Expr* read {e.a};
         const Expr* addr {read != nullptr && read->kind == Expr::Kind::Deref ? read->a : nullptr};
-        if (addr != nullptr && fq_member_leaf(fq_binder_class(*addr)))
-        {
-            internal_error(e.loc, "old_in_invariant: the entry value of a member under a quantifier's binder reached "
-                                  "lowering (record 0082 item 9)");
-            return {inv_dummy(e.type), {}};
-        }
-        if (fq_ == nullptr || addr == nullptr || addr->kind != Expr::Kind::ElemAddr || addr->b == nullptr ||
-            addr->b->kind != Expr::Kind::Bound || fq_binder_class(*addr).cls < 0 || read->type.is_struct())
+        const Expr* const element {addr != nullptr ? fq_element_address(addr) : nullptr};
+        if (fq_ == nullptr || element == nullptr || element->kind != Expr::Kind::ElemAddr || element->b == nullptr ||
+            element->b->kind != Expr::Kind::Bound || fq_binder_class(*addr).cls < 0 || read->type.is_struct() ||
+            (element != addr && read->type.is_ptr()))
         {
             internal_error(
                 e.loc,
-                "`old` in a loop invariant other than the entry value of one element `a[k]` under a quantifier's binder reached lowering (record 0065 item 14)");
+                "`old` in a loop invariant other than the entry value of one element `a[k]`, or of a `bool` or integer member of it, under a quantifier's binder reached lowering (record 0082 item 9)");
             return {inv_dummy(e.type), {}};
         }
         const bool saved {fq_old_};
@@ -17828,10 +17824,29 @@ private:
         return r;
     }
 
+    // Record 0065 item 14, record 0082 item 9: the roots of an entry read, a parameter the function never assigns and whose address it never takes.  In a loop invariant `p` is the parameter's local copy
+    // and the entry read takes the slot at its CURRENT value: for an assigned one that is no entry value of the element
+    bool entry_root(const Expr& root) const
+    {
+        if (root.kind != Expr::Kind::Local || root.var == nullptr || root.var->address_taken)
+        {
+            return false;
+        }
+        for (size_t k {0U}; k < fn_.f->params.size(); ++k)
+        {
+            if (fn_.f->param_var(static_cast<int>(k)) == root.var)
+            {
+                return fn_.assigned_params.count(static_cast<int>(k)) == 0U;
+            }
+        }
+        return false;
+    }
+
     // The entry places (record 0065 item 14, amended after audit A4 issue 1): the function's `requires` range atoms over its formals, each a place of scalars of the field `sfx`, assigned
     // formal or not (the formal never moves: Viper's parameter is the entry value).  Nothing of the loop is in them: their bases, counts, offsets and guards read no heap.  A range over
-    // structures, rows or matrices, an array part, a global's atom and a cell atom are no entry place (an entry read owned at entry only through one is a listed false alarm, fail closed)
-    std::vector<RangePlace> entry_range_places(const std::string& sfx)
+    // structures, rows or matrices, an array part, a global's atom and a cell atom are no entry place (an entry read owned at entry only through one is a listed false alarm, fail closed).
+    // For the leaf of a structure element (`st` not null, record 0082 item 9) the places are the ranges over `st` instead: each holds every leaf of its elements, and its test is on the element's slot
+    std::vector<RangePlace> entry_range_places(const std::string& sfx, const StructType* st)
     {
         std::vector<RangePlace> out;
         const FnAtoms& fa {atoms_of(*fn_.f)};
@@ -17846,7 +17861,9 @@ private:
                 continue;
             }
             const Type& el {site_pointee(site)};
-            if (el.is_struct() || el.is_array() || is_row(el) || is_matrix(el) || elem_cell_suffix(el) != sfx)
+            if (st != nullptr
+                    ? !el.is_struct() || el.struct_type != st
+                    : el.is_struct() || el.is_array() || is_row(el) || is_matrix(el) || elem_cell_suffix(el) != sfx)
             {
                 continue;
             }
@@ -17865,23 +17882,29 @@ private:
             rp.guard = site_guard(site, env);
             rp.owns = site.atom->atom == AtomKind::OwnsRange;
             rp.text = site_text(site);
-            rp.element = el;
-            rp.sfx = use_cell_type(el);
-            rp.cmp = elem_cell_suffix(el);
+            if (st == nullptr)
+            {
+                rp.element = el;
+                rp.sfx = use_cell_type(el);
+                rp.cmp = elem_cell_suffix(el);
+            }
             out.push_back(std::move(rp));
         }
         return out;
     }
-    // The entry read of `a[k]` under a quantifier's binder in a loop invariant (record 0065 item 14, amended): the value, the flag and the framing over the entry places only, the value and the flag
+    // The entry read of `a[k]`, or of the leaf `leaf` of the structure `st` of that element (`p.e` the element's slot; record 0082 item 9), under a quantifier's binder in a loop invariant (record 0065 item 14, amended): the value, the flag and the framing over the entry places only, the value and the flag
     // in Viper's unlabeled `old(...)` (the method's entry state).  The hit tests read no heap, so `old(hit ? read : dummy)` is `hit ? old(read) : dummy`, and the framing is the same at the loop's
     // entry and at every head.  The framing row (`permission`, the obligation line "OLDFRAME") is `inv_framing_any` of the read's `eframe`; the flag line is guarded by it, as `frame_flag_line` guards
     // the plain read's
-    LV inv_entry_read(const Expr& e, const LV& p, const std::string& text, const E& guard, const Deps& gdep, Full& full)
+    LV inv_entry_read(const Expr& e, const LV& p, const StructType* st, const std::vector<int>& leaf,
+                      const std::string& text, const E& guard, const Deps& gdep, Full& full)
     {
         const Type& t {e.type};
-        const E read {cell_value(p.e, t)};
-        const E flag_read {cell_flag(p.e, t)};
-        const std::vector<RangePlace> places {entry_range_places(cell_suffix(t))};
+        // what is read: the element's slot, or the receiver of its leaf
+        const E cell {chain_ref(p.e, leaf)};
+        const E read {cell_value(cell, t)};
+        const E flag_read {cell_flag(cell, t)};
+        const std::vector<RangePlace> places {entry_range_places(cell_suffix(t), st)};
         E v {inv_dummy(t)};
         E f {low::bool_lit(false)};
         E any;
@@ -17893,7 +17916,14 @@ private:
             any = any ? low::bin(low::BinOp::Or, hit, any) : hit;
         }
         InvRead r;
-        r.ptr = p.e;
+        r.ptr = cell;
+        if (!leaf.empty())
+        {
+            r.slot = p.e;
+            r.leaf_st = st;
+            r.leaf = leaf;
+            r.fq_leaf = fq_ != nullptr ? fq_->cur_leaf : -1;
+        }
         r.type = t;
         r.loc = e.loc;
         r.text = text;
@@ -17920,8 +17950,8 @@ private:
         const std::vector<int> leaf {
             fq_member_leaf(at) ? fq_->classes[static_cast<size_t>(cls)].leaves[static_cast<size_t>(at.leaf)].path
                                : std::vector<int> {}};
-        // (an entry read of a member is stopped in `old_in_invariant`; here too, so that it is never taken for the entry read of a scalar)
-        if (entry && (cls < 0 || !leaf.empty() || cmode_ != CMode::Inv ||
+        // (an entry read of a pointer member is stopped in `old_in_invariant`; here too)
+        if (entry && (cls < 0 || (!leaf.empty() && e.type.is_ptr()) || cmode_ != CMode::Inv ||
                       is_named_array(*fq_->roots[static_cast<size_t>(fq_->classes[static_cast<size_t>(cls)].arg)])))
         {
             internal_error(
@@ -17978,6 +18008,13 @@ private:
         const Expr& arg {*fq_->roots[static_cast<size_t>(cl.arg)]};
         const E bv {fq_->args[static_cast<size_t>(cl.arg)].e};
         const bool named {is_named_array(arg)};
+        if (entry && !entry_root(arg))
+        {
+            internal_error(
+                e.loc,
+                "an entry read (`old`) in a loop invariant through a pointer that is no parameter the function never assigns or takes the address of reached lowering (record 0065 item 14)");
+            return {inv_dummy(e.type), {}};
+        }
         const StructType* const st {leaf.empty() ? nullptr : fq_elem_struct(arg)};
         if (!leaf.empty() && (st == nullptr || (cmode_ == CMode::None && e.type.is_ptr())))
         {
@@ -18017,7 +18054,7 @@ private:
             if (entry)
             {
                 // record 0065 item 14 (amended, audit A4 issue 1): the entry value over the ENTRY places, never over the loop's
-                return inv_entry_read(e, LV {slot, idx.dep}, text, guard, gdep, full);
+                return inv_entry_read(e, LV {slot, idx.dep}, st, leaf, text, guard, gdep, full);
             }
             const size_t reads_before {inv_reads_.size()};
             const size_t obls_before {full.obls.size()};

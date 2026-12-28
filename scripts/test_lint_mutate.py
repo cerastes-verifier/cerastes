@@ -435,7 +435,9 @@ class FqClassTests(unittest.TestCase):
              # Part F1b: the rows of loops and `check`s
              "fq/leaf_loop_fill.vpr", "fq/leaf_loop_local.vpr", "fq/leaf_loop_global.vpr", "fq/leaf_loop_arrow.vpr", "fq/leaf_loop_places.vpr", "fq/leaf_loop_types.vpr", "fq/leaf_loop_pairs.vpr",
              "fq/leaf_loop_nested.vpr", "fq/leaf_loop_guard.vpr", "fq/leaf_loop_unheld.vpr", "fq/leaf_loop_noatom.vpr", "fq/leaf_loop_noatom_guard.vpr", "fq/leaf_loop_cell.vpr", "fq/leaf_loop_sites.vpr", "fq/leaf_check_writes.vpr", "fq/leaf_check_alias.vpr", "fq/leaf_check_heap.vpr", "fq/leaf_check_global.vpr",
-             "fq/leaf_check_two_reads.vpr", "fq/leaf_loop_two_clauses.vpr", "fq/leaf_loop_two_places.vpr", "fq/leaf_loop_held_sibling.vpr", "fq/leaf_loop_two_arrays.vpr", "fq/leaf_loop_one_cell.vpr", "fq/leaf_loop_unheld_clauses.vpr")
+             "fq/leaf_check_two_reads.vpr", "fq/leaf_loop_two_clauses.vpr", "fq/leaf_loop_two_places.vpr", "fq/leaf_loop_held_sibling.vpr", "fq/leaf_loop_two_arrays.vpr", "fq/leaf_loop_one_cell.vpr", "fq/leaf_loop_unheld_clauses.vpr",
+             # Part A2: the reads under `old` in a loop invariant
+             "fq/leaf_old_keep.vpr", "fq/leaf_old_bool.vpr", "fq/leaf_old_offset.vpr", "fq/leaf_old_types.vpr", "fq/leaf_old_guard.vpr", "fq/leaf_old_only.vpr", "fq/leaf_old_two.vpr", "fq/leaf_old_mixed.vpr")
 
     def read(self, name):
         path = self.DATA / name
@@ -457,15 +459,15 @@ class FqClassTests(unittest.TestCase):
             out.append((mut, problems(new, new_map) - base))
         return out
 
-    def test_the_classes_are_the_forty_one_of_record_0082(self):
+    def test_the_classes_are_the_forty_two_of_record_0082(self):
         self.assertEqual(sorted(lm.FQ_CLASSES), sorted(["fq-read-root", "fq-read-slot", "fq-read-member-index", "fq-read-leaf", "fq-read-crossed", "fq-read-field", "fq-free-receiver",
                                                         "fq-wf-slot-root", "fq-ghost-suffix", "fq-ghost-root", "fq-trigger-root", "fq-false-guard", "fq-false-prior", "fq-true-consequent",
                                                         "fq-false-consequent", "fq-false-condition", "fq-cover-moved", "fq-leaf-read", "fq-leaf-trigger", "fq-leaf-binder-member",
                                                         "fq-leaf-field", "fq-leaf-set-dropped", "fq-leaf-set-merged", "fq-leaf-set-crossed", "fq-leaf-table", "fq-leaf-table-dropped",
                                                         "fq-leaf-ghost", "fq-leaf-tie", "fq-leaf-fact-c", "fq-leaf-fact-d",
                                                         "fq-leaf-frame-test", "fq-leaf-frame-site", "fq-leaf-frame-order", "fq-leaf-wf-witness",
-                                                        "fq-leaf-loop-test", "fq-leaf-loop-row", "fq-leaf-loop-flag", "fq-leaf-loop-bound", "fq-leaf-check-flag", "fq-leaf-check-reach", "fq-leaf-cover"]))
-        self.assertEqual(len(lm.FQ_CLASSES), 41)
+                                                        "fq-leaf-loop-test", "fq-leaf-loop-row", "fq-leaf-loop-flag", "fq-leaf-loop-bound", "fq-leaf-check-flag", "fq-leaf-check-reach", "fq-leaf-cover", "fq-leaf-old"]))
+        self.assertEqual(len(lm.FQ_CLASSES), 42)
         self.assertTrue(lm.FQ_CLASSES <= set(lm.CLASSES))
 
     def test_every_class_has_a_mutant_and_the_lint_refuses_every_one(self):

@@ -41,3 +41,8 @@ Viper the lowering wrote at M4.5e3 session 3 (Part F1b, the same in loop invaria
 - leaf_loop_unheld_clauses.vpr: the tool's text for a C program with two clauses over a member that no place holds (a global array without `reads`; the first clause over no element, the second
   over two), so that each clause has its own rows and the second read's framing rows hold the first's dummy.
 - leaf_loop_sites.vpr: the tool's text for tests/memory/forall_struct_loop_sites.c (C23): cell places of a global structure's atom and of an atom behind a loaded pointer.
+- leaf_old_keep.vpr, leaf_old_bool.vpr, leaf_old_offset.vpr, leaf_old_types.vpr: the VIR self-test's `fqm_old_keep`, `_bool`, `_offset` and `_two_types` (record 0082 item 9, Part A2): `old(..)` of a member
+  in a loop invariant, beside a current read of it; a `bool` leaf; a range at an offset; two ranges of two structure types.
+- leaf_old_guard.vpr, leaf_old_only.vpr, leaf_old_two.vpr, leaf_old_mixed.vpr, leaf_old_clauses.vpr: the tool's text for C programs (maps' paths cut): a guarded range atom (`p == NULL ||
+  owns_range(p, n)`); a clause that reads members under `old` alone; two ranges of one structure type, so that the tests under `old` are two; a scalar `old(a[k])` beside a member; two clauses
+  that each read `old` of one member.

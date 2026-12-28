@@ -12624,7 +12624,8 @@ private:
         return false;
     }
     // Record 0065 item 14 (D3, decided in session 4): `old(e)` in the body of a quantifier of a loop invariant, where `e` is exactly the read `a[k]`, `Deref(ElemAddr(ForallArg, Bound))`, of a scalar,
-    // and the quantifier's argument for `a` is a pointer PARAMETER of the verified function that the function never assigns and never takes the address of, and whose `requires` holds a range
+    // or (record 0082 item 9) of a member of the element, `a[k].m...`: member steps over that element address to a `bool` or integer leaf of a structure the quantifier reads members of
+    // (`forall_member_read`); a pointer leaf has its own text.  The quantifier's argument for `a` is a pointer PARAMETER of the verified function that the function never assigns and never takes the address of, and whose `requires` holds a range
     // atom.  Why: in the loop the invariant names the parameter by its local, so Viper's unlabeled `old(...)` of a read through it is the entry value of `a[k]` only while that local still holds
     // the entry pointer (an ensures names the immutable formal, which is why record 0061 item 12 lets it take an assigned parameter); the encoder meets the invariant before the body's
     // assignments, so the test is made here.  Another shape keeps the message of an `old` that is not in an `ensures`; the right shape through anything but such a parameter (a local pointer, a named array, a parameter the function assigns or takes the address of, one whose `requires` holds no range atom) has one text naming M8.  Returns whether the node may go on to be checked as an `old`.
@@ -12632,15 +12633,25 @@ private:
     {
         const Expr* read {e.a};
         const Expr* addr {read != nullptr && read->kind == Expr::Kind::Deref ? read->a : nullptr};
-        if (addr == nullptr || addr->kind != Expr::Kind::ElemAddr || addr->a == nullptr ||
-            addr->a->kind != Expr::Kind::ForallArg || addr->a->bound_id != cur_forall_->bound_id ||
-            addr->b == nullptr || addr->b->kind != Expr::Kind::Bound || addr->b->bound_id != cur_forall_->bound_id ||
-            read->type.is_struct() || read->type.is_array())
+        // the element address under the member steps; a read of the element itself has none
+        const Expr* element {member_chain_root(addr)};
+        const bool member {element != addr};
+        if (element == nullptr || element->kind != Expr::Kind::ElemAddr || element->a == nullptr ||
+            element->a->kind != Expr::Kind::ForallArg || element->a->bound_id != cur_forall_->bound_id ||
+            element->b == nullptr || element->b->kind != Expr::Kind::Bound ||
+            element->b->bound_id != cur_forall_->bound_id || read->type.is_struct() || read->type.is_array() ||
+            (member && !forall_member_read(*read, Ctx::Annot)))
         {
             err(e.loc, "`old` outside an `ensures`");
             return false;
         }
-        const int index {addr->a->arg_index};
+        if (member && read->type.is_ptr())
+        {
+            err(e.loc,
+                "`cerastes_old` of a pointer member under a quantifier in a loop invariant: the entry value of a `bool` or integer member, `cerastes_old(p[k].m)`, is the one read there (record 0082 item 9; M8)");
+            return false;
+        }
+        const int index {element->a->arg_index};
         if (index < 0 || static_cast<size_t>(index) >= cur_forall_->args.size() ||
             cur_forall_->args[static_cast<size_t>(index)] == nullptr)
         {
@@ -12659,9 +12670,10 @@ private:
                 }
             }
         }
-        // the read has the accepted shape; the pointer it goes through must be a parameter the function never assigns or takes the address of, whose range its `requires` owns (one text for each way it is not)
+        // the read has the accepted shape; the pointer it goes through must be a parameter the function never assigns or takes the address of, whose range (for a member: a range over
+        // structures) its `requires` owns (one text for each way it is not)
         if (param < 0 || arg.var->address_taken || assigned_params(*fn_).count(param) != 0U ||
-            !holds_range_on(*fn_, param))
+            !(member ? holds_struct_range_on(*fn_, param) : holds_range_on(*fn_, param)))
         {
             const std::string spelled {!arg.c_text.empty() ? arg.c_text
                                        : (arg.kind == Expr::Kind::Local && arg.var != nullptr)

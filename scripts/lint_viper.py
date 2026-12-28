@@ -225,7 +225,11 @@ status 1) on:
   `check`'s flag row over what the `wildcard` row of its `d` field is.  For every leaf term whose value an invariant line reads: a framing row of each run whose first set is that term, a flag line, and for a
   named array a bound line.  A `check`'s rows (the run of `assert`s that ends at the row the map gives `this `check` may not hold`): the flag row of every leaf term a later row reads, and no heap
   read in the antecedent of the null, liveness, bound, `wildcard` and flag rows.  A literal `false` that an unframed read's dummy leaves is admitted only beside the row that reports it
-  (`_false_covered_by`).  `old(..)` of a member there comes with Part A2;
+  (`_false_covered_by`).
+* record 0082 item 9, Part A2 (`LeafRows`): in a loop, a member read under `old(..)` is `old(T ? R.v_<t> : 0|false)` or `old(T ? R.d_<t> : false)`, `T` the printed tests of the slot against every
+  `requires` range of a parameter that holds the leaf (`_old_form_problem`), the root a parameter or its copy assigned once.  Such a read has its framing row in both runs (tests of `requires`
+  sites alone, `_entry_framing`), its own `old` flag line since the clause before it, asked over that row; in such a clause every flag line since the clause before it serves a value read of its
+  own state.  A row or flag line of the current state serves no `old` read, nor the reverse (over a range of a parameter the two framing rows are one text).  A `check` holds no `old`;
 * the Viper functions of the `pure` functions of decision 0062 item 12 (M4.5e1d): a top-level `function` whose name starts `pf_` is `pf_<name>__<id>`
   (the pattern is `PF_NAME`, one line), bodied, with exactly one `decreases` line (a measure, or empty for a function that does not apply itself;
   `_` and `*` stay refused by the termination rules); its `ensures` hold no `acc`, `perm`, `old`, `forperm`, `inhale` or `assume`, nor its body; every
@@ -19574,11 +19578,72 @@ def _leaf_quants(rest: str) -> list[LeafQuant]:
     return out
 
 
-def _value_reads(quant: LeafQuant) -> set[str]:
-    """The leaf trigger terms whose value the quantifier reads: a `.v_<t>` at the term that is no permission."""
+# `old(..)`, the state of the method's entry (a loop's `old[lh_0](..)` is another word)
+OLD_CALL_RE = re.compile(r"(?<![\w$'])old\s*\(")
+
+
+def _split_old(text: str) -> tuple[str, list[str]]:
+    """(`text` with each `old(..)` cut out, `@old` in its place; what stood inside each)."""
+    out: list[str] = []
+    inners: list[str] = []
+    i = 0
+    while (m := OLD_CALL_RE.search(text, i)) is not None:
+        close = _group_end(text, m.end() - 1)
+        if close < 0:
+            break
+        out += [text[i:m.start()], "@old"]
+        inners.append(text[m.end():close])
+        i = close + 1
+    out.append(text[i:])
+    return "".join(out), inners
+
+
+def _dummy_chain(text: str) -> tuple[str, list[str], str] | None:
+    """(`R.<field>`, the tests, the dummy) of `T1 ? R.f : (T2 ? R.f : .. : D)`, every arm the same read and `D` the literal `0` or `false`, else None."""
+    text = _strip_wrap(text)
+    parts = _split_top(text, "?")
+    if len(parts) < 2:
+        return None
+    cond = parts[0]
+    arms = _split_top(text[len(cond) + 1:], ":")
+    if len(arms) != 2:
+        return None
+    hit, rest = _squash(_strip_wrap(arms[0])), _strip_wrap(arms[1])
+    if rest in ("0", "false"):
+        return hit, [cond], rest
+    deeper = _dummy_chain(rest)
+    if deeper is None or deeper[0] != hit:
+        return None
+    return hit, [cond, *deeper[1]], deeper[2]
+
+
+def _old_flag(consequent: str) -> str | None:
+    """`R` of the old flag line's consequent `old(T ? R.d_<t> : false)` (the whole consequent one `old`), else None."""
+    residual, inners = _split_old(_strip_wrap(consequent))
+    if residual != "@old" or len(inners) != 1:
+        return None
+    chain = _dummy_chain(inners[0])
+    if chain is None or chain[2] != "false":
+        return None
+    m = re.fullmatch(r"(?P<r>.+)\.d_[\w$']+", chain[0])
+    return None if m is None else m.group("r")
+
+
+def _old_reads(quant: LeafQuant) -> set[str]:
+    """The leaf trigger terms whose value the quantifier reads under `old(..)`."""
     out = set()
     for text in (quant.antecedent, quant.consequent):
-        squashed = _squash(text)
+        for inner in _split_old(text)[1]:
+            squashed = _squash(inner)
+            out.update(term for term, t in quant.terms.items() if t.path and re.search(rf"(?<![\w$']){re.escape(term)}\.v_", squashed))
+    return out
+
+
+def _value_reads(quant: LeafQuant) -> set[str]:
+    """The leaf trigger terms whose value the quantifier reads in the current state: a `.v_<t>` at the term that is no permission, outside every `old(..)`."""
+    out = set()
+    for text in (quant.antecedent, quant.consequent):
+        squashed = _squash(_split_old(text)[0])
         for term, t in quant.terms.items():
             if t.path and re.search(rf"(?<!acc\()(?<![\w$']){re.escape(term)}\.v_", squashed):
                 out.add(term)
@@ -19617,6 +19682,8 @@ class FramingRow(NamedTuple):
     prior: frozenset[str]
     antecedent: frozenset[str]
     test: frozenset[str]  # the conjuncts of its consequent: the tests of the slot, or `false`
+    current: bool  # over the places of this loop: it serves a read of the current state
+    old: bool  # over `requires` sites, in a loop that reads this leaf under `old`: it serves such a read (a range over a parameter: the same text as the current row)
 
 
 class LeafRows:
@@ -19637,6 +19704,9 @@ class LeafRows:
             if (m := re.match(rf"^\s*(?P<v>eb_[\w$']+)\s*:=\s*.+\.v_ptr_(?P<t>struct_[0-9]+_[A-Za-z0-9_]+)\s*$", src.code[n - 1])) is not None:
                 self.place_types[m.group("v")] = m.group("t")
         self.table = struct_leaf_table(src, d)
+        # record 0082 item 9 (Part A2): what may frame a read under `old`, the `requires` ranges over a parameter
+        self.entry_sites = [s for s in method_leaf_sites(src, d) if s.clause == "requires" and s.kind == "range"]
+        self.entry_ctx = WfContext({}, frozenset(_formal_names(src, d)), [], types={**self.types, **dict(witness_entries(src, d))})
         self.invariant_lines: set[int] = set()
         self.framing_lines: set[int] = set()
         self.check_rows: set[int] = set()
@@ -19645,8 +19715,14 @@ class LeafRows:
 
     def problems(self) -> Iterator[tuple[int, str]]:
         for line in sorted(self.invariant_lines | self.framing_lines | self.check_rows):
-            if re.search(r"(?<![\w$'])old\s*\(", self.src.code[line - 1]):
-                yield line, "`old(..)` of a member of the element stands in a loop's invariant with Part A2 alone, and in no `check`"
+            code = self.src.code[line - 1]
+            if OLD_CALL_RE.search(code) is None and "old[" not in code:
+                continue
+            if line in self.check_rows:
+                if OLD_CALL_RE.search(code) is not None:
+                    yield line, "`old(..)` of a member of the element stands in no `check`"
+            elif (why := self._old_form_problem(code)) is not None:
+                yield line, why
         yield from self._check_problems()
         for loop in self.loops:
             yield from self._loop_problems(loop)
@@ -19700,6 +19776,80 @@ class LeafRows:
         bound = {_bound_of(quant, term)}
         return conditions - bound == (row.antecedent | row.test) - bound
 
+    def _is_param_copy(self, root: str) -> bool:
+        """Whether `root` is a parameter, or the body's copy `v_x__N` that is assigned once, from `p_x__N`: under `old` the slot's block is the current value of the local, so it must be the
+        parameter's (record 0082 item 9: a parameter the function assigns is refused)."""
+        if root in _formal_names(self.src, self.d):
+            return True
+        if re.fullmatch(rf"v_{IDENT}", root) is None or f"p_{root[2:]}" not in _formal_names(self.src, self.d):
+            return False
+        word = rf"(?<![\w$']){re.escape(root)}(?![\w$'])"
+        written = [_squash(code) for n in range(self.d.line, self.d.end_line + 1)
+                   if re.match(rf"^\s*(?:{IDENT}\s*,\s*)*{word}\s*(?:,\s*{IDENT}\s*)*:=", code := self.src.code[n - 1])]
+        return written == [f"{root}:=p_{root[2:]}"]
+
+    def _entry_places(self, t: TriggerTerm) -> tuple[str, str, str, list[LeafSite]] | None:
+        """(the structure type, the cell suffix, the slot, the `requires` sites) of the leaf trigger term `t` of an integer or `bool` leaf over a parameter, else None."""
+        read_type = self.types.get(t.root)
+        suffix = self.table.get(read_type, {}).get(t.path)
+        if read_type is None or suffix is None or suffix.startswith("ptr_") or is_fn_suffix(suffix) or not self._is_param_copy(t.root):
+            return None
+        sites = [s for s in self.entry_sites if s.path == t.path and s.field == f"v_{suffix}" and self.entry_ctx.types.get(s.base) == read_type]
+        return read_type, suffix, f"loc(block_of({t.root}),{t.binder})", sites
+
+    def _old_form_problem(self, code: str) -> str | None:
+        """Record 0082 item 9 (Part A2): in a quantifier over a member of the element, every `old(..)` is `old(T ? R.v_<t> : 0|false)` or `old(T ? R.d_<t> : false)`, `R` a trigger term of that
+        quantifier and `T` the printed tests of the slot against every `requires` range of a parameter that holds the leaf in its structure type.  An `old` over a slot that is no member is a scalar
+        read's (record 0061 item 12), not read here."""
+        bad = ("`old(..)` in a quantifier over a member of the element is `old(T ? R.v_<t> : 0|false)` or `old(T ? R.d_<t> : false)`, `R` a trigger term at an integer or `bool` leaf over a parameter and "
+               "`T` the tests of its slot against every `requires` range that holds the leaf (record 0082 item 9)")
+        for span in _quantifier_spans(code):
+            q = parse_quantifier(span)
+            if q is None:
+                continue
+            terms = {t.text: t for t in trigger_terms(q[1], [n for n, _t in q[0]], None) or ()}
+            if not any(t.path for t in terms.values()):
+                continue
+            if "old[" in q[2]:
+                return bad
+            for inner in _split_old(q[2])[1]:
+                chain = _dummy_chain(inner)
+                m = None if chain is None else re.fullmatch(r"(?P<r>.+)\.(?P<k>[vd])_(?P<s>[\w$']+)", chain[0])
+                if m is None or m.group("r") not in terms:
+                    return bad
+                t = terms[m.group("r")]
+                if not t.path:
+                    continue
+                places = self._entry_places(t)
+                if places is None:
+                    return bad
+                read_type, suffix, slot, sites = places
+                dummy = "false" if m.group("k") == "d" or suffix == "bool" else "0"
+                tests = [_squash(_strip_wrap(c)) for c in chain[1]]
+                if (m.group("s") != suffix or chain[2] != dummy or not sites
+                        or not all(any(_site_frames(x, s, slot, read_type, self.entry_ctx) for s in sites) for x in tests)
+                        or not all(any(_site_frames(x, s, slot, read_type, self.entry_ctx) for x in tests) for s in sites)):
+                    return bad
+        return None
+
+    def _entry_framing(self, quant: LeafQuant, consequent: str, read_old: set[tuple[tuple[int, ...], str]]) -> bool:
+        """Whether the framing row frames a read under `old`: its consequent tests one element slot against `requires` ranges alone, of the leaf of its first set, in a loop that reads that leaf of
+        that root under `old`; the row's own leaf first, by the reads under `old` of its antecedent."""
+        slots = {(m.group("x"), m.group("q")) for m in re.finditer(rf"loc\(\s*block_of\(\s*(?P<x>{IDENT})\s*\)\s*,\s*(?P<q>q[0-9]+)\s*\)", consequent)}
+        if len(slots) != 1:
+            return False
+        x, b = next(iter(slots))
+        key = quant.own.get(b)
+        if key is None or not key.path or key.root != x or (key.path, x) not in read_old:
+            return False
+        inners = "".join(_squash(i) for i in _split_old(quant.antecedent)[1])
+        unread = {t.path for t in quant.terms.values() if t.binder == b and t.path} - {t.path for text, t in quant.terms.items() if t.binder == b and t.path and f"{text}." in inners}
+        places = self._entry_places(key)
+        if places is None or len(unread) == 1 and key.path not in unread:
+            return False
+        read_type, _suffix, slot, sites = places
+        return all(any(_site_frames(d, s, slot, read_type, self.entry_ctx) for s in sites) for d in _or_parts(consequent))
+
     def _framing_row(self, line: int) -> Iterator[tuple[LeafQuant, str]]:
         m = QUANT_STMT_RE.match(self.src.code[line - 1])
         for quant in _leaf_quants(m.group("rest") if m is not None else ""):
@@ -19714,7 +19864,7 @@ class LeafRows:
             if any(re.search(rf"(?<![\w$']){re.escape(n)}(?![\w$'])", consequent) for n in quant.binders) or not all(_place_test(d, ()) for d in _or_parts(consequent)):
                 return "the consequent of a loop's row over a member of the element is `false`, a leaf's tests of the element slot against the loop's places, or a binder-free read's tests between two places"
             return None
-        antecedent = _squash(quant.antecedent)
+        antecedent = _squash(_split_old(quant.antecedent)[0])
         for b, key in quant.own.items():
             triggered = {t.path for t in quant.terms.values() if t.binder == b and t.path}
             read = {t.path for text, t in quant.terms.items() if t.binder == b and t.path and f"{text}." in antecedent}
@@ -19740,6 +19890,10 @@ class LeafRows:
     def _loop_problems(self, loop: LoopRuns) -> Iterator[tuple[int, str]]:
         places = loop_leaf_places(self.src, loop)
         framed: dict[str, set[str]] = {"entry": set(), "end": set()}  # the terms a run's framing rows frame
+        framed_old: dict[str, set[str]] = {"entry": set(), "end": set()}  # .. for a read under `old`
+        # the (leaf path, root) whose value an invariant line of this loop reads under `old`
+        entry_read = {(quant.terms[t].path, quant.terms[t].root) for line in loop.invariants if line in self.invariant_lines
+                      and (m := QUANT_STMT_RE.match(self.src.code[line - 1])) is not None for quant in _leaf_quants(m.group("rest")) for t in _old_reads(quant)}
         rows: dict[str, list[FramingRow]] = {"entry": [], "end": []}
         tests: set[str] = set()  # the atoms of the framing tests of this loop
         framing: dict[tuple[str, str], list[set[str]]] = {}  # (run, term) -> the conjuncts of each framing test of that term's rows
@@ -19747,13 +19901,18 @@ class LeafRows:
             for line in sorted(set(run) & self.framing_lines):
                 for quant, consequent in self._framing_row(line):
                     why = self._framing_problem(quant, consequent, places)
-                    if why is not None:
+                    old_row = self._entry_framing(quant, consequent, entry_read)
+                    if why is not None and not old_row:
                         yield line, why
                         continue
                     # (a binder-free read's row under the same triggers frames no leaf read: the leaf's row is `false` or tests the element slot)
                     if _squash(consequent) == "false" or SLOT_OF_BINDER_RE.search(_squash(consequent)):
-                        framed[which].update(t.text for t in quant.own.values())
-                        rows[which].extend(FramingRow(line, t.text, _prior_atoms(QUANT_STMT_RE.match(self.src.code[line - 1]).group("rest")), _asked(quant.antecedent), _asked(consequent))
+                        if why is None:
+                            framed[which].update(t.text for t in quant.own.values())
+                        if old_row:
+                            framed_old[which].update(t.text for t in quant.own.values())
+                        rows[which].extend(FramingRow(line, t.text, _prior_atoms(QUANT_STMT_RE.match(self.src.code[line - 1]).group("rest")), _asked(quant.antecedent), _asked(consequent),
+                                                      why is None, old_row)
                                            for t in quant.own.values())
                     if _squash(consequent) != "false":
                         for text in (consequent, *_or_parts(consequent)):
@@ -19762,10 +19921,12 @@ class LeafRows:
                             for t in quant.own.values():
                                 framing.setdefault((which, t.text), []).append(_atoms(consequent) or {"?"})
         flagged: set[str] = set()
+        flagged_old: set[str] = set()
         bounded: set[str] = set()
         asked: list[tuple[int, str, str, LeafQuant, frozenset[str]]] = []  # (line, "flag line" or "bound line", term, its quantifier, its prior)
-        since: dict[str, set[tuple[str, frozenset[str]]]] = {"flag line": set(), "bound line": set()}  # the (term, prior) of the lines since the clause before
+        since: dict[str, set[tuple[str, frozenset[str]]]] = {"flag line": set(), "old flag line": set(), "bound line": set()}  # the (term, prior) of the lines since the clause before
         read_at: dict[str, int] = {}
+        read_at_old: dict[str, int] = {}
         alone: list[tuple[int, str]] = []  # a read without a line of its own; told after the older rules
         for line in loop.invariants:
             if line not in self.invariant_lines:
@@ -19774,6 +19935,7 @@ class LeafRows:
             for quant in _leaf_quants(m.group("rest") if m is not None else ""):
                 consequent = _strip_wrap(quant.consequent)
                 flag = _flag_read(consequent)
+                entry_flag = _old_flag(consequent)
                 prior = _prior_atoms(m.group("rest"))
                 if self._is_bound(quant):
                     bounded.update(t.text for t in quant.own.values())
@@ -19782,19 +19944,31 @@ class LeafRows:
                 if flag is not None and flag[0] in quant.terms:
                     asked.append((line, "flag line", flag[0], quant, prior))
                     since["flag line"].add((flag[0], prior))
-                if flag is None and not self._is_bound(quant):
+                if entry_flag is not None and entry_flag in quant.terms:
+                    asked.append((line, "old flag line", entry_flag, quant, prior))
+                    since["old flag line"].add((entry_flag, prior))
+                if flag is None and entry_flag is None and not self._is_bound(quant):
                     # a clause: each member it reads has its own flag line and, over a named array, its own bound line, since the clause before it
                     for term in sorted(_value_reads(quant)):
                         named = quant.terms[term].root in self.named
                         for what in ("flag line", "bound line") if named else ("flag line",):
                             if term not in {s for s, _p in since[what]}:
                                 alone.append((line, f"this invariant reads `{term}` and has no {what} of its own since the invariant before it: the rows of another read do not speak for this one"))
+                    entry_terms = _old_reads(quant)
+                    for term in sorted(entry_terms):
+                        if term not in {s for s, _p in since["old flag line"]}:
+                            alone.append((line, f"this invariant reads `{term}` under `old` and has no `old` flag line of its own since the invariant before it"))
                     # (without a map that names the clauses, every such line closes one: the stricter reading)
                     if line in self.clause_lines or not any(n in self.clause_lines for n in loop.invariants):
-                        since = {"flag line": set(), "bound line": set()}
-                if flag is not None:
-                    term, conditions = flag
-                    flagged.add(term)
+                        # a clause of Part A2: each flag line since the clause before serves a value read of its own state (an `old` dropped or added leaves one without)
+                        if entry_terms or since["old flag line"]:
+                            for what, reads, words in (("old flag line", entry_terms, "under `old`"), ("flag line", _value_reads(quant), "in the current state")):
+                                for term in sorted({s for s, _p in since[what]} - reads):
+                                    alone.append((line, f"the {what} of `{term}` before this invariant serves no value read of it {words} here"))
+                        since = {"flag line": set(), "old flag line": set(), "bound line": set()}
+                if flag is not None or entry_flag is not None:
+                    term, conditions = flag if flag is not None else (entry_flag, [])
+                    (flagged if flag is not None else flagged_old).add(term)
                     # (a slot test is a conjunct over places alone: one that reads a field or holds a `?` is the program's own guard)
                     named = [c for text in (quant.antecedent, *conditions) for c in (_atoms(text) or ()) if SLOT_OF_BINDER_RE.search(c) and "?" not in c and not CELL_ACCESS_RE.search(c)]
                     if term not in quant.terms:
@@ -19808,15 +19982,18 @@ class LeafRows:
                         yield line, f"the flag line of `{term}` is not guarded by a framing test of its read: the invariant would read the flag of an element it may not hold"
                 for term in _value_reads(quant):
                     read_at.setdefault(term, line)
+                for term in _old_reads(quant):
+                    read_at_old.setdefault(term, line)
         where = {"entry": "before the loop", "end": "at the end of its body"}
         for line, what, term, quant, prior in asked:
             conditions = _asked(quant.antecedent)
+            of_old = what == "old flag line"
             for which in ("entry", "end"):
-                if term not in framed[which]:
+                if term not in (framed_old if of_old else framed)[which]:
                     continue
-                mine = [r for r in rows[which] if r.term == term and r.prior == prior]
+                mine = [r for r in rows[which] if r.term == term and r.prior == prior and (r.old if of_old else r.current)]
                 if not any(self._same_reach(what, conditions, r, quant, term) for r in mine):
-                    yield line, (f"the {what} of `{term}` is not asked over what a framing row of that read {where[which]} is asked over{' with that row' + chr(39) + 's test' if what == 'flag line' else ''}: "
+                    yield line, (f"the {what} of `{term}` is not asked over what a framing row of that read {where[which]} is asked over{' with that row' + chr(39) + 's test' if what != 'bound line' else ''}: "
                                  "a further or narrower condition hides an element")
         for term, line in sorted(read_at.items()):
             for which, words in (("entry", "before the loop"), ("end", "at the end of its body")):
@@ -19827,13 +20004,19 @@ class LeafRows:
             root = parse_trigger_term(term, {f"q{i}" for i in range(16)}, None)
             if root is not None and root.root in self.named and term not in bounded:
                 yield line, f"this loop's invariant reads `{term}` of the named array `{root.root}`, and no bound line of the loop speaks of it"
+        for term, line in sorted(read_at_old.items()):
+            for which, words in (("entry", "before the loop"), ("end", "at the end of its body")):
+                if term not in framed_old[which]:
+                    yield line, f"this loop's invariant reads `{term}` under `old`, and no framing row {words} is that read's (against the `requires` ranges, the row's own leaf first)"
+            if term not in flagged_old:
+                yield line, f"this loop's invariant reads `{term}` under `old`, and no line of the loop asserts that it held a value (the flag line `old(T ? {term}.d_<t> : false)`)"
         # presence, per row: what one run asks the other asks too, and what a framing row asks of the element the flag line asks
         for which, other in (("entry", "end"), ("end", "entry")):
             for r in rows[which]:
                 if not any((r.term, r.prior, r.antecedent, r.test) == (o.term, o.prior, o.antecedent, o.test) for o in rows[other]):
                     yield r.line, (f"the framing row of `{r.term}` {where[which]} has none {where[other]} asked over the same conditions: each read has its own rows in both runs")
-                if r.test != {"false"} and not any(what == "flag line" and term == r.term and prior == r.prior and self._same_reach(what, _asked(q.antecedent), r, q, term)
-                                                   for _l, what, term, q, prior in asked):
+                if r.test != {"false"} and not any((what == "flag line" and r.current or what == "old flag line" and r.old) and term == r.term and prior == r.prior
+                                                   and self._same_reach(what, _asked(q.antecedent), r, q, term) for _l, what, term, q, prior in asked):
                     yield r.line, f"no flag line of this loop is asked over what the framing row of `{r.term}` is asked over: a read of it goes without its flag line"
                 root = parse_trigger_term(r.term, {f"q{i}" for i in range(16)}, None)
                 if r.test != {"false"} and root is not None and root.root in self.named and not any(what == "bound line" and term == r.term and prior == r.prior and _asked(q.antecedent) == r.antecedent

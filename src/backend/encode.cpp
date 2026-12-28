@@ -29176,11 +29176,13 @@ private:
         return finish(ind, b_.old(b_.deref(pf, l), l)); // `old(*p)`, `old(**pp)`
     }
 
-    // `cerastes_old(a[k])` in the function of a quantifier in a LOOP INVARIANT (record 0065 item 14, D3; `ind` is the dereference, `call` the call of `cerastes_old_`):
-    // exactly the entry value of one element `a[k]`, `a` a pointer parameter of the `pure` function (a trailing argument's slot) and `k` exactly the quantifier's bound
-    // variable, the read class `a[k]` of record 0061 item 7.  Built as an `ensures` builds `old(p[i])` (contract_element_address under `old`), as `Old(Deref(ElemAddr(ForallArg,
-    // Bound)))`, the one shape the VIR check accepts there (check.cpp, which also tests that the argument bound to `a` is a parameter the function never assigns or takes
-    // the address of: the encoder meets the invariant before the body's assignments).  Every other operand is rejected here with one text.
+    // `cerastes_old(a[k])` and `cerastes_old(a[k].m)` in the function of a quantifier in a LOOP INVARIANT (record 0065 item 14, D3; record 0082 item 9; `ind` is the
+    // dereference, `call` the call of `cerastes_old_`): exactly the entry value of one element `a[k]`, or of a `bool` or integer member of one element reached by
+    // member steps (`a[k].t.m`), `a` a pointer parameter of the `pure` function (a trailing argument's slot) and `k` exactly the quantifier's bound variable, the
+    // read class `a[k]` of record 0061 item 7.  Built as an `ensures` builds `old(p[i])` and `old(p[i].x)` (contract_element_address and contract_place_address under
+    // `old`), as `Old(Deref(ElemAddr(ForallArg, Bound)))` or `Old(Deref(MemberAddr+(ElemAddr(ForallArg, Bound))))`, the shapes the VIR check accepts there (check.cpp,
+    // which also tests that the argument bound to `a` is a parameter the function never assigns or takes the address of: the encoder meets the invariant before the
+    // body's assignments).  The marked rule of a member is forall_body_ok's.  Every other operand is rejected here with one text.
     const Expr* old_element_in_quantifier(an_expr_node_ptr ind, an_expr_node_ptr call)
     {
         auto ops {operands_of(call)};
@@ -29189,7 +29191,7 @@ private:
         {
             reject(
                 Diag::unsupported_annotation, where,
-                "`cerastes_old` in the function of a quantifier in a loop invariant reads only the entry value of one element `a[k]` of a pointer parameter, `k` the quantifier's variable (a by-value parameter, a cell `*p`, `a[k + c]`, an index from another argument, a member, a structure element, a pointer's own entry value: record 0065 item 14; M8)");
+                "`cerastes_old` in the function of a quantifier in a loop invariant reads only the entry value of one element `a[k]` of a pointer parameter, or of a `bool` or integer member of one (`a[k].m`), `k` the quantifier's variable (a by-value parameter, a cell `*p` or `a->m`, `a[k + c]`, an index from another argument, a whole structure element, a pointer element or member, an array member's element, a pointer's own entry value: record 0065 item 14, record 0082 item 9; M8)");
             return nullptr;
         };
         if (ops.size() != 2U)
@@ -29203,12 +29205,21 @@ private:
         {
             in = peel_place(x->variant.operation.operands);
         }
-        if (in == nullptr || !is_subscript_node(in))
+        // `a[k].m`, `a[k].t.m`: the member steps over an element (dot_field, never an arrow: `(a + k)->m` and `a->m` are other shapes)
+        an_expr_node_ptr sub {in};
+        bool member {false};
+        while (sub != nullptr && sub->kind == enk_operation && sub->variant.operation.kind == eok_dot_field &&
+               sub->variant.operation.operands != nullptr)
+        {
+            sub = peel_place(sub->variant.operation.operands);
+            member = true;
+        }
+        if (sub == nullptr || !is_subscript_node(sub))
         {
             return other_shape();
         }
-        auto sops {operands_of(in)};
-        if (!operand_count(in, 2U, sops))
+        auto sops {operands_of(sub)};
+        if (!operand_count(sub, 2U, sops))
         {
             return nullptr;
         }
@@ -29232,17 +29243,23 @@ private:
             return other_shape();
         }
         ++cx_.old_depth;
-        const Expr* a {contract_element_address(in, sops)};
+        const Expr* a {member ? contract_place_address(in) : contract_element_address(sub, sops)};
         --cx_.old_depth;
         if (a == nullptr)
         {
             return nullptr;
         }
         const SrcLoc l {loc_of(where)};
-        if (a->kind != Expr::Kind::ElemAddr || a->elem_form != vir::ElemForm::Subscript || a->a == nullptr ||
-            a->a->kind != Expr::Kind::ForallArg || a->b == nullptr || a->b->kind != Expr::Kind::Bound ||
-            a->b->bound_id != cx_.forall->id || !a->type.is_ptr() || a->type.pointee == nullptr ||
-            !(a->type.pointee->is_int() || a->type.pointee->is_bool()))
+        // the element below the member steps (`a` itself for a scalar element); a member's leaf is a `bool` or an integer, as an element is
+        const Expr* elem {a};
+        while (elem != nullptr && elem->kind == Expr::Kind::MemberAddr)
+        {
+            elem = elem->a;
+        }
+        if (elem == nullptr || elem->kind != Expr::Kind::ElemAddr || elem->elem_form != vir::ElemForm::Subscript ||
+            elem->a == nullptr || elem->a->kind != Expr::Kind::ForallArg || elem->b == nullptr ||
+            elem->b->kind != Expr::Kind::Bound || elem->b->bound_id != cx_.forall->id || !a->type.is_ptr() ||
+            a->type.pointee == nullptr || !(a->type.pointee->is_int() || a->type.pointee->is_bool()))
         {
             return other_shape();
         }

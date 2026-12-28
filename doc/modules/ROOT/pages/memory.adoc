@@ -1449,7 +1449,9 @@ include::example$memory/forall_struct_loop_error.c[tag=bad]
 ----
 
 In a loop invariant, as in a contract, the function may read a member only where the loop holds it: the range of the
-parameter, or the array. An invariant over a pointer variable that is not a parameter is rejected.
+parameter, or the array. `cerastes_old(p[i].value)` is the value on entry to the function there too, over a parameter
+that the function does not assign (the tutorial's xref:tutorial/arrays.adoc#_facts_about_structures_in_an_array[Facts
+about structures in an array]). An invariant over a pointer variable that is not a parameter is rejected.
 
 A `check` reads the array as code does, element by element:
 
@@ -3934,8 +3936,8 @@ These are rejected with a diagnostic, never approximated
 * `cerastes_old` inside the path of a place (`+*cerastes_old(*pp)+`, the object
   `*pp` pointed to on entry, read on return; `+cerastes_old(p)->q->x+`), and
   `cerastes_old` in a loop invariant other than the entry value of one element
-  `a[k]` in the function of a quantifier (copy the value into a local before the
-  loop);
+  `a[k]`, or of one of its members `a[k].x`, in the function of a quantifier (copy the value into a
+  local before the loop);
 * globals defined in another file, `volatile`, `_Atomic` and
   thread-local globals, and `const` arrays of string literals or of three dimensions (<<const-arrays>>);
 * an array of four or more dimensions, an array of three dimensions as a global, a

@@ -2,7 +2,7 @@
 
 - **Status:** **filed** (2026-12-27, M4.5e3 session 1, before any commit of code: invariant 6), written from §3 of the plan `.claude/plans/m4-5e3-quantifiers-over-structure-members.md`, approved by the owner on 2026-12-26, and read by the advisor (Fable) before it was filed (`internal/pending/m4.5e3/s1/advisor-report-1.md`). From its filing on, this record wins over the plan. **What differs from the approved text:** in item 1 two forms named as refused (an address as a value, a function that is also applied); in item 3 the one matcher and what an unmatched read does, a row's sets and the first run of the limit; item 4's list of sites; in item 5 the grammar of the ghost's name, which scalar reads fact (b) ties, fact (c) written out by root path, and fact (d)'s conditions on its atom; in item 6 the roots by name, `gs.a` among them (the plan left it to table T-A); in item 8 the read-only object (question 1971); in item 10 the refusal by name until built; item 11 (the field rule, the binder-free reads, the source of the leaf table, the literal `false`, the list of what the lint cannot check). Items 2, 4 and 6 to 10 are the approved rules of later sessions; each is revised by its session's tables before that session's code.
   **Session 2** (2026-12-27; each marked where it stands): item 3, a row's own leaf's sets first; item 4, two kinds of site not built in contracts (question 1979); item 11, where a leaf term may stand, the leaf table's checks, the framing row, six more limits, five with a carrier and one on which no verdict depends.
-  **Session 3** (2026-12-27; each marked where it stands): item 4, the kinds of place that frame a leaf in a loop (question 1981), the rows of a named array, the reach of a `check`'s rows, for scalar elements too (question 1983); item 11, the types of a body's roots, the rules for a loop's and a `check`'s rows with their presence, the literal `false` of an unheld `bool` leaf, two more limits.
+  **Session 3** (2026-12-27; each marked where it stands): item 9, an enumeration leaf and what carries the soundness; item 11 (6), the form of an entry read with its rows; item 4, the kinds of place that frame a leaf in a loop (question 1981), the rows of a named array, the reach of a `check`'s rows, for scalar elements too (question 1983); item 11, the types of a body's roots, the rules for a loop's and a `check`'s rows with their presence, the literal `false` of an unheld `bool` leaf, two more limits.
   The owner's decisions (`internal/questions.md`, "The planning of M4.5e3"): **1950** the spikes; **1951** the count from memory and `cerastes_old` of a member join the row; **1952** what stays M8; **1953** the start. Settled by the planner for his review: **1954** to **1970**. Settled in session 1: **1972** to **1977**; **1971** answered by him, (a): refused. Item 11 was reworded in session 1 after the filing (question 1977): the field rule's roots, three rows of the list of limits, the fault that needs no carrier.
 - **Parts:** items 3, 5 and 11 (1), (2) with the name parsing of (4): Part K (Commit 1, session 1; no gate opens). Items 2 and 4 in contracts: Part F1a (Commit 2, session 2). Items 2 and 4 in loop invariants and `check`s: Part F1b (Commit 3), item 9: Part A2 (Commit 4; session 3). Item 7: Part F3 (Commit 5), items 6 and 10: Part F2 (Commit 6; session 4). Item 8: Part A1 (Commit 7, session 5). Item 11's rules: with each part.
 - **Amends** 0061 items 1, 3, 4 and 6 to 12; 0062 items 4, 7 and 8; 0063 item 1; 0064 items 14 and 17; 0065 item 10. Each amendment holds from the commit of its part; until then the older text stands. No new category, no new tag, no `inhale`, no axiom, no predicate, no trusted row.
@@ -171,7 +171,9 @@ reported by its own row.
 **9. `cerastes_old` of a member in a loop invariant (A2; amends 0061 item 12 as record 0065 built it).** Under the
 binder, `cerastes_old(B[k].m…)` of a `bool` or integer leaf where `cerastes_old(a[k])` is accepted today (the same
 roots, the index the bound variable itself): the entry read of that leaf, Viper's unlabeled `old` of the chain over
-the `requires` sites that have the leaf, with its framing line against them. Every other shape stays refused.
+the `requires` sites that have the leaf, with its framing line against them. Every other shape stays refused. (Session 3: an enumeration leaf too; the entry heap is read
+at the slot of the parameter's current value, so the refusal of a parameter that the function assigns, or whose address it takes,
+carries the soundness; the clause may read another offset of the same range beside it, `p[k + 1].m == cerastes_old(p[k].m)`.)
 
 **10. Applications (amends 0062 items 4, 7, 8).** A `pure` application's pointer argument that a callee atom names may
 be F2's or F3's; its rows are 0062 item 7's against that block; the keep fact (iii) is not written for such an
@@ -268,7 +270,15 @@ line's conjuncts and others besides, and then also the dummy of an earlier read.
 both runs (the entry run: directly before the loop), a framing row earlier in the same run (session 3). A literal `true` as the whole consequent of a user quantifier is refused (no corpus
 holds one; the lowering can write one where the place of an owning member frames a read, and it is admitted by name
 when a test shows it).
-(6) A1's reads in `E` and A2's `old(…)` are admitted by shape. Each rule with twins and a mutation class.
+(6) A1's reads in `E` are admitted by shape. **A2's `old(…)`** (session 3): in a quantifier over a member of the element on a loop's
+`invariant` line or run row, every `old(` over a member slot is `old(T ? R.v_<t> : 0|false)` or `old(T ? R.d_<t> : false)`: `R` a
+trigger term at a non-pointer leaf, rooted at a parameter or its copy assigned once; `T` the slot tests against every `requires`
+range of that leaf and structure type, under the atom's guard, and no other (several: a `?:` chain). A scalar slot's `old` is the
+scalar form's (beside a member its shape is asked, its tests are not compared). A `check` holds none. A framing row serves an `old` read if it tests `requires` ranges alone, own leaf first, in a
+loop that reads that leaf under `old`; a current read if it tests the loop's places (over a parameter's range the two are one text).
+An `old` read has its framing row in both runs and the flag line `old(T ? R.d_<t> : false)`, asked over exactly that row; each clause
+has its own since the clause before; in a clause that reads a member under `old`, or follows an `old` flag line, each flag line
+serves a value read of its own state. Each rule with twins and a mutation class.
 **What the lint cannot check** (beside the lists of 0061 item 11 and 0075 item 14, which stand). *Of a read:* that a
 tie (b)'s scalar ghost is the read of that root, root path and index (a tie shifted by one lints clean); that a `__wf`
 row's ghost has the state, and with leaves the leaf, of the clause's read (a row cannot be aligned with its clause:
@@ -298,6 +308,11 @@ clause they serve:** two reads of one leaf in one clause may miss the rows of th
 stand over the conditions of the first, and the framing rows and the flag line of a binder-free `p->m` may be missing. Where the literal `false` of a `?:`
 condition in an `invariant` line or a framing row is covered by a row that holds further conjuncts, those are not compared: a row and the lines beside it, all
 narrowed alike, lint clean.
+An `old` dropped from one of two or more `old` reads of a member, or added to one of two or more current reads, in a clause that
+reads it in both states, lints clean; so do the states of two reads exchanged, the framing rows of an entry read dropped where its
+flag line stands over the conditions of a current read beside it, and the guard of an entry read taken in the other state in its rows
+and flag line alike where the clause reads that guard in both (no program verifies wrongly by the last: the leaves of one root share
+their permission) (session 3).
 A loop's legal text that the lint refuses with leaves: a held member read after an unheld one that stands under the program's own
 guard (`internal/pending/m4.5e3/s3/dumr2.c`, `ord_x.c`; no corpus file has one).
 **Each of these limits has a carrier:** a must-fail test, or a class of `viper_mutate.py`, that turns red when the
@@ -419,3 +434,20 @@ Session 1's outcomes (2026-12-27; base `104d615009`; the full tables: `internal/
 | the framing, bound and flag rows of an unheld read narrowed alike, behind a `?:` condition with a literal `false` | `forall_struct_loop_global_unheld.c` (`guarded`) |
 
 - **Limits, each fails closed:** the kinds of place that are not built (question 1981; pinned, `negative/forall_struct_loop_member_false_alarm.c`); a `check`'s guard over one member does not excuse another (`negative/forall_struct_check_guard_false_alarm.c`); a local array of structures with about eight members gets no answer, with a quantifier or without (question 1982; older).
+
+**Commit 4 (Part A2, session 3; items 9 and 11 (6) for `old`).**
+- **What is accepted:** in the function that a quantifier of a loop invariant names, `cerastes_old(p[k].m…)`, `k` the bound variable itself, the leaf a `bool`, an integer or an enumeration, through a bare pointer parameter that the function never assigns and whose address it never takes, with an `owns_range` or `reads_range` over that structure in `requires`: the roots of the scalar form. Its value is the entry state's, inside a second loop and an inner loop too. **Refused, each at the tag and line of the scalar form:** a pointer leaf, another index (`p[k + 1].m`, `p[0].m`, `p->m`), `cerastes_old(p[k]).m`, an assigned or address-taken parameter, a local or a global array, a parameter that only a cell atom holds, a `check`. A clause may compare it with a read at another offset (`p[k + 1].m == cerastes_old(p[k].m)`, two slot classes, within item 3's limits).
+- **The refusal of an assigned parameter carries soundness:** the entry read takes the entry heap at the slot of the parameter's CURRENT value (T-S: over the body's copy a wrong claim verifies). It stands in `check.cpp`'s `old_in_invariant` alone (the encoder meets the invariant before the body's assignments); behind it the lowering raises an internal error (`entry_root`).
+- **The lowering:** `entry_range_places` keeps the `requires` ranges over a structure per leaf; `old_in_invariant` and `inv_entry_read` read the leaf's receiver under Viper's unlabeled `old` over them, with a framing line against them.
+- **Proof:** on the sources of this commit (`4a326cad20`) against the base `f7956220ce`: 18,336 Viper files with their maps and the self-test's 11,734 files 0 differ; 6,755 rejection runs: the texts of the five `old_loop_forall_reject_{cell,offset,pointer_element,scalar,trailing_index}` changed (they speak of members now), same tag and line. The self-test's floors: 5,940 and 1,860.
+- **Audits:** **O** (Opus, the semantics): passed; no wrong program verified, nothing blocking; its should-fix (the pages, the lint's rule, more tests) are in this commit. **OL** (Opus, the lint's rule, Commit 3's lint as the oracle): the rule holds; one blocking item, three faults of a clause that reads a member in both states had no test: landed (the table below), no change of the lint; 253 mutants of scalar text judged as before.
+- **Tests:** 9 files `forall_struct_old_loop*`, the tutorial's example and its wrong twin, 22 self-test cases that go to Silicon (`fqm_old_*`) and 11 refusals. Two rows over two ranges were left out or cut to one element: a false claim there takes 250 s and more (question 1982).
+- **The `old` of a leaf's value dropped** with its flag line and framing left is refused now (Commit 1's list has it for scalars, with its test); one of two such reads in one clause is a limit:
+
+| Limit | Turns red (`tests/memory/negative/`) |
+|---|---|
+| an `old` added to one of two current reads of it there | `forall_struct_old_loop_rows_wrong.c` (`adds`) |
+| the states of two reads of a member in one clause exchanged | `forall_struct_old_loop_rows_wrong.c` (`swaps`) |
+| the rows of a second clause under `old` written over the first's conditions | `forall_struct_old_loop_rows_wrong.c` (`two_clauses`) |
+| the framing rows of an entry read dropped, its flag line over the conditions of the current read beside it | `forall_struct_old_loop_rows_wrong.c` (`raised`) |
+| an `old` dropped from one of two `old` reads of a member in one clause that reads it in both states | `forall_struct_old_loop_wrong.c` (`two_reads`) |
