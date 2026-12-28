@@ -7,7 +7,7 @@ cp "$S"/*-report-*.md "$S"/orchestrator-state.md "$S"/COMMITS.md "$S"/msg-*.txt 
 cp "$S"/briefings/*.md "$D"/briefings/
 cp "$S"/tools/*.{py,sh} "$S"/tools/memrun "$S"/tools/README "$D"/tools/
 cp "$S"/drafts/pages.py "$D"/drafts/
-( cd "$S/orch" && find . \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.sh' -o -name '*.py' \) -size -20k -not -path './applycheck/*' -print0 | tar --null -T - -cf - ) | tar -C "$D/orch" -xf -
+( cd "$S/orch" && find . -type f \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.sh' -o -name '*.py' \) -size -20k -not -path './applycheck/*' -print0 | tar --null -T - -cf - ) | tar -C "$D/orch" -xf -
 for a in "$S"/auditor-*/ "$S"/il-analyst-*/ "$S"/test-mutator-F/dropped/; do
     n=$(basename "$a"); [ "$n" = dropped ] && n=test-mutator-F-dropped
     ( cd "$a" && find . \( -name '*.c' -o -name '*.cpp' -o -name '*.h' -o -name '*.sh' -o -name '*.py' -o -name '*.md' \) -size -20k -not -path '*/fork/*' -not -path '*/src/*' -not -path '*/.git/*' -print0 | tar --null -T - -cJf "$D/probes/$n.tar.xz" )

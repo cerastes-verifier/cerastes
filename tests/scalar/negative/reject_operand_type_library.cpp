@@ -5,9 +5,9 @@
 // expect: rejected cerastes-unsupported_expression @ L23
 // expect: rejected cerastes-unsupported_expression @ L24
 // twin: tests/scalar/sizeof_operand_types.cpp
-// Pins: record 0084 C7 (i), (vi) and "The underlying type of an enumeration", question 2026: what is the C++ library's own is not on the list: a call through it under `decltype`, and the underlying type of an enumeration that
-// no verified file declares, however it is reached. That of `std::memory_order` is `unsigned int` for the front end's libc++ and `int` for libstdc++, so that an overload is selected otherwise: the program verified with 2 and
-// its g++ 16 and clang 21 binaries return 1 (libc++ agrees with the front end). Each claim is the front end's own, so only the refusal fails the test
+// verify-options: --stdlib=libc++
+// Pins: record 0084 C7 (i), (vi) and "The underlying type of an enumeration", question 2026: what is the C++ library's own is not on the list: a call through it under `decltype`, and the underlying type of an enumeration that no verified file declares, however it is reached. That of `std::memory_order` is `unsigned int` for the front end's libc++ and `int` for libstdc++, so that an overload is selected otherwise: the program verified with 2 and
+// its g++ 16 and clang 21 binaries return 1 (libc++ agrees with the front end). Each claim is the front end's own, so only the refusal fails the test. Tied to libc++: with libstdc++ the type pass refuses L21, L23 and L24 first (`unsupported_type`), so the last gate is not reached there; each row alone is refused with both libraries
 #include <atomic>
 #include <cstdlib>
 #include <type_traits>

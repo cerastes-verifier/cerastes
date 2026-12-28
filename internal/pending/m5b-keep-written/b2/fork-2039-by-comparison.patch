@@ -1,0 +1,700 @@
+From 8e3972783a260f0e19fd2c955cb480dfe7164d16 Mon Sep 17 00:00:00 2001
+From: Matt Borland <matt@mattborland.com>
+Date: Mon, 28 Dec 2026 11:55:49 -0500
+Subject: [PATCH] Attributes that must match are compared as they were written
+ [GH #?]
+
+A later declaration's registered attribute with RAF_MUST_MATCH is dropped when
+it is equivalent to the first one's, so a second text that was written
+otherwise was dropped without an error where its constants had the same values
+or its types were identical: "r == 4" after "r == sizeof(__typeof__(0))".
+
+With the new flag CC_AS_WRITTEN, used only for this comparison, constants are
+equivalent only if the expressions that they were folded from are, or neither
+has one; every operand of a generic selection and of __builtin_choose_expr
+counts, and so does whether a sizeof operand was written as a type; types are
+equivalent only if neither was written with an expression or an operator that
+computes a type, or they were written alike.
+---
+ doc/source/ext_intf.rst                       |  11 +-
+ src/attribute.c                               |  43 ++-
+ src/il.c                                      | 276 +++++++++++++++++-
+ src/il.h                                      |   9 +
+ src/pending_changes/gh-attr-match-written.txt |  15 +
+ .../default.1.1.txt                           |  17 ++
+ .../default.1.1.txt                           |  37 +++
+ .../changes/GH-attr-match-written-c.sft.c     |  28 ++
+ .../changes/GH-attr-match-written.sft.cpp     |  59 ++++
+ 9 files changed, 468 insertions(+), 27 deletions(-)
+ create mode 100644 src/pending_changes/gh-attr-match-written.txt
+ create mode 100644 tests/tests/changes/.GH-attr-match-written-c.rto/default.1.1.txt
+ create mode 100644 tests/tests/changes/.GH-attr-match-written.rto/default.1.1.txt
+ create mode 100644 tests/tests/changes/GH-attr-match-written-c.sft.c
+ create mode 100644 tests/tests/changes/GH-attr-match-written.sft.cpp
+
+diff --git a/doc/source/ext_intf.rst b/doc/source/ext_intf.rst
+index ac20e1fa70..2c041a8f89 100644
+--- a/doc/source/ext_intf.rst
++++ b/doc/source/ext_intf.rst
+@@ -5207,7 +5207,16 @@ are written on a declaration form a list, the first declaration that has such
+ a list gives it to the function, and the list of every later declaration
+ that has one must be equivalent to it, element by element (the same
+ attributes in the same order, with equivalent arguments, in which a parameter
+-is its position), or it is an error that names the earlier declaration.  An
++is its position), or it is an error that names the earlier declaration.
++Constant and expression arguments are equivalent only if they were written
++alike: two constants with the same value are not when they are folded from
++different expressions, or only one is folded from one (``4`` and
++``sizeof(int)``), and every operand of a generic selection counts.  Two types
++are not when one is written with an operator that computes a type (``typeof``,
++``decltype``, a type trait) or with an array bound that has an expression,
++unless the other is written the same way over an equivalent operand (the same
++typedef name, or the same text); a ``sizeof`` of a type counts only where both
++operands were written as types.  An
+ identical list is not attached again, so the function has no duplicates, and
+ a declaration that has no such attribute is fine.  The other flagged
+ attributes accumulate.  An explicit specialization of a function template, or
+diff --git a/src/attribute.c b/src/attribute.c
+index 1dcc7b7915..fa44b9bc8f 100644
+--- a/src/attribute.c
++++ b/src/attribute.c
+@@ -4273,15 +4273,14 @@ attribute was scanned): issue it and remove the attribute from the list.
+ }  /* check_named_results_of_instance */
+ 
+ 
+-a_boolean equivalent_attributes(an_attribute_ptr  ap1,
+-                                an_attribute_ptr  ap2,
+-                                a_boolean         ignore_family)
++static a_boolean equivalent_attributes_full(
++                                an_attribute_ptr                 ap1,
++                                an_attribute_ptr                 ap2,
++                                a_boolean                        ignore_family,
++                                a_compare_constants_options_set  cc_options)
+ /*
+-Return TRUE if the two given attributes are equivalent.  Two attributes are
+-equivalent if they have the same kind, equal arguments (if any), and if they
+-are of the same family (af_std, af_gnu, ...).  If ignore_family is TRUE, the
+-families need not be equal.  Registered attributes also need the same
+-namespace and name.
++Do the work of equivalent_attributes, comparing the constants and expressions
++of the arguments with the options cc_options (see the CC flags in il.h).
+ */
+ {
+   a_boolean  result = FALSE;
+@@ -4317,8 +4316,9 @@ namespace and name.
+             result = (strcmp(aap1->variant.token, aap2->variant.token) == 0);
+             break;
+           case aak_constant:
+-            result = eq_constants(aap1->variant.constant,
+-                                  aap2->variant.constant);
++            result = compare_constants(aap1->variant.constant,
++                                       aap2->variant.constant,
++                                       cc_options);
+             break;
+           case aak_type:
+             result = identical_types(aap1->variant.type, aap2->variant.type);
+@@ -4330,7 +4330,7 @@ namespace and name.
+                      attribute_arg_expr_is_available(aap2) &&
+                      compare_expressions(expr_node_from_attribute_arg(aap1),
+                                          expr_node_from_attribute_arg(aap2),
+-                                         CC_NO_OPTIONS);
++                                         cc_options);
+             break;
+           default_is_unexpected();
+         }  /* switch */
+@@ -4343,6 +4343,21 @@ namespace and name.
+     if (result && (aap1 != NULL || aap2 != NULL)) result = FALSE;
+   }  /* if */
+   return result;
++}  /* equivalent_attributes_full */
++
++
++a_boolean equivalent_attributes(an_attribute_ptr  ap1,
++                                an_attribute_ptr  ap2,
++                                a_boolean         ignore_family)
++/*
++Return TRUE if the two given attributes are equivalent.  Two attributes are
++equivalent if they have the same kind, equal arguments (if any), and if they
++are of the same family (af_std, af_gnu, ...).  If ignore_family is TRUE, the
++families need not be equal.  Registered attributes also need the same
++namespace and name.
++*/
++{
++  return equivalent_attributes_full(ap1, ap2, ignore_family, CC_NO_OPTIONS);
+ }  /* equivalent_attributes */
+ 
+ 
+@@ -5238,8 +5253,12 @@ Either way they are removed from the lists that are about to be attached.
+         old_ap = old_ap->next;
+       }  /* while */
+       if (new_ap == NULL && old_ap == NULL) break;
++      /* The new attributes are dropped if they are equivalent to the old ones,
++         so what was written is compared: two expressions that fold to the same
++         value are not equivalent for that. */
+       if (new_ap == NULL || old_ap == NULL ||
+-          !equivalent_attributes(new_ap, old_ap, /*ignore_family=*/FALSE)) {
++          !equivalent_attributes_full(new_ap, old_ap, /*ignore_family=*/FALSE,
++                                      CC_AS_WRITTEN)) {
+         /* A difference.  If the new list is a prefix of the old list, the
+            error is at its first attribute. */
+         err_ap = new_ap != NULL ? new_ap : first_new;
+diff --git a/src/il.c b/src/il.c
+index 9c5d95cb36..ac6392d4d5 100644
+--- a/src/il.c
++++ b/src/il.c
+@@ -8183,6 +8183,13 @@ a set of flags that control the way in which certain comparisons are done.
+ }  /* compare_expression_lists */
+ 
+ 
++static a_boolean types_alike_for_options(
++                                 a_type_ptr                       type1,
++                                 a_type_ptr                       type2,
++                                 an_itf_flag_set                  itf_options,
++                                 a_compare_constants_options_set  options);
++
++
+ static a_boolean compare_dynamic_inits(
+ 				a_dynamic_init_ptr		dip1,
+ 				a_dynamic_init_ptr		dip2,
+@@ -8573,7 +8580,8 @@ are done.
+           eq = (ndsp1->is_new == ndsp2->is_new &&
+                 ndsp1->placement_new == ndsp2->placement_new &&
+                 ndsp1->array_delete == ndsp2->array_delete &&
+-                identical_types_full(ndsp1->type, ndsp2->type, itf_options) &&
++                types_alike_for_options(ndsp1->type, ndsp2->type, itf_options,
++                                        options) &&
+                 same_entities(ndsp1->routine, ndsp2->routine) &&
+                 compare_expression_lists(ndsp1->arg, ndsp2->arg, options) &&
+                 compare_dynamic_inits(ndsp1->dynamic_init,
+@@ -8616,7 +8624,8 @@ are done.
+           } else if (tsp1 == NULL || tsp2 == NULL) {
+             eq = FALSE;
+           } else {
+-            eq = (identical_types_full(tsp1->type, tsp2->type, itf_options) &&
++            eq = (types_alike_for_options(tsp1->type, tsp2->type, itf_options,
++                                          options) &&
+                   compare_dynamic_inits(tsp1->dynamic_init,
+                                         tsp2->dynamic_init,
+                                         options));
+@@ -8641,10 +8650,15 @@ are done.
+       case enk_alignof:
+         eq = (node1->variant.sizeof_info.is_type ==
+               node2->variant.sizeof_info.is_type &&
++              ((options & CC_AS_WRITTEN) == 0 ||
++               !node1->variant.sizeof_info.is_type ||
++               (node1->variant.sizeof_info.is_written_type &&
++                node2->variant.sizeof_info.is_written_type)) &&
+               (node1->variant.sizeof_info.is_type ?
+-                 identical_types_full(node1->variant.sizeof_info.variant.type,
+-                                      node2->variant.sizeof_info.variant.type,
+-                                      itf_options) :
++                 types_alike_for_options(
++                                 node1->variant.sizeof_info.variant.type,
++                                 node2->variant.sizeof_info.variant.type,
++                                 itf_options, options) :
+                  compare_expressions(
+                                  node1->variant.sizeof_info.variant.expr,
+                                  node2->variant.sizeof_info.variant.expr,
+@@ -8682,9 +8696,9 @@ are done.
+         eq = (node1->variant.statement == node2->variant.statement);
+         break;
+       case enk_type_operand:
+-        eq = identical_types_full(type_operand_type(node1),
+-                                  type_operand_type(node2),
+-                                  itf_options);
++        eq = types_alike_for_options(type_operand_type(node1),
++                                     type_operand_type(node2),
++                                     itf_options, options);
+         break;
+       case enk_builtin_operation:
+         if (node1->variant.builtin_operation.kind ==
+@@ -8710,18 +8724,28 @@ are done.
+                                       options);
+         break;
+       case enk_c11_generic:
+-        eq = compare_expressions(node1->variant.c11_generic.result,
+-                                 node2->variant.c11_generic.result, options);
++        if ((options & CC_AS_WRITTEN) != 0) {
++          eq = compare_expression_lists(node1->variant.c11_generic.operands,
++                                        node2->variant.c11_generic.operands,
++                                        options);
++        } else {
++          eq = compare_expressions(node1->variant.c11_generic.result,
++                                   node2->variant.c11_generic.result, options);
++        }  /* if */
+         break;
+ #if BUILTIN_FUNCTIONS_ENABLED
+       case enk_builtin_choose_expr:
+         { an_expr_node_ptr  op1 = node1->variant.builtin_choose_expr.operands,
+                             op2 = node2->variant.builtin_choose_expr.operands;
+-          op1 = node1->variant.builtin_choose_expr.choose_first ?
++          if ((options & CC_AS_WRITTEN) != 0) {
++            eq = compare_expression_lists(op1, op2, options);
++          } else {
++            op1 = node1->variant.builtin_choose_expr.choose_first ?
+                                                   op1->next : op1->next->next;
+-          op2 = node2->variant.builtin_choose_expr.choose_first ?
++            op2 = node2->variant.builtin_choose_expr.choose_first ?
+                                                   op2->next : op2->next->next;
+-          eq = compare_expressions(op1, op2, options);
++            eq = compare_expressions(op1, op2, options);
++          }  /* if */
+         }
+         break;
+ #endif /* BUILTIN_FUNCTIONS_ENABLED */
+@@ -8832,7 +8856,8 @@ are done.
+            decltype(T::x) vs. decltype(T::y). */
+         itf_options |= ITF_IGNORE_TOP_LEVEL_QUALIFIERS;
+       }  /* if */
+-      if (!identical_types_full(node1->type, node2->type, itf_options)) {
++      if (!types_alike_for_options(node1->type, node2->type, itf_options,
++                                   options)) {
+         eq = FALSE;
+       }  /* if */
+     }  /* if */
+@@ -9031,6 +9056,226 @@ the given options.
+ }  /* compare_constants_list */
+ 
+ 
++static an_expr_node_ptr array_bound_expr(a_type_ptr type)
++/*
++Return the expression that was written for the constant bound of the array
++type "type", or NULL if there is none to be had.
++*/
++{
++  a_constant_ptr    cp = type->variant.array.bound_constant;
++  an_expr_node_ptr  expr = NULL;
++
++  if (cp != NULL) expr = expr_node_from_constant(cp);
++  if (expr == NULL &&
++      type->variant.array.constant_bound_expr_in_local_expr_node_ref) {
++    a_scope_ptr  sp = innermost_function_scope;
++
++    if (type->source_corresp.enclosing_routine != NULL &&
++        type->source_corresp.enclosing_routine->function_def_number !=
++                                                    NULL_function_def_number) {
++      sp = scope_for_routine_or_null(type->source_corresp.enclosing_routine);
++    }  /* if */
++    if (sp != NULL) {
++      expr = find_local_expr_node_in_scope(
++                                  (char *)type,
++                                  (a_local_expr_node_ref_kind)lerk_array_bound,
++                                  sp);
++    }  /* if */
++  }  /* if */
++  return expr;
++}  /* array_bound_expr */
++
++
++static a_boolean array_bound_was_written_as_expr(a_type_ptr type)
++/*
++Return TRUE if the bound of the array type "type" has an expression behind it.
++*/
++{
++  return !type->variant.array.is_template_dependent_size_array &&
++         !type->variant.array.is_variable_size_array &&
++         (type->variant.array.constant_bound_expr_in_local_expr_node_ref ||
++          (type->variant.array.bound_constant != NULL &&
++           type->variant.array.bound_constant->expr != NULL));
++}  /* array_bound_was_written_as_expr */
++
++
++static a_boolean typeref_says_nothing_about_form(a_type_ptr type)
++/*
++Return TRUE if the typeref "type" names or qualifies another type, or records
++how a cast or a reference was written, without computing a type.
++*/
++{
++  return is_typeref_kind(type, trk_none) ||
++         is_typeref_kind(type, trk_is_alias) ||
++         is_typeref_kind(type, trk_name_qualifier) ||
++         is_typeref_kind(type, trk_for_type_attributes) ||
++         is_typeref_kind(type, trk_reference_cast_type) ||
++         is_typeref_kind(type, trk_collapsed_lvalue_reference) ||
++         is_typeref_kind(type, trk_collapsed_rvalue_reference);
++}  /* typeref_says_nothing_about_form */
++
++
++static a_boolean type_has_computed_part(a_type_ptr type)
++/*
++Return TRUE if "type" (which may be NULL) is written, at any depth of its
++construction, with an expression or with an operator that computes a type
++(typeof, decltype, a deduced type, a type trait, an alias template), or
++with an array bound that has an expression.
++*/
++{
++  a_boolean  result = FALSE;
++
++  if (type == NULL) {
++    /* Nothing. */
++  } else if (type->kind == (a_type_kind)tk_typeref) {
++    result = !typeref_says_nothing_about_form(type) ||
++             type_has_computed_part(type->variant.typeref.type) ||
++             (type->variant.typeref.extra_info != NULL &&
++              type_has_computed_part(
++                         type->variant.typeref.extra_info->operator_type_arg));
++  } else if (type->kind == (a_type_kind)tk_pointer) {
++    result = type_has_computed_part(type->variant.pointer.type);
++  } else if (type->kind == (a_type_kind)tk_array) {
++    result = array_bound_was_written_as_expr(type) ||
++             type_has_computed_part(type->variant.array.element_type);
++  } else if (type->kind == (a_type_kind)tk_ptr_to_member) {
++    result = type_has_computed_part(pm_member_type(type));
++  } else if (type->kind == (a_type_kind)tk_routine) {
++    a_param_type_ptr  ptp =
++                     type->variant.routine.extra_info->param_type_list;
++
++    result = type_has_computed_part(type->variant.routine.return_type);
++    for (; !result && ptp != NULL; ptp = ptp->next) {
++      result = type_has_computed_part(ptp->type);
++    }  /* for */
++  }  /* if */
++  return result;
++}  /* type_has_computed_part */
++
++
++static a_boolean types_written_alike(a_type_ptr                       type1,
++                                     a_type_ptr                       type2,
++                                     a_compare_constants_options_set  options)
++/*
++type1 and type2 (which may be NULL) are types that the front end calls
++identical.  Return TRUE only if they are known to have been written alike (see
++the flag CC_AS_WRITTEN): they are one type entry, neither has a part that
++was computed, or they have the same construction over types that are written
++alike.
++*/
++{
++  a_boolean  alike = FALSE;
++
++  if (type1 == type2) {
++    alike = TRUE;
++  } else if (!type_has_computed_part(type1) &&
++             !type_has_computed_part(type2)) {
++    alike = TRUE;
++  } else if (type1 == NULL || type2 == NULL || type1->kind != type2->kind) {
++    /* Not alike. */
++  } else if (type1->kind == (a_type_kind)tk_typeref) {
++    if (type1->variant.typeref.kind == type2->variant.typeref.kind &&
++        type1->variant.typeref.qualifiers ==
++                                        type2->variant.typeref.qualifiers) {
++      if (is_typeref_kind(type1, trk_is_decltype) ||
++          is_typeref_kind(type1, trk_is_typeof_with_expression)) {
++        an_expr_node_ptr  expr1 = decltype_arg(type1);
++        an_expr_node_ptr  expr2 = decltype_arg(type2);
++
++        alike = expr1 != NULL && expr2 != NULL &&
++                compare_expressions(expr1, expr2, options);
++      } else if (typeref_says_nothing_about_form(type1) ||
++                 is_typeref_kind(type1, trk_is_typeof_with_type_operand)) {
++        a_type_ptr  arg1 =
++                 type1->variant.typeref.extra_info == NULL ? NULL :
++                 type1->variant.typeref.extra_info->operator_type_arg;
++        a_type_ptr  arg2 =
++                 type2->variant.typeref.extra_info == NULL ? NULL :
++                 type2->variant.typeref.extra_info->operator_type_arg;
++
++        /* Two different typedef names are not alike here: only one of them
++           can have been declared with a computed type. */
++        alike = !(typeref_is_typedef(type1) || typeref_is_typedef(type2)) &&
++                types_written_alike(arg1, arg2, options) &&
++                types_written_alike(type1->variant.typeref.type,
++                                    type2->variant.typeref.type, options);
++      }  /* if */
++    }  /* if */
++  } else if (type1->kind == (a_type_kind)tk_pointer) {
++    alike = types_written_alike(type1->variant.pointer.type,
++                                type2->variant.pointer.type, options);
++  } else if (type1->kind == (a_type_kind)tk_array) {
++    a_boolean  written1 = array_bound_was_written_as_expr(type1);
++
++    alike = written1 == array_bound_was_written_as_expr(type2);
++    if (alike && written1) {
++      an_expr_node_ptr  expr1 = array_bound_expr(type1);
++      an_expr_node_ptr  expr2 = array_bound_expr(type2);
++
++      alike = expr1 != NULL && expr2 != NULL &&
++              compare_expressions(expr1, expr2, options);
++    }  /* if */
++    alike = alike &&
++            types_written_alike(type1->variant.array.element_type,
++                                type2->variant.array.element_type, options);
++  } else if (type1->kind == (a_type_kind)tk_ptr_to_member) {
++    alike = types_written_alike(pm_member_type(type1), pm_member_type(type2),
++                                options);
++  } else if (type1->kind == (a_type_kind)tk_routine) {
++    a_param_type_ptr  ptp1 =
++                     type1->variant.routine.extra_info->param_type_list;
++    a_param_type_ptr  ptp2 =
++                     type2->variant.routine.extra_info->param_type_list;
++
++    alike = types_written_alike(type1->variant.routine.return_type,
++                                type2->variant.routine.return_type, options);
++    for (; alike && ptp1 != NULL && ptp2 != NULL;
++         ptp1 = ptp1->next, ptp2 = ptp2->next) {
++      alike = types_written_alike(ptp1->type, ptp2->type, options);
++    }  /* for */
++    alike = alike && ptp1 == NULL && ptp2 == NULL;
++  }  /* if */
++  return alike;
++}  /* types_written_alike */
++
++
++static a_boolean types_alike_for_options(
++                                 a_type_ptr                       type1,
++                                 a_type_ptr                       type2,
++                                 an_itf_flag_set                  itf_options,
++                                 a_compare_constants_options_set  options)
++/*
++Return TRUE if type1 and type2 are identical (with itf_options) and, with the
++flag CC_AS_WRITTEN in options, also written alike.
++*/
++{
++  return identical_types_full(type1, type2, itf_options) &&
++         ((options & CC_AS_WRITTEN) == 0 ||
++          types_written_alike(type1, type2, options));
++}  /* types_alike_for_options */
++
++
++static a_boolean constants_written_alike(
++                                 a_constant_ptr                   cp1,
++                                 a_constant_ptr                   cp2,
++                                 a_compare_constants_options_set  options)
++/*
++Return TRUE if neither of the two constants has an expression that it was
++folded from, or if both have one and the two are equivalent (see the flag
++CC_AS_WRITTEN).
++*/
++{
++  an_expr_node_ptr  expr1 = expr_node_from_constant(cp1);
++  an_expr_node_ptr  expr2 = expr_node_from_constant(cp2);
++  a_boolean         alike = (expr1 == NULL) == (expr2 == NULL);
++
++  if (alike && expr1 != NULL) {
++    alike = compare_expressions(expr1, expr2, options);
++  }  /* if */
++  return alike && types_written_alike(cp1->type, cp2->type, options);
++}  /* constants_written_alike */
++
++
+ a_boolean compare_constants(a_constant_ptr                   cp1,
+                             a_constant_ptr                   cp2,
+                             a_compare_constants_options_set  options)
+@@ -9052,6 +9297,9 @@ definition of the CC flags in il.h for more information.
+   } else if (cp1->kind != cp2->kind) {
+     /* eq = FALSE; */
+     goto end_of_routine;
++  } else if ((options & CC_AS_WRITTEN) != 0 &&
++             !constants_written_alike(cp1, cp2, options)) {
++    goto end_of_routine;
+   }  /* if */
+   strictly_identical = (options & CC_STRICTLY_IDENTICAL) != 0;
+   itf_options = itf_flags_for_cc_options(options);
+diff --git a/src/il.h b/src/il.h
+index 75b3ccd9d8..6df4cdb41f 100644
+--- a/src/il.h
++++ b/src/il.h
+@@ -2398,6 +2398,15 @@ typedef int a_compare_constants_options_set;
+ 			/* TRUE if the expressions were built up in a
+ 			   template-dependent context, which makes some
+ 			   attributes (like value category) unreliable. */
++#define CC_AS_WRITTEN 0x100
++			/* TRUE if two folded constants are equivalent only if
++			   the expressions that they were folded from are:
++			   constants that have the same value but were written
++			   differently (e.g., "4" and "sizeof(int)") are not.
++			   The operands of generic selections and of
++			   __builtin_choose_expr that were not selected are
++			   compared too, as is whether the operand of a sizeof
++			   was written as a type. */
+ 
+ extern a_boolean compare_constants(a_constant_ptr                   cp1,
+                                    a_constant_ptr                   cp2,
+diff --git a/src/pending_changes/gh-attr-match-written.txt b/src/pending_changes/gh-attr-match-written.txt
+new file mode 100644
+index 0000000000..89e24131c4
+--- /dev/null
++++ b/src/pending_changes/gh-attr-match-written.txt
+@@ -0,0 +1,15 @@
++[GH #?]
++Attributes that must match are compared as they were written
++
++A registered attribute with the flag RAF_MUST_MATCH on a later declaration of
++a function was not attached when it was equivalent to the one of the first
++declaration, and constants were compared by their value alone, types without
++regard to how they were computed.  A second text that was written otherwise
++was dropped without an error:
++
++  [[edg::ensures(r, r == sizeof(int))]] int f();
++  [[edg::ensures(r, r == sizeof(__typeof__(0L)))]] int f() { ... }
++
++Such attributes are now equivalent only when their constants and their types
++were written alike; otherwise the error that names the earlier declaration is
++given.
+diff --git a/tests/tests/changes/.GH-attr-match-written-c.rto/default.1.1.txt b/tests/tests/changes/.GH-attr-match-written-c.rto/default.1.1.txt
+new file mode 100644
+index 0000000000..c177a629bb
+--- /dev/null
++++ b/tests/tests/changes/.GH-attr-match-written-c.rto/default.1.1.txt
+@@ -0,0 +1,17 @@
++fe_only -DTEST_NUMBER=1 -w --no_wrap_diagnostics --c23 --clang_version=210108 Test_name.c
++"Test_name.c", line 20: error: attribute "edg::r_pre" does not match the attributes of an earlier declaration
++            the other declaration is at line 18
++  [[edg::r_pre(n < _Generic(1.0f, float: 4, default: 5))]];  // error
++    ^
++
++"Test_name.c", line 24: error: attribute "edg::r_pre" does not match the attributes of an earlier declaration
++            the other declaration is at line 22
++  [[edg::r_pre(n < __builtin_choose_expr(1, 4, 6))]];  // error
++    ^
++
++"Test_name.c", line 28: error: attribute "edg::r_pre" does not match the attributes of an earlier declaration
++            the other declaration is at line 26
++  [[edg::r_pre(n < (int)sizeof(typeof(*(1 ? (void *)(0 && n) : (int *)0))))]];
++    ^
++
++3 errors detected in the compilation of "Test_name.c".
+diff --git a/tests/tests/changes/.GH-attr-match-written.rto/default.1.1.txt b/tests/tests/changes/.GH-attr-match-written.rto/default.1.1.txt
+new file mode 100644
+index 0000000000..27adecd09e
+--- /dev/null
++++ b/tests/tests/changes/.GH-attr-match-written.rto/default.1.1.txt
+@@ -0,0 +1,37 @@
++fe_only -DTEST_NUMBER=1 -w --no_wrap_diagnostics --c++20 --clang_version=210108 Test_name.c
++"Test_name.c", line 38: error: attribute "edg::r_pre" does not match the attributes of an earlier declaration
++            the other declaration is at line 37
++  void value(int n) [[edg::r_pre(n < 2 * 50)]];  // error
++                      ^
++
++"Test_name.c", line 41: error: attribute "edg::r_pre" does not match the attributes of an earlier declaration
++            the other declaration is at line 40
++  void size(int n) [[edg::r_pre(n < (int)sizeof(int))]];  // error
++                     ^
++
++"Test_name.c", line 44: error: attribute "edg::r_pre" does not match the attributes of an earlier declaration
++            the other declaration is at line 43
++  void computed(int n) [[edg::r_pre(n < (int)sizeof(__typeof__(n)))]];  // error
++                         ^
++
++"Test_name.c", line 48: error: attribute "edg::r_pre" does not match the attributes of an earlier declaration
++            the other declaration is at line 46
++  [[edg::r_pre(n < (int)sizeof(computed_int))]];  // error
++    ^
++
++"Test_name.c", line 51: error: attribute "edg::r_pre" does not match the attributes of an earlier declaration
++            the other declaration is at line 50
++  void cast(int n) [[edg::r_pre(n < (decltype(n))4)]];  // error
++                     ^
++
++"Test_name.c", line 54: error: attribute "edg::r_pre" does not match the attributes of an earlier declaration
++            the other declaration is at line 53
++  void bound(int n) [[edg::r_pre(n < (int)sizeof(char[2 + 2]))]];  // error
++                      ^
++
++"Test_name.c", line 59: error: attribute "edg::r_pre" does not match the attributes of an earlier declaration
++            the other declaration is at line 57
++  [[edg::r_pre(n < static_cast<int>(sizeof(decltype(n + 0))))]];  // error
++    ^
++
++7 errors detected in the compilation of "Test_name.c".
+diff --git a/tests/tests/changes/GH-attr-match-written-c.sft.c b/tests/tests/changes/GH-attr-match-written-c.sft.c
+new file mode 100644
+index 0000000000..aae2fe91ad
+--- /dev/null
++++ b/tests/tests/changes/GH-attr-match-written-c.sft.c
+@@ -0,0 +1,28 @@
++//type:fn
++//options:--c23 --clang_version=210108
++//options_all:-w --no_wrap_diagnostics
++//remark:[GH #?] Attributes that must match are compared as written (C)
++//require:INCLUDE_EDG_TEST_ATTRIBUTES 1
++//
++// See GH-attr-match-written.sft.cpp.  In C, a generic selection is not the
++// constant that it selects, and every operand of __builtin_choose_expr counts.
++// 12/28/26  [GH #?]
++
++void same(int n)
++[[edg::r_pre(n < _Generic(1.0f, float: 4, default: 5) +
++             __builtin_choose_expr(1, sizeof(typeof(n)), 0))]];
++void same(int n)
++[[edg::r_pre(n < _Generic(1.0f, float: 4, default: 5) +
++             __builtin_choose_expr(1, sizeof(typeof(n)), 0))]] { }
++
++void generic(int n) [[edg::r_pre(n < 4)]];
++void generic(int n)
++[[edg::r_pre(n < _Generic(1.0f, float: 4, default: 5))]];  // error
++
++void choose(int n) [[edg::r_pre(n < __builtin_choose_expr(1, 4, 5))]];
++void choose(int n)
++[[edg::r_pre(n < __builtin_choose_expr(1, 4, 6))]];  // error
++
++void computed(int n) [[edg::r_pre(n < (int)sizeof(int))]];
++void computed(int n)
++[[edg::r_pre(n < (int)sizeof(typeof(*(1 ? (void *)(0 && n) : (int *)0))))]];
+diff --git a/tests/tests/changes/GH-attr-match-written.sft.cpp b/tests/tests/changes/GH-attr-match-written.sft.cpp
+new file mode 100644
+index 0000000000..2e959d6cbd
+--- /dev/null
++++ b/tests/tests/changes/GH-attr-match-written.sft.cpp
+@@ -0,0 +1,59 @@
++//type:fn
++//options:--c++20 --clang_version=210108
++//options_all:-w --no_wrap_diagnostics
++//remark:[GH #?] Attributes that must match are compared as they were written
++//require:INCLUDE_EDG_TEST_ATTRIBUTES 1
++//
++// The attributes are written after the parameter list, where the parameters
++// are in scope.  A later declaration's attribute is not attached when it is
++// equivalent to the first one's, so constants and types are compared as they
++// were written: two that have the same value, or name the same type, are not
++// equivalent when one was computed from another expression.  The same text,
++// also over a renamed parameter, is equivalent, and so is a typedef name and
++// its type.
++// 12/28/26  [GH #?]
++
++typedef int myint;
++int g0;
++typedef __typeof__(g0 + 0) computed_int;
++
++#define SAME \
++  [[edg::r_pre(n == static_cast<decltype(n)>(4) + sizeof(__typeof__(n + 1)) + \
++               sizeof(char[sizeof(int)]) + sq(2) + N + (computed_int)1)]]
++
++constexpr int N = 4;
++constexpr int sq(int x) { return x * x; }
++
++void same(int n) SAME;
++void same(int n) SAME { }
++
++void renamed(int n) [[edg::r_pre(n == static_cast<decltype(n)>(1))]];
++void renamed(int m) [[edg::r_pre(m == static_cast<decltype(m)>(1))]];
++
++void named(int n) [[edg::r_pre(n < (int)sizeof(int) + (int)sizeof(int[4]))]];
++void named(int n)
++[[edg::r_pre(n < (myint)sizeof(myint) + (int)sizeof(myint[4]))]];
++
++void value(int n) [[edg::r_pre(n < 100)]];
++void value(int n) [[edg::r_pre(n < 2 * 50)]];  // error
++
++void size(int n) [[edg::r_pre(n < 4)]];
++void size(int n) [[edg::r_pre(n < (int)sizeof(int))]];  // error
++
++void computed(int n) [[edg::r_pre(n < (int)sizeof(int))]];
++void computed(int n) [[edg::r_pre(n < (int)sizeof(__typeof__(n)))]];  // error
++
++void computed_name(int n) [[edg::r_pre(n < (int)sizeof(int))]];
++void computed_name(int n)
++[[edg::r_pre(n < (int)sizeof(computed_int))]];  // error
++
++void cast(int n) [[edg::r_pre(n < (int)4)]];
++void cast(int n) [[edg::r_pre(n < (decltype(n))4)]];  // error
++
++void bound(int n) [[edg::r_pre(n < (int)sizeof(char[4]))]];
++void bound(int n) [[edg::r_pre(n < (int)sizeof(char[2 + 2]))]];  // error
++
++void operand(int n)
++[[edg::r_pre(n < static_cast<int>(sizeof(decltype(n))))]];
++void operand(int n)
++[[edg::r_pre(n < static_cast<int>(sizeof(decltype(n + 0))))]];  // error
+-- 
+2.53.0
+

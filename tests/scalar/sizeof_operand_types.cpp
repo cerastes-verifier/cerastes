@@ -1,7 +1,8 @@
 // expect: verified
 // expect: native-ok
+// verify-options: --stdlib=libc++
 // Pins: record 0084 C7, question 2026: the C++ spellings on the list: `decltype` of a name and of a call of a function of a verified file, `T{e}`, `T(e)`, a `static_cast`,
-// a deduced `auto` and `decltype(auto)`, `nullptr` and `__null` as arms; the underlying type of an enumeration of a verified file; `decltype` of a function's address and operators over a function pointer; an object and a member of a C header
+// a deduced `auto` and `decltype(auto)`, `nullptr` and `__null` as arms; the underlying type of an enumeration of a verified file; `decltype` of a function's address and operators over a function pointer; an object and a member of a C header; tied to libc++ because with libstdc++ `std::underlying_type_t` of an enumeration of a verified file is refused (fail closed)
 #include <stdio.h>
 #include <time.h>
 #include <type_traits>

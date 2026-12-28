@@ -27410,6 +27410,13 @@ private:
         return meets_c1(c) && c->kind == ck_integer; // a literal
     }
 
+    // `std::remove_const<..>::type` and its like, which the front end resolves by itself for libstdc++ (lexical.c,
+    // make_intrinsic_member_type_symbol): a typeref named `type` whose position is the program's use of it, in no scope of the
+    // library.  Whoever asks whose such a name is gets the library's.
+    static bool library_intrinsic_member(a_type_ptr t)
+    {
+        return t->kind == tk_typeref && t->variant.typeref.is_intrinsic_member;
+    }
     // Whether the type `t`, as written, names a type of the C++ library anywhere: an alias or an enumeration too, a member's
     // or a base's included
     // (`std::streamoff`, `std::ios_base::openmode`), behind the program's own aliases, pointers and arrays.  (`T{}` of an
@@ -27420,7 +27427,8 @@ private:
         {
             if (t->kind == tk_typeref)
             {
-                if (t->source_corresp.name != nullptr && of_cxx_library(&t->source_corresp))
+                if (t->source_corresp.name != nullptr &&
+                    (library_intrinsic_member(t) || of_cxx_library(&t->source_corresp)))
                 {
                     return true;
                 }
@@ -29578,7 +29586,8 @@ private:
     // A typeref that no system file wrote: a name that a verified file declares, or an operand that stands in one.
     static bool programs_typeref(a_type_ptr u)
     {
-        if (u->source_corresp.name != nullptr && !declared_in_system(u->source_corresp.decl_position))
+        if (u->source_corresp.name != nullptr && !library_intrinsic_member(u) &&
+            !declared_in_system(u->source_corresp.decl_position))
         {
             return true;
         }
@@ -29589,8 +29598,9 @@ private:
     void gate_typeref(a_type_ptr t)
     {
         ConstantGate& g {*gate_};
-        // what stands behind a name that a system file declares is the library's way to write it
-        if (t->source_corresp.name != nullptr && declared_in_system(t->source_corresp.decl_position))
+        // what stands behind a name of the library is the library's way to write it
+        if (t->source_corresp.name != nullptr &&
+            (library_intrinsic_member(t) || declared_in_system(t->source_corresp.decl_position)))
         {
             for (a_type_ptr u {t->variant.typeref.type}; u != nullptr && u->kind == tk_typeref && !programs_typeref(u);
                  u = u->variant.typeref.type)
@@ -29834,12 +29844,14 @@ private:
                !p->variant.assoc_type->variant.class_struct_union.is_template_class;
     }
     // A type written there that is the library's or comes from a template instance: what stood in its arguments is not kept
-    // (every naming of an instance is one type).
-    static bool unjudged_type_in_later_contract(a_type_ptr t)
+    // (every naming of an instance is one type).  Behind every type that is made of others, those are judged; a kind that is
+    // not listed is not judged.
+    static bool unjudged_type_in_later_contract(a_type_ptr t, int depth = 0)
     {
-        for (int depth {0}; t != nullptr && depth < 64; ++depth)
+        for (; t != nullptr && depth < 64; ++depth)
         {
-            if (t->source_corresp.name != nullptr && !later_contract_entity(&t->source_corresp))
+            if (t->source_corresp.name != nullptr &&
+                (library_intrinsic_member(t) || !later_contract_entity(&t->source_corresp)))
             {
                 return true;
             }
@@ -29852,28 +29864,137 @@ private:
                     {
                         return true;
                     }
+                    if (unjudged_later_typeref(t))
+                    {
+                        return true;
+                    }
                     t = t->variant.typeref.type;
                     break;
                 case tk_pointer:
                     t = t->variant.pointer.type;
                     break;
                 case tk_array:
+                    // and so is the expression of a bound
+                    if (unjudged_later_bound(t))
+                    {
+                        return true;
+                    }
                     t = t->variant.array.element_type;
                     break;
+                case tk_ptr_to_member:
+                    if (unjudged_type_in_later_contract(t->variant.ptr_to_member.class_of_which_a_member, depth + 1))
+                    {
+                        return true;
+                    }
+                    t = t->variant.ptr_to_member.type;
+                    break;
+                case tk_routine:
+                {
+                    const a_routine_type_supplement_ptr extra {t->variant.routine.extra_info};
+                    if (extra == nullptr || computed_exception_specification(extra->exception_specification) ||
+                        unjudged_type_in_later_contract(extra->this_class, depth + 1))
+                    {
+                        return true;
+                    }
+                    for (a_param_type_ptr p {extra->param_type_list}; p != nullptr; p = p->next)
+                    {
+                        if (unjudged_type_in_later_contract(p->type, depth + 1))
+                        {
+                            return true;
+                        }
+                    }
+                    t = t->variant.routine.return_type;
+                    break;
+                }
                 case tk_class:
                 case tk_struct:
                 case tk_union:
                     return t->variant.class_struct_union.is_template_class &&
                            !declared_in_cerastes_header(t->source_corresp.decl_position);
-                default:
+                case tk_integer:
+                case tk_float:
+                case tk_void:
+                case tk_nullptr:
                     return false;
+                default:
+                    return true;
             }
         }
         return t != nullptr; // nested past reading
     }
+    // An expression that a type holds is judged by the same rule as the contract's own, every node and every type of one; one
+    // that is not recorded, or nested past reading, is not judged.
+    static bool unjudged_in_later_expression(an_expr_node_ptr e)
+    {
+        static int nesting {0};
+        if (e == nullptr || nesting >= 64)
+        {
+            return true;
+        }
+        ++nesting;
+        const bool out {holds_node(e, unjudged_in_later_contract)};
+        --nesting;
+        return out;
+    }
+    // Behind these typerefs the written type is what they lead to, under `decltype` and `__typeof__` with the operand judged;
+    // of any other kind nothing is.
+    static bool unjudged_later_typeref(a_type_ptr t)
+    {
+        switch (t->variant.typeref.kind)
+        {
+            case trk_none:
+            case trk_is_alias:
+            case trk_is_template_alias:
+            case trk_for_type_attributes:
+            case trk_is_typeof_with_type_operand:
+            case trk_template_arg_list:
+            case trk_name_qualifier:
+            case trk_collapsed_lvalue_reference:
+            case trk_collapsed_rvalue_reference:
+            case trk_reference_cast_type:
+                return false;
+            case trk_is_decltype:
+            case trk_is_typeof_with_expression:
+                return unjudged_in_later_expression(typeref_operand(t).operand);
+            default:
+                return true;
+        }
+    }
+    static bool unjudged_later_bound(a_type_ptr array)
+    {
+        const auto& arr {array->variant.array};
+        if (arr.constant_bound_expr_in_local_expr_node_ref)
+        {
+            return unjudged_in_later_expression(find_local_expr_node(reinterpret_cast<char*>(array), lerk_array_bound));
+        }
+        if (arr.is_variable_size_array || arr.is_template_dependent_size_array)
+        {
+            return true;
+        }
+        const a_constant_ptr c {arr.bound_constant};
+        return c != nullptr && (c->expr != nullptr || c->local_expr_ref) &&
+               unjudged_in_later_expression(written_expr(c));
+    }
+    // An exception specification of a function type that holds more than the word: an argument of `noexcept`, a list of types,
+    // or one that is not yet determined.
+    static bool computed_exception_specification(an_exception_specification_ptr x)
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        if (x->arg_cached || x->copy_from_prototype || x->indeterminate)
+        {
+            return true;
+        }
+        return x->is_noexcept ? x->variant.noexcept_arg != nullptr
+                              : x->variant.exception_specification_type_list != nullptr;
+    }
     static bool unjudged_in_later_contract(an_expr_node_ptr e)
     {
-        if (unjudged_type_in_later_contract(e->type))
+        // (beside its own type: that of the glvalue it was made from, and that of a cast as written where the node has another)
+        if (unjudged_type_in_later_contract(e->type) || unjudged_type_in_later_contract(e->orig_lvalue_type) ||
+            (e->kind == enk_temp_init && unjudged_type_in_later_contract(e->variant.init.source.type)))
         {
             return true;
         }
@@ -61051,7 +61172,7 @@ private:
         {
             const auto k {t->variant.typeref.kind};
             const a_scope_ptr in {t->source_corresp.parent_scope};
-            if (depth > 16 || (k != trk_none && k != trk_is_alias) ||
+            if (depth > 16 || (k != trk_none && k != trk_is_alias) || library_intrinsic_member(t) ||
                 (t->variant.typeref.extra_info != nullptr &&
                  t->variant.typeref.extra_info->template_arg_list != nullptr) ||
                 (t->source_corresp.name != nullptr &&

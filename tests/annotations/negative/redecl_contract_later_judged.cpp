@@ -2,7 +2,7 @@
 // expect: rejected cerastes-unsupported_expression @ L16
 // twin: tests/annotations/contracts/redecl_written_same.c
 // Pins: record 0006 item 6 with question 2039: a later contract that names the library is refused, in the same words too: what stood in a template's arguments is not kept (every naming of an instance is one type), and the library's types are libc++'s here.
-// The first says `r == 1` for gcc and clang in its second text (`decltype(hh(int{}, 1))` picks the other `hh`), and was verified with the first's 4
+// The first says `r == 1` for clang++ in its second text (`decltype(hh(int{}, 1))` picks the other `hh`; g++ 15 reads 4, as the front end does), and was verified with the first's 4
 #include <cerastes.h>
 #include <cstddef>
 #include <type_traits>

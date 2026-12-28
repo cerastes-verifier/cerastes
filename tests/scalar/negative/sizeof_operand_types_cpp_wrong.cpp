@@ -6,12 +6,12 @@
 // expect: error postcondition @ L61
 // expect: error postcondition @ L67
 // twin: tests/scalar/sizeof_operand_types.cpp
-// Pins: record 0084 C7, the must-fail side of sizeof_operand_types.cpp: the accepted C++ spellings keep the compilers' values, so a wrong claim is reported
+// verify-options: --stdlib=libc++
+// Pins: record 0084 C7, the must-fail side of sizeof_operand_types.cpp: the accepted C++ spellings keep the compilers' values, so a wrong claim is reported; tied to libc++ as its positive is: with libstdc++ `std::underlying_type_t` of an own enumeration is refused
 #include <type_traits>
 #include <stdio.h>
 #include <time.h>
 #include <cerastes.h>
-
 int of_a_copy_by_decltype()
     CERASTES_ENSURES(r, r == 5)
 {

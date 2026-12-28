@@ -6,8 +6,8 @@
 // expect: rejected cerastes-unsupported_expression @ L33
 // expect: rejected cerastes-unsupported_expression @ L34
 // twin: tests/scalar/empty_braces_that_hide_no_type.cpp
-// Pins: record 0084 C7 (v) (3), which `<` begins template arguments is never guessed (re-reads Z3 and Z4, verified wrongly): a less-than behind a function's name, or behind the address of a label named like a class template, inside a template's arguments was taken for the beginning of arguments, so that the class template
-// inside the arguments vouched for the computed alias around them, or the function or label itself passed for a class template of its name (`std::plus`, `std::pair`). Each function claims the value that the front end computes, `std::string` of libc++; with
+// verify-options: --stdlib=libc++
+// Pins: record 0084 C7 (v) (3), tied to libc++ because with libstdc++ the encoder refuses two of its types first: which `<` begins template arguments is never guessed (re-reads Z3 and Z4, verified wrongly): a less-than behind a function's name, or behind the address of a label named like a class template, inside a template's arguments was taken for the beginning of arguments, so that the class template inside the arguments vouched for the computed alias around them, or the function or label itself passed for a class template of its name (`std::plus`, `std::pair`). Each function claims the value that the front end computes, `std::string` of libc++; with
 // libstdc++ `std::string` has another size, another type stands there, and g++ and clang++ return 1, 2, 7, 2, 8, 1 and 2. Only the refusal fails the test
 #include <cerastes.h>
 #include <functional>
