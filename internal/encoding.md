@@ -3370,7 +3370,7 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
 - An element of an automatic `constexpr` array as an array bound, and a member of an element in a constant context there: today's refusals.
 - A local variable that is a pointer to a row (`const int (*p)[3] = C;`), as a mutable one: pass the row pointer to a parameter.
 
-### The string of a result (record 0078 item 12, S15 session 4 Part S: the encoder's side, as built; `encode.cpp`)
+### The string of a result (record 0078 item 12, S15 session 4 Part S: as built; `encode.cpp`, the VIR and the lowering)
 
 - **In the contract.** `cerastes_string(r)` on the result binder of an `ensures` (`is_result_binder`, under one generated cast) is `Expr::Kind::StrResult`, `cerastes_strlen(r)` is
   `StrRest`. Both are built over a placeholder parameter (the first of the result's pointer type); `finish_result_strings` (from `finish_strings`, so it sees every clause, `requires` written
@@ -3383,3 +3383,9 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   (`result_string_call`), a literal as the block; the local is noted (`str_result_locals`) and `settle_string_params` refuses a later string argument through it when it is written
   (a step included) or its address is taken. A local ASSIGNED such a call (`note_local_write`, a value assignment too) is refused at the later call with its reason and the way out
   (`str_result_assigned`). Keyed on the atom, never on the ordering: a `find` without the atom and `p = (char *)malloc(..)` are unchanged.
+- **The VIR** (`vir.h`, `vir.cpp`, `check.cpp`). `StrResult` (Bool) and `StrRest` (`size_t`) take `a` = `Result`, `b` = the `Formal` of `s`, of one pointer type (`Builder::str_result`, `str_rest`); `StrRest` is
+  no `StrLen`, whose readers take `a->index` of a `Formal`. `result_string_rules` judges them again: an ordinary function (not `pure`, predicate, lemma, entry, function-pointer type); one 8-bit non-`enum`
+  character pointer type; one atom per contract, in an `ensures` chain (or the one right of `r == NULL ||`) behind both orderings for `s` and for no other string parameter; `s`'s atom in the `requires`
+  and, unguarded, in the `ensures`; `StrRest` behind the atom in that chain, an operand of a comparison or of arithmetic, of the count's type. Every other such node is an error, outside a contract too.
+- **Lowering** (`lower.cpp`). `StrResult` is `true` with no row (the two orderings are ordinary conjuncts, proved as such). `StrRest` is `ghost(s) - (offset_of(r) - offset_of(s))`, no row of its own;
+  `ghost(s)` comes from `ghost_length`, which `StrLen` shares: `sl_<s>` in the function itself, at a call the temporary bound for that argument (`env.ghost_len`).
