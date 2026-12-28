@@ -225,12 +225,50 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   program is known) is refused in the text of verified code, C and C++, where the names of question 1610 are (the annotated
   reading, after macro expansion: no paste, macro of the command line or of a system header hides it), by its exact name and with
   a text of its own: it leaves no trace, so `n + __generic(1.0,,, x, y, z,,,)` is `n` plus one arm for every reader (re-read M2,
-  S1). In C++ it is an ordinary, reserved identifier, and refused all the same. Any other refusal that T-W shows missing is built the same way (2009).
-- **Not closed by C1 to C6: what stands under `sizeof`, `_Alignof`, `__typeof__` and `decltype`** (question 2026, unsound and older; the owner:
-  half B closes it, in a commit of its own). The constant has its expression, `sizeof(e)`, and that is judged; `e` itself is not: its *type* is the
-  front end's, and a compiler can see another one (`_Generic` over a bit-field; `?:` over a null pointer constant that only the front end
-  takes for one: `0 && a`). Facts for the rule: `internal/pending/m5b-keep-written/b1/tables/`. D's "the `_Generic` stays and is refused" is true where its
-  value is used, not under these operators.
+  S1). In C++ it is an ordinary, reserved identifier, and refused all the same. **The words `__real__`, `__real`, `__imag__`, `__imag`** are refused at the same
+  place, C and C++ (question 2034, the owner, 2026-12-28: "A"; unsound before, in C++): over an operand that is not complex the front end drops the word without a trace, and for g++ and clang++ `__real__ x` is no plain name, so that
+  `decltype(__real__ x) y = x;` is a reference there and an `int` here. Complex types are refused anyway; the price is `int y = __real__ x;` over an `int`. Any other refusal that T-W shows missing is built the same way (2009).
+- **C7. The type of what stands under `sizeof`, `_Alignof`, `__typeof__`, `decltype`** (question 2026, unsound and older; the owner, 2026-12-27: half B
+  closes it, in a commit of its own). These operators take the front end's *type* of an expression that nobody evaluates, so no reader judged it, and gcc or clang
+  can see another type: `sizeof(*(1 ? (void *)(0 && a) : p))` is 4 for the front end and 1 for both compilers. **The operand is accepted only when it is on the
+  list below; everything else is refused,** `unsupported_expression`, at the operator, "the type of the operand of ..., which GCC and Clang may compute otherwise".
+  The list is read on the written tree: a constant is followed to its expression, the scope's reference first (C1 (a)); a conversion that the front end made is walked through.
+  (i) *Leaves.* A literal of a standard arithmetic type (none with a bit-precise, `_Float`*N*, decimal or imaginary type); `nullptr`; `__null`; a string literal,
+  but in C a `u8` one only as the whole operand of `sizeof` (its elements are `char` for the front end, `unsigned char` for both compilers); the name of a variable,
+  of a parameter, `this`; in a contract its own names too (a parameter as the contract refers to it, the result, a quantified variable); an enumerator of an enumeration of a verified file (record 0018);
+  `sizeof` and `_Alignof` themselves (`size_t`; what stands in them is judged by itself). In C++ no name of the library's (C6's test).
+  (ii) *Places.* `.`, `->`, `*`, `[]`, `&`, a decay, parentheses, a reference's own nodes. **No bit-field** anywhere in the operand, a library structure's either (gcc
+  keeps its width through operators, clang promotes otherwise).
+  (iii) *Operators* `+ - * / % << >> & | ^ ~ ! && || == != < > <= >=`, unary `-`, unary `+` (in C not over an enumeration, whose type the front end keeps), over operands on the
+  list with an arithmetic type, or an object pointer's where the language has it; an assignment, a compound one, `++`, `--` (their type is the left operand's), where
+  record 0020 lets an effect stand unevaluated.
+  (iv) `?:` whose arms are on the list. The arms are compared as written, before the front end's own conversions: both arithmetic, or both of one structure type or one sequence type, or
+  pointers to one type apart from the pointee's outermost qualifiers (a pointer to an array: the same type), or, where the arms' types differ, **one arm a null pointer as written:** under parentheses only, the literal `0`, `(void *)` over that
+  literal (in C), `nullptr` or `__null`. A cast, an operator or a name in such an arm is refused: which spellings are a null pointer *constant* is what the compilers disagree about. The condition has no say in the type.
+  (v) *What writes its type ends the walk:* a cast, `T(e)`, `T{e}`, a compound literal: the type written there is judged, the expression under it has no say in it.
+  (vi) *A call* of a function that is named directly and declared in a file (no builtin): in C any, and its arguments are not asked; in C++ one of a verified file or of `<cerastes.h>`, its arguments on the list too, because they pick the
+  overload. Its type is the declared one. Where a call may stand under `sizeof` at all is record 0020's and C4's to say.
+  (vii) *A function's name* only as the whole operand of `__typeof__` or `decltype`.
+  (viii) *What `<cerastes.h>`'s own macros write:* a comma whose left operand is a direct call of its `cerastes_unfolding_` has its right operand's type; a call through an operand of a sequence type (`cerastes_seq_at`) has the element's.
+  (ix) *A statement expression,* in C and as the operand of `sizeof` only, whose last statement is an expression on the list with an arithmetic type that is no enumeration (question 1611 kept it).
+  *Never, outside what a cast, a written type or a C call's argument hides:* a result of type `void`, a function type under `sizeof`, a vector, `_BitInt`, `_Complex`, `_Atomic`, a type with a run-time size; `_Generic`, `__builtin_choose_expr` and
+  every other builtin; any other comma or statement expression; a lambda; any node that is not named here.
+  **In C++, no `__extension__` under `decltype` nor in the initializer of a `decltype(auto)`** (found by this session's comparison, unsound, older, in `main`): for g++ and clang++ `__extension__ x` is no name any more, so that
+  `decltype(__extension__ x) y = x;` is a reference; the front end drops the word, and `y = 5; return x;` verified with the old value of `x`. The node says that it stood there, and the whole operand is searched for it.
+  **`_Alignof` of an expression** is refused (all three compilers give a name's own object, and gcc looks through `*&` too); of a type it stays.
+  **In C, `__typeof__` keeps the qualifiers** of an lvalue for both compilers, and the front end drops them unless the operand is a plain name: `__typeof__(*p) x` over a `const int *p` is a `const` object in the
+  binary. Refused where the operand's node has a qualifier (an array's elements counted; `const`, `volatile`, `restrict`) that the typeref's type lacks (the node's type is that of both compilers in about 200 forms; lvalue or not: a member of a
+  returned structure keeps its own), and where a member is named through an anonymous structure or union that is qualified itself (gcc adds its qualifier, the node does not show it); not inside an annotation, where no
+  object is made (`cerastes_old(*p)` is written with it). `typeof_unqual`, which drops them rightly, cannot be told from it in the IL and is refused with it.
+  **`sizeof` and `_Alignof` of a type are accepted only by a positive sign that a type was written:** inside a function the front end dropped the operand of a `sizeof` in a local
+  enumeration or structure and kept its type, field for field like `sizeof(int)`. The fork keeps the operand there now (question 2030), and the node says when its type was written; a node that holds a type
+  without that sign is refused.
+  **Typerefs by a list of kinds:** none, a name for a type (an alias, a template's too), attributes of a type, `__typeof__` and `decltype` (of a type; of an expression by the list above), a deduced `auto`, `__auto_type` or `decltype(auto)`.
+  Any other kind with a position in a verified file (`__underlying_type`, `__make_signed`, `__remove_pointer` and their kin) is refused.
+  **A deduced type** is its initializer's: a local's is code that the encoder judges (a selection and a `u8` string are refused there, and a computed null arm has the type `void *` for all three when it is evaluated: 60 shapes, 2026-12-28), but in C
+  a unary `+` over an enumeration is refused in it; outside a function the initializer is on the list above. (The typeref's own expression is the constraint of the `auto`, not the initializer: the gate goes from the variable.)
+  *Where:* in the last gate, for every such node and type that C3 reaches, and for each declaration of a function or a variable at its own position (a contract on a function that a system header declared first); C4 asks the same function for the operands
+  inside a bound. *Evidence:* the types of about 57,000 generated operands in the front end, gcc 16 and clang 21 (`internal/pending/m5b-keep-written/b1/tables/operand-types.md`), and this session's comparison of the forms that those leave out; a pair that differs leaves the list.
 - **Why sound.** A wrong value reaches Viper only through a constant that C1 accepted. (a) is judged as written, by
   rules that T-W checks on every known wrong program. (b), (c), (e) and (f) rest on M2 to M5: the field is set at a handful of
   places, lost wherever a new value is made, an expression is lost or a range grows, and a place that forgets to set it
