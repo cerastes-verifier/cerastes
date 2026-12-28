@@ -1780,6 +1780,9 @@ std::string ambiguity_keys(const std::vector<PpAmbiguity>& found)
         {"universal character name", "ucn"},
         {"no UTF-8 character", "utf8"},
         {"the character U+", "character"},
+        {"a name right after the closing quote", "name"},
+        {"goes over a line's end in a directive", "raw-directive"},
+        {"a backslash, blanks and a line's end", "raw-blank"},
         {"right after the closing quote", "suffix"},
         {"right after a number", "number"},
         {"whose quote no delimiter", "delimiter"},
@@ -1907,6 +1910,55 @@ void test_ambiguous_source_text(Checks& c)
            "a delimiter of 17 characters");
     in_cpp("const char* s = R\"0123456789abcdef(x)0123456789abcdef\";\n", "", "a delimiter of 16 characters");
     in_c("#define R \"\"\nconst char* s = R\"abc\";\n", "", "C: `R\"` is a name and a string");
+    // (4') question 2029: any other name right after the closing quote, in C++
+    in_cpp("const char* s = \"%\"PRId64;\n", "1:name ", "a name right after a string literal");
+    in_cpp("int c = 'c'EMPTY;\n", "1:name ", "after a character literal");
+    in_cpp("auto s = R\"()\"X;\nauto t = L\"\"X;\nauto u = u8\"a\"sv;\n", "1:name 2:name 3:name ",
+           "after a raw, a prefixed and a `u8` literal, a suffix of the library too");
+    in_cpp("const char* s = \"a\" \"b\"__sep;\n", "1:name ", "after the second of two literals");
+    in_cpp("const char* s = \"a\"\\\nPRId64;\n", "2:name ", "behind a line splice");
+    in_cpp("auto s = \"a\"_\\\n_x;\n", "1:name ", "a splice between two underscores");
+    in_cpp("auto s = \"a\"$x;\nauto t = \"a\"\xC3\xA9;\n", "1:name 2:name ", "`$` and a letter outside ASCII");
+    in_cpp("#define Q \"a\"s\n", "1:name ", "in a replacement list");
+    in_cpp("#if 0\nint x = XS(\"a\"b);\n#endif\n", "2:name ", "in a skipped group");
+    in_cpp("auto s = \"a\"_x; auto t = \"a\"_E; auto u = \"a\"_1__; auto v = \"a\"_;\n", "",
+           "a name that begins with one `_`");
+    in_cpp("const char* s = \"%\" PRId64; const char* t = \"a\"/**/b; int c = 'a'+x;\n", "",
+           "with a blank, a comment or a punctuator between");
+    in_cpp("#if 0\nx = 0x1'ff'ff;\n#endif\nint y = 0x1'FF'FF + 1'000'000;\n", "",
+           "digit separators, which open a character literal in the front end's skipped groups");
+    in_cpp("#if 0\n#error isn't it 'quoted'x\n#endif\n#pragma x \"f\"g\n", "",
+           "the text of an `#error` and of a `#pragma` line");
+    in_c("const char* s = \"%\"PRId64;\nint c = 'c'EMPTY;\n", "", "C has no literal suffix");
+    // (4''') a backslash, blanks and a line's end in a raw string literal
+    in_cpp("const char* s = R\"(a\\ \nb)\";\n", "1:raw-blank ", "a space behind a backslash in a raw string");
+    in_cpp("const char* s = u8R\"x(a\\ \t\f\v\r\nb)x\";\n", "1:raw-blank ", "every blank, and CR LF");
+    in_cpp("#if 0\nconst char* t = ID(R\"(\\\t\n)\");\n#endif\n", "2:raw-blank ",
+           "a macro's argument in a skipped group");
+    in_cpp("const char* s = R\"(a\\\nb\\ c \nd\\ )\";\n", "",
+           "a splice without a blank, a blank inside a line, one behind no backslash, one before the end");
+    in_c("#define R \"\"\nconst char* s = R\"(a)\\ \n\";\n", "", "C has no raw string literal");
+    // (4a'') a byte that is no UTF-8 character in a literal
+    both("const char* s = \"\xc0\xaf\";\n", "1:utf8 ", "an overlong form in a string");
+    both("int c = '\x80'; const char* t = u8\"\xed\xa0\x80\";\n", "1:utf8 ", "a lone byte, a surrogate");
+    both("#define M L\"a\xf4\x90\x80\x80\"\n", "1:utf8 ", "past U+10FFFF, in a macro");
+    both("#if 0\nconst char* s = \"\xc2\";\n#endif\n", "2:utf8 ", "a cut sequence in a skipped group");
+    in_cpp("const char* s = R\"(\n\xff)\";\n", "1:utf8 ", "in a raw string literal");
+    both("const char* s = \"\xc3\xa9\"; /* \xff */ // \x80\n#error \"\xff\"\n", "",
+         "a UTF-8 character, a byte in a comment and in the text of an `#error`");
+    // (4'') a raw string literal of a directive that goes over a line's end
+    in_cpp("#define M R\"(a\nb)\"\n", "1:raw-directive ", "a raw string over two lines in a `#define`");
+    in_cpp("#define M R\"(a\\\nb)\"\n", "1:raw-directive ", "a backslash and a newline in it");
+    in_cpp("#define M(x) u8R\"d(\r\nx)d\" x\n", "1:raw-directive ", "a prefix, a delimiter and CR LF");
+    in_cpp("#if 0\n  /* c */ %:define M LR\"(\n)\"\n#endif\n", "2:raw-directive ", "a digraph, in a skipped group");
+    in_cpp("#pragma message(R\"(\n)\")\n", "1:raw-directive ", "on a `#pragma` line");
+    in_cpp("# R\"(\n)\"\n", "1:raw-directive ", "on a `#` line with no name");
+    in_cpp("#define M R\"(a\\nb)\"\nint x = M[0];\n", "", "a raw string on one line of a `#define`");
+    in_cpp("#define M 1 \\\n + sizeof(R\"(a)\")\n", "", "a splice outside the literal");
+    in_cpp("const char* s = R\"(a\nb)\"; const char* t = ID(R\"(a\\\nb)\");\n", "",
+           "in code and in a macro's argument");
+    in_cpp("#define M 1\nconst char* s = R\"(\n)\";\n", "", "behind a directive's line");
+    in_c("#define R \"\"\n#define M R\"(a)\\\nb\"\n", "", "C has no raw string literal");
     // (4) (c) a delimiter of other characters, or divided by a splice; (7) a closing sequence divided by a splice
     in_cpp("#if 0\nR\"\\\n(\" /* )\"\n#endif\n", "2:delimiter ", "a splice between the quote and the `(`");
     in_cpp("#if 0\nR\"\xC3\xA9(x)\xC3\xA9\"\n#endif\n", "2:delimiter ", "a delimiter with a letter outside ASCII");
@@ -1979,6 +2031,10 @@ void test_ambiguous_source_text(Checks& c)
     macro("X \\u00d7q", true, "1:ucn ", "a universal character name of a character no name holds");
     macro("X \\N{LOW LINE}", true, "1:ucn ", "a named one");
     macro("X 'a'R\"(x)\"", true, "1:suffix ", "a raw string's prefix after a literal");
+    macro("X \"a\"s", true, "1:name ", "a name right after a literal");
+    of_command_line("X \"%\"PRId64", true, "1:name ", "a name right after a literal");
+    of_command_line("X u8\"\xc0\xaf\"", true, "1:utf8 ", "a byte that is no UTF-8 in a literal");
+    of_command_line("X \"%\" PRId64 \"a\"_x", true, "", "a blank between, and a name that begins with one `_`");
     of_command_line("X \\u00c3\xAA", true, "1:command-line ", "a letter outside ASCII, as the front end stores it");
     of_command_line("X \xC3\x97__CONCAT(a)", true, "1:command-line ", "bytes outside ASCII");
     of_command_line("X \\u0041", true, "1:command-line ", "a universal character name");
@@ -3331,6 +3387,72 @@ void test_evaluation_modes(Checks& c)
         none("char const* s = \"__generic\";\n", "__generic in a string" + in, cplusplus);
         none(in_s + "int a = __generic(1,,, x,,,);\n", "__generic in a system header" + in, cplusplus);
     }
+
+    // record 0084 C6 (question 2034): `__real__`, `__imag__` and their short spellings, in C and in C++
+    const std::string part_head {"the keyword `"};
+    const std::string part_tail {
+        "`: over an operand that is not complex the front end drops the word, and for GCC and Clang `__real__ x` is no plain "
+        "name (`decltype(__real__ x)` is a reference there): write what is meant without it (record 0084)"};
+    for (const bool cplusplus : {false, true})
+    {
+        const std::string in {cplusplus ? " in C++" : " in C"};
+        for (const std::string word : {"__real__", "__real", "__imag__", "__imag"})
+        {
+            const std::string what {part_head + word + part_tail};
+            found("int a = " + word + " x;\n", {"1 " + word + " " + what}, word + in, cplusplus);
+            // behind a macro of the program, and pasted: the front end's output holds the word
+            found("#define PART " + word + "\nint a = " + word + " x;\n", {"2 " + word + " " + what},
+                  word + " from a macro's expansion" + in, cplusplus);
+            none(in_s + "int a = " + word + " x;\n", word + " in a system header" + in, cplusplus);
+            // the front end's output holds no comment
+            none("char const* s = \"" + word + " x\";\n", word + " in a string" + in, cplusplus);
+        }
+        none("int real = 1, imag = real, __real_x = imag, my__real__ = __real_x, __imag__x = 1;\n",
+             "longer and shorter names than the words" + in, cplusplus);
+        found("int a = f(__imag__ x), b = __real y;\n", {"1 __imag__ " + part_head + "__imag__" + part_tail},
+              "one report a line" + in, cplusplus);
+    }
+
+    // record 0084 (question 2038): in C++ an integer above 2^63 - 1 without a `u` that g++ types as signed, behind the macro
+    // expansion (a macro's `u` is in the text, an unused macro and a skipped group are not)
+    auto wide = [](const std::string& literal)
+    {
+        return "the integer literal `" + literal +
+               "` above 9223372036854775807 without a `u`, which g++ types as signed (`__int128`, or `long` with a `z`) and "
+               "the front end and Clang as unsigned: write a `u` behind it, in the definition where a macro writes it";
+    };
+    for (const std::string literal :
+         {"9223372036854775808", "18446744073709551615", "99999999999999999999999999", "18'446744073709551615LL",
+          "9223372036854775808l", "9223372036854775808z", "0x8000000000000000z", "01000000000000000000000Z",
+          "0b1000000000000000000000000000000000000000000000000000000000000000z", "9223372036854775808i"})
+    {
+        found("int a = +" + literal + " ;\n", {"1 " + literal + " " + wide(literal)}, literal);
+        const std::vector<ReadingDifference> d {
+            evaluation_mode_findings(head + "int a = " + literal + " ;\n", true, system_file)};
+        c.expect(d.size() == 1U && d.front().ambiguous_text, "evaluation mode, ambiguous text: " + literal);
+    }
+    found("long long a = - 9'223372036854775808LL - 0 ;\n",
+          {"1 9'223372036854775808LL " +
+           std::string(
+               "the integer literal `9'223372036854775808LL` above 9223372036854775807 without a `u`, which g++ types "
+               "as signed (`__int128`, or `long` with a `z`) and the front end and Clang as unsigned: write "
+               "`-9223372036854775807 - 1` or `LLONG_MIN`")},
+          "the smallest long long");
+    found(in_s + "int a;\n" + in_p + "int b = 9223372036854775808 ;\n",
+          {"3 9223372036854775808 " + wide("9223372036854775808")}, "a literal behind a system header");
+    none("long a = 9223372036854775807, b = 18446744073709551615u, c = 18446744073709551615ULL;\n",
+         "literals below 2^63 and with a `u`");
+    none(
+        "auto a = 0xFFFFFFFFFFFFFFFF, b = 01777777777777777777777, c = 18446744073709551615uz, d = 0x8000000000000000LU;\n",
+        "hexadecimal, octal and `u` suffixes without `z`");
+    none(
+        "double a = 9223372036854775808. , b = 1e30, c = 9223372036854775808.0f, d = 0x1p70, e = 0x8000000000000000p1;\n",
+        "floating literals");
+    none("auto a = 18446744073709551615_w, b = 9223372036854775808ms, c = 9223372036854775808_z;\n",
+         "user-defined literals");
+    none("char const* s = \"9223372036854775808\"; int x9223372036854775808;\n", "in a string and in a name");
+    none(in_s + "long a = 9223372036854775808 ;\n", "a literal in a system header");
+    none("long a = 9223372036854775808 ;\n", "a literal in C", false);
 }
 
 // Record 0084 C7 (v) (empty_braces_findings): what stands in front of a pair of empty braces.  `s.h` is the system file.

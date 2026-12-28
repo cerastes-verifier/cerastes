@@ -22653,6 +22653,58 @@ class CommandLineCommaPasteTests(unittest.TestCase):
                 self.assertEqual((parsed.verified, parsed.errors, parsed.problems), (["main.c"], [], []), run.stdout)
 
 
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class LiteralBytesTests(unittest.TestCase):
+    """Question 2025, its fourth case: a byte that is no UTF-8 character in a literal behind a macro.  The front end converts such
+    bytes where the literal is or becomes one with a prefix, gcc and clang do not, so `sizeof(u8"\xc0\xaf")` verified as 2 where
+    both binaries return 3.  The harness reads a test as UTF-8, so no test file can hold the bytes.  Each literal has a neighbour
+    that is valid UTF-8 or writes the bytes as escapes, and that one verifies."""
+
+    PROGRAM = (b"#include <cerastes.h>\n"
+               b"#define M LITERAL\n"
+               b"unsigned long f(void)\n"
+               b"    CERASTES_ENSURES(r, r == CLAIM)\n"
+               b"{\n"
+               b"  char b[sizeof(M)];\n"
+               b"  return sizeof(b);\n"
+               b"}\n")
+    # each claim is the front end's own value, so that only the refusal fails the test (the binaries return 3, 3, 12)
+    REFUSED = (("u8", b'u8"\xc0\xaf"', 2), ("ordinary", b'"\xc0\xaf"', 3), ("wide", b'L"\xc0\xaf"', 8))
+    VERIFIED = (("u8 of a letter outside ASCII", b'u8"\xc3\xa9"', 3), ("ordinary, the same letter", b'"\xc3\xa9"', 3),
+                ("u8 of the two bytes as escapes", b'u8"\\xc0\\xaf"', 3), ("ordinary, the same escapes", b'"\\xc0\\xaf"', 3))
+
+    def run_verify(self, mode, literal, claim):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = self.PROGRAM.replace(b"LITERAL", literal).replace(b"CLAIM", str(claim).encode())
+            (Path(tmp) / "main.c").write_bytes(source)
+            env = rt.load_env()
+            command = rt.VERIFY_COMMAND if rt.VERIFY_COMMAND is not None else [env["CERASTES_VERIFY"]]
+            return subprocess.run([*command, "verify", "main.c", mode], capture_output=True, text=True,
+                                  errors="replace", env=env, cwd=tmp, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_a_byte_that_is_no_utf_8_in_a_literal_is_refused_at_its_line(self):
+        registry = rt.load_registry(rt.load_env())
+        for mode in ("--std=c23", "--std=c++20"):
+            for name, literal, claim in self.REFUSED:
+                with self.subTest(mode=mode, literal=name):
+                    run = self.run_verify(mode, literal, claim)
+                    self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+                    parsed = rt.parse_fe_diagnostics(run.stderr)
+                    self.assertEqual(parsed.problems, [], run.stderr)
+                    self.assertEqual([(d.tag(registry), d.line) for d in parsed.diags if d.severity == "error"],
+                                     [("cerastes-ambiguous_source_text", 2)], run.stderr)
+
+    def test_the_same_program_with_valid_bytes_is_verified(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            for name, literal, claim in self.VERIFIED:
+                with self.subTest(mode=mode, literal=name):
+                    run = self.run_verify(mode, literal, claim)
+                    self.assertEqual((run.returncode, run.stderr), (0, ""), run)
+                    parsed = rt.parse_verify_output(run.stdout, run.stderr)
+                    self.assertEqual((parsed.verified, parsed.errors, parsed.problems), (["main.c"], [], []), run.stdout)
+
+
 class EvaluatedOtherwiseLiveTests(unittest.TestCase):
     """Decision 0011 item 4, question 683, for two programs that a test file cannot be: a use of the GNU comma form on a
     line that holds a byte that is not UTF-8 (the harness reads a test as UTF-8), refused (a), with a neighbour that holds

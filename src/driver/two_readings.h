@@ -38,6 +38,8 @@ struct ReadingDifference
     std::string what;        // a clause for the diagnostic
     // the two tokens that differ are both string literals: `__DATE__` and `__TIME__` differ by the clock of the two runs
     bool literals {false};
+    // a finding of evaluation_mode_findings that is refused as `ambiguous_source_text`, not as `unsupported_expression`
+    bool ambiguous_text {false};
     // the column of the caret, where the token alone does not say it
     size_t column {std::string::npos};
 };
@@ -60,7 +62,8 @@ std::optional<ReadingDifference> split_pragma_operator(const std::string& annota
 // Record 0020, the amendment of 2026-12-26, item 4: what in a verified file another compiler may evaluate differently from the
 // front end in an operand that is only measured or folded.  In the annotated reading, at a token of a file that `system_file`
 // does not take for a system file (as above): a query of the evaluation mode (an identifier that holds `constant_evaluated`, a
-// name of the closed list, the keyword `consteval`) and, in C++, a statement expression that holds a statement (`(` directly
+// name of the closed list, the keyword `consteval`); in C++ an integer literal above 2^63 - 1 without a `u` that g++ types as
+// signed (record 0084, question 2038; `ambiguous_text`); and, in C++, a statement expression that holds a statement (`(` directly
 // followed by `{` whose matching `}` is directly followed by `)`, and a `;` or a keyword that begins a statement inside).  One report a line, the first in the order of the output;
 // `what` is the whole clause of the diagnostic.  A text that cannot be split is reported too.
 std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annotated, bool cplusplus,

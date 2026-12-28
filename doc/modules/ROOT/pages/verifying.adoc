@@ -1511,6 +1511,11 @@ What is rejected:
 * in pass:[C++], a raw string's prefix right after another literal or a number (`+'a'R"(x)"+`), one that no valid
   delimiter and parenthesis follow, and a raw string whose closing sequence (`)`, the delimiter and the quote) a backslash at
   a line's end divides. A raw string may hold a backslash at a line's end elsewhere;
+* in pass:[C++], a name right after the closing quote of a string or a character, unless it begins with one `+_+`: `+"%"PRId64+`. GCC ends the string there where the name is a macro, and expands it (`-Wliteral-suffix`); cerastes's front end reads
+  one string with a suffix. Put a space between them: `+"%" PRId64+`. The rule reads skipped groups too, so that a line of prose with two apostrophes in an `#if 0` group (`it's the caller's job`) is rejected: make it a comment; `+using std::literals::operator""sv;+` is rejected too;
+* in pass:[C++], a raw string literal that goes on over the end of its line on a directive's line, `#define` above all: the front end counts its characters otherwise. Write it on one line, or outside the macro;
+* in pass:[C++], a raw string literal in which blanks stand between a backslash and the end of the line: remove the blanks or the backslash;
+* a byte that is not valid UTF-8 in a string or character literal, as in a file saved as Latin-1: save the file as UTF-8, or write the byte as `+\xE9+`;
 * in pass:[C++], `#elifdef` and `#elifndef`: GCC does not know them in pass:[C++]20 and passes over them without a word. Write
   `+#elif defined(NAME)+`;
 * a GCC assertion (`+#if #cpu(x86_64)+`): a `#` in a condition or in a macro without parameters, and a `%` that no
@@ -1540,6 +1545,7 @@ the C23 and pass:[C++]20 modes. They are rejected with the same `cerastes-ambigu
   Such a number in a system header's macro is rejected at the condition of yours that uses the macro, unless the header gives the number
   straight to its own constant macro, which adds the suffix (`UINT64_MAX`, `UINTMAX_MAX`). One written on a system header's own
   `#if` or `#elif` line is rejected at your `#include` of that header, whether you use what the line decides or not;
+* in pass:[C++], such a number in ordinary code too, as it stands after the macros are expanded: from 2^63^ on, decimal without a `u`, or with the suffix `z`. GCC gives `9223372036854775808` a type of 128 bits, Clang one of 64. Write `9223372036854775808u`; `UINT64_C(9223372036854775808)` is accepted;
 * in a condition, tokens pasted together (`+##+`), whether by a macro of yours or by a system macro, and the names of GCC's
   assertions (`cpu`, `machine`, `system`). Accepted are a system header's constant macro with one plain number, `+UINT64_C(5)+`
   (one that does nothing but add an integer suffix to its argument), a system constant such as
@@ -2163,8 +2169,6 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
 +
 Where the front end computed a number and kept nothing of what was written, the message is "a constant that the front end computed without keeping what was written".
 +
-*Known gap: a wrong program can be reported as verified* (pass:[C++]). A string or a character that touches a macro's name, `+"%"PRId64+` without a space, is one word for cerastes and two for GCC, which expands the macro and warns (`-Wliteral-suffix`): write the space.
-+
 *Known gap: a wrong program can be reported as verified.* GCC and Clang each bring copies of their own of some headers (`<stddef.h>`, `<limits.h>`, `<stdatomic.h>`, `<cpuid.h>`, `<xmmintrin.h>` and others), and cerastes reads those of Clang. A name that only one of the two copies defines (`+#ifdef _SIZE_T_DEFINED+` behind `<stdlib.h>`), or a constant that differs (`bit_PKU` is 4 in the one and 8 in the other, `+_MM_ROUND_MASK+` is `unsigned` in the one and `int` in the other), can mean something else in a program that GCC builds. And in pass:[C++] a header of the library can bring in functions of the C library that the other library's does not: a function of yours with such a name (`toupper`, `labs`) may lose a call to it. Verify with the library that your build uses (`--stdlib=`). A third gap concerns clang alone: in pass:[C++] it keeps `+__attribute__((noreturn))+` in a function's type, and GCC and cerastes do not, so a type that a library template picks by comparing such a function's type (the system's `abort` has the attribute) can be another one in clang's build.
 * *`+_Generic+` in C.* It picks an expression by a type, and compilers do not always agree on that type (the operand may be a bit-field), so it is rejected, whatever it picks, under `sizeof` too.
 * *The type of what stands under `sizeof`, `+__typeof__+` or `decltype`.* Nobody runs that expression: what counts is the type that a compiler gives it, and compilers do not always agree. `+sizeof(*(1 ? (void *)(0 && a) : p))+` is 4 for
@@ -2186,7 +2190,7 @@ Where the front end computed a number and kept nothing of what was written, the 
   (in `+sizeof(((int (*)[next()])p)[0][0])+` GCC calls `next` and Clang does not). So the size of an array may only be built of numbers, characters, enumerators, named constants, `sizeof` and arithmetic
   over these, wherever the array type stands; and a lambda and a GNU statement expression (`+({ ...; })+`) are rejected even where they are only measured.
 * *Questions about the compiler's own work:* whatever asks whether it runs at compile time, `std::is_constant_evaluated`, `if consteval` and, in C too, `+__builtin_constant_p+` and `+__builtin_object_size+`:
-  a program could do one thing while it is compiled and another when it runs. The word `+__generic+`, a selection by type that only cerastes's front end knows. And the compilers' own type builtins, such as `+__remove_pointer(int *)+`: write `std::remove_pointer_t<int *>` from
+  a program could do one thing while it is compiled and another when it runs. The word `+__generic+`, a selection by type that only cerastes's front end knows, and the words `+__real__+` and `+__imag__+` (complex numbers are not supported, and over an `int` the front end drops the word, which changes what `+decltype(__real__ x)+` means). And the compilers' own type builtins, such as `+__remove_pointer(int *)+`: write `std::remove_pointer_t<int *>` from
   `<type_traits>`.
 * *Preprocessor:* `+__COUNTER__+`, `_Pragma`, and the pastes and literals of <<preprocessor>>; the texts and
   constructs that compilers read or evaluate differently (<<ambiguous-text>>, <<evaluated-differently>>).

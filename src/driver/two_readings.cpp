@@ -733,6 +733,86 @@ bool is_mode_query(std::string_view name)
            name == "consteval";
 }
 
+// The keywords that take the real or the imaginary part of a number (record 0084 C6, question 2034).
+bool is_complex_part_word(std::string_view name)
+{
+    return name == "__real__" || name == "__real" || name == "__imag__" || name == "__imag";
+}
+
+// Record 0084 (question 2038): whether the number token `t` is an integer literal that g++ types as signed where the front end
+// and Clang take it as unsigned: above 2^63 - 1, without a `u`, and decimal (`__int128` for g++) or with the suffix `z`
+// (`long`).  A floating number is none, and neither is a user-defined literal: an integer or imaginary number without a `u`
+// ends in letters of `lLzZiIjJ` alone.
+bool typed_signed_by_gcc_alone(std::string_view t)
+{
+    if (t.empty() || !is_digit(t[0]))
+    {
+        return false;
+    }
+    const bool hex {t.size() > 1U && t[0] == '0' && (t[1] == 'x' || t[1] == 'X')};
+    const bool binary {t.size() > 1U && t[0] == '0' && (t[1] == 'b' || t[1] == 'B')};
+    const bool decimal {t[0] != '0'};
+    const std::uint64_t base {hex ? 16U : (binary ? 2U : (decimal ? 10U : 8U))};
+    std::uint64_t value {0U};
+    bool over {false};
+    size_t k {hex || binary ? 2U : 0U};
+    for (; k < t.size(); ++k)
+    {
+        const char c {t[k]};
+        std::uint64_t digit {0U};
+        if (c == '\'')
+        {
+            continue;
+        }
+        if (is_digit(c))
+        {
+            digit = static_cast<std::uint64_t>(c - '0');
+        }
+        else if (hex && c >= 'a' && c <= 'f')
+        {
+            digit = static_cast<std::uint64_t>(c - 'a') + 10U;
+        }
+        else if (hex && c >= 'A' && c <= 'F')
+        {
+            digit = static_cast<std::uint64_t>(c - 'A') + 10U;
+        }
+        else
+        {
+            break;
+        }
+        if (value > (UINT64_MAX - digit) / base)
+        {
+            over = true;
+        }
+        else
+        {
+            value = value * base + digit;
+        }
+    }
+    const std::string_view suffix {t.substr(k)};
+    return (over || value > static_cast<std::uint64_t>(INT64_MAX)) &&
+           suffix.find_first_not_of("lLzZiIjJ") == std::string_view::npos &&
+           (decimal || suffix.find_first_of("zZ") != std::string_view::npos);
+}
+
+// Whether the pp-number `t` is 9223372036854775808 written in decimal, whatever its separators and suffix.
+bool is_smallest_magnitude(std::string_view t)
+{
+    std::string digits;
+    for (const char c : t)
+    {
+        if (is_digit(c))
+        {
+            digits += c;
+        }
+        else if (c != '\'')
+        {
+            break;
+        }
+    }
+    return digits == "9223372036854775808";
+}
+
 // The first token at or behind `i` that is neither a `#` line nor part of a `_Pragma` operator (the preprocessor keeps both).
 size_t next_significant(const std::vector<Token>& t, size_t i)
 {
@@ -1347,11 +1427,12 @@ std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annot
     const std::vector<Token>& t {s.tokens};
     SystemFiles in_system_file {s, system_file};
     std::set<std::pair<std::string, unsigned long>> lines;
-    auto add = [&](size_t at, std::string what)
+    auto add = [&](size_t at, std::string what, bool ambiguous_text = false)
     {
         if (lines.emplace(s.files[t[at].file].name, t[at].line).second)
         {
             found.push_back(at_token(s, t[at], std::move(what)));
+            found.back().ambiguous_text = ambiguous_text;
         }
     };
     for (size_t i {0U}; i < t.size(); ++i)
@@ -1368,6 +1449,30 @@ std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annot
             add(i,
                 "the keyword `__generic`, a selection by type that is the front end's own: no other compiler has it, "
                 "and it leaves no trace of what it picked (record 0084)");
+        }
+        // Record 0084 C6 (question 2034): over an operand that is not complex the front end drops the word and hands the operand on
+        // as it stands, so that a type taken from `__real__ x` is the operand's there; for GCC and Clang it is no plain name.
+        else if (is_identifier(t, i) && is_complex_part_word(t[i].text) && !in_system_file(t[i].file))
+        {
+            add(i,
+                "the keyword `" + std::string(t[i].text) +
+                    "`: over an operand that is not complex the front end drops the word, and for GCC and Clang `__real__ x` "
+                    "is no plain name (`decltype(__real__ x)` is a reference there): write what is meant without it "
+                    "(record 0084)");
+        }
+        // Record 0084 (question 2038): the text behind the macro expansion, so that a literal that a macro writes is seen and
+        // one that a macro gives its `u` is not; what no compiler evaluates is not in it
+        else if (cplusplus && !t[i].directive && typed_signed_by_gcc_alone(t[i].text) && !in_system_file(t[i].file))
+        {
+            // behind a `-` it is the usual spelling of the smallest `long long`, where a `u` would change the value
+            add(i,
+                "the integer literal `" + std::string(t[i].text) +
+                    "` above 9223372036854775807 without a `u`, which g++ types as signed (`__int128`, or `long` with a "
+                    "`z`) and the front end and Clang as unsigned: " +
+                    (i > 0U && is_token(t, i - 1U, "-") && is_smallest_magnitude(t[i].text)
+                         ? "write `-9223372036854775807 - 1` or `LLONG_MIN`"
+                         : "write a `u` behind it, in the definition where a macro writes it"),
+                true);
         }
         else if (cplusplus)
         {
@@ -1757,6 +1862,9 @@ static_assert(!kPragmaMessage.empty(), "diagnostics.def lacks the tag");
 
 constexpr std::string_view kExpressionMessage {message_of_tag("unsupported_expression")};
 static_assert(!kExpressionMessage.empty(), "diagnostics.def lacks the tag");
+
+constexpr std::string_view kAmbiguousMessage {message_of_tag("ambiguous_source_text")};
+static_assert(!kAmbiguousMessage.empty(), "diagnostics.def lacks the tag");
 
 constexpr std::string_view kUserFirstMessage {message_of_tag("user_header_passed_by")};
 static_assert(!kUserFirstMessage.empty(), "diagnostics.def lacks the tag");
@@ -2579,7 +2687,8 @@ ReadingsResult TwoReadings::check_evaluation_modes(const std::function<bool(cons
     std::string err;
     for (const ReadingDifference& d : found)
     {
-        err += render_error(d, "unsupported_expression", filled(kExpressionMessage, {d.what}), m_cplusplus);
+        err += render_error(d, d.ambiguous_text ? "ambiguous_source_text" : "unsupported_expression",
+                            filled(d.ambiguous_text ? kAmbiguousMessage : kExpressionMessage, {d.what}), m_cplusplus);
     }
     return ReadingsResult {2, err + summary(found.size(), m_primary)};
 }
