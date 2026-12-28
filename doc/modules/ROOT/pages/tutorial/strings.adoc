@@ -174,11 +174,12 @@ strings_args_chars_error.c:13: error: permission: reads `argv[0][0]` without own
 == What is next
 
 A string inside a structure or behind a pointer in memory (a member, an element of an array of
-pointers, the strings of `argv`), a string atom on a local, a global or a result, a function that
+pointers, the strings of `argv`), a string atom on a local or a global, a function that
 changes the length of a string, the other functions of `<string.h>`, and wide and UTF literals are
 not supported yet (xref:annotations.adoc#strings[Strings], xref:memory.adoc#string-literals[String
 literals], xref:memory.adoc#program-arguments[The program's arguments] and
 xref:verifying.adoc#string-h[`<string.h>`] list each). The ports of VeriFast's `strlen.c`, `memcpy.c` and `memcmp.c` are among the
 tests (`tests/memory/verifast/`), with VeriFast's own comments beside each change.
 
-The next chapter, xref:tutorial/function-pointers.adoc[Function pointers], passes functions to functions.
+The next chapter, xref:tutorial/constants.adoc[Constant objects], is about `const`, and writes a function like `strchr`, whose
+result is a string again.
