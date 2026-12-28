@@ -1,0 +1,14 @@
+# test-mutator-b report 3 (S15 session 5): m5 rerun, the two Audit ML tests, the mutation lane over item 10's rows
+- **m5** [R] (`$B/m5.log`): 44 files (the 41 with a bodiless contract or contract type, `reject_truth_cast_chain` L19 `unsupported_annotation`, `param_const_store`, `heap_read_after_free`): **104 passed, 0 failed**. Added: the three files (`$B/commit-files.txt`, 213 paths; 41 positives, 157 negatives).
+- Lines from a first run: `param_const_store` L20 `permission` (as written); `heap_read_after_free` L32 `permission`, the same as a mutable member (its unused locals removed after run 1); `truth_cast_chain` L19.
+- **Lane** [R] on m4 Viper (`$B/vpr-m4`): `viper_mutate.py` freeze classes on 7 positives, all classes (2 per class) on 10 twins; rows it has no operator for by `$B/hand.py`. Twin survivors of generic classes are rows the twin is not about.
+- freeze dropped / doubled / moved (members-only freeze, parameter copy, `fz_arr`): killed **12/12 each** (positives `local_list`, `param`, `array`, `nested`, `loop_body`, `exit_before`, `array_static_param`).
+- each leaf's exit share: 15/23 killed; the 8 survivors stand in the infeasible `return 1` branch behind a proved `check` (no run reaches them). Exit rows of rows (`const_mem_rows`), of a parameter copy's array, and the exit `exhale`: killed (hand).
+- rows frozen by `fz_sarr` (no operator): call dropped, `rows_store_last` verifies: killed.
+- `program_start` half: killed (scalar `global_store`, array `array_global_store` verify). Static local: survives, listed: only `next` names it, and its own `requires` states the half.
+- atom's half in `requires` (`lend_owns_store`) and `ensures` (`lend_owns`): killed.
+- caller's `>= write / 2` rows and the rows at `return`: survive, listed: the call's precondition / the method's postcondition refuse the same program. Drafts `later/const_mem_{caller_share,return_row}_gap.c` (`permission` L24, L20) would pin the behaviour; no test in the tree has a caller or callee that lost part of its half before an `owns`.
+- distinctness conjunct: killed by the callee's own rows (`two_atoms_heap_same` new `internal`, `_mixed` new `check`); the heap caller's `p, p` stays refused without it.
+- internal rows of the freeze, and a freeze and exit both missing a leaf: no Silicon run sees them (the lint's classes). The loop's left-out value row cannot be mutated (absent): `loop_call` (verified) is what fails if it comes back.
+- Not found by the operators: `viper_mutate.py`'s `freeze-exit-write` and `freeze-*` know `fz_arr_` and scalar rows only, not `fz_sarr_` or the `forall` exit rows (hand mutants above).
+- Done 20:36Z; nothing of mine runs.

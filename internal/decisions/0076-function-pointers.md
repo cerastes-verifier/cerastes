@@ -739,6 +739,8 @@ Filed before each part's code (invariant 6), from the plan's §2 (`.claude/plans
 
 *2026-12-26, amended by 0078 item 5 (S15, Part G2): item 9's `const` cells — a member of a `const` structure of static storage is accepted, and every holder knows its function.*
 
+*2026-12-28, amended by 0078 item 10 (S15, Part M): item 9 — a `const` callback member is accepted, in C on a list or tree node too.*
+
 ## Amended by S18
 
 Filed 2026-12-27, before the code (invariant 6), from the plan's §2, "H" (`.claude/plans/s18-header-contracts-and-guarded-links.md`, approved by the owner on 2026-12-25; question 842, his (b): "since we should handle unsoundness generally as soon as we find it"; his answers 1702, 1717, 1718, 1721 and, of 2026-12-27, 1730; the planner's 1713, 1714 and 1720, `internal/questions.md`); read by the advisor before it was filed (his report 1: five ways through the draft, all closed here); revised only by the tables below and by the audits (H, H2). It amends item 8's paragraph "A contract that other files can read names no object that each file has for itself" and takes the place of its "Still trusted" list. The tag is that paragraph's (`unsupported_annotation`); no `inhale`; only refusals are added.

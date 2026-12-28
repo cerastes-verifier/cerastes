@@ -1,0 +1,166 @@
+37	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+37	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+38	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+39	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+41	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+41	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+42	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+43	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+44	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+44	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+45	not.wellformed	internal	t.c	4	18	internal check: well-formedness of the trusted contract of program_start for `K2`
+45	postcondition.violated	internal	t.c	4	18	internal check: Silicon's own check of the trusted contract of program_start for `K2`
+46	not.wellformed	internal	t.c	4	18	internal check: well-formedness of the trusted contract of program_start for `K2`
+46	postcondition.violated	internal	t.c	4	18	internal check: Silicon's own check of the trusted contract of program_start for `K2`
+47	not.wellformed	internal	t.c	4	18	internal check: well-formedness of the trusted contract of program_start for `K2`
+47	postcondition.violated	internal	t.c	4	18	internal check: Silicon's own check of the trusted contract of program_start for `K2`
+48	not.wellformed	internal	t.c	4	18	internal check: well-formedness of the trusted contract of program_start for `K2`
+48	postcondition.violated	internal	t.c	4	18	internal check: Silicon's own check of the trusted contract of program_start for `K2`
+49	not.wellformed	internal	t.c	4	18	internal check: well-formedness of the trusted contract of program_start for `K2`
+49	postcondition.violated	internal	t.c	4	18	internal check: Silicon's own check of the trusted contract of program_start for `K2`
+50	not.wellformed	internal	t.c	4	18	internal check: well-formedness of the trusted contract of program_start for `K2`
+50	postcondition.violated	internal	t.c	4	18	internal check: Silicon's own check of the trusted contract of program_start for `K2`
+51	not.wellformed	internal	t.c	5	19	internal check: well-formedness of the trusted contract of program_start for `gp`
+51	postcondition.violated	internal	t.c	5	19	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+56	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+57	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+58	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+59	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+60	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+61	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+62	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+63	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+64	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+65	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+66	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+67	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+68	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+69	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+70	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+71	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+72	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+73	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_two`
+74	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_two`
+75	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_two`
+76	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_two`
+77	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_two`
+78	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_two`
+79	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_two`
+80	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_two`
+81	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_two`
+82	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `of_two`
+83	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+83	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+84	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+84	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+85	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+85	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+86	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+86	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+87	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+87	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+88	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+88	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+89	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+89	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+90	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+90	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+91	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+91	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+92	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+92	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+93	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+93	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+94	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+94	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+95	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+95	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+96	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two`
+96	postcondition.violated	internal	t.c	7	12	internal check: Silicon's own check of the postcondition of `of_two`
+97	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_two`
+97	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_two`
+98	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_two`
+98	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_two`
+99	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_two`
+99	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_two`
+100	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_two`
+100	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_two`
+101	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_two`
+101	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_two`
+102	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_two`
+102	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_two`
+103	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_two`
+103	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_two`
+104	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_two`
+104	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_two`
+105	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_two`
+105	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_two`
+106	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `of_two`
+106	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `of_two`
+117	assert.failed	lifetime	t.c	11	9	uses `p` after the object it points to may have ended
+118	assert.failed	out-of-bounds	t.c	13	11	reads `K[0]`, whose index may be outside `K`
+119	assert.failed	permission	t.c	13	11	reads `K[0]` without owning it: `of_two` needs `reads(K)` or `owns(K)` in its contract
+120	assert.failed	uninitialized	t.c	13	11	`K[0]` may be read here before it is given a value
+121	assert.failed	out-of-bounds	t.c	13	19	reads `K2[0]`, whose index may be outside `K2`
+122	assert.failed	permission	t.c	13	19	reads `K2[0]` without owning it: `of_two` needs `reads(K2)` or `owns(K2)` in its contract
+123	assert.failed	uninitialized	t.c	13	19	`K2[0]` may be read here before it is given a value
+124	assert.failed	overflow	t.c	13	15	signed `int` addition may overflow
+126	assert.failed[insufficient.permission]	permission	t.c	13	3	`of_two` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+127	assert.failed[insufficient.permission]	permission	t.c	13	3	`of_two` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+128	assert.failed	permission	t.c	13	3	`of_two` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+129	assert.failed[insufficient.permission]	permission	t.c	13	3	`of_two` does not give back the share of the read-only array `K2` it holds (record 0075 item 9)
+130	assert.failed[insufficient.permission]	permission	t.c	13	3	`of_two` does not give back the share of the read-only array `K2` it holds (record 0075 item 9)
+131	assert.failed	permission	t.c	13	3	`of_two` does not give back the share of the read-only array `K2` it holds (record 0075 item 9)
+132	assert.failed[insufficient.permission]	permission	t.c	13	3	returns without the permission to read `p[0..n)` it borrowed	t.c:9:this is the postcondition
+133	assert.failed[insufficient.permission]	permission	t.c	13	3	returns without the permission to read `p[0..n)` it borrowed	t.c:9:this is the postcondition
+134	assert.failed	permission	t.c	13	3	returns without the permission to read `p[0..n)` it borrowed	t.c:9:this is the postcondition
+135	assert.failed	permission	t.c	13	3	returns without the permission to read `p[0..n)` it borrowed	t.c:9:this is the postcondition
+136	assert.failed	permission	t.c	13	3	returns without the permission to read `p[0..n)` it borrowed	t.c:9:this is the postcondition
+137	assert.failed	permission	t.c	13	3	returns without the permission to read `p[0..n)` it borrowed	t.c:9:this is the postcondition
+138	assert.failed	postcondition	t.c	13	3	the postcondition of `of_two` may not hold	t.c:9:this is the postcondition
+140	assert.failed	missing-return	t.c	14	1	control may reach the end of `of_two` without returning a value
+146	not.wellformed	internal	t.c	16	5	internal check: well-formedness of the contract of `main`
+146	postcondition.violated	internal	t.c	16	5	internal check: Silicon's own check of the postcondition of `main`
+157	call.precondition	internal	t.c	16	5	internal check: Silicon's own check of the call of program_start
+160	assert.failed	null-dereference	t.c	18	18	dereferences `&gp`, which may be null
+161	assert.failed	permission	t.c	18	18	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+162	assert.failed	uninitialized	t.c	18	18	`gp` may be read here before it is given a value
+166	assert.failed[insufficient.permission]	permission	t.c	18	17	the call of `of_two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+167	assert.failed[insufficient.permission]	permission	t.c	18	17	the call of `of_two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+168	assert.failed	permission	t.c	18	17	the call of `of_two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+169	assert.failed[insufficient.permission]	permission	t.c	18	17	the call of `of_two` needs the share of the read-only array `K2` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+170	assert.failed[insufficient.permission]	permission	t.c	18	17	the call of `of_two` needs the share of the read-only array `K2` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+171	assert.failed	permission	t.c	18	17	the call of `of_two` needs the share of the read-only array `K2` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+174	assert.failed	permission	t.c	18	17	calls `of_two`, which needs to read `gp[0..0)`, without the permission to read it
+175	assert.failed	permission	t.c	18	17	calls `of_two`, which needs to read `gp[0..0)`, without the permission to read it
+176	assert.failed	permission	t.c	18	17	calls `of_two`, which needs to read `gp[0..0)`, without the permission to read it
+177	assert.failed	permission	t.c	18	17	lends `gp`'s object to `of_two`, which also holds the `const` objects `K`, `K2`, one of which `gp` may point to: write which object `gp` points to in its contract instead
+179	assert.failed	permission	t.c	18	17	calls `of_two`, which needs to read `gp[0..0)`, without the permission to read it
+180	assert.failed	permission	t.c	18	17	calls `of_two`, which needs to read `gp[0..0)`, without the permission to read it
+181	assert.failed[insufficient.permission]	permission	t.c	18	17	calls `of_two`, which needs to read `gp[0..0)`, without the permission to read it
+182	assert.failed[insufficient.permission]	permission	t.c	18	17	calls `of_two`, which needs to read `gp[0..0)`, without the permission to read it
+183	assert.failed	uninitialized	t.c	18	17	passes `gp` to `of_two`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+184	assert.failed	permission	t.c	18	17	calls `of_two`, which needs to read `gp[0..0)`, without the permission to read it
+185	assert.failed	permission	t.c	18	17	calls `of_two`, which needs to read `gp[0..0)`, without the permission to read it
+186	assert.failed	lifetime	t.c	18	18	uses `gp` after the object it points to may have ended
+187	assert.failed	precondition	t.c	18	17	the precondition of `of_two` may not hold	t.c:8:this is the requirement of `of_two`
+188	call.precondition	internal	t.c	18	17	internal check: Silicon's own check of the precondition of `of_two`
+190	assert.failed	overflow	t.c	19	12	signed `int` subtraction may overflow
+193	assert.failed	missing-return	t.c	20	1	control may reach the end of `main` without returning a value
+199	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two (well-formedness)`
+200	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two (well-formedness)`
+201	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two (well-formedness)`
+202	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two (well-formedness)`
+203	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two (well-formedness)`
+204	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two (well-formedness)`
+205	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two (well-formedness)`
+206	not.wellformed	internal	t.c	7	12	internal check: well-formedness of the contract of `of_two (well-formedness)`
+209	assert.failed	permission	t.c	9	61	the contract of `of_two` reads `K[0]` without owning it
+210	assert.failed	permission	t.c	9	69	the contract of `of_two` reads `K2[0]` without owning it
+211	assert.failed	overflow	t.c	9	65	signed `int` addition may overflow

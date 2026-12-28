@@ -1,0 +1,117 @@
+= Constant objects
+:description: Verify C code that uses const with cerastes: tables that never change, a const local passed to a function, a write through a cast that removes const, and a function like strchr.
+
+An object that is declared `const` keeps the value its initializer gives it. The compiler refuses a write
+by the object's name, but C lets a cast remove the `const` from a pointer, and a write through such a
+pointer to a `const` object is undefined. This chapter reads a constant table, lends a `const` local to a
+function, shows how a write behind a cast is reported, and writes a function like `strchr`, for which the
+cast is needed. xref:memory.adoc#const-objects[`const` objects] has the rules in full.
+
+== A table that never changes
+
+[source,c]
+----
+include::example$tutorial/constants_table.c[tag=source]
+----
+
+`plans` is one object for the whole run of the program and nothing can write it. So every function that
+names it knows its entries, and a contract may name them too: the `ensures` of `price_of` says that the
+result is the table's price, and that every price lies between 10 and 90. cerastes proves the bound from
+the three entries. `main` uses the exact values. (A table of string literals is not supported yet, and the
+contract of a function without a body cannot name a table: xref:memory.adoc#const-arrays[`const` arrays].)
+
+Neither function says `cerastes_reads(plans[k])`: a `const` object that a function names itself needs no
+permission. A function that reaches one through a pointer parameter does, since the pointer might point
+anywhere; the next section has one.
+
+What a contract says about a table is checked against the entries. The first plan has one seat, so this
+`ensures` is wrong. The error is at the `return` (line 19 of the whole file), with a note at the `ensures`;
+`r >= 1` is what holds:
+
+[source,c]
+----
+include::example$tutorial/constants_table_error.c[tag=source]
+----
+
+[source,console]
+----
+constants_table_error.c:19: error: postcondition: the postcondition of `seats_of` may not hold
+constants_table_error.c:17: note: this is the postcondition
+----
+
+== A `const` local
+
+A `const` variable in a function is held for reading only from the end of its initializer. It can be lent
+to a function that reads it:
+
+[source,c]
+----
+include::example$tutorial/constants_local.c[tag=source]
+----
+
+`percent` still holds its values after the two calls, and cerastes would know it even if `clamp` were
+declared without a body: a function that is lent an object with `cerastes_reads` cannot change it.
+
+A function that asks for the object with `cerastes_owns` wants to write it, and nobody owns a `const`
+object. The compiler accepts the cast; cerastes reports the call (line 23 of the whole file). Take the `const` away
+from `percent`, or widen a copy of it:
+
+[source,c]
+----
+include::example$tutorial/constants_local_error.c[tag=source]
+----
+
+[source,console]
+----
+constants_local_error.c:23: error: permission: calls `widen`, which needs to own `percent`, but `percent` is a `const` object
+----
+
+A single member can be `const` too, in a structure that is not: `struct account { const int number; int balance; };`. A function that owns such a structure may write
+`balance` and not `number` (xref:memory.adoc#const-members[`const` members]).
+
+== A function like `strchr`
+
+The cast is not always wrong. What a pointer to `const` points to may well be an object that can be
+written: the `const` in a parameter's type says how the function sees the object, not what the object is.
+What the function may do stands in its contract: `cerastes_string(s)` lets `find` read the string and not
+write it. `strchr` does not change the string and returns a pointer that the caller may write through, if the
+string is the caller's to write:
+
+[source,c]
+----
+include::example$tutorial/constants_find.c[tag=find]
+----
+
+The `ensures` says where the result points: it is null, or it lies between the start of the string and its
+terminator, and what it points to is a string again. The cast in `return (char *)(s + i)` changes nothing
+that cerastes needs to know. The caller owns `name`, so it may write through `p`:
+
+[source,c]
+----
+include::example$tutorial/constants_find.c[tag=caller]
+----
+
+With a `const` array the call is still fine, and the write is not (line 30 of the whole file). A search in
+an array that is not `const`, as above, gives a pointer that may write:
+
+[source,c]
+----
+include::example$tutorial/constants_find_error.c[tag=source]
+----
+
+[source,console]
+----
+constants_find_error.c:30: error: permission: writes `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+----
+
+The message speaks of `p` alone. All that `main` knows about it is the contract of `find`, which does not
+say more than that it points into the string.
+
+== Where to read more
+
+* xref:memory.adoc#const-objects[`const` objects]: which objects these are, their address in a pointer
+  with static storage, and what is not supported yet.
+* xref:memory.adoc#const-arrays[`const` arrays]: the element types, and tables in contracts.
+* xref:annotations.adoc#string-results[A result inside a string]: the contract of `find` in detail.
+
+The next chapter, xref:tutorial/function-pointers.adoc[Function pointers], passes functions to functions.

@@ -1,0 +1,12 @@
+# edg-backend-c report 3: M5b's C7 over m5 (2026-12-28 20:45Z). NO form accepted with a plain type where the language says const verifies. $D=$S/edg-backend-c/c7
+Setup: `$S/c7m5-wt` (refs/tmp/s15-s5-m5 = the current src/), EDG at 9613577df0, own build rc=0 (20:30-20:34Z, -j 12); c7.diff applies to all 10 files with NO conflict with Part M or P (`apply -3` lacked the base blobs, applied directly). [R]
+Self-tests: VIR 6017 cases, 1942 rejections, 0 problems; driver `--selftest` 1745 checks passed. [R]
+orch/ty: a.c now refused by C7 (line 11, unsupported_expression; without C7 it is accepted); c, c2, d accepted and rejected by the prover (const object; write to an ended/unowned object). [R]
+C7 refuses (C): typeof/__typeof__ of p->id, p->tag[0], s.id, cp->count, k.a, unnamed-struct member; typedef of it; compound literal of it (main and contract function). Also two RIGHT programs, over-refused: `(__typeof__(p->id))5` into __auto_type, and a `(__typeof__(p->id) *)&n` cast over a plain int (and one over a const n). [R]
+Verified, all plain by the language: __auto_type x = s.id, __typeof__(+s.id), C++ auto, C++ decltype(k.a)/decltype(u.a) of a const object (declared type int; g++ and clang agree). C++ decltype(s.id), __typeof__(p->id), __typeof__(k.a): const, the write is rejected. [R]
+Refused before C7 (with and without): decltype((s.id)), decltype(p->tag[0]) (reference type), unnamed or anonymous structs in a block, anonymous members, nested unnamed struct in C++. Probes: $D/probe.txt, probe2.txt (probes in $D/probes1, $D/probes). [R]
+rerun.sh: 1378 rows, 20 accepted, none beyond accepted-asm3.txt. BUT C7 is asked for only about 120 of them: 962 + 160 stop at a Part M/anonymous-member refusal of the rows' preamble struct. [R]
+So I reran the S rows without `ia`/`cia` (1010): 66 accepted, all `.a`/`.ca` arrays whose element type the front end keeps const (66 of 66 checked with _Static_assert); 558 refused by C7. The T rows (anonymous members) stay unmeasured. [R]
+All 198 const_mem_* files through the hook, both modes (350 runs), C7 against the same code without it: 0 differences, so no right test is newly refused. [R]
+Standing: c7m5-wt (6.9 GB), kept to rerun on C7's commit; remove with `git -C $W worktree remove --force --force $S/c7m5-wt`. No process of mine running. [R]
+clang4 at 20:40Z (the owed look): load 74/94/82 of 172; cxxlib-s2 up, 8 drone containers. [R]

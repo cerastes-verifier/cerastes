@@ -722,7 +722,7 @@ Each of these is `cerastes-unsupported_annotation`, reported at the attribute, a
 
 * a member that is not a pointer to an object: a non-pointer, a reference, a `+void *+`
   and a pointer to a function (an untyped allocation is converted to `T *` first);
-* a pointer to a `const` or `volatile` object (nothing could initialize it);
+* a pointer to a `const` or `volatile` object, or to a structure with a `const` member (nothing could initialize it);
 * the attribute twice on one member;
 * a bit-field and a union's member.
 
@@ -1458,7 +1458,8 @@ function or a macro of another such name is not detected. The functions:
 | `p` is not null and the function may read and write `*p`, which holds a value
 (xref:memory.adoc#contracts[Memory and ownership]); for a global variable `g`,
 the function may read and write `g` (xref:memory.adoc#globals[Global variables]);
-for a pointer to a structure, `owns(*p)` covers every member and `+owns(p->x)+`
+for a pointer to a structure, `owns(*p)` covers every member (a `const` one for reading
+only: xref:memory.adoc#const-members[`const` members]) and `+owns(p->x)+`
 one member (xref:memory.adoc#structures[Structures])
 
 | `reads(*p)`, `reads(g)`

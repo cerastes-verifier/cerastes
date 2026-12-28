@@ -1,0 +1,460 @@
+31	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+32	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+33	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+33	postcondition.violated	internal	disp2.c	4	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+34	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+34	postcondition.violated	internal	disp2.c	4	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+35	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+35	postcondition.violated	internal	disp2.c	4	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+36	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+36	postcondition.violated	internal	disp2.c	4	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+42	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `char`
+43	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `char`
+44	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `char`
+44	postcondition.violated	internal	disp2.c	4	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `char`
+45	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `char`
+45	postcondition.violated	internal	disp2.c	4	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `char`
+46	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `char`
+46	postcondition.violated	internal	disp2.c	4	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `char`
+47	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `char`
+47	postcondition.violated	internal	disp2.c	4	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `char`
+54	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+54	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+55	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+55	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+56	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+56	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+57	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+57	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+58	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+58	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+59	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+59	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+60	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+60	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+61	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+61	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+62	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+62	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+63	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+63	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+64	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+64	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+65	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+65	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+66	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+66	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+67	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+67	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+68	not.wellformed	internal	disp2.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct rec`
+68	postcondition.violated	internal	disp2.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct rec`
+73	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of `first`
+74	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of `first`
+75	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of `first`
+76	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of `first`
+77	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of `first`
+78	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of `first`
+79	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of `first`
+80	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of `first`
+81	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of `first`
+82	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of `first`
+83	not.wellformed	internal	disp2.c	4	12	internal check: well-formedness of the contract of `first`
+83	postcondition.violated	internal	disp2.c	4	12	internal check: Silicon's own check of the postcondition of `first`
+101	call.precondition	internal	disp2.c	4	12	internal check: Silicon's own check of the allocation of `s`
+103	assert.failed	internal	disp2.c	4	12	internal check: the entry copy of `s` is writable
+107	assert.failed	internal	disp2.c	4	12	internal check: the entry copy of `s` is writable
+111	assert.failed	internal	disp2.c	4	12	internal check: the entry copy of `s` is writable
+115	assert.failed	internal	disp2.c	4	12	internal check: the entry copy of `s` is writable
+119	assert.failed	internal	disp2.c	4	12	internal check: the entry copy of `s` is writable
+123	assert.failed	internal	disp2.c	4	12	internal check: the entry copy of `s` is writable
+127	assert.failed	internal	disp2.c	4	12	internal check: the entry copy of `s` is writable
+131	assert.failed	internal	disp2.c	4	12	internal check: the entry copy of `s` is writable
+135	assert.failed	internal	disp2.c	4	12	internal check: the entry copy of `s` is writable
+139	assert.failed	internal	disp2.c	4	12	internal check: the entry copy of `s` is writable
+144	assert.failed	internal	disp2.c	4	12	internal check: `s.in.a` of the `const` members of `s` is held whole where its initialization ends
+145	assert.failed[insufficient.permission]	internal	disp2.c	4	12	internal check: the values of the elements of `s.tag` of the `const` members of `s` are held whole where its initialization ends
+146	assert.failed[insufficient.permission]	internal	disp2.c	4	12	internal check: the flags of the elements of `s.tag` of the `const` members of `s` are held whole where its initialization ends
+147	assert.failed[insufficient.permission]	internal	disp2.c	4	12	internal check: the values of the elements of `s.name` of the `const` members of `s` are held whole where its initialization ends
+148	assert.failed[insufficient.permission]	internal	disp2.c	4	12	internal check: the flags of the elements of `s.name` of the `const` members of `s` are held whole where its initialization ends
+150	call.precondition	internal	disp2.c	4	12	internal check: Silicon's own check of where the initialization of `s.tag` of the `const` members of `s` ends
+151	call.precondition	internal	disp2.c	4	12	internal check: Silicon's own check of where the initialization of `s.name` of the `const` members of `s` ends
+152	assert.failed	out-of-bounds	disp2.c	4	46	reads `s.tag[0]`, whose index may be outside `s.tag`
+153	assert.failed	permission	disp2.c	4	46	reads `s.tag[0]` without owning it: a callee may have kept its object
+154	assert.failed	uninitialized	disp2.c	4	46	`s.tag[0]` may be read here before it is given a value
+156	assert.failed	lifetime	disp2.c	4	34	the address of `s.n` may still be in use when its lifetime ends
+157	assert.failed	lifetime	disp2.c	4	34	the address of `s.in.a` may still be in use when its lifetime ends
+158	assert.failed	lifetime	disp2.c	4	34	the address of `s.in.b` may still be in use when its lifetime ends
+160	assert.failed[insufficient.permission]	lifetime	disp2.c	4	34	the address of an element of `s.tag` may still be in use when its lifetime ends
+161	assert.failed[insufficient.permission]	lifetime	disp2.c	4	34	the address of an element of `s.tag` may still be in use when its lifetime ends
+162	assert.failed	internal	disp2.c	4	34	internal check: the elements of `s.tag` are held at the const share where its lifetime ends
+164	assert.failed[insufficient.permission]	lifetime	disp2.c	4	34	the address of an element of `s.name` may still be in use when its lifetime ends
+165	assert.failed[insufficient.permission]	lifetime	disp2.c	4	34	the address of an element of `s.name` may still be in use when its lifetime ends
+166	assert.failed	internal	disp2.c	4	34	internal check: the elements of `s.name` are held at the const share where its lifetime ends
+167	assert.failed	lifetime	disp2.c	4	34	the address of `s` may still be in use when its lifetime ends
+175	assert.failed	missing-return	disp2.c	4	51	control may reach the end of `first` without returning a value
+181	not.wellformed	internal	disp2.c	5	12	internal check: well-formedness of the contract of `second`
+182	not.wellformed	internal	disp2.c	5	12	internal check: well-formedness of the contract of `second`
+183	not.wellformed	internal	disp2.c	5	12	internal check: well-formedness of the contract of `second`
+184	not.wellformed	internal	disp2.c	5	12	internal check: well-formedness of the contract of `second`
+185	not.wellformed	internal	disp2.c	5	12	internal check: well-formedness of the contract of `second`
+186	not.wellformed	internal	disp2.c	5	12	internal check: well-formedness of the contract of `second`
+187	not.wellformed	internal	disp2.c	5	12	internal check: well-formedness of the contract of `second`
+188	not.wellformed	internal	disp2.c	5	12	internal check: well-formedness of the contract of `second`
+189	not.wellformed	internal	disp2.c	5	12	internal check: well-formedness of the contract of `second`
+190	not.wellformed	internal	disp2.c	5	12	internal check: well-formedness of the contract of `second`
+191	not.wellformed	internal	disp2.c	5	12	internal check: well-formedness of the contract of `second`
+191	postcondition.violated	internal	disp2.c	5	12	internal check: Silicon's own check of the postcondition of `second`
+209	call.precondition	internal	disp2.c	5	12	internal check: Silicon's own check of the allocation of `s`
+211	assert.failed	internal	disp2.c	5	12	internal check: the entry copy of `s` is writable
+215	assert.failed	internal	disp2.c	5	12	internal check: the entry copy of `s` is writable
+219	assert.failed	internal	disp2.c	5	12	internal check: the entry copy of `s` is writable
+223	assert.failed	internal	disp2.c	5	12	internal check: the entry copy of `s` is writable
+227	assert.failed	internal	disp2.c	5	12	internal check: the entry copy of `s` is writable
+231	assert.failed	internal	disp2.c	5	12	internal check: the entry copy of `s` is writable
+235	assert.failed	internal	disp2.c	5	12	internal check: the entry copy of `s` is writable
+239	assert.failed	internal	disp2.c	5	12	internal check: the entry copy of `s` is writable
+243	assert.failed	internal	disp2.c	5	12	internal check: the entry copy of `s` is writable
+247	assert.failed	internal	disp2.c	5	12	internal check: the entry copy of `s` is writable
+252	assert.failed	internal	disp2.c	5	12	internal check: `s.in.a` of the `const` members of `s` is held whole where its initialization ends
+253	assert.failed[insufficient.permission]	internal	disp2.c	5	12	internal check: the values of the elements of `s.tag` of the `const` members of `s` are held whole where its initialization ends
+254	assert.failed[insufficient.permission]	internal	disp2.c	5	12	internal check: the flags of the elements of `s.tag` of the `const` members of `s` are held whole where its initialization ends
+255	assert.failed[insufficient.permission]	internal	disp2.c	5	12	internal check: the values of the elements of `s.name` of the `const` members of `s` are held whole where its initialization ends
+256	assert.failed[insufficient.permission]	internal	disp2.c	5	12	internal check: the flags of the elements of `s.name` of the `const` members of `s` are held whole where its initialization ends
+258	call.precondition	internal	disp2.c	5	12	internal check: Silicon's own check of where the initialization of `s.tag` of the `const` members of `s` ends
+259	call.precondition	internal	disp2.c	5	12	internal check: Silicon's own check of where the initialization of `s.name` of the `const` members of `s` ends
+260	assert.failed	permission	disp2.c	5	43	reads `s.n` without owning it: the object it points to may have ended
+261	assert.failed	uninitialized	disp2.c	5	43	`s.n` may be read here before it is given a value
+263	assert.failed	lifetime	disp2.c	5	35	the address of `s.n` may still be in use when its lifetime ends
+264	assert.failed	lifetime	disp2.c	5	35	the address of `s.in.a` may still be in use when its lifetime ends
+265	assert.failed	lifetime	disp2.c	5	35	the address of `s.in.b` may still be in use when its lifetime ends
+267	assert.failed[insufficient.permission]	lifetime	disp2.c	5	35	the address of an element of `s.tag` may still be in use when its lifetime ends
+268	assert.failed[insufficient.permission]	lifetime	disp2.c	5	35	the address of an element of `s.tag` may still be in use when its lifetime ends
+269	assert.failed	internal	disp2.c	5	35	internal check: the elements of `s.tag` are held at the const share where its lifetime ends
+271	assert.failed[insufficient.permission]	lifetime	disp2.c	5	35	the address of an element of `s.name` may still be in use when its lifetime ends
+272	assert.failed[insufficient.permission]	lifetime	disp2.c	5	35	the address of an element of `s.name` may still be in use when its lifetime ends
+273	assert.failed	internal	disp2.c	5	35	internal check: the elements of `s.name` are held at the const share where its lifetime ends
+274	assert.failed	lifetime	disp2.c	5	35	the address of `s` may still be in use when its lifetime ends
+282	assert.failed	missing-return	disp2.c	5	47	control may reach the end of `second` without returning a value
+288	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `run`
+289	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `run`
+290	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `run`
+291	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `run`
+292	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `run`
+293	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `run`
+294	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `run`
+295	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `run`
+296	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `run`
+297	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `run`
+298	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `run`
+298	postcondition.violated	internal	disp2.c	6	12	internal check: Silicon's own check of the postcondition of `run`
+319	call.precondition	internal	disp2.c	6	12	internal check: Silicon's own check of the allocation of `s`
+321	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `s` is writable
+325	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `s` is writable
+329	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `s` is writable
+333	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `s` is writable
+337	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `s` is writable
+341	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `s` is writable
+345	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `s` is writable
+349	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `s` is writable
+353	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `s` is writable
+357	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `s` is writable
+362	assert.failed	internal	disp2.c	6	12	internal check: `s.in.a` of the `const` members of `s` is held whole where its initialization ends
+363	assert.failed[insufficient.permission]	internal	disp2.c	6	12	internal check: the values of the elements of `s.tag` of the `const` members of `s` are held whole where its initialization ends
+364	assert.failed[insufficient.permission]	internal	disp2.c	6	12	internal check: the flags of the elements of `s.tag` of the `const` members of `s` are held whole where its initialization ends
+365	assert.failed[insufficient.permission]	internal	disp2.c	6	12	internal check: the values of the elements of `s.name` of the `const` members of `s` are held whole where its initialization ends
+366	assert.failed[insufficient.permission]	internal	disp2.c	6	12	internal check: the flags of the elements of `s.name` of the `const` members of `s` are held whole where its initialization ends
+368	call.precondition	internal	disp2.c	6	12	internal check: Silicon's own check of where the initialization of `s.tag` of the `const` members of `s` ends
+369	call.precondition	internal	disp2.c	6	12	internal check: Silicon's own check of where the initialization of `s.name` of the `const` members of `s` ends
+370	assert.failed	out-of-bounds	disp2.c	6	47	reads `s.tag[0]`, whose index may be outside `s.tag`
+371	assert.failed	permission	disp2.c	6	47	reads `s.tag[0]` without owning it: a callee may have kept its object
+372	assert.failed	uninitialized	disp2.c	6	47	`s.tag[0]` may be read here before it is given a value
+373	assert.failed	out-of-bounds	disp2.c	6	47	reads `s.tag[1]`, whose index may be outside `s.tag`
+374	assert.failed	permission	disp2.c	6	47	reads `s.tag[1]` without owning it: a callee may have kept its object
+375	assert.failed	uninitialized	disp2.c	6	47	`s.tag[1]` may be read here before it is given a value
+376	assert.failed	out-of-bounds	disp2.c	6	47	reads `s.tag[2]`, whose index may be outside `s.tag`
+377	assert.failed	permission	disp2.c	6	47	reads `s.tag[2]` without owning it: a callee may have kept its object
+378	assert.failed	uninitialized	disp2.c	6	47	`s.tag[2]` may be read here before it is given a value
+379	assert.failed	permission	disp2.c	6	47	reads `s.n` without owning it: the object it points to may have ended
+380	assert.failed	uninitialized	disp2.c	6	47	`s.n` may be read here before it is given a value
+381	assert.failed	out-of-bounds	disp2.c	6	47	reads `s.name[0]`, whose index may be outside `s.name`
+382	assert.failed	permission	disp2.c	6	47	reads `s.name[0]` without owning it: a callee may have kept its object
+383	assert.failed	uninitialized	disp2.c	6	47	`s.name[0]` may be read here before it is given a value
+384	assert.failed	out-of-bounds	disp2.c	6	47	reads `s.name[1]`, whose index may be outside `s.name`
+385	assert.failed	permission	disp2.c	6	47	reads `s.name[1]` without owning it: a callee may have kept its object
+386	assert.failed	uninitialized	disp2.c	6	47	`s.name[1]` may be read here before it is given a value
+387	assert.failed	out-of-bounds	disp2.c	6	47	reads `s.name[2]`, whose index may be outside `s.name`
+388	assert.failed	permission	disp2.c	6	47	reads `s.name[2]` without owning it: a callee may have kept its object
+389	assert.failed	uninitialized	disp2.c	6	47	`s.name[2]` may be read here before it is given a value
+390	assert.failed	out-of-bounds	disp2.c	6	47	reads `s.name[3]`, whose index may be outside `s.name`
+391	assert.failed	permission	disp2.c	6	47	reads `s.name[3]` without owning it: a callee may have kept its object
+392	assert.failed	uninitialized	disp2.c	6	47	`s.name[3]` may be read here before it is given a value
+393	assert.failed	permission	disp2.c	6	47	reads `s.in.a` without owning it: the object it points to may have ended
+394	assert.failed	uninitialized	disp2.c	6	47	`s.in.a` may be read here before it is given a value
+395	assert.failed	permission	disp2.c	6	47	reads `s.in.b` without owning it: the object it points to may have ended
+396	assert.failed	uninitialized	disp2.c	6	47	`s.in.b` may be read here before it is given a value
+397	assert.failed	null-dereference	disp2.c	6	46	calls `f`, which may be null	disp2.c:6:a call through a function pointer needs it to be non-null
+398	call.precondition	internal	disp2.c	6	46	internal check: Silicon's own check of the precondition of `int (struct rec)`
+400	assert.failed	lifetime	disp2.c	6	38	the address of `s.n` may still be in use when its lifetime ends
+401	assert.failed	lifetime	disp2.c	6	38	the address of `s.in.a` may still be in use when its lifetime ends
+402	assert.failed	lifetime	disp2.c	6	38	the address of `s.in.b` may still be in use when its lifetime ends
+404	assert.failed[insufficient.permission]	lifetime	disp2.c	6	38	the address of an element of `s.tag` may still be in use when its lifetime ends
+405	assert.failed[insufficient.permission]	lifetime	disp2.c	6	38	the address of an element of `s.tag` may still be in use when its lifetime ends
+406	assert.failed	internal	disp2.c	6	38	internal check: the elements of `s.tag` are held at the const share where its lifetime ends
+408	assert.failed[insufficient.permission]	lifetime	disp2.c	6	38	the address of an element of `s.name` may still be in use when its lifetime ends
+409	assert.failed[insufficient.permission]	lifetime	disp2.c	6	38	the address of an element of `s.name` may still be in use when its lifetime ends
+410	assert.failed	internal	disp2.c	6	38	internal check: the elements of `s.name` are held at the const share where its lifetime ends
+411	assert.failed	lifetime	disp2.c	6	38	the address of `s` may still be in use when its lifetime ends
+419	assert.failed	missing-return	disp2.c	6	51	control may reach the end of `run` without returning a value
+425	not.wellformed	internal	disp2.c	7	5	internal check: well-formedness of the contract of `main`
+425	postcondition.violated	internal	disp2.c	7	5	internal check: Silicon's own check of the postcondition of `main`
+449	call.precondition	internal	disp2.c	8	14	internal check: Silicon's own check of the allocation of `a`
+450	assert.failed	out-of-bounds	disp2.c	8	20	writes `a.tag[0]`, whose index may be outside `a.tag`
+452	assert.failed	permission	disp2.c	8	20	writes `a.tag[0]` without owning it: a callee may have kept its object
+455	assert.failed	out-of-bounds	disp2.c	8	23	writes `a.tag[1]`, whose index may be outside `a.tag`
+457	assert.failed	permission	disp2.c	8	23	writes `a.tag[1]` without owning it: a callee may have kept its object
+460	assert.failed	out-of-bounds	disp2.c	8	26	writes `a.tag[2]`, whose index may be outside `a.tag`
+462	assert.failed	permission	disp2.c	8	26	writes `a.tag[2]` without owning it: a callee may have kept its object
+466	assert.failed	permission	disp2.c	8	30	writes `a.n` without owning it: the object it points to may have ended
+469	assert.failed	out-of-bounds	disp2.c	8	34	writes `a.name[0]`, whose index may be outside `a.name`
+470	assert.failed	conversion	disp2.c	8	34	the value may not fit in `char` (a conversion to a signed type must be exact)
+472	assert.failed	permission	disp2.c	8	34	writes `a.name[0]` without owning it: a callee may have kept its object
+475	assert.failed	out-of-bounds	disp2.c	8	39	writes `a.name[1]`, whose index may be outside `a.name`
+476	assert.failed	conversion	disp2.c	8	39	the value may not fit in `char` (a conversion to a signed type must be exact)
+478	assert.failed	permission	disp2.c	8	39	writes `a.name[1]` without owning it: a callee may have kept its object
+481	assert.failed	out-of-bounds	disp2.c	8	44	writes `a.name[2]`, whose index may be outside `a.name`
+482	assert.failed	conversion	disp2.c	8	44	the value may not fit in `char` (a conversion to a signed type must be exact)
+484	assert.failed	permission	disp2.c	8	44	writes `a.name[2]` without owning it: a callee may have kept its object
+487	assert.failed	out-of-bounds	disp2.c	8	49	writes `a.name[3]`, whose index may be outside `a.name`
+488	assert.failed	conversion	disp2.c	8	49	the value may not fit in `char` (a conversion to a signed type must be exact)
+490	assert.failed	permission	disp2.c	8	49	writes `a.name[3]` without owning it: a callee may have kept its object
+494	assert.failed	permission	disp2.c	8	54	writes `a.in.a` without owning it: the object it points to may have ended
+498	assert.failed	permission	disp2.c	8	57	writes `a.in.b` without owning it: the object it points to may have ended
+503	assert.failed	internal	disp2.c	8	14	internal check: `a.in.a` of the `const` members of `a` is held whole where its initialization ends
+504	assert.failed[insufficient.permission]	internal	disp2.c	8	14	internal check: the values of the elements of `a.tag` of the `const` members of `a` are held whole where its initialization ends
+505	assert.failed[insufficient.permission]	internal	disp2.c	8	14	internal check: the flags of the elements of `a.tag` of the `const` members of `a` are held whole where its initialization ends
+506	assert.failed[insufficient.permission]	internal	disp2.c	8	14	internal check: the values of the elements of `a.name` of the `const` members of `a` are held whole where its initialization ends
+507	assert.failed[insufficient.permission]	internal	disp2.c	8	14	internal check: the flags of the elements of `a.name` of the `const` members of `a` are held whole where its initialization ends
+509	call.precondition	internal	disp2.c	8	14	internal check: Silicon's own check of where the initialization of `a.tag` of the `const` members of `a` ends
+510	call.precondition	internal	disp2.c	8	14	internal check: Silicon's own check of where the initialization of `a.name` of the `const` members of `a` ends
+511	assert.failed	out-of-bounds	disp2.c	9	22	reads `a.tag[0]`, whose index may be outside `a.tag`
+512	assert.failed	permission	disp2.c	9	22	reads `a.tag[0]` without owning it: a callee may have kept its object
+513	assert.failed	uninitialized	disp2.c	9	22	`a.tag[0]` may be read here before it is given a value
+514	assert.failed	out-of-bounds	disp2.c	9	22	reads `a.tag[1]`, whose index may be outside `a.tag`
+515	assert.failed	permission	disp2.c	9	22	reads `a.tag[1]` without owning it: a callee may have kept its object
+516	assert.failed	uninitialized	disp2.c	9	22	`a.tag[1]` may be read here before it is given a value
+517	assert.failed	out-of-bounds	disp2.c	9	22	reads `a.tag[2]`, whose index may be outside `a.tag`
+518	assert.failed	permission	disp2.c	9	22	reads `a.tag[2]` without owning it: a callee may have kept its object
+519	assert.failed	uninitialized	disp2.c	9	22	`a.tag[2]` may be read here before it is given a value
+520	assert.failed	permission	disp2.c	9	22	reads `a.n` without owning it: the object it points to may have ended
+521	assert.failed	uninitialized	disp2.c	9	22	`a.n` may be read here before it is given a value
+522	assert.failed	out-of-bounds	disp2.c	9	22	reads `a.name[0]`, whose index may be outside `a.name`
+523	assert.failed	permission	disp2.c	9	22	reads `a.name[0]` without owning it: a callee may have kept its object
+524	assert.failed	uninitialized	disp2.c	9	22	`a.name[0]` may be read here before it is given a value
+525	assert.failed	out-of-bounds	disp2.c	9	22	reads `a.name[1]`, whose index may be outside `a.name`
+526	assert.failed	permission	disp2.c	9	22	reads `a.name[1]` without owning it: a callee may have kept its object
+527	assert.failed	uninitialized	disp2.c	9	22	`a.name[1]` may be read here before it is given a value
+528	assert.failed	out-of-bounds	disp2.c	9	22	reads `a.name[2]`, whose index may be outside `a.name`
+529	assert.failed	permission	disp2.c	9	22	reads `a.name[2]` without owning it: a callee may have kept its object
+530	assert.failed	uninitialized	disp2.c	9	22	`a.name[2]` may be read here before it is given a value
+531	assert.failed	out-of-bounds	disp2.c	9	22	reads `a.name[3]`, whose index may be outside `a.name`
+532	assert.failed	permission	disp2.c	9	22	reads `a.name[3]` without owning it: a callee may have kept its object
+533	assert.failed	uninitialized	disp2.c	9	22	`a.name[3]` may be read here before it is given a value
+534	assert.failed	permission	disp2.c	9	22	reads `a.in.a` without owning it: the object it points to may have ended
+535	assert.failed	uninitialized	disp2.c	9	22	`a.in.a` may be read here before it is given a value
+536	assert.failed	permission	disp2.c	9	22	reads `a.in.b` without owning it: the object it points to may have ended
+537	assert.failed	uninitialized	disp2.c	9	22	`a.in.b` may be read here before it is given a value
+538	call.precondition	internal	disp2.c	9	14	internal check: Silicon's own check of the precondition of `run`
+540	assert.failed	out-of-bounds	disp2.c	10	23	reads `a.tag[0]`, whose index may be outside `a.tag`
+541	assert.failed	permission	disp2.c	10	23	reads `a.tag[0]` without owning it: a callee may have kept its object
+542	assert.failed	uninitialized	disp2.c	10	23	`a.tag[0]` may be read here before it is given a value
+543	assert.failed	out-of-bounds	disp2.c	10	23	reads `a.tag[1]`, whose index may be outside `a.tag`
+544	assert.failed	permission	disp2.c	10	23	reads `a.tag[1]` without owning it: a callee may have kept its object
+545	assert.failed	uninitialized	disp2.c	10	23	`a.tag[1]` may be read here before it is given a value
+546	assert.failed	out-of-bounds	disp2.c	10	23	reads `a.tag[2]`, whose index may be outside `a.tag`
+547	assert.failed	permission	disp2.c	10	23	reads `a.tag[2]` without owning it: a callee may have kept its object
+548	assert.failed	uninitialized	disp2.c	10	23	`a.tag[2]` may be read here before it is given a value
+549	assert.failed	permission	disp2.c	10	23	reads `a.n` without owning it: the object it points to may have ended
+550	assert.failed	uninitialized	disp2.c	10	23	`a.n` may be read here before it is given a value
+551	assert.failed	out-of-bounds	disp2.c	10	23	reads `a.name[0]`, whose index may be outside `a.name`
+552	assert.failed	permission	disp2.c	10	23	reads `a.name[0]` without owning it: a callee may have kept its object
+553	assert.failed	uninitialized	disp2.c	10	23	`a.name[0]` may be read here before it is given a value
+554	assert.failed	out-of-bounds	disp2.c	10	23	reads `a.name[1]`, whose index may be outside `a.name`
+555	assert.failed	permission	disp2.c	10	23	reads `a.name[1]` without owning it: a callee may have kept its object
+556	assert.failed	uninitialized	disp2.c	10	23	`a.name[1]` may be read here before it is given a value
+557	assert.failed	out-of-bounds	disp2.c	10	23	reads `a.name[2]`, whose index may be outside `a.name`
+558	assert.failed	permission	disp2.c	10	23	reads `a.name[2]` without owning it: a callee may have kept its object
+559	assert.failed	uninitialized	disp2.c	10	23	`a.name[2]` may be read here before it is given a value
+560	assert.failed	out-of-bounds	disp2.c	10	23	reads `a.name[3]`, whose index may be outside `a.name`
+561	assert.failed	permission	disp2.c	10	23	reads `a.name[3]` without owning it: a callee may have kept its object
+562	assert.failed	uninitialized	disp2.c	10	23	`a.name[3]` may be read here before it is given a value
+563	assert.failed	permission	disp2.c	10	23	reads `a.in.a` without owning it: the object it points to may have ended
+564	assert.failed	uninitialized	disp2.c	10	23	`a.in.a` may be read here before it is given a value
+565	assert.failed	permission	disp2.c	10	23	reads `a.in.b` without owning it: the object it points to may have ended
+566	assert.failed	uninitialized	disp2.c	10	23	`a.in.b` may be read here before it is given a value
+567	call.precondition	internal	disp2.c	10	14	internal check: Silicon's own check of the precondition of `run`
+570	assert.failed	lifetime	disp2.c	11	3	the address of `a.n` may still be in use when its lifetime ends
+571	assert.failed	lifetime	disp2.c	11	3	the address of `a.in.a` may still be in use when its lifetime ends
+572	assert.failed	lifetime	disp2.c	11	3	the address of `a.in.b` may still be in use when its lifetime ends
+574	assert.failed[insufficient.permission]	lifetime	disp2.c	11	3	the address of an element of `a.tag` may still be in use when its lifetime ends
+575	assert.failed[insufficient.permission]	lifetime	disp2.c	11	3	the address of an element of `a.tag` may still be in use when its lifetime ends
+576	assert.failed	internal	disp2.c	11	3	internal check: the elements of `a.tag` are held at the const share where its lifetime ends
+578	assert.failed[insufficient.permission]	lifetime	disp2.c	11	3	the address of an element of `a.name` may still be in use when its lifetime ends
+579	assert.failed[insufficient.permission]	lifetime	disp2.c	11	3	the address of an element of `a.name` may still be in use when its lifetime ends
+580	assert.failed	internal	disp2.c	11	3	internal check: the elements of `a.name` are held at the const share where its lifetime ends
+581	assert.failed	lifetime	disp2.c	11	3	the address of `a` may still be in use when its lifetime ends
+589	assert.failed	lifetime	disp2.c	12	1	the address of `a.n` may still be in use when its lifetime ends
+590	assert.failed	lifetime	disp2.c	12	1	the address of `a.in.a` may still be in use when its lifetime ends
+591	assert.failed	lifetime	disp2.c	12	1	the address of `a.in.b` may still be in use when its lifetime ends
+593	assert.failed[insufficient.permission]	lifetime	disp2.c	12	1	the address of an element of `a.tag` may still be in use when its lifetime ends
+594	assert.failed[insufficient.permission]	lifetime	disp2.c	12	1	the address of an element of `a.tag` may still be in use when its lifetime ends
+595	assert.failed	internal	disp2.c	12	1	internal check: the elements of `a.tag` are held at the const share where its lifetime ends
+597	assert.failed[insufficient.permission]	lifetime	disp2.c	12	1	the address of an element of `a.name` may still be in use when its lifetime ends
+598	assert.failed[insufficient.permission]	lifetime	disp2.c	12	1	the address of an element of `a.name` may still be in use when its lifetime ends
+599	assert.failed	internal	disp2.c	12	1	internal check: the elements of `a.name` are held at the const share where its lifetime ends
+600	assert.failed	lifetime	disp2.c	12	1	the address of `a` may still be in use when its lifetime ends
+607	assert.failed	missing-return	disp2.c	12	1	control may reach the end of `main` without returning a value
+614	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+615	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+616	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+617	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+618	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+619	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+620	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+621	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+622	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+623	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+624	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+624	postcondition.violated	internal	disp2.c	6	12	internal check: Silicon's own check of the postcondition of `int (struct rec)`
+629	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+630	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+631	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+632	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+633	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+634	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+635	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+636	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+637	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+638	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+639	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+640	not.wellformed	internal	disp2.c	6	12	internal check: well-formedness of the contract of `int (struct rec)`
+640	postcondition.violated	internal	disp2.c	6	12	internal check: Silicon's own check of the postcondition of `int (struct rec)`
+664	call.precondition	internal	disp2.c	6	12	internal check: Silicon's own check of the allocation of `arg0`
+666	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `arg0` is writable
+670	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `arg0` is writable
+674	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `arg0` is writable
+678	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `arg0` is writable
+682	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `arg0` is writable
+686	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `arg0` is writable
+690	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `arg0` is writable
+694	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `arg0` is writable
+698	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `arg0` is writable
+702	assert.failed	internal	disp2.c	6	12	internal check: the entry copy of `arg0` is writable
+707	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.tag[0]`, whose index may be outside `arg0.tag`	disp2.c:4:`first` is declared here
+708	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [permission] reads `arg0.tag[0]` without owning it: a callee may have kept its object	disp2.c:4:`first` is declared here
+709	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [uninitialized] `arg0.tag[0]` may be read here before it is given a value	disp2.c:4:`first` is declared here
+710	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.tag[1]`, whose index may be outside `arg0.tag`	disp2.c:4:`first` is declared here
+711	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [permission] reads `arg0.tag[1]` without owning it: a callee may have kept its object	disp2.c:4:`first` is declared here
+712	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [uninitialized] `arg0.tag[1]` may be read here before it is given a value	disp2.c:4:`first` is declared here
+713	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.tag[2]`, whose index may be outside `arg0.tag`	disp2.c:4:`first` is declared here
+714	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [permission] reads `arg0.tag[2]` without owning it: a callee may have kept its object	disp2.c:4:`first` is declared here
+715	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [uninitialized] `arg0.tag[2]` may be read here before it is given a value	disp2.c:4:`first` is declared here
+716	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [permission] reads `arg0.n` without owning it: the object it points to may have ended	disp2.c:4:`first` is declared here
+717	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [uninitialized] `arg0.n` may be read here before it is given a value	disp2.c:4:`first` is declared here
+718	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.name[0]`, whose index may be outside `arg0.name`	disp2.c:4:`first` is declared here
+719	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [permission] reads `arg0.name[0]` without owning it: a callee may have kept its object	disp2.c:4:`first` is declared here
+720	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [uninitialized] `arg0.name[0]` may be read here before it is given a value	disp2.c:4:`first` is declared here
+721	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.name[1]`, whose index may be outside `arg0.name`	disp2.c:4:`first` is declared here
+722	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [permission] reads `arg0.name[1]` without owning it: a callee may have kept its object	disp2.c:4:`first` is declared here
+723	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [uninitialized] `arg0.name[1]` may be read here before it is given a value	disp2.c:4:`first` is declared here
+724	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.name[2]`, whose index may be outside `arg0.name`	disp2.c:4:`first` is declared here
+725	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [permission] reads `arg0.name[2]` without owning it: a callee may have kept its object	disp2.c:4:`first` is declared here
+726	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [uninitialized] `arg0.name[2]` may be read here before it is given a value	disp2.c:4:`first` is declared here
+727	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.name[3]`, whose index may be outside `arg0.name`	disp2.c:4:`first` is declared here
+728	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [permission] reads `arg0.name[3]` without owning it: a callee may have kept its object	disp2.c:4:`first` is declared here
+729	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [uninitialized] `arg0.name[3]` may be read here before it is given a value	disp2.c:4:`first` is declared here
+730	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [permission] reads `arg0.in.a` without owning it: the object it points to may have ended	disp2.c:4:`first` is declared here
+731	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [uninitialized] `arg0.in.a` may be read here before it is given a value	disp2.c:4:`first` is declared here
+732	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [permission] reads `arg0.in.b` without owning it: the object it points to may have ended	disp2.c:4:`first` is declared here
+733	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [uninitialized] `arg0.in.b` may be read here before it is given a value	disp2.c:4:`first` is declared here
+734	call.precondition	internal	disp2.c	9	15	internal check: Silicon's own check of the precondition of `first`
+736	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [lifetime] the address of `arg0.n` may still be in use when its lifetime ends	disp2.c:4:`first` is declared here
+737	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [lifetime] the address of `arg0.in.a` may still be in use when its lifetime ends	disp2.c:4:`first` is declared here
+738	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [lifetime] the address of `arg0.in.b` may still be in use when its lifetime ends	disp2.c:4:`first` is declared here
+740	assert.failed[insufficient.permission]	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [lifetime] the address of an element of `arg0.tag` may still be in use when its lifetime ends	disp2.c:4:`first` is declared here
+741	assert.failed[insufficient.permission]	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [lifetime] the address of an element of `arg0.tag` may still be in use when its lifetime ends	disp2.c:4:`first` is declared here
+743	assert.failed[insufficient.permission]	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [lifetime] the address of an element of `arg0.name` may still be in use when its lifetime ends	disp2.c:4:`first` is declared here
+744	assert.failed[insufficient.permission]	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [lifetime] the address of an element of `arg0.name` may still be in use when its lifetime ends	disp2.c:4:`first` is declared here
+745	assert.failed	function-type	disp2.c	9	15	`first` does not satisfy `int (struct rec)`: [lifetime] the address of `arg0` may still be in use when its lifetime ends	disp2.c:4:`first` is declared here
+755	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.tag[0]`, whose index may be outside `arg0.tag`	disp2.c:5:`second` is declared here
+756	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [permission] reads `arg0.tag[0]` without owning it: a callee may have kept its object	disp2.c:5:`second` is declared here
+757	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [uninitialized] `arg0.tag[0]` may be read here before it is given a value	disp2.c:5:`second` is declared here
+758	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.tag[1]`, whose index may be outside `arg0.tag`	disp2.c:5:`second` is declared here
+759	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [permission] reads `arg0.tag[1]` without owning it: a callee may have kept its object	disp2.c:5:`second` is declared here
+760	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [uninitialized] `arg0.tag[1]` may be read here before it is given a value	disp2.c:5:`second` is declared here
+761	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.tag[2]`, whose index may be outside `arg0.tag`	disp2.c:5:`second` is declared here
+762	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [permission] reads `arg0.tag[2]` without owning it: a callee may have kept its object	disp2.c:5:`second` is declared here
+763	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [uninitialized] `arg0.tag[2]` may be read here before it is given a value	disp2.c:5:`second` is declared here
+764	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [permission] reads `arg0.n` without owning it: the object it points to may have ended	disp2.c:5:`second` is declared here
+765	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [uninitialized] `arg0.n` may be read here before it is given a value	disp2.c:5:`second` is declared here
+766	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.name[0]`, whose index may be outside `arg0.name`	disp2.c:5:`second` is declared here
+767	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [permission] reads `arg0.name[0]` without owning it: a callee may have kept its object	disp2.c:5:`second` is declared here
+768	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [uninitialized] `arg0.name[0]` may be read here before it is given a value	disp2.c:5:`second` is declared here
+769	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.name[1]`, whose index may be outside `arg0.name`	disp2.c:5:`second` is declared here
+770	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [permission] reads `arg0.name[1]` without owning it: a callee may have kept its object	disp2.c:5:`second` is declared here
+771	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [uninitialized] `arg0.name[1]` may be read here before it is given a value	disp2.c:5:`second` is declared here
+772	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.name[2]`, whose index may be outside `arg0.name`	disp2.c:5:`second` is declared here
+773	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [permission] reads `arg0.name[2]` without owning it: a callee may have kept its object	disp2.c:5:`second` is declared here
+774	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [uninitialized] `arg0.name[2]` may be read here before it is given a value	disp2.c:5:`second` is declared here
+775	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [out-of-bounds] reads `arg0.name[3]`, whose index may be outside `arg0.name`	disp2.c:5:`second` is declared here
+776	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [permission] reads `arg0.name[3]` without owning it: a callee may have kept its object	disp2.c:5:`second` is declared here
+777	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [uninitialized] `arg0.name[3]` may be read here before it is given a value	disp2.c:5:`second` is declared here
+778	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [permission] reads `arg0.in.a` without owning it: the object it points to may have ended	disp2.c:5:`second` is declared here
+779	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [uninitialized] `arg0.in.a` may be read here before it is given a value	disp2.c:5:`second` is declared here
+780	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [permission] reads `arg0.in.b` without owning it: the object it points to may have ended	disp2.c:5:`second` is declared here
+781	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [uninitialized] `arg0.in.b` may be read here before it is given a value	disp2.c:5:`second` is declared here
+782	call.precondition	internal	disp2.c	10	15	internal check: Silicon's own check of the precondition of `second`
+784	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [lifetime] the address of `arg0.n` may still be in use when its lifetime ends	disp2.c:5:`second` is declared here
+785	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [lifetime] the address of `arg0.in.a` may still be in use when its lifetime ends	disp2.c:5:`second` is declared here
+786	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [lifetime] the address of `arg0.in.b` may still be in use when its lifetime ends	disp2.c:5:`second` is declared here
+788	assert.failed[insufficient.permission]	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [lifetime] the address of an element of `arg0.tag` may still be in use when its lifetime ends	disp2.c:5:`second` is declared here
+789	assert.failed[insufficient.permission]	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [lifetime] the address of an element of `arg0.tag` may still be in use when its lifetime ends	disp2.c:5:`second` is declared here
+791	assert.failed[insufficient.permission]	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [lifetime] the address of an element of `arg0.name` may still be in use when its lifetime ends	disp2.c:5:`second` is declared here
+792	assert.failed[insufficient.permission]	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [lifetime] the address of an element of `arg0.name` may still be in use when its lifetime ends	disp2.c:5:`second` is declared here
+793	assert.failed	function-type	disp2.c	10	15	`second` does not satisfy `int (struct rec)`: [lifetime] the address of `arg0` may still be in use when its lifetime ends	disp2.c:5:`second` is declared here
+802	assert.failed	internal	disp2.c	6	12	reads `arg0.tag[0]`, whose index may be outside `arg0.tag`
+803	assert.failed	internal	disp2.c	6	12	reads `arg0.tag[0]` without owning it: a callee may have kept its object
+804	assert.failed	internal	disp2.c	6	12	`arg0.tag[0]` may be read here before it is given a value
+805	assert.failed	internal	disp2.c	6	12	reads `arg0.tag[1]`, whose index may be outside `arg0.tag`
+806	assert.failed	internal	disp2.c	6	12	reads `arg0.tag[1]` without owning it: a callee may have kept its object
+807	assert.failed	internal	disp2.c	6	12	`arg0.tag[1]` may be read here before it is given a value
+808	assert.failed	internal	disp2.c	6	12	reads `arg0.tag[2]`, whose index may be outside `arg0.tag`
+809	assert.failed	internal	disp2.c	6	12	reads `arg0.tag[2]` without owning it: a callee may have kept its object
+810	assert.failed	internal	disp2.c	6	12	`arg0.tag[2]` may be read here before it is given a value
+811	assert.failed	internal	disp2.c	6	12	reads `arg0.n` without owning it: the object it points to may have ended
+812	assert.failed	internal	disp2.c	6	12	`arg0.n` may be read here before it is given a value
+813	assert.failed	internal	disp2.c	6	12	reads `arg0.name[0]`, whose index may be outside `arg0.name`
+814	assert.failed	internal	disp2.c	6	12	reads `arg0.name[0]` without owning it: a callee may have kept its object
+815	assert.failed	internal	disp2.c	6	12	`arg0.name[0]` may be read here before it is given a value
+816	assert.failed	internal	disp2.c	6	12	reads `arg0.name[1]`, whose index may be outside `arg0.name`
+817	assert.failed	internal	disp2.c	6	12	reads `arg0.name[1]` without owning it: a callee may have kept its object
+818	assert.failed	internal	disp2.c	6	12	`arg0.name[1]` may be read here before it is given a value
+819	assert.failed	internal	disp2.c	6	12	reads `arg0.name[2]`, whose index may be outside `arg0.name`
+820	assert.failed	internal	disp2.c	6	12	reads `arg0.name[2]` without owning it: a callee may have kept its object
+821	assert.failed	internal	disp2.c	6	12	`arg0.name[2]` may be read here before it is given a value
+822	assert.failed	internal	disp2.c	6	12	reads `arg0.name[3]`, whose index may be outside `arg0.name`
+823	assert.failed	internal	disp2.c	6	12	reads `arg0.name[3]` without owning it: a callee may have kept its object
+824	assert.failed	internal	disp2.c	6	12	`arg0.name[3]` may be read here before it is given a value
+825	assert.failed	internal	disp2.c	6	12	reads `arg0.in.a` without owning it: the object it points to may have ended
+826	assert.failed	internal	disp2.c	6	12	`arg0.in.a` may be read here before it is given a value
+827	assert.failed	internal	disp2.c	6	12	reads `arg0.in.b` without owning it: the object it points to may have ended
+828	assert.failed	internal	disp2.c	6	12	`arg0.in.b` may be read here before it is given a value
+829	call.precondition	internal	disp2.c	6	12	internal check: Silicon's own check of the precondition of `int (struct rec)`
+831	assert.failed	internal	disp2.c	6	12	the address of `arg0.n` may still be in use when its lifetime ends
+832	assert.failed	internal	disp2.c	6	12	the address of `arg0.in.a` may still be in use when its lifetime ends
+833	assert.failed	internal	disp2.c	6	12	the address of `arg0.in.b` may still be in use when its lifetime ends
+835	assert.failed[insufficient.permission]	internal	disp2.c	6	12	the address of an element of `arg0.tag` may still be in use when its lifetime ends
+836	assert.failed[insufficient.permission]	internal	disp2.c	6	12	the address of an element of `arg0.tag` may still be in use when its lifetime ends
+838	assert.failed[insufficient.permission]	internal	disp2.c	6	12	the address of an element of `arg0.name` may still be in use when its lifetime ends
+839	assert.failed[insufficient.permission]	internal	disp2.c	6	12	the address of an element of `arg0.name` may still be in use when its lifetime ends
+840	assert.failed	internal	disp2.c	6	12	the address of `arg0` may still be in use when its lifetime ends
+848	assert.failed	internal	disp2.c	6	12	control may reach the end of `int (struct rec)` without returning a value

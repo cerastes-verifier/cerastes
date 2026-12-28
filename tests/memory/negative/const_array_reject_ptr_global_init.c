@@ -1,14 +1,14 @@
-// expect: rejected cerastes-unsupported_expression @ L9
+// expect: error permission @ L13
 // mode: c23, c++20
-// twin: tests/memory/const_array_global_int.c
-// Pins: S15: K as a global pointer's initial value (const int *gp = K;) is refused: the pointer would be read back from memory, where no holder knows what it points to
-// Pre-registered from record 0075 item 11 (c) (Part C2), before any run: rejected cerastes-unsupported_expression at the initializer
+// twin: tests/memory/const_ptr_init_global.c
+// Pins: record 0078 item 11 (b) with record 0041 item 7: `f` reads a pointer global that holds a `const` array's address with no `reads(gp)` (S15's refusal of the initializer is lifted; question 1540)
+// Measured on the built code of Part P before it was written
 #include <cerastes.h>
 #include <stddef.h>
 static const int K[3] = {1, 2, 3};
-static const int *gp = K;  // <- here
+static const int *gp = K;
 
 int f(void)
 {
-  return gp == 0 ? K[0] : 1;
+  return gp == 0 ? K[0] : 1;  // <- here
 }

@@ -20273,8 +20273,10 @@ class PartESarrGlobalTests(unittest.TestCase):
         self.refused_at(name, [(row, "requires forall", "requires (perm(loc(GB_g__0(), 0).v_int) > none) ==> forall")], "a guard that reads a permission")
 
     def test_the_contract_length_facts_of_a_global_are_the_groups_own_and_no_other_number_of_the_table(self):
-        saved = (lv._SCALAR_ARRAY_COUNTS, lv._SCALAR_ARRAY_FIELDS)
+        # the direct calls below read the type tables that a run of the lint leaves behind (its last unit's): set every one of them here
+        saved = lv._table_state()
         try:
+            lv._MATRIX_PAIRS, lv._MATRIX_CHAIN_PAIRS, lv._ELEM_ARRAYS, lv._ELEM_LEAVES = frozenset(), frozenset(), {}, {}
             lv._SCALAR_ARRAY_COUNTS, lv._SCALAR_ARRAY_FIELDS = {(1,): 3}, {(1,): "int"}
             member = lv.parse_block_row("forall k: Int :: { loc(member(p, 0), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(member(p, 0), k), 1)) == 3)")
             glob = lv.parse_block_row("forall k: Int :: { loc(GB_g(), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(GB_g(), k), 1)) == 3)")
@@ -20292,7 +20294,7 @@ class PartESarrGlobalTests(unittest.TestCase):
                     self.assertNotEqual(lv.gb_sarr_row_problem("requires", None, text, shapes, frozenset()), "")
             self.assertIsNone(lv.gb_sarr_row_problem("requires", None, "forall k: Int :: { loc(GB_h(), k) } ((0 <= k) && (k < 2)) ==> (len(member(loc(GB_h(), k), 1)) == 3)", shapes, frozenset()))
         finally:
-            lv._SCALAR_ARRAY_COUNTS, lv._SCALAR_ARRAY_FIELDS = saved
+            lv._restore_table_state(saved)
 
     def test_a_global_matrix_stays_on_the_matrix_route_beside_a_table_entry_of_its_own_number(self):
         """The row length of a global MATRIX is the single fact `len(member(slot, 0)) == M`; a unit that also holds a structure allocation whose member 0 is an array of M scalars of ANOTHER field
@@ -48678,12 +48680,17 @@ class ReadOnlyScalarBlockTests(unittest.TestCase):
         fields[2] = "internal"
         self.assertTrue(lv.lint_vpr(self.TEXT["ro_cell_lend_conflict"], mp.replace(rows[0], "\t".join(fields)), "t.vpr", "t.vpr.map"))
 
-    def test_a_global_holds_no_address_of_a_scalar_block(self):
+    def test_a_pointer_global_holds_a_scalar_blocks_own_address(self):
+        # record 0078 item 11 (b): `const int *gp = &K;` is the row `loc(GB_K(), 0)`; only the block's own first address is one (`PointerGlobalTests` has the rest)
         t = (SCALAR_DATA / "emitted_pointer_global.vpr").read_text(encoding="utf-8")
-        self.assertEqual(lv.lint_vpr(t, (SCALAR_DATA / "emitted_pointer_global.vpr.map").read_text(encoding="utf-8"), "t.vpr", "t.vpr.map"), [])
-        new = t.replace("(loc(GB_gp__2(), 0).v_ptr_int == loc(GB_x__1(), 0))", "(loc(GB_gp__2(), 0).v_ptr_int == loc(GB_K__0(), 0))")
-        self.assertNotEqual(new, t)
-        self.refused(new, "holds the address of the `const` object")
+        mp = (SCALAR_DATA / "emitted_pointer_global.vpr.map").read_text(encoding="utf-8")
+        self.assertEqual(lv.lint_vpr(t, mp, "t.vpr", "t.vpr.map"), [])
+        old = "(loc(GB_gp__2(), 0).v_ptr_int == loc(GB_x__1(), 0))"
+        self.assertIn(old, t)
+        self.assertEqual(lv.lint_vpr(t.replace(old, "(loc(GB_gp__2(), 0).v_ptr_int == loc(GB_K__0(), 0))"), mp, "t.vpr", "t.vpr.map"), [])
+        for other in ("loc(GB_K__0(), 1)", "loc(member(loc(GB_K__0(), 0), 0), 0)"):
+            with self.subTest(other):
+                self.refused(t.replace(old, f"(loc(GB_gp__2(), 0).v_ptr_int == {other})"), "is not a literal of its type")
 
     # --- RO7: one liveness row per block and clause list, whatever the block's shape
     ONCE = "the liveness cell of the read-only block"
@@ -48895,7 +48902,8 @@ class ReadOnlyStructTests(unittest.TestCase):
         n = next(n for n, l in enumerate(self.lines(name), start=1) if l.startswith("  ensures (((acc(loc(GB_h__0(), 0).v_int)"))
         line = self.lines(name)[n - 1]
         new = line.replace("v_int == 3", "v_ptr_int == loc(GB_K__1(), 0)").replace("v_int", "v_ptr_int").replace("d_int", "d_ptr_int")
-        self.refused(name, self.edit(name, n, new), "holds the address of the `const` object")
+        # (since record 0078 item 11 (b) a pointer global may hold a structure block's address, but in a pointer to a structure alone)
+        self.refused(name, self.edit(name, n, new), "that is not a pointer to a struct")
 
     # --- contracts and bodies
     def test_a_contract_reads_cells_and_states_nothing_else(self):
@@ -49837,6 +49845,716 @@ class KeepRowOwnerTests(unittest.TestCase):
             with self.subTest(text[:60]):
                 self.assertEqual(lv.ro_paren_other_arguments(text), text)
 
+
+class PointerGlobalTests(unittest.TestCase):
+    """Record 0078 item 13 with item 11 (b) (S15 Part P): a pointer global `gp` whose initial value is a read-only block `K`'s address.  Real output of the built verifier over `testdata/part_sp/ro_gp_*.vpr` (sources as
+    `t.c`), clean as it stands, and each rule's text changed once."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
+    NAMES = ("ro_gp_holder", "ro_gp_only", "ro_gp_designation", "ro_gp_reversed", "ro_gp_scalar", "ro_gp_lend_range", "ro_gp_lend_argument", "ro_gp_lend_own_place", "ro_gp_lend_member", "ro_gp_leaf", "ro_gp_kinds", "ro_gp_lend_two", "ro_framed_beside_atom", "ro_gp_guarded", "ro_gp_wf",
+             "ro_gp_two_guarded", "ro_gp_two_members", "ro_gp_two_calls", "ro_gp_range_behind_call", "ro_gp_three_calls",
+             "ro_gp_two_statements", "ro_gp_two_guards", "ro_gp_two_ranges", "ro_gp_two_in_expression")
+
+    def test_a_line_between_two_calls_of_one_expression_is_in_the_second_calls_run(self):
+        # Audit L3 SF-A: the second call's amount assigned again between the two calls, without the terms of the held groups
+        name = "ro_gp_two_in_expression"
+        text, mp = self.pair(name)
+        lines = text.split("\n")
+        at = next(i for i, x in enumerate(lines) if x.startswith("  t__25 := f_two__2("))
+        self.assertTrue(lines[at + 1].startswith("  t__30 := f_rng__0("), lines[at + 1])
+        lines.insert(at + 1, "  t__29 := perm(lvloc(block_of(t__27)).lv) / 2")
+        shifted = []
+        for entry in mp.split("\n"):
+            f = entry.split("\t")
+            if f[0].isdigit() and int(f[0]) > at + 1:
+                f[0] = str(int(f[0]) + 1)
+            shifted.append("\t".join(f))
+        probs = lv.lint_vpr("\n".join(lines), "\n".join(shifted), "t.vpr", "t.vpr.map")
+        self.assertTrue(any("is an amount of a place read out of" in x for x in probs), [x[:300] for x in probs[:5]])
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def check(self, name, edit):
+        text, mp = self.pair(name)
+        new = edit(text)
+        self.assertNotEqual(new, text)
+        return lv.lint_vpr(new, mp, "t.vpr", "t.vpr.map")
+
+    def refused(self, name, why, old, new, count=1):
+        text = self.pair(name)[0]
+        self.assertIn(old, text, name)
+        probs = self.check(name, lambda t: t.replace(old, new, count))
+        self.assertTrue(any(why in x for x in probs), (why, new[:200], [x[:300] for x in probs[:5]]))
+
+    def line(self, name, start, has=""):
+        return next(x for x in self.pair(name)[0].split("\n") if x.startswith(start) and has in x)
+
+    def test_the_fixtures_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.assertEqual(lv.lint_vpr(*self.pair(name), "t.vpr", "t.vpr.map"), [])
+
+    def test_a_holder_that_names_only_the_pointer_holds_the_block(self):
+        live = "  requires acc(lvloc(GB_K__0()).lv, write / 2)\n"
+        self.refused("ro_gp_only", "liveness cell of the read-only block", live, "")
+        self.refused("ro_gp_only", "liveness cell of the read-only block", live, live + live)
+        self.refused("ro_gp_only", "read-only block", live, "  requires acc(lvloc(GB_K__0()).lv, write)\n")
+
+    def test_the_value_row_is_the_only_place_the_address_is_stored(self):
+        row = self.line("ro_gp_scalar", "  ensures (((acc(loc(GB_gp", "v_ptr_int ==")
+        other = row.replace("(), 0))) && acc(lvloc", "(), 1))) && acc(lvloc")
+        probs = self.check("ro_gp_scalar", lambda t: t.replace(row, other))
+        self.assertNotEqual(probs, [])
+        check = self.line("ro_gp_holder", "  assert loc(GB_gp", "v_ptr_int == loc(GB_A__0(), 0)")
+        for value in ("loc(GB_A__0(), 0)", "(amt_0 > none) ? loc(GB_A__0(), 0) : null"):
+            with self.subTest(value):
+                self.refused("ro_gp_holder", "stores the address", check, f"{check}\n  t__0.v_ptr_int := {value}")
+        self.refused("ro_gp_holder", "stores the address", check, f"{check}\n  loc(GB_gp__1(), 0).v_ptr_int := loc(GB_A__0(), 0)")
+
+    def test_only_the_pointer_globals_own_row_holds_the_address(self):
+        # the structure global `h`'s pointer leaf, which the encoder refuses to give a read-only block's address
+        leaf = self.line("ro_gp_leaf", "  ensures (((acc(loc(member(loc(GB_h", "v_ptr_int == loc(GB_m__1(), 0)")
+        self.refused("ro_gp_leaf", "only a pointer global's own value row", leaf, leaf.replace("== loc(GB_m__1(), 0)", "== loc(GB_K__0(), 0)"))
+
+    def test_a_designation_compares_the_pointer_with_its_own_block(self):
+        for name in ("ro_gp_designation", "ro_gp_reversed"):
+            text = self.pair(name)[0]
+            row = next(x for x in text.split("\n") if x.startswith("  requires loc(GB_") and "v_ptr_int ==" in x or x.startswith("  requires loc(GB_A__0(), 0) =="))
+            with self.subTest(name):
+                self.refused(name, "read-only block", row, row.replace("loc(GB_A__0(), 0)", "loc(GB_A__0(), 1)"))
+                self.refused(name, "read-only block", row, "  requires loc(GB_A__0(), 0) == p__9")
+        check = self.line("ro_gp_holder", "  assert loc(GB_gp", "v_ptr_int == loc(GB_A__0(), 0)")
+        self.refused("ro_gp_holder", "read-only block", check, check.replace("loc(GB_A__0(), 0)", "loc(GB_A__0(), 2)"))
+        self.refused("ro_gp_holder", "read-only block", check, "  t__9 := loc(GB_A__0(), 0)\n  assert t__9 == t__9\n  t__8.v_ptr_int := t__9")
+
+    def test_no_designation_in_a_method_without_a_body(self):
+        # a bodyless method's `ensures` is assumed: `gp == K` there would be a fact from nowhere
+        text = self.pair("ro_gp_designation")[0]
+        end = text.index("method f_main__1")
+        stub = "// cerastes:trusted-contract test\nmethod f_stub__9()\n  ensures loc(GB_gp__1(), 0).v_ptr_int == loc(GB_A__0(), 0)\n  decreases _\n\n"
+        probs = lv.lint_vpr(text[:end] + stub + text[end:], self.pair("ro_gp_designation")[1], "t.vpr", "t.vpr.map")
+        self.assertTrue(any("bodyless method's `ensures` is assumed" in x for x in probs), [x[:200] for x in probs[:8]])
+
+    def test_the_one_past_the_end_row_of_a_designation_over_an_array(self):
+        # `p == T` in code over a pointer global at a `const` array of structures: the address is written through `ga_T`
+        row = self.line("ro_gp_kinds", "  assert ((((((t__7 ==", "offset_of(ga_T__0) + 0) != null")
+        self.refused("ro_gp_kinds", "const` structure's block", row, row.replace("offset_of(ga_T__0) + 0", "offset_of(ga_T__0) + 1"))
+
+    def test_the_own_amount_of_a_lend_through_the_pointer_takes_off_the_callees_groups(self):
+        for name in ("ro_gp_lend_argument", "ro_gp_lend_member", "ro_gp_lend_range"):
+            text = self.pair(name)[0]
+            lines = text.split("\n")
+            with self.subTest(name):
+                out = []
+                for x in lines:
+                    if "GB_gp" in x or " t__" in x:
+                        while " ? (write / 2) : none)" in x and " - (" in x:
+                            end = x.index(" ? (write / 2) : none)") + len(" ? (write / 2) : none)")
+                            depth, start = 0, end - 1
+                            while depth or x[start] != "(":
+                                depth += (x[start] == ")") - (x[start] == "(")
+                                if depth == 0:
+                                    break
+                                start -= 1
+                            x = x[:start - 3] + x[end:]
+                    out.append(x)
+                self.assertNotEqual(out, lines)
+                probs = lv.lint_vpr("\n".join(out), self.pair(name)[1], "t.vpr", "t.vpr.map")
+                self.assertTrue(any("the caller's own part" in x for x in probs), [x[:200] for x in probs[:5]])
+
+    def test_a_guarded_lend_through_the_pointer_has_the_lowerings_forms_only(self):
+        # Audit PL SF3: `(G ? <own amount> : write) / 2` and `assert G ==> (perm(..) >= A)`, `G` a guard of the call's own rows
+        text = self.pair("ro_gp_guarded")[0]
+        row = self.line("ro_gp_guarded", "  assert (", "==> (perm(t__1.v_int) >= (((")
+        guard = "(!(((t__1 == null) ? 1 : 0) != 0))"
+        self.assertTrue(row.startswith(f"  assert {guard} ==> (perm(t__1.v_int) >= (({guard} ? "), row[:200])
+        amount = self.line("ro_gp_guarded", "  assert none < ((")
+        self.assertTrue(amount.endswith(" : write) / 2)"), amount[-60:])
+        for old, new in ((" : write) / 2)", " : none) / 2)"), (" : write) / 2)", " : write) / 3)"), (f"(({guard} ? ", "(((t__1 == null) ? ")):
+            with self.subTest(new):
+                self.assertNotEqual(self.check("ro_gp_guarded", lambda t: t.replace(amount, amount.replace(old, new, 1))), [])
+        # the chain in the false arm and the amount under a guard that no row of the call has
+        chain = amount[amount.index(f"{guard} ? ") + len(guard) + 3:amount.rindex(" : write) / 2)")]
+        for new in (amount.replace(f"{guard} ? {chain} : write", f"{guard} ? write : {chain}"), amount.replace(f"(({guard} ? ", f"(((!{guard}) ? ")):
+            with self.subTest(new[:80]):
+                self.assertNotEqual(new, amount)
+                self.assertNotEqual(self.check("ro_gp_guarded", lambda t: t.replace(amount, new)), [])
+        self.assertIn(row, text)
+
+    def test_a_guarded_range_lent_through_the_pointer(self):
+        # the range form: the amount behind `G ?` and the rows of the range in an `if`.  What the lint still says of this text is older than Part P (the group's rows stand before that `if`, Audit PL SF3)
+        older = ("rows of a read-only block's group stand at a `return`", "a `return` of a holder asserts", "asserts the rows of their groups first")
+        text, mp = self.pair("ro_gp_guarded_range")
+        probs = lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")
+        self.assertEqual([x for x in probs if not any(o in x for o in older)], [])
+        row = next(x for x in text.split("\n") if x.startswith("  assert (") and "==> ((t__3 <= 0) || (block_of(loc(GB_gp" in x)
+        amount = self.line("ro_gp_guarded_range", "  t__4 := (")
+        for old, new, why in ((row + "\n", "", "has no row"), (amount, amount.replace(" : write) / 2", " : none) / 2"), "lend amount"), (amount, amount.replace(" - ((lvloc(block_of(t__2)) == lvloc(GB_K__0())) ? (write / 2) : none)", ""), "")):
+            with self.subTest(new[-80:]):
+                self.assertIn(old, text)
+                got = lv.lint_vpr(text.replace(old, new), mp, "t.vpr", "t.vpr.map")
+                self.assertTrue(set(got) - set(probs), (why, [x[:200] for x in got[:5]]))
+                self.assertTrue(any(why in x for x in set(got) - set(probs)), (why, [x[:200] for x in got[:5]]))
+
+    def test_a_scalars_designation_in_a_definition_check(self):
+        # Audit PL SF4: a definition check writes the pointer's value as its ghost `hv_g<k>`, of `gp`'s number, in both states and both orders
+        text = self.pair("ro_gp_wf")[0]
+        forms = ("loc(GB_N__1(), 0) == hv_g0_pre", "hv_g0_post == loc(GB_N__1(), 0)")
+        for form in forms:
+            with self.subTest(form):
+                self.assertIn(form, text)
+                for new in (form.replace("GB_N__1(), 0)", "GB_N__1(), 1)"), form.replace("hv_g0_", "hv_g7_")):
+                    self.refused("ro_gp_wf", "definition check", form, new)
+        self.refused("ro_gp_wf", "definition check", forms[1], "res == loc(GB_N__1(), 0)")
+
+    def test_a_plain_arrays_address_is_stored_nowhere(self):
+        # Audit PL SF5: code writes a plain array's address as `loc(block_of(ga_K), offset_of(ga_K) + 0)`, never as `loc(GB_K(), 0)`
+        store = self.line("ro_gp_guarded", "  t__0.v_ptr_int := loc(block_of(ga_M")
+        head = "  t__0.v_ptr_int := "
+        for value in ("loc(block_of(ga_K__0), offset_of(ga_K__0) + 0)", "loc(block_of(ga_K__0), offset_of(ga_K__0) + 1)", "ga_K__0", "loc(GB_K__0(), 1)",
+                      "((amt_0 > none) ? loc(block_of(ga_K__0), offset_of(ga_K__0) + 0) : null)"):
+            with self.subTest(value):
+                self.refused("ro_gp_guarded", "stores the address", store, head + value)
+        # a read of a cell and an offset are no address
+        for value in ("loc(block_of(ga_K__0), offset_of(ga_K__0) + 0).v_int", "loc(GB_K__0(), 1).v_int", "offset_of(ga_K__0)"):
+            with self.subTest(value):
+                self.assertFalse(lv.ro_stores_address(value, "GB_K__0"))
+
+    def test_an_address_in_any_spelling_is_stored_nowhere(self):
+        # Audit L1 S1: default deny.  A second element step, `member`, `block_of`, a conditional, a missing blank, an unparenthesized nested conditional and a temporary that holds the address are all stores of it
+        store = self.line("ro_gp_guarded", "  t__0.v_ptr_int := loc(block_of(ga_M")
+        head = "  t__0.v_ptr_int := "
+        step = "loc(block_of(ga_K__0), offset_of(ga_K__0) + 1)"
+        for value in (f"loc(block_of({step}), offset_of({step}) + 1)", "loc(member(ga_K__0, 0), 0)", "loc(block_of(loc(GB_K__0(), 0)), 0)", "loc(block_of(ga_K__0),offset_of(ga_K__0) + 0)",
+                      "loc(block_of((v_f__0 > 0) ? ga_K__0 : ga_M__1), 0)", "v_f__0 > 0 ? v_f__0 > 1 ? ga_M__1 : ga_K__0 : ga_M__1"):
+            with self.subTest(value):
+                self.refused("ro_gp_guarded", "stores the address", store, head + value)
+        address = "loc(block_of(ga_K__0), offset_of(ga_K__0) + 0)"
+        for value in ("t__990", "loc(block_of(t__990), offset_of(t__990) + 1)", "t__991"):
+            with self.subTest(value):
+                self.refused("ro_gp_guarded", "stores the address", store, f"  t__990 := {address}\n  t__991 := loc(block_of(t__990), offset_of(t__990) + 1)\n{head}{value}")
+        # no address: a read of a cell, also through such a temporary, a number made of it, a method's result
+        for value in (f"loc(block_of(ga_M__1), offset_of(ga_M__1) + {address}.v_int)", "loc(block_of(ga_M__1), offset_of(ga_M__1) + t__990.v_int)", "loc(block_of(ga_M__1), offset_of(t__990) - offset_of(ga_K__0))"):
+            with self.subTest(value):
+                probs = self.check("ro_gp_guarded", lambda t: t.replace(store, f"  t__990 := {address}\n{head}{value}"))
+                self.assertFalse(any("stores the address" in x for x in probs), [x[:200] for x in probs])
+        self.assertFalse(lv.ro_stores_address("loc(GB_K__0(), 0).v_ptr_int", "GB_K__0"))
+        self.assertTrue(lv.ro_stores_address("t__4", "GB_K__0", {"t__4"}))
+
+    def test_a_lends_guard_is_its_places_own(self):
+        # Audit L1 S2: `G` comes from the call's `perm(..) > none` row of the place, never from the row it judges
+        name = "ro_gp_guarded"
+        guard = "(!(((t__1 == null) ? 1 : 0) != 0))"
+        text = self.pair(name)[0]
+        holding = [x for x in text.split("\n") if x.startswith(f"  assert {guard} ==> (perm(") and " >= " in x]
+        self.assertEqual(len(holding), 3)
+        call = self.line(name, "  t__2 := f_grd__0(")
+        for other in ("(false)", "(t__1 == null)", "(((t__1 == null) ? 1 : 0) != 0)", "(1 == 2)", f"(!{guard})"):
+            with self.subTest(other):
+                self.refused(name, "has a guard that no row", holding[0], holding[0].replace(f"assert {guard} ==>", f"assert {other} ==>"))
+                self.refused(name, "is no guarded lend", call, call.replace(f"({guard} ? ", f"({other} ? "))
+                probs = self.check(name, lambda t: t.replace(call, call.replace(f"({guard} ? ", f"({other} ? ")).replace(holding[0], holding[0].replace(f"assert {guard} ==>", f"assert {other} ==>")))
+                self.assertTrue(any("is no guarded lend" in x for x in probs), [x[:200] for x in probs])
+        name = "ro_gp_guarded_range"
+        row = self.line(name, "  assert (", "==> ((t__3 <= 0) || (block_of(loc(GB_gp")
+        opened = self.line(name, f"  if {guard} {{")
+        lv_row = self.line(name, f"  assert {guard} ==> (perm(lvloc(block_of(t__2)).lv) >= t__4)")
+        base = set(lv.lint_vpr(*self.pair(name), "t.vpr", "t.vpr.map"))
+        for other in ("(false)", f"(!{guard})", "(1 == 2)"):
+            for why, old, new in (("has no row", row, row.replace(f"assert {guard} ==>", f"assert {other} ==>")),
+                                  ("stand under `if", opened, f"  if {other} {{"),
+                                  ("has a guard that no row", lv_row, lv_row.replace(f"assert {guard} ==>", f"assert {other} ==>"))):
+                with self.subTest((other, why)):
+                    probs = set(self.check(name, lambda t: t.replace(old, new))) - base
+                    self.assertTrue(any(why in x for x in probs), (why, [x[:200] for x in probs]))
+        self.refused(name, "has no row", row, "  assert (t__3 <= 0) || (block_of(loc(GB_gp__2(), 0).v_ptr_int) != GB_K__0())")
+
+    def test_two_atoms_guarded_behind_the_pointer_divide_by_the_calls_atoms(self):
+        # Audit L1 S3: a divisor of `1 + the callee's amounts`, and a second place's share behind its guard
+        for name in ("ro_gp_two_guarded", "ro_gp_two_members"):
+            text = self.pair(name)[0]
+            amount = next(x for x in text.split("\n") if x.startswith("  assert none < ((") and x.endswith(" : write) / 3)"))
+            guard = re.match(r"  assert none < \(\((?P<g>\(!\(\(\(t__[0-9]+ == null\) \? 1 : 0\) != 0\)\)) \? ", amount).group("g")
+            for new in (amount[:-len("/ 3)")] + "/ 4)", amount[:-len("/ 3)")] + "/ 2)", amount.replace(f"(({guard} ? ", "(((false) ? ", 1)):
+                with self.subTest((name, new[:60], new[-12:])):
+                    self.assertNotEqual(new, amount)
+                    self.assertNotEqual(self.check(name, lambda t: t.replace(amount, new)), [])
+        row = self.line("ro_gp_two_guarded", "  assert (", "&& (t__2 == t__3)) ? ")
+        cond = "((!(((t__3 == null) ? 1 : 0) != 0)) && (t__2 == t__3))"
+        self.assertIn(cond, row)
+        for bad in (cond.replace("t__3 == null", "t__2 == null"), "((false) && (t__2 == t__3))"):
+            with self.subTest(bad):
+                self.assertNotEqual(self.check("ro_gp_two_guarded", lambda t: t.replace(row, row.replace(cond, bad))), [])
+
+    def test_two_calls_that_stand_together_each_have_their_own_rows(self):
+        # Audit L1 S4: the second call's rows stand before the first; its own amount and its range row are demanded there
+        for name in ("ro_gp_two_calls", "ro_gp_range_behind_call"):
+            with self.subTest(name):
+                regions = self.regions(name)
+                self.assertGreaterEqual(len(regions), 1)
+        name = "ro_gp_range_behind_call"
+        row = self.line(name, "  assert (t__4 <= 0) || (block_of(loc(GB_gp")
+        self.refused(name, "has no row", row + "\n", "")
+        self.refused(name, "has no row", row, "  assert (t__4 <= 1) || (block_of(loc(GB_gp__2(), 0).v_ptr_int) != GB_K__0())")
+        name = "ro_gp_two_calls"
+        text = self.pair(name)[0]
+        calls = [x for x in text.split("\n") if re.match(r"  t__[0-9]+ := f_grd__0\(", x)]
+        self.assertEqual(len(calls), 2)
+        for call in calls:
+            stripped = re.sub(r" - \(\(\(\(block_of\(t__[0-9]+\) == GB_K__0\(\)\) && \(0 <= offset_of\(t__[0-9]+\)\)\) && \(offset_of\(t__[0-9]+\) < 3\)\) \? \(write / 2\) : none\)", "", call)
+            with self.subTest(call[:40]):
+                self.refused(name, "the caller's own part", call, stripped)
+
+    def test_a_calls_rows_are_its_own_and_no_other_statements(self):
+        # Audit L2 B1: two statements that lend through `gp`.  (a) the second call's range amount over the pointer that `gp` held before the store between them; (b) a row of the second call's range with the first
+        # call's count; (c) the first call's guard in the second call's rows, where the callee names `gp` itself and both calls read the same text
+        text = self.pair("ro_gp_two_statements")[0]
+        first, second = [re.findall(r"t__[0-9]+", x[x.index("("):]) for x in text.split("\n") if re.match(r"  t__[0-9]+ := f_rng__0\(", x)]
+        amount = next(x for x in text.split("\n") if x.startswith(f"  {second[2]} := "))
+        new = re.sub(rf"{second[0]}(?![0-9])", first[0], amount)
+        self.assertNotEqual(new, amount)
+        self.assertNotEqual(self.check("ro_gp_two_statements", lambda t: t.replace(amount, new)), [])
+        text = self.pair("ro_gp_two_ranges")[0]
+        first, second = [re.findall(r"t__[0-9]+", x[x.index("("):]) for x in text.split("\n") if re.match(r"  t__[0-9]+ := f_rng__0\(", x)]
+        rows = [x for x in text.split("\n") if x.startswith("  assert forall k") and f" + {second[1]}))) ==> acc(" in x]
+        self.assertTrue(rows)
+        self.assertNotEqual(self.check("ro_gp_two_ranges", lambda t: t.replace(rows[0], rows[0].replace(f" + {second[1]}))) ==> acc(", f" + {first[1]}))) ==> acc("))), [])
+        text = self.pair("ro_gp_two_guards")[0]
+        g1, g2 = "(!(((1 == 0) ? 1 : 0) != 0))", "(!(((v_f__1 == 0) ? 1 : 0) != 0))"
+        call = self.line("ro_gp_two_guards", "  t__3 := f_grd__0(")
+        self.assertIn(f"({g2} ? ", call)
+        self.refused("ro_gp_two_guards", "is no guarded lend", call, call.replace(f"({g2} ? ", f"({g1} ? "))
+        holding = next(x for x in text.split("\n") if x.startswith(f"  assert {g2} ==> (perm(") and " >= " in x)
+        self.refused("ro_gp_two_guards", "has a guard that no row", holding, holding.replace(f"assert {g2} ==>", f"assert {g1} ==>"))
+
+    def test_a_call_without_rows_of_its_own_is_refused(self):
+        # Audit L2 B1: the runs are told apart by the calls' group rows; a call that finds none is not judged silently
+        row = "  assert perm(lvloc(GB_K__0()).lv) >= (write / 2)"
+        text = self.pair("ro_gp_two_ranges")[0]
+        # (the callee's own return rows, then one per call of the caller)
+        self.assertEqual(text.split("\n").count(row), 3)
+        self.refused("ro_gp_two_ranges", "finds no rows of its groups", text[text.index("method f_main"):], text[text.index("method f_main"):].replace(row + "\n", "", 1))
+
+    def regions(self, name):
+        seen = []
+        real = lv.ro_call_regions
+
+        def spy(*args):
+            out = real(*args)
+            seen.extend(out[0])
+            return out
+
+        with mock.patch.object(lv, "ro_call_regions", spy):
+            self.assertEqual(lv.lint_vpr(*self.pair(name), "t.vpr", "t.vpr.map"), [])
+        for first, call, _name in seen:
+            self.assertLess(first, call)
+        return seen
+
+    def test_a_place_behind_a_further_load_is_another_objects(self):
+        targets = {"GB_gp__1": ("GB_K__0", "ptr_struct_0_S")}
+        value = "loc(GB_gp__1(), 0).v_ptr_struct_0_S"
+        for place in (value, f"loc(member({value}, 0), 0)", f"loc(block_of({value}), offset_of({value}) + 1)", "loc(member(t__3, 0), 0)"):
+            with self.subTest(place):
+                self.assertEqual(lv.ro_gp_of(place, targets, {"t__3": "GB_gp__1"}), "GB_gp__1")
+        for place in (f"loc(member({value}, 0), 0).v_ptr_int", "loc(member(t__3, 0), 0).v_ptr_int", "loc(GB_gp__1(), 0)", "t__4"):
+            with self.subTest(place):
+                self.assertIsNone(lv.ro_gp_of(place, targets, {"t__3": "GB_gp__1"}))
+
+    def test_a_range_lent_through_the_pointer_has_its_row(self):
+        row = self.line("ro_gp_lend_range", "  assert (t__2 <= 0) || (block_of(loc(GB_gp")
+        self.refused("ro_gp_lend_range", "has no row", row + "\n", "")
+        self.refused("ro_gp_lend_range", "has no row", row, row.replace("t__2 <= 0", "t__2 <= 1"))
+        self.refused("ro_gp_lend_range", "has no row", row, row.replace("!= GB_A__0()", "!= GB_M__3()"))
+        self.refused("ro_gp_lend_range", "has no row", row, row.replace("loc(GB_gp__1(), 0).v_ptr_int", "t__1"))
+
+    def test_the_range_row_names_every_block_the_callee_holds(self):
+        row = self.line("ro_gp_lend_two", "  assert (t__2 <= 0) || ((block_of(loc(GB_gp")
+        self.assertEqual(row.count("!="), 2)
+        first, second = row[len("  assert (t__2 <= 0) || ("):-1].split(" && ")
+        for one in (first, second):
+            self.refused("ro_gp_lend_two", "has no row", row, "  assert (t__2 <= 0) || " + one)
+        self.refused("ro_gp_lend_two", "has no row", row, row.replace("!= GB_K2__1()", "!= GB_K__0()"))
+
+    def test_the_framed_read_beside_a_pointer_atom(self):
+        text = self.pair("ro_framed_beside_atom")[0]
+        row = next(x for x in text.split("\n") if x.startswith("  assert res == ((p_p__0 == loc(GB_K__0(), 0))"))
+        self.refused("ro_framed_beside_atom", "read-only block", row, row.replace("< 3)) ? loc(", "< 4)) ? loc("))
+        self.refused("ro_framed_beside_atom", "read-only block", row, row.replace("(p_p__0 == loc(GB_K__0(), 0))", "(GB_K__0() == GB_K__0())"))
+
+
+class GuardedRowTests(unittest.TestCase):
+    """Record 0078 item 13 (S15 session 5): three right texts beside a `const` array that the lint refused.  Real output of the verifier over `testdata/part_sp/ro_guard_rows.vpr` (a guarded range lend from a holder to
+    a holder), `ro_guard_framed.vpr` (the framed read of an element beside a guarded range atom) and `ro_unknown_gp.vpr` (C++, a pointer global whose value is not known), clean as they stand, each rule's text
+    changed once."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
+    NAMES = ("ro_guard_rows", "ro_guard_framed", "ro_unknown_gp", "ro_guard_two", "ro_guard_loop", "ro_result_split")
+
+    def test_the_split_of_a_calls_pointer_result_against_a_const_array(self):
+        # a function that returns a pointer into a string, on a `static const` array (doc/.../constants_find_error.c): `if (t == loc(GB_K(), 0)) { }` behind the call, `t` its result, and nothing else
+        name = "ro_result_split"
+        split = "  if (t__4 == loc(GB_main__name__0(), 0)) { }"
+        call = "  t__4 := f_find__0(t__1, 58, t__0, t__3)"
+        why = "uses a read-only block's address in a place the lowering does not write it"
+        for label, old, new in (("another temporary", split, split.replace("t__4", "t__1")), ("no call above", call, "  t__4 := t__1"), ("a call that gives another temporary", call, call.replace("t__4 :=", "t__9 :="))):
+            with self.subTest(label):
+                text = self.pair(name)[0]
+                self.assertIn(old, text)
+                probs = self.lint(name, text.replace(old, new).split("\n"))
+                self.assertTrue(any(why in x for x in probs), (label, [x[:300] for x in probs[:5]]))
+
+    def test_a_loops_carried_row_is_no_guard_of_a_cover(self):
+        # Audit L3 SF-C: `(p != null) ==> acc(lvloc(block_of(p)).lv, kl)` is a loop's row, not an atom, so `p != null` guards no cover of `p` (the atom's guard is `c != 0`)
+        name = "ro_guard_loop"
+        guard = "(!(((p_c__2 == 0) ? 1 : 0) != 0)) && (((block_of(loc(GB_K__0(), 2)) == block_of(p_p__0))"
+        for start in ("  ensures res == ", "  assert res == "):
+            with self.subTest(start):
+                lines = self.lines(name)
+                at = next(i for i, x in enumerate(lines) if x.startswith(start) and guard in x)
+                lines[at] = lines[at].replace(guard, "(p_p__0 != null) && (((block_of(loc(GB_K__0(), 2)) == block_of(p_p__0))")
+                probs = self.lint(name, lines)
+                self.assertTrue(any("is not the guard of that pointer's atom" in x for x in probs), [x[:300] for x in probs[:5]])
+
+    pair = PointerGlobalTests.pair
+    check = PointerGlobalTests.check
+    refused = PointerGlobalTests.refused
+
+    def lines(self, name):
+        return self.pair(name)[0].split("\n")
+
+    def lint(self, name, lines):
+        return lv.lint_vpr("\n".join(lines), self.pair(name)[1], "t.vpr", "t.vpr.map")
+
+    def test_the_fixtures_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.assertEqual(lv.lint_vpr(*self.pair(name), "t.vpr", "t.vpr.map"), [])
+
+    def blocks(self):
+        """(the `return`'s and the call's (first row, `if` line) in `ro_guard_rows`)."""
+        lines = self.lines("ro_guard_rows")
+        at = [i for i, x in enumerate(lines) if x.startswith("  assert forall") and "GB_K__0" in x and ".v_int, write / 2)" in x]
+        self.assertEqual(len(at), 2)
+        out = []
+        for i in at:
+            head = next(j for j in range(i, len(lines)) if lines[j].startswith("  if (!("))
+            out.append((i, head))
+        return lines, out
+
+    def test_the_rows_of_a_guarded_range_are_wanted_at_the_return_and_at_the_call(self):
+        lines, (ret, call) = self.blocks()
+        for what, (first, _head), why in (("return", ret, "a `return` of a holder asserts the rows"), ("call", call, "asserts the rows of their groups first")):
+            for name, edit in (("dropped", lambda ls: ls[:first] + ls[first + 3:]),
+                               ("weakened", lambda ls: ls[:first] + [ls[first].replace("write / 2)", "write / 4)")] + ls[first + 1:]),
+                               ("another block", lambda ls: ls[:first] + [ls[first].replace("GB_K__0", "GB_M__1")] + ls[first + 1:])):
+                with self.subTest((what, name)):
+                    probs = self.lint("ro_guard_rows", edit(lines))
+                    self.assertTrue(probs, (what, name))
+                    if name == "dropped":
+                        self.assertTrue(any(why in x for x in probs), [x[:200] for x in probs])
+
+    def test_rows_moved_under_the_guard_are_refused(self):
+        lines, blocks = self.blocks()
+        for first, head in blocks:
+            new = lines[:first] + lines[first + 3:head + 1] + ["  " + x for x in lines[first:first + 3]] + lines[head + 1:]
+            with self.subTest(first):
+                probs = self.lint("ro_guard_rows", new)
+                self.assertTrue(any("read-only" in x for x in probs), [x[:200] for x in probs])
+
+    def test_the_block_holds_assert_rows_alone(self):
+        lines, (ret, _call) = self.blocks()
+        head = ret[1]
+        close = next(j for j in range(head, len(lines)) if lines[j] == "  }")
+        for name, new in (("an else", lines[:close + 1] + ["  else {", "  }"] + lines[close + 1:]),
+                          ("an assignment", lines[:head + 1] + ["    v_n__1 := 0"] + lines[head + 1:]),
+                          ("an inhale", lines[:head + 1] + ["    inhale false"] + lines[head + 1:]),
+                          ("an exhale", lines[:head + 1] + ["    exhale acc(lvloc(GB_K__0()).lv, write / 2)"] + lines[head + 1:]),
+                          ("a second statement", lines[:head + 1] + [lines[head + 1] + "; v_n__1 := 0"] + lines[head + 2:]),
+                          ("no rows", lines[:head + 1] + lines[close:]),
+                          ("a nested block", lines[:head + 1] + ["    if (true) {"] + lines[head + 1:close] + ["    }"] + lines[close:])):
+            with self.subTest(name):
+                probs = self.lint("ro_guard_rows", new)
+                self.assertTrue(any("a `return` of a holder asserts the rows" in x for x in probs), (name, [x[:200] for x in probs]))
+
+    def test_the_guarded_cover_of_a_framed_read(self):
+        row = next(x for x in self.lines("ro_guard_framed") if x.startswith("  ensures res == "))
+        guard = "(!(((p_p__0 == null) ? 1 : 0) != 0))"
+        self.assertEqual(row.count(guard), 1)
+        self.assertNotIn("p_p__0", lv.ro_drop_other_cover(row, {"p_p__0": {guard}}))
+        # Audit L2 SF1: the guard is the one that the method's own clause over the cover's pointer has, in the clause, the exit row and the definition check's bounds demand
+        for guards in ({}, {"p_q__1": {guard}}, {"p_p__0": {"(false)"}}):
+            self.assertIn("p_p__0 == null", lv.ro_drop_other_cover(row, guards))
+            self.assertEqual(lv.ro_drop_other_cover(row, guards), row)
+        for other in ("(false)", "(true)", "(p_p__0 == null)", "(((p_p__0 == null) ? 1 : 0) != 0)", "(p_n__1 == 7)", "(!(((p_q__9 == null) ? 1 : 0) != 0))"):
+            for start in ("  ensures res == ", "  assert res == "):
+                with self.subTest((other, start)):
+                    line = next(x for x in self.lines("ro_guard_framed") if x.startswith(start))
+                    self.refused("ro_guard_framed", "read-only block", line, line.replace(guard, other))
+        for name, new in (("a guard that reads the block", row.replace(guard, "(loc(GB_K__0(), 0).v_int == 1)")),
+                          ("a guard that reads a field", row.replace(guard, "(v.v_int == 1)")),
+                          ("another cell in the cover", row.replace("offset_of(p_p__0) <= offset_of(loc(GB_K__0(), 1))", "offset_of(p_p__0) <= offset_of(loc(GB_K__0(), 2))")),
+                          ("another cell read in front", row.replace(") ? loc(GB_K__0(), 1).v_int : ", ") ? loc(GB_K__0(), 2).v_int : ", 1)),
+                          ("another bound of the block", row.replace("< 3)) ? loc(", "< 4)) ? loc("))):
+            with self.subTest(name):
+                self.assertNotEqual(new, row)
+                self.refused("ro_guard_framed", "read-only block", row, new)
+
+    def test_a_cover_stands_behind_its_own_atoms_guard(self):
+        # Audit L2 SF1: two atoms over two parameters, each guarded; the other atom's guard, `(true)`, `(false)` and the negated guard are refused, also in a definition check
+        self.assertEqual(lv.lint_vpr("\n".join(self.lines("ro_guard_two")), (self.DATA / "ro_guard_two.vpr.map").read_text(), "t.vpr", "t.vpr.map"), [])
+        lines = self.lines("ro_guard_two")
+        p_guard, q_guard = "(!(((p_p__0 == null) ? 1 : 0) != 0))", "(!(((p_q__1 == null) ? 1 : 0) != 0))"
+        for start in ("  ensures res == ", "  assert res == "):
+            row = next(x for x in lines if x.startswith(start))
+            self.assertIn(f"({p_guard} && ", row)
+            for other in (q_guard, "(true)", "(false)", f"(!{p_guard})"):
+                with self.subTest((start, other)):
+                    self.refused("ro_guard_two", "not the guard of that pointer's atom", row, row.replace(f"({p_guard} && ", f"({other} && ", 1))
+        row = next(x for x in lines if x.startswith("  assert (") and "|| ((" in x and f"({p_guard} && (((block_of(loc(GB_K" in x and not x.startswith("  assert res "))
+        for other in (q_guard, "(true)"):
+            with self.subTest(("definition check", other)):
+                self.refused("ro_guard_two", "not the guard of that pointer's atom", row, row.replace(f"({p_guard} && (((block_of(loc(GB_K", f"({other} && (((block_of(loc(GB_K"))
+
+    def test_the_split_of_a_pointer_of_unknown_value(self):
+        split = "  if (t__0 == loc(GB_K__0(), 0)) { }"
+        self.assertIn(split, self.lines("ro_unknown_gp"))
+        for name, new in (("another cell", split.replace("(), 0))", "(), 1))")), ("unequal", split.replace(" == ", " != ")), ("the sides exchanged", "  if (loc(GB_K__0(), 0) == t__0) { }"),
+                          ("a body", split.replace("{ }", "{ assert true }")), ("a local that no global was loaded into", split.replace("t__0 ==", "v_q__0 =="))):
+            with self.subTest(name):
+                self.refused("ro_unknown_gp", "read-only block", split, new)
+        text = self.pair("ro_unknown_gp")[0]
+        load = "  t__0 := loc(GB_xp__2(), 0).v_ptr_int"
+        self.assertIn(load, text)
+        with self.subTest("a local assigned from elsewhere too"):
+            self.refused("ro_unknown_gp", "read-only block", load, load + "\n  t__0 := v_q__0")
+        lines = self.lines("ro_unknown_gp")
+        store = lines.index("  t__1.v_int := loc(block_of(ga_K__0), offset_of(ga_K__0) + 1).v_int")
+        row = lines.index("  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))")
+        self.assertEqual(store, row + 1)
+        with self.subTest("the split ties the pointer to the block, so a store through it wants its row"):
+            probs = self.lint("ro_unknown_gp", lines[:row] + lines[row + 1:])
+            self.assertTrue(any("a store through a read-only block's address" in x for x in probs), [x[:200] for x in probs])
+
+    def test_the_assert_block_is_read_by_its_shape(self):
+        src = lv.split_source("if (a) {\n  assert b\n}\ngoto l_end\n")
+        self.assertEqual(lv.ro_assert_block(src, 1, 4, {}), 4)
+        for text in ("if (a) {\n}\n", "if (a) {\n  assert b\n  x := 1\n}\n", "if (a) {\n  assert b; x := 1\n}\n", "if (a) {\n  assert b\n}\nelse {\n}\n",
+                     "if (a) {\n  assert b\n} else {\n}\n", "if (a) { assert b }\n", "while (a) {\n  assert b\n}\n", "if (a) && (b) {\n  assert b\n}\n"):
+            with self.subTest(text):
+                src = lv.split_source(text)
+                self.assertIsNone(lv.ro_assert_block(src, 1, len(src.code), {}))
+
+
+class OwnTieTests(unittest.TestCase):
+    """Record 0082 item 5 (b): `lint_wf_own_ties`, the tie of a definition check whose scalar ghost is the formal's own place, by its exact names (the self-test case `fq_cell_keep`,
+    `testdata/part_sp/wf_own_tie.vpr`)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
+    TIE = "  requires hvq_f_cellq__0__p_p__0_post(offset_of(p_p__0) + 0) == hv_0_post"
+
+    pair = PointerGlobalTests.pair
+    check = PointerGlobalTests.check
+    refused = PointerGlobalTests.refused
+
+    def test_the_fixture_is_clean(self):
+        self.assertEqual(lv.lint_vpr(*self.pair("wf_own_tie"), "t.vpr", "t.vpr.map"), [])
+
+    def test_a_tie_to_another_ghost_or_slot_is_refused(self):
+        for name, new in (("another number", self.TIE.replace("== hv_0_post", "== hv_1_post")), ("the next slot", self.TIE.replace("+ 0)", "+ 1)")),
+                          ("another pointer's slot", self.TIE.replace("offset_of(p_p__0)", "offset_of(p_q__1)")), ("a global's ghost", self.TIE.replace("== hv_0_post", "== hv_g0_post")),
+                          ("a result's ghost", self.TIE.replace("== hv_0_post", "== hv_r_post")),
+                          ("in parentheses, the next slot", "  requires (" + self.TIE.replace("+ 0)", "+ 1)")[len("  requires "):] + ")"),
+                          ("in two parentheses, another number", "  requires ((" + self.TIE.replace("== hv_0_post", "== hv_1_post")[len("  requires "):] + "))")):
+            with self.subTest(name):
+                self.assertNotEqual(new, self.TIE)
+                self.refused("wf_own_tie", "a tie of a scalar ghost that is no element's", self.TIE, new)
+
+    def test_the_rule_reads_an_element_ghost_and_a_leaf_tie(self):
+        def found(line):
+            src = lv.split_source(f"method f__wf(p_p__0: Ref)\n{line}\n")
+            out = []
+            lv.lint_wf_own_ties(src, [lv.Decl("method", "f__wf", 1, False, 0, 2)], lambda n, why: out.append(n))
+            return out
+
+        # an element's ghost is named by a sequence number: not read here
+        self.assertEqual(found("  requires hvq_f__0__p_p__0_pre(offset_of(p_p__0) + 3) == hv_e7_pre"), [])
+        self.assertEqual(found("  requires hvq_f__0__p_p__0_m0_pre(offset_of(p_p__0) + 0) == hv_0_m0_pre"), [])
+        self.assertEqual(found("  requires hvq_f__0__p_p__0_m0_pre(offset_of(p_p__0)) == hv_0_m0_pre"), [])
+        self.assertEqual(found("  requires hvq_f__0__p_p__0_m0_pre(offset_of(p_p__0) + 0) == hv_1_m0_pre"), [2])
+        self.assertEqual(found("  requires (hvq_f__0__p_p__0_pre(offset_of(p_p__0) + 1) == hv_0_pre)"), [2])
+        self.assertEqual(found("  requires (hvq_f__0__p_p__0_pre(offset_of(p_p__0) + 0) == hv_0_pre)"), [])
+
+
+class ConstMemberTests(unittest.TestCase):
+    """Record 0078 item 10 with item 13, "The nets" (S15 session 5, Part M): the `cerastes:const-leaves` words, the freeze of the leaves under `const` members, the amounts of exits, loop rows, `program_start`, atoms
+    and caller and return rows.  Real output of the verifier over `testdata/part_sp/cm_*.vpr` (the self-test cases `const_mem_*`), clean as they stand, each rule's text changed."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
+    NAMES = ("cm_local", "cm_two", "cm_array", "cm_nested", "cm_global", "cm_heap", "cm_param", "cm_loop_param", "cm_loop_local", "cm_loop_global", "cm_lend_global", "cm_lend_param_unsaid",
+             "cm_object", "cm_dispatch", "cm_dispatch_array")
+
+    pair = PointerGlobalTests.pair
+
+    def method(self, name, head, changes):
+        """The fixture with each (old, new) applied in the method whose head line starts with `head` alone."""
+        lines = self.text(name).split("\n")
+        first = next(i for i, x in enumerate(lines) if x.startswith(head))
+        last = next(i for i in range(first, len(lines)) if lines[i] == "}")
+        body = "\n".join(lines[first:last])
+        for old, new in changes:
+            self.assertIn(old, body, (name, head, old))
+            body = body.replace(old, new)
+        return "\n".join(lines[:first] + body.split("\n") + lines[last:])
+
+    def text(self, name):
+        return self.pair(name)[0]
+
+    def probs(self, name, text):
+        return lv.lint_vpr(text, self.pair(name)[1], "t.vpr", "t.vpr.map")
+
+    def swap(self, name, *changes):
+        """The fixture with each (old, new) applied to every occurrence; each `old` must be there."""
+        text = self.text(name)
+        for old, new in changes:
+            self.assertIn(old, text, (name, old))
+            text = text.replace(old, new)
+        return text
+
+    def refused(self, name, text, why):
+        self.assertNotEqual(text, self.text(name))
+        probs = self.probs(name, text)
+        self.assertTrue(any(why in x for x in probs), (name, why, [x[:300] for x in probs[:6]]))
+
+    def test_the_fixtures_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.assertEqual(self.probs(name, self.text(name)), [])
+
+    def test_the_word(self):
+        word = "// cerastes:const-leaves struct_0_item=0:int"
+        head = "method f_bump__0(p_p__0: Ref, amt_0: Perm) " + word + " cerastes:struct-types"
+        cases = (
+            ("dropped from one head", ((head, head.replace(word + " cerastes:struct-types", "// cerastes:struct-types")),), "lacks the `// cerastes:const-leaves` word"),
+            ("dropped from every head", ((" cerastes:const-leaves struct_0_item=0:int", ""),), "no `// cerastes:const-leaves` word names"),
+            ("a leaf of no allocation", (("struct_0_item=0:int", "struct_0_item=2:int"),), "names a leaf that is not one of the type's"),
+            ("another cell suffix", (("struct_0_item=0:int", "struct_0_item=0:char"),), "names a leaf that is not one of the type's"),
+            ("an unknown type", (("struct_0_item=0:int", "struct_9_other=0:int"),), "which neither the head's name nor its type witness does"),
+            ("an element that is a structure", (("struct_0_item=0:int", "struct_0_item=0:struct_0_item"),), "an array of structures inside a `const` member is refused"),
+            ("out of order", (("struct_0_item=0:int", "struct_0_item=1:int,0:int"),), "are not in declaration order"),
+            ("not the first word", ((word + " cerastes:struct-types p_p__0=struct_0_item", "// cerastes:struct-types p_p__0=struct_0_item " + word[3:]),), "stands once, first of the words"),
+        )
+        for name, changes, why in cases:
+            with self.subTest(name):
+                self.refused("cm_local", self.swap("cm_local", *changes), why)
+        with self.subTest("two words of one type"):
+            text = self.text("cm_local").replace(head, head.replace("0:int", "1:int"), 1)
+            self.refused("cm_local", text, "one type has one word")
+
+    def test_a_local_with_no_freeze(self):
+        freeze = "  exhale acc(loc(member(v_s__0, 0), 0).v_int, write / 2) && acc(loc(member(v_s__0, 0), 0).d_int, write / 2)\n"
+        text = self.text("cm_local")
+        self.assertIn(freeze, text)
+        lines = text.replace(freeze, "").split("\n")
+        at = next(i for i, x in enumerate(lines) if x.startswith("method f_f__1()"))
+        for i in range(at, len(lines)):
+            if lines[i].startswith(("  assert !", "  exhale ((")):
+                lines[i] = lines[i].replace("!= (write / 2)", "!= write").replace(", write / 2)", ")")
+        self.refused("cm_local", "\n".join(lines), "with `const` members and has no freeze")
+
+    def test_the_freeze_halves_the_named_leaves(self):
+        leaf = "  exhale acc(loc(member(v_s__0, 1), 0).v_int, write / 2) && acc(loc(member(v_s__0, 1), 0).d_int, write / 2)\n"
+        with self.subTest("one of two `const` leaves left out"):
+            self.refused("cm_two", self.swap("cm_two", (leaf, "")), "neither every cell of the allocation nor exactly the cells under its `const` members")
+        first = "  exhale acc(loc(member(v_s__0, 0), 0).v_int, write / 2) && acc(loc(member(v_s__0, 0), 0).d_int, write / 2)\n"
+        with self.subTest("the mutable leaf halved for the `const` one"):
+            self.refused("cm_local", self.swap("cm_local", (first, first.replace(", 0), 0)", ", 1), 0)"))), "neither every cell of the allocation nor exactly the cells under its `const` members")
+        with self.subTest("an array member's call dropped"):
+            text = self.swap("cm_array", ("  fz_arr_int(fz__0, 3)\n", ""))
+            self.refused("cm_array", text, "with `const` members and has no freeze")
+
+    def test_a_const_object_is_frozen_whole(self):
+        # Audit ML B1: `const struct item c` whose `count` loses its freeze and its share of the exits would be a members-only freeze, and `count` writable
+        freeze = "  exhale acc(loc(member(v_c__0, 1), 0).v_int, write / 2) && acc(loc(member(v_c__0, 1), 0).d_int, write / 2)\n"
+        share = [(f"perm(loc(member(v_c__0, 1), 0).{f}) != (write / 2)", f"perm(loc(member(v_c__0, 1), 0).{f}) != write") for f in ("v_int", "d_int")]
+        share += [(f"acc(loc(member(v_c__0, 1), 0).{f}, write / 2)", f"acc(loc(member(v_c__0, 1), 0).{f})") for f in ("v_int", "d_int")]
+        text = self.method("cm_object", "method f_a__0()", [(freeze, ""), *share])
+        self.refused("cm_object", text, "its rows do not all say they are of the `const` members of")
+
+    def test_a_members_only_freeze_is_not_a_whole_one(self):
+        # the other way round: every cell of a local that is no `const` object halved, and its rows say `members`
+        first = "  exhale acc(loc(member(v_s__0, 0), 0).v_int, write / 2) && acc(loc(member(v_s__0, 0), 0).d_int, write / 2)\n"
+        both = first + first.replace(", 0), 0)", ", 1), 0)")
+        self.refused("cm_local", self.swap("cm_local", (first, both)), "its rows do not all say they are of the `const` object")
+
+    def test_no_half_beside_the_blocks_full_liveness(self):
+        # Audit ML S1: `free` and `owns_block` ask `write` of every leaf
+        old = "acc(loc(member(p_ptr__0, 0), 0).v_int)"
+        self.refused("cm_heap", self.method("cm_heap", "method f_free__3(", [(old, old.replace(".v_int)", ".v_int, write / 2)"))]), "whose block the same list holds in full")
+
+    def test_a_dispatchers_copy_of_a_by_value_argument(self):
+        # Audit ML S2: `fnptr_call_<k>` copies a by-value argument and freezes nothing (`check_program` leaves a dispatcher's copies whole)
+        for name in ("cm_dispatch", "cm_dispatch_array"):
+            with self.subTest(name):
+                self.assertEqual(self.probs(name, self.text(name)), [])
+        with self.subTest("a store behind the copy-in"):
+            store = "  t__1.d_int := true\n  v_fp__1 := p_fp__1\n"
+            self.refused("cm_dispatch", self.swap("cm_dispatch", (store, "  t__1.d_int := true\n  v_fp__1 := p_fp__1\n  t__1.v_int := 3\n")), "has no freeze")
+        with self.subTest("an exit at the half"):
+            old = "acc(loc(member(v_arg0__0, 1), 0).v_int)"
+            self.refused("cm_dispatch", self.swap("cm_dispatch", (old, old.replace(".v_int)", ".v_int, write / 2)"))), "although the text holds no accepted freeze")
+
+    def test_the_exits_hold_each_leaf_at_its_amount(self):
+        row = "  assert !((perm(loc(member(v_s__0, 0), 0).v_int) != (write / 2)) || (perm(loc(member(v_s__0, 0), 0).d_int) != (write / 2)))"
+        other = "  assert !((perm(loc(member(v_s__0, 1), 0).v_int) != write) || (perm(loc(member(v_s__0, 1), 0).d_int) != write))"
+        with self.subTest("the `const` leaf at `write`"):
+            self.refused("cm_local", self.swap("cm_local", (row, row.replace("(write / 2)", "write"))), "behind the freeze")
+        with self.subTest("the mutable leaf at the half"):
+            self.refused("cm_local", self.swap("cm_local", (other, other.replace("!= write", "!= (write / 2)"))), "behind the freeze")
+        with self.subTest("the exit's `exhale` of the mutable leaf at the half"):
+            old = "acc(loc(member(v_s__0, 1), 0).v_int) && acc(loc(member(v_s__0, 1), 0).d_int)"
+            self.refused("cm_local", self.swap("cm_local", (old, old.replace(".v_int)", ".v_int, write / 2)").replace(".d_int)", ".d_int, write / 2)"))), "behind the freeze")
+
+    def test_program_start(self):
+        half = "acc(loc(member(loc(GB_g__0(), 0), 0), 0).v_int, write / 2)"
+        with self.subTest("a `const` leaf at `write`"):
+            self.refused("cm_global", self.swap("cm_global", (half, half.replace(", write / 2", ""))), "states `write` on a `const` member's leaf")
+        with self.subTest("a mutable leaf at the half"):
+            old = "acc(loc(member(loc(GB_g__0(), 0), 1), 0).v_int)"
+            self.refused("cm_global", self.swap("cm_global", (old, old.replace(".v_int)", ".v_int, write / 2)"))), "no `// cerastes:const-leaves` word names")
+        said = " (a `const` member at the const share, write / 2: record 0078 item 10)"
+        with self.subTest("the trusted text does not say it"):
+            self.refused("cm_global", self.swap("cm_global", (said, "")), "trusted text lacks")
+        with self.subTest("the trusted text says it where no row gives a half"):
+            text = self.swap("cm_global", (", write / 2) && acc(loc(member(loc(GB_g__0(), 0), 0), 0).d_int, write / 2)", ") && acc(loc(member(loc(GB_g__0(), 0), 0), 0).d_int)"))
+            self.refused("cm_global", text, "and no row gives a `const` member's half")
+        with self.subTest("an array member's cells at `write`"):
+            old = "ensures forall k: Int :: { loc(member(loc(GB_g__0(), 0), 0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(member(loc(GB_g__0(), 0), 0), k).v_int, write / 2)"
+            self.refused("cm_loop_global", self.swap("cm_loop_global", (old, old.replace(".v_int, write / 2)", ".v_int)"))), "states `write` on a `const` member's leaf")
+
+    def test_the_atoms_and_the_rows(self):
+        text = self.text("cm_heap").split("\n")
+        with self.subTest("a `requires` atom at `write` where the `ensures` states the half"):
+            at = next(i for i, x in enumerate(text) if x.startswith("  requires (") and ", write / 2)" in x)
+            new = list(text)
+            new[at] = new[at].replace("acc(loc(member(p_p__0, 0), 0).v_int, write / 2)", "acc(loc(member(p_p__0, 0), 0).v_int)")
+            self.refused("cm_heap", "\n".join(new), "states one amount of")
+        with self.subTest("a mutable leaf of an atom at the half"):
+            old = "acc(loc(member(p_p__0, 1), 0).v_int)"
+            self.refused("cm_heap", self.swap("cm_heap", (old, "acc(loc(member(p_p__0, 1), 0).v_int, write / 2)")), "no `// cerastes:const-leaves` word names")
+        for name, old in (("a return row", "  assert perm(loc(member(p_p__0, 1), 0).v_int) == write\n"), ("a caller's row", "    assert perm(loc(member(v_p__0, 1), 0).v_int) == write\n")):
+            with self.subTest(f"{name} of a mutable leaf asks the half"):
+                self.assertIn(old, self.text("cm_heap"))
+                self.refused("cm_heap", self.swap("cm_heap", (old, old.replace("== write", ">= (write / 2)"))), "a cell that is not `const` is held at `write`")
+
+    def test_a_loop_over_a_parameter_states_the_half_of_the_named_cells_alone(self):
+        # the atoms of an array member: the quantified rows are read by the word, then as the rows of a program without it
+        old = "acc(loc(member(p_p__0, 0), k).v_int, write / 2)"
+        with self.subTest("the word dropped"):
+            self.refused("cm_loop_param", self.swap("cm_loop_param", (" cerastes:const-leaves struct_0_tagged=0:int", "")), "no `// cerastes:const-leaves` word names")
+        with self.subTest("the word of another leaf"):
+            self.refused("cm_loop_param", self.swap("cm_loop_param", ("struct_0_tagged=0:int", "struct_0_tagged=1:int")), "no `// cerastes:const-leaves` word names")
+        self.assertIn(old, self.text("cm_loop_param"))
 
 class ThreeTextsTheToolAcceptsTests(unittest.TestCase):
     """M4.5e3 session 4: three texts the lint refused and the tool accepts (testdata/fq/app_beside_clause, callee_two_ranges, len_four_levels; the lowering's own text).  Each has a twin."""

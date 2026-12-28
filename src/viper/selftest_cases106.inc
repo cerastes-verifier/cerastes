@@ -2426,9 +2426,12 @@ void define_rosg1_cases()
        [=](Kit& k)
        {
            Global* K {ros(k, "K", "5")};
-           Global* pg {k.prog.add_global("pg", IP(k), k.at(), nullptr)};
+           Function* f {k.fn("f", k.vd)};
+           Global* pg {k.prog.add_global("pg", IP(k), k.at(), f)};
            pg->init_kind = GlobalInit::Addr;
            pg->target = K;
+           f->body = k.blk({});
+           k.done(f);
        });
     // Part G2: the structure's programs (selftest.cpp calls define_cstl_cases and define_rosg1_cases)
     define_rosg2_cases();

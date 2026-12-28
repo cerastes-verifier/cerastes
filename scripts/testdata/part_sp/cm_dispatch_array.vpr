@@ -1,0 +1,850 @@
+// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field v_schar: Int
+field d_schar: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+method fz_arr_int(r: Ref, n: Int)
+  requires forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).v_int)
+  requires forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).d_int)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).v_int, write / 2)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).d_int, write / 2)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> (loc(block_of(r), k).v_int == old(loc(block_of(r), k).v_int))
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> (loc(block_of(r), k).d_int == old(loc(block_of(r), k).d_int))
+  decreases
+{
+}
+
+method fz_arr_schar(r: Ref, n: Int)
+  requires forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).v_schar)
+  requires forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).d_schar)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).v_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> acc(loc(block_of(r), k).d_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> (loc(block_of(r), k).v_schar == old(loc(block_of(r), k).v_schar))
+  ensures forall k: Int :: { loc(block_of(r), k) } ((0 <= k) && (k < n)) ==> (loc(block_of(r), k).d_schar == old(loc(block_of(r), k).d_schar))
+  decreases
+{
+}
+
+// cerastes:trusted-contract allocation of a local of type struct rec: a fresh one-slot block whose members are blocks, a cell member of length 1 and an array member of its length, every leaf and every element uninitialized with full permission (each array member's permissions as quantifiers of their own), and the block's liveness token (decisions 0043 item 4, 0063 item 6)
+method alloc_struct_1_rec() returns (r: Ref) // cerastes:const-leaves struct_1_rec=0:int,2:schar,3_0:int
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
+  ensures r != loc(member(r, 3), 0)
+  ensures len(member(r, 0)) == 3
+  ensures forall j: Int :: { loc(member(r, 0), j) } ((0 <= j) && (j < 3)) ==> acc(loc(member(r, 0), j).v_int)
+  ensures forall j: Int :: { loc(member(r, 0), j) } ((0 <= j) && (j < 3)) ==> acc(loc(member(r, 0), j).d_int)
+  ensures forall j: Int :: { loc(member(r, 0), j) } ((0 <= j) && (j < 3)) ==> (!loc(member(r, 0), j).d_int)
+  ensures (((len(member(r, 1)) == 1) && acc(loc(member(r, 1), 0).v_int)) && acc(loc(member(r, 1), 0).d_int)) && (!loc(member(r, 1), 0).d_int)
+  ensures len(member(r, 2)) == 4
+  ensures forall j: Int :: { loc(member(r, 2), j) } ((0 <= j) && (j < 4)) ==> acc(loc(member(r, 2), j).v_schar)
+  ensures forall j: Int :: { loc(member(r, 2), j) } ((0 <= j) && (j < 4)) ==> acc(loc(member(r, 2), j).d_schar)
+  ensures forall j: Int :: { loc(member(r, 2), j) } ((0 <= j) && (j < 4)) ==> (!loc(member(r, 2), j).d_schar)
+  ensures len(member(r, 3)) == 1
+  ensures (((len(member(loc(member(r, 3), 0), 0)) == 1) && acc(loc(member(loc(member(r, 3), 0), 0), 0).v_int)) && acc(loc(member(loc(member(r, 3), 0), 0), 0).d_int)) && (!loc(member(loc(member(r, 3), 0), 0), 0).d_int)
+  ensures (((len(member(loc(member(r, 3), 0), 1)) == 1) && acc(loc(member(loc(member(r, 3), 0), 1), 0).v_int)) && acc(loc(member(loc(member(r, 3), 0), 1), 0).d_int)) && (!loc(member(loc(member(r, 3), 0), 1), 0).d_int)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  decreases _
+
+// C/C++ function `first`
+method f_first__0(p_s__0_m0_e0: Int, p_s__0_m0_e1: Int, p_s__0_m0_e2: Int, p_s__0_m1: Int, p_s__0_m2_e0: Int, p_s__0_m2_e1: Int, p_s__0_m2_e2: Int, p_s__0_m2_e3: Int, p_s__0_m3_m0: Int, p_s__0_m3_m1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_s__0_m0_e0) && (p_s__0_m0_e0 <= 2147483647)
+  requires ((-2147483648) <= p_s__0_m0_e1) && (p_s__0_m0_e1 <= 2147483647)
+  requires ((-2147483648) <= p_s__0_m0_e2) && (p_s__0_m0_e2 <= 2147483647)
+  requires ((-2147483648) <= p_s__0_m1) && (p_s__0_m1 <= 2147483647)
+  requires ((-128) <= p_s__0_m2_e0) && (p_s__0_m2_e0 <= 127)
+  requires ((-128) <= p_s__0_m2_e1) && (p_s__0_m2_e1 <= 127)
+  requires ((-128) <= p_s__0_m2_e2) && (p_s__0_m2_e2 <= 127)
+  requires ((-128) <= p_s__0_m2_e3) && (p_s__0_m2_e3 <= 127)
+  requires ((-2147483648) <= p_s__0_m3_m0) && (p_s__0_m3_m0 <= 2147483647)
+  requires ((-2147483648) <= p_s__0_m3_m1) && (p_s__0_m3_m1 <= 2147483647)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_s__0: Ref
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Ref
+  var t__3: Ref
+  var t__4: Ref
+  var t__5: Ref
+  var t__6: Ref
+  var t__7: Ref
+  var t__8: Ref
+  var t__9: Ref
+  var fz__0: Ref
+  var fz__1: Ref
+  var t__10: Ref
+  var t__11: Ref
+  v_s__0 := alloc_struct_1_rec()
+  t__0 := loc(member(v_s__0, 0), 0)
+  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
+  t__0.v_int := p_s__0_m0_e0
+  t__0.d_int := true
+  t__1 := loc(member(v_s__0, 0), 1)
+  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
+  t__1.v_int := p_s__0_m0_e1
+  t__1.d_int := true
+  t__2 := loc(member(v_s__0, 0), 2)
+  assert !((perm(t__2.v_int) != write) || (perm(t__2.d_int) != write))
+  t__2.v_int := p_s__0_m0_e2
+  t__2.d_int := true
+  t__3 := loc(member(v_s__0, 1), 0)
+  assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
+  t__3.v_int := p_s__0_m1
+  t__3.d_int := true
+  t__4 := loc(member(v_s__0, 2), 0)
+  assert !((perm(t__4.v_schar) != write) || (perm(t__4.d_schar) != write))
+  t__4.v_schar := p_s__0_m2_e0
+  t__4.d_schar := true
+  t__5 := loc(member(v_s__0, 2), 1)
+  assert !((perm(t__5.v_schar) != write) || (perm(t__5.d_schar) != write))
+  t__5.v_schar := p_s__0_m2_e1
+  t__5.d_schar := true
+  t__6 := loc(member(v_s__0, 2), 2)
+  assert !((perm(t__6.v_schar) != write) || (perm(t__6.d_schar) != write))
+  t__6.v_schar := p_s__0_m2_e2
+  t__6.d_schar := true
+  t__7 := loc(member(v_s__0, 2), 3)
+  assert !((perm(t__7.v_schar) != write) || (perm(t__7.d_schar) != write))
+  t__7.v_schar := p_s__0_m2_e3
+  t__7.d_schar := true
+  t__8 := loc(member(loc(member(v_s__0, 3), 0), 0), 0)
+  assert !((perm(t__8.v_int) != write) || (perm(t__8.d_int) != write))
+  t__8.v_int := p_s__0_m3_m0
+  t__8.d_int := true
+  t__9 := loc(member(loc(member(v_s__0, 3), 0), 1), 0)
+  assert !((perm(t__9.v_int) != write) || (perm(t__9.d_int) != write))
+  t__9.v_int := p_s__0_m3_m1
+  t__9.d_int := true
+  fz__0 := loc(member(v_s__0, 0), 0)
+  fz__1 := loc(member(v_s__0, 2), 0)
+  assert !((perm(loc(member(loc(member(v_s__0, 3), 0), 0), 0).v_int) != write) || (perm(loc(member(loc(member(v_s__0, 3), 0), 0), 0).d_int) != write))
+  assert forall k: Int :: { loc(block_of(fz__0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(fz__0), k).v_int)
+  assert forall k: Int :: { loc(block_of(fz__0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(fz__0), k).d_int)
+  assert forall k: Int :: { loc(block_of(fz__1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(fz__1), k).v_schar)
+  assert forall k: Int :: { loc(block_of(fz__1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(fz__1), k).d_schar)
+  exhale acc(loc(member(loc(member(v_s__0, 3), 0), 0), 0).v_int, write / 2) && acc(loc(member(loc(member(v_s__0, 3), 0), 0), 0).d_int, write / 2)
+  fz_arr_int(fz__0, 3)
+  fz_arr_schar(fz__1, 4)
+  assert !((0 < 0) || (len(member(v_s__0, 0)) <= 0))
+  assert perm(loc(member(v_s__0, 0), 0).v_int) > none
+  assert loc(member(v_s__0, 0), 0).d_int
+  res := loc(member(v_s__0, 0), 0).v_int
+  assert !((perm(loc(member(v_s__0, 1), 0).v_int) != write) || (perm(loc(member(v_s__0, 1), 0).d_int) != write))
+  assert !((perm(loc(member(loc(member(v_s__0, 3), 0), 0), 0).v_int) != (write / 2)) || (perm(loc(member(loc(member(v_s__0, 3), 0), 0), 0).d_int) != (write / 2)))
+  assert !((perm(loc(member(loc(member(v_s__0, 3), 0), 1), 0).v_int) != write) || (perm(loc(member(loc(member(v_s__0, 3), 0), 1), 0).d_int) != write))
+  t__10 := loc(member(v_s__0, 0), 0)
+  assert forall k: Int :: { loc(block_of(t__10), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__10), k).v_int, write / 2)
+  assert forall k: Int :: { loc(block_of(t__10), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__10), k).d_int, write / 2)
+  assert perm(loc(block_of(t__10), 0).v_int) == (write / 2)
+  t__11 := loc(member(v_s__0, 2), 0)
+  assert forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__11), k).v_schar, write / 2)
+  assert forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__11), k).d_schar, write / 2)
+  assert perm(loc(block_of(t__11), 0).v_schar) == (write / 2)
+  assert perm(lvloc(block_of(v_s__0)).lv) == write
+  exhale ((acc(loc(member(v_s__0, 1), 0).v_int) && acc(loc(member(v_s__0, 1), 0).d_int)) && (acc(loc(member(loc(member(v_s__0, 3), 0), 0), 0).v_int, write / 2) && acc(loc(member(loc(member(v_s__0, 3), 0), 0), 0).d_int, write / 2))) && (acc(loc(member(loc(member(v_s__0, 3), 0), 1), 0).v_int) && acc(loc(member(loc(member(v_s__0, 3), 0), 1), 0).d_int))
+  exhale forall k: Int :: { loc(block_of(t__10), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__10), k).v_int, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__10), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__10), k).d_int, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__11), k).v_schar, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__11), k).d_schar, write / 2)
+  exhale acc(lvloc(block_of(v_s__0)).lv)
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `second`
+method f_second__1(p_s__0_m0_e0: Int, p_s__0_m0_e1: Int, p_s__0_m0_e2: Int, p_s__0_m1: Int, p_s__0_m2_e0: Int, p_s__0_m2_e1: Int, p_s__0_m2_e2: Int, p_s__0_m2_e3: Int, p_s__0_m3_m0: Int, p_s__0_m3_m1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_s__0_m0_e0) && (p_s__0_m0_e0 <= 2147483647)
+  requires ((-2147483648) <= p_s__0_m0_e1) && (p_s__0_m0_e1 <= 2147483647)
+  requires ((-2147483648) <= p_s__0_m0_e2) && (p_s__0_m0_e2 <= 2147483647)
+  requires ((-2147483648) <= p_s__0_m1) && (p_s__0_m1 <= 2147483647)
+  requires ((-128) <= p_s__0_m2_e0) && (p_s__0_m2_e0 <= 127)
+  requires ((-128) <= p_s__0_m2_e1) && (p_s__0_m2_e1 <= 127)
+  requires ((-128) <= p_s__0_m2_e2) && (p_s__0_m2_e2 <= 127)
+  requires ((-128) <= p_s__0_m2_e3) && (p_s__0_m2_e3 <= 127)
+  requires ((-2147483648) <= p_s__0_m3_m0) && (p_s__0_m3_m0 <= 2147483647)
+  requires ((-2147483648) <= p_s__0_m3_m1) && (p_s__0_m3_m1 <= 2147483647)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_s__0: Ref
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Ref
+  var t__3: Ref
+  var t__4: Ref
+  var t__5: Ref
+  var t__6: Ref
+  var t__7: Ref
+  var t__8: Ref
+  var t__9: Ref
+  var fz__0: Ref
+  var fz__1: Ref
+  var t__10: Ref
+  var t__11: Ref
+  v_s__0 := alloc_struct_1_rec()
+  t__0 := loc(member(v_s__0, 0), 0)
+  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
+  t__0.v_int := p_s__0_m0_e0
+  t__0.d_int := true
+  t__1 := loc(member(v_s__0, 0), 1)
+  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
+  t__1.v_int := p_s__0_m0_e1
+  t__1.d_int := true
+  t__2 := loc(member(v_s__0, 0), 2)
+  assert !((perm(t__2.v_int) != write) || (perm(t__2.d_int) != write))
+  t__2.v_int := p_s__0_m0_e2
+  t__2.d_int := true
+  t__3 := loc(member(v_s__0, 1), 0)
+  assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
+  t__3.v_int := p_s__0_m1
+  t__3.d_int := true
+  t__4 := loc(member(v_s__0, 2), 0)
+  assert !((perm(t__4.v_schar) != write) || (perm(t__4.d_schar) != write))
+  t__4.v_schar := p_s__0_m2_e0
+  t__4.d_schar := true
+  t__5 := loc(member(v_s__0, 2), 1)
+  assert !((perm(t__5.v_schar) != write) || (perm(t__5.d_schar) != write))
+  t__5.v_schar := p_s__0_m2_e1
+  t__5.d_schar := true
+  t__6 := loc(member(v_s__0, 2), 2)
+  assert !((perm(t__6.v_schar) != write) || (perm(t__6.d_schar) != write))
+  t__6.v_schar := p_s__0_m2_e2
+  t__6.d_schar := true
+  t__7 := loc(member(v_s__0, 2), 3)
+  assert !((perm(t__7.v_schar) != write) || (perm(t__7.d_schar) != write))
+  t__7.v_schar := p_s__0_m2_e3
+  t__7.d_schar := true
+  t__8 := loc(member(loc(member(v_s__0, 3), 0), 0), 0)
+  assert !((perm(t__8.v_int) != write) || (perm(t__8.d_int) != write))
+  t__8.v_int := p_s__0_m3_m0
+  t__8.d_int := true
+  t__9 := loc(member(loc(member(v_s__0, 3), 0), 1), 0)
+  assert !((perm(t__9.v_int) != write) || (perm(t__9.d_int) != write))
+  t__9.v_int := p_s__0_m3_m1
+  t__9.d_int := true
+  fz__0 := loc(member(v_s__0, 0), 0)
+  fz__1 := loc(member(v_s__0, 2), 0)
+  assert !((perm(loc(member(loc(member(v_s__0, 3), 0), 0), 0).v_int) != write) || (perm(loc(member(loc(member(v_s__0, 3), 0), 0), 0).d_int) != write))
+  assert forall k: Int :: { loc(block_of(fz__0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(fz__0), k).v_int)
+  assert forall k: Int :: { loc(block_of(fz__0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(fz__0), k).d_int)
+  assert forall k: Int :: { loc(block_of(fz__1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(fz__1), k).v_schar)
+  assert forall k: Int :: { loc(block_of(fz__1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(fz__1), k).d_schar)
+  exhale acc(loc(member(loc(member(v_s__0, 3), 0), 0), 0).v_int, write / 2) && acc(loc(member(loc(member(v_s__0, 3), 0), 0), 0).d_int, write / 2)
+  fz_arr_int(fz__0, 3)
+  fz_arr_schar(fz__1, 4)
+  assert perm(loc(member(v_s__0, 1), 0).v_int) > none
+  assert loc(member(v_s__0, 1), 0).d_int
+  res := loc(member(v_s__0, 1), 0).v_int
+  assert !((perm(loc(member(v_s__0, 1), 0).v_int) != write) || (perm(loc(member(v_s__0, 1), 0).d_int) != write))
+  assert !((perm(loc(member(loc(member(v_s__0, 3), 0), 0), 0).v_int) != (write / 2)) || (perm(loc(member(loc(member(v_s__0, 3), 0), 0), 0).d_int) != (write / 2)))
+  assert !((perm(loc(member(loc(member(v_s__0, 3), 0), 1), 0).v_int) != write) || (perm(loc(member(loc(member(v_s__0, 3), 0), 1), 0).d_int) != write))
+  t__10 := loc(member(v_s__0, 0), 0)
+  assert forall k: Int :: { loc(block_of(t__10), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__10), k).v_int, write / 2)
+  assert forall k: Int :: { loc(block_of(t__10), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__10), k).d_int, write / 2)
+  assert perm(loc(block_of(t__10), 0).v_int) == (write / 2)
+  t__11 := loc(member(v_s__0, 2), 0)
+  assert forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__11), k).v_schar, write / 2)
+  assert forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__11), k).d_schar, write / 2)
+  assert perm(loc(block_of(t__11), 0).v_schar) == (write / 2)
+  assert perm(lvloc(block_of(v_s__0)).lv) == write
+  exhale ((acc(loc(member(v_s__0, 1), 0).v_int) && acc(loc(member(v_s__0, 1), 0).d_int)) && (acc(loc(member(loc(member(v_s__0, 3), 0), 0), 0).v_int, write / 2) && acc(loc(member(loc(member(v_s__0, 3), 0), 0), 0).d_int, write / 2))) && (acc(loc(member(loc(member(v_s__0, 3), 0), 1), 0).v_int) && acc(loc(member(loc(member(v_s__0, 3), 0), 1), 0).d_int))
+  exhale forall k: Int :: { loc(block_of(t__10), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__10), k).v_int, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__10), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__10), k).d_int, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__11), k).v_schar, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__11), k).d_schar, write / 2)
+  exhale acc(lvloc(block_of(v_s__0)).lv)
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `run`
+method f_run__2(p_f__0: Int, p_s__1_m0_e0: Int, p_s__1_m0_e1: Int, p_s__1_m0_e2: Int, p_s__1_m1: Int, p_s__1_m2_e0: Int, p_s__1_m2_e1: Int, p_s__1_m2_e2: Int, p_s__1_m2_e3: Int, p_s__1_m3_m0: Int, p_s__1_m3_m1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_s__1_m0_e0) && (p_s__1_m0_e0 <= 2147483647)
+  requires ((-2147483648) <= p_s__1_m0_e1) && (p_s__1_m0_e1 <= 2147483647)
+  requires ((-2147483648) <= p_s__1_m0_e2) && (p_s__1_m0_e2 <= 2147483647)
+  requires ((-2147483648) <= p_s__1_m1) && (p_s__1_m1 <= 2147483647)
+  requires ((-128) <= p_s__1_m2_e0) && (p_s__1_m2_e0 <= 127)
+  requires ((-128) <= p_s__1_m2_e1) && (p_s__1_m2_e1 <= 127)
+  requires ((-128) <= p_s__1_m2_e2) && (p_s__1_m2_e2 <= 127)
+  requires ((-128) <= p_s__1_m2_e3) && (p_s__1_m2_e3 <= 127)
+  requires ((-2147483648) <= p_s__1_m3_m0) && (p_s__1_m3_m0 <= 2147483647)
+  requires ((-2147483648) <= p_s__1_m3_m1) && (p_s__1_m3_m1 <= 2147483647)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_f__0: Int
+  var v_s__1: Ref
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Ref
+  var t__3: Ref
+  var t__4: Ref
+  var t__5: Ref
+  var t__6: Ref
+  var t__7: Ref
+  var t__8: Ref
+  var t__9: Ref
+  var fz__0: Ref
+  var fz__1: Ref
+  var t__10: Int
+  var t__11: Ref
+  var t__12: Ref
+  v_f__0 := p_f__0
+  v_s__1 := alloc_struct_1_rec()
+  t__0 := loc(member(v_s__1, 0), 0)
+  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
+  t__0.v_int := p_s__1_m0_e0
+  t__0.d_int := true
+  t__1 := loc(member(v_s__1, 0), 1)
+  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
+  t__1.v_int := p_s__1_m0_e1
+  t__1.d_int := true
+  t__2 := loc(member(v_s__1, 0), 2)
+  assert !((perm(t__2.v_int) != write) || (perm(t__2.d_int) != write))
+  t__2.v_int := p_s__1_m0_e2
+  t__2.d_int := true
+  t__3 := loc(member(v_s__1, 1), 0)
+  assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
+  t__3.v_int := p_s__1_m1
+  t__3.d_int := true
+  t__4 := loc(member(v_s__1, 2), 0)
+  assert !((perm(t__4.v_schar) != write) || (perm(t__4.d_schar) != write))
+  t__4.v_schar := p_s__1_m2_e0
+  t__4.d_schar := true
+  t__5 := loc(member(v_s__1, 2), 1)
+  assert !((perm(t__5.v_schar) != write) || (perm(t__5.d_schar) != write))
+  t__5.v_schar := p_s__1_m2_e1
+  t__5.d_schar := true
+  t__6 := loc(member(v_s__1, 2), 2)
+  assert !((perm(t__6.v_schar) != write) || (perm(t__6.d_schar) != write))
+  t__6.v_schar := p_s__1_m2_e2
+  t__6.d_schar := true
+  t__7 := loc(member(v_s__1, 2), 3)
+  assert !((perm(t__7.v_schar) != write) || (perm(t__7.d_schar) != write))
+  t__7.v_schar := p_s__1_m2_e3
+  t__7.d_schar := true
+  t__8 := loc(member(loc(member(v_s__1, 3), 0), 0), 0)
+  assert !((perm(t__8.v_int) != write) || (perm(t__8.d_int) != write))
+  t__8.v_int := p_s__1_m3_m0
+  t__8.d_int := true
+  t__9 := loc(member(loc(member(v_s__1, 3), 0), 1), 0)
+  assert !((perm(t__9.v_int) != write) || (perm(t__9.d_int) != write))
+  t__9.v_int := p_s__1_m3_m1
+  t__9.d_int := true
+  fz__0 := loc(member(v_s__1, 0), 0)
+  fz__1 := loc(member(v_s__1, 2), 0)
+  assert !((perm(loc(member(loc(member(v_s__1, 3), 0), 0), 0).v_int) != write) || (perm(loc(member(loc(member(v_s__1, 3), 0), 0), 0).d_int) != write))
+  assert forall k: Int :: { loc(block_of(fz__0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(fz__0), k).v_int)
+  assert forall k: Int :: { loc(block_of(fz__0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(fz__0), k).d_int)
+  assert forall k: Int :: { loc(block_of(fz__1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(fz__1), k).v_schar)
+  assert forall k: Int :: { loc(block_of(fz__1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(fz__1), k).d_schar)
+  exhale acc(loc(member(loc(member(v_s__1, 3), 0), 0), 0).v_int, write / 2) && acc(loc(member(loc(member(v_s__1, 3), 0), 0), 0).d_int, write / 2)
+  fz_arr_int(fz__0, 3)
+  fz_arr_schar(fz__1, 4)
+  assert !((0 < 0) || (len(member(v_s__1, 0)) <= 0))
+  assert perm(loc(member(v_s__1, 0), 0).v_int) > none
+  assert loc(member(v_s__1, 0), 0).d_int
+  assert !((1 < 0) || (len(member(v_s__1, 0)) <= 1))
+  assert perm(loc(member(v_s__1, 0), 1).v_int) > none
+  assert loc(member(v_s__1, 0), 1).d_int
+  assert !((2 < 0) || (len(member(v_s__1, 0)) <= 2))
+  assert perm(loc(member(v_s__1, 0), 2).v_int) > none
+  assert loc(member(v_s__1, 0), 2).d_int
+  assert perm(loc(member(v_s__1, 1), 0).v_int) > none
+  assert loc(member(v_s__1, 1), 0).d_int
+  assert !((0 < 0) || (len(member(v_s__1, 2)) <= 0))
+  assert perm(loc(member(v_s__1, 2), 0).v_schar) > none
+  assert loc(member(v_s__1, 2), 0).d_schar
+  assert !((1 < 0) || (len(member(v_s__1, 2)) <= 1))
+  assert perm(loc(member(v_s__1, 2), 1).v_schar) > none
+  assert loc(member(v_s__1, 2), 1).d_schar
+  assert !((2 < 0) || (len(member(v_s__1, 2)) <= 2))
+  assert perm(loc(member(v_s__1, 2), 2).v_schar) > none
+  assert loc(member(v_s__1, 2), 2).d_schar
+  assert !((3 < 0) || (len(member(v_s__1, 2)) <= 3))
+  assert perm(loc(member(v_s__1, 2), 3).v_schar) > none
+  assert loc(member(v_s__1, 2), 3).d_schar
+  assert perm(loc(member(loc(member(v_s__1, 3), 0), 0), 0).v_int) > none
+  assert loc(member(loc(member(v_s__1, 3), 0), 0), 0).d_int
+  assert perm(loc(member(loc(member(v_s__1, 3), 0), 1), 0).v_int) > none
+  assert loc(member(loc(member(v_s__1, 3), 0), 1), 0).d_int
+  assert v_f__0 != 0
+  t__10 := fnptr_call_1(loc(member(v_s__1, 0), 0).v_int, loc(member(v_s__1, 0), 1).v_int, loc(member(v_s__1, 0), 2).v_int, loc(member(v_s__1, 1), 0).v_int, loc(member(v_s__1, 2), 0).v_schar, loc(member(v_s__1, 2), 1).v_schar, loc(member(v_s__1, 2), 2).v_schar, loc(member(v_s__1, 2), 3).v_schar, loc(member(loc(member(v_s__1, 3), 0), 0), 0).v_int, loc(member(loc(member(v_s__1, 3), 0), 1), 0).v_int, v_f__0)
+  res := t__10
+  assert !((perm(loc(member(v_s__1, 1), 0).v_int) != write) || (perm(loc(member(v_s__1, 1), 0).d_int) != write))
+  assert !((perm(loc(member(loc(member(v_s__1, 3), 0), 0), 0).v_int) != (write / 2)) || (perm(loc(member(loc(member(v_s__1, 3), 0), 0), 0).d_int) != (write / 2)))
+  assert !((perm(loc(member(loc(member(v_s__1, 3), 0), 1), 0).v_int) != write) || (perm(loc(member(loc(member(v_s__1, 3), 0), 1), 0).d_int) != write))
+  t__11 := loc(member(v_s__1, 0), 0)
+  assert forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__11), k).v_int, write / 2)
+  assert forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__11), k).d_int, write / 2)
+  assert perm(loc(block_of(t__11), 0).v_int) == (write / 2)
+  t__12 := loc(member(v_s__1, 2), 0)
+  assert forall k: Int :: { loc(block_of(t__12), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__12), k).v_schar, write / 2)
+  assert forall k: Int :: { loc(block_of(t__12), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__12), k).d_schar, write / 2)
+  assert perm(loc(block_of(t__12), 0).v_schar) == (write / 2)
+  assert perm(lvloc(block_of(v_s__1)).lv) == write
+  exhale ((acc(loc(member(v_s__1, 1), 0).v_int) && acc(loc(member(v_s__1, 1), 0).d_int)) && (acc(loc(member(loc(member(v_s__1, 3), 0), 0), 0).v_int, write / 2) && acc(loc(member(loc(member(v_s__1, 3), 0), 0), 0).d_int, write / 2))) && (acc(loc(member(loc(member(v_s__1, 3), 0), 1), 0).v_int) && acc(loc(member(loc(member(v_s__1, 3), 0), 1), 0).d_int))
+  exhale forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__11), k).v_int, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__11), k).d_int, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__12), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__12), k).v_schar, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__12), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__12), k).d_schar, write / 2)
+  exhale acc(lvloc(block_of(v_s__1)).lv)
+  goto l_end
+  assert false
+  label l_end
+}
+
+// C/C++ function `main`
+method f_main__3() returns (res: Int)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_a__0: Ref
+  var v_x__1: Int
+  var v_y__2: Int
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Ref
+  var t__3: Ref
+  var t__4: Ref
+  var t__5: Ref
+  var t__6: Ref
+  var t__7: Ref
+  var t__8: Ref
+  var t__9: Ref
+  var fz__0: Ref
+  var fz__1: Ref
+  var t__10: Int
+  var t__11: Int
+  var t__12: Ref
+  var t__13: Ref
+  var t__14: Ref
+  var t__15: Ref
+  v_a__0 := alloc_struct_1_rec()
+  assert !((0 < 0) || (len(member(v_a__0, 0)) <= 0))
+  t__0 := loc(member(v_a__0, 0), 0)
+  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
+  t__0.v_int := 1
+  t__0.d_int := true
+  assert !((1 < 0) || (len(member(v_a__0, 0)) <= 1))
+  t__1 := loc(member(v_a__0, 0), 1)
+  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
+  t__1.v_int := 2
+  t__1.d_int := true
+  assert !((2 < 0) || (len(member(v_a__0, 0)) <= 2))
+  t__2 := loc(member(v_a__0, 0), 2)
+  assert !((perm(t__2.v_int) != write) || (perm(t__2.d_int) != write))
+  t__2.v_int := 3
+  t__2.d_int := true
+  t__3 := loc(member(v_a__0, 1), 0)
+  assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
+  t__3.v_int := 4
+  t__3.d_int := true
+  assert !((0 < 0) || (len(member(v_a__0, 2)) <= 0))
+  assert !((97 < (-128)) || (127 < 97))
+  t__4 := loc(member(v_a__0, 2), 0)
+  assert !((perm(t__4.v_schar) != write) || (perm(t__4.d_schar) != write))
+  t__4.v_schar := 97
+  t__4.d_schar := true
+  assert !((1 < 0) || (len(member(v_a__0, 2)) <= 1))
+  assert !((98 < (-128)) || (127 < 98))
+  t__5 := loc(member(v_a__0, 2), 1)
+  assert !((perm(t__5.v_schar) != write) || (perm(t__5.d_schar) != write))
+  t__5.v_schar := 98
+  t__5.d_schar := true
+  assert !((2 < 0) || (len(member(v_a__0, 2)) <= 2))
+  assert !((99 < (-128)) || (127 < 99))
+  t__6 := loc(member(v_a__0, 2), 2)
+  assert !((perm(t__6.v_schar) != write) || (perm(t__6.d_schar) != write))
+  t__6.v_schar := 99
+  t__6.d_schar := true
+  assert !((3 < 0) || (len(member(v_a__0, 2)) <= 3))
+  assert !((0 < (-128)) || (127 < 0))
+  t__7 := loc(member(v_a__0, 2), 3)
+  assert !((perm(t__7.v_schar) != write) || (perm(t__7.d_schar) != write))
+  t__7.v_schar := 0
+  t__7.d_schar := true
+  t__8 := loc(member(loc(member(v_a__0, 3), 0), 0), 0)
+  assert !((perm(t__8.v_int) != write) || (perm(t__8.d_int) != write))
+  t__8.v_int := 5
+  t__8.d_int := true
+  t__9 := loc(member(loc(member(v_a__0, 3), 0), 1), 0)
+  assert !((perm(t__9.v_int) != write) || (perm(t__9.d_int) != write))
+  t__9.v_int := 6
+  t__9.d_int := true
+  fz__0 := loc(member(v_a__0, 0), 0)
+  fz__1 := loc(member(v_a__0, 2), 0)
+  assert !((perm(loc(member(loc(member(v_a__0, 3), 0), 0), 0).v_int) != write) || (perm(loc(member(loc(member(v_a__0, 3), 0), 0), 0).d_int) != write))
+  assert forall k: Int :: { loc(block_of(fz__0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(fz__0), k).v_int)
+  assert forall k: Int :: { loc(block_of(fz__0), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(fz__0), k).d_int)
+  assert forall k: Int :: { loc(block_of(fz__1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(fz__1), k).v_schar)
+  assert forall k: Int :: { loc(block_of(fz__1), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(fz__1), k).d_schar)
+  exhale acc(loc(member(loc(member(v_a__0, 3), 0), 0), 0).v_int, write / 2) && acc(loc(member(loc(member(v_a__0, 3), 0), 0), 0).d_int, write / 2)
+  fz_arr_int(fz__0, 3)
+  fz_arr_schar(fz__1, 4)
+  assert !((0 < 0) || (len(member(v_a__0, 0)) <= 0))
+  assert perm(loc(member(v_a__0, 0), 0).v_int) > none
+  assert loc(member(v_a__0, 0), 0).d_int
+  assert !((1 < 0) || (len(member(v_a__0, 0)) <= 1))
+  assert perm(loc(member(v_a__0, 0), 1).v_int) > none
+  assert loc(member(v_a__0, 0), 1).d_int
+  assert !((2 < 0) || (len(member(v_a__0, 0)) <= 2))
+  assert perm(loc(member(v_a__0, 0), 2).v_int) > none
+  assert loc(member(v_a__0, 0), 2).d_int
+  assert perm(loc(member(v_a__0, 1), 0).v_int) > none
+  assert loc(member(v_a__0, 1), 0).d_int
+  assert !((0 < 0) || (len(member(v_a__0, 2)) <= 0))
+  assert perm(loc(member(v_a__0, 2), 0).v_schar) > none
+  assert loc(member(v_a__0, 2), 0).d_schar
+  assert !((1 < 0) || (len(member(v_a__0, 2)) <= 1))
+  assert perm(loc(member(v_a__0, 2), 1).v_schar) > none
+  assert loc(member(v_a__0, 2), 1).d_schar
+  assert !((2 < 0) || (len(member(v_a__0, 2)) <= 2))
+  assert perm(loc(member(v_a__0, 2), 2).v_schar) > none
+  assert loc(member(v_a__0, 2), 2).d_schar
+  assert !((3 < 0) || (len(member(v_a__0, 2)) <= 3))
+  assert perm(loc(member(v_a__0, 2), 3).v_schar) > none
+  assert loc(member(v_a__0, 2), 3).d_schar
+  assert perm(loc(member(loc(member(v_a__0, 3), 0), 0), 0).v_int) > none
+  assert loc(member(loc(member(v_a__0, 3), 0), 0), 0).d_int
+  assert perm(loc(member(loc(member(v_a__0, 3), 0), 1), 0).v_int) > none
+  assert loc(member(loc(member(v_a__0, 3), 0), 1), 0).d_int
+  t__10 := f_run__2(1, loc(member(v_a__0, 0), 0).v_int, loc(member(v_a__0, 0), 1).v_int, loc(member(v_a__0, 0), 2).v_int, loc(member(v_a__0, 1), 0).v_int, loc(member(v_a__0, 2), 0).v_schar, loc(member(v_a__0, 2), 1).v_schar, loc(member(v_a__0, 2), 2).v_schar, loc(member(v_a__0, 2), 3).v_schar, loc(member(loc(member(v_a__0, 3), 0), 0), 0).v_int, loc(member(loc(member(v_a__0, 3), 0), 1), 0).v_int)
+  v_x__1 := t__10
+  assert !((0 < 0) || (len(member(v_a__0, 0)) <= 0))
+  assert perm(loc(member(v_a__0, 0), 0).v_int) > none
+  assert loc(member(v_a__0, 0), 0).d_int
+  assert !((1 < 0) || (len(member(v_a__0, 0)) <= 1))
+  assert perm(loc(member(v_a__0, 0), 1).v_int) > none
+  assert loc(member(v_a__0, 0), 1).d_int
+  assert !((2 < 0) || (len(member(v_a__0, 0)) <= 2))
+  assert perm(loc(member(v_a__0, 0), 2).v_int) > none
+  assert loc(member(v_a__0, 0), 2).d_int
+  assert perm(loc(member(v_a__0, 1), 0).v_int) > none
+  assert loc(member(v_a__0, 1), 0).d_int
+  assert !((0 < 0) || (len(member(v_a__0, 2)) <= 0))
+  assert perm(loc(member(v_a__0, 2), 0).v_schar) > none
+  assert loc(member(v_a__0, 2), 0).d_schar
+  assert !((1 < 0) || (len(member(v_a__0, 2)) <= 1))
+  assert perm(loc(member(v_a__0, 2), 1).v_schar) > none
+  assert loc(member(v_a__0, 2), 1).d_schar
+  assert !((2 < 0) || (len(member(v_a__0, 2)) <= 2))
+  assert perm(loc(member(v_a__0, 2), 2).v_schar) > none
+  assert loc(member(v_a__0, 2), 2).d_schar
+  assert !((3 < 0) || (len(member(v_a__0, 2)) <= 3))
+  assert perm(loc(member(v_a__0, 2), 3).v_schar) > none
+  assert loc(member(v_a__0, 2), 3).d_schar
+  assert perm(loc(member(loc(member(v_a__0, 3), 0), 0), 0).v_int) > none
+  assert loc(member(loc(member(v_a__0, 3), 0), 0), 0).d_int
+  assert perm(loc(member(loc(member(v_a__0, 3), 0), 1), 0).v_int) > none
+  assert loc(member(loc(member(v_a__0, 3), 0), 1), 0).d_int
+  t__11 := f_run__2(2, loc(member(v_a__0, 0), 0).v_int, loc(member(v_a__0, 0), 1).v_int, loc(member(v_a__0, 0), 2).v_int, loc(member(v_a__0, 1), 0).v_int, loc(member(v_a__0, 2), 0).v_schar, loc(member(v_a__0, 2), 1).v_schar, loc(member(v_a__0, 2), 2).v_schar, loc(member(v_a__0, 2), 3).v_schar, loc(member(loc(member(v_a__0, 3), 0), 0), 0).v_int, loc(member(loc(member(v_a__0, 3), 0), 1), 0).v_int)
+  v_y__2 := t__11
+  res := 0
+  assert !((perm(loc(member(v_a__0, 1), 0).v_int) != write) || (perm(loc(member(v_a__0, 1), 0).d_int) != write))
+  assert !((perm(loc(member(loc(member(v_a__0, 3), 0), 0), 0).v_int) != (write / 2)) || (perm(loc(member(loc(member(v_a__0, 3), 0), 0), 0).d_int) != (write / 2)))
+  assert !((perm(loc(member(loc(member(v_a__0, 3), 0), 1), 0).v_int) != write) || (perm(loc(member(loc(member(v_a__0, 3), 0), 1), 0).d_int) != write))
+  t__12 := loc(member(v_a__0, 0), 0)
+  assert forall k: Int :: { loc(block_of(t__12), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__12), k).v_int, write / 2)
+  assert forall k: Int :: { loc(block_of(t__12), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__12), k).d_int, write / 2)
+  assert perm(loc(block_of(t__12), 0).v_int) == (write / 2)
+  t__13 := loc(member(v_a__0, 2), 0)
+  assert forall k: Int :: { loc(block_of(t__13), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__13), k).v_schar, write / 2)
+  assert forall k: Int :: { loc(block_of(t__13), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__13), k).d_schar, write / 2)
+  assert perm(loc(block_of(t__13), 0).v_schar) == (write / 2)
+  assert perm(lvloc(block_of(v_a__0)).lv) == write
+  exhale ((acc(loc(member(v_a__0, 1), 0).v_int) && acc(loc(member(v_a__0, 1), 0).d_int)) && (acc(loc(member(loc(member(v_a__0, 3), 0), 0), 0).v_int, write / 2) && acc(loc(member(loc(member(v_a__0, 3), 0), 0), 0).d_int, write / 2))) && (acc(loc(member(loc(member(v_a__0, 3), 0), 1), 0).v_int) && acc(loc(member(loc(member(v_a__0, 3), 0), 1), 0).d_int))
+  exhale forall k: Int :: { loc(block_of(t__12), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__12), k).v_int, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__12), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__12), k).d_int, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__13), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__13), k).v_schar, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__13), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__13), k).d_schar, write / 2)
+  exhale acc(lvloc(block_of(v_a__0)).lv)
+  goto l_end
+  assert !((perm(loc(member(v_a__0, 1), 0).v_int) != write) || (perm(loc(member(v_a__0, 1), 0).d_int) != write))
+  assert !((perm(loc(member(loc(member(v_a__0, 3), 0), 0), 0).v_int) != (write / 2)) || (perm(loc(member(loc(member(v_a__0, 3), 0), 0), 0).d_int) != (write / 2)))
+  assert !((perm(loc(member(loc(member(v_a__0, 3), 0), 1), 0).v_int) != write) || (perm(loc(member(loc(member(v_a__0, 3), 0), 1), 0).d_int) != write))
+  t__14 := loc(member(v_a__0, 0), 0)
+  assert forall k: Int :: { loc(block_of(t__14), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__14), k).v_int, write / 2)
+  assert forall k: Int :: { loc(block_of(t__14), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__14), k).d_int, write / 2)
+  assert perm(loc(block_of(t__14), 0).v_int) == (write / 2)
+  t__15 := loc(member(v_a__0, 2), 0)
+  assert forall k: Int :: { loc(block_of(t__15), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__15), k).v_schar, write / 2)
+  assert forall k: Int :: { loc(block_of(t__15), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__15), k).d_schar, write / 2)
+  assert perm(loc(block_of(t__15), 0).v_schar) == (write / 2)
+  assert perm(lvloc(block_of(v_a__0)).lv) == write
+  exhale ((acc(loc(member(v_a__0, 1), 0).v_int) && acc(loc(member(v_a__0, 1), 0).d_int)) && (acc(loc(member(loc(member(v_a__0, 3), 0), 0), 0).v_int, write / 2) && acc(loc(member(loc(member(v_a__0, 3), 0), 0), 0).d_int, write / 2))) && (acc(loc(member(loc(member(v_a__0, 3), 0), 1), 0).v_int) && acc(loc(member(loc(member(v_a__0, 3), 0), 1), 0).d_int))
+  exhale forall k: Int :: { loc(block_of(t__14), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__14), k).v_int, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__14), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__14), k).d_int, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__15), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__15), k).v_schar, write / 2)
+  exhale forall k: Int :: { loc(block_of(t__15), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__15), k).d_schar, write / 2)
+  exhale acc(lvloc(block_of(v_a__0)).lv)
+  assert false
+  label l_end
+}
+
+// C/C++ function type `int (struct rec)`: a function this unit did not convert
+// cerastes:trusted-contract a function this unit did not convert to `int (struct rec)`: another unit's proof
+method fnptr_ext_1(p_arg__0_m0_e0: Int, p_arg__0_m0_e1: Int, p_arg__0_m0_e2: Int, p_arg__0_m1: Int, p_arg__0_m2_e0: Int, p_arg__0_m2_e1: Int, p_arg__0_m2_e2: Int, p_arg__0_m2_e3: Int, p_arg__0_m3_m0: Int, p_arg__0_m3_m1: Int, p_fp__1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_arg__0_m0_e0) && (p_arg__0_m0_e0 <= 2147483647)
+  requires ((-2147483648) <= p_arg__0_m0_e1) && (p_arg__0_m0_e1 <= 2147483647)
+  requires ((-2147483648) <= p_arg__0_m0_e2) && (p_arg__0_m0_e2 <= 2147483647)
+  requires ((-2147483648) <= p_arg__0_m1) && (p_arg__0_m1 <= 2147483647)
+  requires ((-128) <= p_arg__0_m2_e0) && (p_arg__0_m2_e0 <= 127)
+  requires ((-128) <= p_arg__0_m2_e1) && (p_arg__0_m2_e1 <= 127)
+  requires ((-128) <= p_arg__0_m2_e2) && (p_arg__0_m2_e2 <= 127)
+  requires ((-128) <= p_arg__0_m2_e3) && (p_arg__0_m2_e3 <= 127)
+  requires ((-2147483648) <= p_arg__0_m3_m0) && (p_arg__0_m3_m0 <= 2147483647)
+  requires ((-2147483648) <= p_arg__0_m3_m1) && (p_arg__0_m3_m1 <= 2147483647)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases _
+
+// C/C++ function type `int (struct rec)`: the dispatcher
+method fnptr_call_1(p_arg__0_m0_e0: Int, p_arg__0_m0_e1: Int, p_arg__0_m0_e2: Int, p_arg__0_m1: Int, p_arg__0_m2_e0: Int, p_arg__0_m2_e1: Int, p_arg__0_m2_e2: Int, p_arg__0_m2_e3: Int, p_arg__0_m3_m0: Int, p_arg__0_m3_m1: Int, p_fp__1: Int) returns (res: Int)
+  requires ((-2147483648) <= p_arg__0_m0_e0) && (p_arg__0_m0_e0 <= 2147483647)
+  requires ((-2147483648) <= p_arg__0_m0_e1) && (p_arg__0_m0_e1 <= 2147483647)
+  requires ((-2147483648) <= p_arg__0_m0_e2) && (p_arg__0_m0_e2 <= 2147483647)
+  requires ((-2147483648) <= p_arg__0_m1) && (p_arg__0_m1 <= 2147483647)
+  requires ((-128) <= p_arg__0_m2_e0) && (p_arg__0_m2_e0 <= 127)
+  requires ((-128) <= p_arg__0_m2_e1) && (p_arg__0_m2_e1 <= 127)
+  requires ((-128) <= p_arg__0_m2_e2) && (p_arg__0_m2_e2 <= 127)
+  requires ((-128) <= p_arg__0_m2_e3) && (p_arg__0_m2_e3 <= 127)
+  requires ((-2147483648) <= p_arg__0_m3_m0) && (p_arg__0_m3_m0 <= 2147483647)
+  requires ((-2147483648) <= p_arg__0_m3_m1) && (p_arg__0_m3_m1 <= 2147483647)
+  requires p_fp__1 != 0
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  decreases
+{
+  var v_arg0__0: Ref
+  var v_fp__1: Int
+  var t__0: Ref
+  var t__1: Ref
+  var t__2: Ref
+  var t__3: Ref
+  var t__4: Ref
+  var t__5: Ref
+  var t__6: Ref
+  var t__7: Ref
+  var t__8: Ref
+  var t__9: Ref
+  var t__10: Int
+  var t__11: Ref
+  var t__12: Ref
+  var t__13: Int
+  var t__14: Ref
+  var t__15: Ref
+  var t__16: Int
+  var t__17: Ref
+  var t__18: Ref
+  v_arg0__0 := alloc_struct_1_rec()
+  t__0 := loc(member(v_arg0__0, 0), 0)
+  assert !((perm(t__0.v_int) != write) || (perm(t__0.d_int) != write))
+  t__0.v_int := p_arg__0_m0_e0
+  t__0.d_int := true
+  t__1 := loc(member(v_arg0__0, 0), 1)
+  assert !((perm(t__1.v_int) != write) || (perm(t__1.d_int) != write))
+  t__1.v_int := p_arg__0_m0_e1
+  t__1.d_int := true
+  t__2 := loc(member(v_arg0__0, 0), 2)
+  assert !((perm(t__2.v_int) != write) || (perm(t__2.d_int) != write))
+  t__2.v_int := p_arg__0_m0_e2
+  t__2.d_int := true
+  t__3 := loc(member(v_arg0__0, 1), 0)
+  assert !((perm(t__3.v_int) != write) || (perm(t__3.d_int) != write))
+  t__3.v_int := p_arg__0_m1
+  t__3.d_int := true
+  t__4 := loc(member(v_arg0__0, 2), 0)
+  assert !((perm(t__4.v_schar) != write) || (perm(t__4.d_schar) != write))
+  t__4.v_schar := p_arg__0_m2_e0
+  t__4.d_schar := true
+  t__5 := loc(member(v_arg0__0, 2), 1)
+  assert !((perm(t__5.v_schar) != write) || (perm(t__5.d_schar) != write))
+  t__5.v_schar := p_arg__0_m2_e1
+  t__5.d_schar := true
+  t__6 := loc(member(v_arg0__0, 2), 2)
+  assert !((perm(t__6.v_schar) != write) || (perm(t__6.d_schar) != write))
+  t__6.v_schar := p_arg__0_m2_e2
+  t__6.d_schar := true
+  t__7 := loc(member(v_arg0__0, 2), 3)
+  assert !((perm(t__7.v_schar) != write) || (perm(t__7.d_schar) != write))
+  t__7.v_schar := p_arg__0_m2_e3
+  t__7.d_schar := true
+  t__8 := loc(member(loc(member(v_arg0__0, 3), 0), 0), 0)
+  assert !((perm(t__8.v_int) != write) || (perm(t__8.d_int) != write))
+  t__8.v_int := p_arg__0_m3_m0
+  t__8.d_int := true
+  t__9 := loc(member(loc(member(v_arg0__0, 3), 0), 1), 0)
+  assert !((perm(t__9.v_int) != write) || (perm(t__9.d_int) != write))
+  t__9.v_int := p_arg__0_m3_m1
+  t__9.d_int := true
+  v_fp__1 := p_fp__1
+  if (v_fp__1 == 1) {
+    assert !((0 < 0) || (len(member(v_arg0__0, 0)) <= 0))
+    assert perm(loc(member(v_arg0__0, 0), 0).v_int) > none
+    assert loc(member(v_arg0__0, 0), 0).d_int
+    assert !((1 < 0) || (len(member(v_arg0__0, 0)) <= 1))
+    assert perm(loc(member(v_arg0__0, 0), 1).v_int) > none
+    assert loc(member(v_arg0__0, 0), 1).d_int
+    assert !((2 < 0) || (len(member(v_arg0__0, 0)) <= 2))
+    assert perm(loc(member(v_arg0__0, 0), 2).v_int) > none
+    assert loc(member(v_arg0__0, 0), 2).d_int
+    assert perm(loc(member(v_arg0__0, 1), 0).v_int) > none
+    assert loc(member(v_arg0__0, 1), 0).d_int
+    assert !((0 < 0) || (len(member(v_arg0__0, 2)) <= 0))
+    assert perm(loc(member(v_arg0__0, 2), 0).v_schar) > none
+    assert loc(member(v_arg0__0, 2), 0).d_schar
+    assert !((1 < 0) || (len(member(v_arg0__0, 2)) <= 1))
+    assert perm(loc(member(v_arg0__0, 2), 1).v_schar) > none
+    assert loc(member(v_arg0__0, 2), 1).d_schar
+    assert !((2 < 0) || (len(member(v_arg0__0, 2)) <= 2))
+    assert perm(loc(member(v_arg0__0, 2), 2).v_schar) > none
+    assert loc(member(v_arg0__0, 2), 2).d_schar
+    assert !((3 < 0) || (len(member(v_arg0__0, 2)) <= 3))
+    assert perm(loc(member(v_arg0__0, 2), 3).v_schar) > none
+    assert loc(member(v_arg0__0, 2), 3).d_schar
+    assert perm(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).v_int) > none
+    assert loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).d_int
+    assert perm(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).v_int) > none
+    assert loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).d_int
+    t__10 := f_first__0(loc(member(v_arg0__0, 0), 0).v_int, loc(member(v_arg0__0, 0), 1).v_int, loc(member(v_arg0__0, 0), 2).v_int, loc(member(v_arg0__0, 1), 0).v_int, loc(member(v_arg0__0, 2), 0).v_schar, loc(member(v_arg0__0, 2), 1).v_schar, loc(member(v_arg0__0, 2), 2).v_schar, loc(member(v_arg0__0, 2), 3).v_schar, loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).v_int, loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).v_int)
+    res := t__10
+    assert !((perm(loc(member(v_arg0__0, 1), 0).v_int) != write) || (perm(loc(member(v_arg0__0, 1), 0).d_int) != write))
+    assert !((perm(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).v_int) != write) || (perm(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).d_int) != write))
+    assert !((perm(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).v_int) != write) || (perm(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).d_int) != write))
+    t__11 := loc(member(v_arg0__0, 0), 0)
+    assert forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__11), k).v_int)
+    assert forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__11), k).d_int)
+    t__12 := loc(member(v_arg0__0, 2), 0)
+    assert forall k: Int :: { loc(block_of(t__12), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__12), k).v_schar)
+    assert forall k: Int :: { loc(block_of(t__12), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__12), k).d_schar)
+    assert perm(lvloc(block_of(v_arg0__0)).lv) == write
+    exhale ((acc(loc(member(v_arg0__0, 1), 0).v_int) && acc(loc(member(v_arg0__0, 1), 0).d_int)) && (acc(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).v_int) && acc(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).d_int))) && (acc(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).v_int) && acc(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).d_int))
+    exhale forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__11), k).v_int)
+    exhale forall k: Int :: { loc(block_of(t__11), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__11), k).d_int)
+    exhale forall k: Int :: { loc(block_of(t__12), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__12), k).v_schar)
+    exhale forall k: Int :: { loc(block_of(t__12), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__12), k).d_schar)
+    exhale acc(lvloc(block_of(v_arg0__0)).lv)
+    goto l_end
+  }
+  if (v_fp__1 == 2) {
+    assert !((0 < 0) || (len(member(v_arg0__0, 0)) <= 0))
+    assert perm(loc(member(v_arg0__0, 0), 0).v_int) > none
+    assert loc(member(v_arg0__0, 0), 0).d_int
+    assert !((1 < 0) || (len(member(v_arg0__0, 0)) <= 1))
+    assert perm(loc(member(v_arg0__0, 0), 1).v_int) > none
+    assert loc(member(v_arg0__0, 0), 1).d_int
+    assert !((2 < 0) || (len(member(v_arg0__0, 0)) <= 2))
+    assert perm(loc(member(v_arg0__0, 0), 2).v_int) > none
+    assert loc(member(v_arg0__0, 0), 2).d_int
+    assert perm(loc(member(v_arg0__0, 1), 0).v_int) > none
+    assert loc(member(v_arg0__0, 1), 0).d_int
+    assert !((0 < 0) || (len(member(v_arg0__0, 2)) <= 0))
+    assert perm(loc(member(v_arg0__0, 2), 0).v_schar) > none
+    assert loc(member(v_arg0__0, 2), 0).d_schar
+    assert !((1 < 0) || (len(member(v_arg0__0, 2)) <= 1))
+    assert perm(loc(member(v_arg0__0, 2), 1).v_schar) > none
+    assert loc(member(v_arg0__0, 2), 1).d_schar
+    assert !((2 < 0) || (len(member(v_arg0__0, 2)) <= 2))
+    assert perm(loc(member(v_arg0__0, 2), 2).v_schar) > none
+    assert loc(member(v_arg0__0, 2), 2).d_schar
+    assert !((3 < 0) || (len(member(v_arg0__0, 2)) <= 3))
+    assert perm(loc(member(v_arg0__0, 2), 3).v_schar) > none
+    assert loc(member(v_arg0__0, 2), 3).d_schar
+    assert perm(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).v_int) > none
+    assert loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).d_int
+    assert perm(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).v_int) > none
+    assert loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).d_int
+    t__13 := f_second__1(loc(member(v_arg0__0, 0), 0).v_int, loc(member(v_arg0__0, 0), 1).v_int, loc(member(v_arg0__0, 0), 2).v_int, loc(member(v_arg0__0, 1), 0).v_int, loc(member(v_arg0__0, 2), 0).v_schar, loc(member(v_arg0__0, 2), 1).v_schar, loc(member(v_arg0__0, 2), 2).v_schar, loc(member(v_arg0__0, 2), 3).v_schar, loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).v_int, loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).v_int)
+    res := t__13
+    assert !((perm(loc(member(v_arg0__0, 1), 0).v_int) != write) || (perm(loc(member(v_arg0__0, 1), 0).d_int) != write))
+    assert !((perm(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).v_int) != write) || (perm(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).d_int) != write))
+    assert !((perm(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).v_int) != write) || (perm(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).d_int) != write))
+    t__14 := loc(member(v_arg0__0, 0), 0)
+    assert forall k: Int :: { loc(block_of(t__14), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__14), k).v_int)
+    assert forall k: Int :: { loc(block_of(t__14), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__14), k).d_int)
+    t__15 := loc(member(v_arg0__0, 2), 0)
+    assert forall k: Int :: { loc(block_of(t__15), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__15), k).v_schar)
+    assert forall k: Int :: { loc(block_of(t__15), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__15), k).d_schar)
+    assert perm(lvloc(block_of(v_arg0__0)).lv) == write
+    exhale ((acc(loc(member(v_arg0__0, 1), 0).v_int) && acc(loc(member(v_arg0__0, 1), 0).d_int)) && (acc(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).v_int) && acc(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).d_int))) && (acc(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).v_int) && acc(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).d_int))
+    exhale forall k: Int :: { loc(block_of(t__14), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__14), k).v_int)
+    exhale forall k: Int :: { loc(block_of(t__14), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__14), k).d_int)
+    exhale forall k: Int :: { loc(block_of(t__15), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__15), k).v_schar)
+    exhale forall k: Int :: { loc(block_of(t__15), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__15), k).d_schar)
+    exhale acc(lvloc(block_of(v_arg0__0)).lv)
+    goto l_end
+  }
+  assert !((0 < 0) || (len(member(v_arg0__0, 0)) <= 0))
+  assert perm(loc(member(v_arg0__0, 0), 0).v_int) > none
+  assert loc(member(v_arg0__0, 0), 0).d_int
+  assert !((1 < 0) || (len(member(v_arg0__0, 0)) <= 1))
+  assert perm(loc(member(v_arg0__0, 0), 1).v_int) > none
+  assert loc(member(v_arg0__0, 0), 1).d_int
+  assert !((2 < 0) || (len(member(v_arg0__0, 0)) <= 2))
+  assert perm(loc(member(v_arg0__0, 0), 2).v_int) > none
+  assert loc(member(v_arg0__0, 0), 2).d_int
+  assert perm(loc(member(v_arg0__0, 1), 0).v_int) > none
+  assert loc(member(v_arg0__0, 1), 0).d_int
+  assert !((0 < 0) || (len(member(v_arg0__0, 2)) <= 0))
+  assert perm(loc(member(v_arg0__0, 2), 0).v_schar) > none
+  assert loc(member(v_arg0__0, 2), 0).d_schar
+  assert !((1 < 0) || (len(member(v_arg0__0, 2)) <= 1))
+  assert perm(loc(member(v_arg0__0, 2), 1).v_schar) > none
+  assert loc(member(v_arg0__0, 2), 1).d_schar
+  assert !((2 < 0) || (len(member(v_arg0__0, 2)) <= 2))
+  assert perm(loc(member(v_arg0__0, 2), 2).v_schar) > none
+  assert loc(member(v_arg0__0, 2), 2).d_schar
+  assert !((3 < 0) || (len(member(v_arg0__0, 2)) <= 3))
+  assert perm(loc(member(v_arg0__0, 2), 3).v_schar) > none
+  assert loc(member(v_arg0__0, 2), 3).d_schar
+  assert perm(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).v_int) > none
+  assert loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).d_int
+  assert perm(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).v_int) > none
+  assert loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).d_int
+  t__16 := fnptr_ext_1(loc(member(v_arg0__0, 0), 0).v_int, loc(member(v_arg0__0, 0), 1).v_int, loc(member(v_arg0__0, 0), 2).v_int, loc(member(v_arg0__0, 1), 0).v_int, loc(member(v_arg0__0, 2), 0).v_schar, loc(member(v_arg0__0, 2), 1).v_schar, loc(member(v_arg0__0, 2), 2).v_schar, loc(member(v_arg0__0, 2), 3).v_schar, loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).v_int, loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).v_int, v_fp__1)
+  res := t__16
+  assert !((perm(loc(member(v_arg0__0, 1), 0).v_int) != write) || (perm(loc(member(v_arg0__0, 1), 0).d_int) != write))
+  assert !((perm(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).v_int) != write) || (perm(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).d_int) != write))
+  assert !((perm(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).v_int) != write) || (perm(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).d_int) != write))
+  t__17 := loc(member(v_arg0__0, 0), 0)
+  assert forall k: Int :: { loc(block_of(t__17), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__17), k).v_int)
+  assert forall k: Int :: { loc(block_of(t__17), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__17), k).d_int)
+  t__18 := loc(member(v_arg0__0, 2), 0)
+  assert forall k: Int :: { loc(block_of(t__18), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__18), k).v_schar)
+  assert forall k: Int :: { loc(block_of(t__18), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__18), k).d_schar)
+  assert perm(lvloc(block_of(v_arg0__0)).lv) == write
+  exhale ((acc(loc(member(v_arg0__0, 1), 0).v_int) && acc(loc(member(v_arg0__0, 1), 0).d_int)) && (acc(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).v_int) && acc(loc(member(loc(member(v_arg0__0, 3), 0), 0), 0).d_int))) && (acc(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).v_int) && acc(loc(member(loc(member(v_arg0__0, 3), 0), 1), 0).d_int))
+  exhale forall k: Int :: { loc(block_of(t__17), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__17), k).v_int)
+  exhale forall k: Int :: { loc(block_of(t__17), k) } ((0 <= k) && (k < 3)) ==> acc(loc(block_of(t__17), k).d_int)
+  exhale forall k: Int :: { loc(block_of(t__18), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__18), k).v_schar)
+  exhale forall k: Int :: { loc(block_of(t__18), k) } ((0 <= k) && (k < 4)) ==> acc(loc(block_of(t__18), k).d_schar)
+  exhale acc(lvloc(block_of(v_arg0__0)).lv)
+  goto l_end
+  assert false
+  label l_end
+}

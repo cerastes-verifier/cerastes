@@ -1,0 +1,86 @@
+33	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `bump`
+34	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `bump`
+35	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `bump`
+36	not.wellformed	internal	t.c	37	3	internal check: well-formedness of the contract of `bump`
+36	postcondition.violated	internal	t.c	37	3	internal check: Silicon's own check of the postcondition of `bump`
+42	assert.failed	null-dereference	t.c	45	3	dereferences the pointer, which may be null
+43	assert.failed	null-dereference	t.c	41	3	dereferences the pointer, which may be null
+44	assert.failed	permission	t.c	41	3	reads the object the pointer points to without owning it: the object it points to may have ended, or the pointer may be one past the end of its object
+45	assert.failed	uninitialized	t.c	41	3	the object the pointer points to may be read here before it is given a value
+46	assert.failed	overflow	t.c	43	3	signed `int` addition may overflow
+48	assert.failed	permission	t.c	45	3	writes the object the pointer points to without owning it: the object it points to may have ended, or the pointer may be one past the end of its object
+51	assert.failed	permission	t.c	47	3	returns without owning `*p`, which its contract promises	t.c:37:this is the postcondition
+52	assert.failed	internal	t.c	47	3	internal check: WF of a pointer parameter
+53	assert.failed	internal	t.c	47	3	internal check: a pointer parameter points into its block
+54	assert.failed	permission	t.c	47	3	returns without owning `*p`, which its contract promises	t.c:37:this is the postcondition
+55	assert.failed	permission	t.c	47	3	returns without owning `*p`, which its contract promises	t.c:37:this is the postcondition
+56	assert.failed	permission	t.c	47	3	returns without owning `*p`, which its contract promises	t.c:37:this is the postcondition
+57	assert.failed	permission	t.c	47	3	returns without owning `*p`, which its contract promises	t.c:37:this is the postcondition
+58	assert.failed	permission	t.c	47	3	returns without owning `*p`, which its contract promises	t.c:37:this is the postcondition
+59	assert.failed	permission	t.c	47	3	returns without owning `*p`, which its contract promises	t.c:37:this is the postcondition
+60	assert.failed	permission	t.c	47	3	returns without owning `*p`, which its contract promises	t.c:37:this is the postcondition
+61	assert.failed	permission	t.c	47	3	returns without owning `*p`, which its contract promises	t.c:37:this is the postcondition
+62	assert.failed	permission	t.c	47	3	returns without owning `*p`, which its contract promises	t.c:37:this is the postcondition
+63	assert.failed	postcondition	t.c	47	3	the postcondition of `bump` may not hold	t.c:37:this is the postcondition
+65	assert.failed	leak	t.c	47	3	`bump` may return while it still owns an allocation that its `ensures` does not hand back
+76	call.precondition	internal	t.c	69	3	internal check: Silicon's own check of the precondition of `malloc`
+77	assert.failed	lifetime	t.c	69	3	uses the pointer after the object it points to may have ended
+79	assert.failed	lifetime	t.c	97	3	uses `p` after the object it points to may have ended
+81	assert.failed	null-dereference	t.c	74	3	dereferences `p`, which may be null
+83	assert.failed	permission	t.c	74	3	writes `p->id` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+86	assert.failed	null-dereference	t.c	78	3	dereferences `p`, which may be null
+88	assert.failed	permission	t.c	78	3	writes `p->count` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+91	assert.failed	permission	t.c	80	3	passes `p`, which may point outside the structures this function holds
+92	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+93	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+94	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+95	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+96	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+97	assert.failed	uninitialized	t.c	80	3	passes `p` to `bump`, whose parameter `p` needs `p->id` to have a value; it may not have one here
+98	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+99	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+100	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+101	assert.failed	uninitialized	t.c	80	3	passes `p` to `bump`, whose parameter `p` needs `p->count` to have a value; it may not have one here
+102	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+103	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+104	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+105	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+106	assert.failed	permission	t.c	80	3	calls `bump`, which needs to own `*p`, without owning it
+107	assert.failed	lifetime	t.c	79	3	uses `p` after the object it points to may have ended
+108	assert.failed	precondition	t.c	80	3	the precondition of `bump` may not hold	t.c:14:this is the requirement of `bump`
+109	call.precondition	internal	t.c	80	3	internal check: Silicon's own check of the precondition of `bump`
+110	assert.failed	null-dereference	t.c	84	3	dereferences `p`, which may be null
+111	assert.failed	permission	t.c	84	3	reads `p->id` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+112	assert.failed	uninitialized	t.c	84	3	`p->id` may be read here before it is given a value
+113	assert.failed	null-dereference	t.c	89	3	dereferences `p`, which may be null
+114	assert.failed	permission	t.c	89	3	reads `p->count` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+115	assert.failed	uninitialized	t.c	89	3	`p->count` may be read here before it is given a value
+116	assert.failed	check	t.c	93	3	this `check` may not hold
+117	assert.failed	permission	t.c	95	3	passes `p`, which may point outside the structures this function holds
+118	assert.failed	internal	t.c	95	3	frees `p`, which may not point to an allocation
+119	assert.failed	invalid-free	t.c	95	3	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+120	assert.failed	invalid-free	t.c	95	3	frees `p`, which may not be the start of an allocation
+121	assert.failed	internal	t.c	95	3	the liveness cell of a block is at slot -2
+122	assert.failed	invalid-free	t.c	95	3	frees `p` while a pointer to it may still be in use elsewhere
+123	assert.failed	internal	t.c	95	3	the lengths of a block
+124	assert.failed	invalid-free	t.c	95	3	frees `p` without owning all of it: `p->id` is not owned here
+125	assert.failed	internal	t.c	95	3	the range of the value under its flag
+126	assert.failed	invalid-free	t.c	95	3	frees `p` without owning all of it: `p->count` is not owned here
+127	assert.failed	internal	t.c	95	3	the range of the value under its flag
+128	call.precondition	internal	t.c	95	3	internal check: Silicon's own check of the precondition of `free`
+131	assert.failed	leak	t.c	105	3	`f` may return while it still owns an allocation that its `ensures` does not hand back
+137	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `malloc`
+137	postcondition.violated	internal	t.c	49	3	internal check: Silicon's own check of the postcondition of `malloc`
+138	not.wellformed	internal	t.c	56	3	internal check: well-formedness of the contract of `malloc`
+138	postcondition.violated	internal	t.c	56	3	internal check: Silicon's own check of the postcondition of `malloc`
+144	not.wellformed	internal	t.c	58	3	internal check: well-formedness of the contract of `free`
+145	not.wellformed	internal	t.c	66	3	internal check: well-formedness of the contract of `free`
+150	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `bump (well-formedness)`
+151	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `bump (well-formedness)`
+152	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `bump (well-formedness)`
+153	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `bump (well-formedness)`
+154	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `bump (well-formedness)`
+155	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `bump (well-formedness)`
+158	assert.failed	overflow	t.c	25	3	signed `int` addition may overflow
+163	not.wellformed	internal	t.c	49	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+171	not.wellformed	internal	t.c	58	3	internal check: well-formedness of the contract of `free (well-formedness)`

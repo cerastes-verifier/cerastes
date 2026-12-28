@@ -1,4 +1,4 @@
-// expect: rejected cerastes-unsupported_declaration @ L22
+// expect: rejected cerastes-unsupported_annotation @ L42
 // expect: rejected cerastes-unsupported_expression @ L47
 // expect: rejected cerastes-unsupported_annotation @ L52
 // expect: rejected cerastes-unsupported_annotation @ L79
@@ -10,7 +10,7 @@
 // expect: rejected cerastes-unsupported_annotation @ L163
 // mode: c23, c++20
 // twin: tests/memory/forall_member_contract.c
-// Pins: 0082 items 1, 6 and 9 (F2), M8, one refused form per function: an array member declared `const`, `(int *)` of the member, a function-pointer type whose contract quantifies over a member, a getter at a member, a member in a `do ... while (0)` invariant, a callee whose quantified clause reads `a[0]` applied in a `check` (an unindexed read in a check: question 259), and a quantifier in `CERASTES_KEEPS`; and items 1 and 6, three arguments more: a member array of rows (its type is not the parameter's), a member through a pointer variable whose address is taken and through a global pointer. Pre-registered from record 0082 item 6 and its "Session 4" (F2), before the code was run on the first seven; the last three rows are as the run gave them
+// Pins: 0082 items 1, 6 and 9 (F2), M8, one refused form per function: an array member declared `const` (refused at the argument since S15 Part M, question 1550), `(int *)` of the member, a function-pointer type whose contract quantifies over a member, a getter at a member, a member in a `do ... while (0)` invariant, a callee whose quantified clause reads `a[0]` applied in a `check` (an unindexed read in a check: question 259), and a quantifier in `CERASTES_KEEPS`; and items 1 and 6, three arguments more: a member array of rows (its type is not the parameter's), a member through a pointer variable whose address is taken and through a global pointer. Pre-registered from record 0082 item 6 and its "Session 4" (F2), before the code was run on the first seven; the last three rows are as the run gave them
 #include <cerastes.h>
 #include <stddef.h>
 struct table {

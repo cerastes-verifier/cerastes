@@ -559,3 +559,5 @@ revised. (To be filled from P82 and S47.)
 - Programs accepted before this record keep their Viper and maps byte for byte.
 
 *2026-12-27, amended by 0082 (M4.5e3), each from the commit of its part: item 1 — a member array and, in a contract, a global array as the argument of `cerastes_forall` and of a `pure` application (0082 items 6 and 7).*
+
+*2026-12-28, amended by 0078 item 10 (S15, Part M): items 1 and 2 — an array member of `const` elements is accepted, held whole at the const share; an array of structures with a `const` member is refused unless it is itself `const` (question 1546: session 6).*

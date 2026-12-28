@@ -1,0 +1,128 @@
+29	not.wellformed	internal	cobj.c	8	32	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+30	not.wellformed	internal	cobj.c	8	32	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+31	not.wellformed	internal	cobj.c	8	32	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+31	postcondition.violated	internal	cobj.c	8	32	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+32	not.wellformed	internal	cobj.c	8	32	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+32	postcondition.violated	internal	cobj.c	8	32	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+33	not.wellformed	internal	cobj.c	8	32	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+33	postcondition.violated	internal	cobj.c	8	32	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+34	not.wellformed	internal	cobj.c	8	32	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int`
+34	postcondition.violated	internal	cobj.c	8	32	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int`
+41	not.wellformed	internal	cobj.c	5	33	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct item`
+41	postcondition.violated	internal	cobj.c	5	33	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct item`
+42	not.wellformed	internal	cobj.c	5	33	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct item`
+42	postcondition.violated	internal	cobj.c	5	33	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct item`
+43	not.wellformed	internal	cobj.c	5	33	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct item`
+43	postcondition.violated	internal	cobj.c	5	33	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct item`
+44	not.wellformed	internal	cobj.c	5	33	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct item`
+44	postcondition.violated	internal	cobj.c	5	33	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct item`
+49	not.wellformed	internal	cobj.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tag`
+49	postcondition.violated	internal	cobj.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tag`
+50	not.wellformed	internal	cobj.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tag`
+50	postcondition.violated	internal	cobj.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tag`
+51	not.wellformed	internal	cobj.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tag`
+51	postcondition.violated	internal	cobj.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tag`
+52	not.wellformed	internal	cobj.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tag`
+52	postcondition.violated	internal	cobj.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tag`
+53	not.wellformed	internal	cobj.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tag`
+53	postcondition.violated	internal	cobj.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tag`
+54	not.wellformed	internal	cobj.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tag`
+54	postcondition.violated	internal	cobj.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tag`
+55	not.wellformed	internal	cobj.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tag`
+55	postcondition.violated	internal	cobj.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tag`
+56	not.wellformed	internal	cobj.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct tag`
+56	postcondition.violated	internal	cobj.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct tag`
+61	not.wellformed	internal	cobj.c	6	34	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct plain`
+61	postcondition.violated	internal	cobj.c	6	34	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct plain`
+62	not.wellformed	internal	cobj.c	6	34	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct plain`
+62	postcondition.violated	internal	cobj.c	6	34	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct plain`
+63	not.wellformed	internal	cobj.c	6	34	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct plain`
+63	postcondition.violated	internal	cobj.c	6	34	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct plain`
+64	not.wellformed	internal	cobj.c	6	34	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct plain`
+64	postcondition.violated	internal	cobj.c	6	34	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct plain`
+69	not.wellformed	internal	cobj.c	5	5	internal check: well-formedness of the contract of `a`
+69	postcondition.violated	internal	cobj.c	5	5	internal check: Silicon's own check of the postcondition of `a`
+76	call.precondition	internal	cobj.c	5	33	internal check: Silicon's own check of the allocation of `c`
+78	assert.failed	permission	cobj.c	5	38	writes `c.id` without owning it: the object it points to may have ended
+82	assert.failed	permission	cobj.c	5	41	writes `c.count` without owning it: the object it points to may have ended
+85	assert.failed	internal	cobj.c	5	33	internal check: `c.id` of the `const` object `c` is held whole where its initialization ends
+86	assert.failed	internal	cobj.c	5	33	internal check: `c.count` of the `const` object `c` is held whole where its initialization ends
+90	assert.failed	null-dereference	cobj.c	5	77	dereferences `p`, which may be null
+91	assert.failed	permission	cobj.c	5	77	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+92	assert.failed	uninitialized	cobj.c	5	77	`*p` may be read here before it is given a value
+94	assert.failed	lifetime	cobj.c	5	70	the address of `c.id` may still be in use when its lifetime ends
+95	assert.failed	lifetime	cobj.c	5	70	the address of `c.count` may still be in use when its lifetime ends
+96	assert.failed	lifetime	cobj.c	5	70	the address of `c` may still be in use when its lifetime ends
+99	assert.failed	lifetime	cobj.c	5	81	the address of `c.id` may still be in use when its lifetime ends
+100	assert.failed	lifetime	cobj.c	5	81	the address of `c.count` may still be in use when its lifetime ends
+101	assert.failed	lifetime	cobj.c	5	81	the address of `c` may still be in use when its lifetime ends
+103	assert.failed	missing-return	cobj.c	5	81	control may reach the end of `a` without returning a value
+109	not.wellformed	internal	cobj.c	6	5	internal check: well-formedness of the contract of `b`
+109	postcondition.violated	internal	cobj.c	6	5	internal check: Silicon's own check of the postcondition of `b`
+116	call.precondition	internal	cobj.c	6	34	internal check: Silicon's own check of the allocation of `c`
+118	assert.failed	permission	cobj.c	6	39	writes `c.id` without owning it: the object it points to may have ended
+122	assert.failed	permission	cobj.c	6	42	writes `c.count` without owning it: the object it points to may have ended
+125	assert.failed	internal	cobj.c	6	34	internal check: `c.id` of the `const` object `c` is held whole where its initialization ends
+126	assert.failed	internal	cobj.c	6	34	internal check: `c.count` of the `const` object `c` is held whole where its initialization ends
+130	assert.failed	null-dereference	cobj.c	6	78	dereferences `p`, which may be null
+131	assert.failed	permission	cobj.c	6	78	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+132	assert.failed	uninitialized	cobj.c	6	78	`*p` may be read here before it is given a value
+134	assert.failed	lifetime	cobj.c	6	71	the address of `c.id` may still be in use when its lifetime ends
+135	assert.failed	lifetime	cobj.c	6	71	the address of `c.count` may still be in use when its lifetime ends
+136	assert.failed	lifetime	cobj.c	6	71	the address of `c` may still be in use when its lifetime ends
+139	assert.failed	lifetime	cobj.c	6	82	the address of `c.id` may still be in use when its lifetime ends
+140	assert.failed	lifetime	cobj.c	6	82	the address of `c.count` may still be in use when its lifetime ends
+141	assert.failed	lifetime	cobj.c	6	82	the address of `c` may still be in use when its lifetime ends
+143	assert.failed	missing-return	cobj.c	6	82	control may reach the end of `b` without returning a value
+149	not.wellformed	internal	cobj.c	7	5	internal check: well-formedness of the contract of `d`
+150	not.wellformed	internal	cobj.c	7	5	internal check: well-formedness of the contract of `d`
+151	not.wellformed	internal	cobj.c	7	5	internal check: well-formedness of the contract of `d`
+151	postcondition.violated	internal	cobj.c	7	5	internal check: Silicon's own check of the postcondition of `d`
+158	call.precondition	internal	cobj.c	7	5	internal check: Silicon's own check of the allocation of `c`
+160	assert.failed	internal	cobj.c	7	5	internal check: the entry copy of `c` is writable
+164	assert.failed	internal	cobj.c	7	5	internal check: the entry copy of `c` is writable
+167	assert.failed	internal	cobj.c	7	5	internal check: `c.id` of the `const` object `c` is held whole where its initialization ends
+168	assert.failed	internal	cobj.c	7	5	internal check: `c.count` of the `const` object `c` is held whole where its initialization ends
+172	assert.failed	null-dereference	cobj.c	7	62	dereferences `p`, which may be null
+173	assert.failed	permission	cobj.c	7	62	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+174	assert.failed	uninitialized	cobj.c	7	62	`*p` may be read here before it is given a value
+176	assert.failed	lifetime	cobj.c	7	55	the address of `c.id` may still be in use when its lifetime ends
+177	assert.failed	lifetime	cobj.c	7	55	the address of `c.count` may still be in use when its lifetime ends
+178	assert.failed	lifetime	cobj.c	7	55	the address of `c` may still be in use when its lifetime ends
+181	assert.failed	missing-return	cobj.c	7	71	control may reach the end of `d` without returning a value
+187	not.wellformed	internal	cobj.c	8	5	internal check: well-formedness of the contract of `e`
+187	postcondition.violated	internal	cobj.c	8	5	internal check: Silicon's own check of the postcondition of `e`
+200	call.precondition	internal	cobj.c	8	32	internal check: Silicon's own check of the allocation of `c`
+202	assert.failed	permission	cobj.c	8	37	writes `c.id` without owning it: the object it points to may have ended
+205	assert.failed	out-of-bounds	cobj.c	8	41	writes `c.m[0]`, whose index may be outside `c.m`
+207	assert.failed	permission	cobj.c	8	41	writes `c.m[0]` without owning it: a callee may have kept its object
+210	assert.failed	out-of-bounds	cobj.c	8	44	writes `c.m[1]`, whose index may be outside `c.m`
+212	assert.failed	permission	cobj.c	8	44	writes `c.m[1]` without owning it: a callee may have kept its object
+215	assert.failed	out-of-bounds	cobj.c	8	47	writes `c.m[2]`, whose index may be outside `c.m`
+217	assert.failed	permission	cobj.c	8	47	writes `c.m[2]` without owning it: a callee may have kept its object
+221	assert.failed	permission	cobj.c	8	51	writes `c.k` without owning it: the object it points to may have ended
+225	assert.failed	internal	cobj.c	8	32	internal check: `c.id` of the `const` object `c` is held whole where its initialization ends
+226	assert.failed	internal	cobj.c	8	32	internal check: `c.k` of the `const` object `c` is held whole where its initialization ends
+227	assert.failed[insufficient.permission]	internal	cobj.c	8	32	internal check: the values of the elements of `c.m` of the `const` object `c` are held whole where its initialization ends
+228	assert.failed[insufficient.permission]	internal	cobj.c	8	32	internal check: the flags of the elements of `c.m` of the `const` object `c` are held whole where its initialization ends
+231	call.precondition	internal	cobj.c	8	32	internal check: Silicon's own check of where the initialization of `c.m` of the `const` object `c` ends
+233	assert.failed	null-dereference	cobj.c	8	83	dereferences `p`, which may be null
+234	assert.failed	permission	cobj.c	8	83	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+235	assert.failed	uninitialized	cobj.c	8	83	`*p` may be read here before it is given a value
+236	assert.failed	out-of-bounds	cobj.c	8	91	reads `c.m[1]`, whose index may be outside `c.m`
+237	assert.failed	permission	cobj.c	8	91	reads `c.m[1]` without owning it: a callee may have kept its object
+238	assert.failed	uninitialized	cobj.c	8	91	`c.m[1]` may be read here before it is given a value
+239	assert.failed	overflow	cobj.c	8	86	signed `int` addition may overflow
+241	assert.failed	lifetime	cobj.c	8	76	the address of `c.id` may still be in use when its lifetime ends
+242	assert.failed	lifetime	cobj.c	8	76	the address of `c.k` may still be in use when its lifetime ends
+244	assert.failed[insufficient.permission]	lifetime	cobj.c	8	76	the address of an element of `c.m` may still be in use when its lifetime ends
+245	assert.failed[insufficient.permission]	lifetime	cobj.c	8	76	the address of an element of `c.m` may still be in use when its lifetime ends
+246	assert.failed	internal	cobj.c	8	76	internal check: the elements of `c.m` are held at the const share where its lifetime ends
+247	assert.failed	lifetime	cobj.c	8	76	the address of `c` may still be in use when its lifetime ends
+253	assert.failed	lifetime	cobj.c	8	96	the address of `c.id` may still be in use when its lifetime ends
+254	assert.failed	lifetime	cobj.c	8	96	the address of `c.k` may still be in use when its lifetime ends
+256	assert.failed[insufficient.permission]	lifetime	cobj.c	8	96	the address of an element of `c.m` may still be in use when its lifetime ends
+257	assert.failed[insufficient.permission]	lifetime	cobj.c	8	96	the address of an element of `c.m` may still be in use when its lifetime ends
+258	assert.failed	internal	cobj.c	8	96	internal check: the elements of `c.m` are held at the const share where its lifetime ends
+259	assert.failed	lifetime	cobj.c	8	96	the address of `c` may still be in use when its lifetime ends
+264	assert.failed	missing-return	cobj.c	8	96	control may reach the end of `e` without returning a value

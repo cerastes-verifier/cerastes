@@ -357,3 +357,5 @@ under the attribute); a C23 compatible
 *2026-12-25, amended by 0078 item 2 (S15, Part L): item 2 — a `const` structure is accepted as a local and as a by-value parameter; it is held at `write / 2` from the end of its initialization on. `const` members, `const` structures of static storage and a `const` structure as a result stay refused.*
 
 *2026-12-25, amended by 0078 item 3 (S15, Part C): item 2 — `owns(*p)`, `owns(p->x)` and `owning` over a `const struct S *p` are accepted and ask `write`; `must_init` and `ref_to_uninit` stay refused there.*
+
+*2026-12-28, amended by 0078 item 10 (S15, Part M): item 2 — a `const` member of a structure that is not itself `const` is accepted; in a local, a parameter's copy and an object of static storage it is held at `write / 2` from the end of the object's initialization. `volatile` and `_Atomic` members stay refused.*

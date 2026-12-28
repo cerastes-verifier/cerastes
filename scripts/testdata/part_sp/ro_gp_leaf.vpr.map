@@ -1,0 +1,38 @@
+37	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+37	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+38	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+39	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+41	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+41	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+42	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	t.c	3	18	internal check: well-formedness of the trusted contract of program_start for `K`
+43	postcondition.violated	internal	t.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+44	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the trusted contract of program_start for `m`
+44	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the trusted contract of program_start for `m`
+45	not.wellformed	internal	t.c	6	17	internal check: well-formedness of the trusted contract of program_start for `h`
+45	postcondition.violated	internal	t.c	6	17	internal check: Silicon's own check of the trusted contract of program_start for `h`
+46	not.wellformed	internal	t.c	7	19	internal check: well-formedness of the trusted contract of program_start for `gp`
+46	postcondition.violated	internal	t.c	7	19	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+51	not.wellformed	internal	t.c	9	5	internal check: well-formedness of the contract of `main`
+51	postcondition.violated	internal	t.c	9	5	internal check: Silicon's own check of the postcondition of `main`
+59	call.precondition	internal	t.c	9	5	internal check: Silicon's own check of the call of program_start
+61	assert.failed	null-dereference	t.c	11	11	dereferences `&gp`, which may be null
+62	assert.failed	permission	t.c	11	11	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+63	assert.failed	uninitialized	t.c	11	11	`gp` may be read here before it is given a value
+67	assert.failed	null-dereference	t.c	11	13	dereferences `gp`, which may be null
+68	assert.failed	lifetime	t.c	11	13	uses `gp` after the object it points to may have ended
+69	assert.failed	out-of-bounds	t.c	11	13	reads `gp[0]` outside the object `gp` points into
+70	assert.failed	permission	t.c	11	13	reads `gp[0]` without owning it: the object it points to may have ended
+71	assert.failed	uninitialized	t.c	11	13	`gp[0]` may be read here before it is given a value
+73	assert.failed	permission	t.c	12	13	reads `h.p` without owning it: `main` needs `reads(h.p)` or `owns(h.p)` in its contract
+74	assert.failed	uninitialized	t.c	12	13	`h.p` may be read here before it is given a value
+78	assert.failed	null-dereference	t.c	12	11	dereferences `h.p`, which may be null
+79	assert.failed	permission	t.c	12	11	reads `*h.p` without owning it: the object it points to may have ended, or `h.p` may be one past the end of its object
+80	assert.failed	uninitialized	t.c	12	11	`*h.p` may be read here before it is given a value
+82	assert.failed	check	t.c	13	35	this `check` may not hold
+85	assert.failed	missing-return	t.c	15	1	control may reach the end of `main` without returning a value
