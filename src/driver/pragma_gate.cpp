@@ -10,9 +10,12 @@
 
 #include <sys/stat.h>
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <optional>
 #include <set>
 #include <tuple>
@@ -108,8 +111,15 @@ Listing parse_listing(const std::string& text)
             }
             if ((kind.empty() && open.empty()) || (kind == " 1" && !open.empty()))
             {
+                std::vector<unsigned long> path;
+                if (!open.empty())
+                {
+                    // the `#include` line is listed before the file that it opens is entered
+                    path = out.files[open.back()].path;
+                    path.push_back(out.files[open.back()].lines.size());
+                }
                 open.push_back(out.files.size());
-                out.files.push_back({name, {}});
+                out.files.push_back({name, {}, std::move(path)});
             }
             else if (kind == " 2" && open.size() > 1U)
             {
@@ -175,6 +185,168 @@ bool skipped_everywhere(const Listing& listing, const std::string& path, const s
         seen = true;
     }
     return seen;
+}
+
+namespace {
+
+// The entries of the listing that are `path`'s file with its own lines, every one.  Nothing where a name of the listing does
+// not resolve (it could be this file) or an entry of the file has other lines.
+std::optional<std::vector<const ListedFile*>> entries_of(const Listing& listing, const std::string& path)
+{
+    if (!listing.usable)
+    {
+        return std::nullopt;
+    }
+    const std::optional<FileId> wanted {file_id(path)};
+    std::ifstream in(path, std::ios::binary);
+    const std::string text {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
+    if (!wanted || !in)
+    {
+        return std::nullopt;
+    }
+    const std::vector<std::string> lines {written_lines(text)};
+    std::vector<const ListedFile*> out;
+    for (const ListedFile& f : listing.files)
+    {
+        const std::optional<FileId> id {file_id(f.name)};
+        if (!id)
+        {
+            return std::nullopt;
+        }
+        if (*id != *wanted)
+        {
+            continue;
+        }
+        if (f.lines.size() != lines.size() ||
+            !std::equal(lines.begin(), lines.end(), f.lines.begin(),
+                        [](const std::string& a, const std::pair<char, std::string>& b)
+                        {
+                            return a == b.second;
+                        }))
+        {
+            return std::nullopt;
+        }
+        out.push_back(&f);
+    }
+    return out;
+}
+
+std::vector<unsigned long> place_of(const ListedFile& f, unsigned long line)
+{
+    std::vector<unsigned long> place {f.path};
+    place.push_back(line);
+    return place;
+}
+
+// Whether an entry of the listing shows the line processed; with `before`, at a place before it
+bool shown_processed(const Listing& listing, const SourcePlace& include,
+                     const std::optional<std::vector<unsigned long>>& before)
+{
+    const auto entries {entries_of(listing, include.file)};
+    return entries && std::any_of(entries->begin(), entries->end(),
+                                  [&](const ListedFile* f)
+                                  {
+                                      return include.line != 0U && include.line <= f->lines.size() &&
+                                             f->lines[include.line - 1U].first == 'N' &&
+                                             (!before || place_of(*f, include.line) < *before);
+                                  });
+}
+
+} // namespace
+
+bool processed_before(const Listing& listing, const SourcePlace& include, const SourcePlace& read)
+{
+    const auto entries {entries_of(listing, read.file)};
+    if (!entries || entries->empty() || read.line == 0U)
+    {
+        return false;
+    }
+    std::optional<std::vector<unsigned long>> first;
+    for (const ListedFile* f : *entries)
+    {
+        std::vector<unsigned long> place {place_of(*f, read.line)};
+        if (!first || place < *first)
+        {
+            first = std::move(place);
+        }
+    }
+    return shown_processed(listing, include, first);
+}
+
+std::vector<std::string> standing_late_errors(const std::vector<LateError>& errors, const Listing (&listings)[2])
+{
+    std::vector<std::string> out;
+    std::set<std::pair<std::string, unsigned long>> lines; // the lines that have their one error
+    for (const LateError& e : errors)
+    {
+        const bool excused {std::any_of(e.includes.begin(), e.includes.end(),
+                                        [&](const SourcePlace& include)
+                                        {
+                                            // a read with no place (the command line's): the line anywhere excuses it
+                                            if (e.read.line == 0U)
+                                            {
+                                                return shown_processed(listings[0], include, std::nullopt) &&
+                                                       shown_processed(listings[1], include, std::nullopt);
+                                            }
+                                            return processed_before(listings[0], include, e.read) &&
+                                                   processed_before(listings[1], include, e.read);
+                                        })};
+        if (excused || (e.one_a_line && !lines.insert({e.read.file, e.read.line}).second))
+        {
+            continue;
+        }
+        out.push_back(e.error);
+    }
+    return out;
+}
+
+ReadingsResult check_late_errors(const std::vector<LateError>& errors, const std::vector<SourcePlace>& evidenced,
+                                 const std::vector<std::string>& edg, const std::string& primary, bool cplusplus,
+                                 const std::string& header)
+{
+    Listing listings[2];
+    const bool excusable {std::any_of(errors.begin(), errors.end(),
+                                      [](const LateError& e)
+                                      {
+                                          return !e.includes.empty();
+                                      })};
+    if (excusable || !evidenced.empty())
+    {
+        TwoReadings runs;
+        std::string why;
+        std::string out[2];
+        if (!runs.start_listing(edg, primary, cplusplus, header, false, why) || !runs.finish_listing(out, why))
+        {
+            return ReadingsResult {3, "cerastes: error: " + why + " (the program was not checked)\n"};
+        }
+        listings[0] = parse_listing(out[0]);
+        listings[1] = parse_listing(out[1]);
+    }
+    for (const SourcePlace& include : evidenced)
+    {
+        if (!shown_processed(listings[0], include, std::nullopt) ||
+            !shown_processed(listings[1], include, std::nullopt))
+        {
+            return ReadingsResult {
+                3, "cerastes: internal error: the `#include` at " + include.file + ":" + std::to_string(include.line) +
+                       " was taken for processed, and the front end's listing does not show it so (record "
+                       "0083 item 10)\n"};
+        }
+    }
+    const std::vector<std::string> standing {standing_late_errors(errors, listings)};
+    if (standing.empty())
+    {
+        return ReadingsResult {};
+    }
+    std::string err;
+    for (const std::string& e : standing)
+    {
+        err += e;
+    }
+    // the front end's summary line, which these errors come too late for
+    err += std::to_string(standing.size()) + " error" + (standing.size() == 1U ? "" : "s") +
+           " detected in the compilation of \"" + primary + "\".\n";
+    return ReadingsResult {2, err};
 }
 
 std::vector<std::string> live_unlisted_pragmas(const std::vector<UnlistedPragma>& pragmas, const Listing (&listings)[2])

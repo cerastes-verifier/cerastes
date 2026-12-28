@@ -1,0 +1,10 @@
+# Audit X5: the forms that only record 0012's refusals stop (result lines; the programs themselves were deleted with the auditor's scratch).
+# Common head: V = std::variant<std::array<void (*)(int), 1>, std::ranges::dangling>, ex = a function with __attribute__((noreturn)); CJ(B) = std::conjunction<std::bool_constant<B>, std::allocator<long>>::value_type (see ../audit-x4/d1.cpp).
+a01.cpp | g++-16: 0 | g++: 0 | clang++-21: 1
+a04.cpp | g++-16: 0 | g++: 0 | clang++-21: 1
+a08b.cpp | g++-16: 0 | g++: 0 | clang++-21: 1
+a08.cpp | g++-16: 0 | g++: 0 | clang++-21: 1
+x6 a01.cpp: rc=2 "a01.cpp", line 17: unsupported_declaration: a template is not supported by "cerastes verify" (decision 0012)   template <class U> concept C = (V(std::to_array({&ex})).index() == 0); using T = CJ(C<int>);  [2]
+x6 a04.cpp: rc=2 "a04.cpp", line 17: unsupported_declaration: a template is not supported by "cerastes verify" (decision 0012)   template <class U> constexpr bool n = (V(std::to_array({&ex})).index() == 0); using T = CJ(n<int>);  [1]
+x6 a08b.cpp: rc=2 "a08b.cpp", line 17: unsupported_declaration: an empty struct (decision 0043 item 2) is not supported by "cerastes verify" (decision 0012)   struct K { explicit((V(std::to_array({&ex})).index() == 0)) operator int(); }; using T =  [2]
+x6 a08.cpp: rc=2 "a08.cpp", line 17: unsupported_declaration: an empty struct (decision 0043 item 2) is not supported by "cerastes verify" (decision 0012)   struct K { explicit((V(std::to_array({&ex})).index() == 0)) K(int); }; using T = CJ(!std:: [2]

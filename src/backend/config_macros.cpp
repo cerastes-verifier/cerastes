@@ -67,6 +67,8 @@ const ConfigMacro kConfigMacros[] {
     {"_ALIGNAS_TYPE", A},
     {"_BOOL", A},
     {"_FORTIFY_SOURCE", B},
+    {"_GLIBCXX_ASSERTIONS", B},
+    {"_GLIBCXX_EXTERN_TEMPLATE", B},
     {"_GLIBCXX_RELEASE", C},
     {"_LIBCPP_ABI_VERSION", C},
     {"_LIBCPP_VERSION", C},
@@ -162,6 +164,10 @@ const ConfigMacro kConfigMacros[] {
     {"__clang_version__", D},
     {"__clang_wide_literal_encoding__", D},
     {"__cpp_exceptions", B},
+    {"__cpp_lib_is_layout_compatible", D},
+    {"__cpp_lib_is_pointer_interconvertible", D},
+    {"__cpp_lib_modules", A},
+    {"__cpp_modules", A},
     {"__cpp_rtti", B},
     {"__has_attribute", E},
     {"__has_builtin", E},
@@ -278,14 +284,15 @@ const char* config_group_clause(ConfigGroup g)
             return "an ordinary build defines it from its optimization, hardening, sanitizer, floating-point or hosted-environment "
                    "flags, or from its compiler's own defaults, which cerastes does not model";
         case ConfigGroup::library:
-            return "cerastes reads libc++, and a build may read libstdc++";
+            return "it names the C++ library that cerastes reads, and a build with another library or another version of it reads "
+                   "another";
         case ConfigGroup::compiler:
             return "cerastes defines it as Clang 21 does, and your build may be gcc, another Clang or Apple clang";
         case ConfigGroup::probes:
             return "the answer is the front end's, not your compiler's";
         case ConfigGroup::build_headers:
-            return "your build's compiler or C++ library brings its own headers (<float.h>, <tgmath.h>, libstdc++), which define it "
-                   "differently from the ones cerastes reads";
+            return "a compiler or a C++ library exists whose headers define it differently, in C or in C++, from the ones cerastes "
+                   "reads";
     }
     return "";
 }

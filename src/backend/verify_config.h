@@ -9,6 +9,8 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <tuple>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -73,6 +75,57 @@ struct IncludeFacts
     std::vector<IncludeMacroLine> primary_macros;
 };
 
+// One installed C++ library (record 0083 item 5): the chosen row first; none for a C program.
+struct CxxLibraryRow
+{
+    std::string label;             // "libstdc++ 16", as the success line and a refusal name it
+    std::string version_macro;     // "_GLIBCXX_RELEASE" or "_LIBCPP_VERSION"
+    int major {0};                 // 16, 21 (_LIBCPP_VERSION / 10000)
+    std::vector<std::string> dirs; // canonical, the library's own
+};
+
+// Record 0011, amendment of 2026-12-28 (session 2): an error that the driver prints behind every other gate of a run, so that a program
+// refused for another reason keeps its error alone.  The back end fills them in the order of translation (late_checks.h).
+struct SourcePlace
+{
+    std::string file; // the full name as the front end read it
+    unsigned long line {0U};
+};
+
+struct LateError
+{
+    std::string error; // as text
+    // Record 0083 item 10, the reports of which one line gets one: the place ("" and 0: none)
+    bool one_a_line {false};
+    SourcePlace read;
+    // The `#include` lines that would excuse it, where the front end's listing shows one of them processed before `read`, or
+    // anywhere when `read` is no place (pragma_gate.h).  Empty: nothing does.
+    std::vector<SourcePlace> includes;
+};
+
+// Record 0011, amendment of 2026-12-28 (session 2), (8): what the driver's check of the erased reading takes from the IL of a
+// C++ program (two_readings.h, noreturn_findings).  Files by canonical path.
+struct NoreturnFacts
+{
+    std::set<std::string> names; // the functions to which a declaration gives the GNU attribute `noreturn`
+    std::set<std::pair<std::string, unsigned long>> reported; // lines that the back end refuses already
+};
+
+// Record 0083 item 5: whether the definition `text` ("#define NAME list") of a library's version macro says the major version
+// `major` of a row: the list is one decimal number, that of `_LIBCPP_VERSION` in ten-thousands.
+bool says_major_version(const std::string& text, const std::string& macro, int major);
+
+// Record 0084 C7 (v): what the entities of one name of the program are, for the driver's scan of the empty braces behind the
+// macro expansion (two_readings.h): only the IL knows which names are types, and of which kind.
+namespace braced_name {
+constexpr unsigned kClass {1U};         // a class
+constexpr unsigned kClassTemplate {2U}; // a class template
+constexpr unsigned kPlainType {4U};     // an enumeration, or a plain alias of a verified file
+constexpr unsigned kOtherType {8U};     // any other type, alias template or template template parameter
+constexpr unsigned kValue {16U};        // a variable, a member or an enumerator
+constexpr unsigned kFunction {32U};
+} // namespace braced_name
+
 // What the encoder produced (set by verify_encode(), read by the driver after edg_main returns).
 struct VerifyOutput
 {
@@ -89,11 +142,21 @@ struct VerifyOutput
     // driver refuses the program with them behind its comparisons of the readings, whose gates say more.
     std::string constants_not_kept;
     int constants_not_kept_count {0};
+    // Record 0084 C7 (v): every name of the program's IL with its `braced_name` bits; `braced_names_known` says that they
+    // were gathered (without them the driver's scan cannot judge, and the run is a tool failure).
+    std::map<std::string, unsigned, std::less<>> braced_names;
+    bool braced_names_known {false};
     // The `#pragma` lines of verified files that record 0017's closed list does not have (its amendment), live or not: the
     // scan of the files' text finds them.  The driver refuses the ones that the front end did not skip, last of all.
     std::vector<UnlistedPragma> unlisted_pragmas;
     // Record 0076 items 25 and 26: filled last, when nothing else was reported
     IncludeFacts includes;
+    // Filled last too, and reported by the driver behind the includes check and the third reading
+    std::vector<LateError> late_errors;
+    NoreturnFacts noreturn;
+    // For the `include_evidence` self-test hook only: the `#include` lines that the back end itself took for processed
+    std::vector<SourcePlace> evidenced_includes;
+    bool read_cxx_library {false}; // a file under cxx_libraries.front().dirs was read
     // Decision 0022 item 12: lowering's internal errors, the emitter's problems or the encoder's "encoded twice" guard fired.  The
     // diagnostics are shown as usual, but the run is a tool failure (exit status 3), never a rejection (2).
     bool internal_inconsistency {false};
@@ -105,6 +168,8 @@ struct VerifyConfig
     // The self-test hook of 0011 item 13 ("" for none): the names and what each does are listed above is_hook in
     // src/driver/verify_main.cpp, the one place that accepts them.
     std::string hook;
+    // The `include_evidence` self-test hook (record 0083 item 10): what the back end takes for processed is compared with the listing
+    bool include_evidence {false};
     // `--strict-init` (decision 0042 item 8): every local without an initializer must carry `[[cerastes::uninit]]`, and an argument of a
     // `ref_to_uninit`/`must_init` parameter must be `&x` of such a local or the caller's own marked parameter passed unchanged.
     bool strict_init {false};
@@ -126,6 +191,8 @@ struct VerifyConfig
     std::vector<std::string> vlibc_source_dirs;
     // Canonical path of cerastes's own include/cerastes.h: the one file of that directory that is a system file.
     std::string cerastes_header;
+    // The installed C++ libraries of this run (record 0083 item 5): the chosen row first, then the others; empty for a C program.
+    std::vector<CxxLibraryRow> cxx_libraries;
     VerifyOutput out;
 };
 VerifyConfig& verify_config();

@@ -21,6 +21,9 @@ struct PipelineOptions
     std::string hook;         // the self-test hook of a hooked run (decision 0011 item 13); "" for none
     // a hook that injects no fault (library_fixture, decision 0046 item 11): the verdict line names it
     std::string note;
+    // the C++ library that the program read a file of, "libstdc++ 16" (decision 0083 item 5): the verdict line names
+    // it, last; "" for none
+    std::string built_with;
 };
 
 struct PipelineResult

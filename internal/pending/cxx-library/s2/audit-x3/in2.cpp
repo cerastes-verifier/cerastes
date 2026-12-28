@@ -1,0 +1,10 @@
+#include <cerastes.h>
+#include <climits>
+#define S(x) #x
+#define XS(x) S(x)
+#include XS(SHRT_MAX)
+int main(void)
+    CERASTES_ENSURES(r, r == 1)
+{
+    return V;
+}

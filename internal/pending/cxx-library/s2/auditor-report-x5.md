@@ -1,0 +1,11 @@
+# Audit X5 (Opus): rule (8), template arguments as operands that the front end drops (saved by the orchestrator from the hand-back, shortened)
+**APPROVED. No blocking finding, no should-fix.** 20 of 25 minutes. Frozen x6 (`silicon_timeout` hook, no prover, but for the two comparison tests); g++-16, g++ 15.2, clang++-21. Scratch: audit-x5-scratch.
+**Closed:** d1, d5, u4, u10, u11: x5 accepts, x6 refuses each at the name.
+**The scan held:** about 45 programs that clang builds differently from both g++, all refused by the token part (digraphs, `<::`, `<=>`, `>=`, `->`, `>>`, `N < 3`, `operator>`, `.template operator()<..>`, casts, `>` in strings and characters, macros that write half of the list, lists over several lines, a header through `-I`); 70 random argument lists: 61 refused by the token part, 9 by other rules, none accepted. libstdc++'s `[[noreturn]]` functions stay accepted, the three binaries agree on them.
+**Places with neither `<` nor a keyword: all refused today, many by OTHER rules** (0012's refusal of templates: concepts, variable templates, lambda templates; `explicit(E)`; class-scope constants; `if constexpr`; `alignas`; `__builtin_offsetof`; `_Generic`; specializations of `std` templates).
+**libc++ held** (g01, g02, g03, g06, g10). **Correct programs:** 74 test files with such a name: the same result with x5 and x6.
+Notes:
+1. For the session that lifts 0012's refusal of templates (M5) or M7's of constructors: re-audit concept definitions, initializers and bounds in templates, `explicit(E)`, and `[]<auto P = &ex>`: `may_open` (src/driver/two_readings.cpp) does not take a `<` behind `]` at top level. a01, a04, a08 tell clang from g++ already.
+2. `noreturn_gnu_type_audit4_{noexcept_operand,requires,typeid}.cpp` do not test (8): an older rule refuses them at the same line in the same category (their comments say so). `audit4_sizeof` tests (8)'s IL part; the token part's must-fail tests are d1, d5, u11 and audit2_v1, v6, w1, w9, y2 (checked that the base accepts all but d5, not run there).
+3. Rule (7), the same in x5: `std::bool_constant<(2 > 1) && noexcept(1 > 0)>` is refused as a specifier; the record states it for an operator behind `&&`.
+Not determined: run_tests.py, run_selftests.py, a wider flip comparison, macOS, g++ with libc++; x6 was taken to be W's current src/ and not rebuilt.

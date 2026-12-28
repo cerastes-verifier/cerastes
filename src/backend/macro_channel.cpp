@@ -1215,11 +1215,16 @@ void report_file_queries_of_the_program(const std::set<std::pair<std::string, un
 // a listed macro whose outermost invocation lies in a verified file (the same predicate as the text scan's: not a system file, a library file and a
 // vlibc source included), a check that does not rest on reading the text.  A line of a verified file is reported once, by the first route in the order
 // direct read, reached name, formed name, expansion record; a macro of the command line once, with no position.
-bool report_config_macro_reads()
+void collect_name_reads(const std::vector<ConfigRead>& reads, const NameReads& target,
+                        const std::function<void(const DiagPos&, const std::string&, const std::string&)>& sink)
 {
-    const size_t before {reported_count()};
-    const std::vector<ConfigRead> reads {config_macro_text_reads()};
-    std::map<std::pair<std::string, unsigned long>, size_t> best; // (file, line) -> the read that reports it
+    // (file, line, with `every_read` the name) -> the read that reports it
+    using Line = std::tuple<std::string, unsigned long, std::string>;
+    auto line_of = [&](const DiagPos& at, const std::string& name)
+    {
+        return Line {at.full_name, at.line, target.every_read ? name : std::string()};
+    };
+    std::map<Line, size_t> best;
     std::set<std::string> command_line;
     for (size_t k {0U}; k < reads.size(); ++k)
     {
@@ -1228,32 +1233,33 @@ bool report_config_macro_reads()
         {
             if (command_line.insert(r.what).second)
             {
-                report_at(Diag::config_macro_read, DiagPos(), {r.what});
+                sink(DiagPos(), r.what, r.name);
             }
             continue;
         }
-        const auto [it, fresh] {best.emplace(std::make_pair(r.at.full_name, r.at.line), k)};
+        const auto [it, fresh] {best.emplace(line_of(r.at, r.name), k)};
         if (!fresh && static_cast<int>(r.route) < static_cast<int>(reads[it->second].route))
         {
             it->second = k;
         }
     }
-    std::set<std::pair<std::string, unsigned long>> lines; // the lines the text routes report
+    std::set<Line> lines; // the lines the text routes report
     for (const auto& [key, k] : best)
     {
         lines.insert(key);
-        report_at(Diag::config_macro_read, reads[k].at, {reads[k].what});
+        sink(reads[k].at, reads[k].what, reads[k].name);
     }
     Tree tree {il_header.root_macro_invocation_record_block, ""};
     const a_macro_invocation_record_index count {il_header.num_macro_invocation_records};
-    std::map<a_macro_ptr, const ConfigMacro*>
+    std::map<a_macro_ptr, std::string>
         listed; // one answer per macro: a header invokes the same few macros thousands of times
     auto listed_macro = [&](a_macro_ptr m)
     {
         auto it {listed.find(m)};
         if (it == listed.end())
         {
-            it = listed.emplace(m, find_config_macro(macro_name_of(m))).first;
+            const std::string n {macro_name_of(m)};
+            it = listed.emplace(m, target.names.count(n) != 0U ? n : std::string()).first;
         }
         return it->second;
     };
@@ -1278,8 +1284,8 @@ bool report_config_macro_reads()
             tree.problem = "the macro invocation record " + std::to_string(i) + " has a macro and a negative parent";
             break;
         }
-        const ConfigMacro* m {listed_macro(r->assoc_macro)};
-        if (m == nullptr)
+        const std::string name {listed_macro(r->assoc_macro)};
+        if (name.empty())
         {
             continue;
         }
@@ -1293,20 +1299,20 @@ bool report_config_macro_reads()
         {
             break;
         }
-        const std::string name {m->name};
         const std::string top_name {macro_name_of(top->assoc_macro)};
-        const std::string what {
-            (top_name == name ? "the macro \"" + name + "\" is read here"
-                              : "the macro \"" + top_name + "\" written here expands to the macro \"" + name + "\"") +
-            ", and " + config_group_clause(m->group)};
+        const std::string what {(top_name == name ? target.noun + "\"" + name + "\" is read here"
+                                                  : "the macro \"" + top_name + "\" written here expands to " +
+                                                        target.noun + "\"" + name + "\"") +
+                                ", and " + target.clause(name)};
         if (top->start.seq == 0U)
         {
             // the outermost invocation has no position: refused with no position (fail closed)
             if (unplaced.insert(name).second)
             {
-                report_at(Diag::config_macro_read, DiagPos(),
-                          {"the macro \"" + name + "\" is expanded where the front end recorded no position, and " +
-                           config_group_clause(m->group)});
+                sink(DiagPos(),
+                     "the macro \"" + name + "\" is expanded where the front end recorded no position, and " +
+                         target.clause(name),
+                     name);
             }
             continue;
         }
@@ -1315,18 +1321,37 @@ bool report_config_macro_reads()
             continue; // a system file's own text: trusted for what it says
         }
         const DiagPos at {place_of(top->start)};
-        if (!lines.insert(std::make_pair(at.full_name, at.line)).second)
+        if (!lines.insert(line_of(at, name)).second)
         {
             continue;
         }
-        report_at(Diag::config_macro_read, at, {what});
+        sink(at, what, name);
     }
     if (!tree.problem.empty())
     {
         verify_config().out.internal_inconsistency = true; // a tool failure, exit status 3 (decision 0022 item 12)
         report_at(Diag::internal_inconsistency, DiagPos(), {"the macro invocation tree: " + tree.problem});
-        return true;
     }
+}
+
+bool report_config_macro_reads()
+{
+    const size_t before {reported_count()};
+    NameReads target;
+    for (const ConfigMacro& m : config_macros())
+    {
+        target.names.insert(m.name);
+    }
+    target.clause = [](const std::string& n)
+    {
+        const ConfigMacro* m {find_config_macro(n)};
+        return m != nullptr ? std::string(config_group_clause(m->group)) : std::string();
+    };
+    collect_name_reads(config_macro_text_reads(), target,
+                       [](const DiagPos& at, const std::string& what, const std::string&)
+                       {
+                           report_at(Diag::config_macro_read, at, {what});
+                       });
     return reported_count() != before;
 }
 

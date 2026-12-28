@@ -66,7 +66,7 @@ emulates and which warnings exist. That is where a profile should say what it ru
      report records;
    - the scrape is in `[210000, 219999]`.
    Unchanged: Ubuntu 26.04 on x86-64, the paths of every compiler, `DEVELOPER_DIR`, `xcrun`'s choice, the
-   environment ban, the free disk space, the EDG tree checks, libc++ (and no libstdc++) in the C++ include
+   environment ban, the free disk space, the EDG tree checks, libc++ (and no libstdc++; *since record 0083: the table's rows, libstdc++ first*) in the C++ include
    directories, and "the highest `gcc-NN` on `PATH` is the asserted one" (until item 6 makes bootstrap take the major).
    The macOS job's name becomes `check (macOS, Command Line Tools 27)`.
 2. **Drift is the suite's to find.** A result on the runner that differs from the owner's (a test, a count, a golden,

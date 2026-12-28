@@ -59,7 +59,7 @@ any implementation.
      and is accepted: a declaration without a contract followed by one with a contract is not a mismatch, and
      `cerastes verify` applies the later declaration's contract (P55 measured `abs` and `exit`). `<vlibc/stdlib.h>` is the
      same header reached through `-I`. Every C++ program that includes a standard header (`<vector>`, `<string>`, …)
-     loads the shim, since libc++ includes `<stdlib.h>`; `<string.h>`, `<stdio.h>` and the other C headers do not.
+     loads the shim, since libc++ includes `<stdlib.h>` (libstdc++, the default on Linux since record 0083, reaches it from `<cstdlib>` through vlibc's own forwarder); `<string.h>`, `<stdio.h>` and the other C headers do not.
      Not covered by a shim: `<malloc/malloc.h>`, `alloca`, and the `__builtin_` functions (no declaration); they stay
      rejected or `call_without_contract`. glibc declares `malloc` in `<stdlib.h>` itself with its own attribute macros:
      S5 checks the shim there.

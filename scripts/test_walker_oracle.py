@@ -301,6 +301,88 @@ class DiscoverTests(unittest.TestCase):
         jobs = w.discover([str(self.dir / "a.cpp"), str(self.dir), str(self.dir / "a.cpp.golden")])
         self.assertEqual(len(jobs), 1)
 
+    # record 0083 item 9: a golden that names the library is kept per library, and each is checked under its library
+    BOTH = {"CERASTES_CXX_LIBRARIES": "libstdc++ libc++"}
+
+    def library_jobs(self, env, skipped=None):
+        return [(j.golden.name, j.library) for j in w.discover([str(self.dir)], env=env, skipped=skipped)]
+
+    def test_a_golden_of_each_library_is_checked_under_its_library(self):
+        self.put("a.cpp", "// expect: golden\n")
+        self.put("a.cpp.libc++.golden", "x")
+        self.put("a.cpp.libstdc++.golden", "x")
+        self.assertEqual(self.library_jobs(self.BOTH),
+                         [("a.cpp.libc++.golden", "libc++"), ("a.cpp.libstdc++.golden", "libstdc++")])
+
+    def test_a_golden_of_a_library_the_host_lacks_is_named_as_skipped(self):
+        self.put("a.cpp", "// expect: golden\n")
+        self.put("a.cpp.libc++.golden", "x")
+        self.put("a.cpp.libstdc++.golden", "x")
+        skipped = []
+        self.assertEqual(self.library_jobs({"CERASTES_CXX_LIBRARIES": "libc++"}, skipped),
+                         [("a.cpp.libc++.golden", "libc++")])
+        self.assertEqual(len(skipped), 1, skipped)
+        self.assertIn("a.cpp.libstdc++.golden", skipped[0])
+        self.assertIn("libstdc++ is not installed here", skipped[0])
+        for env in ({}, {"CERASTES_CXX_LIBRARIES": ""}):
+            with self.subTest(env=env), self.assertRaisesRegex(w.OracleError, "no C\\+\\+ library"):
+                w.discover([str(self.dir)], env=env)
+
+    def test_the_command_line_says_which_goldens_it_did_not_check(self):
+        self.put("a.cpp", "// expect: golden\n")
+        self.put("a.cpp.libc++.golden", "x")
+        self.put("a.cpp.libstdc++.golden", "x")
+
+        def checked(job, cache=None):
+            rep = w.Report()
+            rep.fact("routine")
+            return job, rep, None
+        out = io.StringIO()
+        with mock.patch.object(w.rt, "load_env", lambda: {"CERASTES_CXX_LIBRARIES": "libc++"}), \
+                mock.patch.object(w, "check_job", checked), contextlib.redirect_stdout(out):
+            status = w.main([str(self.dir)])
+        self.assertEqual(status, 0, out.getvalue())
+        self.assertRegex(out.getvalue(), r"(?m)^skipped: .*a\.cpp\.libstdc\+\+\.golden: libstdc\+\+ is not installed here")
+        self.assertIn("walker_oracle: 1 goldens", out.getvalue())
+
+    def test_a_library_without_a_file_reads_the_shared_golden(self):
+        self.put("a.cpp", "// expect: golden\n")
+        self.put("a.cpp.golden", "x")
+        self.put("a.cpp.libc++.golden", "y")
+        self.assertEqual(self.library_jobs(self.BOTH),
+                         [("a.cpp.libc++.golden", "libc++"), ("a.cpp.golden", "libstdc++")])
+
+    def test_a_missing_golden_of_one_library_is_an_error(self):
+        self.put("a.cpp", "// expect: golden\n")
+        self.put("a.cpp.libstdc++.golden", "x")
+        with self.assertRaisesRegex(w.OracleError, "is missing"):
+            w.discover([str(self.dir)], env=self.BOTH)
+
+    def test_a_library_golden_file_names_its_test(self):
+        self.put("a.cpp", "// expect: golden\n")
+        self.put("a.cpp.libc++.golden", "x")
+        self.put("a.cpp.libstdc++.golden", "x")
+        for name in ("a.cpp.libc++.golden", "a.cpp.libstdc++.golden"):
+            with self.subTest(name):
+                self.assertEqual([j.source.name for j in w.discover([str(self.dir / name)], env=self.BOTH)], ["a.cpp", "a.cpp"])
+
+    def test_the_library_of_a_job_reaches_the_front_end_and_the_cache(self):
+        calls = []
+
+        def run(cmd, **kwargs):
+            calls.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, b"il of " + " ".join(cmd).encode(), b"")
+        source = self.put("a.cpp", "// expect: golden\n")
+        cache = self.dir / "cache"
+        with mock.patch.object(w.subprocess, "run", run):
+            plain = w.run_il_display(source, "c++20", cache)
+            gnu = w.run_il_display(source, "c++20", cache, "libstdc++")
+            llvm = w.run_il_display(source, "c++20", cache, "libc++")
+            again = w.run_il_display(source, "c++20", cache, "libc++")
+        self.assertEqual([[a for a in c if "stdlib" in a] for c in calls], [[], ["--stdlib=libstdc++"], ["--stdlib=libc++"]])
+        self.assertEqual(len({plain, gnu, llvm}), 3)
+        self.assertEqual(again, llvm)
+
     def test_the_default_paths_are_pinned(self):
         # Dropping one would silently stop checking its goldens.
         self.assertEqual(w.DEFAULT_PATHS, ("tests", "doc/modules/ROOT/examples"))

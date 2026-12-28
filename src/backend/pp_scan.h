@@ -24,8 +24,9 @@ struct PpIdentifier
 {
     std::string
         name; // as the preprocessor spells it: a universal character name that designates an ASCII character is that character
-    unsigned long line; // 1-based, in the file as written (a splice does not renumber)
-    unsigned long col;  // 1-based, of the identifier's first character
+    unsigned long line;     // 1-based, in the file as written (a splice does not renumber)
+    unsigned long col;      // 1-based, of the identifier's first character
+    bool attribute {false}; // it stands between a `[[` and its `]]`, in every reading
 };
 
 // The `defined`s of one list: an `#if` or `#elif` line, or the replacement list of a macro (decision 0011 item 4 (h)).  A `(`
@@ -271,6 +272,23 @@ struct PpAmbiguity
 //      after the closing quote of a literal or at the end of a number; (c) in C++, a raw string's prefix whose quote no delimiter
 //      of at most 16 allowed characters and no `(` follow; (d) a `+` or `-` after an `e`, `E`, `p` or `P` that comes right after a
 //      digit separator.
+//  (4') in C++, any other name right after the closing quote of a string or character literal (line splices removed), but one that
+//      begins with one `_` and no second (question 2029 of internal/questions.md).  GCC 16 ends the literal there where the name is
+//      a macro's at that moment (`"%"PRId64`, `"k"__sep`, `'c'EMPTY`), the front end reads one literal with a suffix, and Clang
+//      refuses the text or reads what the front end does.  Whether the name is a macro is not asked: a paste or a later `#define`
+//      can make it one.  Not asked in the front end's skipped groups and on `#error`, `#warning` and `#pragma` lines: a
+//      `#pragma` line may be left out only because `pp_accepted_pragma` accepts no line with a word behind a literal, so that a
+//      wider list there needs this rule.
+//  (4'') in C++, a raw string literal that goes over a line's end (a newline, with or without a backslash before it) on the line
+//      of a directive: the front end keeps the newline as the two characters `\n` and drops the backslash and newline, so that
+//      a macro holds another literal there (`#define M R"(a` over two lines is one byte longer).  Outside a directive, and as a
+//      macro's argument, all three read one literal.  Not asked on `#warning` and `#error` lines, whose text is no value.
+//  (4''') in C++, a raw string literal that holds a backslash, one blank or more (space, tab, form feed, vertical tab) and a
+//      line's end, wherever it stands: GCC 16 takes them for a splice and writes one space in their place when it takes the
+//      splice back, Clang 21 and the front end keep them.
+//  (4a'') a byte that is no UTF-8 character in a string or character literal, in C and in C++: the front end converts it where the
+//      literal has a prefix or is joined to one that does (`u8"" "\xC0\xAF"`), GCC and Clang keep the bytes.  Refused in every
+//      literal, with the same exemptions as (4').
 //  (5) a `#` that only the front end takes for one that starts a directive: the first token of its line after a block comment or
 //      raw string literal that began on an earlier line, with a token before it.
 //  (6) a directive that one compiler does not have: in C++, `#elifdef` and `#elifndef` (G++ 16 passes over them in a skipped group

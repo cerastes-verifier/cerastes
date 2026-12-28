@@ -1,0 +1,1 @@
+struct s { const int k; int m; }; void f(const int *p, struct s *a, const struct s *b, const int v[4]) { __typeof__(*p) x1 = 0; __typeof__(a->k) x2 = 0; __typeof__(b->m) x3 = 0; __typeof__(v[0]) x4 = 0; __typeof__((*p)) x5 = 0; (void)x1; (void)x2; (void)x3; (void)x4; (void)x5; }

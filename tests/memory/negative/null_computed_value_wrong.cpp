@@ -14,11 +14,11 @@
 // expect: rejected cerastes-unsupported_expression @ L129
 // expect: rejected cerastes-unsupported_expression @ L131
 // twin: tests/memory/null_written_forms.cpp
-// Pins: question 2018, record 0084 C1 (a): a null pointer that the front end computed is refused wherever its zero would be read: a return, an initialization, an assignment, an argument, a comparison, a member, a temporary, an element, a condition, `!`, a function pointer, a conditional. Every function but the last two verified on `main`
+// verify-options: --stdlib=libc++
+// Pins: question 2018, record 0084 C1 (a): a null pointer that the front end computed is refused wherever its zero would be read: a return, an initialization, an assignment, an argument, a comparison, a member, a temporary, an element, a condition, `!`, a function pointer, a conditional. Every function but the last two verified on `main`. Tied to libc++ (record 0083 item 9): `sizeof(std::string) - 24`, the computed null it pins, is 0 only under libc++ (8 under libstdc++).
 #include <array>
 #include <string>
 #include <cerastes.h>
-
 // 24 bytes for the front end's libc++, 32 for libstdc++: the g++ binary's pointer is `(int*)8`, not null
 #define N ((int*)(sizeof(std::string) - 24))
 

@@ -57,8 +57,9 @@ case "$PLATFORM" in
     CLANG_FORMAT_BIN_SHA256=5fd9412265516d41a7d0147c18254f78fffbc57554539be1497e4c33d82ee70c ;;
   Linux-x86_64)
     # decision 0031: EDG's Linux preset in Clang emulation, built and scraped with
-    # clang-$CLANG_MAJOR over libc++ (the C++ library macOS has); JDK 17 and the
-    # sbt launcher of the owner's Mac, which Homebrew provides there.
+    # clang-$CLANG_MAJOR (the C++ library that cerastes reads here by default is libstdc++,
+    # decision 0083 item 2); JDK 17 and the sbt launcher of the owner's Mac, which Homebrew
+    # provides there.
     EDG_PRESET=linux-clang-debug
     DEFAULT_LINUX_CLANG_MAJOR=21
     Z3_ASSET=z3-4.16.0-x64-glibc-2.39
@@ -193,6 +194,11 @@ if [[ "$PLATFORM" == Darwin-* ]]; then
   [[ -x "$JAVA_HOME/bin/java" ]] || die "JDK not found at $JAVA_HOME (brew install $JDK_FORMULA)"
 fi
 export JAVA_HOME
+
+# scripts/ci_toolchains.toml is read with tomllib (section 6a, and ci_profile.py): Python 3.11 or newer.  Stopped
+# here, before anything is built, and not by a traceback there.
+python3 -I -c 'import tomllib' >/dev/null 2>&1 \
+  || die "$(command -v python3) has no tomllib ($(python3 -I -V 2>&1)): bootstrap needs Python 3.11 or newer on PATH (macOS: brew install python)"
 
 # ---- 2. Submodules ------------------------------------------------------------
 # Initialize missing submodules, but never move one that is already checked
@@ -473,10 +479,11 @@ EDG_CLANG_VER_SCRAPE="$(python3 "$SCRAPE" clang ${SCRAPE_CC[@]+"${SCRAPE_CC[@]}"
 # ---- 6a. The table of the installed C++ libraries (decision 0083 item 1) -------------
 # One row for each value that --stdlib= takes: the value, the library's name and major version,
 # its own directories (those of the whole list before the C list) and the whole list, the
-# default first.  libc++ (the default) has one row, as today; libstdc++ has one for the GCC
-# installation that clang selects (value libstdc++) and one for every installation that clang
-# lists with headers (libstdc++-<major>), only for the GCC majors that scripts/ci_toolchains.toml
-# names (question 2133).  macOS has one row, the SDK's libc++.
+# default first (decision 0083 item 2): libstdc++ on Linux, libc++ on macOS.  libstdc++ has one
+# row for the GCC installation that clang selects (value libstdc++) and one for every installation
+# that clang lists with headers (libstdc++-<major>), only for the GCC majors that
+# scripts/ci_toolchains.toml names (question 2133); libc++ has one row.  Linux without a row
+# libstdc++ stops here: cerastes reads what the build links, never libc++ in its place.
 LIB_VALUES=()
 LIB_NAMES=()
 LIB_MAJORS=()
@@ -527,11 +534,10 @@ add_library() {
   LIB_GCC_DIRS+=("$5")
 }
 
-# libc++: the version of the clang that bootstrap accepts.
+# libc++: the version of the clang that bootstrap accepts.  Its row is added below, behind the default.
 libcxx_list="$(library_list "${SCRAPE_CXX[1]:-}")" || die "cannot scrape the search list of libc++"
 libcxx_version="$(library_macro "$LIBRARY_CXX" _LIBCPP_VERSION)"
 [[ -n "$libcxx_version" ]] || die "$LIBRARY_CXX reads no libc++ (<cstddef> defines no _LIBCPP_VERSION)"
-add_library libc++ libc++ "$((libcxx_version / 10000))" "$libcxx_list" ""
 
 # libstdc++ (Linux): the installation that clang selects first, so that it gives the row of its major.
 if [[ "$PLATFORM" == Linux-* ]]; then
@@ -582,16 +588,24 @@ if [[ "$PLATFORM" == Linux-* ]]; then
     major_dir[major]="$dir"
     [[ "$dir" != "$selected" ]] || selected_major="$major"
   done
-  [[ -z "$selected" || -z "$selected_major" ]] \
-    || add_library libstdc++ libstdc++ "$selected_major" "${major_list[$selected_major]}" "$selected"
-  [[ -n "$selected_major" ]] || warn "no row for --stdlib=libstdc++: clang selects no measured libstdc++ installation${selected:+ ($selected)}"
+  if [[ -z "$selected_major" ]]; then
+    [[ -n "$selected" ]] \
+      || die "clang-$CLANG_MAJOR finds no GCC installation, so there is no libstdc++, the C++ library that cerastes reads by default on Linux (decision 0083 item 2): install g++-<N> and libstdc++-<N>-dev, <N> one of $MEASURED_GCC_MAJORS"
+    matching="libstdc++-<N>-dev, <N> one of $MEASURED_GCC_MAJORS"
+    [[ " $MEASURED_GCC_MAJORS " != *" ${selected##*/} "* ]] || matching="libstdc++-${selected##*/}-dev"
+    die "no libstdc++ row for the GCC installation that clang-$CLANG_MAJOR selects, $selected (the warning above says why), and libstdc++ is the C++ library that cerastes reads by default on Linux (decision 0083 item 2): install the matching $matching; the measured majors are $MEASURED_GCC_MAJORS"
+  fi
+  add_library libstdc++ libstdc++ "$selected_major" "${major_list[$selected_major]}" "$selected"
+fi
+add_library libc++ libc++ "$((libcxx_version / 10000))" "$libcxx_list" ""
+if [[ "$PLATFORM" == Linux-* ]]; then
   for major in $MEASURED_GCC_MAJORS; do
     [[ -z "${major_list[$major]:-}" ]] \
       || add_library "libstdc++-$major" libstdc++ "$major" "${major_list[$major]}" "${major_dir[$major]}"
   done
 fi
 
-# The default stays libc++ on every platform (decision 0083, part T).
+# The default is the first row: libstdc++ on Linux, libc++ on macOS (decision 0083 item 2).
 EDG_CLANG_INCL_SCRAPE="${LIB_LISTS[0]}"
 CXX_LIBRARIES="${LIB_VALUES[*]}"
 CXX_LIBRARY_TABLE=""

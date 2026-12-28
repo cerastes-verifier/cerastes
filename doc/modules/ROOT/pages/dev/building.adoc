@@ -40,8 +40,11 @@ a pin changes in both together. The ones a contributor trips over:
   every contributor format alike (decision {gh}/internal/decisions/0051-code-style.md[0051]); a system clang-format
   formats differently.
 * *The host compiler matters.* EDG emulates the installed clang and parses its system headers (on macOS, the SDK and
-  pass:[libc++] of the Command Line Tools; on Linux, glibc's and pass:[libc++] 21's), so the expected results of some
-  tests (the goldens) depend on the compiler and those headers. CI asserts the exact toolchain
+  pass:[libc++] of the Command Line Tools; on Linux, glibc's and those of pass:[libstdc++], or of pass:[libc++] 21 with
+  `--stdlib=pass:[libc++]`), so the expected results of some
+  tests (the goldens) depend on the compiler and those headers. Bootstrap asks the installed clang for the search list of
+  each pass:[C++] library and compiles the table into the driver: run it again after such a package has changed
+  (decision {gh}/internal/decisions/0083-the-cxx-library-that-the-build-links.md[0083]). CI asserts the exact toolchain
   (`scripts/ci.sh`, decision {gh}/internal/decisions/0016-ci.md[0016]).
 
 The scripts that guard the submodules are `scripts/edg_tree.py` and `scripts/vlibc_tree.py`; `check.sh` runs both

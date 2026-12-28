@@ -176,7 +176,11 @@ The expected output is in a golden file next to the test:
 - `<test>.golden` when the test has one mode (the default mode or one
   `mode:` line), for example `il/g1/check1_inc.cpp.golden`;
 - `<test>.<mode>.golden` for each mode when it has several, for example
-  `x.c.c++20.golden` and `x.c.c23.golden`.
+  `x.c.c++20.golden` and `x.c.c23.golden`;
+- `<test>.libc++.golden` and `<test>.libstdc++.golden` (with the mode before the library where there are
+  several) for a test whose listing names the C++ library (`std::__1::integral` in the one,
+  `std::integral` in the other): a run reads the file of the library it reads, and a test has either
+  both or the plain file (record 0083 item 9).
 
 The walker's stdout must end with the line
 
@@ -432,6 +436,13 @@ what a call that takes a block releases must be an owner by name, P4417R0's p4 a
   used by a test: `sysfix_own_condition*.h`, `sysfix_stdint_shapes.h`, `sysfix_nonascii_*.h` and `sysfix_raw_*.h` by
   tests of `tests/scalar/` (record 0011 item 4 (c), (d), (f) and (i)), and `sysfix_computed.h`, `sysfix_generic.h` and
   `sysfix_pop_macro.h` by tests of `tests/scalar/` too (record 0084 C1 and C6, question 2014), the others by tests of `tests/memory/`; nothing else in the directory);
+- `--stdlib=libc++`, `--stdlib=libstdc++` or `--stdlib=libstdc++-<N>` **ties** the test to one C++ library (record 0083
+  item 9): for a test that rests on one library's own macros, names or numbers. Only a test that runs in C++ alone may carry
+  one. The test is skipped, by name, on a host without that library (`build/env.sh` lists the installed ones; macOS has
+  libc++ only), so a tie to libstdc++ goes with `// platform: linux` where the program needs it, and one to
+  `libstdc++-<N>` runs only where that version is installed. Its native-ok compile reads the same library: clang with
+  `-stdlib=libc++` or `--gcc-install-dir=`, GCC only where its major is the tie's. A tied test never runs in the second
+  pass (below);
 - `-D<name>[(<params>)][=<value>]` is the one open form (record 0074 item 18: a macro that carries `__COUNTER__` or `_Pragma` from the
   command line): the name is an identifier attached to `-D`, the value is whatever follows the first `=` and may hold spaces
   and quotes through the shell-style quoting of the line (`'-DPUSH=_Pragma("push_macro(\"N\")")'` is one word); a
@@ -756,6 +767,20 @@ command otherwise, runs both with an empty standard input and 10 s, and requires
 masked). The report has a line per program and optimisation level: `same`, `refused` (does not build with the opt-in; counted by its first error),
 `no-base` (does not build without it either), `timeout` (neither build ends in time: not compared), `DIFFERENT` or `STOPPED`. The exit status is 1
 for a `STOPPED` or `DIFFERENT` program: a verified program that is stopped is a mistake of the header or a wrong verification.
+
+## The second pass (`--stdlib=libc++`)
+
+On Linux cerastes reads libstdc++ by default, so that is what every C++ test runs on. `python3 scripts/run_tests.py
+--stdlib=libc++ [paths]` runs the C++ tests whose own text has an `#include <name>` without `.h` a second time, on libc++,
+the library of macOS (record 0083 item 9). It is a pass and not a mode: the same `expect:` lines hold, and nothing is
+written in a test for it. C runs are left out, and so are tied tests, whose skip is printed. The run is named
+`<test> [c++20, libc++]`; its Viper goes to `build/libc++/vpr` and is not linted; its native-ok compiles use clang with
+libc++ only; a profile's exclusions do not apply. `scripts/check.sh` runs it in its stage "second pass", on Linux only, and
+CI in the part `libcxx` (the tests under `tests/long` in the part `long`).
+
+A test that fails in one of the two runs only is the point of the pass: it holds a number, a type or a macro of one library.
+Tie it if that is what it is about, write it without the library's number if not, and never change an `expect:` line to
+fit one library.
 
 ## Time limits
 

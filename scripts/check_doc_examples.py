@@ -867,6 +867,10 @@ def resolve(base: Path, path: str) -> Path | None:
 def golden_test_of(golden: Path) -> tuple[Path | None, str]:
     """The golden test whose golden file `golden` is, and why not if it is none."""
     name = golden.name[:-len(GOLDEN_SUFFIX)]
+    # a golden of one C++ library (decision 0083 item 9) is `<test>[.<mode>].<library>.golden`
+    stem, dot, library = name.rpartition(".")
+    if dot and library in rt.LIBRARY_FAMILIES:
+        name = stem
     candidates = [golden.with_name(name)]
     stem, dot, mode = name.rpartition(".")
     if dot and mode in rt.MODE_OPTIONS:
@@ -879,8 +883,10 @@ def golden_test_of(golden: Path) -> tuple[Path | None, str]:
             return None, f"its test `{test.name}` has a bad header: {exp}"
         if exp.kind != "golden":
             return None, f"its test `{test.name}` is not a `golden` test"
-        if any(rt.golden_path(test, m, exp.modes).resolve() == golden.resolve()
-               for m in exp.modes):
+        claimed = [rt.golden_path(test, m, exp.modes) for m in exp.modes]
+        claimed += [rt.library_golden_path(test, m, exp.modes, f) for m in exp.modes if m == "c++20"
+                    for f in rt.LIBRARY_FAMILIES]
+        if any(path.resolve() == golden.resolve() for path in claimed):
             return test, ""
     return None, "no `golden` test of this directory has it as its golden file"
 

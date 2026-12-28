@@ -71,8 +71,9 @@ constexpr const char kUsage[] {
     "  -D<name>[=<value>]       define a macro (-D__CERASTES__ is refused)\n"
     "  -U<name>                 undefine a macro\n"
     "  --std=c++20|c23          the language (default: c23 for .c files, c++20 otherwise)\n"
-    "  --stdlib=<library>       C++ only: the C++ library to read, libc++, libstdc++ or libstdc++-<N>\n"
-    "                           (`cerastes --version` lists the installed ones and the default)\n"
+    "  --stdlib=<library>       C++ only: the C++ library to read, libstdc++, libstdc++-<N> or libc++\n"
+    "                           (default: libstdc++ on Linux, libc++ on macOS; `cerastes --version`\n"
+    "                           lists the installed ones)\n"
     "  --keep-vpr[=<path>]      keep the Viper program: <path> and <path>.map (default <stem>.vpr)\n"
     "  --timeout=<seconds>      wall-clock limit for Silicon (default 300)\n"
     "  --strict-init            P4222's strict profile: every local without an initializer is marked\n"
@@ -103,6 +104,8 @@ struct Args
     bool vlibc_source_fixture {false};
     // `--cerastes_verify_selftest=system_fixture` (decision 0075 item 10 (l)): additive too.
     bool system_fixture {false};
+    // `--cerastes_verify_selftest=include_evidence` (record 0083 item 10): additive too.
+    bool include_evidence {false};
 };
 
 int refuse(const std::string& message)
@@ -138,6 +141,9 @@ int refuse(const std::string& message)
 // second vlibc source directory, so that a must-fail twin of one of vlibc's sources defining a `vlibc_` function is verified as one; a file in any
 // other directory is refused.  Additive (it does not replace the hook, so it combines with `silicon_timeout`); the success line names it.  It adds no
 // trust to a contract: the definition is still checked against the header's, and no other unit reads a definition's body.
+// include_evidence (record 0083 item 10; handled before is_hook, see parse_args): the `#include` lines that the back end takes for
+// processed without the front end's listing are compared with it (an internal error where the listing does not show one so).
+// Additive; it injects no fault and changes no verdict; the success line names it.
 // system_fixture (decision 0075 item 10 (l); handled before is_hook, see parse_args): cerastes's scripts/testdata/system_fixture/include (compiled
 // in) becomes a system directory, last on the front end's system include path and among the back end's system directories, so that the tests can
 // hold system headers of shapes no header cerastes reads has (a system header's `__has_include` whose operand a macro of the program steers).
@@ -295,6 +301,10 @@ int parse_args(int argc, char** argv, Args& a)
         {
             a.vlibc_source_fixture = true;
         }
+        else if (s == "--cerastes_verify_selftest=include_evidence")
+        {
+            a.include_evidence = true;
+        }
         else if (s == "--cerastes_verify_selftest=system_fixture")
         {
             a.system_fixture = true;
@@ -327,6 +337,12 @@ int parse_args(int argc, char** argv, Args& a)
                     " is not supported (an include directory cannot start with `-`; `-I-` is refused: decision 0046)");
             }
             if (const std::optional<std::string> why {cerastes::include_directory_refusal(dir)})
+            {
+                return refuse(*why);
+            }
+            // a C++ library's directory is chosen by --stdlib= alone (decision 0083 item 5), in C and in C++
+            if (const std::optional<std::string> why {
+                    cerastes::cxx::library_directory_refusal(dir, cerastes::cxx::libraries())})
             {
                 return refuse(*why);
             }
@@ -517,6 +533,9 @@ struct EdgCommand
     std::vector<std::string> library_dirs;
     // the words of the third reading, the user's directories first (0011, 2026-12-28); empty without a user `-I`
     std::vector<std::string> user_first;
+    // the words of the build's reading, without vlibc's shim directory (decision 0083 item 10), and that directory
+    std::vector<std::string> build;
+    std::string shim;
     std::vector<std::string> vlibc_source_dirs; // decision 0075 item 15
     std::string system_fixture_dir;             // decision 0075 item 10 (l): "" unless the self-test option names it
     int rc {0}; // nonzero: a refusal or a tool failure was printed, this is the exit status
@@ -714,6 +733,20 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     {
         out.user_first = cerastes::user_directories_first(edg, a.includes, sys_includes);
     }
+    // Decision 0083 item 10, the build's reading: the driver's words without the shim directory's option (never the user's own
+    // words for that directory), the user's directories first.
+    out.shim = vlibc_shim;
+    for (const std::string& w : edg)
+    {
+        if (w != (probe ? "-I" : "--sys_include=") + vlibc_shim)
+        {
+            out.build.push_back(w);
+        }
+    }
+    if (!a.includes.empty())
+    {
+        out.build = cerastes::user_directories_first(out.build, a.includes, sys_includes);
+    }
     for (const std::string& d : a.includes)
     {
         edg.push_back("-I" + d);
@@ -725,6 +758,7 @@ EdgCommand build_edg_command(const Args& a, bool probe)
         {
             out.user_first.push_back(m);
         }
+        out.build.push_back(m);
     }
     return out;
 }
@@ -752,6 +786,16 @@ int verify_command(int argc, char** argv)
     {
         return cmd.rc;
     }
+    // A C++ library whose directories are gone since bootstrap is a tool failure, before the front end and the readings
+    // read anything: a missing directory is passed by (decision 0083 item 5).
+    if (a.std_mode != "c23")
+    {
+        if (const std::optional<std::string> why {cerastes::cxx::library_missing(*a.library)})
+        {
+            std::fprintf(stderr, "cerastes: error: %s\n", why->c_str());
+            return 3;
+        }
+    }
     std::vector<std::string> edg {std::move(cmd.edg)};
     const std::vector<std::string>& sys_includes {cmd.sys_includes};
     const std::vector<std::string>& library_dirs {cmd.library_dirs};
@@ -764,6 +808,9 @@ int verify_command(int argc, char** argv)
     {
         user_first_edg.push_back(a.file);
     }
+    // and that of the program's build (decision 0083 item 10)
+    std::vector<std::string> build_edg {std::move(cmd.build)};
+    build_edg.push_back(a.file);
     // EDG's diagnostics go to a file of ours first, so that the driver can tell an internal error from a missing
     // source file; they are copied to standard error as they are.
     std::string diag_dir;
@@ -799,10 +846,12 @@ int verify_command(int argc, char** argv)
     cerastes::VerifyConfig& cfg {cerastes::verify_config()};
     cfg.on = true;
     cfg.hook = a.hook;
+    cfg.include_evidence = a.include_evidence;
     cfg.strict_init = a.strict_init;
     cfg.strict_owner = a.strict_owner;
     cfg.library_dirs = library_dirs;
     cfg.vlibc_source_dirs = cmd.vlibc_source_dirs;
+    cfg.cxx_libraries = cerastes::cxx::back_end_rows(*a.library, a.std_mode == "c23", cerastes::cxx::libraries());
     // The vlibc directories are not among the platform's: system_dirs is the platform's only (a file below a library directory is never system).
     cfg.system_dirs = cerastes::system_directories(sys_includes, a.includes, library_dirs);
     if (!cmd.system_fixture_dir.empty())
@@ -856,6 +905,11 @@ int verify_command(int argc, char** argv)
     // front end (and, with a user `-I`, a third time); the readings are compared only once nothing else has refused the program.
     cerastes::TwoReadings readings;
     std::string readings_problem;
+    readings.set_build_reading(build_edg, cmd.shim,
+                               [](const std::string& name)
+                               {
+                                   return cerastes::is_system_file(name);
+                               });
     const bool readings_started {readings.start(reading_edg, user_first_edg, a.file, a.std_mode != "c23",
                                                 std::string(CERASTES_TOOL_INCLUDE_DIR) + "/cerastes.h",
                                                 readings_problem)};
@@ -956,6 +1010,23 @@ int verify_command(int argc, char** argv)
         std::fflush(stderr);
         return r.exit_code;
     }
+    // Record 0084 C7 (v): in C++, what stands in front of every pair of empty braces of a verified file, behind the macro
+    // expansion.  Before the constants below, whose report does not name the braces.
+    if (a.std_mode != "c23")
+    {
+        if (const cerastes::ReadingsResult r {readings.check_empty_braces(
+                [](const std::string& name)
+                {
+                    return cerastes::is_system_file(name);
+                },
+                cfg.out.braced_names_known ? &cfg.out.braced_names : nullptr)};
+            r.exit_code != 0)
+        {
+            std::fputs(r.err.c_str(), stderr);
+            std::fflush(stderr);
+            return r.exit_code;
+        }
+    }
     // Record 0020, question 1610: a constant of a verified file that the front end computed and kept nothing of.
     if (!cfg.out.constants_not_kept.empty())
     {
@@ -978,6 +1049,8 @@ int verify_command(int argc, char** argv)
     }
     // (the annotated reading, kept for the check of the includes below: the listing runs remove the readings' files)
     const std::optional<std::string> annotated {readings.output(false)};
+    // (and the erased one, the text that a compiler reads, for the check of `noreturn` below)
+    const std::optional<std::string> erased {readings.output(true)};
     // Record 0017's closed list of pragmas, after everything else (a last gate): a pragma line that is not on it, unless the
     // front end skipped it in both readings.
     if (!cfg.out.unlisted_pragmas.empty())
@@ -1015,6 +1088,72 @@ int verify_command(int argc, char** argv)
         return r.exit_code;
     }
 
+    // Record 0011, amendment of 2026-12-28 (session 2), and record 0083 item 10: what a compiler reads or types otherwise than
+    // the front end.  Behind every other gate, so that every refusal of another kind stands alone.
+    // (7) of that amendment (question 2155): the operand of a `noexcept(E)` specifier, judged here, from the annotated reading,
+    // and reported with the others
+    if (a.std_mode != "c23")
+    {
+        if (!annotated || !erased)
+        {
+            std::fprintf(stderr,
+                         "cerastes: error: cannot read the preprocessor's output (the program was not checked)\n");
+            return 3;
+        }
+        // (their lines, so that one line gets one report between (7) and (8))
+        auto program = [&own_file](const std::string& name)
+        {
+            return !own_file(name);
+        };
+        const std::vector<cerastes::ReadingDifference> operands {
+            cerastes::computed_noexcept_findings(*annotated, program)};
+        const std::vector<std::string> operand_errors {cerastes::computed_noexcept_errors(*annotated, program)};
+        for (std::size_t i {0U}; i < operand_errors.size(); ++i)
+        {
+            cerastes::LateError late;
+            late.error = operand_errors[i];
+            late.one_a_line = true;
+            late.read = {cerastes::canonical_path(operands[i].file), operands[i].line};
+            cfg.out.late_errors.push_back(std::move(late));
+        }
+        // (8) of that amendment (question 2042): functions with the GNU attribute `noreturn`
+        const std::vector<cerastes::ReadingDifference> mentions {
+            cerastes::noreturn_findings(*erased, program, cfg.out.noreturn)};
+        const std::vector<std::string> mention_errors {cerastes::noreturn_errors(*erased, program, cfg.out.noreturn)};
+        for (std::size_t i {0U}; i < mention_errors.size(); ++i)
+        {
+            cerastes::LateError late;
+            late.error = mention_errors[i];
+            late.one_a_line = true;
+            late.read = {cerastes::canonical_path(mentions[i].file), mentions[i].line};
+            cfg.out.late_errors.push_back(std::move(late));
+        }
+    }
+    if (!cfg.out.late_errors.empty() || !cfg.out.evidenced_includes.empty())
+    {
+        // the readings' files are removed before the next runs: the signal cleanup knows one set
+        readings.stop();
+        const cerastes::ReadingsResult r {
+            cerastes::check_late_errors(cfg.out.late_errors, cfg.out.evidenced_includes, reading_edg, a.file,
+                                        a.std_mode != "c23", std::string(CERASTES_TOOL_INCLUDE_DIR) + "/cerastes.h")};
+        if (r.exit_code != 0)
+        {
+            std::fputs(r.err.c_str(), stderr);
+            std::fflush(stderr);
+            return r.exit_code;
+        }
+    }
+
+    // Decision 0083 item 10, "Another compiler's build, compared": the program that is built, which reads the platform's headers
+    // behind <stdlib.h>, <cstdlib> and <string.h>, is the one that was verified.  Made last, so that it stands in no run that has
+    // another report.
+    if (const cerastes::ReadingsResult r {readings.check_build_reading()}; r.exit_code != 0)
+    {
+        std::fputs(r.err.c_str(), stderr);
+        std::fflush(stderr);
+        return r.exit_code;
+    }
+
     cerastes::PipelineOptions po;
     po.tools = tools;
     // Every hook but library_fixture injects a fault: a run with one never ends in `verified` (pipeline.cpp, 0011 item 13).
@@ -1027,6 +1166,11 @@ int verify_command(int argc, char** argv)
         po.note += (po.note.empty() ? "" : ", ");
         po.note += "self-test hook vlibc_source_fixture";
     }
+    if (a.include_evidence)
+    {
+        po.note += (po.note.empty() ? "" : ", ");
+        po.note += "self-test hook include_evidence";
+    }
     if (a.system_fixture)
     {
         po.note += (po.note.empty() ? "" : ", ");
@@ -1035,6 +1179,7 @@ int verify_command(int argc, char** argv)
     po.timeout_seconds = a.hook == "silicon_timeout" ? 0 : a.timeout;
     po.primary_file = a.file;
     po.functions = cfg.out.functions;
+    po.built_with = cerastes::cxx::built_with(cfg.cxx_libraries, cfg.out.read_cxx_library);
     if (a.keep)
     {
         if (!a.keep_path.empty())

@@ -1,0 +1,30 @@
+M5b keep-written, session b2, Commit 2: the type of what nobody evaluates is accepted from a list (record 0084 C7, questions 2026, 2039)
+
+sizeof, _Alignof, __typeof__ and decltype take the front end's type of an
+expression that no reader judged, and gcc or clang can see another:
+sizeof(*(1 ? (void *)(0 && a) : p)) verified as 4 and is 1 in both. The
+operand is accepted from a closed list now; the last gate asks it for every
+node and type that it reaches. With it, each unsound before and confirmed by
+runs: decltype(__extension__ x), the alignment of a function type, sizeof of
+an _Atomic type, the underlying type of a library's enumeration, a const
+object behind __typeof__(*p), overloads of <tgmath.h>, cerastes_old and its
+kin in a type in code, and a contract written again in other words (2039).
+
+T{} with empty braces keeps no trace of T, so a computed alias could pick
+another overload than in the compilers' builds. Every such pair is judged
+behind the macro expansion by the name in front of it, which every type of
+that name in the program must allow; where template arguments begin is
+decided by the tokens alone, with the argument in the record.
+
+The page said that a header linked to /dev/null is passed by; since Commit 1
+it is read as empty: corrected. Known gaps on the page, all for the C++
+library row: the headers that each compiler brings itself (2040), functions
+of the C library that one C++ library declares (2041), noreturn in a
+function's type in clang (2042).
+
+Regeneration of the session's code (Commits 2 to 4, but for the last change
+of the scan of empty braces, which writes no Viper) against main's: all 37,672
+Viper files and maps identical; outcomes differ in the five files that the
+owner approved (2035, 2037), which come with Commits 3 and 4. The scan was run
+over all 9,580 C++ runs of the verified and `error` tests: none refused.
+Audits: T (Fable), T2, T3, Z, Z2, Z3, Z4, Z5 (Opus).

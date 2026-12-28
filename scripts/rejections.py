@@ -125,6 +125,20 @@ def collect(root: Path | None = None) -> tuple[list[Run], list[str], list[str]]:
     return runs, notes, failures
 
 
+def split_by_library(runs: list[Run], env: dict[str, str]) -> tuple[list[Run], list[str]]:
+    """The runs that can be made here, and a note for each test tied to a C++ library this host does not have (the runs
+    of such a test would only end with the driver's refusal)."""
+    kept: list[Run] = []
+    notes: dict[Path, str] = {}
+    for run in runs:
+        library = rt.unavailable_library(run.exp, env)
+        if library is None:
+            kept.append(run)
+        else:
+            notes[run.path] = f"{rt.rel(run.path)}: {rt.library_skip_reason(library, env)}: not run"
+    return kept, list(notes.values())
+
+
 def front_end_command(bin_dir: Path, root: Path) -> list[str]:
     wrapper = bin_dir / FE_WRAPPER
     if wrapper.is_file():
@@ -379,6 +393,8 @@ def main(argv: list[str] | None = None, env: dict[str, str] | None = None,
             registry = rt.load_registry(env)
         jobs = args.jobs if args.jobs is not None else rt.default_jobs()
         runs, notes, failures = collect(root)
+        runs, unavailable = split_by_library(runs, env)
+        notes += unavailable
         if failures:
             raise ToolUsageError("\n".join(failures))
         if not runs:

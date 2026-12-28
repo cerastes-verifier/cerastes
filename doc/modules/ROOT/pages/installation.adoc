@@ -47,9 +47,12 @@ sudo apt-get install --no-install-recommends git curl unzip cmake ninja-build \
 
 With them, `scripts/bootstrap.sh`:
 
-* builds EDG's front ends with `clang-21` and has them parse the
-  pass:[libc++] 21 headers and glibc's, as they parse the pass:[libc++] and
-  SDK headers of the Command Line Tools on macOS;
+* builds EDG's front ends with `clang-21` and has them parse glibc's headers
+  and those of the installed pass:[C++] libraries, as they parse the pass:[libc++] and
+  SDK headers of the Command Line Tools on macOS. cerastes reads
+  pass:[libstdc++], the library that GCC and Clang build with, unless you choose another one
+  (xref:verifying.adoc#cxx-library[which library it reads]). It needs the headers of pass:[libstdc++] 14, 15 or
+  16 beside the GCC that `clang-21` picks (the package `pass:[g++-16]` installs them) and stops without them;
 * uses the JDK 17 that `JAVA_HOME_17_X64` names, or else
   `/usr/lib/jvm/java-17-openjdk-amd64`;
 * downloads sbt 2.0.10 into `build/tools` and checks its SHA-256;
@@ -292,8 +295,8 @@ include. The code examples on these pages are test files, which
   native Windows build, and CI checks only the examples of this page and of
   the tutorial there. Linux on arm64 is not supported yet.
 * *The pass:[C++] standard library cannot be used yet.* A program can include
-  its headers: those that were tried parse, with the macOS SDK 27.0 and with
-  pass:[libc++] 21 on Linux, among them `<algorithm>`, `<string>`, `<vector>`,
+  its headers: those that were tried parse, with the macOS SDK 27.0 and, on
+  Linux, with pass:[libstdc++] 14 to 16 and pass:[libc++] 21, among them `<algorithm>`, `<string>`, `<vector>`,
   `<iostream>`, `<map>`, `<format>`, `<ranges>` and `<filesystem>`, and a file
   that includes them verifies. What they declare is rejected where it is used:
   `std::vector`, `std::string` and the other classes and templates, and
@@ -309,7 +312,8 @@ include. The code examples on these pages are test files, which
   commit, not of cerastes itself.
 * *The system headers are not pinned.* EDG reads the system headers that are
   installed on your machine (on macOS, those of the Command Line Tools; on
-  Linux, those of glibc and pass:[libc++]), so a different SDK or library
-  version can change what parses.
+  Linux, those of glibc and of the installed pass:[C++] libraries), so a different SDK or library
+  version can change what parses. After you install or remove a version of GCC or Clang, run
+  `scripts/bootstrap.sh` again: it lists the libraries that cerastes can read.
   The contracts of the C library are pinned: they come from vlibc's headers,
   the submodule `third_party/vlibc`.
