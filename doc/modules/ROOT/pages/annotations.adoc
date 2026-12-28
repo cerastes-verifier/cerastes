@@ -1635,7 +1635,9 @@ otherwise `cerastes-forall_argument_mismatch`. An argument reads no memory: writ
 1`) are made there, whether or not `f` uses it. A pointer argument whose elements `f` reads
 is a pointer parameter or a global array in a contract, and a pointer variable, a local array or a global
 array in a loop invariant or a `check`; or one of those, but for a global array in a contract, at a constant offset, written
-`p + 1`, `&p[1]`, `a + 2` or `&a[2]`. The elements are then counted from the offset:
+`p + 1`, `&p[1]`, `a + 2` or `&a[2]`; or an array in a structure
+(`t->val`, `config.val`, and in a loop invariant or a `check` `s.val` of a local structure:
+xref:memory.adoc#quantifiers-members[An array in a structure]). With an offset, the elements are counted from it:
 `cerastes_forall(f, p + 1, n - 1)` speaks of `p[1]` to `p[n - 1]`, and forming the argument is
 checked like any `p + 1` (xref:memory.adoc#pointer-arithmetic-in-annotations[Pointer arithmetic
 in contracts, loop invariants and checks]). The offset is an integer constant that is not

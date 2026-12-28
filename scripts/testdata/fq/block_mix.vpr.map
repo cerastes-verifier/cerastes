@@ -1,0 +1,184 @@
+31	not.wellformed	internal	block_audit_mix.c	7	5	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+31	postcondition.violated	internal	block_audit_mix.c	7	5	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+32	not.wellformed	internal	block_audit_mix.c	7	5	internal check: well-formedness of the trusted contract of program_start for `g`
+32	postcondition.violated	internal	block_audit_mix.c	7	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+33	not.wellformed	internal	block_audit_mix.c	7	5	internal check: well-formedness of the trusted contract of program_start for `g`
+33	postcondition.violated	internal	block_audit_mix.c	7	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+34	not.wellformed	internal	block_audit_mix.c	7	5	internal check: well-formedness of the trusted contract of program_start for `g`
+34	postcondition.violated	internal	block_audit_mix.c	7	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+35	not.wellformed	internal	block_audit_mix.c	7	5	internal check: well-formedness of the trusted contract of program_start for `g`
+35	postcondition.violated	internal	block_audit_mix.c	7	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+36	not.wellformed	internal	block_audit_mix.c	7	5	internal check: well-formedness of the trusted contract of program_start for `g`
+36	postcondition.violated	internal	block_audit_mix.c	7	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+41	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg`
+42	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg`
+43	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg`
+44	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg`
+45	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg`
+46	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+47	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+48	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+49	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+50	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+51	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+52	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+53	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+54	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+55	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+56	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+57	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+58	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+59	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+60	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+61	not.wellformed	internal	block_audit_mix.c	9	5	internal check: well-formedness of the contract of `pg`
+62	not.wellformed	internal	block_audit_mix.c	10	5	internal check: well-formedness of the contract of `pg`
+63	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg`
+63	postcondition.violated	internal	block_audit_mix.c	8	5	internal check: Silicon's own check of the postcondition of `pg`
+64	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+64	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+65	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+65	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+66	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+66	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+67	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+67	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+68	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+68	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+69	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+69	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+70	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+70	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+71	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+71	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+72	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+72	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+73	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+73	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+74	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+74	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+75	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+75	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+76	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+76	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+77	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+77	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+78	not.wellformed	internal	block_audit_mix.c	11	5	internal check: well-formedness of the contract of `pg`
+78	postcondition.violated	internal	block_audit_mix.c	11	5	internal check: Silicon's own check of the postcondition of `pg`
+88	assert.failed	null-dereference	block_audit_mix.c	13	11	dereferences `p`, which may be null
+89	assert.failed	lifetime	block_audit_mix.c	13	11	uses `p` after the object it points to may have ended
+90	assert.failed	out-of-bounds	block_audit_mix.c	13	11	reads `p[r]` outside the object `p` points into
+91	assert.failed	permission	block_audit_mix.c	13	11	reads `p[r]` without owning it: the object it points to may have ended
+92	assert.failed	uninitialized	block_audit_mix.c	13	11	`p[r]` may be read here before it is given a value
+93	assert.failed	out-of-bounds	block_audit_mix.c	13	19	reads `g[r]`, whose index may be outside `g`
+94	assert.failed	permission	block_audit_mix.c	13	19	reads `g[r]` without owning it: `pg` needs `reads(g)` or `owns(g)` in its contract
+95	assert.failed	uninitialized	block_audit_mix.c	13	19	`g[r]` may be read here before it is given a value
+96	assert.failed	overflow	block_audit_mix.c	13	29	negating the smallest value of `int` overflows
+98	assert.failed[insufficient.permission]	permission	block_audit_mix.c	13	3	returns without the permission to read `g` it borrowed	block_audit_mix.c:11:this is the postcondition
+99	assert.failed[insufficient.permission]	permission	block_audit_mix.c	13	3	returns without the permission to read `g` it borrowed	block_audit_mix.c:11:this is the postcondition
+100	assert.failed	permission	block_audit_mix.c	13	3	returns without the permission to read `g` it borrowed	block_audit_mix.c:11:this is the postcondition
+101	assert.failed	permission	block_audit_mix.c	13	3	returns without the permission to read `g` it borrowed	block_audit_mix.c:11:this is the postcondition
+102	assert.failed	permission	block_audit_mix.c	13	3	returns without the permission to read `g` it borrowed	block_audit_mix.c:11:this is the postcondition
+103	assert.failed[insufficient.permission]	permission	block_audit_mix.c	13	3	returns without the permission to read `p[0..4)` it borrowed	block_audit_mix.c:11:this is the postcondition
+104	assert.failed[insufficient.permission]	permission	block_audit_mix.c	13	3	returns without the permission to read `p[0..4)` it borrowed	block_audit_mix.c:11:this is the postcondition
+105	assert.failed	permission	block_audit_mix.c	13	3	returns without the permission to read `p[0..4)` it borrowed	block_audit_mix.c:11:this is the postcondition
+106	assert.failed	permission	block_audit_mix.c	13	3	returns without the permission to read `p[0..4)` it borrowed	block_audit_mix.c:11:this is the postcondition
+107	assert.failed	permission	block_audit_mix.c	13	3	returns without the permission to read `p[0..4)` it borrowed	block_audit_mix.c:11:this is the postcondition
+108	assert.failed	permission	block_audit_mix.c	13	3	returns without the permission to read `p[0..4)` it borrowed	block_audit_mix.c:11:this is the postcondition
+109	assert.failed	postcondition	block_audit_mix.c	13	3	the postcondition of `pg` may not hold	block_audit_mix.c:11:this is the postcondition
+111	assert.failed	missing-return	block_audit_mix.c	14	1	control may reach the end of `pg` without returning a value
+117	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp`
+118	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp`
+119	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp`
+120	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp`
+121	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp`
+122	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+123	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+124	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+125	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+126	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+127	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+128	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+129	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+130	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+131	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+132	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+133	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+134	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+135	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+136	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+137	not.wellformed	internal	block_audit_mix.c	16	5	internal check: well-formedness of the contract of `gp`
+138	not.wellformed	internal	block_audit_mix.c	17	5	internal check: well-formedness of the contract of `gp`
+139	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp`
+139	postcondition.violated	internal	block_audit_mix.c	15	5	internal check: Silicon's own check of the postcondition of `gp`
+140	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+140	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+141	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+141	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+142	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+142	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+143	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+143	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+144	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+144	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+145	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+145	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+146	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+146	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+147	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+147	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+148	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+148	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+149	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+149	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+150	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+150	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+151	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+151	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+152	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+152	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+153	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+153	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+154	not.wellformed	internal	block_audit_mix.c	18	5	internal check: well-formedness of the contract of `gp`
+154	postcondition.violated	internal	block_audit_mix.c	18	5	internal check: Silicon's own check of the postcondition of `gp`
+164	assert.failed	out-of-bounds	block_audit_mix.c	20	11	reads `g[r]`, whose index may be outside `g`
+165	assert.failed	permission	block_audit_mix.c	20	11	reads `g[r]` without owning it: `gp` needs `reads(g)` or `owns(g)` in its contract
+166	assert.failed	uninitialized	block_audit_mix.c	20	11	`g[r]` may be read here before it is given a value
+167	assert.failed	null-dereference	block_audit_mix.c	20	19	dereferences `p`, which may be null
+168	assert.failed	lifetime	block_audit_mix.c	20	19	uses `p` after the object it points to may have ended
+169	assert.failed	out-of-bounds	block_audit_mix.c	20	19	reads `p[r]` outside the object `p` points into
+170	assert.failed	permission	block_audit_mix.c	20	19	reads `p[r]` without owning it: the object it points to may have ended
+171	assert.failed	uninitialized	block_audit_mix.c	20	19	`p[r]` may be read here before it is given a value
+172	assert.failed	overflow	block_audit_mix.c	20	29	negating the smallest value of `int` overflows
+174	assert.failed[insufficient.permission]	permission	block_audit_mix.c	20	3	returns without the permission to read `g` it borrowed	block_audit_mix.c:18:this is the postcondition
+175	assert.failed[insufficient.permission]	permission	block_audit_mix.c	20	3	returns without the permission to read `g` it borrowed	block_audit_mix.c:18:this is the postcondition
+176	assert.failed	permission	block_audit_mix.c	20	3	returns without the permission to read `g` it borrowed	block_audit_mix.c:18:this is the postcondition
+177	assert.failed	permission	block_audit_mix.c	20	3	returns without the permission to read `g` it borrowed	block_audit_mix.c:18:this is the postcondition
+178	assert.failed	permission	block_audit_mix.c	20	3	returns without the permission to read `g` it borrowed	block_audit_mix.c:18:this is the postcondition
+179	assert.failed[insufficient.permission]	permission	block_audit_mix.c	20	3	returns without the permission to read `p[0..4)` it borrowed	block_audit_mix.c:18:this is the postcondition
+180	assert.failed[insufficient.permission]	permission	block_audit_mix.c	20	3	returns without the permission to read `p[0..4)` it borrowed	block_audit_mix.c:18:this is the postcondition
+181	assert.failed	permission	block_audit_mix.c	20	3	returns without the permission to read `p[0..4)` it borrowed	block_audit_mix.c:18:this is the postcondition
+182	assert.failed	permission	block_audit_mix.c	20	3	returns without the permission to read `p[0..4)` it borrowed	block_audit_mix.c:18:this is the postcondition
+183	assert.failed	permission	block_audit_mix.c	20	3	returns without the permission to read `p[0..4)` it borrowed	block_audit_mix.c:18:this is the postcondition
+184	assert.failed	permission	block_audit_mix.c	20	3	returns without the permission to read `p[0..4)` it borrowed	block_audit_mix.c:18:this is the postcondition
+185	assert.failed	postcondition	block_audit_mix.c	20	3	the postcondition of `gp` may not hold	block_audit_mix.c:18:this is the postcondition
+187	assert.failed	missing-return	block_audit_mix.c	21	1	control may reach the end of `gp` without returning a value
+199	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg (well-formedness)`
+200	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg (well-formedness)`
+201	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg (well-formedness)`
+202	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg (well-formedness)`
+203	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg (well-formedness)`
+204	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg (well-formedness)`
+205	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg (well-formedness)`
+206	not.wellformed	internal	block_audit_mix.c	8	5	internal check: well-formedness of the contract of `pg (well-formedness)`
+209	assert.failed	permission	block_audit_mix.c	10	38	in `le2`: the contract of `pg` reads `a[i]` without owning it	block_audit_mix.c:5:this is the operation in `le2`
+210	assert.failed	permission	block_audit_mix.c	10	38	in `le2`: the contract of `pg` reads `b[i]` without owning it	block_audit_mix.c:5:this is the operation in `le2`
+221	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp (well-formedness)`
+222	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp (well-formedness)`
+223	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp (well-formedness)`
+224	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp (well-formedness)`
+225	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp (well-formedness)`
+226	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp (well-formedness)`
+227	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp (well-formedness)`
+228	not.wellformed	internal	block_audit_mix.c	15	5	internal check: well-formedness of the contract of `gp (well-formedness)`
+231	assert.failed	permission	block_audit_mix.c	17	38	in `le2`: the contract of `gp` reads `a[i]` without owning it	block_audit_mix.c:5:this is the operation in `le2`
+232	assert.failed	permission	block_audit_mix.c	17	38	in `le2`: the contract of `gp` reads `b[i]` without owning it	block_audit_mix.c:5:this is the operation in `le2`

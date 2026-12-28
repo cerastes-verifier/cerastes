@@ -10528,7 +10528,10 @@ class UserQuantifierTermTests(unittest.TestCase):
         self.assertEqual(lv.parse_trigger_term("hvq_m__1__a_pre(q0)", ["q0"], {"hvq_m__1__a_pre"})[:2], ("q0", "hvq_m__1__a_pre"))
         # (record 0082 item 7: the slot of a global array's block)
         self.assertEqual(lv.parse_trigger_term("loc(GB_g__0(), q0)", ["q0"], None)[:2], ("q0", "GB_g__0()"))
-        for term, ghosts in (("loc(v_p, q0)", None), ("loc(block_of(v_p), q0 + 1)", None), ("loc(block_of(v_p), q1)", None), ("loc(member(v_p, 0), q0)", None),
+        # (record 0082 item 6: the slot of a member array's block)
+        self.assertEqual(lv.parse_trigger_term("loc(member(v_p, 0), q0)", ["q0"], None)[:2], ("q0", "member(v_p,0)"))
+        for term, ghosts in (("loc(v_p, q0)", None), ("loc(block_of(v_p), q0 + 1)", None), ("loc(block_of(v_p), q1)", None), ("loc(member(v_p, 0), q0 + 1)", None),
+                             ("loc(member(v_p, 0), q1)", None), ("loc(member(v_p, q0), q0)", None), ("loc(member(block_of(v_p), 0), q0)", None), ("loc(member(loc(block_of(v_p), q0), 0), q0)", None),
                              ("loc(GB_g__0(), q0 + 1)", None), ("loc(GB_g__0(), q1)", None), ("hvq_m__1__a_pre(q0)", None), ("loc(block_of(v_p), q0)", {"hvq_m__1__a_pre"}), ("hvq_m__1__b_pre(q0)", {"hvq_m__1__a_pre"})):
             with self.subTest(term=term, wf=ghosts is not None):
                 self.assertIsNone(lv.parse_trigger_term(term, ["q0"], ghosts))
@@ -10550,7 +10553,10 @@ class UserQuantifierTermTests(unittest.TestCase):
     def test_a_ghost_name_is_the_method_a_ref_formal_and_a_state(self):
         self.assertEqual(lv.parse_ghost_name("hvq_f__1__p_a__0_pre", "f__1", {"p_a__0"}), ("p_a__0", "pre"))
         self.assertEqual(lv.parse_ghost_name("hvq_fnptr_ext_3__p_t__0_post", "fnptr_ext_3", {"p_t__0"}), ("p_t__0", "post"))
-        for name, method in (("hvq_f__1__p_a__0_m01_pre", "f__1"), ("hvq_f__1__p_a__0_r0_pre", "f__1"), ("hvq_f__1__p_b__1_pre", "f__1"), ("hvq_f__1__p_a__0", "f__1"),
+        # (record 0082 item 5: the root path of a member array)
+        self.assertEqual(lv.parse_ghost_name("hvq_f__1__p_a__0_r0_pre", "f__1", {"p_a__0"}), ("p_a__0", "pre"))
+        for name, method in (("hvq_f__1__p_a__0_m01_pre", "f__1"), ("hvq_f__1__p_a__0_r01_pre", "f__1"), ("hvq_f__1__p_a__0_r_pre", "f__1"), ("hvq_f__1__p_a__0_r0_m0_pre", "f__1"),
+                             ("hvq_f__1__p_b__1_r0_pre", "f__1"), ("hvq_f__1__p_b__1_pre", "f__1"), ("hvq_f__1__p_a__0", "f__1"),
                              ("hvq_g__1__p_a__0_pre", "f__1"), ("hva_f__1__p_a__0_pre", "f__1"), ("hvq_f__1__p_a__0_pre", "")):
             with self.subTest(name=name, method=method):
                 self.assertIsNone(lv.parse_ghost_name(name, method, {"p_a__0"}))
@@ -11864,7 +11870,10 @@ class LeafWfTests(unittest.TestCase):
         self.assertEqual(lv.parse_ghost_key("hvq_f__1__p_a__0_m1_pre", "f__1", formals), ("p_a__0", (1,), "pre"))
         self.assertEqual(lv.parse_ghost_key("hvq_f__1__p_a__0_m2_m10_post", "f__1", formals), ("p_a__0", (2, 10), "post"))
         self.assertEqual(lv.parse_ghost_key("hvq_f__1__p_a__0_pre", "f__1", formals), ("p_a__0", (), "pre"))
-        for name in ("hvq_f__1__p_a__0_m01_pre", "hvq_f__1__p_a__0_r0_pre", "hvq_f__1__p_a__0_m_pre", "hvq_f__1__p_b__1_m0_pre", "hvq_f__1__a_m0_pre", "hvq_f__1__p_a__0_m0"):
+        # (record 0082 item 5: the root path of a member array, the owner's answer to question 1986)
+        self.assertEqual(lv.parse_ghost_key("hvq_f__1__p_a__0_r0_pre", "f__1", formals).rpath, (0,))
+        for name in ("hvq_f__1__p_a__0_m01_pre", "hvq_f__1__p_a__0_r0_m0_pre", "hvq_f__1__p_a__0_r01_pre", "hvq_f__1__p_a__0_r_pre", "hvq_f__1__p_a__0_m_pre", "hvq_f__1__p_b__1_m0_pre",
+                     "hvq_f__1__a_m0_pre", "hvq_f__1__p_a__0_m0"):
             with self.subTest(name):
                 self.assertIsNone(lv.parse_ghost_key(name, "f__1", formals | {"a"}))
 
@@ -50027,6 +50036,340 @@ class GlobalArrayArgumentTests(unittest.TestCase):
         head = self.lines_with(lines, "method program_start()")[0]
         lines[head] = lines[head].replace("GB_g__0=struct_0_P", "GB_g__0=struct_9_Z")
         self.assertTrue(any(self.Q in p or "witness" in p for p in self.problems(lines, mp)))
+
+
+class MemberArrayArgumentTests(unittest.TestCase):
+    """Record 0082 items 6, 10 and 11 (Part F2): an array member of scalars as the pointer argument, its block `member(C, k)` the root, over the lowering's own text (testdata/fq/member_*: the VIR
+    self-test's `fqa_*` cases and member_pair, the tool's text).  Each twin changes one thing of a clean file and is refused."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "fq"
+    FILES = ("member_two", "member_pair", "member_keep", "member_loop", "member_loop_local", "member_check", "member_app_quantified", "member_app_loop", "member_global", "member_nested",
+             "member_ground_next", "member_ground_two", "member_audit", "block_app_frame", "block_mix", "block_old_chain",
+             "member_formal_frame", "member_ternary")
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    def lines_with(self, lines, *needles, without=()):
+        return [i for i, l in enumerate(lines) if all(n in l for n in needles) and not any(n in l for n in without)]
+
+    def twin(self, name, needles, old, new, fragment, without=()):
+        lines, mp = self.load(name)
+        n = self.lines_with(lines, *needles, without=without)[0]
+        self.assertIn(old, lines[n])
+        lines[n] = lines[n].replace(old, new, 1)
+        found = self.problems(lines, mp)
+        self.assertTrue(any(fragment in p for p in found), (old, new, [p[:300] for p in found]))
+
+    def dropped(self, name, needles, fragment, without=()):
+        lines, mp = self.load(name)
+        n = self.lines_with(lines, *needles, without=without)[0]
+        lines[n] = ""
+        found = self.problems(lines, mp)
+        self.assertTrue(any(fragment in p for p in found), (needles, [p[:300] for p in found]))
+
+    def test_the_lowerings_text_is_clean(self):
+        for name in self.FILES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(*self.load(name)), [])
+
+    ROW = ("requires forall q0", "{ loc(member(p_p__0, 1), q0) }")
+    OWN = "(offset_of(loc(member(p_p__0, 1), q0)) < (offset_of(loc(member(p_p__0, 1), 0)) + 3)))"
+
+    def test_a_site_test_over_part_of_a_member_array_is_refused(self):
+        frag = "not over the whole array"
+        self.twin("member_two", self.ROW, "(offset_of(loc(member(p_p__0, 1), 0)) + 3)", "(offset_of(loc(member(p_p__0, 1), 0)) + 2)", frag)
+        self.twin("member_two", self.ROW, "(offset_of(loc(member(p_p__0, 1), 0)) + 3)", "(offset_of(loc(member(p_p__0, 1), 0)) + 4)", frag)
+        self.twin("member_two", self.ROW, "(offset_of(loc(member(p_p__0, 1), 0)) <= offset_of(loc(member(p_p__0, 1), q0)))",
+                  "((offset_of(loc(member(p_p__0, 1), 0)) + 1) <= offset_of(loc(member(p_p__0, 1), q0)))", frag)
+        self.twin("member_two", self.ROW, "== block_of(loc(member(p_p__0, 1), 0))) && (offset_of(loc(member(p_p__0, 1), 0)) <= offset_of(loc(member(p_p__0, 1), q0)))) && ",
+                  "== block_of(loc(member(p_p__0, 1), 0))) && ", frag)
+
+    def test_a_read_chain_holds_the_member_arrays_own_test(self):
+        own = ("(block_of(loc(member(p_p__0, 1), q0)) == block_of(loc(member(p_p__0, 1), 0))) && (offset_of(loc(member(p_p__0, 1), 0)) <= offset_of(loc(member(p_p__0, 1), q0)))) && "
+               "(offset_of(loc(member(p_p__0, 1), q0)) < (offset_of(loc(member(p_p__0, 1), 0)) + 3)))")
+        other = own.replace("loc(member(p_p__0, 1), 0)", "loc(member(loc(member(p_p__0, 0), 0), 0), 0)")
+        self.twin("member_two", self.ROW, own, other, "reads the dummy for a held element")
+        # (a test against a block whose count nothing states)
+        self.twin("member_two", self.ROW, "== block_of(loc(member(p_p__0, 1), 0))", "== block_of(loc(member(p_p__0, 2), 0))", "is not stated")
+
+    def test_a_read_at_another_slot_or_array_is_refused(self):
+        for new in ("loc(member(p_p__0, 1), q0 + 1).v_int", "loc(member(p_p__0, 2), q0).v_int", "loc(member(p_zz__97, 1), q0).v_int", "loc(block_of(p_p__0), q0).v_int"):
+            with self.subTest(new):
+                self.twin("member_two", self.ROW, "? loc(member(p_p__0, 1), q0).v_int", f"? {new}", "trigger term")
+        self.twin("member_pair", ("requires forall q0: Int, q1: Int",), "? loc(member(p_p__0, 1), q0).v_int", "? loc(member(p_p__0, 2), q0).v_int", "trigger term")
+
+    def test_a_trigger_over_another_array_is_refused(self):
+        self.twin("member_two", self.ROW, "{ loc(member(p_p__0, 1), q0) }", "{ loc(member(p_p__0, 2), q0) }", "trigger term")
+        self.twin("member_two", self.ROW, "{ loc(member(p_p__0, 1), q0) }", "{ loc(member(p_p__0, 7), q0) }", "trigger term")
+
+    def test_the_index_over_a_member_array_is_the_bound_variable(self):
+        self.twin("member_two", self.ROW, "(((-2147483648) <= q0) && (q0 <= 2147483647))",
+                  "(((-2147483648) <= (q0 - offset_of(loc(member(p_p__0, 1), 0)))) && ((q0 - offset_of(loc(member(p_p__0, 1), 0))) <= 2147483647))", "not an index the lowering writes")
+
+    def test_the_bound_of_an_element_is_the_arrays_count(self):
+        row = ("assert forall q0", "(!((q0 < 0) || (len(member(v_s__0, 1)) <= q0)))")
+        for new in ("(!((q0 < 0) || (4 <= q0)))", "(!((q0 < 0) || (2 <= q0)))", "(!((q0 < 0) || (len(member(v_s__0, 0)) <= q0)))"):
+            with self.subTest(new):
+                self.twin("member_check", row, "(!((q0 < 0) || (len(member(v_s__0, 1)) <= q0)))", new, "not the count of the member array")
+
+    def test_a_member_array_of_a_local_stands_in_no_contract(self):
+        lines, mp = self.load("member_two")
+        n = self.lines_with(lines, *self.ROW)[0]
+        lines[n] = lines[n].replace("loc(member(p_p__0, 1), q0)", "loc(member(v_p__0, 1), q0)")
+        found = self.problems(lines, mp)
+        self.assertTrue(any("a contract names a member array of a parameter or of a global structure" in p for p in found), [p[:200] for p in found])
+
+    def test_a_member_array_of_structures_has_no_leaf_receiver(self):
+        self.assertIsNone(lv.parse_trigger_term("loc(member(loc(member(p_p__0, 1), q0), 0), 0)", ["q0"], None))
+        self.assertEqual(lv.parse_trigger_term("loc(member(loc(member(p_p__0, 0), 0), 1), q0)", ["q0"], None)[:2], ("q0", "member(loc(member(p_p__0,0),0),1)"))
+        for term in ("loc(member(p_p__0, q0), q0)", "loc(member(block_of(p_p__0), 1), q0)", "loc(member(p_p__0, 1), q0 + 1)", "loc(member(loc(block_of(p_p__0), q0), 1), q0)",
+                     "loc(member(loc(member(p_p__0, 0), 1), 1), q0)"):
+            with self.subTest(term):
+                self.assertIsNone(lv.parse_trigger_term(term, ["q0"], None))
+
+    # --- `f__wf`
+    def ctx(self, ghosts, atoms, formals=("p_p__0",), pf=()):
+        return lv.WfContext({g: "Int" for g in ghosts}, frozenset((*formals, "hv_e0_pre", "hv_e0_post", "hv_0_pre")), [], "f_f__0", ref_formals=frozenset(formals), member_atoms=list(atoms))
+
+    def atom(self, block, clause="requires", count="3", amount="amt_0", kind="range", offset="0"):
+        return lv.RangeAtom(clause, kind, block, "v_int", amount, count if kind == "range" else None, None, offset)
+
+    def fact_twins(self, ghosts, atoms, good, bad, formals=("p_p__0",)):
+        ctx = self.ctx(ghosts, atoms, formals)
+        self.assertIsNone(lv.wf_fact_verdict(good, ctx), good)
+        for label, (text, fragment) in bad.items():
+            with self.subTest(label):
+                why = lv.wf_fact_verdict(text, ctx)
+                self.assertIsNotNone(why, text)
+                self.assertIn(fragment, why)
+
+    def test_a_keep_fact_of_a_member_array_is_over_its_rows_from_slot_0(self):
+        a = "hvq_f_f__0__p_p__0_r1_"
+        rows = [self.atom("member(p_p__0,1)"), self.atom("member(p_p__0,1)", "ensures")]
+        keep = f"forall s: Int :: {{ {a}post(s) }} {{ {a}pre(s) }} ((0 <= s) && (s < 3)) ==> ({a}post(s) == {a}pre(s))"
+        b = "hvq_f_f__0__p_p__0_r2_"
+        self.fact_twins([f"{a}pre", f"{a}post", f"{b}pre"], rows, keep, {
+            "one slot more": (keep.replace("s < 3", "s < 4"), "keep-its-value fact of a global array, or of a member array"),
+            "from slot 1": (keep.replace("0 <= s", "1 <= s"), "keep-its-value fact of a global array, or of a member array"),
+            "another member's pre state": (keep.replace(f"{a}pre(s))", f"{b}pre(s))").replace(f"{{ {a}pre(s) }}", f"{{ {b}pre(s) }}"), "ONE member array")})
+        only_cell = [self.atom("member(p_p__0,1)", kind="cell"), self.atom("member(p_p__0,1)", "ensures", kind="cell")]
+        self.assertIn("keep-its-value fact", lv.wf_fact_verdict(keep, self.ctx([f"{a}pre", f"{a}post"], only_cell)))
+
+    def test_a_member_arrays_ghost_is_tied_to_an_element_reads_scalar_at_its_slot_and_to_no_other_ghost(self):
+        a, b, f = "hvq_f_f__0__p_p__0_r1_pre", "hvq_f_f__0__p_p__0_r2_pre", "hvq_f_f__0__p_q__1_pre"
+        rows = [self.atom("member(p_p__0,1)"), self.atom("member(p_p__0,2)")]
+        self.fact_twins([a, b, f], rows, f"{a}(2) == hv_e0_pre", {
+            "a pointer's slot": (f"{a}(offset_of(p_p__0) + 2) == hv_e0_pre", "from 0"),
+            "a formal's own place": (f"{a}(2) == hv_0_pre", "element read's scalar ghost"),
+            "the other state": (f"{a}(2) == hv_e0_post", "ONE state"),
+            "two member arrays": (f"block_of(p_p__0) == block_of(p_q__1) ==> forall s: Int :: {{ {a}(s) }} {{ {b}(s) }} {a}(s) == {b}(s)", "related to no other ghost"),
+            "a member array and a formal": (f"block_of(p_p__0) == block_of(p_q__1) ==> forall s: Int :: {{ {a}(s) }} {{ {f}(s) }} {a}(s) == {f}(s)", "related to no other ghost")},
+            formals=("p_p__0", "p_q__1"))
+
+    def test_a_framing_row_of_a_member_array_is_the_exact_test_of_the_slot(self):
+        row = ("assert", "{ hvq_f_f__0__p_p__0_r1_pre(q0) }", "block_of(loc(member(p_p__0, 1), q0))")
+        site = "(offset_of(loc(member(p_p__0, 1), q0)) < (offset_of(loc(member(p_p__0, 1), 0)) + 3))"
+        for new in ("(offset_of(loc(member(p_p__0, 1), q0)) < (offset_of(loc(member(p_p__0, 1), 0)) + 4))", "(0 <= offset_of(loc(member(p_p__0, 1), q0)))"):
+            with self.subTest(new):
+                self.twin("member_keep", row, site, new, "is not the test of the slot")
+        self.twin("member_keep", row, "(loc(member(p_p__0, 0), 0) == loc(member(p_p__0, 1), q0))", "(loc(member(p_p__0, 2), 0) == loc(member(p_p__0, 1), q0))", "is not the test of the slot")
+        self.twin("member_keep", row, "{ hvq_f_f__0__p_p__0_r1_pre(q0) }", "{ hvq_f_f__0__p_p__0_r2_pre(q0) }", self.Q)
+
+    Q = "decision 0061"
+
+    def test_a_ghost_of_a_root_path_is_the_method_a_formal_and_one_kind_of_steps(self):
+        formals = {"p_p__0", "GB_gs__0"}
+        key = lv.parse_ghost_key("hvq_f__1__p_p__0_r1_pre", "f__1", formals)
+        self.assertEqual((key.root, key.path, key.state, key.rpath), ("p_p__0", (), "pre", (1,)))
+        self.assertEqual(lv.parse_ghost_key("hvq_f__1__GB_gs__0_r0_r2_post", "f__1", formals).rpath, (0, 2))
+        self.assertNotEqual(key, lv.parse_ghost_key("hvq_f__1__p_p__0_r2_pre", "f__1", formals))
+        self.assertNotEqual(key, lv.parse_ghost_key("hvq_f__1__p_p__0_pre", "f__1", formals))
+        for name in ("hvq_f__1__p_p__0_r01_pre", "hvq_f__1__p_p__0_r_pre", "hvq_f__1__p_p__0_r1_m0_pre", "hvq_f__1__p_p__0_m0_r1_pre", "hvq_f__1__p_q__1_r1_pre", "hvq_f__1__p_p__0_r1"):
+            with self.subTest(name):
+                self.assertIsNone(lv.parse_ghost_key(name, "f__1", formals))
+
+    def test_the_keep_fact_of_an_application_takes_no_member_or_global_argument(self):
+        pf = lv.PfInfo("pf_g__0", (("p_a__0", "Ref"),), "Int", (), (), atoms=(("p_a__0", "3", "v_int"),))
+        ctx = lv.WfContext({"hva_f_f__0__pf_g__0_pre": "Int", "hva_f_f__0__pf_g__0_post": "Int"}, frozenset({"p_p__0"}), [], "f_f__0", {"pf_g__0": pf})
+        for arg in ("loc(member(p_p__0, 1), 0)", "loc(GB_g__0(), 0)"):
+            with self.subTest(arg):
+                why = lv.hva_fact_problem(f"(block_of(p_p__0) == block_of(p_p__0)) ==> (hva_f_f__0__pf_g__0_post({arg}) == hva_f_f__0__pf_g__0_pre({arg}))", ctx)
+                self.assertIsNotNone(why)
+
+    # --- loops and `check`s
+    def test_a_loops_framing_row_is_a_test_against_a_place_of_that_loop(self):
+        row = ("assert ((v_i__1 >= 0)", "block_of(t__0)")
+        self.twin("member_loop", row, "(offset_of(loc(member(v_p__0, 1), q0)) < (offset_of(t__0) + 3))", "(offset_of(loc(member(v_p__0, 1), q0)) < (offset_of(t__0) + 2))", "is not the test of the slot against a place")
+        self.twin("member_loop", row, "(loc(member(v_p__0, 1), q0) == loc(member(p_p__0, 0), 0))", "(loc(member(v_p__0, 1), q0) == loc(member(p_p__0, 2), 0))", "is not the test of the slot against a place")
+        self.twin("member_loop", row, "block_of(loc(member(v_p__0, 1), q0)) == block_of(t__0)", "block_of(loc(member(v_p__0, 1), q0)) == block_of(t__1)", "is not the test of the slot against a place")
+
+    def test_a_loops_clause_holds_every_test_its_framing_row_asserts(self):
+        row = ("invariant forall q0",)
+        self.twin("member_loop", row, "((loc(member(v_p__0, 1), q0) == loc(member(p_p__0, 0), 0)) && (kv_p_p__0_m0__0 > none)) ? loc(member(v_p__0, 1), q0).v_int : ", "",
+                  "without the test")
+
+    def test_the_rows_of_a_loop_over_a_member_array_are_asked_for(self):
+        self.dropped("member_loop", ("invariant ((v_i__1", "==> (!((q0 < 0) || (3 <= q0))))"), "bound line")
+        self.dropped("member_loop", ("invariant ((v_i__1", "d_int", "==> (((loc"), "flag line")
+        self.dropped("member_loop", ("assert ((v_i__1", "block_of(t__0)", "kv_p_p__0_m0__0"), "framing row")
+        self.dropped("member_loop_local", ("invariant ((v_i__1", "==> (!((q0 < 0) || (3 <= q0))))"), "bound line")
+
+    def test_a_loop_prior_reads_memory_only_where_it_is_a_clause_of_the_loop(self):
+        lines, mp = self.load("loop_prior_memory")
+        self.assertEqual(self.problems(lines, mp), [])
+        n = self.lines_with(lines, "assert (((", "forall q0", "t__0")[0]
+        self.assertIn(" == 0) ? 1 : 0)", lines[n])
+        lines[n] = lines[n].replace(" == 0) ? 1 : 0)", " == 1) ? 1 : 0)", 1)
+        found = self.problems(lines, mp)
+        self.assertTrue(any("reads the heap" in p for p in found), [p[:200] for p in found])
+
+    def test_the_flag_row_of_a_check_over_a_member_array_is_asked_for(self):
+        self.dropped("member_check", ("assert forall q0", "==> loc(member(v_s__0, 1), q0).d_int"), "flag row")
+
+    def test_the_bound_row_of_a_check_over_a_member_array_is_asked_for(self):
+        self.dropped("member_check", ("assert forall q0", "(len(member(v_s__0, 1)) <= q0)))"), "asserts its bound")
+
+    def test_a_check_over_a_member_array_marks_both_fields(self):
+        self.twin("member_check", ("assert forall q0", "acc(loc(member(v_s__0, 1), q0).d_int, wildcard)"), "acc(loc(member(v_s__0, 1), q0).d_int", "acc(loc(member(v_s__0, 0), q0).d_int", self.Q)
+
+    # --- applications
+    def test_the_callees_clause_at_a_member_array_is_its_own(self):
+        row = ("requires ((", "forall q0", "pf_")
+        self.twin("member_app_quantified", row, "q0).v_int : 0)) >= 0)", "q0).v_int : 0)) >= 1)", "the quantified clause of the `requires`")
+
+    # --- Audit ML of the block root
+    def test_a_framing_row_behind_an_application_is_judged_as_any_other(self):
+        for name, ghost, slot, first, hi in (("block_app_frame", "hvq_f_past__1__GB_g__0_pre(q0)", "loc(GB_g__0(), q0)", None, "4"),
+                                             ("member_audit", "hvq_f_behind__1__p_q__0_r0_pre(q0)", "loc(member(p_q__0, 0), q0)", "loc(member(p_q__0, 0), 0)", None)):
+            test = (f"(((block_of({slot}) == GB_g__0()) && (0 <= offset_of({slot}))) && (offset_of({slot}) < {hi}))" if first is None else
+                    f"(((block_of({slot}) == block_of({first})) && (offset_of({first}) <= offset_of({slot}))) && (offset_of({slot}) < (offset_of({first}) + 4)))")
+            other = test.replace("== GB_g__0()", "== GB_h__1()") if first is None else test.replace("(p_q__0, 0), 0)", "(p_q__0, 1), 0)")
+            for label, new in (("without its interval", f"(block_of({slot}) == {'GB_g__0()' if first is None else f'block_of({first})'})"), ("against another block", other),
+                               ("a tautology", f"(block_of({slot}) == block_of({slot}))")):
+                with self.subTest(name=name, plant=label):
+                    lines, mp = self.load(name)
+                    n = self.lines_with(lines, "assert", "hva_", "{ " + ghost + " }")[0]
+                    self.assertIn(test, lines[n])
+                    lines[n] = lines[n].replace(test, new)
+                    self.assertTrue(any("framing row" in p or "not over the whole array" in p or "`f__wf`" in p for p in self.problems(lines, mp)))
+
+    def test_each_read_chain_of_a_block_holds_an_own_test(self):
+        lines, mp = self.load("block_old_chain")
+        n = self.lines_with(lines, "ensures forall q0", "old(loc(GB_g__0(), q0)")[0]
+        lines[n] = lines[n].replace("== GB_g__0()", "== GB_h__9()", 1)
+        self.assertTrue(any("reads the dummy" in p for p in self.problems(lines, mp)))
+
+    def test_each_read_chain_of_a_member_array_holds_an_own_test(self):
+        own = "block_of(loc(member(p_q__0, 0), q0)) == block_of(loc(member(p_q__0, 0), 0))"
+        row = ("ensures forall q0", "old(loc(member(p_q__0, 0), q0).v_int)")
+        lines, mp = self.load("member_audit")
+        n = self.lines_with(lines, *row)[0]
+        parts = lines[n].split(own)
+        self.assertEqual(len(parts), 3, lines[n][:300])  # two chains over the slot, the old read's and the current one's
+        for k in (1, 2):
+            with self.subTest(chain=k):
+                lines, mp = self.load("member_audit")
+                other = "block_of(loc(member(p_q__0, 0), q0)) == block_of(loc(member(p_q__0, 1), 0))"
+                lines[n] = own.join(parts[:k]) + other + own.join(parts[k:])
+                self.assertTrue(any("reads the dummy" in p or "not over the whole array" in p for p in self.problems(lines, mp)), k)
+
+    def test_a_formals_class_first_and_a_blocks_second_is_read(self):
+        for name in ("block_mix", "member_audit"):
+            with self.subTest(name):
+                self.assertEqual(self.problems(*self.load(name)), [])
+        self.twin("block_mix", ("requires forall q0: Int, q1: Int", "{ loc(block_of(p_p__0), q0), loc(GB_g__0(), q1) }"), "(q1 == (q0 - offset_of(p_p__0)))", "(q1 == ((q0 - offset_of(p_p__0)) + q0))", "the tie of `q1`")
+        self.twin("member_audit", ("requires forall q0: Int, q1: Int", "{ loc(block_of(p_p__1), q0), loc(member(p_q__0, 0), q1) }"), "(q1 == (q0 - offset_of(p_p__1)))", "(q1 == (q0 - offset_of(p_q__0)))", self.Q)
+
+    def test_the_end_of_a_callees_part_at_an_array_is_its_count(self):
+        for name, slot, count in (("block_app_quantified", "loc(GB_g__0(), 0)", 4), ("member_app_quantified", "loc(member(p_p__0, 1), 0)", 3)):
+            with self.subTest(name):
+                lines, mp = self.load(name)
+                end = f"<= (offset_of({slot}) + {count}))"
+                n = self.lines_with(lines, end, "forall q0")[0]
+                lines[n] = lines[n].replace(end, f"<= (offset_of({slot}) + {count + 1}))", 1)
+                self.assertTrue(any("not at the array's end" in p or "not over the whole array" in p for p in self.problems(lines, mp)))
+
+    def test_a_member_arrays_site_in_a_formals_framing_row_is_the_whole_array(self):
+        row = ("assert", "{ hvq_f_past__1__p_q__1_pre(q0) }")
+        end = "(offset_of(loc(block_of(p_q__1), q0)) < (offset_of(loc(member(p_p__0, 1), 0)) + 4))"
+        start = "(offset_of(loc(member(p_p__0, 1), 0)) <= offset_of(loc(block_of(p_q__1), q0)))"
+        for old, new in ((end, end.replace("+ 4", "+ 5")), (end, "true"), (start, "true")):
+            with self.subTest(new=new):
+                self.twin("member_formal_frame", row, old, new, "not over the whole array")
+
+    def test_the_programs_own_lines_of_a_ternary_clause_are_the_clauses(self):
+        self.assertEqual(self.problems(*self.load("member_ternary")), [])
+        self.dropped("member_ternary", ("invariant", "forall q0", ".d_int"), "flag line")
+
+    def test_an_applications_obligation_line_is_told_by_the_maps_message(self):
+        # (the clause's own flag line, mapped with an application's words, is no line of the clause: its flag line is then missed)
+        lines, mp = self.load("member_ternary")
+        flags = {str(n + 1) for n in self.lines_with(lines, "invariant", "forall q0", ".d_int")}
+        entries = [e.split("\t") for e in mp.split("\n") if e]
+        self.assertTrue(any(e[0] in flags for e in entries))
+        other = "\n".join("\t".join(e if e[0] not in flags else [*e[:6], "this loop invariant calls `nn`, which reads an element of `s.a` before it is initialized", *e[7:]]) for e in entries) + "\n"
+        self.assertTrue(any("flag line" in p for p in self.problems(lines, other)))
+
+    # --- the ground line of a member array that no atom of a state holds
+    FRAG = "a ground term of a member array is"
+
+    def ground_lines(self):
+        lines, mp = self.load("member_ground_next")
+        return lines, mp, self.lines_with(lines, "assert block_of(loc(member(")[0]
+
+    def test_the_ground_line_of_a_member_array_stands_directly_before_the_row_of_its_quantifier(self):
+        lines, mp, n = self.ground_lines()
+        self.assertEqual(self.problems(lines, mp), [])
+        line = "assert block_of(loc(member(p_p__0, 0), 1)) == member(p_p__0, 0)"
+        self.assertEqual(lines[n].strip(), line)
+        for label, new in (("another array on both sides", line.replace("(p_p__0, 0)", "(p_p__0, 1)")), ("two blocks", line.replace("== member(p_p__0, 0)", "== member(p_p__0, 1)")),
+                           ("an array of no known count", line.replace("(p_p__0, 0)", "(p_p__0, 7)")), ("a slot that is no literal", line.replace("(p_p__0, 0), 1)", "(p_p__0, 0), j)")),
+                           ("assumed", line.replace("assert ", "assume ")), ("exhaled", line.replace("assert ", "exhale ")), ("a permission of the slot", "assert perm(loc(member(p_p__0, 0), 1).v_int) >= none")):
+            with self.subTest(label):
+                out = list(lines)
+                out[n] = "  " + new
+                self.assertTrue(any(self.FRAG in p for p in self.problems(out, mp)), new)
+        # behind the row it stands before, and before a row that states no quantifier over its array
+        for moved in (n + 1, n - 1):
+            with self.subTest(moved=moved - n):
+                out = list(lines)
+                out[n], out[moved] = out[moved], out[n]
+                self.assertTrue(any(self.FRAG in p for p in self.problems(out, mp)), out[moved])
+
+    def test_two_ground_lines_stand_before_one_row(self):
+        lines, mp = self.load("member_ground_two")
+        self.assertEqual(self.problems(lines, mp), [])
+        self.assertEqual(len(self.lines_with(lines, "assert block_of(loc(member(")), 2)
+
+    def test_the_ground_line_is_mapped_internal_with_its_message(self):
+        lines, mp, n = self.ground_lines()
+        for old, new in (("\tinternal\t", "\tpostcondition\t"), ("a ground term for the array member", "a ground term for another member")):
+            with self.subTest(new):
+                entries = [e.replace(old, new) if e.startswith(f"{n + 1}\t") else e for e in mp.split("\n")]
+                self.assertNotEqual(entries, mp.split("\n"))
+                self.assertTrue(any(self.FRAG in p for p in self.problems(lines, "\n".join(entries))))
+
+    def test_the_ground_line_is_in_no_contract(self):
+        lines, mp, n = self.ground_lines()
+        at = self.lines_with(lines, "requires forall k")[0]
+        lines[at] = "  requires " + lines[n].strip()[len("assert "):]
+        self.assertTrue(any(self.FRAG in p for p in self.problems(lines, mp)))
+
+    # --- the framing rows of a block root's ghosts in `f__wf`
+    def test_each_ghost_of_a_block_root_has_a_framing_row(self):
+        frag = "has no framing row for"
+        self.dropped("member_keep", ("assert", "{ hvq_f_f__0__p_p__0_r1_pre(q0) }"), frag)
+        self.dropped("member_keep", ("assert", "{ hvq_f_f__0__p_p__0_r1_post(q0) }"), frag)
+        for name, needle in (("block_struct", "{ hvq_f_f__0__GB_g__0_m0_pre(q0) }"), ("block_keep", "{ hvq_f_f__0__GB_g__0_post(q0) }")):
+            with self.subTest(name):
+                lines, mp = self.load(name)
+                for n in self.lines_with(lines, "assert", needle):
+                    lines[n] = ""
+                self.assertTrue(any(frag in p for p in self.problems(lines, mp)), name)
 
 
 if __name__ == "__main__":

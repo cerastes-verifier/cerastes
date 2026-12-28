@@ -1,0 +1,63 @@
+30	not.wellformed	internal	pm/l7.c	8	20	internal check: well-formedness of the contract of `same`
+31	not.wellformed	internal	pm/l7.c	8	20	internal check: well-formedness of the contract of `same`
+32	not.wellformed	internal	pm/l7.c	8	20	internal check: well-formedness of the contract of `same`
+33	not.wellformed	internal	pm/l7.c	8	20	internal check: well-formedness of the contract of `same`
+34	not.wellformed	internal	pm/l7.c	8	20	internal check: well-formedness of the contract of `same`
+35	not.wellformed	internal	pm/l7.c	8	20	internal check: well-formedness of the contract of `same`
+36	not.wellformed	internal	pm/l7.c	8	20	internal check: well-formedness of the contract of `same`
+37	not.wellformed	internal	pm/l7.c	8	20	internal check: well-formedness of the contract of `same`
+38	postcondition.violated	postcondition	pm/l7.c	8	145	`same` may return a value that its postcondition does not allow	pm/l7.c:8:this is the postcondition
+38	not.wellformed	internal	pm/l7.c	8	20	internal check: well-formedness of the contract of `same`
+46	not.wellformed	internal	pm/l7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+46	postcondition.violated	internal	pm/l7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+47	not.wellformed	internal	pm/l7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+47	postcondition.violated	internal	pm/l7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+48	not.wellformed	internal	pm/l7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+48	postcondition.violated	internal	pm/l7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+49	not.wellformed	internal	pm/l7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+49	postcondition.violated	internal	pm/l7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+50	not.wellformed	internal	pm/l7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+50	postcondition.violated	internal	pm/l7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+51	not.wellformed	internal	pm/l7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+51	postcondition.violated	internal	pm/l7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+52	not.wellformed	internal	pm/l7.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+52	postcondition.violated	internal	pm/l7.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+57	not.wellformed	internal	pm/l7.c	9	6	internal check: well-formedness of the contract of `past`
+58	not.wellformed	internal	pm/l7.c	9	6	internal check: well-formedness of the contract of `past`
+59	not.wellformed	internal	pm/l7.c	9	6	internal check: well-formedness of the contract of `past`
+60	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+61	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+62	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+63	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+64	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+65	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+66	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+67	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+68	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+69	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+70	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+71	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+72	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+73	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+74	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+75	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+76	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+77	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+78	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+79	not.wellformed	internal	pm/l7.c	10	5	internal check: well-formedness of the contract of `past`
+88	assert.failed	lifetime	pm/l7.c	12	9	uses `p` after the object it points to may have ended
+89	assert.failed	lifetime	pm/l7.c	13	9	uses `q` after the object it points to may have ended
+95	not.wellformed	internal	pm/l7.c	8	20	internal check: well-formedness of the contract of `same (well-formedness)`
+96	not.wellformed	internal	pm/l7.c	8	20	internal check: well-formedness of the contract of `same (well-formedness)`
+110	not.wellformed	internal	pm/l7.c	9	6	internal check: well-formedness of the contract of `past (well-formedness)`
+111	not.wellformed	internal	pm/l7.c	9	6	internal check: well-formedness of the contract of `past (well-formedness)`
+112	not.wellformed	internal	pm/l7.c	9	6	internal check: well-formedness of the contract of `past (well-formedness)`
+113	not.wellformed	internal	pm/l7.c	9	6	internal check: well-formedness of the contract of `past (well-formedness)`
+116	assert.failed	permission	pm/l7.c	10	49	the contract of `past` calls `same`, which reads `(&p->a)[0..1)`, without owning it	pm/l7.c:8:this is the `reads` of `same`
+117	assert.failed	internal	pm/l7.c	10	49	internal check: an argument of the application of `same` is a value of its parameter's type
+118	assert.failed	internal	pm/l7.c	10	49	internal check: an argument of the application of `same` is a value of its parameter's type
+119	assert.failed	precondition	pm/l7.c	10	49	the contract of `past` calls `same`, whose `requires` may not hold: `(&p->a)[0..1)` needs a pointer that is not null and a count that is not negative and within the object	pm/l7.c:8:this is the `reads` of `same`
+120	assert.failed	precondition	pm/l7.c	10	49	the contract of `past` calls `same`, whose `requires` may not hold: `(&p->a)[0..1)` needs a pointer that is not null and a count that is not negative and within the object	pm/l7.c:8:this is the `reads` of `same`
+121	assert.failed	precondition	pm/l7.c	10	49	the contract of `past` calls `same`, whose `requires` may not hold: `(&p->a)[0..1)` needs a pointer that is not null and a count that is not negative and within the object	pm/l7.c:8:this is the `reads` of `same`
+122	assert.failed	precondition	pm/l7.c	10	49	the contract of `past` calls `same`, whose `requires` may not hold: `(&p->a)[0..1)` needs a pointer that is not null and a count that is not negative and within the object	pm/l7.c:8:this is the `reads` of `same`
+123	assert.failed	permission	pm/l7.c	10	77	in `nn`: the contract of `past` reads `a[i]` without owning it	pm/l7.c:6:this is the operation in `nn`

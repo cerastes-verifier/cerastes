@@ -1,0 +1,98 @@
+30	not.wellformed	internal	pm/tern.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `S`
+30	postcondition.violated	internal	pm/tern.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `S`
+31	not.wellformed	internal	pm/tern.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `S`
+31	postcondition.violated	internal	pm/tern.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `S`
+32	not.wellformed	internal	pm/tern.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `S`
+32	postcondition.violated	internal	pm/tern.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `S`
+33	not.wellformed	internal	pm/tern.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `S`
+33	postcondition.violated	internal	pm/tern.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `S`
+34	not.wellformed	internal	pm/tern.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `S`
+34	postcondition.violated	internal	pm/tern.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `S`
+35	not.wellformed	internal	pm/tern.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `S`
+35	postcondition.violated	internal	pm/tern.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `S`
+36	not.wellformed	internal	pm/tern.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `S`
+36	postcondition.violated	internal	pm/tern.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `S`
+37	not.wellformed	internal	pm/tern.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `S`
+37	postcondition.violated	internal	pm/tern.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `S`
+38	not.wellformed	internal	pm/tern.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `S`
+38	postcondition.violated	internal	pm/tern.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `S`
+39	not.wellformed	internal	pm/tern.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `S`
+39	postcondition.violated	internal	pm/tern.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `S`
+44	not.wellformed	internal	pm/tern.c	8	5	internal check: well-formedness of the contract of `two`
+44	postcondition.violated	internal	pm/tern.c	8	5	internal check: Silicon's own check of the postcondition of `two`
+65	call.precondition	internal	pm/tern.c	10	12	internal check: Silicon's own check of the allocation of `s`
+66	assert.failed	out-of-bounds	pm/tern.c	10	18	writes `s.a[0]`, whose index may be outside `s.a`
+68	assert.failed	permission	pm/tern.c	10	18	writes `s.a[0]` without owning it: a callee may have kept its object
+71	assert.failed	out-of-bounds	pm/tern.c	10	21	writes `s.a[1]`, whose index may be outside `s.a`
+73	assert.failed	permission	pm/tern.c	10	21	writes `s.a[1]` without owning it: a callee may have kept its object
+76	assert.failed	out-of-bounds	pm/tern.c	10	24	writes `s.a[2]`, whose index may be outside `s.a`
+78	assert.failed	permission	pm/tern.c	10	24	writes `s.a[2]` without owning it: a callee may have kept its object
+81	assert.failed	out-of-bounds	pm/tern.c	10	27	writes `s.a[3]`, whose index may be outside `s.a`
+83	assert.failed	permission	pm/tern.c	10	27	writes `s.a[3]` without owning it: a callee may have kept its object
+86	assert.failed	out-of-bounds	pm/tern.c	10	32	writes `s.b[0]`, whose index may be outside `s.b`
+88	assert.failed	permission	pm/tern.c	10	32	writes `s.b[0]` without owning it: a callee may have kept its object
+91	assert.failed	out-of-bounds	pm/tern.c	10	35	writes `s.b[1]`, whose index may be outside `s.b`
+93	assert.failed	permission	pm/tern.c	10	35	writes `s.b[1]` without owning it: a callee may have kept its object
+96	assert.failed	out-of-bounds	pm/tern.c	10	38	writes `s.b[2]`, whose index may be outside `s.b`
+98	assert.failed	permission	pm/tern.c	10	38	writes `s.b[2]` without owning it: a callee may have kept its object
+101	assert.failed	out-of-bounds	pm/tern.c	10	41	writes `s.b[3]`, whose index may be outside `s.b`
+103	assert.failed	permission	pm/tern.c	10	41	writes `s.b[3]` without owning it: a callee may have kept its object
+109	assert.failed[insufficient.permission]	permission	pm/tern.c	15	3	this loop begins without the permission to every element of `s.a`
+110	assert.failed[insufficient.permission]	permission	pm/tern.c	15	3	this loop begins without the permission to every element of `s.a`
+112	assert.failed[insufficient.permission]	permission	pm/tern.c	15	3	this loop begins without the permission to every element of `s.b`
+113	assert.failed[insufficient.permission]	permission	pm/tern.c	15	3	this loop begins without the permission to every element of `s.b`
+114	assert.failed	permission	pm/tern.c	13	39	in `nn`: this loop invariant reads `a[i]`, which this loop does not hold	pm/tern.c:6:this is the operation in `nn`
+117	invariant.not.established	internal	pm/tern.c	12	5	internal check: automatic range invariant of `k`
+117	invariant.not.preserved	internal	pm/tern.c	12	5	internal check: automatic range invariant of `k`
+118	invariant.not.established	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.preserved	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.established	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.preserved	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.established	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.preserved	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.established	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.preserved	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.established	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.preserved	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.established	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.preserved	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.established	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.preserved	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.established	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.preserved	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.established	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.preserved	internal	pm/tern.c	12	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.established	invariant-entry	pm/tern.c	12	5	this loop invariant may not hold on entry
+127	invariant.not.preserved	invariant-preserved	pm/tern.c	12	5	this loop invariant may not be preserved by an iteration
+128	invariant.not.established	out-of-bounds	pm/tern.c	13	39	in `nn`: this loop invariant reads `a[i]`, whose index may be outside `&s.a`	pm/tern.c:6:this is the operation in `nn`
+128	invariant.not.preserved	out-of-bounds	pm/tern.c	13	39	in `nn`: this loop invariant reads `a[i]`, whose index may be outside `&s.a`	pm/tern.c:6:this is the operation in `nn`
+129	invariant.not.established	uninitialized	pm/tern.c	13	39	in `nn`: this loop invariant reads `a[i]` before it is given a value	pm/tern.c:6:this is the operation in `nn`
+129	invariant.not.preserved	uninitialized	pm/tern.c	13	39	in `nn`: this loop invariant reads `a[i]` before it is given a value	pm/tern.c:6:this is the operation in `nn`
+130	invariant.not.established	invariant-entry	pm/tern.c	13	5	this loop invariant may not hold on entry
+130	invariant.not.preserved	invariant-preserved	pm/tern.c	13	5	this loop invariant may not be preserved by an iteration
+131	invariant.not.established	overflow	pm/tern.c	14	26	signed `int` subtraction may overflow
+131	invariant.not.preserved	overflow	pm/tern.c	14	26	signed `int` subtraction may overflow
+132	termination.failed	termination	pm/tern.c	14	5	the measure of this loop may not decrease, or may not be bounded below by zero
+134	assert.failed	out-of-bounds	pm/tern.c	17	12	writes `s.a[k]`, whose index may be outside `s.a`
+136	assert.failed	permission	pm/tern.c	17	12	writes `s.a[k]` without owning it: a callee may have kept its object
+139	assert.failed	overflow	pm/tern.c	18	11	signed `int` addition may overflow
+141	assert.failed[insufficient.permission]	permission	pm/tern.c	19	3	an iteration of this loop ends without the permission to `s.a` that it began with
+142	assert.failed[insufficient.permission]	permission	pm/tern.c	19	3	an iteration of this loop ends without the permission to `s.a` that it began with
+143	assert.failed	permission	pm/tern.c	19	3	an iteration of this loop ends without the permission to `s.a` that it began with
+144	assert.failed[insufficient.permission]	permission	pm/tern.c	19	3	an iteration of this loop ends without the permission to `s.b` that it began with
+145	assert.failed[insufficient.permission]	permission	pm/tern.c	19	3	an iteration of this loop ends without the permission to `s.b` that it began with
+146	assert.failed	permission	pm/tern.c	13	39	in `nn`: this loop invariant reads `a[i]`, which this loop does not hold	pm/tern.c:6:this is the operation in `nn`
+148	assert.failed	out-of-bounds	pm/tern.c	20	13	reads `s.a[0]`, whose index may be outside `s.a`
+149	assert.failed	permission	pm/tern.c	20	13	reads `s.a[0]` without owning it: a callee may have kept its object
+150	assert.failed	uninitialized	pm/tern.c	20	13	`s.a[0]` may be read here before it is given a value
+153	assert.failed[insufficient.permission]	lifetime	pm/tern.c	20	3	the address of an element of `s.a` may still be in use when its lifetime ends
+154	assert.failed[insufficient.permission]	lifetime	pm/tern.c	20	3	the address of an element of `s.a` may still be in use when its lifetime ends
+156	assert.failed[insufficient.permission]	lifetime	pm/tern.c	20	3	the address of an element of `s.b` may still be in use when its lifetime ends
+157	assert.failed[insufficient.permission]	lifetime	pm/tern.c	20	3	the address of an element of `s.b` may still be in use when its lifetime ends
+158	assert.failed	lifetime	pm/tern.c	20	3	the address of `s` may still be in use when its lifetime ends
+166	assert.failed[insufficient.permission]	lifetime	pm/tern.c	21	1	the address of an element of `s.a` may still be in use when its lifetime ends
+167	assert.failed[insufficient.permission]	lifetime	pm/tern.c	21	1	the address of an element of `s.a` may still be in use when its lifetime ends
+169	assert.failed[insufficient.permission]	lifetime	pm/tern.c	21	1	the address of an element of `s.b` may still be in use when its lifetime ends
+170	assert.failed[insufficient.permission]	lifetime	pm/tern.c	21	1	the address of an element of `s.b` may still be in use when its lifetime ends
+171	assert.failed	lifetime	pm/tern.c	21	1	the address of `s` may still be in use when its lifetime ends
+177	assert.failed	missing-return	pm/tern.c	21	1	control may reach the end of `two` without returning a value

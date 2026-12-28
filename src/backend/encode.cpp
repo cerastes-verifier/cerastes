@@ -1989,18 +1989,265 @@ private:
                cx_.fn_contract_type == nullptr && cx_.routine != nullptr && cx_.fn != nullptr && !cx_.fn->pure &&
                !cx_.fn->predicate && (cx_.annot == Annot::requires_ || cx_.annot == Annot::ensures);
     }
+    // ---- a member array of scalars as the argument (record 0082 item 6, M4.5e3 Part F2) ----------------------------------------------------------------------------------
+    // Where a member array is the argument: the `requires` and `ensures` of an ordinary function, a `check`, and a loop invariant that is no `keeps` condition and
+    // not of a `do ... while (0)` loop; in no `pure` function and no predicate.
+    bool member_argument_position() const
+    {
+        if (cx_.contract)
+        {
+            return ordinary_contract();
+        }
+        return (cx_.check_statement || (cx_.loop_clause && cx_.loop_invariant && !cx_.keeps_clause &&
+                                        cx_.loop_form != vir::LoopForm::DoOnce)) &&
+               cx_.pure_fn == nullptr && cx_.fn != nullptr && !cx_.fn->pure && !cx_.fn->predicate;
+    }
+    // The pointer a member chain starts at (`p->a`, `(*p).a`): in a contract a parameter, in code a variable of the function (not a global) of pointer type.
+    bool member_pointer_root(an_expr_node_ptr n) const
+    {
+        n = peel_place(n);
+        if (n == nullptr || n->type == nullptr || !has_type_kind(n->type, tk_pointer))
+        {
+            return false;
+        }
+        if (cx_.contract)
+        {
+            return n->kind == enk_param_ref;
+        }
+        return n->kind == enk_variable && n->variant.variable.ptr != nullptr &&
+               global_of(n->variant.variable.ptr) == nullptr && rejected_globals_.count(n->variant.variable.ptr) == 0U;
+    }
+    // Whether the member array `mn` is reached by member steps only (no load, no index) from a root the position takes: a bare pointer parameter (a contract) or
+    // pointer variable (code), a named global or `static` structure that is not `const`, and in code an automatic structure variable that is not `const`.  `*fields`
+    // gets the chain's fields, the root's first, and `*root` the structure variable it starts at.  Positive identification: every other shape is false.
+    bool member_chain_root(an_expr_node_ptr mn, std::vector<a_field_ptr>* fields, a_variable_ptr* root) const
+    {
+        an_expr_node_ptr n {mn};
+        for (int depth {0}; depth < 32; ++depth)
+        {
+            n = peel_place(n);
+            if (n == nullptr || !is_member_node(n))
+            {
+                return false;
+            }
+            auto ops {operands_of(n)};
+            if (ops.size() != 2U || ops[1U]->kind != enk_field || ops[1U]->variant.field.ptr == nullptr)
+            {
+                return false;
+            }
+            fields->insert(fields->begin(), ops[1U]->variant.field.ptr);
+            if (n->variant.operation.kind == eok_points_to_field)
+            {
+                return member_pointer_root(ops[0U]);
+            }
+            if (n->variant.operation.kind != eok_dot_field)
+            {
+                return false;
+            }
+            an_expr_node_ptr base {peel_place(ops[0U])};
+            if (base == nullptr)
+            {
+                return false;
+            }
+            if (is_member_node(base))
+            {
+                n = base;
+                continue;
+            }
+            if (is_indirect_node(base))
+            {
+                auto bops {operands_of(base)};
+                return bops.size() == 1U && member_pointer_root(bops[0U]);
+            }
+            if (base->kind != enk_variable || base->variant.variable.ptr == nullptr ||
+                rejected_globals_.count(base->variant.variable.ptr) != 0U)
+            {
+                return false;
+            }
+            a_variable_ptr v {base->variant.variable.ptr};
+            *root = v;
+            if (vir::Global* g {global_of(v)}; g != nullptr)
+            {
+                return !g->read_only && g->type.is_struct() && (!cx_.contract || g->owner == nullptr);
+            }
+            return !cx_.contract && cx_.vars.count(v) != 0U && cx_.rejected_vars.count(v) == 0U &&
+                   (f_get_type_qualifiers(v->type, TRUE) & TQ_CONST) == 0U;
+        }
+        return false;
+    }
+    // Whether the decay of the member array `mn` is an argument of a quantifier or a `pure` function here: an array of scalars (bool, integers, enumerations,
+    // pointers), in a position that takes one, reached as `member_chain_root` says.  `folded`: the address constant the front end made of it in a `pure`
+    // application, read only where the constant is written as it holds (record 0084 C1 (a)), with a path of member steps equal to the written chain's and the byte
+    // offset of the array's start (the sum of the members' offsets: record 0082 item 6's "offset 0, ending at the whole array").
+    bool member_argument_admitted(an_expr_node_ptr mn, a_constant_ptr folded)
+    {
+        if (mn == nullptr || mn->type == nullptr || !member_argument_position())
+        {
+            return false;
+        }
+        a_type_ptr t {skip_typerefs(mn->type)};
+        if (t == nullptr || t->kind != tk_array || t->variant.array.element_type == nullptr)
+        {
+            return false;
+        }
+        a_type_ptr et {skip_typerefs(t->variant.array.element_type)};
+        if (et == nullptr || (et->kind != tk_integer && et->kind != tk_pointer))
+        {
+            return false;
+        }
+        std::vector<a_field_ptr> fields;
+        a_variable_ptr root {nullptr};
+        if (!member_chain_root(mn, &fields, &root))
+        {
+            return false;
+        }
+        if (folded == nullptr)
+        {
+            return true;
+        }
+        if (folded->kind != ck_address || folded->variant.address.kind != abk_variable || root == nullptr ||
+            folded->variant.address.variant.variable != root || !meets_c1(folded) || !address_as_written(folded, true))
+        {
+            return false;
+        }
+        a_targ_size_t start {0U};
+        for (const a_field_ptr fp : fields)
+        {
+            start += fp->offset;
+        }
+        if (folded->variant.address.offset != static_cast<a_targ_ptrdiff_t>(start))
+        {
+            return false;
+        }
+        size_t k {0U};
+        for (a_subobject_path_ptr sp {folded->variant.address.subobject_path}; sp != nullptr; sp = sp->next, ++k)
+        {
+            if (sp->is_offset || sp->is_base_class || k >= fields.size() || sp->variant.field != fields[k])
+            {
+                return false;
+            }
+        }
+        return k == fields.size();
+    }
+    // The same test on the node the encoder built, the second gate: member steps to an array of scalars from a root the position takes.
+    bool member_array_base_ok(const Expr* a) const
+    {
+        if (a == nullptr || a->kind != Expr::Kind::MemberAddr || !a->type.is_ptr() || a->type.pointee == nullptr ||
+            !a->type.pointee->is_array() || a->type.pointee->element == nullptr)
+        {
+            return false;
+        }
+        const vir::Type& el {*a->type.pointee->element};
+        if (!el.is_bool() && !el.is_int() && !el.is_ptr())
+        {
+            return false;
+        }
+        const Expr* x {a};
+        while (x != nullptr && x->kind == Expr::Kind::MemberAddr)
+        {
+            x = x->a;
+        }
+        if (x == nullptr || !x->type.is_ptr() || x->type.pointee == nullptr)
+        {
+            return false;
+        }
+        if (x->kind == Expr::Kind::GlobalAddr)
+        {
+            return x->global != nullptr && !x->global->read_only && x->type.pointee->is_struct();
+        }
+        if (cx_.contract)
+        {
+            return x->kind == Expr::Kind::Formal;
+        }
+        return (x->kind == Expr::Kind::Local && x->var != nullptr && !x->var->address_taken) ||
+               (x->kind == Expr::Kind::AddrOf && x->var != nullptr && x->type.pointee->is_struct());
+    }
+    // The argument that the admitted member array `mn` (written as `form`) is: the member's own address, collapsed (never `ElemAddr(MemberAddr, 0)`, which the
+    // rules of an offset argument misread: record 0082 item 6).  Null (reported) otherwise.
+    const Expr* member_array_argument(an_expr_node_ptr form, an_expr_node_ptr mn)
+    {
+        const Expr* a {cx_.contract ? contract_place_address(mn) : place_address(mn)};
+        if (a == nullptr)
+        {
+            return nullptr;
+        }
+        if (!cx_.contract && (in_own_initializer(a) || !ro_struct_address_ok(form, a, form->position)))
+        {
+            return nullptr;
+        }
+        if (!member_array_base_ok(a))
+        {
+            reject(Diag::unsupported_annotation, form->position, member_argument_text(mn));
+            return nullptr;
+        }
+        return a;
+    }
+    static std::string member_argument_text(an_expr_node_ptr mn)
+    {
+        return "the array member `" + member_spelling(mn) +
+               "` as such an argument (in a contract: an array of scalars that is a member of `*p`, `p` a pointer parameter, or of a global structure; in a loop "
+               "invariant or a `check` also of a local structure or through a local pointer variable whose address is not taken: M8, record 0082 item 6)";
+    }
+    // Whether the structure that the member chain `mn` is read in, with no pointer on the way, is declared `const` (a named object or a by-value parameter).
+    bool member_of_const_structure(an_expr_node_ptr mn) const
+    {
+        an_expr_node_ptr n {mn};
+        for (int depth {0}; depth < 32; ++depth)
+        {
+            n = peel_place(n);
+            if (n == nullptr)
+            {
+                return false;
+            }
+            if (is_member_node(n))
+            {
+                auto ops {operands_of(n)};
+                if (ops.size() != 2U || n->variant.operation.kind != eok_dot_field)
+                {
+                    return false;
+                }
+                n = ops[0U];
+                continue;
+            }
+            if (n->kind == enk_variable && n->variant.variable.ptr != nullptr)
+            {
+                a_variable_ptr v {n->variant.variable.ptr};
+                if (vir::Global* g {global_of(v)}; g != nullptr)
+                {
+                    return g->read_only;
+                }
+                return (f_get_type_qualifiers(v->type, TRUE) & TQ_CONST) != 0U;
+            }
+            return n->kind == enk_param_ref && n->type != nullptr &&
+                   (f_get_type_qualifiers(n->type, TRUE) & TQ_CONST) != 0U;
+        }
+        return false;
+    }
     // Whether `use` is an argument of a quantifier or a `pure` function that is refused here: an array member (decision 0063 item 1), and in a CONTRACT a named global
     // array that record 0082 item 7 does not take (`const`; a contract that is not ordinary_contract(); for an application, a parameter that the callee does not read
     // through, `read_through`).  Reported when it is.
-    bool reject_named_array_in_contract(an_expr_node_ptr use, const std::string& what, bool read_through = true)
+    bool reject_named_array_in_contract(an_expr_node_ptr use, const std::string& what, bool read_through = true,
+                                        bool member_taken = false)
     {
         if (an_expr_node_ptr mn {array_member_of_decay(use)}; mn != nullptr)
         {
-            // decision 0063 item 1: an array member as the argument of a quantifier or a `pure` function, in any position, is M4.5e1e2's
+            // record 0082 item 6: `member_taken` is member_argument_admitted for a parameter that the function reads through
+            if (member_taken)
+            {
+                return false;
+            }
+            const std::string member {" of the array member `" + member_spelling(mn) + "`"};
             reject(
                 Diag::unsupported_annotation, use->position,
-                what + " of the array member `" + member_spelling(mn) +
-                    "` (a member as the argument of a quantifier or a `pure` function: M4.5e1e2, decision 0063 item 1)");
+                !read_through
+                    ? what + member +
+                          ", for a parameter that the function does not read through, or of a getter (M8, record 0082 item 6)"
+                : cx_.contract && !ordinary_contract()
+                    ? what + member +
+                          " in the contract of a `pure` function or a predicate, or of a function-pointer type (only the `requires` and `ensures` of an ordinary function take an array member: M8, record 0082 item 6)"
+                : member_of_const_structure(mn)
+                    ? what + member + " (an array of a `const` structure as such an argument: M8, record 0082 item 1)"
+                    : what + " of " + member_argument_text(mn));
             return true;
         }
         if (!cx_.contract)
@@ -9560,6 +9807,11 @@ private:
             const bool member_step {pf->type.is_ptr() && pf->type.pointee != nullptr && pf->type.pointee->is_struct()};
             const Expr* const arg {cx_.forall->args[static_cast<size_t>(pf->arg_index)]};
             pf = member_step ? argument_root(arg) : arg;
+            // record 0082 item 4: a member array is marked by the pointer its chain starts at
+            while (pf != nullptr && pf->kind == Expr::Kind::MemberAddr)
+            {
+                pf = pf->a;
+            }
         }
         if (pf == nullptr || pf->kind != Expr::Kind::Formal || cx_.fn == nullptr || pf->index < 0 ||
             static_cast<size_t>(pf->index) >= cx_.fn->params.size())
@@ -19085,9 +19337,9 @@ private:
         return out;
     }
 
-    // Record 0082 item 10: whether every quantified clause of `f`'s `requires` whose arguments name parameter `k` passes it as the bare parameter and reads it only at an
-    // index that names the quantified variable.
-    static bool quantified_parameter_bare_and_indexed(const vir::Function& f, int k)
+    // Record 0082 item 10: whether every quantified clause of `f`'s `requires` whose arguments name parameter `k` passes it as the bare parameter and reads it only
+    // by index, never as `*a` or `a->m`; at an application in a `check` (`at_check`) every index names the quantified variable (a `check` of its own has no `a[0]`).
+    static bool quantified_parameter_bare_and_indexed(const vir::Function& f, int k, bool at_check)
     {
         bool ok {true};
         std::function<bool(const Expr*)> names {[&](const Expr* x) -> bool
@@ -19114,8 +19366,9 @@ private:
                 {
                     return;
                 }
-                if (const vir::BoundRead r {vir::bound_read(*x, id)};
-                    r.kind == vir::BoundRead::Kind::Unindexed && slots.count(r.arg->arg_index) != 0U)
+                if (const vir::BoundRead r {vir::bound_read(*x, id)}; r.kind == vir::BoundRead::Kind::Unindexed &&
+                                                                      (at_check || r.elem == nullptr) &&
+                                                                      slots.count(r.arg->arg_index) != 0U)
                 {
                     ok = false;
                 }
@@ -19760,15 +20013,34 @@ private:
                     return nullptr;
                 }
             }
-            if (pty.is_ptr() && reject_named_array_in_contract(use, "an argument of \"" + name + "\"",
-                                                               named_by_atom && !vir::is_getter(*f) &&
-                                                                   instance_params.count(static_cast<int>(k)) == 0U))
+            const bool read_through {named_by_atom && !vir::is_getter(*f) &&
+                                     instance_params.count(static_cast<int>(k)) == 0U};
+            an_expr_node_ptr member {pty.is_ptr() ? array_member_of_decay(form_node) : nullptr};
+            const bool member_taken {read_through && member_argument_admitted(member, folded_c)};
+            if (pty.is_ptr() &&
+                reject_named_array_in_contract(use, "an argument of \"" + name + "\"", read_through, member_taken))
             {
                 return nullptr;
             }
+            if (member_taken)
+            {
+                // record 0082 item 6: a member array, collapsed
+                a = member_array_argument(form_node, member);
+                if (a == nullptr)
+                {
+                    return nullptr;
+                }
+                if (pty.pointee == nullptr || !(*a->type.pointee->element == *pty.pointee))
+                {
+                    reject(Diag::unsupported_expression, ops[i]->position,
+                           "an argument of \"" + name + "\" whose type is not the type of the parameter");
+                    return nullptr;
+                }
+                is_array = true;
+            }
             // record 0082 item 7: a named global array in an ordinary function's contract is collapsed as in code (reject_named_array_in_contract has refused the others)
-            if (pty.is_ptr() && decayed_array_variable(use) != nullptr &&
-                (!cx_.contract || global_of(decayed_array_variable(use)) != nullptr))
+            else if (pty.is_ptr() && decayed_array_variable(use) != nullptr &&
+                     (!cx_.contract || global_of(decayed_array_variable(use)) != nullptr))
             {
                 // a named local array in a `check` (record 0061 item 3, as `cerastes_forall` reads it): its decay collapsed to the array
                 a_variable_ptr av {decayed_array_variable(use)};
@@ -20060,14 +20332,16 @@ private:
             }
             // record 0082 item 10: a quantified clause of the callee at a whole global array is its quantifier at this site, which is built for a clause that passes the
             // parameter bare and reads it at the bound variable's index (the encoder's refusal in front of the checker's)
-            if (cx_.contract && quantified.count(static_cast<int>(k)) != 0U && a->kind == Expr::Kind::GlobalAddr &&
-                a->type.is_ptr() && a->type.pointee != nullptr && a->type.pointee->is_array() &&
-                !quantified_parameter_bare_and_indexed(*f, static_cast<int>(k)))
+            if (((cx_.contract && a->kind == Expr::Kind::GlobalAddr) || a->kind == Expr::Kind::MemberAddr) &&
+                quantified.count(static_cast<int>(k)) != 0U && a->type.is_ptr() && a->type.pointee != nullptr &&
+                a->type.pointee->is_array() &&
+                !quantified_parameter_bare_and_indexed(*f, static_cast<int>(k),
+                                                       !cx_.contract && cx_.check_clause && !cx_.loop_clause))
             {
                 reject(
                     Diag::unsupported_annotation, ops[i]->position,
                     "a whole array as an argument of \"" + name +
-                        "\" for a parameter that a quantified clause of its `requires` passes at an offset or reads at no index of the quantified variable (`*a`, `a[0]`: M8, record 0082 item 10)");
+                        "\" for a parameter that a quantified clause of its `requires` passes at an offset or dereferences (`*a`, `a->m`; in a `check` any read at no index of the quantified variable, `a[0]`: M8, record 0082 item 10)");
                 return nullptr;
             }
             if (quantified.count(static_cast<int>(k)) != 0U &&
@@ -20117,6 +20391,9 @@ private:
             std::string t {a->kind == Expr::Kind::AddrOf && a->var != nullptr ? a->var->name
                            : a->kind == Expr::Kind::GlobalAddr && a->global != nullptr && cx_.contract
                                ? a->global->c_name
+                           : a->kind == Expr::Kind::MemberAddr && a->type.is_ptr() && a->type.pointee != nullptr &&
+                                   a->type.pointee->is_array()
+                               ? vir::place_text(*a)
                                : count_text(a)};
             if (t.empty())
             {
@@ -33725,6 +34002,11 @@ private:
                       root->type.is_ptr() && root->type.pointee != nullptr && root->type.pointee->is_array());
             }
         }
+        // record 0082 item 6: a member array is the argument only as itself (`(int *)p->a`, an element's address over it, is none)
+        if (a != nullptr && a->kind == Expr::Kind::MemberAddr)
+        {
+            ok = member_array_base_ok(a);
+        }
         if (!ok)
         {
             reject(
@@ -33744,7 +34026,9 @@ private:
             return false;
         }
         const Expr* a {q.args[static_cast<size_t>(fa.arg_index)]};
-        return a != nullptr && (a->kind == Expr::Kind::GlobalAddr || a->kind == Expr::Kind::AddrOf) &&
+        return a != nullptr &&
+               (a->kind == Expr::Kind::GlobalAddr || a->kind == Expr::Kind::AddrOf ||
+                a->kind == Expr::Kind::MemberAddr) &&
                a->type.is_ptr() && a->type.pointee != nullptr && a->type.pointee->is_array();
     }
     bool reject_whole_array_deref(const a_source_position& at)
@@ -33763,7 +34047,8 @@ private:
         const Expr* deref_root {kPointerArithmeticAnnotations
                                     ? argument_root(cx_.forall->args[static_cast<size_t>(fa.arg_index)])
                                     : cx_.forall->args[static_cast<size_t>(fa.arg_index)]};
-        if (!cx_.contract && (deref_root->kind == Expr::Kind::AddrOf || deref_root->kind == Expr::Kind::GlobalAddr))
+        if (!cx_.contract && (deref_root->kind == Expr::Kind::AddrOf || deref_root->kind == Expr::Kind::GlobalAddr ||
+                              deref_root->kind == Expr::Kind::MemberAddr))
         {
             reject(Diag::unsupported_annotation, at,
                    "`*p` of a quantifier's array argument (write `a[0]`: M8, decisions 0061 item 1 and 0065 item 1)");
@@ -34302,7 +34587,7 @@ private:
             }
             return member_index == nullptr || forall_body_ok(*member_index, at, in_old);
         }
-        // record 0082 item 6: `*a` of a whole array that a contract takes is refused as in code (forall_deref_ok, outside a contract); `a->m` and `a[r]` stand
+        // record 0082 item 6: `*a` of a whole array that a contract takes is refused as in code (forall_deref_ok, outside a contract), and `a->m` of one above; `a[r]` stands
         if (x.kind == Expr::Kind::Deref && x.a != nullptr && x.a->kind == Expr::Kind::ForallArg && cx_.contract &&
             whole_array_argument(*x.a))
         {
@@ -34758,12 +35043,29 @@ private:
                 return nullptr;
             }
             const Expr* x {nullptr};
-            if (pm.type.is_ptr() && reject_named_array_in_contract(use, "an argument of a quantifier"))
+            an_expr_node_ptr member {pm.type.is_ptr() ? array_member_of_decay(form_node) : nullptr};
+            const bool member_taken {member_argument_admitted(member, folded_c)};
+            if (pm.type.is_ptr() &&
+                reject_named_array_in_contract(use, "an argument of a quantifier", true, member_taken))
             {
                 return nullptr;
             }
-            if (pm.type.is_ptr() && decayed_array_variable(use) != nullptr &&
-                (!cx_.contract || global_of(decayed_array_variable(use)) != nullptr))
+            if (member_taken)
+            {
+                // record 0082 item 6: a member array, collapsed
+                x = member_array_argument(form_node, member);
+                if (x == nullptr)
+                {
+                    return nullptr;
+                }
+                if (pm.type.pointee == nullptr || !(*x->type.pointee->element == *pm.type.pointee))
+                {
+                    mismatch(render_type(use->type));
+                    return nullptr;
+                }
+            }
+            else if (pm.type.is_ptr() && decayed_array_variable(use) != nullptr &&
+                     (!cx_.contract || global_of(decayed_array_variable(use)) != nullptr))
             {
                 // record 0082 item 7: a named global array in an ordinary function's contract too (reject_named_array_in_contract has refused the others)
                 // a named local array in a loop invariant or a `check`: its decay collapsed to the array (`AddrOf` of the local, the base `a[i]` of a named array
@@ -34957,7 +35259,12 @@ private:
         std::string text {"forall(" + fn.name};
         for (const Expr* a : args)
         {
-            const std::string t {a->kind == Expr::Kind::AddrOf && a->var != nullptr ? a->var->name : count_text(a)};
+            // record 0082 item 12: a member argument, and a global array's name in a contract
+            const std::string t {a->kind == Expr::Kind::AddrOf && a->var != nullptr ? a->var->name
+                                 : a->kind == Expr::Kind::GlobalAddr && a->global != nullptr && cx_.contract
+                                     ? a->global->c_name
+                                 : a->kind == Expr::Kind::MemberAddr ? vir::place_text(*a)
+                                                                     : count_text(a)};
             text += ", " + (t.empty() ? std::string("...") : t);
         }
         text += ")";

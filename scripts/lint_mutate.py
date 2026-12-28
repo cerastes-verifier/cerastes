@@ -4675,6 +4675,7 @@ _FQ_LEAF_GHOST = re.compile(r"(?P<stem>hvq_[\w$']+?__p_[\w$']*?__[0-9]+)(?P<step
 _FQ_LEAF_WORD = re.compile(r"(?P<type>struct_[0-9]+_[A-Za-z0-9_]+)=(?P<leaves>[0-9_]+:[\w$']+(?:,[0-9_]+:[\w$']+)*)")
 
 
+_FQ_MEMBER_GHOST = re.compile(r"(?P<stem>hvq_[\w$']+?__(?:p_[\w$']*?__[0-9]+|GB_[\w$']*?__[0-9]+))(?P<steps>(?:_r[0-9]+)+)_(?P<state>pre|post)")
 _FQ_BLOCK = re.compile(r"GB_[\w$']*__[0-9]+\(\)")
 _FQ_BLOCK_DECL = re.compile(r"^\s*unique\s+function\s+(?P<g>GB_[\w$']+)\(\)\s*:\s*Block\s*$")
 _FQ_BLOCK_TRIGGER = re.compile(r"\{ (?:loc\(member\()*loc\((?P<g>GB_[\w$']*__[0-9]+\(\)), (?P<q>q[0-9]+)\)")
@@ -4768,6 +4769,138 @@ def _fq_block_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]
             inserts.append((at, f"  requires {g}() == {other}() ==> forall s: Int :: {{ {name}(s) }} {{ {twin}(s) }} {name}(s) == {twin}(s)", at))
             out.append(Mutant("fq-block-fact-c", at, f"{name}: a fact between two blocks", inserts=inserts))
             break
+    return out
+
+
+_FQ_MEMBER_TRIGGER = re.compile(r"\{ (?=loc\(member\()")
+
+
+def _fq_member_blocks(line: str) -> list[tuple[str, str]]:
+    """(block, binder) of each trigger set of `line` over a member array's slot `loc(member(C, k), q)`."""
+    out = []
+    for m in _FQ_MEMBER_TRIGGER.finditer(line):
+        end = _fq_close(line, m.end() + 3)
+        term = line[m.end() + 4:end]
+        block, comma, binder = term.rpartition(", ")
+        if comma and re.fullmatch(r"q[0-9]+", binder):
+            out.append((block, binder))
+    return out
+
+
+def _fq_block_other(block: str, blocks: list[str]) -> list[str]:
+    """Other member blocks: the last member step changed (`p->a` for `p->b`, member 0 for member 1), and another block of the file."""
+    head, _, k = block.rpartition(", ")
+    return [f"{head}, {int(k[:-1]) + 1})"] + [b for b in blocks if b != block][:1]
+
+
+def _fq_member_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """Record 0082 items 6 and 10 (Part F2): a quantifier over a member array, its slot `loc(member(C, k), q)`: a read, a trigger or a test at another array, a site test over part of the array, the
+    bound changed, the antecedent's index spelled as a pointer's, a framing test widened or dropped, a ghost renamed to another root path's, a row dropped."""
+    out: list[Mutant] = []
+    meth = ""
+    blocks: list[str] = []
+    for line in lines:
+        for block, _q in _fq_member_blocks(line):
+            if block not in blocks:
+                blocks.append(block)
+
+    def add(cls: str, n: int, desc: str, new: str) -> None:
+        if cls in classes and new != lines[n - 1]:
+            out.append(Mutant(cls, n, f"{meth}: {desc}", edits={n: new}))
+
+    invariant_lines = {n for n, t in enumerate(lines, start=1) if t.lstrip().startswith("invariant ")}
+    for n, line in enumerate(lines, start=1):
+        if (h := _FQ_HEAD.match(line)) is not None:
+            meth = h.group("name")
+            continue
+        wf = meth.endswith("__wf")
+        stripped = line.strip()
+        own = _fq_member_blocks(line)
+        b = _fq_body_at(line) if own else -1
+        if b < 0:
+            continue
+        block, q = own[0]
+        slot = f"loc({block}, {q})"
+        head, body = line[:b], line[b:]
+        trigger = f"{{ {slot} }}"
+        for other in _fq_block_other(block, blocks):
+            add("fq-block-trigger", n, "the trigger term over another member array", line.replace(trigger, f"{{ loc({other}, {q}) }}", 1))
+        add("fq-block-trigger", n, "the trigger term over a pointer's block", line.replace(trigger, f"{{ loc(block_of(p_zz__97), {q}) }}", 1))
+        for read in re.finditer(rf"\? {re.escape(slot)}\.(?P<f>[vd]_[\w$']+)", body):
+            start = read.start() + 2
+            for label, new in (("at another slot", f"loc({block}, {q} + 1)"), ("over a pointer's block", f"loc(block_of(p_zz__97), {q})"),
+                               *(("over another member array", f"loc({other}, {q})") for other in _fq_block_other(block, blocks))):
+                add("fq-block-read", n, f"a read of the body {label}", head + body[:start] + new + body[start + len(slot):])
+        for test in re.finditer(rf"\(block_of\({re.escape(slot)}\) == block_of\((?P<base>loc\((?:member\()(?:[^?]*?)\)|t__[0-9]+)\)\)(?= && )", line):
+            base = test.group("base")
+            if base == f"loc({block}, 0)":
+                add("fq-block-read", n, "the read's own test over another member array", line[:test.start("base")] + f"loc({_fq_block_other(block, blocks)[0]}, 0)" + line[test.end("base"):])
+        # (a test against a member array's block or its first slot; a pointer's range in the same chain is another block's, read after the array's own test)
+        for site in re.finditer(rf"offset_of\((?P<slot>{re.escape(slot)})\) < (?:\(offset_of\((?:loc\(member\([^?]*?|t__[0-9]+)\) \+ (?P<a>[0-9]+)\)|(?P<b>[0-9]+))\)", line):
+            g = "a" if site.group("a") is not None else "b"
+            count = int(site.group(g))
+            add("fq-block-count", n, "a site test over one element fewer", line[:site.start(g)] + str(count - 1) + line[site.end(g):])
+            add("fq-block-count", n, "a site test over one element more", line[:site.start(g)] + str(count + 1) + line[site.end(g):])
+        for low in re.finditer(rf"\(0 <= offset_of\({re.escape(slot)}\)\)", line):
+            add("fq-block-count", n, "a site test from slot 1", line[:low.start()] + f"(1 <= offset_of({slot}))" + line[low.end():])
+        for low in re.finditer(rf"\(offset_of\((?P<base>loc\(member\([^?]*?|t__[0-9]+)\) <= offset_of\({re.escape(slot)}\)\)", line):
+            add("fq-block-count", n, "a site test from the second slot", line[:low.start()] + f"((offset_of({low.group('base')}) + 1) <= offset_of({slot}))" + line[low.end():])
+        for bound in re.finditer(rf"!\(\({q} < 0\) \|\| \((?P<x>[0-9]+) <= {q}\)\)", line):
+            count = int(bound.group("x"))
+            add("fq-block-count", n, "a bound one more", line[:bound.start("x")] + str(count + 1) + line[bound.end("x"):])
+            add("fq-block-count", n, "a bound one fewer", line[:bound.start("x")] + str(count - 1) + line[bound.end("x"):])
+        for bound in re.finditer(rf"\(len\((?P<x>member\((?:[^?]*?)\))\) <= {q}\)", line):
+            add("fq-block-count", n, "the bound of another member array", line[:bound.start("x")] + _fq_block_other(block, blocks)[0] + line[bound.end("x"):])
+        # (a `check`'s `wildcard` row reads its range and no more of its index, as a pointer's does)
+        if (idx := re.search(rf"\(\(\(-?[0-9]+\) <= (?P<q>{q})\) && \((?P=q) <= [0-9]+\)\)", body)) is not None and "wildcard" not in line:
+            spelled = body[idx.start():idx.end()].replace(f" {q})", f" ({q} - offset_of(loc({block}, 0))))", 1).replace(f"({q} <=", f"(({q} - offset_of(loc({block}, 0))) <=", 1)
+            add("fq-block-index", n, "the range of the bound variable spelled as a pointer's index", head + body[:idx.start()] + spelled + body[idx.end():])
+        if wf and stripped.startswith("assert "):
+            for test in re.finditer(rf"\(\(\(block_of\({re.escape(slot)}\) == block_of\((?P<base>loc\(member\([^?]*?\), 0\))\)\) && \(offset_of\((?P=base)\) <= offset_of\({re.escape(slot)}\)\)\) && "
+                                    rf"\(offset_of\({re.escape(slot)}\) < \(offset_of\((?P=base)\) \+ [0-9]+\)\)\)", line):
+                add("fq-block-frame", n, "a framing test without its interval", line[:test.start()] + f"(block_of({slot}) == block_of({test.group('base')}))" + line[test.end():])
+                add("fq-block-frame", n, "a framing test without its block", line[:test.start()] + f"(0 <= offset_of({slot}))" + line[test.end():])
+            for cell in re.finditer(rf"\((?P<cell>loc\(member\((?:[^=?|&]*?)\), [0-9]+\)) == {re.escape(slot)}\)", line):
+                add("fq-block-frame", n, "a framing test of a cell that nothing holds", line[:cell.start("cell")] + "loc(member(p_zz__97, 0), 0)" + line[cell.end("cell"):])
+        if n in invariant_lines and "forall" in line:
+            # (not an application's obligation over `0 <= q < N`, whose presence no rule asks)
+            if re.search(rf"==> \(!\(\({q} < 0\) \|\| \([0-9]+ <= {q}\)\)\)\)?$", line) and f"&& ((0 <= {q}) && ({q} <" not in line and "fq-block-frame" in classes:
+                out.append(Mutant("fq-block-frame", n, f"{meth}: a bound line dropped", drops={n}))
+            if re.search(rf"\.d_[\w$']+(?: : false\))*\)?$", line.rstrip(")")) and "?" in line and "fq-block-frame" in classes:
+                out.append(Mutant("fq-block-frame", n, f"{meth}: a flag line dropped", drops={n}))
+        # (a framing row of a loop's run: its consequent tests the slot and reads nothing; a call's or a return's row, whose presence no rule asks, reads it)
+        if stripped.startswith("assert ") and not wf and "forall" in line and "block_of(" in (cons := line[line.rfind("==> "):]) and ".v_" not in cons and ".d_" not in cons and "acc(" not in cons and "fq-block-frame" in classes:
+            out.append(Mutant("fq-block-frame", n, f"{meth}: a framing row of a run dropped", drops={n}))
+    names = sorted({m.group() for line in lines for m in _FQ_MEMBER_GHOST.finditer(line)})
+    for name in names[:2]:
+        m = _FQ_MEMBER_GHOST.fullmatch(name)
+        steps = m.group("steps").split("_r")[1:]
+        for new in (f"{m.group('stem')}_r{int(steps[0]) + 1}{''.join('_r' + s for s in steps[1:])}_{m.group('state')}", re.sub(r"__[0-9]+(?=(?:_r[0-9]+)+_(?:pre|post)$)", "__97", name)):
+            edits = _fq_renamed(lines, name, new)
+            if "fq-block-ghost" in classes and edits and new not in names:
+                out.append(Mutant("fq-block-ghost", min(edits), f"{name}: the ghost function renamed to `{new}`", edits=edits))
+    if "fq-block-fact-c" in classes and len({_FQ_MEMBER_GHOST.fullmatch(x).group("steps") for x in names}) > 1:
+        pre = [x for x in names if x.endswith("_pre")]
+        heads = [i for i, t in enumerate(lines, start=1) if t.startswith("method ") and "__wf(" in t]
+        at = None if not heads else next((i for i in range(heads[0], len(lines) + 1) if lines[i - 1].lstrip().startswith("requires forall s: Int")), None)
+        if len(pre) > 1 and at is not None:
+            out.append(Mutant("fq-block-fact-c", at, f"{pre[0]}: a fact between two member arrays", inserts=[(at, f"  requires forall s: Int :: {{ {pre[0]}(s) }} {{ {pre[1]}(s) }} {pre[0]}(s) == {pre[1]}(s)", at)]))
+    return out
+
+
+def _fq_wf_rows_dropped(lines: list[str], classes: frozenset[str], ghost: "re.Pattern[str]") -> list[Mutant]:
+    """Every framing row of one ghost function of a block root (a global or a member array, `ghost`) dropped from its `f__wf` method."""
+    out: list[Mutant] = []
+    meth, rows = "", {}
+    for n, line in enumerate(lines, start=1):
+        if (h := _FQ_HEAD.match(line)) is not None:
+            meth = h.group("name")
+        elif meth.endswith("__wf") and line.lstrip().startswith("assert ") and "forall q" in line:
+            for name in {m.group() for m in ghost.finditer(line[line.rfind("forall q"):].split("}")[0])}:
+                rows.setdefault((meth, name), set()).add(n)
+    for (meth, name), group in sorted(rows.items()):
+        if "fq-block-frame" in classes:
+            out.append(Mutant("fq-block-frame", min(group), f"{meth}: every framing row of `{name}` dropped", drops=group))
     return out
 
 
@@ -6856,7 +6989,7 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
     if classes & DEEP_CLASSES and scope == "contracts":
         out += deep_mutants(lines, meths, classes)
     if classes & FQ_CLASSES and scope == "contracts":
-        out += fq_mutants(lines, classes) + fq_leaf_mutants(lines, classes) + fq_leaf_frame_mutants(lines, classes, map_text) + fq_leaf_row_mutants(lines, classes, map_text) + _fq_block_mutants(lines, classes)
+        out += fq_mutants(lines, classes) + fq_leaf_mutants(lines, classes) + fq_leaf_frame_mutants(lines, classes, map_text) + fq_leaf_row_mutants(lines, classes, map_text) + _fq_block_mutants(lines, classes) + _fq_member_mutants(lines, classes) + _fq_wf_rows_dropped(lines, classes, _FQ_BLOCK_GHOST) + _fq_wf_rows_dropped(lines, classes, _FQ_MEMBER_GHOST)
     if "loop-test-dropped" in classes and scope == "contracts":
         out += loop_test_mutants(lines, meths, classes)
     if "list-unit-dropped" in classes and scope == "contracts":

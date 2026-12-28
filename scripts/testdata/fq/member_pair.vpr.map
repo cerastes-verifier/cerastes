@@ -1,0 +1,707 @@
+30	not.wellformed	internal	two.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+30	postcondition.violated	internal	two.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+31	not.wellformed	internal	two.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+31	postcondition.violated	internal	two.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+32	not.wellformed	internal	two.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+32	postcondition.violated	internal	two.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+33	not.wellformed	internal	two.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+33	postcondition.violated	internal	two.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+34	not.wellformed	internal	two.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+34	postcondition.violated	internal	two.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+35	not.wellformed	internal	two.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+35	postcondition.violated	internal	two.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+36	not.wellformed	internal	two.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+36	postcondition.violated	internal	two.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+37	not.wellformed	internal	two.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+37	postcondition.violated	internal	two.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+38	not.wellformed	internal	two.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+38	postcondition.violated	internal	two.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+39	not.wellformed	internal	two.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+39	postcondition.violated	internal	two.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+40	not.wellformed	internal	two.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pair`
+40	postcondition.violated	internal	two.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pair`
+45	not.wellformed	internal	two.c	12	6	internal check: well-formedness of the contract of `same_struct`
+46	not.wellformed	internal	two.c	12	6	internal check: well-formedness of the contract of `same_struct`
+47	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+48	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+49	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+50	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+51	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+52	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+53	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+54	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+55	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+56	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+57	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+58	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+59	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+60	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+61	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+62	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+63	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+64	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+65	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+66	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+67	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+68	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+69	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+70	not.wellformed	internal	two.c	13	5	internal check: well-formedness of the contract of `same_struct`
+71	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+71	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+72	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+72	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+73	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+73	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+74	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+74	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+75	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+75	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+76	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+76	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+77	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+77	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+78	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+78	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+79	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+79	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+80	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+80	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+81	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+81	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+82	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+82	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+83	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+83	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+84	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+84	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+85	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+85	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+86	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+86	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+87	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+87	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+88	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+88	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+89	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+89	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+90	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+90	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+91	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+91	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+92	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+92	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+93	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+93	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+94	not.wellformed	internal	two.c	14	5	internal check: well-formedness of the contract of `same_struct`
+94	postcondition.violated	internal	two.c	14	5	internal check: Silicon's own check of the postcondition of `same_struct`
+101	assert.failed	permission	two.c	16	1	returns without owning `*p`, which its contract promises	two.c:14:this is the postcondition
+102	assert.failed	internal	two.c	16	1	internal check: WF of a pointer parameter
+103	assert.failed	internal	two.c	16	1	internal check: a pointer parameter points into its block
+104	assert.failed	permission	two.c	16	1	returns without owning `*p`, which its contract promises	two.c:14:this is the postcondition
+105	assert.failed	permission	two.c	16	1	returns without owning `*p`, which its contract promises	two.c:14:this is the postcondition
+106	assert.failed	permission	two.c	16	1	returns without owning `*p`, which its contract promises	two.c:14:this is the postcondition
+107	assert.failed	permission	two.c	16	1	returns without owning `*p`, which its contract promises	two.c:14:this is the postcondition
+108	assert.failed	permission	two.c	16	1	returns without owning `*p`, which its contract promises	two.c:14:this is the postcondition
+110	assert.failed[insufficient.permission]	permission	two.c	16	1	returns without owning `p->a`, which its contract promises	two.c:14:this is the postcondition
+111	assert.failed[insufficient.permission]	permission	two.c	16	1	returns without owning `p->a`, which its contract promises	two.c:14:this is the postcondition
+112	assert.failed	permission	two.c	16	1	returns without owning `p->a`, which its contract promises	two.c:14:this is the postcondition
+113	assert.failed	permission	two.c	16	1	returns without owning `p->a`, which its contract promises	two.c:14:this is the postcondition
+115	assert.failed[insufficient.permission]	permission	two.c	16	1	returns without owning `p->b`, which its contract promises	two.c:14:this is the postcondition
+116	assert.failed[insufficient.permission]	permission	two.c	16	1	returns without owning `p->b`, which its contract promises	two.c:14:this is the postcondition
+117	assert.failed	permission	two.c	16	1	returns without owning `p->b`, which its contract promises	two.c:14:this is the postcondition
+118	assert.failed	permission	two.c	16	1	returns without owning `p->b`, which its contract promises	two.c:14:this is the postcondition
+119	assert.failed	postcondition	two.c	16	1	the postcondition of `same_struct` may not hold	two.c:14:this is the postcondition
+125	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs`
+126	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs`
+127	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs`
+128	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs`
+129	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+130	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+131	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+132	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+133	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+134	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+135	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+136	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+137	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+138	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+139	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+140	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+141	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+142	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+143	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+144	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+145	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+146	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+147	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+148	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+149	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+150	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+151	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+152	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+153	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+154	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+155	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+156	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+157	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+158	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+159	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+160	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+161	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+162	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+163	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+164	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+165	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+166	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+167	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+168	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+169	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+170	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+171	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+172	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+173	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+174	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+175	not.wellformed	internal	two.c	18	5	internal check: well-formedness of the contract of `two_structs`
+176	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+176	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+177	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+177	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+178	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+178	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+179	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+179	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+180	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+180	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+181	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+181	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+182	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+182	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+183	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+183	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+184	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+184	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+185	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+185	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+186	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+186	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+187	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+187	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+188	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+188	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+189	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+189	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+190	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+190	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+191	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+191	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+192	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+192	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+193	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+193	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+194	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+194	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+195	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+195	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+196	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+196	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+197	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+197	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+198	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+198	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+199	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+199	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+200	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+200	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+201	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+201	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+202	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+202	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+203	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+203	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+204	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+204	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+205	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+205	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+206	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+206	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+207	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+207	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+208	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+208	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+209	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+209	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+210	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+210	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+211	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+211	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+212	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+212	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+213	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+213	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+214	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+214	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+215	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+215	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+216	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+216	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+217	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+217	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+218	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+218	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+219	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+219	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+220	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+220	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+221	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+221	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+222	not.wellformed	internal	two.c	19	5	internal check: well-formedness of the contract of `two_structs`
+222	postcondition.violated	internal	two.c	19	5	internal check: Silicon's own check of the postcondition of `two_structs`
+234	assert.failed	null-dereference	two.c	21	42	forms `&p->a`, but `p` may be null or point past the end of its object
+235	assert.failed	lifetime	two.c	21	42	uses `p` after the object it points to may have ended
+236	assert.failed	null-dereference	two.c	21	48	forms `&q->a`, but `q` may be null or point past the end of its object
+237	assert.failed	lifetime	two.c	21	48	uses `q` after the object it points to may have ended
+238	assert.failed	out-of-bounds	two.c	21	33	in `le_at`: reads `a[i]`, whose index may be outside `&p->a`	two.c:6:this is the operation in `le_at`
+239	assert.failed[insufficient.permission]	permission	two.c	21	33	in `le_at`: reads `a[i]` without owning it: the object it points to may have ended	two.c:6:this is the operation in `le_at`
+240	assert.failed[insufficient.permission]	permission	two.c	21	33	in `le_at`: reads `a[i]` without owning it: the object it points to may have ended	two.c:6:this is the operation in `le_at`
+241	assert.failed	uninitialized	two.c	21	33	in `le_at`: `a[i]` may be read here before it is given a value	two.c:6:this is the operation in `le_at`
+242	assert.failed	out-of-bounds	two.c	21	33	in `le_at`: reads `b[i]`, whose index may be outside `&q->a`	two.c:6:this is the operation in `le_at`
+243	assert.failed[insufficient.permission]	permission	two.c	21	33	in `le_at`: reads `b[i]` without owning it: the object it points to may have ended	two.c:6:this is the operation in `le_at`
+244	assert.failed[insufficient.permission]	permission	two.c	21	33	in `le_at`: reads `b[i]` without owning it: the object it points to may have ended	two.c:6:this is the operation in `le_at`
+245	assert.failed	uninitialized	two.c	21	33	in `le_at`: `b[i]` may be read here before it is given a value	two.c:6:this is the operation in `le_at`
+246	assert.failed	check	two.c	21	56	this `check` may not hold
+247	assert.failed	permission	two.c	22	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:19:this is the postcondition
+248	assert.failed	permission	two.c	22	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:19:this is the postcondition
+249	assert.failed	permission	two.c	22	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:19:this is the postcondition
+250	assert.failed	permission	two.c	22	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:19:this is the postcondition
+251	assert.failed	permission	two.c	22	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:19:this is the postcondition
+252	assert.failed	permission	two.c	22	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:19:this is the postcondition
+253	assert.failed	permission	two.c	22	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:19:this is the postcondition
+254	assert.failed	permission	two.c	22	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:19:this is the postcondition
+255	assert.failed	permission	two.c	22	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:19:this is the postcondition
+256	assert.failed	permission	two.c	22	1	returns without owning `*p`, which its contract promises	two.c:19:this is the postcondition
+257	assert.failed	internal	two.c	22	1	internal check: WF of a pointer parameter
+258	assert.failed	internal	two.c	22	1	internal check: a pointer parameter points into its block
+259	assert.failed	permission	two.c	22	1	returns without owning `*p`, which its contract promises	two.c:19:this is the postcondition
+260	assert.failed	permission	two.c	22	1	returns without owning `*p`, which its contract promises	two.c:19:this is the postcondition
+261	assert.failed	permission	two.c	22	1	returns without owning `*p`, which its contract promises	two.c:19:this is the postcondition
+262	assert.failed	permission	two.c	22	1	returns without owning `*p`, which its contract promises	two.c:19:this is the postcondition
+263	assert.failed	permission	two.c	22	1	returns without owning `*p`, which its contract promises	two.c:19:this is the postcondition
+264	assert.failed	permission	two.c	22	1	returns without the permission to read `*q`, which it borrowed	two.c:19:this is the postcondition
+265	assert.failed	internal	two.c	22	1	internal check: WF of a pointer parameter
+266	assert.failed	internal	two.c	22	1	internal check: a pointer parameter points into its block
+267	assert.failed	permission	two.c	22	1	returns without the permission to read `*q`, which it borrowed	two.c:19:this is the postcondition
+268	assert.failed	permission	two.c	22	1	returns without the permission to read `*q`, which it borrowed	two.c:19:this is the postcondition
+269	assert.failed	permission	two.c	22	1	returns without the permission to read `*q`, which it borrowed	two.c:19:this is the postcondition
+270	assert.failed	permission	two.c	22	1	returns without the permission to read `*q`, which it borrowed	two.c:19:this is the postcondition
+271	assert.failed	permission	two.c	22	1	returns without the permission to read `*q`, which it borrowed	two.c:19:this is the postcondition
+273	assert.failed[insufficient.permission]	permission	two.c	22	1	returns without owning `p->a`, which its contract promises	two.c:19:this is the postcondition
+274	assert.failed[insufficient.permission]	permission	two.c	22	1	returns without owning `p->a`, which its contract promises	two.c:19:this is the postcondition
+275	assert.failed	permission	two.c	22	1	returns without owning `p->a`, which its contract promises	two.c:19:this is the postcondition
+276	assert.failed	permission	two.c	22	1	returns without owning `p->a`, which its contract promises	two.c:19:this is the postcondition
+278	assert.failed[insufficient.permission]	permission	two.c	22	1	returns without owning `p->b`, which its contract promises	two.c:19:this is the postcondition
+279	assert.failed[insufficient.permission]	permission	two.c	22	1	returns without owning `p->b`, which its contract promises	two.c:19:this is the postcondition
+280	assert.failed	permission	two.c	22	1	returns without owning `p->b`, which its contract promises	two.c:19:this is the postcondition
+281	assert.failed	permission	two.c	22	1	returns without owning `p->b`, which its contract promises	two.c:19:this is the postcondition
+283	assert.failed[insufficient.permission]	permission	two.c	22	1	returns without the permission to read `q->a` it borrowed	two.c:19:this is the postcondition
+284	assert.failed[insufficient.permission]	permission	two.c	22	1	returns without the permission to read `q->a` it borrowed	two.c:19:this is the postcondition
+285	assert.failed	permission	two.c	22	1	returns without the permission to read `q->a` it borrowed	two.c:19:this is the postcondition
+286	assert.failed	permission	two.c	22	1	returns without the permission to read `q->a` it borrowed	two.c:19:this is the postcondition
+288	assert.failed[insufficient.permission]	permission	two.c	22	1	returns without the permission to read `q->b` it borrowed	two.c:19:this is the postcondition
+289	assert.failed[insufficient.permission]	permission	two.c	22	1	returns without the permission to read `q->b` it borrowed	two.c:19:this is the postcondition
+290	assert.failed	permission	two.c	22	1	returns without the permission to read `q->b` it borrowed	two.c:19:this is the postcondition
+291	assert.failed	permission	two.c	22	1	returns without the permission to read `q->b` it borrowed	two.c:19:this is the postcondition
+292	assert.failed	postcondition	two.c	22	1	the postcondition of `two_structs` may not hold	two.c:19:this is the postcondition
+298	not.wellformed	internal	two.c	23	6	internal check: well-formedness of the contract of `loop_two`
+299	not.wellformed	internal	two.c	23	6	internal check: well-formedness of the contract of `loop_two`
+300	not.wellformed	internal	two.c	23	6	internal check: well-formedness of the contract of `loop_two`
+301	not.wellformed	internal	two.c	23	6	internal check: well-formedness of the contract of `loop_two`
+302	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+303	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+304	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+305	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+306	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+307	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+308	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+309	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+310	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+311	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+312	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+313	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+314	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+315	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+316	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+317	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+318	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+319	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+320	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+321	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+322	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+323	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+324	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+325	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+326	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+327	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+328	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+329	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+330	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+331	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+332	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+333	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+334	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+335	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+336	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+337	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+338	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+339	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+340	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+341	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+342	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+343	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+344	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+345	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+346	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+347	not.wellformed	internal	two.c	24	5	internal check: well-formedness of the contract of `loop_two`
+348	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+348	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+349	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+349	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+350	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+350	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+351	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+351	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+352	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+352	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+353	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+353	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+354	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+354	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+355	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+355	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+356	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+356	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+357	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+357	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+358	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+358	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+359	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+359	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+360	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+360	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+361	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+361	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+362	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+362	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+363	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+363	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+364	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+364	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+365	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+365	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+366	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+366	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+367	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+367	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+368	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+368	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+369	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+369	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+370	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+370	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+371	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+371	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+372	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+372	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+373	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+373	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+374	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+374	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+375	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+375	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+376	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+376	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+377	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+377	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+378	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+378	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+379	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+379	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+380	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+380	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+381	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+381	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+382	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+382	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+383	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+383	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+384	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+384	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+385	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+385	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+386	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+386	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+387	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+387	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+388	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+388	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+389	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+389	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+390	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+390	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+391	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+391	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+392	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+392	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+393	not.wellformed	internal	two.c	25	5	internal check: well-formedness of the contract of `loop_two`
+393	postcondition.violated	internal	two.c	25	5	internal check: Silicon's own check of the postcondition of `loop_two`
+441	call.precondition	internal	two.c	28	15	internal check: Silicon's own check of the allocation of `s`
+444	assert.failed	permission	two.c	28	21	writes `s.n` without owning it: the object it points to may have ended
+447	assert.failed	out-of-bounds	two.c	28	26	writes `s.a[0]`, whose index may be outside `s.a`
+449	assert.failed	permission	two.c	28	26	writes `s.a[0]` without owning it: a callee may have kept its object
+452	assert.failed	out-of-bounds	two.c	28	29	writes `s.a[1]`, whose index may be outside `s.a`
+454	assert.failed	permission	two.c	28	29	writes `s.a[1]` without owning it: a callee may have kept its object
+457	assert.failed	out-of-bounds	two.c	28	32	writes `s.a[2]`, whose index may be outside `s.a`
+459	assert.failed	permission	two.c	28	32	writes `s.a[2]` without owning it: a callee may have kept its object
+462	assert.failed	out-of-bounds	two.c	28	35	writes `s.a[3]`, whose index may be outside `s.a`
+464	assert.failed	permission	two.c	28	35	writes `s.a[3]` without owning it: a callee may have kept its object
+467	assert.failed	out-of-bounds	two.c	28	42	writes `s.b[0]`, whose index may be outside `s.b`
+469	assert.failed	permission	two.c	28	42	writes `s.b[0]` without owning it: a callee may have kept its object
+472	assert.failed	out-of-bounds	two.c	28	45	writes `s.b[1]`, whose index may be outside `s.b`
+474	assert.failed	permission	two.c	28	45	writes `s.b[1]` without owning it: a callee may have kept its object
+477	assert.failed	out-of-bounds	two.c	28	48	writes `s.b[2]`, whose index may be outside `s.b`
+479	assert.failed	permission	two.c	28	48	writes `s.b[2]` without owning it: a callee may have kept its object
+482	assert.failed	out-of-bounds	two.c	28	51	writes `s.b[3]`, whose index may be outside `s.b`
+484	assert.failed	permission	two.c	28	51	writes `s.b[3]` without owning it: a callee may have kept its object
+557	assert.failed[insufficient.permission]	permission	two.c	33	3	this loop begins without the permission to every element of `s.a`
+558	assert.failed[insufficient.permission]	permission	two.c	33	3	this loop begins without the permission to every element of `s.a`
+559	assert.failed[insufficient.permission]	permission	two.c	33	3	this loop begins without the permission to every element of `s.b`
+560	assert.failed[insufficient.permission]	permission	two.c	33	3	this loop begins without the permission to every element of `s.b`
+561	assert.failed[insufficient.permission]	permission	two.c	33	3	this loop begins without the permission to every element of `p->a`
+562	assert.failed[insufficient.permission]	permission	two.c	33	3	this loop begins without the permission to every element of `p->a`
+563	assert.failed[insufficient.permission]	permission	two.c	33	3	this loop begins without the permission to every element of `p->b`
+564	assert.failed[insufficient.permission]	permission	two.c	33	3	this loop begins without the permission to every element of `p->b`
+565	assert.failed[insufficient.permission]	permission	two.c	33	3	this loop begins without the permission to every element of `q->a`
+566	assert.failed[insufficient.permission]	permission	two.c	33	3	this loop begins without the permission to every element of `q->a`
+567	assert.failed[insufficient.permission]	permission	two.c	33	3	this loop begins without the permission to every element of `q->b`
+568	assert.failed[insufficient.permission]	permission	two.c	33	3	this loop begins without the permission to every element of `q->b`
+569	assert.failed	permission	two.c	30	37	in `le_at`: this loop invariant reads `a[i]`, which this loop does not hold	two.c:6:this is the operation in `le_at`
+570	assert.failed	permission	two.c	30	37	in `le_at`: this loop invariant reads `b[i]`, which this loop does not hold	two.c:6:this is the operation in `le_at`
+571	assert.failed	permission	two.c	31	37	in `le_at`: this loop invariant reads `a[i]`, which this loop does not hold	two.c:6:this is the operation in `le_at`
+572	assert.failed	permission	two.c	31	37	in `le_at`: this loop invariant reads `b[i]`, which this loop does not hold	two.c:6:this is the operation in `le_at`
+575	invariant.not.established	internal	two.c	33	3	internal check: automatic range invariant of `i`
+575	invariant.not.preserved	internal	two.c	33	3	internal check: automatic range invariant of `i`
+576	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+576	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+577	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+577	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+578	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+578	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+579	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+579	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+580	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+580	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+581	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+581	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+582	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+582	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+583	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+583	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+584	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+584	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+585	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+585	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+586	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+586	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+587	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+587	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+588	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+588	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+589	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+589	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+590	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+590	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+591	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+591	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+592	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+592	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+593	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+593	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+594	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+594	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+595	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+595	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+596	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+596	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+597	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+597	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+598	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+598	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+599	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+599	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+600	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+600	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+601	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+601	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+602	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+602	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+603	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+603	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+604	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+604	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+605	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+605	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+606	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+606	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+607	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+607	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+608	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+608	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+609	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+609	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+610	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+610	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+611	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+611	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+612	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+612	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+613	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+613	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+614	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+614	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+615	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+615	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+616	invariant.not.established	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+616	invariant.not.preserved	internal	two.c	33	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+617	invariant.not.established	invariant-entry	two.c	29	3	this loop invariant may not hold on entry
+617	invariant.not.preserved	invariant-preserved	two.c	29	3	this loop invariant may not be preserved by an iteration
+618	invariant.not.established	out-of-bounds	two.c	30	37	in `le_at`: this loop invariant reads `a[i]`, whose index may be outside `&s.a`	two.c:6:this is the operation in `le_at`
+618	invariant.not.preserved	out-of-bounds	two.c	30	37	in `le_at`: this loop invariant reads `a[i]`, whose index may be outside `&s.a`	two.c:6:this is the operation in `le_at`
+619	invariant.not.established	uninitialized	two.c	30	37	in `le_at`: this loop invariant reads `a[i]` before it is given a value	two.c:6:this is the operation in `le_at`
+619	invariant.not.preserved	uninitialized	two.c	30	37	in `le_at`: this loop invariant reads `a[i]` before it is given a value	two.c:6:this is the operation in `le_at`
+620	invariant.not.established	out-of-bounds	two.c	30	37	in `le_at`: this loop invariant reads `b[i]`, whose index may be outside `&s.b`	two.c:6:this is the operation in `le_at`
+620	invariant.not.preserved	out-of-bounds	two.c	30	37	in `le_at`: this loop invariant reads `b[i]`, whose index may be outside `&s.b`	two.c:6:this is the operation in `le_at`
+621	invariant.not.established	uninitialized	two.c	30	37	in `le_at`: this loop invariant reads `b[i]` before it is given a value	two.c:6:this is the operation in `le_at`
+621	invariant.not.preserved	uninitialized	two.c	30	37	in `le_at`: this loop invariant reads `b[i]` before it is given a value	two.c:6:this is the operation in `le_at`
+622	invariant.not.established	invariant-entry	two.c	30	3	this loop invariant may not hold on entry
+622	invariant.not.preserved	invariant-preserved	two.c	30	3	this loop invariant may not be preserved by an iteration
+623	invariant.not.established	out-of-bounds	two.c	31	37	in `le_at`: this loop invariant reads `a[i]`, whose index may be outside `&q->a`	two.c:6:this is the operation in `le_at`
+623	invariant.not.preserved	out-of-bounds	two.c	31	37	in `le_at`: this loop invariant reads `a[i]`, whose index may be outside `&q->a`	two.c:6:this is the operation in `le_at`
+624	invariant.not.established	uninitialized	two.c	31	37	in `le_at`: this loop invariant reads `a[i]` before it is given a value	two.c:6:this is the operation in `le_at`
+624	invariant.not.preserved	uninitialized	two.c	31	37	in `le_at`: this loop invariant reads `a[i]` before it is given a value	two.c:6:this is the operation in `le_at`
+625	invariant.not.established	out-of-bounds	two.c	31	37	in `le_at`: this loop invariant reads `b[i]`, whose index may be outside `&p->b`	two.c:6:this is the operation in `le_at`
+625	invariant.not.preserved	out-of-bounds	two.c	31	37	in `le_at`: this loop invariant reads `b[i]`, whose index may be outside `&p->b`	two.c:6:this is the operation in `le_at`
+626	invariant.not.established	uninitialized	two.c	31	37	in `le_at`: this loop invariant reads `b[i]` before it is given a value	two.c:6:this is the operation in `le_at`
+626	invariant.not.preserved	uninitialized	two.c	31	37	in `le_at`: this loop invariant reads `b[i]` before it is given a value	two.c:6:this is the operation in `le_at`
+627	invariant.not.established	invariant-entry	two.c	31	3	this loop invariant may not hold on entry
+627	invariant.not.preserved	invariant-preserved	two.c	31	3	this loop invariant may not be preserved by an iteration
+628	invariant.not.established	overflow	two.c	32	24	signed `int` subtraction may overflow
+628	invariant.not.preserved	overflow	two.c	32	24	signed `int` subtraction may overflow
+629	termination.failed	termination	two.c	32	3	the measure of this loop may not decrease, or may not be bounded below by zero
+631	assert.failed	out-of-bounds	two.c	34	12	writes `s.a[i]`, whose index may be outside `s.a`
+633	assert.failed	permission	two.c	34	12	writes `s.a[i]` without owning it: a callee may have kept its object
+636	assert.failed	out-of-bounds	two.c	35	12	writes `s.b[i]`, whose index may be outside `s.b`
+638	assert.failed	permission	two.c	35	12	writes `s.b[i]` without owning it: a callee may have kept its object
+641	assert.failed	overflow	two.c	36	5	signed `int` addition may overflow
+643	assert.failed	permission	two.c	37	3	an iteration of this loop ends without the permission to `p->n` that it began with
+644	assert.failed	permission	two.c	37	3	an iteration of this loop ends without the permission to `p->n` that it began with
+645	assert.failed	permission	two.c	37	3	an iteration of this loop ends without the permission to `q->n` that it began with
+646	assert.failed	permission	two.c	37	3	an iteration of this loop ends without the permission to `q->n` that it began with
+647	assert.failed	permission	two.c	37	3	an iteration of this loop ends without the permission to `s.n` that it began with
+648	assert.failed[insufficient.permission]	permission	two.c	37	3	an iteration of this loop ends without the permission to `s.a` that it began with
+649	assert.failed[insufficient.permission]	permission	two.c	37	3	an iteration of this loop ends without the permission to `s.a` that it began with
+650	assert.failed[insufficient.permission]	permission	two.c	37	3	an iteration of this loop ends without the permission to `s.b` that it began with
+651	assert.failed[insufficient.permission]	permission	two.c	37	3	an iteration of this loop ends without the permission to `s.b` that it began with
+652	assert.failed[insufficient.permission]	permission	two.c	37	3	an iteration of this loop ends without the permission to `p->a` that it began with
+653	assert.failed[insufficient.permission]	permission	two.c	37	3	an iteration of this loop ends without the permission to `p->a` that it began with
+654	assert.failed[insufficient.permission]	permission	two.c	37	3	an iteration of this loop ends without the permission to `p->b` that it began with
+655	assert.failed[insufficient.permission]	permission	two.c	37	3	an iteration of this loop ends without the permission to `p->b` that it began with
+656	assert.failed[insufficient.permission]	permission	two.c	37	3	an iteration of this loop ends without the permission to `q->a` that it began with
+657	assert.failed[insufficient.permission]	permission	two.c	37	3	an iteration of this loop ends without the permission to `q->a` that it began with
+658	assert.failed[insufficient.permission]	permission	two.c	37	3	an iteration of this loop ends without the permission to `q->b` that it began with
+659	assert.failed[insufficient.permission]	permission	two.c	37	3	an iteration of this loop ends without the permission to `q->b` that it began with
+660	assert.failed	permission	two.c	30	37	in `le_at`: this loop invariant reads `a[i]`, which this loop does not hold	two.c:6:this is the operation in `le_at`
+661	assert.failed	permission	two.c	30	37	in `le_at`: this loop invariant reads `b[i]`, which this loop does not hold	two.c:6:this is the operation in `le_at`
+662	assert.failed	permission	two.c	31	37	in `le_at`: this loop invariant reads `a[i]`, which this loop does not hold	two.c:6:this is the operation in `le_at`
+663	assert.failed	permission	two.c	31	37	in `le_at`: this loop invariant reads `b[i]`, which this loop does not hold	two.c:6:this is the operation in `le_at`
+665	assert.failed	out-of-bounds	two.c	38	33	in `le_at`: reads `a[i]`, whose index may be outside `&s.a`	two.c:6:this is the operation in `le_at`
+666	assert.failed[insufficient.permission]	permission	two.c	38	33	in `le_at`: reads `a[i]` without owning it: a callee may have kept its object	two.c:6:this is the operation in `le_at`
+667	assert.failed[insufficient.permission]	permission	two.c	38	33	in `le_at`: reads `a[i]` without owning it: a callee may have kept its object	two.c:6:this is the operation in `le_at`
+668	assert.failed	uninitialized	two.c	38	33	in `le_at`: `a[i]` may be read here before it is given a value	two.c:6:this is the operation in `le_at`
+669	assert.failed	out-of-bounds	two.c	38	33	in `le_at`: reads `b[i]`, whose index may be outside `&s.b`	two.c:6:this is the operation in `le_at`
+670	assert.failed[insufficient.permission]	permission	two.c	38	33	in `le_at`: reads `b[i]` without owning it: a callee may have kept its object	two.c:6:this is the operation in `le_at`
+671	assert.failed[insufficient.permission]	permission	two.c	38	33	in `le_at`: reads `b[i]` without owning it: a callee may have kept its object	two.c:6:this is the operation in `le_at`
+672	assert.failed	uninitialized	two.c	38	33	in `le_at`: `b[i]` may be read here before it is given a value	two.c:6:this is the operation in `le_at`
+673	assert.failed	check	two.c	38	54	this `check` may not hold
+674	assert.failed	lifetime	two.c	39	1	the address of `s.n` may still be in use when its lifetime ends
+676	assert.failed[insufficient.permission]	lifetime	two.c	39	1	the address of an element of `s.a` may still be in use when its lifetime ends
+677	assert.failed[insufficient.permission]	lifetime	two.c	39	1	the address of an element of `s.a` may still be in use when its lifetime ends
+679	assert.failed[insufficient.permission]	lifetime	two.c	39	1	the address of an element of `s.b` may still be in use when its lifetime ends
+680	assert.failed[insufficient.permission]	lifetime	two.c	39	1	the address of an element of `s.b` may still be in use when its lifetime ends
+681	assert.failed	lifetime	two.c	39	1	the address of `s` may still be in use when its lifetime ends
+688	assert.failed	permission	two.c	39	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:25:this is the postcondition
+689	assert.failed	permission	two.c	39	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:25:this is the postcondition
+690	assert.failed	permission	two.c	39	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:25:this is the postcondition
+691	assert.failed	permission	two.c	39	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:25:this is the postcondition
+692	assert.failed	permission	two.c	39	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:25:this is the postcondition
+693	assert.failed	permission	two.c	39	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:25:this is the postcondition
+694	assert.failed	permission	two.c	39	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:25:this is the postcondition
+695	assert.failed	permission	two.c	39	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:25:this is the postcondition
+696	assert.failed	permission	two.c	39	1	returns `*p` and `*q` as owned places, but they may be the same object	two.c:25:this is the postcondition
+697	assert.failed	permission	two.c	39	1	returns without owning `*p`, which its contract promises	two.c:25:this is the postcondition
+698	assert.failed	internal	two.c	39	1	internal check: WF of a pointer parameter
+699	assert.failed	internal	two.c	39	1	internal check: a pointer parameter points into its block
+700	assert.failed	permission	two.c	39	1	returns without owning `*p`, which its contract promises	two.c:25:this is the postcondition
+701	assert.failed	permission	two.c	39	1	returns without owning `*p`, which its contract promises	two.c:25:this is the postcondition
+702	assert.failed	permission	two.c	39	1	returns without owning `*p`, which its contract promises	two.c:25:this is the postcondition
+703	assert.failed	permission	two.c	39	1	returns without owning `*p`, which its contract promises	two.c:25:this is the postcondition
+704	assert.failed	permission	two.c	39	1	returns without owning `*p`, which its contract promises	two.c:25:this is the postcondition
+705	assert.failed	permission	two.c	39	1	returns without the permission to read `*q`, which it borrowed	two.c:25:this is the postcondition
+706	assert.failed	internal	two.c	39	1	internal check: WF of a pointer parameter
+707	assert.failed	internal	two.c	39	1	internal check: a pointer parameter points into its block
+708	assert.failed	permission	two.c	39	1	returns without the permission to read `*q`, which it borrowed	two.c:25:this is the postcondition
+709	assert.failed	permission	two.c	39	1	returns without the permission to read `*q`, which it borrowed	two.c:25:this is the postcondition
+710	assert.failed	permission	two.c	39	1	returns without the permission to read `*q`, which it borrowed	two.c:25:this is the postcondition
+711	assert.failed	permission	two.c	39	1	returns without the permission to read `*q`, which it borrowed	two.c:25:this is the postcondition
+712	assert.failed	permission	two.c	39	1	returns without the permission to read `*q`, which it borrowed	two.c:25:this is the postcondition
+714	assert.failed[insufficient.permission]	permission	two.c	39	1	returns without owning `p->a`, which its contract promises	two.c:25:this is the postcondition
+715	assert.failed[insufficient.permission]	permission	two.c	39	1	returns without owning `p->a`, which its contract promises	two.c:25:this is the postcondition
+716	assert.failed	permission	two.c	39	1	returns without owning `p->a`, which its contract promises	two.c:25:this is the postcondition
+717	assert.failed	permission	two.c	39	1	returns without owning `p->a`, which its contract promises	two.c:25:this is the postcondition
+719	assert.failed[insufficient.permission]	permission	two.c	39	1	returns without owning `p->b`, which its contract promises	two.c:25:this is the postcondition
+720	assert.failed[insufficient.permission]	permission	two.c	39	1	returns without owning `p->b`, which its contract promises	two.c:25:this is the postcondition
+721	assert.failed	permission	two.c	39	1	returns without owning `p->b`, which its contract promises	two.c:25:this is the postcondition
+722	assert.failed	permission	two.c	39	1	returns without owning `p->b`, which its contract promises	two.c:25:this is the postcondition
+724	assert.failed[insufficient.permission]	permission	two.c	39	1	returns without the permission to read `q->a` it borrowed	two.c:25:this is the postcondition
+725	assert.failed[insufficient.permission]	permission	two.c	39	1	returns without the permission to read `q->a` it borrowed	two.c:25:this is the postcondition
+726	assert.failed	permission	two.c	39	1	returns without the permission to read `q->a` it borrowed	two.c:25:this is the postcondition
+727	assert.failed	permission	two.c	39	1	returns without the permission to read `q->a` it borrowed	two.c:25:this is the postcondition
+729	assert.failed[insufficient.permission]	permission	two.c	39	1	returns without the permission to read `q->b` it borrowed	two.c:25:this is the postcondition
+730	assert.failed[insufficient.permission]	permission	two.c	39	1	returns without the permission to read `q->b` it borrowed	two.c:25:this is the postcondition
+731	assert.failed	permission	two.c	39	1	returns without the permission to read `q->b` it borrowed	two.c:25:this is the postcondition
+732	assert.failed	permission	two.c	39	1	returns without the permission to read `q->b` it borrowed	two.c:25:this is the postcondition
+746	not.wellformed	internal	two.c	12	6	internal check: well-formedness of the contract of `same_struct (well-formedness)`
+747	not.wellformed	internal	two.c	12	6	internal check: well-formedness of the contract of `same_struct (well-formedness)`
+748	not.wellformed	internal	two.c	12	6	internal check: well-formedness of the contract of `same_struct (well-formedness)`
+749	not.wellformed	internal	two.c	12	6	internal check: well-formedness of the contract of `same_struct (well-formedness)`
+750	not.wellformed	internal	two.c	12	6	internal check: well-formedness of the contract of `same_struct (well-formedness)`
+751	not.wellformed	internal	two.c	12	6	internal check: well-formedness of the contract of `same_struct (well-formedness)`
+754	assert.failed	permission	two.c	13	59	in `le_at`: the contract of `same_struct` reads `a[i]` without owning it	two.c:6:this is the operation in `le_at`
+755	assert.failed	permission	two.c	13	59	in `le_at`: the contract of `same_struct` reads `b[i]` without owning it	two.c:6:this is the operation in `le_at`
+756	assert.failed	permission	two.c	14	58	in `ge_at`: the contract of `same_struct` reads `b[i]` without owning it	two.c:10:this is the operation in `ge_at`
+757	assert.failed	permission	two.c	14	58	in `ge_at`: the contract of `same_struct` reads `a[i]` without owning it	two.c:10:this is the operation in `ge_at`
+770	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs (well-formedness)`
+771	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs (well-formedness)`
+772	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs (well-formedness)`
+773	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs (well-formedness)`
+774	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs (well-formedness)`
+775	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs (well-formedness)`
+776	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs (well-formedness)`
+777	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs (well-formedness)`
+778	not.wellformed	internal	two.c	17	6	internal check: well-formedness of the contract of `two_structs (well-formedness)`
+781	assert.failed	permission	two.c	18	81	in `le_at`: the contract of `two_structs` reads `a[i]` without owning it	two.c:6:this is the operation in `le_at`
+782	assert.failed	permission	two.c	18	81	in `le_at`: the contract of `two_structs` reads `b[i]` without owning it	two.c:6:this is the operation in `le_at`
+783	assert.failed	permission	two.c	19	80	in `le_at`: the contract of `two_structs` reads `a[i]` without owning it	two.c:6:this is the operation in `le_at`
+784	assert.failed	permission	two.c	19	80	in `le_at`: the contract of `two_structs` reads `b[i]` without owning it	two.c:6:this is the operation in `le_at`
+789	not.wellformed	internal	two.c	23	6	internal check: well-formedness of the contract of `loop_two (well-formedness)`
+790	not.wellformed	internal	two.c	23	6	internal check: well-formedness of the contract of `loop_two (well-formedness)`
+791	not.wellformed	internal	two.c	23	6	internal check: well-formedness of the contract of `loop_two (well-formedness)`
+792	not.wellformed	internal	two.c	23	6	internal check: well-formedness of the contract of `loop_two (well-formedness)`

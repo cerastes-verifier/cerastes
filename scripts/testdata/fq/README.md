@@ -62,3 +62,16 @@ is the lowering's):
   in `f__wf` (record 0082 item 10).
 - block_lemma.vpr: the tool's text for tests/memory/forall_global_contract_forms.c (C23), the map's path cut: lemmas with no parameter that quantify over a global array (the head `(amt_0: Perm)`, the body's
   `ga_g__0 := loc(GB_g__0(), 0)`), a function without a body, and a function pointer's contract.
+
+M4.5e3 session 4, Part F2 (an array member of scalars as the pointer argument, its block `member(C, k)` the root), copied from the VIR self-test's cases of the same name (`fqa_*`; the cases are
+hand-built VIR, the text is the lowering's):
+
+- member_two.vpr: fqa_two_members (two member arrays of one structure, one of them of a member structure); member_keep.vpr: fqa_keep_reads; member_loop.vpr: fqa_loop_pointer;
+  member_loop_local.vpr: fqa_loop_local; member_check.vpr: fqa_check_local; member_app_quantified.vpr: fqa_app_quantified (a `pure` function with a quantified `requires` applied at a member array);
+  member_app_loop.vpr: fqa_app_loop; member_global.vpr: fqa_global_struct (`gs.a`); member_nested.vpr: fqa_member_of_member_number (`p->t.a`).
+- member_pair.vpr: the tool's text of a C file (C23), the map's path cut: two member arrays in one quantifier (one structure, two structures), in contracts, a `check` and a loop, over two binders.
+- loop_prior_memory.vpr: the tool's text of a C file (C23), the map's path cut: a loop's quantified invariant behind a clause that reads memory, over a range: its framing rows stand under that clause (a scalar class; refused by the lint until M4.5e3 session 4, though the tool accepts it).
+- member_ground_next.vpr, member_ground_two.vpr: the tool's text of C files (C23), the map's path cut: a member array that no atom holds in the `ensures`: the ground term `assert block_of(loc(member(p, k), c)) == member(p, k)` directly before the return's row (slot 1 for `a[i + 1]`; two classes, two lines).
+- block_app_fixed.vpr: fqg_app_quantified_fixed: a callee's quantified clause that reads `a[2]` (no bound variable) at a global array (record 0082 item 10, built with Commit 6).
+- block_app_frame.vpr, block_mix.vpr, block_old_chain.vpr, member_audit.vpr: the tool's text of C files (C23), the map's path cut, the shapes of Audit ML: a framing row behind an application (in a global's and a member array's class), a formal's class and a block's in one quantifier in both orders, two read chains over one slot (`old(a[i]) <= a[i]`).
+- member_formal_frame.vpr (C23) and member_ternary.vpr (c++20), the tool's text, the map's path cut (Audit ML, second half): a member array's site in the framing row of a formal's class (`same(q, p->a) && forall(nn, q, 5)`), and a quantifier's function that writes its range as a condition, `(0 <= i && i < n) ? a[i] >= 0 : true`, in a loop invariant over a local structure's array.

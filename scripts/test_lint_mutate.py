@@ -439,7 +439,9 @@ class FqClassTests(unittest.TestCase):
              # Part A2: the reads under `old` in a loop invariant
              "fq/leaf_old_keep.vpr", "fq/leaf_old_bool.vpr", "fq/leaf_old_offset.vpr", "fq/leaf_old_types.vpr", "fq/leaf_old_guard.vpr", "fq/leaf_old_only.vpr", "fq/leaf_old_two.vpr", "fq/leaf_old_mixed.vpr",
              # Part F3: a global array as the argument
-             "fq/block_contract.vpr", "fq/block_two.vpr", "fq/block_struct.vpr", "fq/block_formal.vpr", "fq/block_app.vpr", "fq/block_keep.vpr", "fq/block_struct_two.vpr", "fq/block_app_quantified.vpr")
+             "fq/block_contract.vpr", "fq/block_two.vpr", "fq/block_struct.vpr", "fq/block_formal.vpr", "fq/block_app.vpr", "fq/block_keep.vpr", "fq/block_struct_two.vpr", "fq/block_app_quantified.vpr",
+             # Part F2: a member array as the argument
+             "fq/member_two.vpr", "fq/member_keep.vpr", "fq/member_loop.vpr", "fq/member_check.vpr", "fq/member_app_quantified.vpr", "fq/member_global.vpr", "fq/member_nested.vpr")
 
     def read(self, name):
         path = self.DATA / name
