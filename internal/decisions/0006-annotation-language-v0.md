@@ -130,7 +130,7 @@ summarized here):
 
      Such a contract must be written once, not repeated.
      *2026-12-28 (question 2039):* the comparison takes two constants with one value for the same, however they are written
-     (`r <= 2 * 50` and `r <= 100`). The front end used to drop the later text then, so that nobody judged it, and a
+     (`r <= 100` and `r <= 0x64`; an operator against a literal, `2 * 50`, is a mismatch). The front end used to drop the later text then, so that nobody judged it, and a
      compiler can give it another value (`r == (int)sizeof(...)`, record 0084 C7). It keeps the text on the later
      declaration now, and cerastes refuses one that holds an expression it does not judge there.
    - **Explicit specializations** must match the primary template's contract
