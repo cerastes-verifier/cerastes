@@ -1,0 +1,9 @@
+Tools of the C++ library row's session 1. They name this session's directories (S = build/cxx-library/s1): copy and re-point.
+memrun, watchdog.sh   the memory slice cerastes-cxxlib.slice; orphaned provers
+mkwt.sh, snap.sh      a detached worktree with its own frozen build; a snapshot commit of W
+cut.sh                cuts one commit out of a worktree that holds several (by path, and by hunk through a saved diff)
+proof-t1.sh <frozen>  regeneration and raw refusal texts of the base and of a frozen driver over the SAME tests; run the vlibc_source tests from the driver's own checkout
+cmpfinal2.py          the differences of such a proof against a closed list of allowed kinds (names of parameters, columns in vlibc's headers)
+cmptexts2.py          refusal texts, paths normalized;  rejtexts.py  their capture
+mergecheck.py         every line that either side added is in the merged document
+save-handback.py      an agent's hand-back out of its transcript, for agents that cannot write

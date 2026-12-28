@@ -35,3 +35,8 @@ Frozen: S/frozen/q2140b/ (pin 3d992b4) and S/frozen/q2140b-p/ (part P, vlibc cop
 ## Addendum 3 (N1 narrowed)
 - Refused only for a spelling handed to the front end: the -I as written, and the canonical name where the driver writes it (`link/..`). There the user's spelling is NOT kept: the front end takes `..` out textually to find repeats (and include history compares names the same way), so it is refused with that reason.
 - The ordinary project under a directory named é, from inside it with -I include, C and C++: verified on c1, q2140b, q2140b-p (every --stdlib=). The 13 N1 programs refused by both. Self-test 1613, vir-selftest 5938/1895, format conforms. Re-frozen.
+
+## Addendum 4 (the last two freezes)
+- encode.cpp restored to HEAD (the diff stays in internal/pending/cxx-library/s1/draft-2145/encode.diff, equal to what was taken out). 541 added to --diag_suppress (question 2147). --cerastes_print_edg_command carries it (same builder); scripts/cerastes-fe.sh (walk mode) has no suppression list at all. check_vlibc_headers.sh line 81's own --diag_suppress=541 for an older pin is now double (harmless; lines 79 to 81 can go).
+- S/frozen/p-v3/ (self-test 1522) and S/frozen/final/ (1613), vir-selftest 5938/1895 on each, exit_redeclared_after.c verified silently in c23 and c++20 (libc++, libstdc++). final: ordinary project (also under é) verified with no message; documented orders 78/98, the own and the second checkout all accepted, only the older P text refused.
+- Commit 2's one hunk: S/edg-backend-A/c2-verify_main.diff (git apply --check passes on HEAD).

@@ -77,6 +77,10 @@ more EDG change, 2029, Commit 3) comes later: after its pin move repeat the head
   the header itself. First must-verify: `#include <stdlib.h>` and then `#include <cerastes.h>` (the second leaves no file record).
 - *Question 2137:* `__cpp_modules`, `__cpp_lib_modules` and the two names of g++ alone on 0011's closed list. *Question 2142:*
   `#include_next` in the program's own files refused, on his word.
+- *Question 2145:* a program's own function with one of vlibc's `vlibc_` names; a draft with its diff is in `internal/pending/cxx-library/s1/draft-2145/`; it flips
+  three existing tests. *Question 2149:* a C library function declared again without `noexcept` in C++, on his word, after a list of the tests that change.
+  *Question 2148* waits for vlibc's next change; *2150* and *2130* go to S10.
+- *Owed by session 1:* the no-prover comparison of the whole corpus under libstdc++ on vlibc's final headers (`tools/proof-t1.sh`), before the switch.
 - *Item 5* (2134): a file of another row read by its path. libstdc++ 15's files lie under `/usr/include`, so the rule compares with the rows'
   own directories, never with "a system file" (audit T1, F3).
 - *Item 8* (2135): the comparison of public macros over one library becomes a check; 2032 is not closed before it stands. The tool that
@@ -101,3 +105,7 @@ compared one was the compiler's own (without cerastes's attributes) and the file
 **macOS, never run:** the fingerprint check; the guards `_STDLIB_H_`, `_STRING_H_` (from the repository, not from an SDK); by counsel's reading the SDK's
 `<string.h>` makes `memcpy`, `memset`, `strcpy` macros in the build and not in verify (0075 item 14): `#ifdef memcpy`, older, unsound if so; `<strings.h>` may
 include `<string.h>` by name.
+
+**From half B's Audit B (2026-12-28; repeated here for `std::streamoff`: verified by default, refuted with `--stdlib=libstdc++`, g++ and clang call the overload for `long`):** `g(std::streamoff{})`, `g(std::ios_base::openmode{})` and `g(std::messages_base::catalog{})` over overloads for `int`, `long` and `unsigned`, in evaluated code,
+verify with libc++'s type while both compilers' binaries (libstdc++) take another overload: question 1617's kind, with more ordinary types than the three it names. **Session 2's switch closes them on Linux: make the three programs tests of
+the switch** (must-verify with libstdc++'s overload, must-fail with libc++'s). Programs: `e_lib_*.cpp` of that audit, filed with half B's close.
