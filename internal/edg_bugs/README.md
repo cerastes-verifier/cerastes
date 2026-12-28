@@ -90,6 +90,8 @@ file per bug, numbered like the decision records: `NNNN-short-name.md`.
 | [0043](0043-wide-comparison-builtins-compare-unsigned.md) | `__builtin_wmemcmp`, `__builtin_wcscmp` and `__builtin_wcsncmp` in a constant expression compare `wchar_t` as unsigned | open |
 | [0044](0044-generic-selection-of-an-enumerator-is-not-recorded.md) | A `_Generic` that selects an enumerator is not recorded in the IL, and the generated C++ has the enumerator alone | fixed on branch `0044`, `d864b360cc` |
 | [0045](0045-pop-macro-does-not-restore-the-macros-position.md) | `#pragma pop_macro` does not restore a macro that was redefined and then undefined, nor its position | fixed on branch `0045`, `5cc08e6f5c` |
+| [0046](0046-character-device-is-not-a-source-file.md) | A header that is a character device (`/dev/null`) is passed by, and another file is read in its place | fixed on branch `0046`, `63b0279891` |
+| [0047](0047-a-file-that-cannot-be-opened-is-passed-by.md) | A header that cannot be opened is passed by, and another file is read in its place | fixed on branch `0047`, `2cf248d0f2` |
 
 0008 to 0019 were found while fixing 0003 to 0007 and 0016. They are
 recorded only. On 2026-10-15 the owner decided that only bugs that block
