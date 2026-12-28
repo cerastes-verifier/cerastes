@@ -31,6 +31,7 @@
 #include <string>
 #include <vector>
 
+#include "cxx_library.h"
 #include "edg_args.h"
 #include "pipeline.h"
 #include "pp_events.h"
@@ -56,6 +57,7 @@ constexpr const char kVersion[] {"cerastes (M3 development build)"};
 void print_version()
 {
     std::printf("%s; vlibc %s\n", kVersion, CERASTES_TOOL_VLIBC_COMMIT);
+    std::printf("%s\n", cerastes::cxx::versions_line(cerastes::cxx::libraries()).c_str());
 }
 
 constexpr const char kUsage[] {
@@ -69,6 +71,8 @@ constexpr const char kUsage[] {
     "  -D<name>[=<value>]       define a macro (-D__CERASTES__ is refused)\n"
     "  -U<name>                 undefine a macro\n"
     "  --std=c++20|c23          the language (default: c23 for .c files, c++20 otherwise)\n"
+    "  --stdlib=<library>       C++ only: the C++ library to read, libc++, libstdc++ or libstdc++-<N>\n"
+    "                           (`cerastes --version` lists the installed ones and the default)\n"
     "  --keep-vpr[=<path>]      keep the Viper program: <path> and <path>.map (default <stem>.vpr)\n"
     "  --timeout=<seconds>      wall-clock limit for Silicon (default 300)\n"
     "  --strict-init            P4222's strict profile: every local without an initializer is marked\n"
@@ -86,6 +90,9 @@ struct Args
     std::string std_mode; // "c++20" or "c23"
     std::vector<std::string> includes;
     std::vector<std::string> macro_options; // "-DNAME=VALUE" / "-UNAME", in order
+    std::vector<std::string> stdlib;        // the value of each --stdlib=, in order
+    // the C++ library of the run (decision 0083 item 2): the default row, or the one --stdlib= names
+    const cerastes::cxx::Library* library {&cerastes::cxx::libraries().front()};
     bool keep {false};
     std::string keep_path;
     int timeout {300};
@@ -193,6 +200,19 @@ bool ends_with(const std::string& s, const char* suffix)
     return s.size() >= n && s.compare(s.size() - n, n, suffix) == 0;
 }
 
+// Sets the run's C++ library from the --stdlib= options, once the language is known.  Returns 0, else the exit status.
+int choose_stdlib(Args& a)
+{
+    const cerastes::cxx::Choice chosen {
+        cerastes::cxx::choose_library(a.stdlib, a.std_mode == "c23", cerastes::cxx::libraries())};
+    if (!chosen.refusal.empty())
+    {
+        return refuse(chosen.refusal);
+    }
+    a.library = chosen.library;
+    return 0;
+}
+
 // Returns 0 to go on, else the exit status (a refusal, or --help).
 int parse_args(int argc, char** argv, Args& a)
 {
@@ -234,6 +254,10 @@ int parse_args(int argc, char** argv, Args& a)
                     " is not supported: use --std=c++20 or --std=c23 (GNU emulation and C before C23 are refused)");
             }
             a.std_mode = v;
+        }
+        else if (s.rfind("--stdlib=", 0U) == 0U)
+        {
+            a.stdlib.push_back(s.substr(9U));
         }
         else if (s == "--keep-vpr")
         {
@@ -345,7 +369,7 @@ int parse_args(int argc, char** argv, Args& a)
     {
         a.std_mode = ends_with(a.file, ".c") ? "c23" : "c++20";
     }
-    return 0;
+    return choose_stdlib(a);
 }
 
 bool readable(const char* path, int mode)
@@ -496,7 +520,8 @@ EdgCommand build_edg_command(const Args& a, bool probe)
 {
     EdgCommand out;
     const bool c_mode {a.std_mode == "c23"};
-    out.sys_includes = split_colons(c_mode ? CERASTES_TOOL_C_SYS_INCLUDES : CERASTES_TOOL_CXX_SYS_INCLUDES);
+    out.sys_includes =
+        cerastes::cxx::system_includes_of(c_mode, *a.library, split_colons(CERASTES_TOOL_C_SYS_INCLUDES));
     const std::vector<std::string>& sys_includes {out.sys_includes};
 
     // The EDG command line: ours entirely (0011 item 2).
@@ -1087,15 +1112,24 @@ int main(int argc, char** argv)
         char* v[] {a0, a1, nullptr};
         return edg_main(2, v);
     }
-    if (cmd == "--cerastes_print_edg_command" && argc == 3)
+    if (cmd == "--cerastes_print_edg_command" &&
+        (argc == 3 || (argc == 4 && std::string(argv[3]).rfind("--stdlib=", 0U) == 0U)))
     {
-        // For scripts/check_vlibc_headers.sh: the EDG arguments `cerastes verify` would pass for <c23|c++20> (one per line, the program name and the
-        // source file left out), with vlibc's directories as plain include directories (decision 0046 item 3's check).
+        // For scripts/check_vlibc_headers.sh: the EDG arguments `cerastes verify` would pass for <c23|c++20> [--stdlib=<value>] (one per line, the
+        // program name and the source file left out), with vlibc's directories as plain include directories (decision 0046 item 3's check).
         Args a;
         a.std_mode = argv[2];
         if (a.std_mode != "c23" && a.std_mode != "c++20")
         {
             return refuse("--cerastes_print_edg_command needs c23 or c++20");
+        }
+        if (argc == 4)
+        {
+            a.stdlib.push_back(std::string(argv[3]).substr(9U));
+        }
+        if (int rc = choose_stdlib(a))
+        {
+            return rc;
         }
         EdgCommand c {build_edg_command(a, /*probe=*/true)};
         if (c.rc != 0)

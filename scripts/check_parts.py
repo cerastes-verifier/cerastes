@@ -24,6 +24,10 @@ PART is one of
   tests-K-of-N    the tests whose path hashes to slice K of N (1 <= K <= N), the Viper lint of what they leave, and
                   the K-th slice of the VIR self-test's cases with their lint
   long            the tests under tests/long (it needs CERASTES_LONG=1: it is the long tier, decision 0057)
+  libcxx          the second pass (record 0083 item 9), Linux only: run_tests.py --stdlib=libc++ over the tests that pass
+                  selects (outside tests/long).  It is a second run of tests that the slices run, not a slice: the
+                  partition does not know it, its Viper is not linted, and it takes no --time-limit-report=, since
+                  check.sh runs a lost test again without --stdlib=.  check.sh does not call it yet
 and, with none of them set (CERASTES_CHECK_PART unset or empty), the whole check as before.  The first three stages
 of check.sh (the EDG tree, the vlibc tree and the build), the generation of the VIR cases and the two reports at the
 end are in every part: they are what the other stages stand on.
@@ -59,13 +63,14 @@ import run_tests as rt  # noqa: E402  (the same discovery as the harness: the tw
 ROOT = rt.ROOT
 # the one option of the harness that `run-tests` passes on (check.sh with CERASTES_CHECK_KEEP_GOING=1)
 REPORT_OPTION = "--time-limit-report="
-PART_RE = re.compile(r"(static|long|tests-([1-9][0-9]*)-of-([1-9][0-9]*))\Z", re.ASCII)
+PART_RE = re.compile(r"(static|long|libcxx|tests-([1-9][0-9]*)-of-([1-9][0-9]*))\Z", re.ASCII)
 MAX_SLICES = 64
 
 # Each stage of check.sh (its `step "..."` name) and who runs it.
 #   all      every part (what the others stand on, and the reports)
 #   static   the part `static` only
 #   slices   the parts `tests-K-of-N` and `long` (the stage is the run of their tests and what follows from it)
+# The part `libcxx` runs the stages `all` and the stage `tests`, no other
 STAGES = {
     "edg tree": "all",
     "vlibc tree": "all",
@@ -99,11 +104,11 @@ def pr_base(environ: "dict[str, str] | os._Environ[str] | None" = None) -> str:
 
 
 def parse(part: str) -> tuple[str, int, int]:
-    """(kind, K, N) of a part's name: ("static", 0, 0), ("long", 0, 0) or ("tests", K, N)."""
+    """(kind, K, N) of a part's name: ("static", 0, 0), ("long", 0, 0), ("libcxx", 0, 0) or ("tests", K, N)."""
     m = PART_RE.match(part)
     if m is None:
-        raise PartError(f"`{part}` is not a part of the check: static, long or tests-K-of-N")
-    if m.group(1) in ("static", "long"):
+        raise PartError(f"`{part}` is not a part of the check: static, long, libcxx or tests-K-of-N")
+    if m.group(1) in ("static", "long", "libcxx"):
         return (m.group(1), 0, 0)
     k, n = int(m.group(2)), int(m.group(3))
     if not 1 <= k <= n <= MAX_SLICES:
@@ -122,9 +127,11 @@ def part_of(name: str, long: bool, n: int) -> str:
     return "long" if long else f"tests-{slice_of(name, n)}-of-{n}"
 
 
-def validate(part: str, environ: "dict[str, str] | os._Environ[str] | None" = None) -> None:
+def validate(part: str, environ: "dict[str, str] | os._Environ[str] | None" = None, platform: str = sys.platform) -> None:
     environ = os.environ if environ is None else environ
     kind, _, _ = parse(part)
+    if kind == "libcxx" and platform == "darwin":
+        raise PartError("the part `libcxx` is Linux's second pass: macOS reads libc++ in every part (record 0083 item 9)")
     if kind == "long" and pr_base(environ):
         raise PartError("the part `long` cannot be combined with the PR tier (CERASTES_CHECK_BASE), which never runs "
                         "tests/long (decision 0057)")
@@ -143,6 +150,8 @@ def runs(part: str, stage: str, environ: "dict[str, str] | os._Environ[str] | No
     if stage == PR_TIER_SKIPS and pr_base(environ):
         return False  # the unsplit PR tier does not run it either (check.sh: its build/vpr is partial)
     who = STAGES[stage]
+    if kind == "libcxx":
+        return who == "all" or stage == "tests"  # not "viper lint": the pass leaves nothing in build/vpr
     return who == "all" or (who == "static" and kind == "static") or (who == "slices" and kind != "static")
 
 
@@ -166,6 +175,8 @@ def select_tests(part: str, tests: list[tuple[str, bool]]) -> list[str]:
         return []
     if kind == "long":
         return [name for name, long in tests if long]
+    if kind == "libcxx":  # the harness's own predicate
+        return [name for name, long in tests if not long and rt.second_pass_selects(ROOT / name)]
     return [name for name, long in tests if not long and slice_of(name, n) == k]
 
 
@@ -252,8 +263,11 @@ def pr_args(environ: "dict[str, str] | os._Environ[str] | None" = None) -> list[
 
 def run_tests_of(part: str, extra: "tuple[str, ...]" = ()) -> int:
     validate(part)  # check.sh validated it too: no part ever runs under an environment it refuses
-    tests = universe()
     kind, _, n = parse(part)
+    if kind == "libcxx" and extra:
+        raise PartError("the part `libcxx` takes no --time-limit-report=: check.sh runs a lost test again without "
+                        "--stdlib=, so it would pass under the other library")
+    tests = universe()
     if kind == "tests":
         problems = partition_problems([name for name, _ in tests], n, frozenset(name for name, long in tests if long))
         if problems:
@@ -266,7 +280,8 @@ def run_tests_of(part: str, extra: "tuple[str, ...]" = ()) -> int:
         print(f"check_parts.py: {part} has no test file", file=sys.stderr)
         return 1
     rt.install_stop_handlers()
-    return rt.main([*pr_args(), *extra, *(str(ROOT / name) for name in share)])
+    library = [f"--stdlib={rt.PASS_LIBRARY}"] if kind == "libcxx" else []
+    return rt.main([*pr_args(), *library, *extra, *(str(ROOT / name) for name in share)])
 
 
 def run_vir(part: str, directory: Path, count: int) -> int:

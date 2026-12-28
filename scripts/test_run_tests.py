@@ -51,6 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_doc_examples as cde  # noqa: E402
 import ci_profile  # noqa: E402
 import rejections as rj  # noqa: E402
+import run_contracts as rc  # noqa: E402
 import run_selftests  # noqa: E402
 import run_tests as rt  # noqa: E402
 import viper_mutate as vm  # noqa: E402
@@ -5912,7 +5913,7 @@ CI_LINUX_SH_PINNED = (
     '[[ -n "${JAVA_HOME_17_X64:-}" ]] || want "JAVA_HOME_17_X64 is not set; the image\'s JDK 17 is the one bootstrap uses"',
     # the packages: the profile's compilers, from Ubuntu's archive
     'sudo apt-get update -q',
-    'sudo apt-get install -y -q --no-install-recommends "gcc-$GCC_MAJOR" "g++-$GCC_MAJOR" \\',
+    'sudo apt-get install -y -q --no-install-recommends "gcc-$GCC_MAJOR" "g++-$GCC_MAJOR" "libstdc++-$GCC_MAJOR-dev" \\',
     '"clang-$CLANG_MAJOR" "libc++-$CLANG_MAJOR-dev" "libc++abi-$CLANG_MAJOR-dev" shellcheck',
     'llvm_package_version="$(pkg_version "clang-$CLANG_MAJOR")"',
     '[[ -n "$llvm_package_version" ]] || want "clang-$CLANG_MAJOR is not installed"',
@@ -5968,6 +5969,10 @@ CI_LINUX_SH_PINNED = (
     '|| want "the C++ include directories do not name libc++ $CLANG_MAJOR: $EDG_CLANG_INCL_SCRAPE"',
     '[[ "$EDG_CLANG_INCL_SCRAPE" != *"/c++/$GCC_MAJOR"* && "$EDG_CLANG_INCL_SCRAPE" != *"include/c++/1"[0-9]* ]] \\',
     '|| want "the C++ include directories name libstdc++: $EDG_CLANG_INCL_SCRAPE"',
+    # the table of the installed C++ libraries (decision 0083 item 1): libc++ first, libstdc++ and the profile's GCC
+    '[[ "$CERASTES_CXX_LIBRARIES" == "libc++ "* ]] || want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libc++ first"',
+    '[[ " $CERASTES_CXX_LIBRARIES " == *" libstdc++ "* && " $CERASTES_CXX_LIBRARIES " == *" libstdc++-$GCC_MAJOR "* ]] \\',
+    '|| want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libstdc++ and libstdc++-$GCC_MAJOR"',
     # the report
     '{',
     '} | tee build/ci-toolchain.txt',
@@ -7992,6 +7997,15 @@ class CiGuardTests(unittest.TestCase):
         sub("the scrape's major unchecked", '/ 10000))" == "$CLANG_MAJOR" ]]', '/ 10000))" != "0" ]]')
         sub("the scrape's major a literal", '/ 10000))" == "$CLANG_MAJOR" ]]', '/ 10000))" == "21" ]]')
         sub("libstdc++ allowed", '[[ "$EDG_CLANG_INCL_SCRAPE" != *"/c++/$GCC_MAJOR"*', '[[ -n "$EDG_CLANG_INCL_SCRAPE"')
+        sub("the libstdc++ headers of the profile's GCC not installed", ' "libstdc++-$GCC_MAJOR-dev"', "")
+        sub("the table's first library unchecked", '[[ "$CERASTES_CXX_LIBRARIES" == "libc++ "* ]]', '[[ -n "$CERASTES_CXX_LIBRARIES" ]]')
+        sub("libc++ anywhere in the table", '== "libc++ "* ]]', '== *"libc++ "* ]]')
+        sub("a wrong first library only warns", '|| want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libc++ first"',
+            '|| echo "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libc++ first"')
+        sub("plain libstdc++ not required", '" $CERASTES_CXX_LIBRARIES " == *" libstdc++ "* && ', "")
+        sub("any libstdc++ version accepted", '*" libstdc++-$GCC_MAJOR "* ]]', '*" libstdc++-"* ]]')
+        sub("a missing libstdc++ only warns", '|| want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libstdc++ and',
+            '|| echo "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libstdc++ and')
         sub("the build compiler of env.sh unchecked", '[[ "$CERASTES_BUILD_COMPILER" == "$BUILD_COMPILER" ]]',
             '[[ -n "$CERASTES_BUILD_COMPILER" ]]')
         sub("the build compiler table with one compiler", '[clang]="$clang_cxx" [gcc]="$gxx"', '[clang]="$clang_cxx" [gcc]="$clang_cxx"')
@@ -11476,7 +11490,13 @@ if log:
 if args == ["--version"]:
     print(os.environ.get("FAKE_BANNER_" + FAMILY, BANNER))
     sys.exit(0)
+if args == ["-dumpversion"]:
+    print(os.environ.get("FAKE_DUMPVERSION_" + FAMILY, "99"))
+    sys.exit(0)
 src = open(args[-1]).read()
+if os.environ.get("FAKE_REJECT_LIBRARY_" + FAMILY) and "not the library" in src:
+    print("fake: error: another library", file=sys.stderr)
+    sys.exit(1)
 def has(directive):
     return ("// " + directive + "\\n") in src or ("// " + directive + ": " + FAMILY + "\\n") in src
 if os.environ.get("FAKE_REJECT_ALL_" + FAMILY):
@@ -17071,6 +17091,679 @@ class VerifyNativeTests(VerifierMixin, NativeCase):
         self.assertEqual(status, 0, out)
         self.assertEqual(self.calls(), [])
         self.assertEqual(self.verify_calls(), [])
+
+
+# ---------------------------------------------------------------------------
+# The C++ libraries (record 0083 items 2 and 9): the tie, the second pass, goldens per library
+# ---------------------------------------------------------------------------
+
+def library_table(rows="libc++ libstdc++ libstdc++-15 libstdc++-99"):
+    """The variables of a fixture build/env.sh for a table with the rows of `rows`; plain libstdc++ is major 99."""
+    values = {"CERASTES_CXX_LIBRARIES": rows}
+    for row in rows.split():
+        major = "21" if row == "libc++" else row.partition("-")[2] or "99"
+        directory = "" if row == "libc++" else f"/fake/gcc/{major}"
+        values[rt.library_variable(row, "MAJOR")] = major
+        values[rt.library_variable(row, "GCC_INSTALL_DIR")] = directory
+    return values
+
+
+def tied_header(tie, *rest, outcome="verified"):
+    return "\n".join([f"// expect: {outcome}", f"// verify-options: {tie}", *rest])
+
+
+class StdlibHeaderTests(unittest.TestCase):
+    """`// verify-options: --stdlib=<library>` ties a C++ test to a library (record 0083 item 9)."""
+
+    def test_the_values_the_driver_takes(self):
+        for library in ("libc++", "libstdc++", "libstdc++-9", "libstdc++-15", "libstdc++-100"):
+            with self.subTest(library):
+                exp = rt.parse_header(tied_header(f"--stdlib={library}"), ".cpp")
+                self.assertEqual((exp.verify_options, rt.tied_library(exp), exp.modes),
+                                 ([f"--stdlib={library}"], library, ["c++20"]))
+        self.assertIsNone(rt.tied_library(rt.parse_header("// expect: verified\n", ".cpp")))
+        both = rt.parse_header(tied_header("--strict-init --stdlib=libc++ -DA=1"), ".cpp")
+        self.assertEqual((both.verify_options, rt.tied_library(both)),
+                         (["--strict-init", "--stdlib=libc++", "-DA=1"], "libc++"))
+
+    def test_what_is_not_a_library(self):
+        for option in ("--stdlib=", "--stdlib=libcxx", "--stdlib=libc++-21", "--stdlib=libstdc++-", "--stdlib=libstdc++-015",
+                       "--stdlib=libstdc++-0", "--stdlib=libstdc++-15x", "--stdlib=libstdc++x", "--stdlib=Libc++", "--stdlib",
+                       "-stdlib=libc++", "--stdlib=libstdc++-\u0661"):
+            with self.subTest(option), self.assertRaisesRegex(rt.HeaderError, "does not allow"):
+                rt.parse_header(tied_header(option), ".cpp")
+
+    def test_one_library_only(self):
+        for options in ("--stdlib=libc++ --stdlib=libstdc++", "--stdlib=libstdc++-15 --stdlib=libstdc++-16"):
+            with self.subTest(options), self.assertRaisesRegex(rt.HeaderError, "names two libraries"):
+                rt.parse_header(tied_header(options), ".cpp")
+        with self.assertRaisesRegex(rt.HeaderError, "names an option twice"):
+            rt.parse_header(tied_header("--stdlib=libc++ --stdlib=libc++"), ".cpp")
+
+    def test_a_tie_needs_a_test_that_runs_in_cxx_alone(self):
+        for name, suffix, mode in (("a C file", ".c", []), ("a C file in both modes", ".c", ["// mode: c23, c++20"]),
+                                   ("a C mode alone", ".cpp", ["// mode: c23"]),
+                                   ("a C++ file in both modes", ".cpp", ["// mode: c++20, c23"]),
+                                   ("C only, with its reason", ".c", ["// c-only: a reason"])):
+            with self.subTest(name), self.assertRaisesRegex(rt.HeaderError, "must run in c\\+\\+20 only"):
+                rt.parse_header(tied_header("--stdlib=libc++", *mode), suffix)
+        # the twins of the refusals: the same files without the tie, and a .c file that runs in c++20 alone with it
+        rt.parse_header("// expect: verified\n// mode: c23, c++20\n", ".c")
+        self.assertEqual(rt.parse_header(tied_header("--stdlib=libc++", "// mode: c++20"), ".c").modes, ["c++20"])
+
+    def test_a_tie_is_of_a_verify_test(self):
+        for outcome in ("golden", "frontend-ok"):
+            with self.subTest(outcome), self.assertRaisesRegex(rt.HeaderError, "verify-options"):
+                rt.parse_header(tied_header("--stdlib=libc++", outcome=outcome), ".cpp")
+
+    def test_the_variables_of_the_table(self):
+        self.assertEqual([rt.library_variable(l, "MAJOR") for l in ("libc++", "libstdc++", "libstdc++-15")],
+                         ["CERASTES_CXX_LIBRARY_LIBCXX_MAJOR", "CERASTES_CXX_LIBRARY_LIBSTDCXX_MAJOR",
+                          "CERASTES_CXX_LIBRARY_LIBSTDCXX_15_MAJOR"])
+        self.assertEqual(rt.installed_libraries({"CERASTES_CXX_LIBRARIES": "libstdc++ libc++"}), ["libstdc++", "libc++"])
+        self.assertEqual(rt.default_family({"CERASTES_CXX_LIBRARIES": "libstdc++-15 libc++"}), "libstdc++")
+        self.assertEqual((rt.installed_libraries({}), rt.default_family({})), ([], None))
+
+    def test_the_canary_of_a_library_names_its_macro_and_major(self):
+        self.assertIn("#if !defined(_LIBCPP_VERSION) || _LIBCPP_VERSION / 10000 != 21\n#error",
+                      rt.library_canary_text("libc++", "21"))
+        for library in ("libstdc++", "libstdc++-15"):
+            self.assertIn("#if !defined(_GLIBCXX_RELEASE) || _GLIBCXX_RELEASE != 15\n#error",
+                          rt.library_canary_text(library, "15"))
+
+
+class StdlibSelectionTests(unittest.TestCase):
+    """Which tests the second pass runs: a C++ run, an `#include <name>` without `.h` in the file's own text, no tie."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "t.cpp"
+
+    def selected(self, body, header="// expect: verified\n// expect: native-ok\n", suffix=".cpp"):
+        path = self.path.with_suffix(suffix)
+        path.write_text(header + body)
+        return rt.second_pass_selects(path)
+
+    def test_a_library_include(self):
+        for body in ("#include <array>\n", "  #  include <string_view>\n", "#include<cstdlib> // x\n",
+                     "#include <experimental/filesystem>\n", "#include <cerastes.h>\n#include <vector>\n",
+                     "#ifdef __cplusplus\n#include <utility>\n#endif\n"):
+            with self.subTest(body):
+                self.assertTrue(self.selected(body))
+
+    def test_what_is_not_one(self):
+        for body in ("", "#include <cerastes.h>\n", "#include <vlibc/stdlib.h>\n", "#include <sys/types.h>\n",
+                     '#include "array"\n', "// #include <array>\n", "/* \n#include <array>\n*/\n",
+                     "#if 0\n#include <array>\n#endif\n", 'char const* s = "#include <array>";\n'):
+            with self.subTest(body):
+                self.assertFalse(self.selected(body))
+
+    def test_the_header_of_the_test_decides_too(self):
+        body = "#include <array>\n"
+        self.assertFalse(self.selected(body, tied_header("--stdlib=libc++") + "\n"))
+        self.assertFalse(self.selected(body, "// expect: verified\n", ".c"))
+        self.assertTrue(self.selected(body, "// expect: verified\n// mode: c23, c++20\n", ".c"))
+        self.assertFalse(self.selected(body, "// expect: verified\n// c-only: a reason\n", ".c"))
+        self.assertFalse(self.selected(body, "no header\n"))
+
+
+class StdlibRunTests(VerifierMixin, DiagRunCase):
+    """rt.main() with the fake `cerastes verify` and a fixture table: the tie, the skip by name and the second pass."""
+
+    INCLUDE = "#include <array>"
+
+    def setUp(self):
+        super().setUp()
+        self.set_env(**library_table())
+        self.pass_dir = self.dir.parent / "build" / "libc++" / "vpr"
+        patcher = mock.patch.object(rt, "PASS_VPR_DIR", self.pass_dir)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def verify_test(self, name, *directives, tie=None, mode=None, include=None, outcome="verified", ok=True):
+        header = [f"// expect: {outcome}"] + ([f"// mode: {mode}"] if mode else []) \
+            + ([f"// verify-options: {tie}"] if tie else [])
+        lines = ([self.ok(name)] if ok else []) + list(directives) + ([include] if include else [])
+        return self.write(name, *lines, header="\n".join(header))
+
+    def argvs(self):
+        return {c["argv"][1]: c["argv"] for c in self.verify_calls()}
+
+    def test_a_tie_reaches_the_command_and_only_its_own_test(self):
+        tied = self.verify_test("a.cpp", tie="--stdlib=libstdc++-15")
+        plain = self.verify_test("b.cpp", include=self.INCLUDE)
+        status, out, _ = self.run_harness(tied, plain)
+        self.assertEqual(status, 0, out)
+        argv = self.argvs()
+        self.assertEqual(argv[rt.rel(tied)][-1], "--stdlib=libstdc++-15")
+        self.assertEqual([a for a in argv[rt.rel(plain)] if "stdlib" in a], [])
+
+    def test_a_tie_to_a_library_that_is_not_installed_is_skipped_by_name(self):
+        missing = self.verify_test("a.cpp", tie="--stdlib=libstdc++-14")
+        here = self.verify_test("b.cpp", tie="--stdlib=libstdc++-99")
+        status, out, _ = self.run_harness(missing, here)
+        self.assertEqual(status, 0, out)
+        self.assertIn(f"SKIP  {rt.rel(missing)}: tied to --stdlib=libstdc++-14, which is not installed here "
+                      "(libc++ libstdc++ libstdc++-15 libstdc++-99) (record 0083 item 9)", out)
+        self.assertEqual(list(self.argvs()), [rt.rel(here)])
+        self.assertTrue(self.summary(out).endswith("1 passed, 0 failed, 1 skipped"), out)
+
+    def test_a_host_with_one_library_skips_the_others_by_name(self):
+        self.set_env(CERASTES_CXX_LIBRARIES="libc++")
+        t = self.verify_test("a.cpp", tie="--stdlib=libstdc++")
+        status, out, _ = self.run_harness(t)
+        self.assertEqual(status, 0, out)
+        self.assertIn(f"SKIP  {rt.rel(t)}: tied to --stdlib=libstdc++", out)
+        self.assertEqual(self.verify_calls(), [])
+
+    def test_a_tied_test_without_a_table_is_a_usage_error_not_a_skip(self):
+        t = self.verify_test("a.cpp", tie="--stdlib=libc++")
+        for value in (None, ""):
+            with self.subTest(value=value):
+                if value is None:
+                    self.env_values.pop("CERASTES_CXX_LIBRARIES", None)
+                    self.set_env()
+                else:
+                    self.set_env(CERASTES_CXX_LIBRARIES=value)
+                status, out, err = self.run_harness(t)
+                self.assertEqual(status, 2, out)
+                self.assertIn("CERASTES_CXX_LIBRARIES", err)
+                self.assertEqual(self.verify_calls(), [])
+
+    def test_the_pass_runs_the_cxx_runs_of_the_tests_that_include_a_library_header(self):
+        cpp = self.verify_test("a.cpp", include=self.INCLUDE)
+        both = self.write("b.c", self.ok("b.c"), "#ifdef __cplusplus", "#include <utility>", "#endif",
+                          header="// expect: verified\n// mode: c23, c++20")
+        none = self.verify_test("c.cpp", include="#include <sys/types.h>")
+        conly = self.verify_test("d.c", include=self.INCLUDE)
+        tied = self.verify_test("e.cpp", tie="--stdlib=libc++", include=self.INCLUDE)
+        status, out, _ = self.run_harness("--stdlib=libc++", cpp, both, none, conly, tied)
+        self.assertEqual(status, 0, out)
+        argv = self.argvs()
+        self.assertEqual(sorted(argv), sorted([rt.rel(cpp), rt.rel(both)]))
+        for command in argv.values():
+            self.assertEqual(command[2], "--std=c++20", command)
+            self.assertEqual(command[-1], "--stdlib=libc++", command)
+        self.assertEqual(len(self.verify_calls()), 2)
+        self.assertIn(f"PASS  {rt.rel(cpp)} [c++20, libc++]\n", out)
+        self.assertIn(f"SKIP  {rt.rel(tied)}: tied to --stdlib=libc++, a tied test never runs in the second pass", out)
+        self.assertIn("second pass (--stdlib=libc++): 2 tests; 2 others", out)
+        self.assertTrue(self.summary(out).endswith("2 passed, 0 failed, 1 skipped, second pass with libc++"), out)
+        # its Viper is in a directory of its own, with its own manifest; build/vpr is not touched
+        manifest = (self.pass_dir / "MANIFEST").read_text().splitlines()[1:]
+        self.assertEqual(sorted(Path(l).name for l in manifest), ["a.cpp.c++20.vpr", "b.c.c++20.vpr"])
+        self.assertFalse(self.vpr_dir.exists())
+
+    def test_without_the_pass_the_same_tests_are_as_ever(self):
+        cpp = self.verify_test("a.cpp", include=self.INCLUDE)
+        both = self.write("b.c", self.ok("b.c"), header="// expect: verified\n// mode: c23, c++20")
+        status, out, _ = self.run_harness(cpp, both)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(sorted(c["argv"][2] for c in self.verify_calls()), ["--std=c++20", "--std=c++20", "--std=c23"])
+        self.assertEqual([a for c in self.verify_calls() for a in c["argv"] if "stdlib" in a], [])
+        self.assertFalse(self.pass_dir.exists())
+        self.assertNotIn("second pass", out)
+
+    def test_a_vpr_dir_of_the_command_line_wins(self):
+        t = self.verify_test("a.cpp", include=self.INCLUDE)
+        other = self.dir.parent / "elsewhere" / "vpr"
+        with mock.patch.object(rt, "alone_vpr_dir", return_value=other):
+            status, out, _ = self.run_harness("--stdlib=libc++", "--vpr-dir", "build/elsewhere/vpr", t)
+        self.assertEqual(status, 0, out)
+        self.assertTrue((other / "MANIFEST").is_file())
+        self.assertFalse(self.pass_dir.exists())
+
+    def test_a_pass_that_selects_nothing_is_an_error(self):
+        t = self.verify_test("a.cpp", include="#include <sys/types.h>")
+        status, out, err = self.run_harness("--stdlib=libc++", t)
+        self.assertEqual(status, 2, out)
+        self.assertIn("selects no test", err)
+        self.assertEqual(self.verify_calls(), [])
+
+    def test_only_libcxx_is_a_second_pass(self):
+        t = self.verify_test("a.cpp", include=self.INCLUDE)
+        for value in ("libstdc++", "libstdc++-15", "libcxx"):
+            with self.subTest(value):
+                status, out, err = self.run_harness(f"--stdlib={value}", t)
+                self.assertEqual(status, 2, out)
+                self.assertIn("the second pass is --stdlib=libc++", err)
+        self.assertEqual(self.verify_calls(), [])
+
+    def test_the_pass_needs_libcxx_in_the_table(self):
+        t = self.verify_test("a.cpp", include=self.INCLUDE)
+        self.set_env(CERASTES_CXX_LIBRARIES="libstdc++")
+        status, out, err = self.run_harness("--stdlib=libc++", t)
+        self.assertEqual(status, 2, out)
+        self.assertIn("names no libc++", err)
+        self.assertEqual(self.verify_calls(), [])
+
+    def test_a_bad_header_fails_in_the_pass_too(self):
+        good = self.verify_test("a.cpp", include=self.INCLUDE)
+        bad = self.write("b.cpp", header="// expect: verifyd")
+        status, out, _ = self.run_harness("--stdlib=libc++", good, bad)
+        self.assertEqual(status, 1, out)
+        self.assertIn(f"FAIL  {rt.rel(bad)}", out)
+
+    def test_an_orphan_golden_fails_in_the_pass_too(self):
+        self.verify_test("a.cpp", include=self.INCLUDE)
+        (self.dir / "gone.cpp.libc++.golden").write_text("x\n")
+        status, out, _ = self.run_harness("--stdlib=libc++", self.dir)
+        self.assertEqual(status, 1, out)
+        self.assertIn("orphan golden", out)
+
+    def test_an_exclusion_of_the_profile_does_not_excuse_a_run_of_the_pass(self):
+        err = self.line("a.cpp", 3, "check")
+        t = self.write("a.cpp", f"// out: {err}", "// exit: 1", self.INCLUDE, header="// expect: verified")
+        excluded = ("p", [rt.Exclusion(t.resolve(), None, "a divergence of the default run")])
+        with mock.patch.object(rt, "profile_exclusions", return_value=excluded):
+            status, out, _ = self.run_harness(t)
+            self.assertEqual(status, 0, out)
+            self.assertIn(f"DIVERGES {rt.rel(t)} [c++20]", out)
+            status, out, _ = self.run_harness("--stdlib=libc++", t)
+        self.assertEqual(status, 1, out)
+        self.assertIn(f"FAIL  {rt.rel(t)} [c++20, libc++]", out)
+        self.assertIn("profile p: its exclusions are not applied in the second pass", out)
+        self.assertNotIn("DIVERGES", out)
+
+    def test_the_pass_rejection_and_error_tests_get_the_option_too(self):
+        e = self.write("e.cpp", f"// out: {self.line('e.cpp', 5, 'uninitialized')}", "// exit: 1", self.INCLUDE,
+                       header="// expect: error uninitialized @ L5")
+        status, out, _ = self.run_harness("--stdlib=libc++", e)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(self.argvs()[rt.rel(e)][-1], "--stdlib=libc++")
+
+
+class StdlibFrontEndTests(DiagRunCase):
+    """The second pass names the library on every cerastes-fe and cpfe command, and nowhere else."""
+
+    def setUp(self):
+        super().setUp()
+        self.set_env(**library_table())
+
+    def test_the_commands(self):
+        path = self.dir / "a.cpp"
+        walk = [*rt.FE_COMMAND, "--c++20", "--stdlib=libc++", "--cerastes_walk", rt.rel(path)]
+        self.assertEqual(rt.walk_command(path, "c++20", "libc++"), walk)
+        self.assertEqual(rt.walk_command(path, "c++20"), [a for a in walk if not a.startswith("--stdlib")])
+        self.assertEqual(rt.walk_command(path, "c23", "libc++"), [*rt.FE_COMMAND, "--c23", "--cerastes_walk", rt.rel(path)])
+        self.assertEqual(rt.diag_command(path, "c++20", "libc++"),
+                         [*rt.FE_COMMAND, "--c++20", "--stdlib=libc++", *rt.DIAG_OPTIONS, rt.rel(path)])
+        self.assertEqual(rt.diag_command(path, "c++20"), [*rt.FE_COMMAND, "--c++20", *rt.DIAG_OPTIONS, rt.rel(path)])
+
+    def test_cpfe_gets_it(self):
+        path = self.dir / "a.cpp"
+        seen = []
+
+        def fake(cmd, env, timeout, **options):
+            seen.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+        exp = rt.parse_header("// expect: frontend-ok\n", ".cpp")
+        with mock.patch.object(rt, "run_in_group", fake):
+            names = [rt.run_frontend(path, exp, {}, 1, library)[0].name for library in ("libc++", None)]
+        self.assertEqual([c[1:-1] for c in seen], [["--c++20", "--stdlib=libc++", "--no_code_gen"], ["--c++20", "--no_code_gen"]])
+        self.assertEqual(names, [f"{rt.rel(path)} [c++20, libc++]", f"{rt.rel(path)} [c++20]"])
+
+    def test_main_hands_cpfe_the_library_of_the_pass(self):
+        t = self.write("f.cpp", "#include <array>", header="// expect: frontend-ok")
+        seen = []
+
+        def frontend(path, exp, env, scale=1, second_pass=None):
+            seen.append(second_pass)
+            return [rt.Outcome(rt.rel(path), [])]
+        with mock.patch.object(rt, "run_frontend", frontend):
+            for args in (["--stdlib=libc++"], []):
+                status, out, _ = self.run_harness(*args, t)
+                self.assertEqual(status, 0, out)
+        self.assertEqual(seen, ["libc++", None])
+
+    def test_a_golden_run_of_the_pass_compares_with_what_it_printed_under_libcxx(self):
+        t = self.write("a.cpp", "#include <array>")
+        printed = f"options --c++20 --stdlib=libc++ --cerastes_walk\ncwd root\npath {rt.rel(t)}\n" \
+            "end walk: 1 routines reported, 0 routines with bodies in non-system files outside the primary file\n"
+        (self.dir / "a.cpp.golden").write_text(printed)
+        status, out, _ = self.run_harness("--stdlib=libc++", t)
+        self.assertEqual(status, 0, out)
+        self.assertIn(f"PASS  {rt.rel(t)} [c++20, libc++]", out)
+
+    def test_a_golden_test_in_two_modes_keeps_its_names_in_the_pass(self):
+        # the pass runs c++20 alone, and the golden of that run is still `<test>.c++20.golden`
+        t = self.write("b.c", "#ifdef __cplusplus", "#include <array>", "#endif", header="// expect: golden\n// mode: c23, c++20")
+        printed = f"options --c++20 --stdlib=libc++ --cerastes_walk\ncwd root\npath {rt.rel(t)}\n" \
+            "end walk: 1 routines reported, 0 routines with bodies in non-system files outside the primary file\n"
+        (self.dir / "b.c.c++20.golden").write_text(printed)
+        status, out, _ = self.run_harness("--stdlib=libc++", t)
+        self.assertEqual(status, 0, out)
+        status, out, _ = self.run_harness("--stdlib=libc++", "--update-golden", t)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(sorted(p.name for p in self.dir.glob("b.c*.golden")), ["b.c.c++20.golden"])
+
+
+class LibraryGoldenTests(FakeFrontEndCase):
+    """Goldens per library (record 0083 item 9, question 2113)."""
+
+    END = "end walk: 1 routines reported, 0 routines with bodies in non-system files outside the primary file\n"
+
+    def setUp(self):
+        super().setUp()
+        self.set_env(**library_table("libstdc++ libc++"))
+
+    def printed(self, t, mode="--c++20", library=None):
+        option = f" --stdlib={library}" if library else ""
+        return f"options {mode}{option} --cerastes_walk\ncwd root\npath {rt.rel(t)}\n" + self.END
+
+    def golden(self, name, text="not what any run prints\n"):
+        path = self.dir / name
+        path.write_text(text)
+        return path
+
+    def files(self):
+        return sorted(p.name for p in self.dir.glob("*.golden"))
+
+    def test_the_names(self):
+        t = self.dir / "a.cpp"
+        self.assertEqual(rt.library_golden_path(t, "c++20", ["c++20"], "libc++").name, "a.cpp.libc++.golden")
+        self.assertEqual(rt.library_golden_path(t, "c++20", ["c23", "c++20"], "libstdc++").name,
+                         "a.cpp.c++20.libstdc++.golden")
+
+    def test_the_file_of_the_library_is_read_before_the_shared_one(self):
+        t = self.write("a.cpp")
+        self.golden("a.cpp.golden")
+        self.golden("a.cpp.libc++.golden")
+        own = self.golden("a.cpp.libstdc++.golden", self.printed(t))
+        status, out, _ = self.run_harness(t)
+        self.assertEqual(status, 0, out)
+        own.write_text("changed\n")
+        status, out, _ = self.run_harness(t)
+        self.assertEqual(status, 1, out)
+        self.assertIn(f"differs from {rt.rel(own)}", out)
+
+    def test_the_other_librarys_file_is_never_read(self):
+        t = self.write("a.cpp")
+        self.golden("a.cpp.libc++.golden", self.printed(t))
+        status, out, _ = self.run_harness(t)
+        self.assertEqual(status, 1, out)
+        self.assertIn(f"missing golden file {rt.rel(self.dir / 'a.cpp.libstdc++.golden')}", out)
+        self.golden("a.cpp.golden", self.printed(t))
+        status, out, _ = self.run_harness(t)
+        self.assertEqual(status, 0, out)
+
+    def test_a_c_run_reads_the_shared_file_only(self):
+        t = self.write("a.c", header="// expect: golden")
+        self.golden("a.c.golden", self.printed(t, "--c23"))
+        self.golden("a.c.libstdc++.golden")
+        status, out, _ = self.run_harness(t)
+        self.assertEqual(status, 0, out)
+
+    def test_each_run_of_a_test_in_two_modes(self):
+        t = self.write("a.c", header="// expect: golden\n// mode: c23, c++20")
+        self.golden("a.c.c23.golden", self.printed(t, "--c23"))
+        self.golden("a.c.c++20.golden")
+        self.golden("a.c.c++20.libstdc++.golden", self.printed(t))
+        status, out, _ = self.run_harness(t)
+        self.assertEqual(status, 0, out)
+
+    def test_orphans(self):
+        cpp = self.write("a.cpp")
+        both = [self.golden(f"a.cpp.{f}.golden", self.printed(cpp)) for f in ("libc++", "libstdc++")]
+        status, out, _ = self.run_harness("--check-headers", self.dir)
+        self.assertEqual(status, 0, out)
+        # with a file for each library `<test>.golden` is never read
+        shared = self.golden("a.cpp.golden")
+        status, out, _ = self.run_harness("--check-headers", self.dir)
+        self.assertEqual(status, 1, out)
+        self.assertIn(f"{rt.rel(shared)}: orphan", out)
+        # with one, it is the other library's
+        both[0].unlink()
+        status, out, _ = self.run_harness("--check-headers", self.dir)
+        self.assertEqual(status, 0, out)
+        for bad in ("a.cpp.libcxx.golden", "a.cpp.libstdc++-15.golden", "a.cpp.c++20.libc++.golden"):
+            with self.subTest(bad):
+                path = self.golden(bad)
+                status, out, _ = self.run_harness("--check-headers", self.dir)
+                self.assertEqual(status, 1, out)
+                self.assertIn(f"{rt.rel(path)}: orphan", out)
+                path.unlink()
+
+    def test_a_c_run_has_no_file_per_library(self):
+        self.write("a.c", header="// expect: golden")
+        self.golden("a.c.golden")
+        path = self.golden("a.c.libc++.golden")
+        status, out, _ = self.run_harness("--check-headers", self.dir)
+        self.assertEqual(status, 1, out)
+        self.assertIn(f"{rt.rel(path)}: orphan", out)
+
+    def test_update_writes_the_shared_file_of_a_test_without_files_per_library(self):
+        t = self.write("a.cpp")
+        status, out, _ = self.run_harness("--update-golden", t)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(self.files(), ["a.cpp.golden"])
+
+    def test_update_writes_the_file_of_the_library_that_ran(self):
+        t = self.write("a.cpp")
+        other = self.golden("a.cpp.libc++.golden", "libc++'s\n")
+        status, out, _ = self.run_harness("--update-golden", t)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(self.files(), ["a.cpp.libc++.golden", "a.cpp.libstdc++.golden"])
+        self.assertEqual(other.read_text(), "libc++'s\n")
+        self.assertEqual((self.dir / "a.cpp.libstdc++.golden").read_text(), self.printed(t))
+
+    def test_update_in_the_pass_never_overwrites_the_shared_file(self):
+        t = self.write("a.cpp", "#include <array>")
+        shared = self.golden("a.cpp.golden", "the default library's\n")
+        status, out, _ = self.run_harness("--stdlib=libc++", "--update-golden", t)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(shared.read_text(), "the default library's\n")
+        self.assertEqual((self.dir / "a.cpp.libc++.golden").read_text(), self.printed(t, library="libc++"))
+        # where the pass prints what the shared file holds, there is no second file
+        (self.dir / "a.cpp.libc++.golden").unlink()
+        shared.write_text(self.printed(t, library="libc++"))
+        status, out, _ = self.run_harness("--stdlib=libc++", "--update-golden", t)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(self.files(), ["a.cpp.golden"])
+        self.assertIn(f"UNCHANGED {rt.rel(shared)}", out)
+
+
+class StdlibNativeTests(VerifierMixin, NativeCase):
+    """native-ok of a tied test and of the second pass reads the library (record 0083 item 9)."""
+
+    def setUp(self):
+        super().setUp()
+        self.set_env(**library_table())
+        patcher = mock.patch.object(rt, "PASS_VPR_DIR", self.dir.parent / "build" / "libc++" / "vpr")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def native(self, name, tie=None, *lines):
+        header = "// expect: verified\n// expect: native-ok" + (f"\n// verify-options: --stdlib={tie}" if tie else "")
+        return self.write(name, self.ok(name), *lines, header=header)
+
+    def flags_of(self, t):
+        """{compiler: the library flags of its compile of `t`} (the arguments between `-std=` and `-Wall`)."""
+        out = {}
+        for call in self.compiles_of(t):
+            words = call.split()
+            out[words[0]] = words[words.index("-std=c++20") + 1:words.index("-Wall")]
+        return out
+
+    def check(self, tie, clang, gcc):
+        t = self.native("a.cpp", tie)
+        self.log.unlink(missing_ok=True)
+        with mock.patch.dict(os.environ, {"FAKE_DUMPVERSION_gcc": "99.1.0"}):
+            status, out, _ = self.run_harness(t)
+        self.assertEqual(status, 0, out)
+        expected = {"fake_clang_cxx": clang}
+        if gcc is not None:
+            expected["fake_gcc_cxx"] = gcc
+        self.assertEqual(self.flags_of(t), expected)
+        self.assertIn(f"canary native-ok [{rt.CLANG_FAMILY}, c++, {tie}]", out)
+        self.assertEqual(f"canary native-ok [GCC, c++, {tie}]" in out, gcc is not None, out)
+
+    def test_libcxx_is_clang_alone(self):
+        self.check("libc++", ["-stdlib=libc++"], None)
+
+    def test_the_selected_libstdcxx_has_gcc_too(self):
+        self.check("libstdc++", ["-stdlib=libstdc++", "--gcc-install-dir=/fake/gcc/99"], [])
+
+    def test_a_version_that_is_gccs_own(self):
+        self.check("libstdc++-99", ["-stdlib=libstdc++", "--gcc-install-dir=/fake/gcc/99"], [])
+
+    def test_a_version_that_is_not_gccs(self):
+        self.check("libstdc++-15", ["-stdlib=libstdc++", "--gcc-install-dir=/fake/gcc/15"], None)
+
+    def test_an_untied_test_beside_a_tied_one_is_compiled_as_ever(self):
+        tied = self.native("a.cpp", "libc++")
+        plain = self.native("b.cpp")
+        status, out, _ = self.run_harness(tied, plain)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(self.flags_of(plain), {"fake_clang_cxx": [], "fake_gcc_cxx": []})
+
+    def test_a_library_canary_that_fails_fails_the_tied_runs_only(self):
+        tied = self.native("a.cpp", "libstdc++-15")
+        plain = self.native("b.cpp")
+        with mock.patch.dict(os.environ, {"FAKE_REJECT_LIBRARY_clang": "1"}):
+            status, out, _ = self.run_harness(tied, plain)
+        self.assertEqual(status, 1, out)
+        self.assertIn(f"FAIL  canary native-ok [{rt.CLANG_FAMILY}, c++, libstdc++-15]", out)
+        self.assertIn(f"FAIL  {rt.rel(tied)} [c++20] native-ok: {rt.CLANG_FAMILY}", out)
+        self.assertIn(f"PASS  {rt.rel(plain)} [c++20] native-ok: {rt.CLANG_FAMILY}", out)
+        self.assertEqual(self.compiles_of(tied), [])
+
+    def test_a_gcc_without_a_version_fails_its_canary(self):
+        t = self.native("a.cpp", "libstdc++")
+        with mock.patch.dict(os.environ, {"FAKE_DUMPVERSION_gcc": "none"}):
+            status, out, _ = self.run_harness(t)
+        self.assertEqual(status, 1, out)
+        self.assertIn("gives no version", out)
+        self.assertIn(f"FAIL  {rt.rel(t)} [c++20] native-ok: GCC", out)
+
+    def test_a_table_without_a_rows_major_or_directory_is_a_usage_error(self):
+        t = self.native("a.cpp", "libstdc++-15")
+        for what in ("MAJOR", "GCC_INSTALL_DIR"):
+            with self.subTest(what):
+                self.set_env(**library_table())
+                self.set_env(**{rt.library_variable("libstdc++-15", what): ""})
+                status, out, err = self.run_harness(t)
+                self.assertEqual(status, 2, out)
+                self.assertIn("does not describe the library libstdc++-15", err)
+
+    def test_the_pass_is_clang_with_libcxx_and_no_gcc(self):
+        t = self.write("a.c", self.ok("a.c"), "#ifdef __cplusplus", "#include <array>", "#endif",
+                       header="// expect: verified\n// expect: native-ok\n// mode: c23, c++20")
+        status, out, _ = self.run_harness("--stdlib=libc++", t)
+        self.assertEqual(status, 0, out)
+        self.assertEqual(self.flags_of(t), {"fake_clang_cxx": ["-stdlib=libc++"]})
+        self.assertEqual(len(self.compiles_of(t)), 1, self.compiles_of(t))
+        self.assertIn(rt.SECOND_PASS_NOTE, out)
+        self.assertNotIn("canary native-ok [GCC", out)
+        self.assertIn(f"PASS  {rt.rel(t)} [c++20, libc++] native-ok: {rt.CLANG_FAMILY}", out)
+        self.assertTrue(self.summary(out).endswith(f"native-ok runs: {rt.CLANG_FAMILY} 1, second pass with libc++"), out)
+
+
+class ContractsTieTests(unittest.TestCase):
+    """run_contracts.py leaves out a test tied to a library that its compiler does not read (record 0083 item 9)."""
+
+    def header(self, tie):
+        return rt.parse_header("// expect: verified\n" + (f"// verify-options: --stdlib={tie}\n" if tie else ""), ".cpp")
+
+    def test_what_the_compiler_does_not_read(self):
+        def of(tie, major):
+            return rc.reads_another_library(self.header(tie), lambda: major)
+        for tie, major, another in ((None, 16, False), ("libstdc++", 16, False), ("libstdc++", None, False),
+                                    ("libc++", 16, True), ("libc++", None, True), ("libstdc++-16", 16, False),
+                                    ("libstdc++-15", 16, True), ("libstdc++-16", None, True), ("libstdc++-1", 16, True)):
+            with self.subTest(tie=tie, major=major):
+                self.assertEqual(of(tie, major), another)
+
+    def test_the_compiler_is_asked_only_for_a_version(self):
+        for tie in (None, "libc++", "libstdc++"):
+            rc.reads_another_library(self.header(tie), lambda: self.fail("the compiler was asked"))
+
+    def test_the_sweep_and_the_lane_leave_them_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = {}
+            for name, tie in (("plain", None), ("cxx", "libc++"), ("own", "libstdc++-16"), ("old", "libstdc++-15")):
+                paths[name] = Path(tmp) / f"{name}.cpp"
+                paths[name].write_text("// expect: verified\n" + (f"// verify-options: --stdlib={tie}\n" if tie else "")
+                                       + "int main() { return 0; }\n")
+            taken = {n for n, p in paths.items() if rc.sweep_extra(p, lambda: 16) is not None}
+            self.assertEqual(taken, {"plain", "own"})
+            self.assertEqual({n for n, p in paths.items() if rc.left_out(p, lambda: 16)}, {"cxx", "old"})
+            self.assertEqual([p.name for p, _ in rc.sweep_programs([tmp], lambda: 16)], ["own.cpp", "plain.cpp"])
+
+    def lane(self, *ties):
+        """(status, stdout, stderr, the tests the lane ran) of run_contracts.main over lane tests with these ties."""
+        with tempfile.TemporaryDirectory() as tmp:
+            paths = []
+            for i, tie in enumerate(ties):
+                paths.append(Path(tmp) / f"t{i}.cpp")
+                paths[-1].write_text("// expect: verified\n" + (f"// verify-options: --stdlib={tie}\n" if tie else ""))
+            ran = []
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.object(rc, "find_compiler", lambda *a: "/fake/g++"), \
+                    mock.patch.object(rc, "compiler_identity", lambda *a: ("gcc", 16)), \
+                    mock.patch.object(rc, "Lane", lambda *a: None), \
+                    mock.patch.object(rc, "limit_core_dumps", lambda: None), \
+                    mock.patch.object(rc, "run_lane", lambda lane, tests, *a: ran.extend(t.name for t in tests) or 0), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                status = rc.main(["--cxx", "/fake/g++", *map(str, paths)])
+            return status, out.getvalue(), err.getvalue(), ran
+
+    def test_the_lane_names_what_it_leaves_out(self):
+        status, out, _, ran = self.lane(None, "libc++", "libstdc++-16")
+        self.assertEqual((status, ran), (0, ["t0.cpp", "t2.cpp"]))
+        self.assertIn("SKIP  ", out)
+        self.assertIn("t1.cpp: tied to a C++ library that /fake/g++ does not read", out)
+
+    def test_a_lane_that_leaves_everything_out_is_an_error(self):
+        status, _, err, ran = self.lane("libc++", "libstdc++-15")
+        self.assertEqual((status, ran), (2, []))
+        self.assertIn("nothing to run", err)
+
+
+@e2e_gate(_native_compilers_available(),
+          "CERASTES_CLANG_* or CERASTES_GCC_* missing; run scripts/bootstrap.sh")
+class RealLibraryCanaryTests(unittest.TestCase):
+    """The library canaries mean something: with the real compilers and the host's table each passes with its library's
+    flags and fails with another library's."""
+
+    def setUp(self):
+        self.env = rt.load_env()
+        self.rows = rt.installed_libraries(self.env)
+        self.assertTrue(self.rows, "build/env.sh names no C++ library: run scripts/bootstrap.sh")
+
+    def setup_of(self, rows):
+        compilers = [rt.NativeCompiler(rt.CLANG_FAMILY, self.env["CERASTES_CLANG_CC"], self.env["CERASTES_CLANG_CXX"])]
+        if self.env.get("CERASTES_GCC_CC"):
+            compilers.append(rt.NativeCompiler("GCC", self.env["CERASTES_GCC_CC"], self.env["CERASTES_GCC_CXX"]))
+        setup = rt.NativeSetup(self.env["CERASTES_INCLUDE_DIR"], rt.vlibc_include_dir(self.env), compilers)
+        return setup, rt.prepare_libraries(setup, self.env, rows)
+
+    def test_every_row_of_the_table(self):
+        setup, outcomes = self.setup_of(self.rows)
+        self.assertEqual([(o.name, o.problems) for o in outcomes if o.problems], [])
+        clang = [o for o in outcomes if o.name.startswith(f"canary native-ok [{rt.CLANG_FAMILY},")]
+        self.assertEqual(len(clang), len(self.rows))
+
+    def test_another_librarys_flags_fail(self):
+        setup, _ = self.setup_of(self.rows)
+        clang = setup.compilers[0]
+        majors = {row: setup.rows[row] for row in self.rows}
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "canary.cpp"
+            checked = 0
+            for library in self.rows:
+                source.write_text(rt.library_canary_text(library, majors[library][0]))
+                for other in self.rows:
+                    # plain libstdc++ and the row of its major are one library
+                    same = (library.partition("-")[0], majors[library]) == (other.partition("-")[0], majors[other])
+                    flags = rt.native_library_flags(setup, rt.CLANG_FAMILY, other)
+                    run = rt.run_tool(rt.native_command(clang.cxx, "c++", "c++20", setup.include_dir,
+                                                        setup.vlibc_include_dir, str(source), library_flags=flags),
+                                      rt.native_env(self.env, rt.CLANG_FAMILY), rt.NATIVE_TIMEOUT_S)
+                    self.assertEqual(run.returncode == 0, same, f"{library} with the flags of {other}: {run.stderr}")
+                    checked += 1
+        self.assertEqual(checked, len(self.rows) ** 2)
 
 
 # ---------------------------------------------------------------------------

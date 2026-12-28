@@ -26,6 +26,10 @@ The compiler is --cxx, else the GCC that build/env.sh names, else the highest g+
 or later the canary must behave (red otherwise, never a skip); without such a GCC the run prints a note and succeeds;
 on macOS the canary decides.  An explicit --cxx is never skipped.
 
+A test tied to a C++ library (`// verify-options: --stdlib=...`, record 0083 item 9) whose library this compiler does not
+read is left out: every test tied to libc++, and one tied to `libstdc++-<N>` unless the compiler is GCC <N>.  A lane test
+left out is named on a SKIP line.
+
 --sweep builds every `verified` test with a `main` in C++20 mode with and without the opt-in by the same command
 otherwise, runs both and requires the same exit status and output.  Programs run with an empty standard input and a
 time limit; a program that both builds do not finish in time is reported as `timeout`, never as `same`.
@@ -39,6 +43,7 @@ import argparse
 import collections
 import concurrent.futures
 import dataclasses
+import functools
 import os
 import re
 import resource
@@ -465,7 +470,29 @@ def has_main(text: str) -> bool:
     return _MAIN_RE.search(_COMMENT_RE.sub(" ", text)) is not None
 
 
-def sweep_extra(path: Path) -> "list | None":
+def reads_another_library(header: "rt.Expectation", gcc_major) -> bool:
+    """Whether the test is tied to a C++ library that the compiler here does not read (record 0083 item 9): libc++, or a
+    version of libstdc++ that is not the compiler's own.  `gcc_major` is a function: GCC's major version, or None for another
+    compiler; it is asked only where a tie names a version."""
+    library = rt.tied_library(header)
+    if library is None or library == "libstdc++":
+        return False
+    if library == "libc++":
+        return True
+    major = gcc_major()
+    return major is None or library != f"libstdc++-{major}"
+
+
+def left_out(path: Path, gcc_major) -> bool:
+    """reads_another_library of a lane test; a file without a harness header is tied to nothing."""
+    try:
+        header = rt.parse_header(path.read_text(encoding="utf-8"), path.suffix)
+    except (OSError, UnicodeDecodeError, rt.HeaderError):
+        return False
+    return reads_another_library(header, gcc_major)
+
+
+def sweep_extra(path: Path, gcc_major=lambda: None) -> "list | None":
     """The extra compiler arguments of a test the sweep takes, or None when it does not take it: a `verified` test with
     a `main` that runs in C++20 mode on this platform."""
     try:
@@ -476,14 +503,14 @@ def sweep_extra(path: Path) -> "list | None":
     modes = header.modes or rt.DEFAULT_MODES[path.suffix]
     if header.kind != "verified" or "c++20" not in modes or header.platform not in (None, rt.HOST_PLATFORM):
         return None
-    if not has_main(text):
+    if not has_main(text) or reads_another_library(header, gcc_major):
         return None
     if rt.SYSTEM_FIXTURE_OPTION in header.verify_options:
         return ["-isystem", str(rt.SYSTEM_FIXTURE_DIR)]
     return []
 
 
-def sweep_programs(paths: list) -> list:
+def sweep_programs(paths: list, gcc_major=lambda: None) -> list:
     """[(path, extra arguments)] of every program under the given directories (default: tests and the doc examples)."""
     directories = [Path(p).resolve() for p in paths] if paths else [ROOT / d for d in rt.DEFAULT_PATHS]
     programs = []
@@ -495,7 +522,7 @@ def sweep_programs(paths: list) -> list:
         else:
             raise UsageError(f"no such file or directory: {directory}")
         for path in candidates:
-            extra = sweep_extra(path)
+            extra = sweep_extra(path, gcc_major)
             if extra is not None:
                 programs.append((path, extra))
     if not programs:
@@ -650,11 +677,22 @@ def main(argv: list) -> int:
                 print(f"run_contracts: not run: {reason} (contracts that run need GCC {MIN_GCC} or later)")
                 return 0
             lane = Lane(cxx, env, tmp)
+
+            @functools.lru_cache(maxsize=1)
+            def gcc_major():
+                family, major = compiler_identity(cxx, tmp)
+                return major if family == "gcc" else None
             if args.sweep:
-                programs = sweep_programs(args.paths)
+                programs = sweep_programs(args.paths, gcc_major)
                 return run_sweep(lane, programs, args.level, [f"-{o}" for o in (args.opt or ["O0", "O2"])], jobs,
                                  shlex.split(args.flags), args.report)
-            return run_lane(lane, selected_tests(args.paths), jobs, args.verbose)
+            tests = selected_tests(args.paths)
+            skipped = [t for t in tests if left_out(t, gcc_major)]
+            for t in skipped:
+                print(f"SKIP  {relative(t)}: tied to a C++ library that {cxx} does not read (record 0083 item 9)")
+            if tests and len(skipped) == len(tests):
+                raise UsageError("every selected test is tied to a library that the compiler does not read: nothing to run")
+            return run_lane(lane, [t for t in tests if t not in skipped], jobs, args.verbose)
     except (UsageError, rt.UsageError) as error:
         print(f"run_contracts: {error}", file=sys.stderr)
         return 2

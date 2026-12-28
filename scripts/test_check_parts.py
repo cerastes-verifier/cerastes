@@ -208,6 +208,82 @@ class EnvironmentTests(unittest.TestCase):
             self.check("tests-9-of-8")
 
 
+class SecondPassPartTests(unittest.TestCase):
+    """The part `libcxx` (record 0083 item 9): Linux's second pass, `run_tests.py --stdlib=libc++`.  check.sh does not call
+    it yet."""
+
+    def test_the_name(self):
+        self.assertEqual(cp.parse("libcxx"), ("libcxx", 0, 0))
+        for name in ("libc++", "libcxx-1-of-2", "Libcxx", "libcxx "):
+            with self.subTest(name), self.assertRaises(cp.PartError):
+                cp.parse(name)
+
+    def test_linux_only(self):
+        cp.validate("libcxx", {}, "linux")
+        cp.validate("libcxx", {"CERASTES_CHECK_BASE": "origin/main"}, "linux")
+        with self.assertRaisesRegex(cp.PartError, "Linux's second pass"):
+            cp.validate("libcxx", {}, "darwin")
+        cp.validate("static", {}, "darwin")
+        with self.assertRaisesRegex(cp.PartError, "CERASTES_LONG=1"):
+            cp.validate("libcxx", {"CERASTES_LONG": "1"}, "linux")
+
+    def test_its_stages(self):
+        ran = [stage for stage in cp.STAGES if cp.runs("libcxx", stage, {})]
+        self.assertEqual(ran, [stage for stage, who in cp.STAGES.items() if who == "all" or stage == "tests"])
+        self.assertIn("tests", ran)
+        self.assertNotIn("viper lint", ran)  # the pass leaves nothing in build/vpr
+
+    def test_it_selects_what_the_harness_selects_and_no_long_test(self):
+        tests = [("tests/a/x.cpp", False), ("tests/a/y.cpp", False), ("tests/long/a/z.cpp", True)]
+        asked = []
+
+        def selects(path):
+            asked.append(path)
+            return path.name != "y.cpp"
+        with mock.patch.object(rt, "second_pass_selects", selects):
+            self.assertEqual(cp.select_tests("libcxx", tests), ["tests/a/x.cpp"])
+        self.assertEqual(asked, [ROOT / "tests/a/x.cpp", ROOT / "tests/a/y.cpp"])
+
+    def test_on_the_real_tree(self):
+        tests = cp.universe()
+        share = cp.select_tests("libcxx", tests)
+        self.assertGreater(len(share), 100)
+        self.assertEqual(share, [name for name, long in tests if not long and rt.second_pass_selects(ROOT / name)])
+        self.assertNotIn("tests/scalar/stdlib_libstdcxx_off_type.cpp", share)  # tied
+        self.assertIn("tests/il/g1/check1_inc.cpp", share)
+
+    def test_it_hands_run_tests_the_pass_and_its_files(self):
+        calls = []
+        tests = [("tests/a/x.cpp", False), ("tests/a/y.cpp", False)]
+        for base in ("", "origin/main"):
+            with self.subTest(base=base), mock.patch.object(rt, "main", lambda argv: calls.append(argv) or 0), \
+                    mock.patch.object(rt, "install_stop_handlers"), mock.patch.object(cp, "universe", lambda: tests), \
+                    mock.patch.object(rt, "second_pass_selects", lambda path: True), \
+                    mock.patch.object(cp, "validate"), mock.patch.dict(os.environ, {"CERASTES_CHECK_BASE": base}):
+                calls.clear()
+                self.assertEqual(cp.run_tests_of("libcxx"), 0)
+                prefix = [f"--pr-base={base}"] if base else []
+                self.assertEqual(calls, [prefix + ["--stdlib=libc++"] + [str(ROOT / name) for name, _ in tests]])
+
+    def test_no_report_of_lost_runs_and_nothing_to_run_is_red(self):
+        with mock.patch.object(rt, "main", lambda argv: self.fail("run_tests.py ran")), mock.patch.object(cp, "validate"), \
+                mock.patch.object(cp, "universe", lambda: [("tests/a/x.cpp", False)]), \
+                mock.patch.dict(os.environ, {"CERASTES_CHECK_BASE": ""}):
+            with mock.patch.object(rt, "second_pass_selects", lambda path: True), \
+                    self.assertRaisesRegex(cp.PartError, "takes no --time-limit-report="):
+                cp.run_tests_of("libcxx", ("--time-limit-report=build/x.log",))
+            with mock.patch.object(rt, "second_pass_selects", lambda path: False):
+                self.assertEqual(cp.run_tests_of("libcxx"), 1)
+
+    def test_it_has_no_vir_case_and_is_no_slice(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cp, "validate"), \
+                mock.patch.object(rt, "main", lambda argv: self.fail("run_tests.py ran")):
+            (Path(d) / "a.vpr").write_text("", encoding="utf-8")
+            self.assertEqual(cp.run_vir("libcxx", Path(d), 1), 0)
+        for n in (1, 4):
+            self.assertNotEqual(cp.part_of("tests/a/x.cpp", False, n), "libcxx")
+
+
 class StageTests(unittest.TestCase):
     PARTS = ("static", "tests-1-of-3", "tests-2-of-3", "tests-3-of-3", "long")
 

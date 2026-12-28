@@ -12,12 +12,14 @@
 #include <filesystem>
 #include <fstream>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
 #include "check.h"
 #include "config_macros.h"
+#include "cxx_library.h"
 #include "emit.h"
 #include "lower.h"
 #include "macro_channel.h"
@@ -3376,10 +3378,108 @@ void test_include_stream(Checks& c)
     is(p + "# 1 \"b.x\"\n# 2 \"p.c\"\n", "none", "a file that `kind` knows not");
 }
 
+// ---- 0083 items 1 and 2: the table of C++ libraries and --stdlib= ----------------------------------------
+
+void test_cxx_libraries(Checks& c)
+{
+    using cxx::Choice;
+    using cxx::Library;
+    // Tables of fixed rows: one with libc++ only (macOS), one with three values.
+    const std::vector<Library> one {{"libc++", "libc++", 21, {"/a/v1"}, {"/a/v1", "/usr/include"}}};
+    const std::vector<Library> three {one.front(),
+                                      {"libstdc++", "libstdc++", 16, {"/a/16"}, {"/a/16", "/usr/include"}},
+                                      {"libstdc++-15", "libstdc++", 15, {"/a/15"}, {"/a/15", "/usr/include"}}};
+    auto refuses = [&c](const std::vector<std::string>& given, bool c_mode, const std::vector<Library>& table,
+                        const std::string& text, const std::string& what)
+    {
+        const Choice r {cxx::choose_library(given, c_mode, table)};
+        c.expect(r.library == nullptr && r.refusal.find(text) != std::string::npos, "--stdlib= refused: " + what);
+    };
+    refuses({"libc++", "libc++"}, false, three, "given twice", "twice, the same value");
+    refuses({"libstdc++", "libc++"}, false, three, "given twice", "twice, two values");
+    refuses({"libc++"}, true, three, "for C++ programs only", "a C program");
+    refuses({"libstdc++"}, true, one, "for C++ programs only", "a C program, a library without a row");
+    const std::string list {"installed: libc++, libstdc++, libstdc++-15 (default libc++"};
+    refuses({"msvc"}, false, three, list, "another word");
+    refuses({""}, false, three, list, "no value");
+    refuses({"libstdc++-99"}, false, three, list, "a version without a row");
+    refuses({"libc++-21"}, false, three, list, "a version of libc++");
+    refuses({"libstdc++"}, false, one, "installed: libc++ (default libc++", "libstdc++ on macOS");
+    refuses({"libstdc++-16"}, false, one, "installed: libc++ (default libc++", "a libstdc++ version on macOS");
+
+    const Choice none {cxx::choose_library({}, false, three)};
+    c.expect(none.refusal.empty() && none.library == &three.front(), "without --stdlib= the first row is read");
+    c.expect(cxx::choose_library({}, true, three).refusal.empty(), "without --stdlib= a C program is accepted");
+    for (const Library& l : three)
+    {
+        const Choice r {cxx::choose_library({l.value}, false, three)};
+        c.expect(r.refusal.empty() && r.library == &l, "--stdlib=" + l.value + " reads its row");
+    }
+    c.eq(cxx::system_includes_of(false, three[1U], {"/usr/include"}), three[1U].sys_includes,
+         "the C++ search list is the chosen row's");
+    c.eq(cxx::system_includes_of(true, three[1U], {"/c"}), std::vector<std::string> {"/c"},
+         "the C search list does not follow the row");
+    c.eq(cxx::versions_line(three),
+         std::string("C++ libraries (--stdlib=): libc++ (libc++ 21, default), libstdc++ (libstdc++ 16), "
+                     "libstdc++-15 (libstdc++ 15)"),
+         "the line of --version");
+
+    // The compiled table of this installation.
+    std::vector<std::string> c_list;
+    {
+        std::istringstream in(CERASTES_TOOL_C_SYS_INCLUDES);
+        for (std::string d; std::getline(in, d, ':');)
+        {
+            if (!d.empty())
+            {
+                c_list.push_back(d);
+            }
+        }
+    }
+    const std::vector<Library>& table {cxx::libraries()};
+    c.expect(!table.empty() && table.front().value == "libc++", "the default row is libc++ (decision 0083, part T)");
+    std::vector<std::string> values;
+    for (const Library& l : table)
+    {
+        const std::string what {"the row " + l.value};
+        const Choice r {cxx::choose_library({l.value}, false, table)};
+        c.expect(r.refusal.empty() && r.library == &l, what + ": --stdlib= chooses it");
+        c.expect(std::find(values.begin(), values.end(), l.value) == values.end(), what + ": the value stands once");
+        values.push_back(l.value);
+        c.expect(l.major > 0 && (l.name == "libc++" || l.name == "libstdc++") && l.value.rfind(l.name, 0U) == 0U,
+                 what + ": name and major");
+        std::vector<std::string> whole {l.directories};
+        whole.insert(whole.end(), c_list.begin(), c_list.end());
+        c.expect(!l.directories.empty() && l.sys_includes == whole, what + ": its directories, then the C list");
+        if (l.directories.empty())
+        {
+            continue;
+        }
+        const std::string header {l.directories.front() + "/cstddef"};
+        const std::vector<std::string> dirs {system_directories(l.sys_includes, {}, {})};
+        c.expect(fs::exists(header) && is_system_file(dirs, "", header),
+                 what + ": its <cstddef> is a system file of a run that reads it");
+    }
+    // The system directories follow the row: the libc++ headers are not system files of a run that reads libstdc++.
+    for (const Library& a : table)
+    {
+        for (const Library& b : table)
+        {
+            if (a.name == "libc++" && b.name == "libstdc++" && !a.directories.empty())
+            {
+                const std::vector<std::string> dirs {system_directories(b.sys_includes, {}, {})};
+                c.expect(!is_system_file(dirs, "", a.directories.front() + "/cstddef"),
+                         "the system directories follow the row: libc++'s <cstddef> under " + b.value);
+            }
+        }
+    }
+}
+
 int run_selftest(const SiliconTools& tools)
 {
     Checks c;
     test_paths(c);
+    test_cxx_libraries(c);
     test_directive_classifier(c);
     test_config_macros(c);
     test_ambiguous_source_text(c);

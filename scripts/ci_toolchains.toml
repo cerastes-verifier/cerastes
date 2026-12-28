@@ -17,7 +17,9 @@
 #                 multiplies every time limit on these hosted runners (decision 0016); a Windows profile has none
 #   clang_major   Apple clang on macOS; clang-N and libc++ N on Linux (the scrape, the native-ok runs and, with
 #                 build = "clang", the build)
-#   gcc_major     the native-ok GCC (Homebrew's gcc@N or gcc on macOS, Ubuntu's gcc-N on Linux), at least 14
+#   gcc_major     the native-ok GCC (Homebrew's gcc@N or gcc on macOS, Ubuntu's gcc-N on Linux), at least 14.
+#                 bootstrap makes a libstdc++ row of --stdlib= only for a major that some profile names here
+#                 (decision 0083 item 1, question 2133)
 #   build         clang, or gcc (Linux only): the compiler that builds EDG and cerastes (decision 0053 item 10)
 #   macOS only:   macos_major, clt_major (the Command Line Tools), sdk_major
 #   Linux only:   ubuntu_version, glibc (exact: one per Ubuntu release)
