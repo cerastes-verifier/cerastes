@@ -46,6 +46,10 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   fq-trigger-root          the trigger term over another root
   fq-false-guard / -prior  a literal `false` conjunct in the antecedent, or in the condition before the quantifier
   fq-true-consequent       the whole consequent `true`
+  fq-arg-*                 record 0082 items 8 and 11 (Part A1), a count read from memory: the `check`'s bound local from a literal or the flag field, never, twice, late, early (before its
+                           rows, or with them above the assignment before them) or stale, the permission or flag row of each read of the value dropped from the rows directly before the binding, a row
+                           or the fact reading the heap in the local's place; a loop's flag line or framing rows (every row that names the read, or its own rows alone) dropped; a global read at
+                           index 1 or of an undeclared global; a read chain's arm over another member, behind no test of its location, or its dummy changed
 
   The classes of record 0078's frozen `const` locals (contracts scope): the freeze dropped, doubled, at another amount (`write / 4`, `write`, `none`) or with one field (or one quantified row) dropped;
   a half exit at `write` (its rows too), a whole exit at the half, the liveness cell of a half exit at the half; a loop row over a frozen array at the other amount
@@ -498,6 +502,9 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "fq-leaf-loop-test", "fq-leaf-loop-row", "fq-leaf-loop-flag", "fq-leaf-loop-bound", "fq-leaf-check-flag", "fq-leaf-check-reach", "fq-leaf-cover", "fq-leaf-old",
            # record 0082 item 7 (Part F3): a global array as the pointer argument, its block `GB_g()` the root: another block or slot, another count, index or ghost
            "fq-block-read", "fq-block-trigger", "fq-block-count", "fq-block-index", "fq-block-tie", "fq-block-keep", "fq-block-frame", "fq-block-ghost", "fq-block-fact-c",
+           # record 0082 items 8 and 11 (Part A1): a count read from memory: a `check`'s bound local, a loop's flag line and framing rows, a global's receiver, a read chain
+           "fq-arg-local-src", "fq-arg-local-never", "fq-arg-local-twice", "fq-arg-local-late", "fq-arg-local-early", "fq-arg-local-stale", "fq-arg-fact-heap", "fq-arg-perm-row",
+           "fq-arg-flag-row", "fq-arg-loop-flag", "fq-arg-loop-framing", "fq-arg-receiver", "fq-arg-arm", "fq-arg-dummy",
            "loop-test-dropped",
            # record 0081 (M4.5e1f): the least statement; no slice below names these, `LEAST_CLASSES` takes them by their prefix
            "least-guard-dropped", "least-guard-weak", "least-bound-op", "least-witness-op", "least-witness-range", "least-witness-field", "least-inner-bound", "least-split",
@@ -4717,6 +4724,221 @@ def kw_of(line: str) -> str:
     return line.split()[0] if line.split() else ""
 
 
+# record 0082 items 8 and 11 (M4.5e3, Part A1): a trailing argument of a quantifier that reads memory
+_FQ_ARG_BOUND = re.compile(r"^(?P<i>\s*)(?P<t>t__[0-9]+) := (?P<v>.*\.v_[\w$']+.*)$")
+_FQ_ARG_DECL = re.compile(r"^\s*var (?P<t>t__[0-9]+): (?P<y>Int|Bool)$")
+_FQ_ARG_PLAIN = re.compile(r"^(?P<l>[^?]+)\.v_(?P<s>[\w$']+)$")
+_FQ_ARG_GLOBAL_READ = re.compile(r"(?P<r>loc\(member\(loc\((?P<g>GB_[\w$']*__[0-9]+)\(\), 0\), (?P<k>[0-9]+)\), 0\)|loc\((?P<h>GB_[\w$']*__[0-9]+)\(\), 0\))(?P<f>\.v_[\w$']+)")
+_FQ_ARG_CHAIN = re.compile(r"\? (?P<r>loc\(member\((?P<x>[\w$']+), (?P<k>[0-9]+)\), 0\))(?P<f>\.v_[\w$']+) : ")
+_FQ_ARG_DUMMY = re.compile(r"\? (?P<r>loc\(member\([\w$']+, [0-9]+\), 0\))\.v_int : 0\)")
+
+
+def _fq_arg_before_while(lines: list[str], h: int) -> list[int]:
+    """The `assert` lines (1-based) of the run before the `while` at line h."""
+    out, n = [], h - 1
+    while n > 0 and (lines[n - 1].lstrip().startswith(("assert ", "label ", "var ")) or ":=" in lines[n - 1] or not lines[n - 1].strip()):
+        if lines[n - 1].lstrip().startswith("assert "):
+            out.append(n)
+        n -= 1
+    return out
+
+
+def _fq_arg_ends_body(lines: list[str], h: int) -> list[int]:
+    """The `assert` lines (1-based) of the run that ends the body of the `while` at line h (the body between the braces at the `while`'s indentation)."""
+    indent = lines[h - 1][:len(lines[h - 1]) - len(lines[h - 1].lstrip())]
+    opened = next((n for n in range(h + 1, len(lines) + 1) if lines[n - 1] == indent + "{"), None)
+    close = None if opened is None else next((n for n in range(opened + 1, len(lines) + 1) if lines[n - 1] == indent + "}"), None)
+    out, n = [], (close or 1) - 1
+    while n > h and (lines[n - 1].lstrip().startswith("assert ") or not lines[n - 1].strip()):
+        if lines[n - 1].lstrip().startswith("assert "):
+            out.append(n)
+        n -= 1
+    return out
+
+
+def _fq_arg_conclusion_names(line: str, read: str) -> bool:
+    """Whether the row's final conclusion (after its last `==>` outside every parenthesis, a quantifier's after its own) holds `read`."""
+    text = line.strip().removeprefix("assert ")
+    while True:
+        depth, cut = 0, -1
+        for i, c in enumerate(text):
+            depth += c in "([{"
+            depth -= c in ")]}"
+            if depth == 0 and text.startswith("==>", i):
+                cut = i
+        if cut >= 0:
+            text = text[cut + 3:].strip()
+            continue
+        if text.startswith("(") and _fq_group_end(text, 0) == len(text) - 1:
+            text = text[1:-1]
+            continue
+        if text.startswith("forall ") and (m := re.search(r"\} ", text)) is not None:
+            text = text[m.end():]
+            continue
+        return read in text
+
+
+def _fq_arg_reads(value: str) -> list[tuple[str, str]]:
+    """(receiver, type suffix) of each `.v_<t>` read of `value`, in order, each once: the receiver a name, or the application `loc(..)` that ends before the field."""
+    out: list[tuple[str, str]] = []
+    for m in re.finditer(r"\.v_(?P<s>[\w$']+)", value):
+        start = m.start()
+        if value[start - 1:start] == ")":
+            depth = 0
+            while start > 0:
+                start -= 1
+                depth += value[start] == ")"
+                depth -= value[start] == "("
+                if depth == 0:
+                    break
+        while start > 0 and (value[start - 1].isalnum() or value[start - 1] in "_$'"):
+            start -= 1
+        read = (value[start:m.start()], m.group("s"))
+        if read[0] and read not in out:
+            out.append(read)
+    return out
+
+
+def _fq_arg_own_row(line: str, read: str) -> bool:
+    """Whether the row's final conclusion tests `read` as what it frames: `read == ..` or `block_of(read) == ..` at the start or behind a `(`."""
+    text = line.strip().removeprefix("assert ")
+    while True:
+        depth, cut = 0, -1
+        for i, c in enumerate(text):
+            depth += c in "([{"
+            depth -= c in ")]}"
+            if depth == 0 and text.startswith("==>", i):
+                cut = i
+        if cut >= 0:
+            text = text[cut + 3:].strip()
+            continue
+        if text.startswith("(") and _fq_group_end(text, 0) == len(text) - 1:
+            text = text[1:-1]
+            continue
+        if text.startswith("forall ") and (m := re.search(r"\} ", text)) is not None:
+            text = text[m.end():]
+            continue
+        return any(text.startswith(f"{x} == ") or f"({x} == " in text for x in (read, f"block_of({read})"))
+
+
+def _fq_arg_mutants(lines: list[str], classes: frozenset[str], map_text: str | None) -> list[Mutant]:
+    out: list[Mutant] = []
+    if not any(c.startswith("fq-arg-") for c in classes):
+        return out
+    category = {}
+    for row in (map_text or "").split("\n"):
+        f = row.split("\t")
+        if f[0].isdigit():
+            category.setdefault(int(f[0]), set()).add(f[2])
+
+    def add(cls: str, n: int, desc: str, **kw) -> None:
+        if cls in classes:
+            out.append(Mutant(cls, n, desc, **kw))
+
+    def edit(cls: str, n: int, desc: str, new: str) -> None:
+        if new != lines[n - 1]:
+            add(cls, n, desc, edits={n: new})
+
+    heads = [i + 1 for i, t in enumerate(lines) if _FQ_HEAD.match(t)]
+    for k, head in enumerate(heads):
+        stop = heads[k + 1] if k + 1 < len(heads) else len(lines) + 1
+        body = range(head, stop)
+        bools = {m.group("t"): m.group("y") for n in body if (m := _FQ_ARG_DECL.match(lines[n - 1]))}
+        for n in body:
+            b = _FQ_ARG_BOUND.match(lines[n - 1])
+            if b is None or b.group("t") not in bools:
+                continue
+            t, value = b.group("t"), b.group("v")
+            word = re.compile(rf"(?<![\w$']){re.escape(t)}(?![\w$'])")
+            rows = [m for m in range(n + 1, stop) if word.search(lines[m - 1]) and "forall q" in lines[m - 1]]
+            if not rows:
+                continue
+            edit("fq-arg-local-src", n, f"{t} bound to a literal", f"{b.group('i')}{t} := {'2' if bools[t] == 'Int' else 'true'}")
+            edit("fq-arg-local-src", n, f"{t} bound to the flag field", lines[n - 1].replace(".v_", ".d_"))
+            add("fq-arg-local-never", n, f"{t} never bound", drops={n})
+            add("fq-arg-local-twice", n, f"{t} bound twice", inserts=[(n, f"  {t} := {'0' if bools[t] == 'Int' else 'false'}", n)])
+            add("fq-arg-local-late", n, f"{t} bound after its first row", inserts=[(rows[0], lines[n - 1], n)], drops={n}, carry=True)
+            # the argument's own rows: the run of assertions directly before the binding, back to the first statement that is none or to a quantifier's row (an earlier `check`'s)
+            m = n - 1
+            while m > head and (not lines[m - 1].strip() or lines[m - 1].lstrip().startswith("assert ") and "forall q" not in lines[m - 1]):
+                m -= 1
+            before = [k for k in range(m + 1, n) if lines[k - 1].lstrip().startswith("assert ")]
+            # the binding and its rows moved up over an assignment of a local or a store
+            if before and re.match(r"\s*(?:v_[\w$']+|\S+\.[vd]_[\w$']+) := ", lines[m - 1]):
+                block = list(range(before[0], n + 1))
+                add("fq-arg-local-early", n, f"{t} and its rows moved above the assignment before them", inserts=[(m - 1, lines[k - 1], k) for k in block], drops=set(block), carry=True)
+            for read, suffix in _fq_arg_reads(value):
+                perm = [k for k in before if f"perm({read}.v_{suffix}) > none" in lines[k - 1]]
+                flag = [k for k in before if lines[k - 1].endswith(f"{read}.d_{suffix}")]
+                if perm:
+                    add("fq-arg-perm-row", n, f"{t}: the permission row of `{read}` dropped", drops=set(perm))
+                    add("fq-arg-local-early", n, f"{t} bound before the rows of `{read}`", inserts=[(perm[0] - 1, lines[n - 1], n)], drops={n}, carry=True)
+                if flag:
+                    add("fq-arg-flag-row", n, f"{t}: the flag row of `{read}` dropped", drops=set(flag))
+            plain = _FQ_ARG_PLAIN.match(value.strip())
+            if plain is None:
+                continue
+            read, suffix = plain.group("l"), plain.group("s")
+            add("fq-arg-local-stale", n, f"a store between the binding of {t} and its rows", inserts=[(n, f"  {read}.v_{suffix} := 0", 0)])
+            edit("fq-arg-fact-heap", rows[-1], f"the fact reads the location where it has {t}", word.sub(value.strip(), lines[rows[-1] - 1]))
+            edit("fq-arg-fact-heap", rows[0], f"a row's antecedent reads the location where it has {t}", lines[rows[0] - 1].replace(f"< {t}", f"< {value.strip()}", 1))
+        whiles = [n for n in body if lines[n - 1].lstrip().startswith("while ")]
+        for n in body:
+            line = lines[n - 1]
+            words = line.split()
+            if not words or words[0] not in ("requires", "ensures", "invariant"):
+                continue
+            quantified = "forall q0" in line
+            if not quantified:
+                continue
+            reads = [m for m in _FQ_ARG_GLOBAL_READ.finditer(line)]
+            if reads:
+                r, fld = reads[0].group("r"), reads[0].group("f")
+                g = reads[0].group("g") or reads[0].group("h")
+                for what, new in (("an index of the global 1", r.replace(f"loc({g}(), 0)", f"loc({g}(), 1)", 1)), ("an undeclared global", r.replace(f"{g}()", "GB_zz__99()", 1))):
+                    edit("fq-arg-receiver", n, f"a read of a global: {what}", line.replace(f"? {r}{fld} : ", f"? {new}{fld} : "))
+            chain = next((m for m in _FQ_ARG_CHAIN.finditer(line)), None)
+            if chain is not None:
+                r, x, kk, fld = chain.group("r", "x", "k", "f")
+                edit("fq-arg-arm", n, "an arm of a read chain over another member", line.replace(f"? {r}{fld} : ", f"? loc(member({x}, {int(kk) + 1}), 0){fld} : ", 1))
+            # a later arm of a chain behind a test of another location
+            for read, _suffix in _fq_arg_reads(line):
+                at = line.rfind(f"(({read} == ")
+                if at >= 0 and "q0" not in read and f"? {read}.v_" in line:
+                    edit("fq-arg-arm", n, f"an arm of the chain of `{read}` behind a test of another location", line[:at + 1] + "(null == null)" + line[_fq_group_end(line, at + 1) + 1:])
+                    break
+            dummy = _FQ_ARG_DUMMY.search(line)
+            if dummy is not None:
+                edit("fq-arg-dummy", n, "a read chain's dummy changed", line[:dummy.end() - 2] + "1" + line[dummy.end() - 1:])
+        for h in whiles:
+            clauses = [n for n in range(h + 1, stop) if lines[n - 1].lstrip().startswith("invariant ") and "forall q0" in lines[n - 1] and category.get(n, set()) & {"invariant-entry", "invariant-preserved"}]
+            for n in clauses:
+                # the flag lines of a read since the clause before this one
+                m = n - 1
+                while m > h and not category.get(m, set()) & {"invariant-entry", "invariant-preserved"}:
+                    if "forall q" not in lines[m - 1] and ".d_" in lines[m - 1] and lines[m - 1].rstrip(") ").endswith(": false"):
+                        add("fq-arg-loop-flag", m, "a flag line of a read dropped", drops={m})
+                    m -= 1
+            framed = set()
+            for n in clauses:
+                for m in re.finditer(r"loc\(member\([\w$']+, [0-9]+\), 0\)", lines[n - 1]):
+                    if f"{m.group()}.v_" in lines[n - 1] and f"{m.group()} == " in lines[n - 1]:
+                        framed.add(m.group())
+            runs = {"entry": _fq_arg_before_while(lines, h), "end": _fq_arg_ends_body(lines, h)}
+            tested = {read for n in clauses for read, _s in _fq_arg_reads(lines[n - 1]) if "q0" not in read and re.search(r"__[0-9]+", read) and f"{read} == " in lines[n - 1]}
+            for read in sorted(tested):
+                for which, run in runs.items():
+                    rows = {n for n in run if category.get(n, set()) == {"permission"} and _fq_arg_own_row(lines[n - 1], read)}
+                    if rows:
+                        add("fq-arg-loop-framing", min(rows), f"the framing rows of its own of `{read}` of the {which} run dropped", drops=rows)
+            for read in sorted(framed):
+                for which, run in runs.items():
+                    rows = {n for n in run if category.get(n, set()) == {"permission"} and _fq_arg_conclusion_names(lines[n - 1], read)}
+                    if rows:
+                        add("fq-arg-loop-framing", min(rows), f"the framing rows of `{read}` of the {which} run dropped", drops=rows)
+    return out
+
+
 def _fq_block_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
     """Record 0082 item 7 (Part F3): a quantifier over a global array, its slot `loc(GB_g(), q)`: a read or a trigger at another block or slot, a site test over part of the array, the antecedent's
     index spelled as a pointer's, the framing row widened, the keep fact's bounds, a ghost renamed to another block's, its tie to another state, a fact between two blocks."""
@@ -7507,6 +7729,7 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += deep_mutants(lines, meths, classes)
     if classes & FQ_CLASSES and scope == "contracts":
         out += fq_mutants(lines, classes) + fq_leaf_mutants(lines, classes) + fq_leaf_frame_mutants(lines, classes, map_text) + fq_leaf_row_mutants(lines, classes, map_text) + _fq_block_mutants(lines, classes) + _fq_member_mutants(lines, classes) + _fq_wf_rows_dropped(lines, classes, _FQ_BLOCK_GHOST) + _fq_wf_rows_dropped(lines, classes, _FQ_MEMBER_GHOST)
+        out += _fq_arg_mutants(lines, classes, map_text)
     if "loop-test-dropped" in classes and scope == "contracts":
         out += loop_test_mutants(lines, meths, classes)
     if "list-unit-dropped" in classes and scope == "contracts":

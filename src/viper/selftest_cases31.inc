@@ -1215,14 +1215,42 @@ void define_quantifiers()
                           return k.lor(k.lnot(in_range(k, i, x[1])), k.ge_c(brd(k, x[0], i), k.i32, "0"));
                       });
        });
-    rq("fq_rej_argument_reads_memory", "reads memory",
-       [=](Kit& k, Function* f)
+    // record 0082 item 8 (M4.5e3 Part A1; flip F-4): a count `a[0]` is a read of the site, framed like any read of a contract.  As written it is unframed at `n == 0`,
+    // and the elements below it need not lie in the range.
+    const auto memory_argument = [=](Kit& k, bool framed)
+    {
+        Function* f {k.fn("f", k.vd, {{"a", PI(k)}, {"n", k.i32}})};
+        k.req(f, RR(k, f, 0, 1, 0));
+        if (framed)
+        {
+            k.req(f, k.ge_c(fx(k, f, 1), k.i32, "1"));
+            k.req(f, k.le(crd(k, f, 0, N(k, "0")), fx(k, f, 1)));
+        }
+        const Expr* count {crd(k, f, 0, N(k, "0"))};
+        const Expr* q {mkq(k, 0, "memarg", {fx(k, f, 0), count},
+                           [&](const Expr* i, const std::vector<const Expr*>& x)
+                           {
+                               return k.lor(k.lnot(in_range(k, i, x[1])), k.ge_c(brd(k, x[0], i), k.i32, "0"));
+                           })};
+        k.req(f, q);
+        f->body = k.blk({});
+        k.done(f);
+        if (!framed)
+        {
+            // `a[0]` at the read; the elements below it at the quantifier (question 247)
+            k.fail("permission", count->loc);
+            k.fail("permission", q->loc);
+        }
+    };
+    lc("fq_argument_reads_memory", "a count `a[0]` under `1 <= n && a[0] <= n`",
+       [=](Kit& k)
        {
-           return mkq(k, 0, "memarg", {fx(k, f, 0), crd(k, f, 0, N(k, "0"))},
-                      [&](const Expr* i, const std::vector<const Expr*>& x)
-                      {
-                          return k.lor(k.lnot(in_range(k, i, x[1])), k.ge_c(brd(k, x[0], i), k.i32, "0"));
-                      });
+           memory_argument(k, true);
+       });
+    lc("fq_argument_reads_memory_fail", "the same count with neither: `a[0]` is not held at `n == 0`",
+       [=](Kit& k)
+       {
+           memory_argument(k, false);
        });
     rq("fq_rej_foreign_argument", "outside its quantifier",
        [=](Kit& k, Function* f)

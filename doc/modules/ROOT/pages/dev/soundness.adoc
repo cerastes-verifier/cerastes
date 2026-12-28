@@ -81,7 +81,7 @@ pointer.
 Adding an axiom needs its own decision record and lint tag first.
 
 A user quantifier adds one more kind of domain, and no axiom. A well-formedness method (`+f__wf+`) whose contract reads
-elements under a quantifier declares a domain `+Hvq_<method>+` of ghost functions (one per pointer parameter and state), under a
+elements under a quantifier declares a domain `+Hvq_<method>+` of ghost functions (one for each array, member read of its elements, and state), under a
 `cerastes:domain-ok 0061` tag; the lint refuses an axiom there. The assumed facts about the ghost functions are
 assumptions Silicon cannot check, so each has one of four shapes, argued in decision
 {gh}/internal/decisions/0061-quantifiers.md[0061]: the element type's range, the tie to a scalar ghost of the same read, equality

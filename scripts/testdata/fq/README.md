@@ -75,3 +75,12 @@ hand-built VIR, the text is the lowering's):
 - block_app_fixed.vpr: fqg_app_quantified_fixed: a callee's quantified clause that reads `a[2]` (no bound variable) at a global array (record 0082 item 10, built with Commit 6).
 - block_app_frame.vpr, block_mix.vpr, block_old_chain.vpr, member_audit.vpr: the tool's text of C files (C23), the map's path cut, the shapes of Audit ML: a framing row behind an application (in a global's and a member array's class), a formal's class and a block's in one quantifier in both orders, two read chains over one slot (`old(a[i]) <= a[i]`).
 - member_formal_frame.vpr (C23) and member_ternary.vpr (c++20), the tool's text, the map's path cut (Audit ML, second half): a member array's site in the framing row of a formal's class (`same(q, p->a) && forall(nn, q, 5)`), and a quantifier's function that writes its range as a condition, `(0 <= i && i < n) ? a[i] >= 0 : true`, in a loop invariant over a local structure's array.
+
+Viper the lowering wrote at M4.5e3 session 5 (Part A1, a trailing argument of a quantifier that reads memory):
+
+- arg_check.vpr: the VIR self-test's fqc_check (a `check` whose count is a member, bound to a local before the rows); arg_check_global.vpr: fqc_check_global (the count a global array's
+  element); arg_loop.vpr: fqc_loop (a member count in a loop invariant: the count's framing rows, its flag line per clause).
+- arg_global.vpr: the tool's text (`--keep-vpr`) for a C file with a global structure's member array, its first element read at a fixed index, and a global scalar's cell listed in the
+  member array's `f__wf` framing rows, one of them behind a guard.
+- arg_guard.vpr: the tool's text for a C file: a `check`'s argument `c ? s->top : 0` and `(bool)(s != NULL && s->top > 0)`, the reads' rows under the conditions the value implies.
+- arg_stale.vpr, arg_two_checks.vpr, arg_call.vpr, arg_loop_first.vpr, arg_loop_first_local.vpr, arg_loop_arm.vpr, arg_loop_global.vpr, arg_loop_own_member.vpr: the tool's text for C23 files (the map's paths cut), the programs of Audit CL's plants: two checks on one local, and a count plus a local after an assignment; two checks on two objects; a check before and after a call; a count read by a loop's first clause (a member of an uninitialized structure, an address-taken local); a loop whose count is `*n`; one whose count is a member of a global structure; one whose count is a member of a local structure.

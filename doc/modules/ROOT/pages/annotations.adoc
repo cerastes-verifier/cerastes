@@ -1611,8 +1611,9 @@ What `f` must be, for `cerastes verify`:
   quantified variable `i` (see below). It may not
   call a function, use an ownership atom or another `forall`, assign, increment, use a comma,
   read a global, or take the address of a parameter. When `E` reads through two pointers or at
-  two offsets (`+a[i] <= a[i + 1]+`, `p[i] == q[i]`), it may compare the two reads but not compute
-  with both, and its conditions read no memory; and such a fact is used where the program
+  two offsets (`+a[i] <= a[i + 1]+`, `p[i] == q[i]`), it may compare the two reads but not combine
+  them in one computation (`a[i] + a[i + 1]`), and its conditions read no memory (the left side of `&&` and of `||` is a
+  condition: split `+p[i].x <= p[i + 1].x && p[i].y <= p[i + 1].y+` into two functions); and such a fact is used where the program
   mentions an element of each, so `p[i] == q[i]` tells you about `p[2]` after you also read
   `q[2]`. The members of one element are one read in this sense: `E` may compute with
   `p[i].lo + p[i].len`, and a condition may read one of them (`!p[i].used || p[i].value >= 0`).
@@ -1637,8 +1638,9 @@ include::example$annotations/errors/forall_not_pure.c[tag=bad]
 
 The arguments, one per remaining parameter, have the parameter's types: `int *` may be
 passed for `const int *`, but a `long` is not passed for an `int` parameter, nor a `char`;
-otherwise `cerastes-forall_argument_mismatch`. An argument reads no memory: write the read inside
-`f`. Each argument is evaluated once, at the `forall`, and its own checks (an overflow in `n +
+otherwise `cerastes-forall_argument_mismatch`. An argument whose parameter is not a pointer may
+read memory (`s->top`, `*n`: xref:memory.adoc#quantifiers-count[A count read from memory]), unless `f` uses that parameter
+in an index or under `cerastes_old`; a pointer argument reads none. Each argument is evaluated once, at the `forall`, and its own checks (an overflow in `n +
 1`) are made there, whether or not `f` uses it. A pointer argument whose elements `f` reads
 is a pointer parameter or a global array in a contract, and a pointer variable, a local array or a global
 array in a loop invariant or a `check`; or one of those, but for a global array in a contract, at a constant offset, written
@@ -1649,7 +1651,7 @@ xref:memory.adoc#quantifiers-members[An array in a structure]). With an offset, 
 checked like any `p + 1` (xref:memory.adoc#pointer-arithmetic-in-annotations[Pointer arithmetic
 in contracts, loop invariants and checks]). The offset is an integer constant that is not
 negative, and it may stand first (`1 + p`): `p - 1`, an offset that is a variable (`p + k`) and, in
-pass:[C++], `+&*(p + 1)+` are rejected, and so is a `const` array as the argument. `E` does not dereference an array argument (`*a`: write `a[0]` beside a read
+pass:[C++], `+&*(p + 1)+` are rejected, and so is a `const` array with static storage as the argument. `E` does not dereference an array argument (`*a`: write `a[0]` beside a read
 at `i`). In a loop invariant and a `check`, `E` does not use a pointer argument as a value (`p != q`), and when it reads through two
 pointers or at two offsets it computes only with the reads of the first one `E` reads (`+a[k] <= a[k + 1]+` is
 accepted, `a[k] < a[k + 1] + 1` is not yet). In a `check` it also reads only elements at an
