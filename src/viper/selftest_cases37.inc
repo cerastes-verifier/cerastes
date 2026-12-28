@@ -913,7 +913,7 @@ void define_part_e_row_parameter_code_cases()
            f->body = k.blk({});
            k.done(f);
        });
-    rc("e1e2e_rej_rowparam_of_a_pure_function", "is a pointer to a row (decision 0064 item 14: Part F)",
+    rc("e1e2e_rej_rowparam_of_a_pure_function", "is a pointer to a row (decision 0064 item 14: M8)",
        [=](Kit& k)
        {
            // bool p(int (*a)[3]) { return true; } as a `pure` function

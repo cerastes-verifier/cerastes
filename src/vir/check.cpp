@@ -3622,7 +3622,7 @@ private:
                     }
                     if (!el.elems.empty() || el.rest != ArrayRest::Zero || !el.leaves.empty())
                     {
-                        err(g.loc, en + " carries array initial values (an array of arrays is M4.5e1e2's)");
+                        err(g.loc, en + " carries array initial values (an array of arrays is M8's)");
                     }
                     if ((el.kind == GlobalInit::Unknown) != (l.rest == ArrayRest::Unknown))
                     {
@@ -3691,7 +3691,7 @@ private:
             }
             if (!l.elems.empty() || l.rest != ArrayRest::Zero || !l.leaves.empty())
             {
-                err(g.loc, en + " carries array initial values (an array of arrays is M4.5e1e2's)");
+                err(g.loc, en + " carries array initial values (an array of arrays is M8's)");
             }
             if ((l.kind == GlobalInit::Unknown) != (g.rest == ArrayRest::Unknown))
             {
@@ -3799,9 +3799,7 @@ private:
             if (leaves[i].array || leaves[i].aggregate_element || !gl.elems.empty() || gl.rest != ArrayRest::Zero ||
                 !gl.leaves.empty())
             {
-                err(loc,
-                    ln +
-                        " is an array or carries array initial values (an element with an array member is M4.5e1e2 part E)");
+                err(loc, ln + " is an array or carries array initial values (an element with an array member is M8's)");
                 continue;
             }
             if ((gl.kind == GlobalInit::Unknown) != (rest == ArrayRest::Unknown))
@@ -6944,7 +6942,7 @@ private:
             {
                 err(f.loc,
                     "the `pure` function '" + f.c_name +
-                        "' reads a range of structures (decision 0064 item 7: the rows of a `pure` function over structures are M4.5e1e2 part F)");
+                        "' reads a range of structures (decision 0064 item 7: the rows of a `pure` function over structures are M8's)");
             }
         }
         if (f.noreturn && !f.ensures_.empty())
@@ -9013,7 +9011,7 @@ private:
                 {
                     err(e->loc,
                         loop_site
-                            ? "an element read under a quantifier whose pointer argument is not a pointer variable or a named local array, or `&a[c]` or `a + c` over one (record 0061 item 3, record 0065 item 10; a loaded pointer, a global or `static` array, a member is M8's, item 1)"
+                            ? "an element read under a quantifier whose pointer argument is not a pointer variable or parameter, a named array or an array member of scalars, or `&a[c]` or `a + c` over one of them (record 0061 item 3, record 0065 item 10, record 0082 items 6 and 7; a loaded pointer is M8's)"
                             : "an element read under a quantifier whose pointer argument is not a pointer parameter, or `&p[c]` or `p + c` over one (record 0061 item 1, record 0065 item 10; any other base that is not a pointer parameter is M8's, item 1)");
                 }
                 // record 0082 item 1: in a loop invariant an element of a pointer VARIABLE is framed by the places of a range over structures that the function holds, so the
@@ -11318,7 +11316,7 @@ private:
                     if (!element && !forall_member_read(e, ctx))
                     {
                         err(e.loc,
-                            "a read in the body of a quantifier that is not `p[e]` or `*p` of a pointer argument (record 0061 item 4: members and globals under a binder are M4.5e1e2's, Part F, and 0041 item 12's)");
+                            "a read in the body of a quantifier that is not `p[e]`, `*p` or a member of one, of a pointer argument (record 0061 item 4, record 0082 item 2: other members and globals under a binder are M8's, 0041 item 12)");
                         break;
                     }
                     for (const Expr* step {e.a}; !element && step->kind == Expr::Kind::MemberAddr; step = step->a)
@@ -11613,7 +11611,7 @@ private:
                     if (e.atom != AtomKind::Owns && e.atom != AtomKind::Reads)
                     {
                         err(e.loc,
-                            "a permission atom on an array member in a loop invariant, or a `live` of one (decision 0063 item 7: a written atom on a structure place with an array member is M4.5e1e2's)");
+                            "a permission atom on an array member in a loop invariant, or a `live` of one (decision 0063 item 7: a written atom on a structure place with an array member is M8's)");
                         break;
                     }
                     if (in_invariant_)
@@ -16885,7 +16883,7 @@ private:
             if (any_row_param_type(f.params[k].type))
             {
                 err(f.params[k].loc, "parameter " + std::to_string(k + 1U) + " of the `pure` function '" + f.c_name +
-                                         "' is a pointer to a row (decision 0064 item 14: Part F)");
+                                         "' is a pointer to a row (decision 0064 item 14: M8)");
             }
         }
     }
