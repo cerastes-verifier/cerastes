@@ -1,15 +1,15 @@
-// expect: rejected cerastes-unsupported_expression @ L22
-// expect: rejected cerastes-unsupported_expression @ L35
-// expect: rejected cerastes-unsupported_expression @ L48
-// expect: rejected cerastes-unsupported_expression @ L60
-// expect: rejected cerastes-unsupported_expression @ L72
-// expect: rejected cerastes-unsupported_expression @ L83
+// expect: rejected subscript_out_of_range @ L36
 // twin: tests/scalar/constant_front_end_made.cpp
-// Pins: record 0020, question 1614: a constant that the front end computed without keeping what was written is refused as the bound of a declared array, of a typedef and of a type under `sizeof`
+// Pins: the write behind the array of `in_bound_write` is refused by the front end itself: it computes `compare` as the
+// compilers do (EDG bug 0036), so the bound of `a` is 3 and `a[3]` is out of range. That error of the front end stands alone:
+// the other units of this file, the constant that the front end computed (record 0020, question 1614) as the bound of a declared
+// array, of a typedef and of a type under `sizeof`, are not reported here
+//
+//
 #include <string_view>
 #include <cerastes.h>
 
-// the front end computes 2; g++ 16, clang 21 and libc++ compute 1
+// g++ 16, clang 21 and libc++ compute 1; the front end computed 2 before the fix of EDG bug 0036
 #define DIFF ((int)std::string_view("c").compare("a") + (int)std::string_view("abc").find('c') * 0)
 
 // the compilers make an array of one element: `a[1]` is behind it

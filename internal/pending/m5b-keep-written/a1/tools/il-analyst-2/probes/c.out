@@ -1,0 +1,16 @@
+p: ck_integer =12 pos=19:9..19:9 expr=enk_operation/eok_cast orig_type
+q: ck_integer =13 pos=20:9..20:9 expr=enk_operation/eok_cast orig_type
+r: ck_integer =12U pos=21:12..21:12 expr=enk_operation/eok_cast orig_type
+b2: init_kind initk_function_local
+c2: init_kind initk_function_local
+o: ck_integer =17 pos=16:18..16:21 NOEXPR
+a: ck_integer =5 pos=4:17..4:17 NOEXPR
+b: dynamic dik_expression expr-kind=enk_builtin_choose_expr
+c: ck_integer =9 pos=7:11..7:39 expr=enk_c11_generic
+d: ck_integer =11 pos=9:11..9:19 expr=enk_statement
+e: ck_integer =3 pos=10:11..10:11 expr=enk_variable
+f: dynamic dik_expression expr-kind=enk_operation/eok_dot_field
+h: ck_integer =98 pos=12:11..12:17 expr=enk_operation/eok_cast orig_type
+i: ck_integer =13 pos=13:25..13:26 expr=enk_constant
+j: ck_integer =14 pos=14:11..14:18 expr=enk_operation/eok_cast orig_type
+k: ck_integer =15 pos=15:11..15:17 expr=enk_operation/eok_question

@@ -1,0 +1,9 @@
+extern "C" int my_abs(int x);
+#define vlibc_abs my_abs
+#include <stdlib.h>
+#include <cerastes.h>
+int f() CERASTES_ENSURES(r, r == 3)
+{
+    return my_abs(3);
+}
+int main() { return f(); }

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# drvcmp.sh <file> <pin|tip>: the driver's answer with the silicon_timeout hook (tip: java=/bin/false)
+n=$(basename "$1"); if [ $2 = pin ]; then b=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-keep-written/build/m5b-keep-written/a1/pin/cerastes; else b=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-keep-written/build/m5b-keep-written/a1/il-analyst-5/s4/out/cerastes; fi
+std=$(grep -m1 -o '^// mode: [a-z0-9+]*' "$1" | awk '{print $3}'); [ -n "$std" ] || std=c++20
+( cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-keep-written/build/m5b-keep-written/a1/il-analyst-5/tmp/cwd && timeout 300 nice -n 10 $b verify "$1" --std=$std --cerastes_verify_selftest=silicon_timeout > /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-keep-written/build/m5b-keep-written/a1/il-analyst-5/i5/$n.$2.drv 2>&1; echo "exit=$?" >> /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-keep-written/build/m5b-keep-written/a1/il-analyst-5/i5/$n.$2.drv )

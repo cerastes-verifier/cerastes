@@ -1,0 +1,16 @@
+--- ch_c3.h	2026-12-26 21:56:40.357241847 -0500
++++ tree/include/cerastes.h	2026-12-26 19:53:57.860837980 -0500
+@@ -368,4 +368,13 @@
+ #endif
+ #endif
+
++// SPIKE (scratch copy only): the build's check of the C++ library (question 2103).
++#ifdef __cplusplus
++#  define CERASTES_BUILT_WITH_libstdcxx_(major) static_assert(_GLIBCXX_RELEASE == (major), "this program was verified with libstdc++ " #major)
++#  define CERASTES_BUILT_WITH_libcxx_(major) static_assert(_LIBCPP_VERSION / 10000 == (major), "this program was verified with libc++ " #major)
++#  define CERASTES_BUILT_WITH(library, major) CERASTES_BUILT_WITH_##library##_(major)
++#  define CERASTES_BUILT_WITH_LIBSTDCXX(major) static_assert(_GLIBCXX_RELEASE == (major), "this program was verified with libstdc++ " #major)
++#  define CERASTES_BUILT_WITH_LIBCXX(major) static_assert(_LIBCPP_VERSION / 10000 == (major), "this program was verified with libc++ " #major)
++#endif
++
+ #endif // CERASTES_H

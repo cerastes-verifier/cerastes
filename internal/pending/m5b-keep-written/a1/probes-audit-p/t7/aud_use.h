@@ -1,0 +1,2 @@
+#define AUD_RUN _Pragma(AUD_STR(GCC AUD_WORD))
+AUD_RUN

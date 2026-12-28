@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+export CERASTES_JOBS=1
+cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s15/build/s15/s3/m1-wt || exit 1
+rm -rf /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s15/build/s15/s3/m1/gap-ours /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s15/build/s15/s3/m1/gap-theirs /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s15/build/s15/s3/m1/ourrej
+python3 scripts/regen_vpr.py --out /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s15/build/s15/s3/m1/gap-ours --cerastes /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s15/build/s15/s3/frozen/a1/cerastes -j 4 --only tests/memory/const_arr_loop_calls_holder.c tests/memory/const_arr_member_zero_rest.c tests/memory/negative/const_arr_bounds_contract.c tests/memory/negative/const_arr_loop_calls_holder_keep.c tests/memory/negative/const_arr_member_zero_rest_wrong.c | tail -1
+python3 scripts/regen_vpr.py --out /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s15/build/s15/s3/m1/gap-theirs --cerastes /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s15/build/s15/s3/merge/three/cerastes-e3 -j 4 --only tests/memory/forall_struct_sites.c tests/memory/negative/forall_struct_sites_wrong.c | tail -1
+cd /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s15/build/s15/s3/a1-wt || exit 1
+MEM_ONE=16G /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s15/build/s15/s3/tools/memrun nice -n 5 python3 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s15/build/s15/s3/tools/rejtexts.py /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s15/build/s15/s3/m1/ourrej build -j 6 | tail -1

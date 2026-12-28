@@ -5,10 +5,13 @@
 #include "two_readings.h"
 
 #include "pp_reasons.h"
+#include "pp_scan.h"
+#include "verify_config.h"
 
 #include <fcntl.h>
 #include <signal.h>
 #include <spawn.h>
+#include <sys/stat.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
@@ -27,6 +30,8 @@
 #include <filesystem>
 #include <fstream>
 #include <initializer_list>
+#include <iterator>
+#include <map>
 #include <set>
 #include <sstream>
 #include <string_view>
@@ -71,10 +76,20 @@ struct FileEntry
     bool header {false}; // <cerastes.h>
 };
 
+// A line marker that names a file
+struct Marker
+{
+    size_t tokens {0U};        // how many tokens stand before it
+    size_t file {0U};          // into Stream::files
+    unsigned long number {0U}; // the line it gives the next one
+    unsigned long at {0U};     // the line that the output had reached where it stands
+};
+
 struct Stream
 {
     std::vector<Token> tokens;
     std::vector<FileEntry> files; // in the order first named
+    std::vector<Marker> markers;
 };
 
 bool is_digit(char c)
@@ -330,6 +345,12 @@ bool line_marker(std::string_view l, unsigned long& number, std::string& name, b
             if (l[i] == '\\' && i + 1U < l.size())
             {
                 ++i;
+                // the front end writes a newline of a name as `\n`, a quote and a backslash behind a backslash
+                if (l[i] == 'n')
+                {
+                    name += '\n';
+                    continue;
+                }
                 if (l[i] >= '0' && l[i] <= '7')
                 {
                     int v {0};
@@ -417,6 +438,7 @@ bool tokenize(const std::string& text, bool cplusplus, Stream& out, unsigned lon
                         out.files.push_back({name, file, line, false, false});
                     }
                     file = at;
+                    out.markers.push_back({out.tokens.size(), at, number, line});
                 }
                 // the newline that ends the marker counts one
                 line = number == 0U ? 0U : number - 1U;
@@ -780,6 +802,56 @@ std::optional<std::array<size_t, 4>> statement_expression_at(const std::vector<T
     return std::nullopt;
 }
 
+// ---- the include lines of an output (record 0011, amendment of 2026-12-28) --------------------------
+
+// One entry into an included file, in the order of the output
+struct IncludeEntry
+{
+    size_t file {0U};        // into Stream::files
+    size_t includer {0U};    // into Stream::files
+    size_t parent {kNone};   // the includer's own entry, kNone for the primary file's
+    unsigned long line {0U}; // the `#include`'s line in the includer (0: not known)
+    size_t tokens {0U};      // how many tokens stand before it
+};
+
+std::vector<IncludeEntry> include_entries(const Stream& s)
+{
+    std::vector<IncludeEntry> entries;
+    std::vector<std::pair<size_t, size_t>> open; // the file and its entry
+    for (const Marker& m : s.markers)
+    {
+        if (open.empty())
+        {
+            open.emplace_back(m.file, kNone);
+            continue;
+        }
+        if (m.file == open.back().first)
+        {
+            continue;
+        }
+        size_t back {open.size()};
+        while (back > 0U && open[back - 1U].first != m.file)
+        {
+            --back;
+        }
+        if (back == 0U)
+        {
+            entries.push_back({m.file, open.back().first, open.back().second, m.at, m.tokens});
+            open.emplace_back(m.file, entries.size() - 1U);
+        }
+        else
+        {
+            // a return: the includer is named again at the line behind its `#include`
+            if (m.number > 1U)
+            {
+                entries[open[back].second].line = m.number - 1U;
+            }
+            open.resize(back);
+        }
+    }
+    return entries;
+}
+
 } // namespace
 
 std::optional<std::vector<std::string>> reading_tokens(const std::string& text, bool cplusplus)
@@ -874,6 +946,14 @@ std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annot
             add(i, "a query of whether the code is evaluated at compile time (`" + std::string(t[i].text) +
                        "`): compilers may answer it differently (record 0020)");
         }
+        // Record 0084 C6 (question 2016): the front end's own selection by type.  No other compiler has it, and it leaves no
+        // trace in what the front end hands on, so what it picked reads as written.
+        else if (is_identifier(t, i) && t[i].text == "__generic" && !in_system_file(t[i].file))
+        {
+            add(i,
+                "the keyword `__generic`, a selection by type that is the front end's own: no other compiler has it, "
+                "and it leaves no trace of what it picked (record 0084)");
+        }
         else if (cplusplus)
         {
             if (const auto group {statement_expression_at(t, i)})
@@ -891,6 +971,174 @@ std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annot
         }
     }
     return found;
+}
+
+std::optional<IncludeStream> include_stream(const std::string& annotated, bool cplusplus,
+                                            const std::function<std::optional<IncludeKind>(const std::string&)>& kind)
+{
+    Stream s;
+    unsigned long bad_line {0U};
+    size_t bad_file {0U};
+    if (!tokenize(annotated, cplusplus, s, bad_line, bad_file))
+    {
+        return std::nullopt;
+    }
+    IncludeStream out;
+    // entry 0 is the output before its first marker, which names no file
+    std::vector<std::optional<IncludeKind>> kinds(s.files.size());
+    for (size_t k {1U}; k < s.files.size(); ++k)
+    {
+        kinds[k] = kind(s.files[k].name);
+        if (!kinds[k])
+        {
+            return std::nullopt;
+        }
+        out.files.insert(s.files[k].name);
+    }
+    const std::vector<Token>& t {s.tokens};
+    for (const Token& token : t)
+    {
+        if (!token.directive && (token.text == "#" || token.text == "%:" || token.text == "##"))
+        {
+            if (token.file == 0U)
+            {
+                return std::nullopt;
+            }
+            out.hash_files.insert(s.files[token.file].name);
+        }
+    }
+    // a `#` inside a line is where a line marker went that a macro call over the end of a file put there: the markers cannot be
+    // followed past it, and the run is refused for it
+    if (!out.hash_files.empty())
+    {
+        return out;
+    }
+    // the includes, as the markers show them: a file's first line enters it, a later line of a file below returns to it
+    std::vector<size_t> open;
+    bool user_inside {false};
+    size_t leave {0U};
+    for (const Marker& m : s.markers)
+    {
+        if (open.empty())
+        {
+            open.push_back(m.file);
+        }
+        else if (m.file == open.back())
+        {
+            continue;
+        }
+        else if (m.number == 1U)
+        {
+            open.push_back(m.file);
+            user_inside = user_inside || *kinds[m.file] == IncludeKind::user_header;
+        }
+        else
+        {
+            while (!open.empty() && open.back() != m.file)
+            {
+                open.pop_back();
+            }
+            if (open.empty())
+            {
+                return std::nullopt;
+            }
+            if (open.size() == 1U)
+            {
+                if (user_inside)
+                {
+                    leave = m.tokens;
+                    out.return_line = m.number;
+                }
+                user_inside = false;
+            }
+        }
+    }
+    if (open.size() > 1U || (!s.tokens.empty() && kinds.size() < 2U))
+    {
+        return std::nullopt;
+    }
+    // N1 and N3 (item 26) over the tokens before the last return
+    std::vector<std::pair<char, size_t>> brackets; // the kind and the token of each open one
+    size_t last {kNone};
+    // what ends open, at the token `at` (the first such is kept)
+    const auto ends_open = [&](size_t at, const std::string& what)
+    {
+        if (out.end_what.empty())
+        {
+            out.end_what = what;
+            out.end_file = s.files[t[at].file].name;
+            out.end_line = t[at].line;
+        }
+    };
+    for (size_t i {0U}; i < leave; ++i)
+    {
+        if (t[i].directive)
+        {
+            continue;
+        }
+        if (t[i].file == 0U)
+        {
+            return std::nullopt;
+        }
+        if (out.own_line == 0U && *kinds[t[i].file] == IncludeKind::primary)
+        {
+            out.own_line = t[i].line;
+        }
+        if (opens(t, i))
+        {
+            brackets.emplace_back(kind_of(t[i].text), i);
+        }
+        else if (closes(t, i))
+        {
+            if (brackets.empty() || brackets.back().first != kind_of(t[i].text))
+            {
+                out.unfinished = true;
+                ends_open(i, "a `" + std::string(t[i].text) + "` closes nothing");
+            }
+            else
+            {
+                brackets.pop_back();
+            }
+        }
+        last = i;
+    }
+    if (!brackets.empty())
+    {
+        out.unfinished = true;
+        const size_t at {brackets.back().second};
+        ends_open(at, "a `" + std::string(t[at].text) + "` is not closed");
+    }
+    if (last == kNone)
+    {
+        return out;
+    }
+    if (is_token(t, last, "}") || is_token(t, last, "%>"))
+    {
+        size_t next {leave};
+        while (next < t.size() && t[next].directive)
+        {
+            ++next;
+        }
+        if (next < t.size())
+        {
+            // an identifier or a keyword that is no spelling of an operator, or `[[`
+            constexpr std::array<std::string_view, 9U> kOperators {"and",    "or",     "xor",   "bitand", "bitor",
+                                                                   "not_eq", "and_eq", "or_eq", "xor_eq"};
+            const bool word {is_identifier(t, next) && t[next].text.find_first_of("\"'") == std::string_view::npos &&
+                             std::find(kOperators.begin(), kOperators.end(), t[next].text) == kOperators.end()};
+            out.continued = !word && !(is_token(t, next, "[") && is_token(t, next + 1U, "["));
+            if (out.continued)
+            {
+                ends_open(last, "the last `}` can be continued by the text after the include");
+            }
+        }
+    }
+    else if (!is_token(t, last, ";"))
+    {
+        out.unfinished = true;
+        ends_open(last, "there is no `;` after the last `" + std::string(t[last].text) + "`");
+    }
+    return out;
 }
 
 std::optional<ReadingDifference> compare_readings(const std::string& annotated, const std::string& erased,
@@ -976,8 +1224,9 @@ std::optional<ReadingDifference> compare_readings(const std::string& annotated, 
 namespace {
 
 // What two_readings_signal_cleanup() needs; plain data, set before a child exists and cleared after it is reaped.
-volatile sig_atomic_t g_pids[2] {0, 0};
-char g_files[6][1024] {"", "", "", "", "", ""};
+volatile sig_atomic_t g_pids[3] {0, 0, 0};
+// the output and the errors of each run, then the listings of the listing runs
+char g_files[8][1024] {"", "", "", "", "", "", "", ""};
 char g_dir[1024] {""};
 
 std::string own_executable()
@@ -1013,8 +1262,9 @@ bool read_file(const std::string& path, std::string& out)
     return true;
 }
 
-// The first error that the front end printed in `text` (`"file", line N: error #M: message`, or without a position).
-ReadingDifference first_error(const std::string& text)
+// The first error that the front end printed in `text` (`"file", line N: error #M: message`, or without a position);
+// `reading` names what failed.
+ReadingDifference first_error(const std::string& text, const std::string& reading)
 {
     ReadingDifference d;
     std::istringstream in(text);
@@ -1042,10 +1292,10 @@ ReadingDifference first_error(const std::string& text)
             d = ReadingDifference {};
             continue;
         }
-        d.what = "another compiler's reading of the program fails (" + rest + ")";
+        d.what = reading + " fails (" + rest + ")";
         return d;
     }
-    d.what = "another compiler's reading of the program fails";
+    d.what = reading + " fails";
     return d;
 }
 
@@ -1092,6 +1342,120 @@ static_assert(!kPragmaMessage.empty(), "diagnostics.def lacks the tag");
 
 constexpr std::string_view kExpressionMessage {message_of_tag("unsupported_expression")};
 static_assert(!kExpressionMessage.empty(), "diagnostics.def lacks the tag");
+
+constexpr std::string_view kUserFirstMessage {message_of_tag("user_header_passed_by")};
+static_assert(!kUserFirstMessage.empty(), "diagnostics.def lacks the tag");
+
+// Whether two names of an output are one file for the report: the same name, the same place, or the same bytes.
+bool one_file(const std::string& a, const std::string& b)
+{
+    if (a == b)
+    {
+        return true;
+    }
+    if (const std::string c {canonical_path(a)}; !c.empty() && c == canonical_path(b))
+    {
+        return true;
+    }
+    std::string x;
+    std::string y;
+    return read_file(a, x) && read_file(b, y) && x == y;
+}
+
+// The directory that an option of a command line gives to the front end, or "".
+std::string option_directory(const std::string& word)
+{
+    for (const std::string_view option : {std::string_view {"--sys_include="}, std::string_view {"-I"}})
+    {
+        if (word.rfind(option, 0U) == 0U)
+        {
+            return word.substr(option.size());
+        }
+    }
+    return std::string {};
+}
+
+// A directory as the compilers tell it from another: by device and inode, so that one directory under two names (a bind mount)
+// is one; the path as written where stat fails.
+std::string directory_identity(const std::string& path)
+{
+    struct stat info {};
+    if (::stat(path.c_str(), &info) != 0)
+    {
+        return "path " + path;
+    }
+    return std::to_string(info.st_dev) + " " + std::to_string(info.st_ino);
+}
+
+// The spelling of a user's directory `dir` that the third reading gives the front end: the user's own, but the canonical name
+// where the front end, which takes `..` out of a directory's name textually to find repeats, would make another place of it
+// (`link/..`): it would drop such a directory, or another one, as a repeat.
+std::string third_reading_spelling(const std::string& dir)
+{
+    const std::string c {canonical_path(dir)};
+    if (c.empty())
+    {
+        return dir;
+    }
+    const std::string shortened {canonical_path(std::filesystem::path(dir).lexically_normal().string())};
+    return shortened == c ? dir : c;
+}
+
+bool printable_ascii(const std::string& name)
+{
+    return std::all_of(name.begin(), name.end(),
+                       [](char c)
+                       {
+                           return c >= ' ' && c <= '~';
+                       });
+}
+
+// The first file of `other` that `run` did not open, as an index into `other.files`: not by its name, not at its place
+// (canonical path), and no file that `run` opened has its bytes.  A file that cannot be read is none of them.
+std::optional<size_t> unread_file(const Stream& run, const Stream& other)
+{
+    std::set<std::string> names;
+    std::set<std::string> places;
+    for (const FileEntry& f : run.files)
+    {
+        names.insert(f.name);
+        if (const std::string c {canonical_path(f.name)}; !c.empty())
+        {
+            places.insert(c);
+        }
+    }
+    std::optional<std::set<std::string>> texts; // read only when a file is at no place that the run knows
+    for (size_t k {0U}; k < other.files.size(); ++k)
+    {
+        const std::string& name {other.files[k].name};
+        if (name.empty() || names.count(name) != 0U)
+        {
+            continue;
+        }
+        if (const std::string c {canonical_path(name)}; !c.empty() && places.count(c) != 0U)
+        {
+            continue;
+        }
+        if (!texts)
+        {
+            texts.emplace();
+            for (const std::string& n : names)
+            {
+                std::string bytes;
+                if (!n.empty() && read_file(n, bytes))
+                {
+                    texts->insert(std::move(bytes));
+                }
+            }
+        }
+        std::string bytes;
+        if (!read_file(name, bytes) || texts->count(bytes) == 0U)
+        {
+            return k;
+        }
+    }
+    return std::nullopt;
+}
 
 // `message` with its `%s` replaced by `args` in order.
 std::string filled(std::string_view message, std::initializer_list<std::string_view> args)
@@ -1183,6 +1547,286 @@ std::string render(const ReadingDifference& d, std::string_view tag, const std::
 
 } // namespace
 
+// ---- the user's directories first (decision 0011, amendment of 2026-12-28) --------------------------
+
+std::vector<std::string> user_directories_first(const std::vector<std::string>& driver,
+                                                const std::vector<std::string>& user_dirs,
+                                                const std::vector<std::string>& platform_dirs)
+{
+    std::set<std::string> platform;
+    for (const std::string& d : platform_dirs)
+    {
+        platform.insert(directory_identity(d));
+    }
+    std::vector<std::string> users;
+    std::set<std::string> named; // the directories that the user's words name
+    for (const std::string& d : user_dirs)
+    {
+        const std::string c {canonical_path(d)};
+        if (c.empty())
+        {
+            users.push_back("-I" + d);
+            continue;
+        }
+        const std::string identity {directory_identity(d)};
+        if (platform.count(identity) != 0U)
+        {
+            continue;
+        }
+        named.insert(identity);
+        users.push_back("-I" + third_reading_spelling(d));
+    }
+    std::vector<std::string> out;
+    bool placed {false};
+    for (const std::string& w : driver)
+    {
+        const std::string directory {option_directory(w)};
+        if (!directory.empty())
+        {
+            if (!placed)
+            {
+                out.insert(out.end(), users.begin(), users.end());
+                placed = true;
+            }
+            if (named.count(directory_identity(directory)) != 0U)
+            {
+                continue;
+            }
+        }
+        out.push_back(w);
+    }
+    if (!placed)
+    {
+        out.insert(out.end(), users.begin(), users.end());
+    }
+    return out;
+}
+
+std::optional<std::string> include_directory_refusal(const std::string& dir)
+{
+    if (!dir.empty() && dir[0U] == '=')
+    {
+        return "-I" + dir +
+               " is not supported: gcc takes a directory name that starts with `=` from its sysroot (decision 0011, "
+               "amendment of 2026-12-28)";
+    }
+    // Every spelling that a command line hands to the front end: the user's, and the canonical one where the driver writes it.
+    if (!printable_ascii(dir))
+    {
+        return "-I" + dir +
+               " is not supported: the directory's name holds a byte that is not printable ASCII, which the front end "
+               "writes in a line marker so that it cannot be read back (decision 0011, amendment of 2026-12-28)";
+    }
+    if (!printable_ascii(third_reading_spelling(dir)))
+    {
+        return "-I" + dir +
+               " is not supported: it has `..` behind a symbolic link, so cerastes has to give the front end the "
+               "directory's canonical name, and that holds a byte that is not printable ASCII, which the front end writes "
+               "in a line marker so that it cannot be read back; name the directory without `..` (decision 0011, amendment "
+               "of 2026-12-28)";
+    }
+    struct stat info {};
+    if (::stat(dir.c_str(), &info) == 0 && !S_ISDIR(info.st_mode))
+    {
+        return "-I" + dir +
+               " is not a directory: clang reads a header map from such a path, which cerastes does not (decision 0011, "
+               "amendment of 2026-12-28)";
+    }
+    return std::nullopt;
+}
+
+std::optional<std::string> private_directory_refusal(const std::vector<std::string>& driver,
+                                                     const std::vector<std::string>& user_dirs)
+{
+    std::set<std::string> drivers;
+    for (const std::string& w : driver)
+    {
+        if (const std::string d {option_directory(w)}; !d.empty())
+        {
+            drivers.insert(directory_identity(d));
+        }
+    }
+    // a file name that a directory of the user's may not hold, and why
+    constexpr std::array<std::pair<std::string_view, std::string_view>, 2U> kNames {
+        {{"stdarg.h", "the directory holds a stdarg.h, as a compiler's private directory does, which that compiler "
+                      "searches at its own place and not where -I puts it"},
+         {"stdc-predef.h",
+          "the directory holds a stdc-predef.h, which gcc reads before the program's first line and cerastes does not"}}};
+    for (const std::string& d : user_dirs)
+    {
+        const std::string c {canonical_path(d)};
+        if (c.empty() || drivers.count(directory_identity(d)) != 0U)
+        {
+            continue;
+        }
+        for (const auto& [name, reason] : kNames)
+        {
+            std::error_code ec;
+            if (std::filesystem::exists(std::filesystem::path(c) / name, ec))
+            {
+                return "-I" + d + " is not supported: " + std::string(reason) + "; leave the -I out, or rename a " +
+                       std::string(name) + " of your own (decision 0011, amendment of 2026-12-28)";
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+std::optional<ReadingDifference> compare_user_first(const std::string& annotated, const std::string& erased,
+                                                    const std::string& user_first, bool cplusplus,
+                                                    const std::function<bool(const std::string&)>& own_file)
+{
+    Stream run; // the annotated reading, for its files
+    Stream a;
+    Stream b;
+    for (const auto& [text, stream, which] :
+         {std::tuple<const std::string*, Stream*, const char*> {&annotated, &run, "cerastes's reading"},
+          std::tuple<const std::string*, Stream*, const char*> {&erased, &a, "another compiler's reading"},
+          std::tuple<const std::string*, Stream*, const char*> {&user_first, &b,
+                                                                "the reading with the -I directories first"}})
+    {
+        unsigned long line {0U};
+        size_t file {0U};
+        if (!tokenize(*text, cplusplus, *stream, line, file))
+        {
+            ReadingDifference d;
+            d.file = stream->files[file].name;
+            d.line = line;
+            d.what = std::string(which) + " of the program cannot be split into tokens here";
+            return d;
+        }
+    }
+    // the whole sequences, with nothing taken away
+    const std::vector<Token>& x {a.tokens};
+    const std::vector<Token>& y {b.tokens};
+    size_t i {0U};
+    while (i < x.size() && i < y.size() && x[i].text == y[i].text && x[i].directive == y[i].directive)
+    {
+        ++i;
+    }
+    if (i == x.size() && i == y.size())
+    {
+        // the tokens agree; a file that the run did not open is still refused: no check of cerastes has read its text, and
+        // what gcc or clang make of it need not be what the front end makes of it
+        const std::optional<size_t> unread {unread_file(run, b)};
+        if (!unread)
+        {
+            return std::nullopt;
+        }
+        ReadingDifference d;
+        const std::vector<IncludeEntry> entries {include_entries(b)};
+        const IncludeEntry* e {nullptr};
+        for (const IncludeEntry& each : entries)
+        {
+            if (each.file == *unread)
+            {
+                e = &each;
+                break;
+            }
+        }
+        if (e != nullptr)
+        {
+            while (!(!b.files[e->includer].name.empty() && own_file(b.files[e->includer].name)) && e->parent != kNone)
+            {
+                e = &entries[e->parent];
+            }
+            d.file = b.files[e->includer].name;
+            d.line = e->line;
+        }
+        d.what = "a compiler reads \"" + b.files[*unread].name + "\", whose text cerastes has not checked";
+        return d;
+    }
+    const Token* const in_a {i < x.size() ? &x[i] : nullptr};
+    const Token* const in_b {i < y.size() ? &y[i] : nullptr};
+    // The first include, before the tokens part, at which the two readings took files of other contents: the cause to name.
+    const std::vector<IncludeEntry> entries_a {include_entries(a)};
+    const std::vector<IncludeEntry> entries_b {include_entries(b)};
+    const IncludeEntry* cause_a {nullptr};
+    const IncludeEntry* cause_b {nullptr};
+    for (size_t k {0U};; ++k)
+    {
+        const IncludeEntry* const p {k < entries_a.size() && entries_a[k].tokens <= i ? &entries_a[k] : nullptr};
+        const IncludeEntry* const q {k < entries_b.size() && entries_b[k].tokens <= i ? &entries_b[k] : nullptr};
+        if (p == nullptr && q == nullptr)
+        {
+            break;
+        }
+        if (p != nullptr && q != nullptr && one_file(a.files[p->file].name, b.files[q->file].name))
+        {
+            continue;
+        }
+        cause_a = p;
+        cause_b = q;
+        break;
+    }
+    auto own = [&own_file](const Stream& s, size_t file)
+    {
+        return !s.files[file].name.empty() && own_file(s.files[file].name);
+    };
+    ReadingDifference d;
+    // the report at the `#include` line of the program's own text that reached the entry `e`
+    auto at_include = [&](const Stream& s, const std::vector<IncludeEntry>& entries, const IncludeEntry* e)
+    {
+        while (!own(s, e->includer) && e->parent != kNone)
+        {
+            e = &entries[e->parent];
+        }
+        d.file = s.files[e->includer].name;
+        d.line = e->line;
+    };
+    const bool in_own_text {in_a != nullptr && in_b != nullptr && own(a, in_a->file) && own(b, in_b->file) &&
+                            a.files[in_a->file].name == b.files[in_b->file].name};
+    if (!in_own_text && cause_b != nullptr)
+    {
+        at_include(b, entries_b, cause_b);
+    }
+    else if (!in_own_text && cause_a != nullptr)
+    {
+        at_include(a, entries_a, cause_a);
+    }
+    else
+    {
+        const Stream& s {in_a != nullptr ? a : b};
+        const std::vector<IncludeEntry>& entries {in_a != nullptr ? entries_a : entries_b};
+        const Token& t {in_a != nullptr ? *in_a : *in_b};
+        const IncludeEntry* reached {nullptr};
+        for (const IncludeEntry& e : entries)
+        {
+            if (e.file == t.file && e.tokens <= i)
+            {
+                reached = &e;
+            }
+        }
+        if (own(s, t.file) || reached == nullptr)
+        {
+            d = at_token(s, t, "");
+        }
+        else
+        {
+            at_include(s, entries, reached);
+        }
+    }
+    if (cause_a != nullptr && cause_b != nullptr)
+    {
+        d.what = "cerastes reads \"" + a.files[cause_a->file].name + "\" where a compiler reads \"" +
+                 b.files[cause_b->file].name + "\"";
+    }
+    else if (cause_b != nullptr)
+    {
+        d.what = "a compiler reads \"" + b.files[cause_b->file].name + "\", which cerastes does not read";
+    }
+    else if (cause_a != nullptr)
+    {
+        d.what = "cerastes reads \"" + a.files[cause_a->file].name + "\", which a compiler does not read";
+    }
+    else
+    {
+        d.what = "cerastes reads " + shown(x, i) + " here and a compiler reads " + shown(y, i);
+    }
+    d.literals = in_a != nullptr && in_b != nullptr && is_string_literal(*in_a) && is_string_literal(*in_b);
+    return d;
+}
+
 TwoReadings::~TwoReadings()
 {
     stop();
@@ -1190,7 +1834,7 @@ TwoReadings::~TwoReadings()
 
 void TwoReadings::stop()
 {
-    for (int k {0}; k < 2; ++k)
+    for (int k {0}; k < 3; ++k)
     {
         Child& c {m_children[k]};
         if (c.pid > 0)
@@ -1221,7 +1865,7 @@ bool TwoReadings::start_listing(const std::vector<std::string>& edg, const std::
 {
     m_listing = true;
     m_fail_listing = fail_one;
-    return start(edg, primary, cplusplus, header, why);
+    return start(edg, {}, primary, cplusplus, header, why);
 }
 
 bool TwoReadings::finish_listing(std::string (&listings)[2], std::string& why)
@@ -1247,11 +1891,17 @@ bool TwoReadings::finish_listing(std::string (&listings)[2], std::string& why)
     return true;
 }
 
-bool TwoReadings::start(const std::vector<std::string>& edg, const std::string& primary, bool cplusplus,
-                        const std::string& header, std::string& why)
+bool TwoReadings::start(const std::vector<std::string>& edg, const std::vector<std::string>& user_first,
+                        const std::string& primary, bool cplusplus, const std::string& header, std::string& why)
 {
     m_edg = edg;
     m_edg.insert(m_edg.end() - 1, "-E");
+    m_user_first = user_first;
+    if (!m_user_first.empty())
+    {
+        m_user_first.insert(m_user_first.end() - 1, "-E");
+    }
+    m_third.reset();
     m_header = header;
     m_primary = primary;
     m_cplusplus = cplusplus;
@@ -1292,21 +1942,24 @@ bool TwoReadings::spawn(std::string& why)
         why = "cannot find the running executable";
         return false;
     }
-    for (int k {0}; k < 2; ++k)
+    for (int k {0}; k < count(); ++k)
     {
         Child& c {m_children[k]};
+        // the third reading is an erased one, of another command line
         const char* reading {k == 0 ? kAnnotatedReading : kErasedReading};
-        c.out = m_dir + "/" + reading + ".i";
-        c.err = m_dir + "/" + reading + ".err";
+        const std::string name {k == 2 ? "user_first" : reading};
+        c.out = m_dir + "/" + name + ".i";
+        c.err = m_dir + "/" + name + ".err";
         std::snprintf(g_files[2 * k], sizeof g_files[0], "%s", c.out.c_str());
         std::snprintf(g_files[2 * k + 1], sizeof g_files[0], "%s", c.err.c_str());
         std::vector<std::string> args {self, kPreprocessCommand, reading};
-        args.insert(args.end(), m_edg.begin(), m_edg.end());
+        const std::vector<std::string>& words {k == 2 ? m_user_first : m_edg};
+        args.insert(args.end(), words.begin(), words.end());
         if (m_listing)
         {
             // the self-test hook `listing_failure`: the second run cannot open its listing
             c.listing = m_dir + (m_fail_listing && k == 1 ? "/missing/" : "/") + reading + ".lst";
-            std::snprintf(g_files[4 + k], sizeof g_files[0], "%s", c.listing.c_str());
+            std::snprintf(g_files[6 + k], sizeof g_files[0], "%s", c.listing.c_str());
             // before the source file, which stays last
             args.insert(args.end() - 1, {"--list", c.listing});
         }
@@ -1348,7 +2001,7 @@ bool TwoReadings::spawn(std::string& why)
 bool TwoReadings::wait(std::string& why)
 {
     const auto deadline {std::chrono::steady_clock::now() + std::chrono::seconds(kTimeoutSeconds)};
-    for (int k {0}; k < 2; ++k)
+    for (int k {0}; k < count(); ++k)
     {
         Child& c {m_children[k]};
         for (;;)
@@ -1376,14 +2029,14 @@ bool TwoReadings::wait(std::string& why)
     return true;
 }
 
-ReadingsResult TwoReadings::finish()
+ReadingsResult TwoReadings::finish(const std::function<bool(const std::string&)>& own_file)
 {
     auto tool_failure = [](const std::string& why)
     {
         return ReadingsResult {3, "cerastes: error: " + why + " (the program was not checked)\n"};
     };
-    // A difference between two string literals is run again: `__TIME__` and `__DATE__` follow the clock of each run.  Only a pair of
-    // runs that read the same tokens passes.
+    // A difference between two string literals is run again: `__TIME__` and `__DATE__` follow the clock of each run.  Only runs
+    // that read the same tokens pass.
     for (int attempt {0};; ++attempt)
     {
         std::string why;
@@ -1391,9 +2044,10 @@ ReadingsResult TwoReadings::finish()
         {
             return tool_failure(why);
         }
-        std::string out[2];
-        std::string err[2];
-        for (int k {0}; k < 2; ++k)
+        std::string out[3];
+        std::string err[3];
+        bool internal {false};
+        for (int k {0}; k < count(); ++k)
         {
             const Child& c {m_children[k]};
             if (!read_file(c.out, out[k]) || !read_file(c.err, err[k]))
@@ -1404,34 +2058,39 @@ ReadingsResult TwoReadings::finish()
             {
                 return tool_failure("the preprocessor was killed by a signal");
             }
+            internal = internal || err[k].find("nternal error") != std::string::npos;
         }
-        const bool internal {err[0].find("nternal error") != std::string::npos ||
-                             err[1].find("nternal error") != std::string::npos};
         if (WEXITSTATUS(m_children[0].status) != 0)
         {
             // the front end has just accepted this program
             return tool_failure("the preprocessor failed on the program as cerastes reads it");
         }
-        std::optional<ReadingDifference> d;
-        if (const int status {WEXITSTATUS(m_children[1].status)}; status != 0)
+        // Where run `k` differs from the annotated one, or why it cannot be compared; `tool` where the tool failed
+        bool tool {false};
+        auto difference = [&](int k, const std::string& reading) -> std::optional<ReadingDifference>
         {
-            d = first_error(err[1]);
-            // EDG's statuses for errors and catastrophic errors in the program.  An error of the program has a position; an
-            // output that cannot be written (status 4 too) is the tool's failure.
-            if (internal || (status != 2 && status != 4) || d->file.empty())
+            if (const int status {WEXITSTATUS(m_children[k].status)}; status != 0)
             {
-                return tool_failure("the preprocessor failed");
+                ReadingDifference failed {first_error(err[k], reading)};
+                // EDG's statuses for errors and catastrophic errors in the program.  An error of the program has a position;
+                // an output that cannot be written (status 4 too) is the tool's failure.
+                tool = internal || (status != 2 && status != 4) || failed.file.empty();
+                return failed;
             }
-        }
-        else
+            return k == 1 ? compare_readings(out[0], out[1], m_cplusplus, m_header)
+                          : compare_user_first(out[0], out[1], out[2], m_cplusplus, own_file);
+        };
+        const std::optional<ReadingDifference> erased {difference(1, "another compiler's reading of the program")};
+        std::optional<ReadingDifference> first;
+        if (!tool && !erased && count() == 3)
         {
-            d = compare_readings(out[0], out[1], m_cplusplus, m_header);
+            first = difference(2, "with the -I directories first, as a compiler has them, the reading of the program");
         }
-        if (!d)
+        if (tool)
         {
-            return ReadingsResult {};
+            return tool_failure("the preprocessor failed");
         }
-        if (d->literals && attempt < 2)
+        if (((erased && erased->literals) || (first && first->literals)) && attempt < 2)
         {
             stop();
             if (!spawn(why))
@@ -1440,9 +2099,34 @@ ReadingsResult TwoReadings::finish()
             }
             continue;
         }
-        return ReadingsResult {
-            2, render(*d, "annotation_changes_program", filled(kMessage, {d->what}), m_primary, m_cplusplus)};
+        if (erased)
+        {
+            return ReadingsResult {2, render(*erased, "annotation_changes_program", filled(kMessage, {erased->what}),
+                                             m_primary, m_cplusplus)};
+        }
+        if (count() == 3)
+        {
+            m_third = first
+                          ? ReadingsResult {2, render(*first, "user_header_passed_by",
+                                                      filled(kUserFirstMessage, {first->what}), m_primary, m_cplusplus)}
+                          : ReadingsResult {};
+        }
+        return ReadingsResult {};
     }
+}
+
+ReadingsResult TwoReadings::check_user_directories_first() const
+{
+    if (m_user_first.empty())
+    {
+        return ReadingsResult {};
+    }
+    if (!m_third)
+    {
+        return ReadingsResult {3, "cerastes: error: the reading with the -I directories first was not compared (the "
+                                  "program was not checked)\n"};
+    }
+    return *m_third;
 }
 
 ReadingsResult TwoReadings::check_pragma_operators(const std::function<bool(const std::string&)>& system_file) const
@@ -1483,6 +2167,790 @@ ReadingsResult TwoReadings::check_evaluation_modes(const std::function<bool(cons
         err += render_error(d, "unsupported_expression", filled(kExpressionMessage, {d.what}), m_cplusplus);
     }
     return ReadingsResult {2, err + summary(found.size(), m_primary)};
+}
+
+namespace {
+
+// A file as the file system knows it: files are compared by this, never by the spelling of their name
+using FileIdentity = std::pair<std::uint64_t, std::uint64_t>;
+
+std::optional<FileIdentity> identity_of(const std::string& name)
+{
+    struct stat info {};
+    if (name.empty() || ::stat(name.c_str(), &info) != 0)
+    {
+        return std::nullopt;
+    }
+    return FileIdentity {static_cast<std::uint64_t>(info.st_dev), static_cast<std::uint64_t>(info.st_ino)};
+}
+
+std::optional<std::string> file_text(const std::string& name)
+{
+    std::ifstream in(name, std::ios::binary);
+    if (!in)
+    {
+        return std::nullopt;
+    }
+    return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+}
+
+// One place where a name stands
+struct NamePlace
+{
+    std::string file;
+    unsigned long line {0U};
+};
+
+// The replacement list of a `-D` option, which the verify command line has checked: `-DNAME` or `-DNAME=LIST`
+std::string replacement_of(const std::string& option)
+{
+    const size_t at {option.find('=')};
+    return at == std::string::npos ? std::string("1") : option.substr(at + 1U);
+}
+
+constexpr const char kMeansTheSame[] {
+    "a header means the same in every file only if nothing of this file comes before it; write it below the includes, "
+    "or in a header"};
+
+constexpr const char kOneLine[] {
+    "this `#include` goes over lines in a way that is not supported: write it on one line"};
+
+// The same for a `#define` whose name a protected file holds: below the includes a macro that the system headers read
+// (`_GNU_SOURCE` and the like) would change nothing
+constexpr const char kSystemName[] {
+    "a header means the same in every file only if nothing of this file comes before it; if the system headers read this "
+    "macro, define it in a header that every file includes first, and if not, define it below the includes"};
+
+// What a report of the check of the includes says, in the order that decides which one a line keeps when several fall on it
+enum class IncludeReport
+{
+    directive,
+    live_text,
+    header_end,
+    reopened,
+    builtin
+};
+
+// The check of the includes (record 0076 items 25 and 26)
+class IncludesFirst
+{
+public:
+    IncludesFirst(const IncludeFacts& facts, const std::string& primary, const std::vector<std::string>& macro_options,
+                  bool cplusplus)
+        : m_facts(facts), m_primary(primary), m_options(macro_options), m_cplusplus(cplusplus)
+    {}
+
+    ReadingsResult run(const std::optional<std::string>& annotated)
+    {
+        // a primary file that is opened again is refused for that alone: its markers name one file for both copies
+        if (identify() && !judge_reopened() && prepare(annotated))
+        {
+            judge_directives();
+            judge_live_text();
+            judge_header_ends();
+            judge_builtins();
+        }
+        if (!m_problem.empty())
+        {
+            return {3, "cerastes: error: internal error in the check of the includes: " + m_problem +
+                           " (the program was not checked)\n"};
+        }
+        if (m_reports.empty())
+        {
+            return {};
+        }
+        std::string err;
+        for (const auto& [line, kept] : m_reports)
+        {
+            ReadingDifference d;
+            d.file = m_primary;
+            d.line = line;
+            err += render_error(d, "unsupported_annotation", kept.second, m_cplusplus);
+        }
+        return {2, err + summary(m_reports.size(), m_primary)};
+    }
+
+private:
+    // The files, by identity
+    bool identify()
+    {
+        const std::optional<FileIdentity> primary_id {identity_of(m_facts.primary)};
+        if (!primary_id)
+        {
+            return fail("the primary file \"" + m_facts.primary + "\" cannot be found");
+        }
+        m_primary_id = *primary_id;
+        for (const IncludeFile& f : m_facts.files)
+        {
+            const std::optional<FileIdentity> id {identity_of(f.name)};
+            if (!id)
+            {
+                return fail("the file \"" + f.name + "\" cannot be found");
+            }
+            m_ids.push_back(*id);
+            const auto [it, first] {m_user.try_emplace(*id, f.user)};
+            if (!first && it->second != f.user)
+            {
+                return fail("the file \"" + f.name + "\" is read in two ways");
+            }
+        }
+        return true;
+    }
+
+    // The directives of the primary file and the output, each read and checked against the records
+    bool prepare(const std::optional<std::string>& annotated)
+    {
+        if (!annotated)
+        {
+            return fail("cannot read the preprocessor's output");
+        }
+        const std::optional<IncludeStream> stream {
+            include_stream(*annotated, m_cplusplus,
+                           [this](const std::string& name) -> std::optional<IncludeKind>
+                           {
+                               const std::optional<FileIdentity> id {identity_of(name)};
+                               if (!id)
+                               {
+                                   return std::nullopt;
+                               }
+                               if (*id == m_primary_id)
+                               {
+                                   return IncludeKind::primary;
+                               }
+                               const auto it {m_user.find(*id)};
+                               if (it == m_user.end())
+                               {
+                                   return std::nullopt;
+                               }
+                               return it->second ? IncludeKind::user_header : IncludeKind::protected_file;
+                           })};
+        if (!stream)
+        {
+            return fail("the preprocessor's output cannot be followed");
+        }
+        m_stream = *stream;
+        // (a `#` inside a line leaves the markers unfollowed: the run is refused for it below)
+        const bool followed {m_stream.hash_files.empty()};
+        // the files that the output names and the files of the records are one set: they come from two runs of the front end
+        std::set<FileIdentity> named;
+        for (const std::string& name : m_stream.files)
+        {
+            named.insert(*identity_of(name));
+        }
+        std::set<FileIdentity> recorded(m_ids.begin(), m_ids.end());
+        recorded.insert(m_primary_id);
+        if (followed && named != recorded)
+        {
+            return fail("the preprocessor's output does not name the files that the front end opened");
+        }
+        if (!read_directives())
+        {
+            return false;
+        }
+        // the last include, as the records and as the output have it.  "Above" it is measured by the front end's line, the last
+        // one of the directive (`m_cut`), never by where an entry of the scan begins
+        unsigned long recorded_line {0U};
+        for (const IncludeFile& f : m_facts.files)
+        {
+            if (f.user)
+            {
+                if (f.include_line == 0U)
+                {
+                    return fail("no line of the primary file brings in \"" + f.name + "\"");
+                }
+                recorded_line = std::max(recorded_line, f.include_line);
+            }
+        }
+        // (the output names the line after the include's last one; the later of the two)
+        m_cut =
+            followed && m_stream.return_line != 0U ? std::max(recorded_line, m_stream.return_line - 1U) : recorded_line;
+        if (!one_reading())
+        {
+            return false;
+        }
+        const PpDirective* last {include_at(recorded_line)};
+        if (last == nullptr)
+        {
+            if (const PpDirective* d {include_before(recorded_line)}; d != nullptr)
+            {
+                report(d->line, IncludeReport::directive, kOneLine);
+                return false;
+            }
+            return fail("line " + std::to_string(recorded_line) + " of the primary file, which brings in a header, " +
+                        "holds no `#include` directive");
+        }
+        const PpDirective* returned {m_stream.return_line == 0U ? nullptr : include_at(m_stream.return_line - 1U)};
+        if (followed && (returned == nullptr || returned->line != last->line))
+        {
+            return fail("the preprocessor's output returns from the last header at line " +
+                        std::to_string(m_stream.return_line) + ", the front end's records at line " +
+                        std::to_string(recorded_line));
+        }
+        m_last = last;
+        // the scan's lines and the front end's are one count: the include line ends where the front end has it
+        if (last->include_end_line != recorded_line)
+        {
+            report(last->line, IncludeReport::directive, kOneLine);
+            return false;
+        }
+        // every macro definition and removal that the front end places above the last include is a line that the scan returned,
+        // with that name and of that kind
+        for (const IncludeMacroLine& m : m_facts.primary_macros)
+        {
+            if (m.line != 0U && m.line <= m_cut && !definition_at(m))
+            {
+                return fail("the scan of the primary file does not read the `#" +
+                            std::string(m.undef ? "undef " : "define ") + m.name + "` of line " +
+                            std::to_string(m.line) + " as the front end does");
+            }
+        }
+        return true;
+    }
+
+    bool read_directives()
+    {
+        m_readings.clear();
+        m_directives.clear();
+        const std::optional<std::string> text {file_text(m_facts.primary)};
+        std::string why;
+        if (!text || !pp_directives(*text, m_cplusplus, m_readings, why) || m_readings.empty())
+        {
+            return fail("the directives of the primary file cannot be read: " + why);
+        }
+        m_directives = m_readings.front();
+        return true;
+    }
+
+    static bool same_directive(const PpDirective& a, const PpDirective& b)
+    {
+        return std::tie(a.line, a.col, a.last_line, a.include_end_line, a.name_line, a.name, a.words, a.line_words) ==
+               std::tie(b.line, b.col, b.last_line, b.include_end_line, b.name_line, b.name, b.words, b.line_words);
+    }
+
+    // Item 25, "One reading": every reading has the same directive lines up to the last include; else the first line that differs
+    // is refused.  True where they agree
+    bool one_reading()
+    {
+        unsigned long differs {0U};
+        const auto up_to_cut = [this](const std::vector<PpDirective>& all, std::size_t k)
+        {
+            return k < all.size() && all[k].line <= m_cut;
+        };
+        for (const std::vector<PpDirective>& other : m_readings)
+        {
+            std::size_t k {0U};
+            while (up_to_cut(m_directives, k) && up_to_cut(other, k) && same_directive(m_directives[k], other[k]))
+            {
+                ++k;
+            }
+            unsigned long at {up_to_cut(m_directives, k) ? m_directives[k].line : 0UL};
+            if (up_to_cut(other, k))
+            {
+                at = at == 0U ? other[k].line : std::min(at, other[k].line);
+            }
+            if (at != 0U)
+            {
+                differs = differs == 0U ? at : std::min(differs, at);
+            }
+        }
+        if (differs == 0U)
+        {
+            return true;
+        }
+        report(
+            differs, IncludeReport::directive,
+            "whether this line is a directive depends on how a literal above it is read (a `'` directly after a number "
+            "and before `$` or a character outside ASCII): put a blank between the number and the quote");
+        return false;
+    }
+
+    bool fail(const std::string& why)
+    {
+        if (m_problem.empty())
+        {
+            m_problem = why;
+        }
+        return false;
+    }
+
+    static bool is_include(const std::string& name)
+    {
+        return name == "include" || name == "include_next" || name == "import";
+    }
+
+    // The `#include` line of the primary file that line `line` belongs to (null: none): the narrowest reading of a directive, or
+    // the comments behind the header name
+    const PpDirective* include_at(unsigned long line) const
+    {
+        for (const PpDirective& d : m_directives)
+        {
+            if (is_include(d.name) && d.line <= line && line <= d.include_end_line)
+            {
+                return &d;
+            }
+        }
+        return nullptr;
+    }
+
+    // The last include line at or before `line`: for the report of an include that cannot be placed exactly
+    const PpDirective* include_before(unsigned long line) const
+    {
+        const PpDirective* found {nullptr};
+        for (const PpDirective& d : m_directives)
+        {
+            if (is_include(d.name) && d.line <= line)
+            {
+                found = &d;
+            }
+        }
+        return found;
+    }
+
+    // The line of the `#` of the `#include` that the front end's `line` names (0: none)
+    unsigned long include_line_for(unsigned long line) const
+    {
+        const PpDirective* d {line == 0U ? nullptr : include_at(line)};
+        if (d == nullptr && line != 0U)
+        {
+            d = include_before(line);
+        }
+        return d != nullptr ? d->line : 0U;
+    }
+
+    // Whether the scan has the `#define` or `#undef` that the front end records: the line, the kind and the name
+    bool definition_at(const IncludeMacroLine& m) const
+    {
+        for (const PpDirective& d : m_directives)
+        {
+            if (d.name == (m.undef ? "undef" : "define") && !d.words.empty() && d.words.front() == m.name &&
+                ((d.line <= m.line && m.line <= d.last_line) || d.name_line == m.line))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Whether the macro call `u` is one that a directive evaluates: on the lines of an `#if`, `#elif` or `#include`, by the
+    // narrowest reading (the front end expands nothing on another directive).  Every directive that reads hold there must say so
+    bool evaluated_by_directive(const IncludeRootUse& u) const
+    {
+        bool found {false};
+        for (const PpDirective& d : m_directives)
+        {
+            if (u.line < d.line || u.line > d.last_line)
+            {
+                continue;
+            }
+            if ((d.name != "if" && d.name != "elif" && d.name != "include") || !u.end_in_primary ||
+                u.end_line < d.line || u.end_line > d.last_line)
+            {
+                return false;
+            }
+            found = true;
+        }
+        return found;
+    }
+
+    std::string last_include() const
+    {
+        std::string s {"`#" + m_last->name};
+        for (const std::string& w : m_last->words)
+        {
+            s += " " + w;
+        }
+        return s + "`";
+    }
+
+    std::string above() const
+    {
+        return "this stands above " + last_include() + " (line " + std::to_string(m_last->line) + ")";
+    }
+
+    // One report for each line: the first in the order of IncludeReport, and of those the first made
+    void report(unsigned long line, IncludeReport kind, const std::string& what)
+    {
+        const auto [it, first] {m_reports.try_emplace(line, kind, what)};
+        if (!first && kind < it->second.first)
+        {
+            it->second = {kind, what};
+        }
+    }
+
+    // The `#include` line of the primary file that brings in the file record `k`
+    unsigned long include_line_at(size_t k)
+    {
+        const unsigned long line {include_line_for(m_facts.files[k].include_line)};
+        if (line == 0U)
+        {
+            fail("no `#include` line of the primary file for a file that was read");
+        }
+        return line;
+    }
+
+    // The `#include` line of the primary file that brings in the file of identity `id` (the last include where the file is the
+    // primary one itself); 0: none
+    unsigned long include_line_of(const FileIdentity& id)
+    {
+        unsigned long line {0U};
+        for (size_t k {0U}; k < m_ids.size(); ++k)
+        {
+            if (m_ids[k] == id && m_facts.files[k].include_line != 0U)
+            {
+                const unsigned long at {include_line_for(m_facts.files[k].include_line)};
+                line = at != 0U ? at : m_facts.files[k].include_line;
+            }
+        }
+        if (line == 0U && id == m_primary_id)
+        {
+            line = m_last->line;
+        }
+        if (line == 0U)
+        {
+            fail("no `#include` line of the primary file for a file that was read");
+        }
+        return line;
+    }
+
+    // Item 25: the primary file is read once.  True when it was opened again (or that cannot be told)
+    bool judge_reopened()
+    {
+        bool reopened {false};
+        for (size_t k {0U}; k < m_ids.size(); ++k)
+        {
+            if (m_ids[k] != m_primary_id)
+            {
+                continue;
+            }
+            reopened = true;
+            if (m_directives.empty() && !read_directives())
+            {
+                break;
+            }
+            const unsigned long line {include_line_for(m_facts.files[k].include_line)};
+            if (line == 0U)
+            {
+                fail("no `#include` line of the primary file for the copy of itself that was read");
+                break;
+            }
+            const std::string& by {m_facts.files[k].includer};
+            const std::optional<FileIdentity> by_id {identity_of(by)};
+            const std::string copy {"\"" + m_facts.files[k].name + "\""};
+            const bool by_itself {by.empty() || (by_id && *by_id == m_primary_id)};
+            report(line, IncludeReport::reopened,
+                   (by_itself ? "this file includes itself (as " + copy + ")"
+                              : "the header \"" + by + "\" includes this file (as " + copy + ")") +
+                       ": that copy is read with what stands below the include, so it would not mean the same in every "
+                       "file: put what both need into a header");
+        }
+        return reopened;
+    }
+
+    // Item 25: the directives of the primary file above the last include, and the directive that opens the last header
+    void judge_directives()
+    {
+        if (m_last->name != "include")
+        {
+            report(m_last->line, IncludeReport::directive,
+                   "the header here is brought in by `#" + m_last->name +
+                       "`, which is not supported: bring it in with `#include`");
+        }
+        std::vector<const PpDirective*> defines;
+        for (const PpDirective& d : m_directives)
+        {
+            if (d.line > m_cut)
+            {
+                break;
+            }
+            // the include itself
+            if (&d == m_last)
+            {
+                continue;
+            }
+            static const std::set<std::string> accepted {"include",  "if",   "ifdef", "ifndef", "elif",    "elifdef",
+                                                         "elifndef", "else", "endif", "error",  "warning", ""};
+            if (accepted.count(d.name) != 0U)
+            {
+                continue;
+            }
+            // an accepted form reads the same from the lines of the narrowest reading alone
+            if (d.name == "pragma" && d.words == d.line_words && pp_accepted_pragma(d.words) && !d.words.empty() &&
+                (d.words.front() == "once" ||
+                 (d.words.front() == "GCC" && d.words.size() > 1U && d.words[1U] == "diagnostic")))
+            {
+                continue;
+            }
+            if (d.name == "define" && !d.words.empty() && is_name(d.words.front()))
+            {
+                defines.push_back(&d);
+                continue;
+            }
+            report(d.line, IncludeReport::directive, above() + ": " + kMeansTheSame);
+        }
+        if (!defines.empty())
+        {
+            judge_defines(defines);
+        }
+    }
+
+    static bool is_name(const std::string& w)
+    {
+        return !w.empty() && is_id_start(w.front()) &&
+               std::all_of(w.begin(), w.end(),
+                           [](char c)
+                           {
+                               return is_id_start(c) || is_digit(c);
+                           });
+    }
+
+    // Item 25 (i) and (ii): the name of each `#define` is in no other file of the run and expanded in none
+    void judge_defines(const std::vector<const PpDirective*>& defines)
+    {
+        std::map<std::string, NamePlace> found;
+        std::set<std::string> system_names; // those that a protected file holds
+        std::set<std::string> wanted;
+        for (const PpDirective* d : defines)
+        {
+            wanted.insert(d->words.front());
+        }
+        std::set<FileIdentity> read;
+        for (size_t k {0U}; k < m_ids.size(); ++k)
+        {
+            if (m_ids[k] == m_primary_id || !read.insert(m_ids[k]).second)
+            {
+                continue;
+            }
+            const std::string& name {m_facts.files[k].name};
+            const std::optional<std::string> text {file_text(name)};
+            std::vector<PpIdentifier> ids;
+            std::string why;
+            if (!text)
+            {
+                fail("cannot read \"" + name + "\"");
+                return;
+            }
+            // a protected file is read by no rule of a verified file: its every run of name characters counts
+            if (!m_facts.files[k].user)
+            {
+                ids = pp_raw_scan(*text).runs;
+            }
+            else if (!pp_identifiers(*text, m_cplusplus, ids, why))
+            {
+                fail("cannot read \"" + name + "\": " + why);
+                return;
+            }
+            for (const PpIdentifier& x : ids)
+            {
+                if (wanted.count(x.name) != 0U)
+                {
+                    found.try_emplace(x.name, NamePlace {name, x.line});
+                    if (!m_facts.files[k].user)
+                    {
+                        system_names.insert(x.name);
+                    }
+                }
+            }
+        }
+        for (const std::string& option : m_options)
+        {
+            for (const PpIdentifier& x : pp_raw_scan(replacement_of(option)).runs)
+            {
+                if (wanted.count(x.name) != 0U)
+                {
+                    found.try_emplace(x.name, NamePlace {"the command line's " + option, 0U});
+                }
+            }
+        }
+        for (const PpDirective* d : defines)
+        {
+            const std::string& name {d->words.front()};
+            std::string why;
+            if (const auto it {found.find(name)}; it != found.end())
+            {
+                why = "the name `" + name + "` is also in " +
+                      (it->second.line == 0U ? it->second.file
+                                             : "\"" + it->second.file + "\", line " + std::to_string(it->second.line));
+            }
+            else if (const auto at {m_facts.expanded_elsewhere.find(name)}; at != m_facts.expanded_elsewhere.end())
+            {
+                why = "the macro `" + name + "` is also expanded " +
+                      (at->second.first.empty()
+                           ? std::string("at a place that is not known")
+                           : "in \"" + at->second.first + "\", line " + std::to_string(at->second.second));
+            }
+            if (!why.empty())
+            {
+                report(d->line, IncludeReport::directive,
+                       above() + ", and " + why + ": " +
+                           (system_names.count(name) != 0U ? kSystemName : kMeansTheSame));
+            }
+        }
+    }
+
+    // N1 and N2 (i): no live text of the primary file above the last include, one report at its first line
+    void judge_live_text()
+    {
+        unsigned long first {m_stream.own_line};
+        for (const IncludeRootUse& u : m_facts.primary_uses)
+        {
+            if (u.line > m_cut)
+            {
+                continue;
+            }
+            if (u.line != 0U && evaluated_by_directive(u))
+            {
+                continue;
+            }
+            const unsigned long line {u.line == 0U ? m_last->line : u.line};
+            first = first == 0U ? line : std::min(first, line);
+        }
+        if (first != 0U)
+        {
+            m_live_text = true;
+            report(first, IncludeReport::live_text, above() + ": " + kMeansTheSame);
+        }
+    }
+
+    // Item 26: what a user header begins it ends.  Asked only where item 25 finds no live text of the primary file, which would
+    // be what finishes it
+    void judge_header_ends()
+    {
+        if (m_live_text)
+        {
+            return;
+        }
+        // a macro call or a `#` line that is cut is the cause where both show, so it is told first
+        for (const size_t k : m_facts.unfinished)
+        {
+            report(include_line_at(k), IncludeReport::header_end,
+                   header_open("a macro call that starts in \"" + m_facts.files[k].name +
+                               "\" does not end there: write the whole call in that header"));
+        }
+        for (const std::string& name : m_stream.hash_files)
+        {
+            const std::optional<FileIdentity> id {identity_of(name)};
+            report(include_line_of(*id), IncludeReport::header_end,
+                   header_open("a macro call or a `#` line in \"" + name +
+                               "\" is cut at the end of a file: write the whole of it in that header"));
+        }
+        if (m_stream.unfinished || m_stream.continued)
+        {
+            report(m_last->line, IncludeReport::header_end,
+                   header_open("in \"" + m_stream.end_file + "\", line " + std::to_string(m_stream.end_line) + ", " +
+                               m_stream.end_what +
+                               (m_stream.unfinished ? ": finish it in that header"
+                                                    : ": write a `;` after it in that header, or a declaration that "
+                                                      "begins with a name")));
+        }
+    }
+
+    static std::string header_open(const std::string& what)
+    {
+        return "the header brought in here does not end what it begins, so the text after the include can finish it: " +
+               what;
+    }
+
+    // Item 25: `__BASE_FILE__` and `__INCLUDE_LEVEL__` name the including file
+    void judge_builtins()
+    {
+        static const std::array<const char*, 2U> kBuiltins {"__BASE_FILE__", "__INCLUDE_LEVEL__"};
+        auto say = [](const std::string& builtin, const std::string& where, const char* out_of)
+        {
+            const char* const what {builtin == "__BASE_FILE__" ? "which is the name of the file that is compiled"
+                                                               : "which counts how deep the `#include`s are"};
+            return "a header brought in here uses `" + builtin + "` " + where + ", " + what +
+                   ", so it does not mean the same in every file: take it out of " + out_of;
+        };
+        std::set<FileIdentity> read;
+        for (size_t k {0U}; k < m_ids.size(); ++k)
+        {
+            if (!m_facts.files[k].user || !read.insert(m_ids[k]).second)
+            {
+                continue;
+            }
+            const std::string& name {m_facts.files[k].name};
+            const std::optional<std::string> text {file_text(name)};
+            std::vector<PpIdentifier> ids;
+            std::string why;
+            if (!text || !pp_identifiers(*text, m_cplusplus, ids, why))
+            {
+                fail("cannot read \"" + name + "\"");
+                return;
+            }
+            for (const PpIdentifier& x : ids)
+            {
+                for (const char* b : kBuiltins)
+                {
+                    if (x.name == b)
+                    {
+                        report(include_line_of(m_ids[k]), IncludeReport::builtin,
+                               say(b, "(in \"" + name + "\", line " + std::to_string(x.line) + ")", "the header"));
+                    }
+                }
+            }
+        }
+        for (const size_t k : m_facts.base_file_uses)
+        {
+            report(include_line_at(k), IncludeReport::builtin,
+                   say("__BASE_FILE__", "(in \"" + m_facts.files[k].name + "\")", "the header"));
+        }
+        for (const std::string& option : m_options)
+        {
+            for (const PpIdentifier& x : pp_raw_scan(replacement_of(option)).runs)
+            {
+                for (const char* b : kBuiltins)
+                {
+                    if (x.name == b)
+                    {
+                        report(m_last->line, IncludeReport::builtin,
+                               say(b, "(through the command line's " + option + ")", "the option"));
+                    }
+                }
+            }
+        }
+    }
+
+    const IncludeFacts& m_facts;
+    const std::string& m_primary;
+    const std::vector<std::string>& m_options;
+    bool m_cplusplus {false};
+    std::string m_problem;
+    FileIdentity m_primary_id;
+    std::vector<FileIdentity> m_ids; // of m_facts.files
+    std::map<FileIdentity, bool> m_user;
+    IncludeStream m_stream;
+    std::vector<std::vector<PpDirective>> m_readings; // of the primary file, the front end's first
+    std::vector<PpDirective> m_directives;            // the front end's
+    const PpDirective* m_last {nullptr};
+    unsigned long m_cut {0U}; // the last line of the last include, as the front end has it
+    std::map<unsigned long, std::pair<IncludeReport, std::string>> m_reports;
+    bool m_live_text {false}; // item 25 found live text of the primary file above the last include
+};
+
+} // namespace
+
+ReadingsResult check_includes_first(const IncludeFacts& facts, const std::optional<std::string>& annotated,
+                                    const std::string& primary, const std::vector<std::string>& macro_options,
+                                    bool cplusplus)
+{
+    if (!facts.collected)
+    {
+        return {3,
+                "cerastes: error: internal error in the check of the includes: the front end's records were not read "
+                "(the program was not checked)\n"};
+    }
+    // a user header is a file other than the primary one: a run that opens none is not touched, whatever else it opens
+    const std::optional<FileIdentity> primary_id {identity_of(facts.primary)};
+    bool user_header {false};
+    for (const IncludeFile& f : facts.files)
+    {
+        user_header = user_header || (f.user && (!primary_id || identity_of(f.name) != primary_id));
+    }
+    if (!user_header)
+    {
+        return {};
+    }
+    return IncludesFirst(facts, primary, macro_options, cplusplus).run(annotated);
 }
 
 void two_readings_signal_cleanup()

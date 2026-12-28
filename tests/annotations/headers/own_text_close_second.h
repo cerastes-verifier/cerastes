@@ -1,0 +1,4 @@
+#ifndef OWN_TEXT_CLOSE_SECOND_H
+#define OWN_TEXT_CLOSE_SECOND_H
+);
+#endif

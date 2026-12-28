@@ -2012,7 +2012,7 @@ include::example$memory/function_pointer_table.c[tag=result]
   (<<owning-lists>>) may hold a callback too. cerastes writes that predicate, which says nothing about it, so test a node's callback before the call.
 * A pointer to one function type is never read as a pointer to another, although the compilers take it: a `+step_fn **+` is not
   accepted where an `+int (**)(int)+` is expected.
-* In C, a contract type may own the structure that it is a member of: `cerastes_owns(*self)` may name a structure that the file completes later
+* In C, a contract type may own the structure that it is a member of: `cerastes_owns(*self)` may name a structure that is completed later (for a contract in a header: in a header too, xref:verifying.adoc#structure-in-a-c-file[A structure that only the `.c` file defines])
   (<<callback-owns-its-structure,A callback that works on its own structure>>). Only the place itself, `*self`: a member (`self->n > 0`) is an error before the structure is complete, so such a contract
   says who owns the structure and nothing about its values. To say more, put what the callback works on in a structure of its own (`struct state`), let the type own that, and keep both
   in the outer one (`w->on_click(&w->state)`). In pass:[C++], write `cerastes::owns(*self)`.
@@ -2233,6 +2233,8 @@ const_find_error.c:30: error: permission: writes `*p` without owning it: the obj
 
 The contract of `find` says only that `p` points somewhere into the string, so the message cannot name the `const` array; where a
 pointer's object is known, it does: "but `word` is a `const` object".
+
+To let the caller pass `p` on as a string, the contract says that the result is one: xref:annotations.adoc#string-results[A result inside a string].
 
 `cerastes_owns`, `cerastes_owns_range`, `cerastes_owns_block`, `cerastes_owns_string` and `cerastes::owning` over a pointer to `const` ask for an
 object that may be written, as they do without the `const`. A block from `malloc` has no declared type, so it is not a `const` object, also where the
@@ -3357,18 +3359,43 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
   = n->next) != NULL && m->value > 0)+`). Each is `permission` (`invalid-free` at a
   `free`): copy the pointer into a local, split the statement, or write the `unfold`;
 * more nodes open at a hand-over than cerastes closes (above), until a written `fold`
-  closes the deeper ones;
+  closes the deeper ones (a node that a read through a link opened counts among them, also where the
+  read stood under a condition that was false);
 * a node read through a variable after a call took the list it is in and gave it back
   (`+m = n->next; m->value = 1; nodes_check(n); v = m->value;+`): `permission` at the read,
   since `m` is inside the list `n` owns again; and a use of such a pointer itself, in a test
   (`+m == NULL+`), a copy or a plain pointer argument, also of the call that takes the list
   (`+peek(n, m)+`): xref:error-messages.adoc#_lifetime[`lifetime`]. Read `+n->next->value+`, or
   take `+m = n->next+` once more after the call;
-* a read through a link under a condition that is false (`+v = have && n->next->value > 0;+`)
-  while the link was never written, or points to a freed node, and then a *written*
-  `fold` or `unfold` of another list `o`: `permission` there, naming `o` ("unfolds the list `o`
-  owns, which this function does not hold"), since such a link may hold any address, that of `o`
-  too. Write `+n->next = NULL+` when the node is made, or put the read into an `if` of its own;
+* in a function that writes a `fold` or an `unfold` of a list or a tree by hand: what comes after
+  a read through a link under a condition (`+v = have && n->next->value > 0;+`) and needs the
+  link's node open. There cerastes opens the node only where the condition is true, so where it is
+  false the following are reported: a written `fold` of the node, a call whose contract or a loop
+  whose invariant reads the node by itself (`+cerastes_reads(n->next->value)+`), and a read that
+  cerastes opens no node for (the first item of this list: `+(c ? n->next : m)->value+`, a
+  `switch` over `+m->value+` in a loop that does not hold the list `m`): `permission`; the address
+  of one of its members (`+bump(&n->next->value)+`): `null-dereference` and `permission`; a
+  comparison of the link with another pointer than `NULL` (`+n->next == m+`):
+  `pointer-comparison`; and the use of a pointer that was read from the node before a written
+  `fold` of the node above it: `lifetime`. Write neither a `fold` nor an `unfold` in the function
+  (cerastes places both itself), or, where only a written `fold` of the node fails, leave out that
+  `fold`; or put the use under an `if` with the same condition;
+* the same read where the condition is false and cerastes opens the node whatever it is, because
+  the condition reads memory (`+s->have && n->next->value > 0+`), a global or a variable whose
+  address is taken, or a variable that the same statement writes
+  (`+have = have && n->next->value > 0;+`), or is more than plain variables and constants under
+  `+!+`, `+&&+`, `+||+` and comparisons (for example arithmetic, `+have + 1 == 2+`; a `bool`
+  compared with a number, `+b == 1+`; a signed variable compared with an unsigned one; a function
+  pointer with `NULL`; a `static` local). If the link was never written, or points to a freed
+  node, a *written* `unfold` of another list `o`, or a written `fold` of a node whose link is `o`,
+  is then `permission`, naming the list ("unfolds the list `o` owns, which this function does not
+  hold"), since such a link may hold any address, that of `o` too. Copy the value of the condition
+  into a local before the statement (`+bool h = have + 1 == 2;+`), put the read into an `if` of
+  its own, or write `+n->next = NULL+` when the node is made and again when the node behind the
+  link is freed;
+* a read through a node variable under a false condition, where the variable is itself another list
+  that the function holds (`+n = o; if (have) { n = malloc(...); ... } v = have && n->value > 0;+`),
+  and then a *written* `unfold` of `o`: `permission` there: put the read into an `if` of its own;
 * a list or a tree beside an instance of a predicate of your own in one loop invariant
   (`permission`: cerastes cannot tell the two apart, as it can two lists or trees of
   its own, empty or not);

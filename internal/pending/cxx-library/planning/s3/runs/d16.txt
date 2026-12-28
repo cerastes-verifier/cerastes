@@ -1,0 +1,37 @@
+# d16/results.tsv: 3841 rows
+   3811 same
+     11 vpr,map
+     10 stderr
+      6 rc 3->2,stderr,vpr,map
+      3 rc 2->3,stderr,vpr,map
+# rows that differ
+tests/annotations/macro_channel_feature_libcxx.cpp	verified	3	3	vpr,map	4.8
+tests/annotations/macro_channel_libcxx_nested_ok.cpp	verified	3	3	vpr,map	9.2
+tests/annotations/negative/config_read_cpp_isascii.cpp	rejected	2	2	stderr	0.3
+tests/annotations/negative/config_read_cpp_libcpp_clang_ver.cpp	rejected	2	3	rc 2->3,stderr,vpr,map	0.6
+tests/annotations/negative/macro_channel_feature_libcxx_wrong.cpp	error	3	3	vpr,map	4.9
+tests/annotations/negative/macro_channel_libcxx_code.cpp	rejected	2	3	rc 2->3,stderr,vpr,map	0.6
+tests/annotations/negative/macro_channel_libcxx_nested.cpp	rejected	2	3	rc 2->3,stderr,vpr,map	8.0
+tests/annotations/negative/pp_lone_quote_relex.cpp	rejected	2	2	stderr	0.7
+tests/annotations/negative/pp_system_macro_libcxx.cpp	rejected	2	2	stderr	0.2
+tests/memory/lit_has_include_system.cpp	verified	3	3	vpr,map	14.6
+tests/memory/negative/lit_has_include_system_wrong.cpp	error	3	3	vpr,map	13.5
+tests/scalar/constant_written_library_header.cpp	verified	3	3	vpr,map	10.7
+tests/scalar/mode_query_system_headers.cpp	verified	3	3	vpr,map	10.6
+tests/scalar/negative/constant_written_library_header_wrong.cpp	error	3	3	vpr,map	10.4
+tests/scalar/negative/mode_query_system_headers_wrong.cpp	error	3	3	vpr,map	11.1
+tests/scalar/negative/noreturn_std_exit_post.cpp	error	3	2	rc 3->2,stderr,vpr,map	0.5
+tests/scalar/negative/reject_constant_dropped_bound_wrong.cpp	rejected	2	2	stderr	7.9
+tests/scalar/negative/reject_constant_dropped_sizeof_wrong.cpp	rejected	2	2	stderr	9.1
+tests/scalar/negative/reject_library_class_sizeof_wrong.cpp	rejected	2	2	stderr	9.1
+tests/scalar/negative/reject_mode_query_names.cpp	rejected	2	2	stderr	11.0
+tests/scalar/negative/reject_sizeof_std_array.cpp	rejected	2	2	stderr	8.9
+tests/scalar/negative/reject_skipped_integral_constant.cpp	rejected	2	2	stderr	0.9
+tests/scalar/negative/reject_skipped_is_same_array.cpp	rejected	2	2	stderr	1.4
+tests/scalar/noreturn_std_exit.cpp	verified	3	2	rc 3->2,stderr,vpr,map	1.0
+tests/vlibc/array_shim.cpp	verified	3	3	vpr,map	8.6
+tests/vlibc/cstdlib_std_exit.cpp	verified	3	2	rc 3->2,stderr,vpr,map	0.8
+tests/vlibc/malloc_cstdlib.cpp	verified	3	2	rc 3->2,stderr,vpr,map	0.8
+tests/vlibc/negative/array_shim_post.cpp	error	3	3	vpr,map	9.0
+tests/vlibc/negative/cstdlib_std_exit_post.cpp	error	3	2	rc 3->2,stderr,vpr,map	0.8
+tests/vlibc/negative/malloc_cstdlib_double_free.cpp	error	3	2	rc 3->2,stderr,vpr,map	1.0

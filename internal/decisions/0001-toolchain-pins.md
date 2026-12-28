@@ -306,6 +306,16 @@ binary in a container and checks its outcomes against the recorded ones
   626 golden and front-end files through `run_tests.py` at the tip (1,472 passed, 8 failed, each in the table; 3 macOS only); 2,384 probes. No must-fail test verifies at the tip and no rejection vanishes without a named commit (Audit C, Opus). Every `expect:` line that changes is the owner's answer (1039, 1604).
   **The final cut's proof:** the final cut against Step 0's lists of the tip: 34,440 Viper and map files byte for byte, 6,400 rejection runs and their texts the same but for the approved flips, 12,978 walker listings and the two readings of 24,012 runs the same but for those; everything else is a new test's (`internal/pending/m5b/p1/proof-c1h.txt`)
 
+- **M5b keep-written, half B (2026-12-27; record 0084; plan `.claude/plans/m5b-keep-written.md`).** `9a224d16f2` → `27b2162025fb0e0a6414320a8f8d88ce0b6f84f7`, the branch `cerastes-keep-written`, to which the fork's `cerastes` is
+  fast-forwarded with this commit; `9a224d16f2` is its ancestor. No upstream commit comes in: upstream's `main` was still `6c9d69db9f` on 2026-12-27 (`git ls-remote`). **Comes in,** ten first-parent commits:
+  a constant records what the program wrote for it (`a_constant::origin`, record 0084 M1 to M9 and D);
+  a written expression that names a file-scope constant is kept (EDG bug 0035, record 0084 K), and one whose value is an enumerator (0044: `_Generic`, question 2013);
+  the event of a pragma operator covers its operand (record 0084 E);
+  `__builtin_memcmp` folds to -1, 0 or 1 (0036); `#pragma pop_macro` gives back the macro that was pushed, with its position (0045, question 2014);
+  three crashes on `_Noreturn`, `gnu::noreturn` and an attribute before `using enum` are errors or warnings (0037 to 0039).
+  **`il_def.h`:** the enumeration `a_constant_origin` and the two-bit field `origin` in `a_constant`'s bit-field run, before `kind`; on Linux x86-64 the size (216) and the offsets of `type`, `expr`, `kind` and `variant` are the same (measured); on macOS half A's survey predicts the same (the run holds 31 bits there), not measured.
+  The `#error` guards ask for `EDG_CONSTANT_ORIGIN` and for `EDG_PREPROCESSING_EVENTS` of at least 2, so an older pin does not compile. In this commit no reader of cerastes looks at the field.
+
 ## Dependabot
 
 `.github/dependabot.yml` (owner, M1.5 handoff question 8) opens weekly
@@ -355,3 +365,8 @@ $ git submodule status --recursive
 - **vlibc, the same session's Commit 4 (questions 1028, 1029, 1612):** `3e4d20f` to `3d992b46b0` (vlibc's `main`): contracts on
   `abs`, `labs`, `llabs`, `strncpy`, `strncmp` and their `vlibc_` twins. Twelve new lines of `tests/vlibc/trusted_contracts.txt`,
   read by the soundness-auditor (`internal/pending/m5b/p1/auditor-report-13.md`: nothing blocking). The row above names the first pin; the gitlink is the pin.
+- **vlibc, the C++ library row's session 1 (2026-12-28; record 0083 item 4; questions 2121, 2123, 2126, 2139, 2141, 2144, 2146):** `3d992b46b0` to
+  `8034236ed6` (vlibc's `main`): a forwarding `<cstdlib>`; `stdlib.h` and `string.h` forward before their guard, add their part only where the
+  platform's header was read, say `noexcept` on GNU/Linux as the platform does, and `nullptr` in the contracts. Six lines of
+  `tests/vlibc/trusted_contracts.txt` change (`NULL` to `nullptr`), read by the soundness-auditor
+  (`internal/pending/cxx-library/s1/auditor-report-p2.md`, `-p3.md`). The driver suppresses the front end's warning #541 (2147).

@@ -1,0 +1,542 @@
+--- a/src/backend/encode.cpp
++++ b/src/backend/encode.cpp
+@@ -20729,7 +20729,7 @@
+     {
+         // question 2018
+         return c != nullptr && c->kind == ck_integer && c->type != nullptr && is_pointer_type(c->type) &&
+-               integer_text(c) == "0" && !null_as_written(c);
++               integer_text(c) == "0" && !null_as_written(c, 0, false);
+     }
+     void reject_computed_null(const a_source_position& at)
+     {
+@@ -32768,7 +32768,7 @@
+                 a_type_ptr ot {skip_typerefs(c->variant.constant.ptr->type)};
+                 if (ot != nullptr && ot->kind == tk_integer && !ot->variant.integer.enum_type)
+                 {
+-                    if (new_pointer_cells_ && !null_as_written(c->variant.constant.ptr))
++                    if (new_pointer_cells_ && !null_as_written(c->variant.constant.ptr, 0, false))
+                     { // question 2018
+                         reject_computed_null(e->position);
+                         return nullptr;
+@@ -34660,7 +34660,7 @@
+             {
+                 return false;
+             }
+-            if (new_pointer_cells_ && !null_expression(e, 0))
++            if (new_pointer_cells_ && !null_expression(e, 0, false))
+             { // question 2018
+                 reject_computed_null(e->position);
+                 *out = nullptr;
+@@ -34690,7 +34690,7 @@
+                 *out = fn_designator(k, s, e);
+                 return true;
+             case FnSource::Kind::null:
+-                if (new_pointer_cells_ && !null_expression(e, 0))
++                if (new_pointer_cells_ && !null_expression(e, 0, false))
+                 { // question 2018
+                     reject_computed_null(e->position);
+                     *out = nullptr;
+@@ -48790,16 +48790,17 @@
+         {
+             x = x->variant.operation.operands;
+         }
++        // the object itself (`t = u`), or an element or member of it by a path of `.` and `[]` (`t = T[1]`, `B.it[0]`)
++        std::vector<PathStep> steps;
++        x = const_path(x, true, steps);
+         if (depth > 16 || x == nullptr || x->kind != enk_variable)
+         {
+             return nullptr;
+         }
+         a_variable_ptr v {x->variant.variable.ptr};
+         // only an object declared in a verified file: there its own initializer is judged
+-        if (v == nullptr || v->is_parameter || !is_const_object(v) || v->source_corresp.decl_position.seq == 0U ||
+-            !in_verified_file(v->source_corresp.decl_position) ||
+-            (f_get_type_qualifiers(v->type, TRUE) & TQ_VOLATILE) != 0U ||
+-            skip_typerefs(v->type) != skip_typerefs(agg->type) || rejected_globals_.count(v) != 0U ||
++        if (!fixed_path_root(v, !steps.empty()) ||
++            (steps.empty() && skip_typerefs(v->type) != skip_typerefs(agg->type)) || rejected_globals_.count(v) != 0U ||
+             cx_.rejected_vars.count(v) != 0U)
+         {
+             return nullptr;
+@@ -48818,11 +48819,22 @@
+         {
+             return nullptr;
+         }
+-        if (written_expr(list) == nullptr)
++        if (written_expr(list) != nullptr)
+         {
+-            return meets_c1(list) ? list : nullptr;
++            list = copied_object_list(list, depth + 1);
+         }
+-        return copied_object_list(list, depth + 1);
++        if (list == nullptr || steps.empty())
++        {
++            return list != nullptr && meets_c1(list) ? list : nullptr;
++        }
++        a_constant_ptr at {nullptr};
++        bool left_out {false};
++        if (!walk_written_list(list, steps, &at, &left_out) || left_out || at->kind != ck_aggregate || !written_list(at) ||
++            !meets_c1(at) || skip_typerefs(at->type) != skip_typerefs(agg->type))
++        {
++            return nullptr;
++        }
++        return at;
+     }
+     // The written list behind the folded aggregate of a temporary, when it meets C1 (e) by its own field; null otherwise.
+     static a_constant_ptr temporary_list(a_constant_ptr agg)
+@@ -55429,32 +55441,276 @@
+         }
+         return true;
+     }
+-    // `s.p`, `s.in.p` (`.` steps alone) of a named `const` or `constexpr` object declared in a verified file, with a constant initializer, or of a temporary whose list
+-    // was written (`S{nullptr, 1}.p`): the member's own constant in that written list, or `*left_out` where the list leaves out the member or one on the way to it,
+-    // which is then zero-initialized with everything below it (unless a default member initializer stands there).  False for every other form, a list that was not
+-    // written (a copy) or does not meet C1 (e), a temporary that a constructor makes, and a `mutable` or `volatile` member.  An element of an array on the path
+-    // (`t[1].p`) is not read: refused.
+-    static bool member_of_const_object(an_expr_node_ptr e, a_constant_ptr* out, bool* left_out)
++    // ---- a read of a `const` object by a path of `.` and `[]` (record 0084 C1 (a) and (e)) ----------------------------------------------------------------------
++    // THE RULE.  The front end folds `u.p`, `q[2]`, `T[i].p[1]` (a null) and `T[1]` (a structure, copied) and keeps the expression.  The path is rooted at a named
++    // `const` or `constexpr` object (not volatile at any depth, not weak, no parameter, declared in a verified file), or at a temporary whose list was written, and is
++    // walked down that object's OWN written list, from the root, one step a path element: `.` to a member's place, `[i]` to an element's.  Every list on the way was
++    // written (written_list); it holds no array designator, no repeat and no run-time element; `i` is a literal or an enumerator, or a `const` object so initialized,
++    // and is inside the bounds; no union, base class, `mutable` or `volatile` member stands on the way.  At the end stands the object's own constant, which the caller
++    // judges as it judges any (a null by null_as_written again, a list by ReadThroughExpression), or the list leaves the place out (`*left_out`: zero, unless a default
++    // member initializer stands at or below it).  Every other form is false, and the caller refuses as before.  `elements`: `[]` steps are read (a null and a copy;
++    // an address keeps its road and takes `.` steps alone).
++    struct PathStep
+     {
+-        *out = nullptr;
+-        *left_out = false;
+-        std::vector<a_field_ptr> path;
+-        while (e != nullptr && path.size() < 32U && e->kind == enk_operation &&
+-               (e->variant.operation.kind == eok_dot_field || e->variant.operation.kind == eok_parens ||
+-                e->variant.operation.kind == eok_lvalue_adjust))
++        a_field_ptr field {nullptr}; // a member; null for an element
++        std::size_t index {0U};
++    };
++    // A root of such a path.
++    static bool fixed_path_root(a_variable_ptr v, bool elements)
++    {
++        if (v == nullptr || v->is_parameter || v->is_weak || v->is_weakref ||
++            !(is_const_object(v) || (elements && is_const_array_any_depth(v))) ||
++            v->source_corresp.decl_position.seq == 0U || !in_verified_file(v->source_corresp.decl_position))
++        {
++            return false;
++        }
++        return (f_get_type_qualifiers(v->type, FALSE) & TQ_VOLATILE) == 0U;
++    }
++    // The index of an element step: a constant with no expression that meets C1, or a `const` object that such a constant initializes.
++    static bool path_index(an_expr_node_ptr n, std::size_t* out)
++    {
++        n = peel_generated_conversions(n);
++        a_constant_ptr k {nullptr};
++        if (n != nullptr && n->kind == enk_constant)
++        {
++            k = n->variant.constant.ptr;
++            if (k != nullptr && (k->expr != nullptr || k->local_expr_ref))
++            {
++                n = peel_generated_conversions(written_expr(k));
++                k = nullptr;
++            }
++        }
++        if (k == nullptr && n != nullptr && n->kind == enk_variable)
++        {
++            a_variable_ptr v {n->variant.variable.ptr};
++            a_dynamic_init_ptr d {nullptr};
++            if (!fixed_path_root(v, false) || !initializer_of(v, &k, &d))
++            {
++                return false;
++            }
++            if (k == nullptr && d != nullptr && d->kind == dik_constant)
++            {
++                k = d->variant.constant.ptr;
++            }
++        }
++        if (k == nullptr || k->kind != ck_integer || k->type == nullptr || is_pointer_type(k->type) || k->expr != nullptr ||
++            k->local_expr_ref || !meets_c1(k))
++        {
++            return false;
++        }
++        const std::string text {integer_text(k)};
++        if (text.empty() || text.size() > 9U || text.find_first_not_of("0123456789") != std::string::npos)
++        {
++            return false;
++        }
++        *out = static_cast<std::size_t>(std::strtoull(text.c_str(), nullptr, 10));
++        return true;
++    }
++    // The root of the path `e` and, in `steps`, its steps from that root; null where a step is none that is read.
++    static an_expr_node_ptr const_path(an_expr_node_ptr e, bool elements, std::vector<PathStep>& steps)
++    {
++        for (int guard {0}; e != nullptr && guard < 64; ++guard)
+         {
++            if (elements)
++            {
++                e = peel_generated_conversions(e);
++                // C folds the decay of a `const` member and of a row to an address constant: the written decay is its expression
++                if (e != nullptr && e->kind == enk_constant && e->variant.constant.ptr != nullptr &&
++                    e->variant.constant.ptr->kind == ck_address &&
++                    (e->variant.constant.ptr->expr != nullptr || e->variant.constant.ptr->local_expr_ref))
++                {
++                    e = written_expr(e->variant.constant.ptr);
++                    continue;
++                }
++            }
++            if (e == nullptr || e->kind != enk_operation)
++            {
++                break;
++            }
++            const an_expr_operator_kind k {e->variant.operation.kind};
+             an_expr_node_ptr o {e->variant.operation.operands};
+-            if (e->variant.operation.kind == eok_dot_field)
++            if (k == eok_parens || k == eok_lvalue_adjust || (elements && k == eok_array_to_pointer && !steps.empty()))
++            {
++                e = o;
++            }
++            else if (k == eok_dot_field)
+             {
+                 if (o == nullptr || o->next == nullptr || o->next->kind != enk_field)
+                 {
++                    return nullptr;
++                }
++                steps.push_back(PathStep {o->next->variant.field.ptr, 0U});
++                e = o;
++            }
++            else if (elements && k == eok_subscript)
++            {
++                an_expr_node_ptr a {o};
++                an_expr_node_ptr b {o != nullptr ? o->next : nullptr};
++                if (a == nullptr || b == nullptr || a->type == nullptr || b->type == nullptr)
++                {
++                    return nullptr;
++                }
++                if (skip_typerefs(a->type)->kind != tk_pointer)
++                {
++                    std::swap(a, b);
++                }
++                // the pointer operand is the decay of an array place (a pointer's value is not on a path)
++                a = peel_generated_conversions(a);
++                if (a != nullptr && a->kind == enk_constant && a->variant.constant.ptr != nullptr &&
++                    a->variant.constant.ptr->kind == ck_address &&
++                    (a->variant.constant.ptr->expr != nullptr || a->variant.constant.ptr->local_expr_ref))
++                {
++                    a = peel_generated_conversions(written_expr(a->variant.constant.ptr));
++                }
++                if (a == nullptr || a->kind != enk_operation || a->variant.operation.kind != eok_array_to_pointer ||
++                    a->variant.operation.operands == nullptr || a->variant.operation.operands->type == nullptr)
++                {
++                    return nullptr;
++                }
++                an_expr_node_ptr array {a->variant.operation.operands};
++                a_type_ptr t {skip_typerefs(array->type)};
++                std::size_t index {0U};
++                if (t->kind != tk_array || t->variant.array.is_vla || t->variant.array.is_variable_size_array ||
++                    !path_index(b, &index) || index >= t->variant.array.variant.number_of_elements)
++                {
++                    return nullptr;
++                }
++                steps.push_back(PathStep {nullptr, index});
++                e = array;
++            }
++            else
++            {
++                break;
++            }
++        }
++        std::reverse(steps.begin(), steps.end());
++        return e;
++    }
++    // Whether a default member initializer stands anywhere in an object of the type `t`.
++    static bool type_has_default_initializer(a_type_ptr t)
++    {
++        t = t != nullptr ? skip_typerefs(t) : nullptr;
++        for (int guard {0}; t != nullptr && t->kind == tk_array && guard < 16; ++guard)
++        {
++            t = skip_typerefs(t->variant.array.element_type);
++        }
++        if (t == nullptr || (t->kind != tk_struct && t->kind != tk_class && t->kind != tk_union))
++        {
++            return false;
++        }
++        for (a_field_ptr g {t->variant.class_struct_union.field_list}; g != nullptr; g = g->next)
++        {
++            if (has_default_initializer(g, 1))
++            {
++                return true;
++            }
++        }
++        return false;
++    }
++    // The walk of the written list `c` along `steps` (const_path's).
++    static bool walk_written_list(a_constant_ptr c, const std::vector<PathStep>& steps, a_constant_ptr* out, bool* left_out)
++    {
++        for (std::size_t s {0U}; s < steps.size(); ++s)
++        {
++            a_type_ptr t {c->type != nullptr ? skip_typerefs(c->type) : nullptr};
++            if (t == nullptr || c->kind != ck_aggregate || !written_list(c))
++            {
++                return false;
++            }
++            a_constant_ptr found {nullptr};
++            a_type_ptr below {nullptr}; // the type of the place the step names
++            if (a_field_ptr field {steps[s].field}; field != nullptr)
++            {
++                std::map<std::size_t, a_constant_ptr> members;
++                if (!plain_structure(t) || !fixed_member(field) || !laid_out(c, members))
++                {
+                     return false;
+                 }
+-                path.push_back(o->next->variant.field.ptr);
++                std::size_t place {0U};
++                a_field_ptr g {t->variant.class_struct_union.field_list};
++                while (g != nullptr && g != field)
++                {
++                    g = g->next;
++                    ++place;
++                }
++                if (g == nullptr)
++                {
++                    return false;
++                }
++                const auto m {members.find(place)};
++                if (m != members.end())
++                {
++                    found = m->second;
++                }
++                else if (has_default_initializer(field, 0))
++                {
++                    return false;
++                }
++                below = field->type;
+             }
+-            e = o;
++            else
++            {
++                if (t->kind != tk_array)
++                {
++                    return false;
++                }
++                std::size_t place {0U};
++                for (a_constant_ptr m {c->variant.aggregate.first_constant}; m != nullptr; m = m->next, ++place)
++                {
++                    if (m->kind == ck_designator || m->kind == ck_init_repeat || m->kind == ck_dynamic_init)
++                    {
++                        return false;
++                    }
++                    if (place == steps[s].index)
++                    {
++                        found = m;
++                    }
++                }
++                below = t->variant.array.element_type;
++                if (found == nullptr && type_has_default_initializer(below))
++                {
++                    return false;
++                }
++            }
++            if (found == nullptr)
++            {
++                // left out: the rest of the path lies in an object that is zero-initialized
++                for (std::size_t r {s + 1U}; r < steps.size(); ++r)
++                {
++                    a_type_ptr bt {below != nullptr ? skip_typerefs(below) : nullptr};
++                    if (a_field_ptr field {steps[r].field}; field != nullptr)
++                    {
++                        if (!plain_structure(bt) || !fixed_member(field))
++                        {
++                            return false;
++                        }
++                        below = field->type;
++                    }
++                    else
++                    {
++                        if (bt == nullptr || bt->kind != tk_array)
++                        {
++                            return false;
++                        }
++                        below = bt->variant.array.element_type;
++                    }
++                }
++                *left_out = true;
++                return true;
++            }
++            c = found;
+         }
+-        if (path.empty() || e == nullptr)
++        *out = c;
++        return true;
++    }
++    // The constant at the path `e` of a `const` object (the rule above), for a null and, with `.` steps alone, for an address: `s.p`, `q[2]`, `S{nullptr, 1}.p`.
++    static bool member_of_const_object(an_expr_node_ptr e, a_constant_ptr* out, bool* left_out, bool elements)
++    {
++        *out = nullptr;
++        *left_out = false;
++        std::vector<PathStep> steps;
++        e = const_path(e, elements, steps);
++        if (steps.empty() || e == nullptr)
+         {
+             return false;
+         }
+@@ -55481,54 +55737,22 @@
+             }
+             a_variable_ptr v {e->variant.variable.ptr};
+             a_dynamic_init_ptr d {nullptr};
+-            if (!fixed_object(v) || v->source_corresp.decl_position.seq == 0U ||
+-                !in_verified_file(v->source_corresp.decl_position) || !initializer_of(v, &c, &d) || c == nullptr)
++            if (!fixed_path_root(v, elements) || !initializer_of(v, &c, &d))
+             {
+                 return false;
+             }
+-        }
+-        for (auto f {path.rbegin()}; f != path.rend(); ++f)
+-        {
+-            a_type_ptr t {c->type != nullptr ? skip_typerefs(c->type) : nullptr};
+-            std::map<std::size_t, a_constant_ptr> members;
+-            if (c->kind != ck_aggregate || !written_list(c) || !plain_structure(t) || !fixed_member(*f) ||
+-                !laid_out(c, members))
+-            {
+-                return false;
+-            }
+-            std::size_t place {0U};
+-            a_field_ptr g {t->variant.class_struct_union.field_list};
+-            while (g != nullptr && g != *f)
++            // an automatic object's list
++            if (elements && c == nullptr && d != nullptr &&
++                (d->kind == dik_constant || d->kind == dik_nonconstant_aggregate))
+             {
+-                g = g->next;
+-                ++place;
++                c = d->variant.constant.ptr;
+             }
+-            if (g == nullptr)
++            if (c == nullptr)
+             {
+                 return false;
+             }
+-            const auto m {members.find(place)};
+-            if (m == members.end())
+-            {
+-                if (has_default_initializer(*f, 0))
+-                {
+-                    return false;
+-                }
+-                for (auto below {f + 1}; below != path.rend(); ++below)
+-                {
+-                    a_type_ptr bt {(*(below - 1))->type != nullptr ? skip_typerefs((*(below - 1))->type) : nullptr};
+-                    if (!plain_structure(bt) || !fixed_member(*below))
+-                    {
+-                        return false;
+-                    }
+-                }
+-                *left_out = true;
+-                return true;
+-            }
+-            c = m->second;
+         }
+-        *out = c;
+-        return true;
++        return walk_written_list(c, steps, out, left_out);
+     }
+     // A member that the object's `const` covers: neither `mutable` nor `volatile`.
+     static bool fixed_member(a_field_ptr f)
+@@ -55572,10 +55796,11 @@
+     // The front end folds `(int*)(sizeof(std::string) - 24)` or `&g + 1 == &h ? &g : nullptr` to a null pointer constant and keeps the expression behind it, and
+     // its value need not be the compilers'.  Whether the zero constant `c` was written as one.  With no expression it is judged where every constant is
+     // (true here).  With one, only when that expression, through parentheses and casts, ends in a zero that was written (written_zero), in an
+-    // initialization that writes no value (`P()`), in a `const` or `constexpr` pointer object whose own initializer is judged the same way, or in a member of such
+-    // an object (member_of_const_object), judged by the member's own constant.  Everything else (arithmetic, a comparison, `?:`, a comma, a call, an element of an
+-    // array) is refused by the caller, never read as null.
+-    static bool null_as_written(a_constant_ptr c, int depth = 0)
++    // initialization that writes no value (`P()`), in a `const` or `constexpr` pointer object whose own initializer is judged the same way, or in a member or an
++    // element of such an object (member_of_const_object), judged by its own constant there.  Everything else (arithmetic, a comparison, `?:`, a comma, a call) is
++    // refused by the caller, never read as null.
++    // `elements`: an element of a `const` array read by `[]` may give the null; the cells that record 0078 item 7 newly accepts say no.
++    static bool null_as_written(a_constant_ptr c, int depth = 0, bool elements = true)
+     {
+         if (c == nullptr || depth > 16)
+         {
+@@ -55585,9 +55810,9 @@
+         {
+             return true;
+         }
+-        return null_expression(written_expr(c), depth + 1);
++        return null_expression(written_expr(c), depth + 1, elements);
+     }
+-    static bool null_expression(an_expr_node_ptr e, int depth)
++    static bool null_expression(an_expr_node_ptr e, int depth, bool elements = true)
+     {
+         while (e != nullptr && depth <= 16 && e->kind == enk_operation &&
+                (e->variant.operation.kind == eok_cast || e->variant.operation.kind == eok_base_class_cast ||
+@@ -55604,9 +55829,9 @@
+         switch (e->kind)
+         {
+             case enk_constant:
+-                return null_constant_at_end(e->variant.constant.ptr, depth + 1);
++                return null_constant_at_end(e->variant.constant.ptr, depth + 1, elements);
+             case enk_temp_init:
+-                return null_initialization(e->variant.init.dynamic_init, depth + 1);
++                return null_initialization(e->variant.init.dynamic_init, depth + 1, elements);
+             case enk_variable:
+             {
+                 a_variable_ptr v {e->variant.variable.ptr};
+@@ -55618,19 +55843,20 @@
+                 {
+                     return false;
+                 }
+-                return c != nullptr ? null_constant_at_end(c, depth + 1) : null_initialization(d, depth + 1);
++                return c != nullptr ? null_constant_at_end(c, depth + 1, elements) : null_initialization(d, depth + 1, elements);
+             }
+             case enk_operation:
+             {
+                 a_constant_ptr m {nullptr};
+                 bool left_out {false};
+-                return member_of_const_object(e, &m, &left_out) && (left_out || null_constant_at_end(m, depth + 1));
++                return member_of_const_object(e, &m, &left_out, elements) &&
++                       (left_out || null_constant_at_end(m, depth + 1, elements));
+             }
+             default:
+                 return false;
+         }
+     }
+-    static bool null_initialization(a_dynamic_init_ptr d, int depth)
++    static bool null_initialization(a_dynamic_init_ptr d, int depth, bool elements = true)
+     {
+         if (d == nullptr)
+         {
+@@ -55641,15 +55867,15 @@
+             case dik_zero:
+                 return true;
+             case dik_constant:
+-                return null_constant_at_end(d->variant.constant.ptr, depth);
++                return null_constant_at_end(d->variant.constant.ptr, depth, elements);
+             case dik_expression:
+-                return null_expression(d->variant.expression, depth);
++                return null_expression(d->variant.expression, depth, elements);
+             default:
+                 return false;
+         }
+     }
+     // The constant that such an expression ends in: zero, and either judged by its own expression in the same way or written.
+-    static bool null_constant_at_end(a_constant_ptr k, int depth)
++    static bool null_constant_at_end(a_constant_ptr k, int depth, bool elements = true)
+     {
+         if (k == nullptr || k->kind != ck_integer ||
+             std::strcmp(decimal_str_for_integer_constant(k).as_temp_characters(), "0") != 0)
+@@ -55658,7 +55884,7 @@
+         }
+         if (k->expr != nullptr || k->local_expr_ref)
+         {
+-            return null_as_written(k, depth);
++            return null_as_written(k, depth, elements);
+         }
+         return written_zero(k);
+     }
+@@ -55728,7 +55954,7 @@
+             // an address with no expression is never accepted (Table O), so the member's constant must keep its own
+             a_constant_ptr k {nullptr};
+             bool left_out {false};
+-            return member_of_const_object(e, &k, &left_out) && !left_out && k->kind == ck_address &&
++            return member_of_const_object(e, &k, &left_out, false) && !left_out && k->kind == ck_address &&
+                    k->variant.address.kind == abk_variable &&
+                    k->variant.address.variant.variable == c->variant.address.variant.variable &&
+                    k->variant.address.offset == c->variant.address.offset &&

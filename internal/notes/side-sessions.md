@@ -155,6 +155,8 @@ the lint's grouping pass (answer 659); Audit QL2's D1, D2 and N1; the longest si
 
 ## An EDG fork session: the front end keeps what was written behind every constant (the owner, 2026-12-26, questions 1610 and 1616: the next session)
 
+**Planned 2026-12-26: `.claude/plans/m5b-keep-written.md` (record 0084), which this section no longer binds.** It decides what was left open here: both a mark on the constant and the kept expression (the mark is the sign by which cerastes accepts, the expression keeps ordinary programs accepted); the list of written bounds on the scope (item 1, "What to keep") is not built; a query of the evaluation mode and a call in a bound stay refused until the model of `internal/notes/m6-m7.md` (the text gates stay, question 2002). The planning's evidence: `internal/pending/m5b-keep-written/planning/`.
+
 The owner's words: **"a, but we should add a task somewhere to fix this bug, upstream it, and then allow this again"** (a: any query of the evaluation mode is refused in a verified file; record 0020, the amendment of 2026-12-26).
 
 **Two halves.** The fork half (items 1, 2 and 4) edits only a worktree of the fork and may run beside any session; the cerastes half (item 3: the pin, the readers, the refusals taken back) changes `encode.cpp` where S15 and the pin move worked and starts from the `main` that the joint check of 2026-12-26/27 passed. **It is wider than bounds** (question 1614): every folded constant whose written expression goes (a `case` label, an initializer, an element) and, what cerastes cannot see at all today, one whose evaluation made no call (`internal/pending/m5b/p1/probes/c09.cpp`, `open-1616/`): it looks like a written literal in the IL. What to give the IL, for the planning to decide: the expression always, or a mark on the constant that says "written as a literal", which would let cerastes accept by a positive sign.
@@ -168,7 +170,6 @@ The owner's words: **"a, but we should add a task somewhere to fix this bug, ups
 
 ## The C++ library that the build links (the owner, 2026-12-26, question 1615)
 
-**What is wrong.** cerastes reads libc++'s headers on every platform; an ordinary build on Linux, by g++ or clang++, links libstdc++. So every value that comes from a class of the library is another library's: `sizeof(std::string)` is 24 here and 32 there, and `char a[32] = {}; a[sizeof(std::string)] = 7;` verified (`internal/pending/m5b/p1/probes/k01.cpp`; both binaries write behind the array). Since the pin move's Commit 3 `sizeof` and `alignof` of a class of the library are refused (record 0020, the amendment of 2026-12-26).
-**The owner's words: "A, but we need to fix this"** (A: the refusal). So the refusal is a stopgap; the fix is that cerastes reads the library that the program is built with. For the session's planning, first the facts: does the front end in cerastes's mode read libstdc++ 15 and 16 (EDG in clang mode; what of `<cerastes.h>` and vlibc leans on libc++: record 0011 item 4's `_LIBCPP_*` rules, the scan's exemptions, the pragma events of libc++'s own macros); how the driver is told (an option, a default by platform, the compiler's own answer);
-what the success line says; which tests change (every C++ test that includes a library header, both libraries); what else of the library differs and is read today (`constexpr` results such as `compare`: question 1614; `noexcept` of its functions; `capacity()`; the five types of question 1617 that are no class: `internal/pending/m5b/p1/auditor-report-16.md`). Until then every new use of the library in M5 to M7 rests on the wrong library on Linux: **before M5 verifies a program over a library class.**
-
+Planned on 2026-12-26: `.claude/plans/cxx-library.md` (four sessions, likely five; record 0083; questions 2100 to 2124).
+What later sessions need: `internal/notes/cxx-library.md`. The planning's measurements and tools:
+`internal/pending/cxx-library/planning/README.md`.

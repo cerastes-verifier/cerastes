@@ -12,12 +12,14 @@
 #include <filesystem>
 #include <fstream>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
 #include "check.h"
 #include "config_macros.h"
+#include "cxx_library.h"
 #include "emit.h"
 #include "lower.h"
 #include "macro_channel.h"
@@ -1537,11 +1539,11 @@ void test_directive_classifier(Checks& c)
 void test_config_macros(Checks& c)
 {
     const std::vector<ConfigMacro>& list {config_macros()};
-    c.eq(list.size(), static_cast<size_t>(213U), "the list holds 213 names");
+    c.eq(list.size(), static_cast<size_t>(223U), "the list holds 223 names");
     for (const auto& [group, want] : {std::pair<ConfigGroup, size_t> {ConfigGroup::front_end, 20U},
                                       {ConfigGroup::build_flags, 46U},
                                       {ConfigGroup::library, 4U},
-                                      {ConfigGroup::compiler, 25U},
+                                      {ConfigGroup::compiler, 35U},
                                       {ConfigGroup::probes, 11U},
                                       {ConfigGroup::build_headers, 107U}})
     {
@@ -2850,6 +2852,328 @@ void test_two_readings(Checks& c)
     }
 }
 
+// Decision 0011, amendment of 2026-12-28 (question 2129): the third reading, the user's directories first.  The comparison, the
+// words of the run, the refused `-I` forms, and runs of the front end (one whose third reading fails among them).
+void test_user_first(Checks& c)
+{
+    // the system files of the outputs below are those under `s/`
+    auto own_file = [](const std::string& name)
+    {
+        return name.rfind("s/", 0U) != 0U;
+    };
+    auto marker = [](unsigned long line, const std::string& file)
+    {
+        return "# " + std::to_string(line) + " \"" + file + "\"\n";
+    };
+    const std::string head {marker(1UL, "p.c")};
+    // the result as `file:line what`, or "same"
+    auto compared = [&](const std::string& a, const std::string& b)
+    {
+        const std::optional<ReadingDifference> d {compare_user_first(head + a, head + a, head + b, true, own_file)};
+        return d ? d->file + ":" + std::to_string(d->line) + " " + d->what : std::string("same");
+    };
+    auto reads = [](const std::string& a, const std::string& b)
+    {
+        return "cerastes reads " + a + " here and a compiler reads " + b;
+    };
+    c.eq(compared("int a;\n", "int a;\n"), std::string("same"), "user first: the same tokens");
+    c.eq(compared("int a;\n", "int\na ;\n"), std::string("same"), "user first: the same tokens on other lines");
+    c.eq(compared("int a;\n", marker(9UL, "p.c") + "int a;\n"), std::string("same"), "user first: other line markers");
+    c.eq(compared("int a;\n", "int a; ;\n"), "p.c:1 " + reads("the end of the program", "\";\""),
+         "user first: one token more");
+    c.eq(compared("int a; ;\n", "int a;\n"), "p.c:1 " + reads("\";\"", "the end of the program"),
+         "user first: one token less");
+    c.eq(compared("int a;\n", "int b;\n"), "p.c:1 " + reads("\"a ;\"", "\"b ;\""), "user first: another token");
+    c.eq(compared("int a;\n", "#pragma pack(1)\nint a;\n"), "p.c:1 " + reads("\"int a ;\"", "\"#pragma pack(1)\""),
+         "user first: only a pragma");
+    c.eq(compared("f(\"x\");\n", "f(\"y\");\n"), "p.c:1 " + reads("\"\"x\" ) ;\"", "\"\"y\" ) ;\""),
+         "user first: only a string");
+    const std::optional<ReadingDifference> clock {compare_user_first(
+        head + "f(\"10:00:00\");\n", head + "f(\"10:00:00\");\n", head + "f(\"10:00:01\");\n", true, own_file)};
+    c.expect(clock && clock->literals, "user first: two string literals are marked, for the clock");
+    const std::optional<ReadingDifference> unsplit {
+        compare_user_first(head + "int a;\n", head + "int a;\n", head + "\"abc\n", true, own_file)};
+    c.expect(unsplit && unsplit->what ==
+                            "the reading with the -I directories first of the program cannot be split into "
+                            "tokens here",
+             "user first: an output that cannot be split");
+    // the tokens compared are those of the two erased readings; the annotated one is asked for its files only (F1)
+    c.expect(
+        !compare_user_first(head + "int a; [[cerastes::x]] ;\n", head + "int a;\n", head + "int a;\n", true, own_file),
+        "user first: what cerastes reads beyond the erased reading is not compared here");
+    c.expect(
+        compare_user_first(head + "int a;\n", head + "int b;\n", head + "int a;\n", true, own_file).has_value(),
+        "user first: the reading in the compilers' order is compared with the erased one, not with the annotated one");
+
+    // the name of a line marker, as the front end writes it: a newline as `\n`, a quote and a backslash behind a backslash
+    auto name_of = [&](const std::string& written)
+    {
+        const std::string at {"# 1 \"" + written + "\"\n"};
+        const std::optional<ReadingDifference> d {
+            compare_user_first(at + "int a;\n", at + "int a;\n", at + "int b;\n", true, own_file)};
+        return d ? d->file : std::string("same");
+    };
+    c.eq(name_of("a\\nb.c"), std::string("a\nb.c"), "user first: a newline in a marker's name");
+    c.eq(name_of("q\\\"d.c"), std::string("q\"d.c"), "user first: a quote in a marker's name");
+    c.eq(name_of("b\\\\d.c"), std::string("b\\d.c"), "user first: a backslash in a marker's name");
+    c.eq(name_of("b\\\\nd.c"), std::string("b\\nd.c"), "user first: a backslash before `n` in a marker's name");
+    c.eq(name_of("\\303\\251.c"), std::string("\xc3\xa9.c"), "user first: octal escapes in a marker's name");
+
+    // headers: `a` at the first place, `b` with the user's directories first, then the program's own `tail`
+    auto included = [&](unsigned long line, const std::string& header, const std::string& text)
+    {
+        std::string out;
+        for (unsigned long i {1UL}; i < line; ++i)
+        {
+            out += "\n";
+        }
+        return out + marker(1UL, header) + text + marker(line + 1UL, "p.c");
+    };
+    const std::string tail {"int t;\n"};
+    c.eq(compared(included(3UL, "s/h.h", "int a;\n") + tail, included(3UL, "u/h.h", "int b;\n") + tail),
+         std::string("p.c:3 cerastes reads \"s/h.h\" where a compiler reads \"u/h.h\""), "user first: another header");
+    c.eq(compared(included(3UL, "s/h.h", "int a;\n") + tail, included(3UL, "u/h.h", "int a;\n") + tail),
+         std::string("p.c:3 a compiler reads \"u/h.h\", whose text cerastes has not checked"),
+         "user first: another file of the same tokens, whose text no check has read");
+    c.eq(compared(tail, included(2UL, "u/h.h", "") + tail),
+         std::string("p.c:2 a compiler reads \"u/h.h\", whose text cerastes has not checked"),
+         "user first: a file of no token that only a compiler reads");
+    c.eq(compared(included(2UL, "s/h.h", "") + tail, tail), std::string("same"),
+         "user first: a file of no token that only cerastes reads");
+    c.eq(compared(included(2UL, "s/h.h", "") + tail, included(2UL, "u/h.h", "") + "int u;\n"),
+         std::string("p.c:3 cerastes reads \"s/h.h\" where a compiler reads \"u/h.h\""),
+         "user first: the tokens part in the program's own text: at the token, the headers named");
+    c.eq(compared(tail, included(2UL, "u/h.h", "int b;\n") + tail),
+         std::string("p.c:2 a compiler reads \"u/h.h\", which cerastes does not read"),
+         "user first: a header that only a compiler reads");
+    c.eq(compared(included(2UL, "s/h.h", "int a;\n") + tail, tail),
+         std::string("p.c:2 cerastes reads \"s/h.h\", which a compiler does not read"),
+         "user first: a header that only cerastes reads");
+    // through a user header, `u.h`, whose line 4 includes the header
+    auto through = [&](const std::string& header, const std::string& text)
+    {
+        return marker(1UL, "u.h") + "\n\n\n" + marker(1UL, header) + text + marker(5UL, "u.h") + marker(2UL, "p.c") +
+               tail;
+    };
+    c.eq(compared(through("s/h.h", "int a;\n"), through("u/h.h", "int b;\n")),
+         std::string("u.h:4 cerastes reads \"s/h.h\" where a compiler reads \"u/h.h\""),
+         "user first: reported in the user header that includes it");
+    // through two system headers
+    auto below = [&](const std::string& header, const std::string& text)
+    {
+        return std::string("\n") + marker(1UL, "s/o.h") + "\n\n" + marker(1UL, header) + text + marker(4UL, "s/o.h") +
+               marker(3UL, "p.c") + tail;
+    };
+    c.eq(compared(below("s/h.h", "int a;\n"), below("u/h.h", "int b;\n")),
+         std::string("p.c:2 cerastes reads \"s/h.h\" where a compiler reads \"u/h.h\""),
+         "user first: reported at the program's include of the system header that reached it");
+    c.eq(compared(below("s/h.h", "int a;\n"), below("u/h.h", "int a;\n")),
+         std::string("p.c:2 a compiler reads \"u/h.h\", whose text cerastes has not checked"),
+         "user first: a file not checked, reported at the program's include that reached it");
+
+    // the words of the third reading
+    char dir[] {"/tmp/cerastes-selftest-XXXXXX"};
+    if (::mkdtemp(dir) == nullptr)
+    {
+        c.expect(false, "user first: no temporary directory");
+        return;
+    }
+    const std::string root {canonical_path(dir)};
+    for (const char* name : {"sys", "mine", "other", "shim", "far/target", "private"})
+    {
+        std::filesystem::create_directories(root + "/" + name);
+    }
+    std::ofstream(root + "/file") << "x\n";
+    std::filesystem::create_symlink("sys", root + "/sys_link");
+    std::filesystem::create_symlink("far/target", root + "/link");
+    std::filesystem::create_symlink("file", root + "/file_link");
+    std::filesystem::create_symlink("mine", root + "/mine_link");
+    const std::vector<std::string> platform {root + "/sys", root + "/none"};
+    const std::vector<std::string> driver {
+        "cerastes", "-DX", "--sys_include=" + root + "/shim", "-I" + root + "/local", "--sys_include=" + root + "/sys",
+        "--c23"};
+    auto words = [&](const std::vector<std::string>& users)
+    {
+        const std::vector<std::string> got {user_directories_first(driver, users, platform)};
+        std::string out;
+        for (const std::string& w : got)
+        {
+            std::string shown {w};
+            for (std::size_t at {shown.find(root)}; at != std::string::npos; at = shown.find(root))
+            {
+                shown.erase(at, root.size() + 1U);
+            }
+            out += (out.empty() ? "" : " ") + shown;
+        }
+        return out;
+    };
+    const std::string behind {"--sys_include=shim -Ilocal --sys_include=sys --c23"};
+    c.eq(words({root + "/mine", root + "/other"}), "cerastes -DX -Imine -Iother " + behind,
+         "user first: the order of several -I, before the driver's first directory");
+    c.eq(words({root + "/other", root + "/mine"}), "cerastes -DX -Iother -Imine " + behind,
+         "user first: the order of several -I, the other one");
+    c.eq(words({root + "/sys", root + "/mine"}), "cerastes -DX -Imine " + behind,
+         "user first: a platform directory is left out");
+    c.eq(words({root + "/sys_link"}), "cerastes -DX " + behind,
+         "user first: a link to a platform directory is left out");
+    // one directory is told by its device and inode, however it is reached
+    c.eq(words({root + "//sys/./", root + "/sys_link/.", root + "/mine/../sys", root + "/mine"}),
+         "cerastes -DX -Imine " + behind, "user first: a platform directory reached four ways is left out");
+    c.eq(words({root + "/shim"}), std::string("cerastes -DX -Ishim -Ilocal --sys_include=sys --c23"),
+         "user first: a directory of the driver's own that the user names stands where the user puts it");
+    c.eq(words({root + "/mine", root + "/shim/"}),
+         std::string("cerastes -DX -Imine -Ishim/ -Ilocal --sys_include=sys --c23"),
+         "user first: the driver's own directory behind another of the user's");
+    c.eq(words({root + "/none", root + "/nowhere"}), "cerastes -DX -Inone -Inowhere " + behind,
+         "user first: a directory that does not exist");
+    c.eq(words({root + "/mine_link"}), "cerastes -DX -Imine_link " + behind,
+         "user first: a link keeps the name that the user gave");
+    c.eq(words({root + "/link/.."}), "cerastes -DX -Ifar " + behind,
+         "user first: `..` behind a link is written as the place that it is");
+    c.eq(words({root + "/mine/../other"}), "cerastes -DX -Imine/../other " + behind,
+         "user first: `..` behind a directory keeps the name");
+
+    auto refused = [&](const std::string& d, const std::string& piece)
+    {
+        const std::optional<std::string> why {include_directory_refusal(d)};
+        c.expect(why && why->find(piece) != std::string::npos, "user first: -I refused: " + d);
+    };
+    auto taken = [&](const std::string& d)
+    {
+        c.expect(!include_directory_refusal(d), "user first: -I taken: " + d);
+    };
+    refused(root + "/file", "is not a directory");
+    refused(root + "/file_link", "is not a directory");
+    refused("=" + root + "/mine", "sysroot");
+    refused("=", "sysroot");
+    // a byte that is not printable ASCII, in a name that a command line hands to the front end
+    std::filesystem::create_directories(root + "/\xc3\xa9/inc");
+    std::filesystem::create_directories(root + "/\xc3\xa9/far/target");
+    std::filesystem::create_symlink("\xc3\xa9", root + "/ascii_link");
+    std::filesystem::create_symlink("far/target", root + "/\xc3\xa9/link");
+    refused(root + "/\xc3\xa9", "not printable ASCII");
+    refused(root + "/\xc3\xa9/inc", "not printable ASCII");
+    // the canonical name is not handed over
+    taken(root + "/ascii_link");
+    taken(root + "/ascii_link/inc");
+    refused(root + "/no\xc3\xa9where", "not printable ASCII");
+    refused(root + "/a\nb", "not printable ASCII");
+    refused(root + "/a\tb", "not printable ASCII");
+    refused(root + "/a\x7f", "not printable ASCII");
+    taken(root + "/a b \"c\" \\d ~");
+    // relative names, in a directory whose own name is not ASCII: the user's spelling is what the front end gets, but for
+    // `link/..`, where it has to be the canonical one
+    {
+        std::error_code cwd_ec;
+        const std::filesystem::path cwd {std::filesystem::current_path(cwd_ec)};
+        std::filesystem::current_path(root + "/\xc3\xa9", cwd_ec);
+        c.expect(!cwd_ec, "user first: the directory with a name that is not ASCII is entered");
+        taken("inc");
+        taken("inc/../inc");
+        taken(".");
+        refused("link/..", "`..` behind a symbolic link");
+        std::filesystem::current_path(cwd, cwd_ec);
+        c.expect(!cwd_ec, "user first: the working directory is back");
+    }
+    // `link/..` whose canonical name is ASCII
+    taken(root + "/link/..");
+    taken(root + "/mine");
+    taken(root + "/mine_link");
+    taken(root + "/nowhere");
+    taken(root + "/file/below");
+
+    // a compiler's private directory (F3): it holds a stdarg.h and is not the driver's; and a stdc-predef.h, which gcc
+    // reads before the program
+    std::ofstream(root + "/private/stdarg.h") << "\n";
+    std::ofstream(root + "/sys/stdarg.h") << "\n";
+    std::ofstream(root + "/sys/stdc-predef.h") << "\n";
+    std::filesystem::create_directories(root + "/predef");
+    std::ofstream(root + "/predef/stdc-predef.h") << "\n";
+    std::filesystem::create_symlink("private", root + "/private_link");
+    auto private_refused = [&](const std::vector<std::string>& users, const std::string& name = "stdarg.h")
+    {
+        const std::optional<std::string> why {private_directory_refusal(driver, users)};
+        return why && why->find("holds a " + name) != std::string::npos;
+    };
+    c.expect(private_refused({root + "/private"}), "user first: -I of a private directory is refused");
+    c.expect(private_refused({root + "/mine", root + "/private_link"}),
+             "user first: -I of a private directory through a link, behind another one, is refused");
+    c.expect(private_refused({root + "/mine", root + "/predef"}, "stdc-predef.h"),
+             "user first: -I of a directory with a stdc-predef.h is refused, with its own reason");
+    c.expect(!private_directory_refusal(driver, {root + "/sys"}),
+             "user first: a directory of the driver's own with both names is taken");
+    c.expect(!private_directory_refusal(driver, {root + "/sys_link"}),
+             "user first: a link to the driver's own with both names is taken");
+    c.expect(!private_directory_refusal(driver, {root + "//sys/./", root + "/mine/../sys"}),
+             "user first: the driver's own directory reached another way is taken");
+    c.expect(!private_directory_refusal({"cerastes", "--sys_include=/usr/include"}, {"/usr/include"}),
+             "user first: -I/usr/include is taken");
+    c.expect(!private_directory_refusal(driver, {root + "/mine", root + "/nowhere", root + "/file"}),
+             "user first: directories without these names are taken");
+
+    // the files that only the third reading opens (F2): by another name, by the same bytes, or not at all
+    std::filesystem::create_directories(root + "/x");
+    std::filesystem::create_directories(root + "/y");
+    std::ofstream(root + "/x/h.h") << "int q;\n";
+    std::ofstream(root + "/y/copy.h") << "int q;\n";
+    std::ofstream(root + "/y/more.h") << "int q;\n#define MORE 1\n";
+    std::filesystem::create_symlink("../x/h.h", root + "/y/link.h");
+    auto files = [&](const std::string& third)
+    {
+        const std::string one {head + marker(1UL, root + "/x/h.h") + "int q;\n" + marker(2UL, "p.c")};
+        const std::string two {head + marker(1UL, third) + "int q;\n" + marker(2UL, "p.c")};
+        return !compare_user_first(one, one, two, true, own_file);
+    };
+    c.expect(files(root + "/x/h.h"), "user first: the run's own file");
+    c.expect(files(root + "/x/./h.h"), "user first: the run's file under another name");
+    c.expect(files(root + "/y/link.h"), "user first: a link to the run's file");
+    c.expect(files(root + "/y/copy.h"), "user first: a file of the same bytes");
+    c.expect(!files(root + "/y/more.h"), "user first: a file of other bytes and the same tokens");
+    c.expect(!files(root + "/y/none.h"), "user first: a file that cannot be read");
+
+    // runs of the front end: `a` is the directory of the run, `b` that of the third reading
+    const std::string primary {root + "/p.c"};
+    std::ofstream(primary) << "#include \"h.h\"\nint f(void);\n";
+    std::filesystem::create_directories(root + "/a");
+    std::filesystem::create_directories(root + "/b");
+    std::ofstream(root + "/a/h.h") << "int x;\n";
+    auto run = [&](const std::string& third, int exit_code, const std::string& piece, const std::string& what)
+    {
+        std::ofstream(root + "/b/h.h", std::ios::trunc) << third;
+        const std::vector<std::string> common {"cerastes",
+                                               std::string("--clang_version=") + CERASTES_TOOL_CLANG_VERSION, "--c23"};
+        std::vector<std::string> edg {common};
+        edg.insert(edg.end(), {"-I" + root + "/a", primary});
+        std::vector<std::string> first {common};
+        first.insert(first.end(), {"-I" + root + "/b", primary});
+        TwoReadings readings;
+        std::string why;
+        if (!readings.start(edg, first, primary, false, "", why))
+        {
+            c.expect(false, "user first, " + what + ": " + why);
+            return;
+        }
+        c.eq(readings.check_user_directories_first().exit_code, 3, "user first, " + what + ": not yet compared");
+        const ReadingsResult two {readings.finish(own_file)};
+        c.eq(two.exit_code, 0, "user first, " + what + ": the two readings are the same " + two.err);
+        const ReadingsResult r {readings.check_user_directories_first()};
+        c.expect(r.exit_code == exit_code && r.err.find(piece) != std::string::npos,
+                 "user first, " + what + ": " + std::to_string(r.exit_code) + " " + r.err);
+    };
+    run("int x;\n", 0, "", "the same tokens");
+    // the third reading is an erased one (F1): as annotated, it would read `int x;`
+    run("#if __has_c_attribute(cerastes::requires)\nint x;\n#else\nint y;\n#endif\n", 2, "cerastes reads \"",
+        "a header that asks for cerastes's attributes");
+    // the same tokens from a text that no check has read (F2)
+    run("int x;\n#define UNUSED 1\n", 2, "whose text cerastes has not checked", "a macro that nobody uses");
+    run("int y;\n", 2,
+        "error #cerastes-user_header_passed_by: cerastes reads \"" + root + "/a/h.h\" where a compiler reads \"",
+        "other tokens");
+    run("#error no\n", 2, "the reading of the program fails", "a third reading that fails");
+    std::error_code ec;
+    std::filesystem::remove_all(dir, ec);
+}
+
 // Record 0074, item 18: a `_Pragma` and the three tokens of its operand stand in one system file (split_pragma_operator).
 // `s.h` and `t.h` are the system files here; `p.c` is the program.
 void test_pragma_operators(Checks& c)
@@ -2991,6 +3315,22 @@ void test_evaluation_modes(Checks& c)
     none(in_s + "#define X\nint a = ({ 1; });\n" + in_p + "int b = a;\n", "a system header's own");
     c.expect(evaluation_mode_findings(head + "int a = '1;\n", true, system_file).size() == 1U,
              "evaluation mode, refused: a text that cannot be split");
+
+    // record 0084 C6 (question 2016): the keyword `__generic`, in C and in C++
+    const std::string generic {
+        "the keyword `__generic`, a selection by type that is the front end's own: no other compiler has it, and it leaves "
+        "no trace of what it picked (record 0084)"};
+    for (const bool cplusplus : {false, true})
+    {
+        const std::string in {cplusplus ? " in C++" : " in C"};
+        found("int a = __generic(1.0,,, x, y, z,,,);\n", {"1 __generic " + generic}, "__generic" + in, cplusplus);
+        // what a macro of the program expands to, on its line behind the `#define`
+        found("#define PICK __generic\nint a = __generic (n,,, x,,,);\n", {"2 __generic " + generic},
+              "__generic from a macro's expansion" + in, cplusplus);
+        none("int my__generic = 1, __generic_two = my__generic;\n", "longer names than __generic" + in, cplusplus);
+        none("char const* s = \"__generic\";\n", "__generic in a string" + in, cplusplus);
+        none(in_s + "int a = __generic(1,,, x,,,);\n", "__generic in a system header" + in, cplusplus);
+    }
 }
 
 // The front end's output shows every token boundary that a macro expansion makes (--separate_pp_tokens), and tokenize takes it
@@ -3048,8 +3388,13 @@ void test_reading_tokens(Checks& c, bool cplusplus)
         std::string why;
         const std::vector<std::string> edg {"cerastes", std::string("--clang_version=") + CERASTES_TOOL_CLANG_VERSION,
                                             cplusplus ? "--c++20" : "--c23", file};
-        const bool started {readings.start(edg, file, cplusplus, "", why)};
-        const ReadingsResult r {started ? readings.finish() : ReadingsResult {3, why}};
+        const bool started {readings.start(edg, {}, file, cplusplus, "", why)};
+        const ReadingsResult r {started ? readings.finish(
+                                              [](const std::string&)
+                                              {
+                                                  return true;
+                                              })
+                                        : ReadingsResult {3, why}};
         const std::optional<std::string> output {readings.output(/*erased=*/true)};
         std::optional<std::vector<std::string>> tokens {output ? reading_tokens(*output, cplusplus) : std::nullopt};
         // the front end writes a name that stands in a replacement list with universal character names: one spelling for both
@@ -3089,10 +3434,379 @@ void test_reading_tokens(Checks& c, bool cplusplus)
     std::filesystem::remove_all(dir, ec);
 }
 
+// The directive lines that the front end's reading of a text has, as `line-last_line name(words)`, joined by `; ` (record 0076
+// item 25)
+std::string directives_of(const std::string& text, bool cplusplus)
+{
+    std::vector<std::vector<PpDirective>> readings;
+    std::string why;
+    if (!pp_directives(text, cplusplus, readings, why))
+    {
+        return "unreadable: " + why;
+    }
+    std::string out;
+    for (const PpDirective& d : readings.front())
+    {
+        out +=
+            (out.empty() ? "" : "; ") + std::to_string(d.line) + "-" + std::to_string(d.last_line) + " " + d.name + "(";
+        for (std::size_t k {0U}; k < d.words.size(); ++k)
+        {
+            out += (k == 0U ? "" : " ") + d.words[k];
+        }
+        out += ")";
+    }
+    return out;
+}
+
+void test_pp_directives(Checks& c)
+{
+    auto reads = [&](const std::string& text, const std::string& want, const std::string& what, bool cplusplus = false)
+    {
+        const std::string got {directives_of(text, cplusplus)};
+        c.expect(got == want, "directive lines, " + what + ": " + got);
+    };
+    // the spellings of `#define` that the preprocessor reads alike
+    reads("#define LIM\\\nIT 3\n", "1-2 define(LIMIT 3)", "a splice inside the name");
+    reads("%:define LIMIT 3\n", "1-1 define(LIMIT 3)", "a digraph");
+    reads("/* c */ # /* c */ define /* c */ LIMIT 3\n", "1-1 define(LIMIT 3)", "comments around the words");
+    reads("#def\\\nine LIMIT 3\n", "1-2 define(LIMIT 3)", "a splice inside `define`");
+    reads("/* c\n*/ #define LIMIT 3\n", "2-2 define(LIMIT 3)", "after a comment that began a line earlier");
+    reads("#define \\u0041B 3\n", "1-1 define(AB 3)", "a universal character name in the name");
+    reads("#define A(x) x /* c\n */ + 1\nint a;\n", "1-1 define(A ( x ) x + 1)", "a comment over two lines");
+    reads("#define A 1 // c \\\n d\nint a;\n", "1-2 define(A 1)", "a line comment that goes on");
+    // lines that are no directive
+    reads("/*\n#define N 3\n*/\nint a;\n", "", "in a comment");
+    reads("const char* s = R\"(\n#define N 3\n)\";\n", "", "in a raw string", true);
+    reads("int a = 1 # 2;\n## x\n", "", "a `#` inside a line, a paste at its start");
+    // every other directive line, wherever it stands
+    reads("#if 0\n#define N 3\n#endif\n", "1-1 if(0); 2-2 define(N 3); 3-3 endif()", "in a skipped group");
+    reads("F(1,\n#define N 3\n2)\n", "2-2 define(N 3)", "in a macro's arguments");
+    reads("# 1 \"x\"\n#\n  %: \n", "1-1 1(\"x\"); 2-2 (); 3-3 ()", "a line marker and the null directive");
+    reads("#include <a/*b>\nint x;\n#include <stdio.h> /* c */\n", "1-1 include(<a/*b>); 3-3 include(<stdio.h>)",
+          "a header name opens no comment");
+    reads("#include HDR\n#include_next \"a.h\"\n#import <b>\n",
+          "1-1 include(HDR); 2-2 include_next(\"a.h\"); 3-3 import(<b>)", "the other includes");
+    reads("#if __has_include(<a/*b>)\n#endif\nint x;\n", "1-1 if(__has_include ( <a/*b> )); 2-2 endif()",
+          "a header name of `__has_include`");
+    reads("#pragma once\n#pragma GCC diagnostic ignored \"-Wx\"\n",
+          "1-1 pragma(once); 2-2 pragma(GCC diagnostic ignored \"-Wx\")", "the accepted pragmas");
+
+    // S18's Audit H, B1: the lines of a directive are the narrowest reading, whatever a literal looks like.  A `/*` that a
+    // misread literal shows never widens them, and the directives after it are listed
+    const std::string rest {"DROP(\n#include \"hc.h\"\n) // */\n"};
+    reads("#define U 0'$ /* '\n" + rest, "1-1 define(U 0 '$ /* '); 3-3 include(\"hc.h\")", "`0'$ /*` on a `#define`");
+    reads("#if 0\n#elif 1 0'$ /* '\n#endif\n" + rest,
+          "1-1 if(0); 2-2 elif(1 0 '$ /* '); 3-3 endif(); 5-5 include(\"hc.h\")", "`0'$ /*` on a skipped `#elif`");
+    reads("#if 1 0'$ /* '\n#endif\n" + rest, "1-1 if(1 0 '$ /* '); 2-2 endif(); 4-4 include(\"hc.h\")",
+          "`0'$ /*` on an `#if`");
+    reads("#define U R\"(\" /* )\"\n" + rest, "1-1 define(U R\"(\" /* )\"); 3-3 include(\"hc.h\")",
+          "a raw string on a `#define`", true);
+    reads("#if 0\n#elif 1 R\"(\" /* )\"\n#endif\n" + rest,
+          "1-1 if(0); 2-2 elif(1 R\"(\" /* )\"); 3-3 endif(); 5-5 include(\"hc.h\")",
+          "a raw string on a skipped `#elif`", true);
+    reads("#if 1 R\"(\" /* )\"\n#endif\n" + rest, "1-1 if(1 R\"(\" /* )\"); 2-2 endif(); 4-4 include(\"hc.h\")",
+          "a raw string on an `#if`", true);
+    reads("#if A && \\\n B\n", "1-2 if(A & & B)", "a splice");
+    reads("#if A && \\\r\n B\r\n", "1-2 if(A & & B)", "a splice before a CR LF");
+    reads("#if A && \\ \n B\n", "1-1 if(A & & B)", "a backslash that a blank follows");
+    reads("#if A /* c\n */ && B\n", "1-1 if(A & & B)", "a comment over lines in an `#if`");
+
+    // the lines that only the look-up of the `#include` line and of a macro's name use
+    auto first = [&](const std::string& text)
+    {
+        std::vector<std::vector<PpDirective>> readings;
+        std::string why;
+        pp_directives(text, false, readings, why);
+        return readings.empty() || readings.front().empty() ? PpDirective {} : readings.front().front();
+    };
+    c.eq(first("#include \"a.h\" // c \\\n d\n").include_end_line, 2UL, "include lines: a line comment that goes on");
+    c.eq(first("# /* c\n */ include \"a.h\"\nint x;\n").include_end_line, 2UL,
+         "include lines: a comment before `include`");
+    c.eq(first("#include \\ \n\"a.h\"\n").include_end_line, 2UL, "include lines: a backslash that a blank follows");
+    c.eq(first("#include <a/*b>\nint x;\n").include_end_line, 1UL, "include lines: a header name opens no comment");
+    c.eq(first("# /* c\n */ include HDR\n").include_end_line, 1UL, "include lines: a computed include is narrow");
+    c.eq(first("#include \"a.h\" x /* c\n */\n").include_end_line, 1UL, "include lines: something behind the name");
+    c.eq(first("#define /* c\n */ N 3\n").name_line, 2UL, "the line of a macro's name");
+    c.expect(first("#pragma once /* c\n */\n").line_words == first("#pragma once /* c\n */\n").words,
+             "a pragma's words on its lines: a comment behind them");
+    c.expect(first("#pragma /* c\n */ once\n").line_words != first("#pragma /* c\n */ once\n").words,
+             "a pragma's words on its lines: a comment before them");
+}
+
+// Record 0076 item 25 in the driver's check, end to end: what stands above the last include, and N2 (i), a macro call there, which
+// is exempt only on the lines of an `#if`, `#elif` or `#include` by the narrowest reading
+void test_includes_first(Checks& c)
+{
+    char dir[] {"/tmp/cerastes-selftest-XXXXXX"};
+    if (::mkdtemp(dir) == nullptr)
+    {
+        c.expect(false, "includes first: no temporary directory");
+        return;
+    }
+    const std::string primary {std::string(dir) + "/p.cpp"};
+    const std::string header {std::string(dir) + "/hc.h"};
+    std::ofstream(header) << "int x;\n";
+    const std::string output {"# 1 \"" + primary + "\"\n# 1 \"" + header + "\"\nint x;\n"};
+    // `text` with its header brought in by the include that ends on line `include`, and its one macro call (none where `call` is 0);
+    // the result is the exit code and the lines that are reported
+    auto judged = [&](const std::string& text, unsigned long include, unsigned long call, unsigned long end,
+                      bool cplusplus, const std::vector<IncludeMacroLine>& macros = {})
+    {
+        std::ofstream(primary, std::ios::binary) << text;
+        IncludeFacts facts;
+        facts.collected = true;
+        facts.primary = primary;
+        facts.files.push_back({header, true, include, std::string()});
+        facts.primary_macros = macros;
+        if (call != 0U)
+        {
+            facts.primary_uses.push_back({call, end, true});
+        }
+        const ReadingsResult r {check_includes_first(
+            facts, output + "# " + std::to_string(include + 1UL) + " \"" + primary + "\"\n", primary, {}, cplusplus)};
+        std::string out {std::to_string(r.exit_code)};
+        for (std::size_t at {r.err.find("\", line ")}; at != std::string::npos; at = r.err.find("\", line ", at + 1U))
+        {
+            out += " L" + std::to_string(std::stoul(r.err.substr(at + 8U)));
+        }
+        return out;
+    };
+    auto is = [&](const std::string& got, const std::string& want, const std::string& what)
+    {
+        c.expect(got == want, "includes first, " + what + ": " + got);
+    };
+    const std::string tail {"DROP(\n#include \"hc.h\"\n) // */\n#include \"hc.h\"\n"};
+    is(judged("#define DROP(x)\n#define U R\"(\" /* )\"\n" + tail, 6UL, 3UL, 5UL, true), "2 L3",
+       "a macro call behind a raw string that looks like a comment (C++)");
+    is(judged("#define DROP(x)\n#define U 0'$ /* '\n" + tail, 6UL, 3UL, 5UL, false), "2 L4",
+       "a macro call behind `0'$ /*`, whose readings differ");
+
+    // Re-read H-R: a reading that no compiler has makes a false include entry that holds the include's line
+    const std::string bogus {"#define U 0'$' /* '\n# /*/\n"};
+    const std::string last {"# /* x */ include \"hc.h\"\n"};
+    for (const bool cplusplus : {false, true})
+    {
+        is(judged(bogus + "#define N 4\n" + last, 4UL, 0UL, 0UL, cplusplus), "2 L2",
+           "a `#define` behind a false include entry");
+        is(judged(bogus + "#undef N\n" + last, 4UL, 0UL, 0UL, cplusplus), "2 L2",
+           "an `#undef` behind a false include entry");
+        is(judged("#define DROP(x)\n" + bogus + "DROP(\n" + last + ")\n", 5UL, 4UL, 6UL, cplusplus), "2 L3",
+           "`DROP(` behind a false include entry");
+    }
+    is(judged("#include \"hc.h\"\n#define U 0'$ /* '\n#define V 1\n// */\n", 1UL, 0UL, 0UL, false), "0",
+       "readings that differ below the include only");
+
+    // literals that every reading has alike
+    const std::string literals {"#define BIG 1'000'000\n#if 0\n#error don't\n#endif\n// it's\n/* can't \" */\n"
+                                "#define Q '\\''\n#define R '\"'\n#include \"hc.h\"\n"};
+    is(judged(literals, 9UL, 0UL, 0UL, true), "0", "digit separators, apostrophes and quotes (C++)");
+    is(judged(literals, 9UL, 0UL, 0UL, false), "0", "digit separators, apostrophes and quotes (C)");
+
+    is(judged("#define A(x) x\n#if A(1)\n#endif\n#include \"hc.h\"\n", 4UL, 2UL, 2UL, true), "0",
+       "a macro call that an `#if` evaluates");
+    is(judged("#define A(x) x\n#if 0\n#elif A(1)\n#endif\n#include \"hc.h\"\n", 5UL, 3UL, 3UL, true), "0",
+       "a macro call that an `#elif` evaluates");
+    is(judged("#define A(x) x\n#if 1 && \\\n A(1)\n#endif\n#include \"hc.h\"\n", 5UL, 3UL, 3UL, true), "0",
+       "a macro call on a spliced line of an `#if`");
+    is(judged("#define A(x) x\n#if 1 /* c\n */ && A(1)\n#endif\n#include \"hc.h\"\n", 5UL, 3UL, 3UL, true), "2 L3",
+       "a macro call behind a comment over the lines of an `#if`");
+    is(judged("#define A(x) x\nA(1)\n#include \"hc.h\"\n", 3UL, 2UL, 2UL, true), "2 L2", "a macro call in the text");
+    is(judged("#define A(x) x\n#define B A(1)\n#include \"hc.h\"\n", 3UL, 2UL, 2UL, true), "2 L2",
+       "a macro call on a `#define` line");
+    is(judged("#pragma pack(1)\n# /* c\n */ include \"hc.h\"\n", 3UL, 0UL, 0UL, true), "2 L1",
+       "a directive above an include that goes over lines");
+    is(judged("#include \"hc.h\" \\\n \\\n\n", 2UL, 0UL, 0UL, false), "2 L1",
+       "an include whose lines the scan and the front end count differently");
+    // the cross-check: every `#define` and `#undef` of the front end by line, kind and name
+    const std::string defines {"#define ZQ 1\n#include \"hc.h\"\n"};
+    is(judged(defines, 2UL, 0UL, 0UL, false, {{1UL, "ZQ", false}}), "0", "the scan reads the `#define` of the records");
+    is(judged(defines, 2UL, 0UL, 0UL, false, {{1UL, "ZR", false}}), "3", "another name than the records'");
+    is(judged(defines, 2UL, 0UL, 0UL, false, {{1UL, "ZQ", true}}), "3", "another kind than the records'");
+    std::error_code ec;
+    std::filesystem::remove_all(dir, ec);
+}
+
+// What the annotated reading shows of the includes (record 0076 items 25 and 26): `p.c` is the primary file, `*.h` a user header and
+// `s` a protected file
+void test_include_stream(Checks& c)
+{
+    auto kind = [](const std::string& name) -> std::optional<IncludeKind>
+    {
+        if (name == "p.c")
+        {
+            return IncludeKind::primary;
+        }
+        if (name == "s")
+        {
+            return IncludeKind::protected_file;
+        }
+        if (name.size() > 2U && name.compare(name.size() - 2U, 2U, ".h") == 0)
+        {
+            return IncludeKind::user_header;
+        }
+        return std::nullopt;
+    };
+    const std::string p {"# 1 \"p.c\"\n"};
+    // `header` entered from line 1 of p.c, `rest` behind it
+    auto at_two = [&](const std::string& header, const std::string& rest)
+    {
+        return p + "# 1 \"a.h\"\n" + header + "# 2 \"p.c\"\n" + rest;
+    };
+    auto read = [&](const std::string& text)
+    {
+        const std::optional<IncludeStream> s {include_stream(text, false, kind)};
+        if (!s)
+        {
+            return std::string("none");
+        }
+        std::string out {"return " + std::to_string(s->return_line) + " own " + std::to_string(s->own_line)};
+        out += s->unfinished ? " unfinished" : "";
+        out += s->continued ? " continued" : "";
+        for (const std::string& f : s->hash_files)
+        {
+            out += " #" + f;
+        }
+        return out;
+    };
+    auto is = [&](const std::string& text, const std::string& want, const std::string& what)
+    {
+        const std::string got {read(text)};
+        c.expect(got == want, "include stream, " + what + ": " + got);
+    };
+    is(p + "int x;\n", "return 0 own 0", "no include");
+    is(p + "# 1 \"s\"\nint y;\n# 2 \"p.c\"\nint x;\n", "return 0 own 0", "a protected file only");
+    is(at_two("int y;\n", "int x;\n"), "return 2 own 0", "a header, then own text");
+    is(p + "int x;\n# 1 \"a.h\"\nint y;\n# 3 \"p.c\"\n", "return 3 own 1", "own text above");
+    is(p + "# 1 \"s\"\n# 1 \"a.h\"\nint y;\n# 2 \"s\"\nint z;\n# 2 \"p.c\"\n", "return 2 own 0",
+       "a user header through a protected one");
+    is(at_two("", ""), "return 2 own 0", "an empty header");
+    is(at_two("#pragma x\nint y;\n#pragma y\n", ""), "return 2 own 0", "pragma lines end nothing");
+    // item 26, N3: a header ends what it begins
+    is(at_two("int y =\n", "3;\n"), "return 2 own 0 unfinished", "no `;` at the header's end");
+    is(at_two("int y[\n", "3];\n"), "return 2 own 0 unfinished", "an open bracket");
+    is(at_two("void f(int x);\n)\n;\n", ""), "return 2 own 0 unfinished", "a bracket too many");
+    is(at_two("struct s <% int a;\n", "%>;\n"), "return 2 own 0 unfinished", "an open digraph");
+    is(at_two("struct s <% int a[ } ;\n", ""), "return 2 own 0 unfinished", "brackets crossed");
+    is(at_two("namespace n <% int a; %>\n", ""), "return 2 own 0", "a `%>` at the end of the unit");
+    is(at_two("void f() { }\n", "int x;\n"), "return 2 own 0", "`}` then a name");
+    is(at_two("void f() { }\n", "[[gnu::unused]] int x;\n"), "return 2 own 0", "`}` then `[[`");
+    is(at_two("void f() { }\n", ""), "return 2 own 0", "`}` then nothing");
+    for (const char* rest :
+         {";\n", "* x;\n", "+ 2;\n", ".a;\n", "::x = 1;\n", "[1];\n", "and 1;\n", "(1);\n", "\"s\";\n"})
+    {
+        is(at_two("int n = sizeof (char){ 0 }\n", rest), "return 2 own 0 continued", std::string("`}` then ") + rest);
+    }
+    // N2: a `#` inside a line is where a marker went that a call over the end of a file put there
+    is(p + "# 1 \"a.h\"\nint cap ( void ) # 2 \"p.c\"\nint x;\n", "return 0 own 0 #a.h", "a marker inside a line");
+    is(p + "# 1 \"a.h\"\nint y;\n# 2 \"p.c\"\nint x # y;\n", "return 0 own 0 #p.c", "a `#` in the primary file");
+    // markers that cannot be followed
+    is(p + "# 1 \"a.h\"\nint y;\n", "none", "a file never left");
+    is(p + "# 5 \"a.h\"\nint y;\n", "none", "a return to a file not entered");
+    is(p + "# 1 \"b.x\"\n# 2 \"p.c\"\n", "none", "a file that `kind` knows not");
+}
+
+// ---- 0083 items 1 and 2: the table of C++ libraries and --stdlib= ----------------------------------------
+
+void test_cxx_libraries(Checks& c)
+{
+    using cxx::Choice;
+    using cxx::Library;
+    // Tables of fixed rows: one with libc++ only (macOS), one with three values.
+    const std::vector<Library> one {{"libc++", "libc++", 21, {"/a/v1"}, {"/a/v1", "/usr/include"}}};
+    const std::vector<Library> three {one.front(),
+                                      {"libstdc++", "libstdc++", 16, {"/a/16"}, {"/a/16", "/usr/include"}},
+                                      {"libstdc++-15", "libstdc++", 15, {"/a/15"}, {"/a/15", "/usr/include"}}};
+    auto refuses = [&c](const std::vector<std::string>& given, bool c_mode, const std::vector<Library>& table,
+                        const std::string& text, const std::string& what)
+    {
+        const Choice r {cxx::choose_library(given, c_mode, table)};
+        c.expect(r.library == nullptr && r.refusal.find(text) != std::string::npos, "--stdlib= refused: " + what);
+    };
+    refuses({"libc++", "libc++"}, false, three, "given twice", "twice, the same value");
+    refuses({"libstdc++", "libc++"}, false, three, "given twice", "twice, two values");
+    refuses({"libc++"}, true, three, "for C++ programs only", "a C program");
+    refuses({"libstdc++"}, true, one, "for C++ programs only", "a C program, a library without a row");
+    const std::string list {"installed: libc++, libstdc++, libstdc++-15 (default libc++"};
+    refuses({"msvc"}, false, three, list, "another word");
+    refuses({""}, false, three, list, "no value");
+    refuses({"libstdc++-99"}, false, three, list, "a version without a row");
+    refuses({"libc++-21"}, false, three, list, "a version of libc++");
+    refuses({"libstdc++"}, false, one, "installed: libc++ (default libc++", "libstdc++ on macOS");
+    refuses({"libstdc++-16"}, false, one, "installed: libc++ (default libc++", "a libstdc++ version on macOS");
+
+    const Choice none {cxx::choose_library({}, false, three)};
+    c.expect(none.refusal.empty() && none.library == &three.front(), "without --stdlib= the first row is read");
+    c.expect(cxx::choose_library({}, true, three).refusal.empty(), "without --stdlib= a C program is accepted");
+    for (const Library& l : three)
+    {
+        const Choice r {cxx::choose_library({l.value}, false, three)};
+        c.expect(r.refusal.empty() && r.library == &l, "--stdlib=" + l.value + " reads its row");
+    }
+    c.eq(cxx::system_includes_of(false, three[1U], {"/usr/include"}), three[1U].sys_includes,
+         "the C++ search list is the chosen row's");
+    c.eq(cxx::system_includes_of(true, three[1U], {"/c"}), std::vector<std::string> {"/c"},
+         "the C search list does not follow the row");
+    c.eq(cxx::versions_line(three),
+         std::string("C++ libraries (--stdlib=): libc++ (libc++ 21, default), libstdc++ (libstdc++ 16), "
+                     "libstdc++-15 (libstdc++ 15)"),
+         "the line of --version");
+
+    // The compiled table of this installation.
+    std::vector<std::string> c_list;
+    {
+        std::istringstream in(CERASTES_TOOL_C_SYS_INCLUDES);
+        for (std::string d; std::getline(in, d, ':');)
+        {
+            if (!d.empty())
+            {
+                c_list.push_back(d);
+            }
+        }
+    }
+    const std::vector<Library>& table {cxx::libraries()};
+    c.expect(!table.empty() && table.front().value == "libc++", "the default row is libc++ (decision 0083, part T)");
+    std::vector<std::string> values;
+    for (const Library& l : table)
+    {
+        const std::string what {"the row " + l.value};
+        const Choice r {cxx::choose_library({l.value}, false, table)};
+        c.expect(r.refusal.empty() && r.library == &l, what + ": --stdlib= chooses it");
+        c.expect(std::find(values.begin(), values.end(), l.value) == values.end(), what + ": the value stands once");
+        values.push_back(l.value);
+        c.expect(l.major > 0 && (l.name == "libc++" || l.name == "libstdc++") && l.value.rfind(l.name, 0U) == 0U,
+                 what + ": name and major");
+        std::vector<std::string> whole {l.directories};
+        whole.insert(whole.end(), c_list.begin(), c_list.end());
+        c.expect(!l.directories.empty() && l.sys_includes == whole, what + ": its directories, then the C list");
+        if (l.directories.empty())
+        {
+            continue;
+        }
+        const std::string header {l.directories.front() + "/cstddef"};
+        const std::vector<std::string> dirs {system_directories(l.sys_includes, {}, {})};
+        c.expect(fs::exists(header) && is_system_file(dirs, "", header),
+                 what + ": its <cstddef> is a system file of a run that reads it");
+    }
+    // The system directories follow the row: the libc++ headers are not system files of a run that reads libstdc++.
+    for (const Library& a : table)
+    {
+        for (const Library& b : table)
+        {
+            if (a.name == "libc++" && b.name == "libstdc++" && !a.directories.empty())
+            {
+                const std::vector<std::string> dirs {system_directories(b.sys_includes, {}, {})};
+                c.expect(!is_system_file(dirs, "", a.directories.front() + "/cstddef"),
+                         "the system directories follow the row: libc++'s <cstddef> under " + b.value);
+            }
+        }
+    }
+}
+
 int run_selftest(const SiliconTools& tools)
 {
     Checks c;
     test_paths(c);
+    test_cxx_libraries(c);
     test_directive_classifier(c);
     test_config_macros(c);
     test_ambiguous_source_text(c);
@@ -3100,8 +3814,12 @@ int run_selftest(const SiliconTools& tools)
     test_pragma_list(c);
     test_pragma_listing(c);
     test_two_readings(c);
+    test_user_first(c);
     test_pragma_operators(c);
     test_evaluation_modes(c);
+    test_pp_directives(c);
+    test_include_stream(c);
+    test_includes_first(c);
     test_reading_tokens(c, /*cplusplus=*/false);
     test_reading_tokens(c, /*cplusplus=*/true);
     test_silicon_output(c);

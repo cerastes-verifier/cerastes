@@ -1254,6 +1254,43 @@ const Expr* Builder::str_len(const Expr* formal, Type size_t_type, SrcLoc loc)
     return e;
 }
 
+const Expr* Builder::str_result(const Expr* result, const Expr* formal, SrcLoc loc)
+{
+    if (result == nullptr || result->kind != Expr::Kind::Result || formal == nullptr ||
+        formal->kind != Expr::Kind::Formal || !result->type.is_ptr() || !(result->type == formal->type))
+    {
+        throw std::logic_error("Builder::str_result: the operands are a Result and a Formal of one pointer type "
+                               "(record 0078 item 12)");
+    }
+    Expr* e {fresh(p_, Expr::Kind::StrResult, Type::bool_type(), std::move(loc))};
+    e->a = result;
+    e->b = formal;
+    if (!result->c_text.empty())
+    {
+        e->c_text = "cerastes_string(" + result->c_text + ")";
+    }
+    return e;
+}
+
+const Expr* Builder::str_rest(const Expr* result, const Expr* formal, Type size_t_type, SrcLoc loc)
+{
+    if (result == nullptr || result->kind != Expr::Kind::Result || formal == nullptr ||
+        formal->kind != Expr::Kind::Formal || !result->type.is_ptr() || !(result->type == formal->type) ||
+        !size_t_type.is_int())
+    {
+        throw std::logic_error("Builder::str_rest: the operands are a Result and a Formal of one pointer type and "
+                               "the type an integer type (record 0078 item 12)");
+    }
+    Expr* e {fresh(p_, Expr::Kind::StrRest, size_t_type, std::move(loc))};
+    e->a = result;
+    e->b = formal;
+    if (!result->c_text.empty())
+    {
+        e->c_text = "cerastes_strlen(" + result->c_text + ")";
+    }
+    return e;
+}
+
 const Expr* Builder::string_atom(AtomKind kind, const Expr* formal, Type size_t_type, int amount, SrcLoc loc)
 {
     if (!is_range_atom(kind))
@@ -2094,6 +2131,20 @@ const Stmt* Builder::unfold_stmt(const Expr* instance, SrcLoc loc, bool inserted
     return s;
 }
 
+const Stmt* Builder::chain_unfold_stmt(const Expr* instance, SrcLoc loc, const Expr* when, int extent, bool head_only)
+{
+    Stmt* s {fresh_stmt(p_, Stmt::Kind::Unfold, std::move(loc))};
+    s->expr = instance;
+    s->inserted = true;
+    if (when != nullptr)
+    {
+        s->when = when;
+        s->when_extent = extent;
+        s->when_head_only = head_only;
+    }
+    return s;
+}
+
 const Stmt* Builder::ghost_decl(const Var* v, const Expr* init, SrcLoc loc)
 {
     Stmt* s {fresh_stmt(p_, Stmt::Kind::GhostDecl, std::move(loc))};
@@ -2539,6 +2590,11 @@ bool same_pure_expr(const Expr& a, const Expr& b)
         case Expr::Kind::StrLen:
             return a.a != nullptr && b.a != nullptr && a.a->kind == Expr::Kind::Formal &&
                    b.a->kind == Expr::Kind::Formal && a.a->index == b.a->index;
+        // record 0078 item 12: the result is one value of the clause; the parameter says which string
+        case Expr::Kind::StrResult:
+        case Expr::Kind::StrRest:
+            return a.b != nullptr && b.b != nullptr && a.b->kind == Expr::Kind::Formal &&
+                   b.b->kind == Expr::Kind::Formal && a.b->index == b.b->index;
         case Expr::Kind::Unary:
             return a.uop == b.uop && same_pure_operand(a.a, b.a);
         case Expr::Kind::Binary:
@@ -4147,6 +4203,269 @@ bool declared_around(const Stmt* s, const Stmt& target, const std::set<int>& jum
     return false;
 }
 } // namespace
+
+// ---- the condition in front of a chain's inserted `unfold` (record 0073 item 19) --------------------------------------------
+
+namespace {
+
+const Expr* past_report(const Expr* e)
+{
+    while (e != nullptr && e->kind == Expr::Kind::ReportAt)
+    {
+        e = e->a;
+    }
+    return e;
+}
+
+bool no_operand(const Expr& e)
+{
+    return e.a == nullptr && e.b == nullptr && e.c == nullptr && e.args.empty();
+}
+
+bool one_operand(const Expr& e)
+{
+    return e.a != nullptr && e.b == nullptr && e.c == nullptr && e.args.empty();
+}
+
+// A local that the lowering reads as one Viper local of the method, of a scalar type (vir.h, chain_condition)
+bool plain_local(const Expr& e)
+{
+    const Var* v {e.var};
+    return e.kind == Expr::Kind::Local && v != nullptr && no_operand(e) &&
+           (e.type.is_bool() || e.type.is_int() || e.type.is_ptr()) && e.type == v->type && !v->address_taken &&
+           !v->owning && !v->ref_to_uninit && !v->compound_literal && !v->frozen && !v->zero_filled;
+}
+
+// an integer type with a range: no pointer to a function (record 0076)
+bool ranged(const Type& t)
+{
+    return t.is_int() && t.int_type != nullptr && !t.int_type->is_fn;
+}
+
+bool in_type(const std::string& v, const Type& t)
+{
+    return ranged(t) && dec::valid(v) && dec::in_range(v, dec::range_of(*t.int_type));
+}
+
+// The value of `e` when it is an integer constant in the range of its type, or the negation of one with the result in that range
+std::optional<std::string> int_constant(const Expr& e)
+{
+    const Expr* x {past_report(&e)};
+    if (x == nullptr)
+    {
+        return std::nullopt;
+    }
+    if (x->kind == Expr::Kind::Const && no_operand(*x) && in_type(x->value, x->type))
+    {
+        return x->value;
+    }
+    if (x->kind == Expr::Kind::Unary && x->uop == UnaryOp::Neg && one_operand(*x))
+    {
+        const Expr* a {past_report(x->a)};
+        if (a != nullptr && a->kind == Expr::Kind::Const && no_operand(*a) && a->type == x->type &&
+            in_type(a->value, a->type))
+        {
+            std::string n {dec::neg(a->value)};
+            if (in_type(n, x->type))
+            {
+                return n;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+// An integer term (vir.h, chain_condition): no obligation, no memory
+bool condition_int(const Expr& e)
+{
+    const Expr* x {past_report(&e)};
+    if (x == nullptr || !x->type.is_int() || x->type.int_type == nullptr)
+    {
+        return false;
+    }
+    if (int_constant(*x))
+    {
+        return true;
+    }
+    if (x->kind == Expr::Kind::Local)
+    {
+        return plain_local(*x);
+    }
+    if (x->kind != Expr::Kind::Convert || !one_operand(*x) || !ranged(x->type) || !ranged(x->a->type))
+    {
+        return false;
+    }
+    // the rule by which the lowering writes no `conversion` row
+    if (dec::value_preserving(*x->type.int_type, *x->a->type.int_type))
+    {
+        return condition_int(*x->a);
+    }
+    const std::optional<std::string> value {int_constant(*x->a)};
+    return value && in_type(*value, x->type);
+}
+
+bool pointer_against_null(const Expr& p, const Expr& n)
+{
+    return p.type.is_ptr() && n.type.is_ptr() && plain_local(p) && n.kind == Expr::Kind::Null && no_operand(n);
+}
+
+} // namespace
+
+bool chain_condition(const Expr& e)
+{
+    const Expr* x {past_report(&e)};
+    if (x == nullptr || !x->type.is_bool())
+    {
+        return false;
+    }
+    switch (x->kind)
+    {
+        case Expr::Kind::Const:
+            return no_operand(*x) && (x->value == "true" || x->value == "false");
+        case Expr::Kind::Local:
+            return plain_local(*x);
+        case Expr::Kind::Unary:
+            return x->uop == UnaryOp::Not && one_operand(*x) && chain_condition(*x->a);
+        case Expr::Kind::ToBool:
+        {
+            const Expr* a {one_operand(*x) ? past_report(x->a) : nullptr};
+            if (a == nullptr)
+            {
+                return false;
+            }
+            if (a->type.is_ptr())
+            {
+                return plain_local(*a);
+            }
+            if (a->kind == Expr::Kind::BoolToInt)
+            {
+                return one_operand(*a) && chain_condition(*a->a);
+            }
+            return condition_int(*a);
+        }
+        case Expr::Kind::Binary:
+            break;
+        default:
+            return false;
+    }
+    if (x->a == nullptr || x->b == nullptr || x->c != nullptr || !x->args.empty())
+    {
+        return false;
+    }
+    const Expr* l {past_report(x->a)};
+    const Expr* r {past_report(x->b)};
+    if (l == nullptr || r == nullptr)
+    {
+        return false;
+    }
+    switch (x->bop)
+    {
+        case BinaryOp::LAnd:
+        case BinaryOp::LOr:
+            return chain_condition(*l) && chain_condition(*r);
+        case BinaryOp::Lt:
+        case BinaryOp::Le:
+        case BinaryOp::Gt:
+        case BinaryOp::Ge:
+            return l->type == r->type && condition_int(*l) && condition_int(*r);
+        case BinaryOp::Eq:
+        case BinaryOp::Ne:
+            break;
+        default:
+            return false;
+    }
+    if (l->type.is_ptr() || r->type.is_ptr())
+    {
+        return pointer_against_null(*l, *r) || pointer_against_null(*r, *l);
+    }
+    if (l->type.is_bool() && r->type.is_bool())
+    {
+        return chain_condition(*l) && chain_condition(*r);
+    }
+    // two truth values as `int`s are equal iff the truth values are
+    if (l->kind == Expr::Kind::BoolToInt && r->kind == Expr::Kind::BoolToInt)
+    {
+        return one_operand(*l) && one_operand(*r) && chain_condition(*l->a) && chain_condition(*r->a);
+    }
+    return l->type == r->type && condition_int(*l) && condition_int(*r);
+}
+
+bool stmt_writes(const Stmt& s, const Var* v, bool head_only)
+{
+    bool found {false};
+    const auto assigned = [&](const Expr& e)
+    {
+        if (e.kind == Expr::Kind::AssignE && e.var == v)
+        {
+            found = true;
+        }
+    };
+    if (head_only && (s.kind == Stmt::Kind::If || s.kind == Stmt::Kind::Switch))
+    {
+        each_expr(s.expr, assigned);
+        return found;
+    }
+    each_stmt(&s,
+              [&](const Stmt& x)
+              {
+                  if ((x.kind == Stmt::Kind::Decl || x.kind == Stmt::Kind::Assign || x.kind == Stmt::Kind::GhostDecl ||
+                       x.kind == Stmt::Kind::GhostAssign) &&
+                      x.var == v)
+                  {
+                      found = true;
+                  }
+              });
+    each_stmt_expr(&s, assigned);
+    return found;
+}
+
+void condition_locals(const Expr& e, std::vector<const Var*>& out)
+{
+    each_expr(&e,
+              [&](const Expr& x)
+              {
+                  if (x.kind == Expr::Kind::Local && x.var != nullptr &&
+                      std::find(out.begin(), out.end(), x.var) == out.end())
+                  {
+                      out.push_back(x.var);
+                  }
+              });
+}
+
+bool holds_written_fold(const Stmt* body)
+{
+    bool found {false};
+    each_stmt(body,
+              [&](const Stmt& s)
+              {
+                  if ((s.kind == Stmt::Kind::Fold || s.kind == Stmt::Kind::Unfold) && !s.inserted &&
+                      s.expr != nullptr && s.expr->kind == Expr::Kind::Instance && s.expr->callee != nullptr &&
+                      is_list_predicate(*s.expr->callee))
+                  {
+                      found = true;
+                  }
+              });
+    return found;
+}
+
+void Builder::settle_chain_conditions(const Function* f)
+{
+    if (f == nullptr || holds_written_fold(f->body))
+    {
+        return;
+    }
+    each_stmt(f->body,
+              [](const Stmt& s)
+              {
+                  if (s.kind == Stmt::Kind::Unfold && s.inserted)
+                  {
+                      Stmt& x {const_cast<Stmt&>(s)};
+                      x.when = nullptr;
+                      x.when_extent = 0;
+                      x.when_head_only = false;
+                  }
+              });
+}
 
 std::set<int> place_argument_locals(const Function& f)
 {

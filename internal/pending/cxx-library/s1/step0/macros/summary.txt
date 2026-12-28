@@ -1,0 +1,35 @@
+closed list: 223 names
+== fe.s16: 118 units; 24 (name, category) rows; 22 unlisted names; own names 0; unparsed lines 0
+   only fe                              listed   2  unlisted   1
+   only gxx                             listed   0  unlisted   2
+   other text, gxx alone                listed   0  unlisted  19
+== fev.s16: 38 units; 6 (name, category) rows; 3 unlisted names; own names 38; unparsed lines 0
+   only fe                              listed   2  unlisted   1
+   only gxx                             listed   0  unlisted   2
+   other text, gxx alone                listed   0  unlisted   1
+== fe.s15: 112 units; 24 (name, category) rows; 22 unlisted names; own names 0; unparsed lines 0
+   only fe                              listed   2  unlisted   1
+   only gxx                             listed   0  unlisted   2
+   other text, gxx alone                listed   0  unlisted  19
+== fev.s15: 38 units; 19 (name, category) rows; 16 unlisted names; own names 38; unparsed lines 0
+   only fe                              listed   2  unlisted   1
+   only gxx                             listed   0  unlisted   2
+   other text, gxx alone                listed   0  unlisted  14
+== fe.s14: 110 units; 38 (name, category) rows; 36 unlisted names; own names 0; unparsed lines 0
+   only fe                              listed   2  unlisted   0
+   only gxx                             listed   0  unlisted  17
+   other text, gxx alone                listed   0  unlisted  19
+== fev.s14: 38 units; 34 (name, category) rows; 31 unlisted names; own names 38; unparsed lines 0
+   only fe                              listed   2  unlisted   1
+   only gxx                             listed   0  unlisted  17
+   other text, gxx alone                listed   0  unlisted  14
+== fe.libcxx: 108 units; 2 (name, category) rows; 0 unlisted names; own names 0; unparsed lines 0
+   only fe                              listed   2  unlisted   0
+== fev.libcxx: 70 units; 3 (name, category) rows; 1 unlisted names; own names 38; unparsed lines 0
+   only fe                              listed   2  unlisted   1
+== fe: s15 against s16: 112 units; names present after a header only with s15: 738 (after no header of s16: 384); only with s16: 257 (after no header of s15: 2); other text: 1
+== clang: s15 against s16: 112 units; names present after a header only with s15: 738 (after no header of s16: 384); only with s16: 257 (after no header of s15: 2); other text: 1
+== gxx: s15 against s16: 112 units; names present after a header only with s15: 738 (after no header of s16: 384); only with s16: 257 (after no header of s15: 2); other text: 1
+== fe: s14 against s16: 110 units; names present after a header only with s14: 713 (after no header of s16: 370); only with s16: 284 (after no header of s14: 44); other text: 43
+== clang: s14 against s16: 110 units; names present after a header only with s14: 713 (after no header of s16: 370); only with s16: 283 (after no header of s14: 43); other text: 43
+== gxx: s14 against s16: 110 units; names present after a header only with s14: 713 (after no header of s16: 370); only with s16: 268 (after no header of s14: 28); other text: 43

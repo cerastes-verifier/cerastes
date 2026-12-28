@@ -1,0 +1,108 @@
+--- a/src/backend/encode.cpp
++++ b/src/backend/encode.cpp
+@@ -1694,20 +1694,55 @@
+     // an element that is not a scalar).
+     // A `const` array type of a shape const_array_shape accepts is read here (record 0078 item 7): there is no object behind the type, and each object of it is
+     // decided at its own declaration (const_array_gate, const_element_struct_reason).
+-    std::string array_type_reason(a_type_ptr type)
++    std::string array_type_reason(a_type_ptr type, bool size_operand = false)
+     {
+         std::string why {array_typedef_reason(type)};
+         if (!why.empty())
+         {
+             return why;
+         }
++        // record 0084 C3: a count with no written bound passes where the program's own initializer gave it, never a string of the compiler's (the operand of
++        // `sizeof` is left to the last gate)
+         const bool const_ok {(f_get_type_qualifiers(type, FALSE) & (TQ_CONST | TQ_VOLATILE | TQ_C11_ATOMIC)) ==
+                                  TQ_CONST &&
+-                             const_array_shape(type) == ConstShape::accepted};
++                             const_array_shape(type) == ConstShape::accepted &&
++                             (size_operand || unwritten_array(type) == nullptr)};
+         const VType r {array_vtype(type, true, true, DepthSite::Local, const_ok)};
+         return r.ok ? std::string() : r.name;
+     }
+ 
++    // Record 0084 C3 (i): whether the count of the array type `t`, which has no written bound, is that of an initializer of the program: `__typeof__` or `decltype`
++    // of a `const` array whose own initializer counts it (no function-name variable, no string of the compiler's, no other expression).
++    static bool counted_by_program(a_type_ptr t, int depth = 0)
++    {
++        for (int guard {0}; t != nullptr && t->kind == tk_typeref && guard < 64 && depth < 16;
++             ++guard, t = t->variant.typeref.type)
++        {
++            if (!is_typeref_kind(t, trk_is_typeof_with_expression) && !is_typeref_kind(t, trk_is_decltype))
++            {
++                continue;
++            }
++            an_expr_node_ptr x {decltype_arg(t)};
++            while (x != nullptr && x->kind == enk_operation &&
++                   (x->variant.operation.kind == eok_parens || x->variant.operation.kind == eok_lvalue_adjust))
++            {
++                x = x->variant.operation.operands;
++            }
++            if (x == nullptr || x->kind != enk_variable)
++            {
++                return false;
++            }
++            a_variable_ptr v {x->variant.variable.ptr};
++            if (v == nullptr || is_function_name_variable(v) || !is_const_array_any_depth(v) ||
++                v->source_corresp.decl_position.seq == 0U || !in_verified_file(v->source_corresp.decl_position))
++            {
++                return false;
++            }
++            return counted_by_initializer(v) || counted_by_program(v->declared_type, depth + 1);
++        }
++        return false;
++    }
++
+     // The typedef half of array_type_reason: the typeref chain of an array type and the files its named typedefs are declared in.
+     std::string array_typedef_reason(a_type_ptr type)
+     {
+@@ -19849,7 +19884,7 @@
+             skip_typerefs(t)->kind == tk_array)
+         {
+             note_typedef_uses(t);
+-            const std::string arr_why {array_type_reason(t)};
++            const std::string arr_why {array_type_reason(t, true)};
+             if (!arr_why.empty())
+             {
+                 reject(Diag::unsupported_type, at,
+@@ -25135,6 +25170,10 @@
+     // An array type with a count and no written bound, through typedefs; null for any other type.
+     static a_type_ptr unwritten_array(a_type_ptr t)
+     {
++        if (counted_by_program(t))
++        {
++            return nullptr;
++        }
+         t = t != nullptr ? skip_typerefs(t) : nullptr;
+         if (t == nullptr || t->kind != tk_array || t->variant.array.is_vla || t->variant.array.is_variable_size_array ||
+             t->variant.array.is_template_dependent_size_array || t->variant.array.bound_constant != nullptr ||
+@@ -25679,7 +25718,8 @@
+                 {
+                     return gate_->name_arguments.count(e) != 0U; // (iv)
+                 }
+-                return unwritten_array(v->type) == nullptr || counted_by_initializer(v);
++                return unwritten_array(v->type) == nullptr || counted_by_initializer(v) ||
++                       counted_by_program(v->declared_type);
+             }
+             case enk_constant:
+             {
+@@ -25884,7 +25924,7 @@
+                 }
+                 if (unwritten_array(v->type) != nullptr)
+                 {
+-                    if (!counted_by_initializer(v))
++                    if (!counted_by_initializer(v) && !counted_by_program(v->declared_type))
+                     {
+                         gate_finding(nullptr, g.here, kLengthNotWritten);
+                     }
+@@ -26122,7 +26162,7 @@
+                 {
+                     gate_finding(nullptr, g.here, kTemplateArgumentNotKept);
+                 }
+-                if (t->variant.typeref.kind != trk_none || t->source_corresp.name != nullptr)
++                if ((t->variant.typeref.kind != trk_none || t->source_corresp.name != nullptr) && !counted_by_program(t))
+                 {
+                     gate_named_type(t->variant.typeref.type);
+                 }

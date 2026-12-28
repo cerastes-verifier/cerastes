@@ -1,0 +1,33 @@
+The ownership proof of 67c4f6525e again, 2026-12-28T03:35:40Z: base = S/base (7069d73016 = f7956220ce + S18 session 1), s18 = S/pu2 (Commit 3's snapshot u2), kw = half B rebuilt from 257d7f9823 (S/pkw), e3 = M4.5e3's o2-v0 (its Commits 3 AND 4).
+== vpr
+files 37426 as their owner: base 36936, e3 144, kw 148, s18 186 | not so: 16
+  not base's (absent there): tests/memory/negative/forall_struct_check_second_read.c [4]
+  not base's (absent there): tests/memory/negative/forall_struct_loop_binder_free_unwritten.c [4]
+  not base's (absent there): tests/memory/negative/forall_struct_reads_apart.c [4]
+  not base's (absent there): tests/memory/own_via_cond_unfold_only.c [4]
+== st
+files 11876 as their owner: base 11734, e3 102, s18 40 | not so: 44
+  not e3's (absent in the joined tree): fqm_old_alone [2]
+  not e3's (absent in the joined tree): fqm_old_alone_past [2]
+  not e3's (absent in the joined tree): fqm_old_bool [2]
+  not e3's (absent in the joined tree): fqm_old_bool_written [2]
+  not e3's (absent in the joined tree): fqm_old_current_claim [2]
+  not e3's (absent in the joined tree): fqm_old_entry [2]
+  not e3's (absent in the joined tree): fqm_old_identity [2]
+  not e3's (absent in the joined tree): fqm_old_initialized [2]
+  not e3's (absent in the joined tree): fqm_old_keep [2]
+  not e3's (absent in the joined tree): fqm_old_keep_written [2]
+  not e3's (absent in the joined tree): fqm_old_keep_written_alias [2]
+  not e3's (absent in the joined tree): fqm_old_keep_written_leaves [2]
+  not e3's (absent in the joined tree): fqm_old_nested [2]
+  not e3's (absent in the joined tree): fqm_old_nested_written [2]
+  not e3's (absent in the joined tree): fqm_old_offset [2]
+  not e3's (absent in the joined tree): fqm_old_offset_outside [2]
+  not e3's (absent in the joined tree): fqm_old_sibling [2]
+  not e3's (absent in the joined tree): fqm_old_sibling_nofact [2]
+  not e3's (absent in the joined tree): fqm_old_two_types [2]
+  not e3's (absent in the joined tree): fqm_old_two_types_outside [2]
+  not e3's (absent in the joined tree): fqm_old_two_types_written [2]
+  not e3's (absent in the joined tree): fqm_old_uninitialized [2]
+How the exceptions read: the 16 Viper files are of four tests made after the sides' outputs; the 44 self-test names are cases of M4.5e3's Commit 4 (in o2-v0,
+not in the joined tree).

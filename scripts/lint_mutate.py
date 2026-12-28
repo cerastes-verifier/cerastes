@@ -78,6 +78,9 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   The classes of record 0073 item 18 (the inserted `unfold` over a chain of links; contracts scope, over the bodies):
   chain-head-conjunct        one conjunct of the head of a chain's block dropped, or two neighbours exchanged
   chain-unfold-other-path    the block's `unfold` over another path than its head's: the path a step shorter, the root variable, another member, a step longer
+  chain-condition            record 0073 item 19, the condition in front of `r != null`: replaced by a form outside the grammar (a field read, a `perm`, an application, a `t__N`, a `v_` name that the method has not), moved behind the root's
+                             conjunct, stated twice, put on a variable's block, or a condition of the grammar put on a chain's block before a kept walk's test (the condition of a block that has none is
+                             `!(r == null)`)
 
   The classes of record 0076 (M4.7 Part A, the two methods of a function type; both scopes):
   fnptr-ext-ensures-changed  an `ensures` of the trusted method `fnptr_ext_<k>` replaced by `ensures false`, or dropped
@@ -357,6 +360,9 @@ two binders, over a leaf of an element, or over a `bool`, enumeration or pointer
   ro-arr-ghost-value         a definition check assuming a value of an element's ghost
   ro-arr-tie-changed         a definition check's tie of two ghosts of an element between two other ghosts, or under another condition
   ro-arr-tie-index           the condition `(A == B)` of such a tie: B's address the first ghost's (a wrong index), its index spelled again as arithmetic, `!=`, or `true` (Audit AL S1)
+  ro-arr-keep-condition      a definition check's keep row `(C) ==> (h_post == h_pre)` moved onto another element's ghost, its pointer's range widened, or its guard negated (Audit AL2 F1)
+  ro-arr-hvq-tie             a definition check's tie `hvq_..(i) == h` of a quantified ghost to another element's ghost, or at another index (Audit AL2 F2)
+  ro-arr-ghost-exchange      two tied element ghosts, one kept or with a quantified ghost, exchanged in every `requires` row of a definition check (Audit L1 S1)
   ro-arr-lend-term           the bound of a term a lend or a snapshot subtracts for a held element
   ro-arr-body-member         a body naming a cell of an element by another member index
 (A clause that reads `L.v_T` is a user's `*&K` as much as the lowering's.  `ro-clause-value-added` covers a scalar block and a structure's leaf in a holder's `requires` only, where the lint refuses a value
@@ -479,7 +485,7 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "kept-when-dropped", "kept-when-row", "kept-fact-weakened", "kept-old-dropped", "kept-ghost-assignment", "kept-ghost-invariant", "kept-else-untested", "kept-marks-swapped",
            "deep-head-conjunct-dropped", "deep-head-link-other", "deep-head-predicate-other", "deep-after-held", "deep-held-dropped", "deep-foreign-link", "deep-separation-dropped",
            "deep-subtree-dropped", "deep-null-fold-dropped", "list-unit-dropped",
-           "chain-head-conjunct", "chain-unfold-other-path",
+           "chain-head-conjunct", "chain-unfold-other-path", "chain-condition",
            "landing-jump-swapped", "landing-jump-doubled", "landing-label-dropped", "landing-end-dropped", "landing-fall-dropped", "landing-statement-added", "landing-exit-dropped",
            "landing-return-rows-dropped",
            "return-unfold-dropped", "return-unfold-guard", "return-unfold-pointer", "return-unfold-moved", "return-unfold-doubled", "return-unfold-order", "return-unfold-row",
@@ -528,7 +534,8 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "ro-st-clause-permission", "ro-st-clause-flag", "ro-st-clause-null", "ro-st-facts-atom", "ro-st-wf-value", "ro-st-wf-equate", "ro-st-wf-pointer-count",
            "ro-st-facts-length-swap", "ro-st-facts-entry-lost",
            "ro-arr-share", "ro-arr-row-dropped", "ro-arr-row-doubled", "ro-arr-value-type", "ro-arr-length-changed", "ro-arr-lens-dropped", "ro-arr-lens-doubled", "ro-arr-length-widened", "ro-arr-witness-lost",
-           "ro-arr-frame-changed", "ro-arr-unframed", "ro-arr-ghost-value", "ro-arr-tie-changed", "ro-arr-tie-index", "ro-arr-lend-term", "ro-arr-body-member", "ro-arr-copy-flags",
+           "ro-arr-frame-changed", "ro-arr-unframed", "ro-arr-ghost-value", "ro-arr-tie-changed", "ro-arr-tie-index", "ro-arr-lend-term", "ro-arr-body-member", "ro-arr-copy-flags", "ro-arr-keep-condition", "ro-arr-hvq-tie",
+           "ro-arr-ghost-exchange",
            "freeze-dropped", "freeze-doubled", "freeze-quarter", "freeze-whole", "freeze-none", "freeze-field-dropped", "freeze-exit-whole",
            "freeze-exit-liveness-half", "freeze-exit-half-early", "freeze-loop-row-amount",
            "freeze-edge-dropped", "freeze-edge-late", "freeze-exact-row-dropped",
@@ -2307,17 +2314,78 @@ def ro_arr_tie_index_mutants(name: str, n: int, text: str) -> list[Mutant]:
     return out
 
 
+def ro_arr_keep_mutants(name: str, n: int, lines: list[str], head: str) -> list[Mutant]:
+    """`ro-arr-keep-condition` and `ro-arr-hvq-tie`: the keep row `requires (C) ==> (h_post == h_pre)` and the tie `requires hvq_..(i) == h` of a definition check (header `head`), one change."""
+    text = lines[n - 1]
+    ghosts = sorted(set(re.findall(r"(?<![\w$'])(hv_e[\w$']*)_(?:pre|post):", head)))
+    out: list[Mutant] = []
+
+    def mutant(cls: str, what: str, new: str) -> None:
+        if new != text and new not in lines:
+            out.append(Mutant(cls, n, f"{name}: {what}", edits={n: new}))
+
+    if (m := re.match(r"^(?P<ind>\s*)requires (?P<c>\(.+\)) ==> \((?P<g>hv_e[\w$']*)_post == (?P=g)_pre\)$", text)) is not None:
+        cond, ghost = m.group("c"), m.group("g")
+        for other in ghosts:
+            row = f"{m.group('ind')}requires {cond} ==> ({other}_post == {other}_pre)"
+            if other != ghost and row not in lines:
+                mutant("ro-arr-keep-condition", "a keep row moved onto another element's ghost", row)
+                break
+        if "GB_" not in cond:
+            mutant("ro-arr-keep-condition", "a pointer's range in a keep row widened",
+                   f"{m.group('ind')}requires {re.sub(r'< [(]offset_of[(](p_[\w$' + chr(39) + r']+)[)] [+] ([\w$' + chr(39) + r']+)[)]', r'< (offset_of(\1) + (\2 + 1))', cond)} ==> ({ghost}_post == {ghost}_pre)")
+            mutant("ro-arr-keep-condition", "a keep row's guard changed", f"{m.group('ind')}requires {re.sub(r' == ([0-9]+)[)] [?] 1 : 0[)] != 0[)]', lambda x: f' == {int(x.group(1)) + 1}) ? 1 : 0) != 0)', cond)} ==> ({ghost}_post == {ghost}_pre)")
+    elif (m := re.match(r"^(?P<ind>\s*)requires (?P<f>hvq_[\w$']+)[(](?P<i>.+)[)] == (?P<g>hv_e[\w$']*)_(?P<s>pre|post)$", text)) is not None:
+        front = f"{m.group('ind')}requires {m.group('f')}("
+        for other in ghosts:
+            if other != m.group("g") and f"{other}_{m.group('s')}:" in head:
+                mutant("ro-arr-hvq-tie", "a quantified ghost tied to another element's ghost", f"{front}{m.group('i')}) == {other}_{m.group('s')}")
+                break
+        mutant("ro-arr-hvq-tie", "a quantified ghost tied at another index", f"{front}{m.group('i')} + 1) == {m.group('g')}_{m.group('s')}")
+    return out
+
+
+def ro_arr_exchange_mutants(name: str, rows: list[int], lines: list[str], head: str) -> list[Mutant]:
+    """`ro-arr-ghost-exchange`: two tied element ghosts of one sort, one of them kept or with a quantified ghost, have each other's names in every `requires` row of a definition check (Audit L1 S1)."""
+    sorts = {m.group("g"): m.group("s") for m in re.finditer(r"(?<![\w$'])(?P<g>hv_e[\w$']*)_(?:pre|post): (?P<s>\w+)", head)}
+    # a tie of two ghosts of one state (a keep row holds one ghost in two states)
+    tied = {g for n in rows if (m := re.search(r"==> \((hv_e[\w$']*)_(pre|post) == (hv_e[\w$']*)_\2\)$", lines[n - 1])) for g in (m.group(1), m.group(3))}
+    held = {m.group("g") for n in rows if (m := re.search(r"(?:==> \((?P<g>hv_e[\w$']*)_post == (?P=g)_pre\)|^\s*requires hvq_.* == hv_e[\w$']*_(?:pre|post))$", lines[n - 1])) and m.group("g")}
+    held |= {m.group("g") for n in rows if (m := re.match(r"^\s*requires hvq_[\w$']+\(.+\) == (?P<g>hv_e[\w$']*)_(?:pre|post)$", lines[n - 1]))}
+    out: list[Mutant] = []
+    for a in sorted(held & tied):
+        for b in sorted(tied):
+            if b == a or sorts.get(a) != sorts.get(b) or (b in held and b < a):
+                continue
+            swap = lambda m, a=a, b=b: (b if m.group(1) == a else a) + m.group(2)
+            edits = {n: new for n in rows if (new := re.sub(rf"(?<![\w$'])({re.escape(a)}|{re.escape(b)})(_(?:pre|post))(?![\w$'])", swap, lines[n - 1])) != lines[n - 1]}
+            if edits and sorted(edits.get(n, lines[n - 1]) for n in rows) != sorted(lines[n - 1] for n in rows):
+                out.append(Mutant("ro-arr-ghost-exchange", min(edits), f"{name}: the ghosts `{a}` and `{b}` exchanged in every `requires` row", edits=edits))
+    return out
+
+
 def ro_arr_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
     """The classes of `RO_ARR_CLASSES` (the docstring's "Record 0078 item 7")."""
+    keeps: list[Mutant] = []
+    if any(RO_TAG.match(text) for text in lines):
+        # any `const` array's element ghost, a unit's or not
+        heads_at = sorted(m.line for m in meths)
+        for meth in meths:
+            if meth.name.endswith("__wf"):
+                span = range(meth.line, next((x for x in heads_at if x > meth.line), len(lines) + 1))
+                for n in span:
+                    keeps += [x for x in ro_arr_keep_mutants(meth.name, n, lines, lines[meth.line - 1]) if x.cls in classes]
+                rows = [n for n in span if lines[n - 1].startswith("  requires ")]
+                keeps += [x for x in ro_arr_exchange_mutants(meth.name, rows, lines, lines[meth.line - 1]) if x.cls in classes]
     blocks = ro_arr_blocks(lines)
     if not blocks:
-        return []
+        return keeps
     heads = sorted((m.line, m) for m in meths)
     owner: dict[int, Method] = {}
     for idx, (ln, m) in enumerate(heads):
         for n in range(ln, (heads[idx + 1][0] if idx + 1 < len(heads) else len(lines) + 1)):
             owner[n] = m
-    out: list[Mutant] = []
+    out: list[Mutant] = list(keeps)
 
     def add(cls: str, n: int, desc: str, **change) -> None:
         if cls in classes:
@@ -4364,7 +4432,7 @@ def kept_head_mutants(lines: list[str], meths: list[Method], classes: frozenset[
     one path, to right before the test), and one copied into an ordinary loop of the method that does not hold the cursor.  (A block moved behind the test itself, or dropped, is not one: with no `unfold` of the node
     before the test the lint asks for none, and Silicon's `permission` row reports it.)"""
     out: list[Mutant] = []
-    if "kept-head-unfold" not in classes:
+    if not classes & {"kept-head-unfold", "chain-condition"}:
         return out
     heads = sorted(m.line for m in meths)
     for meth in meths:
@@ -4401,6 +4469,13 @@ def kept_head_mutants(lines: list[str], meths: list[Method], classes: frozenset[
                          and lines[n].strip().startswith("goto l_brk__") and lines[n + 1].strip() == "}"), 0)
             if test:
                 head_blocks = blocks(open_ + 1, test)
+                if "chain-condition" in classes:
+                    for n, a in head_blocks:
+                        head_ind = lines[n - 1][:len(lines[n - 1]) - len(lines[n - 1].lstrip())]
+                        if "loc(member(" in a:
+                            out.append(Mutant("chain-condition", n, f"{meth.name}: a condition on a chain's block before a kept walk's test", edits={n: _with_condition(head_ind, lines[n - 1], f"({v} != null)")}))
+                if "kept-head-unfold" not in classes:
+                    continue
                 for n, a in head_blocks:
                     edits = {k: re.sub(rf"(?<![\w$']){v}(?![\w$'])", ghost, lines[k - 1]) for k in (n, n + 1, n + 2)}
                     out.append(Mutant("kept-head-unfold", n, f"{meth.name}: a head `unfold` over another variable", edits=edits))
@@ -4412,7 +4487,7 @@ def kept_head_mutants(lines: list[str], meths: list[Method], classes: frozenset[
                     out.append(Mutant("kept-head-unfold", moved[0], f"{meth.name}: the head `unfold` of `{a}` behind the rows that read it", drops=set(moved),
                                       inserts=[(test - 1, lines[k - 1], k) for k in moved], carry=True))
             every = blocks(open_ + 1, close)
-            if not every:
+            if not every or "kept-head-unfold" not in classes:
                 continue
             n = every[0][0]
             for other in loops:
@@ -5201,16 +5276,35 @@ def _conjuncts(text: str) -> list[str]:
     return [text]
 
 
-def _chain_head(ind: str, conds: list[str]) -> str:
-    """The head of a chain's block over `conds`, grouped to the left, each in its own parentheses."""
-    text = conds[0]
+def _chain_head(ind: str, conds: list[str], cond: str = "") -> str:
+    """The head of a chain's block over `conds`, grouped to the left, each in its own parentheses; `cond` (record 0073 item 19), printed as it stands in the file, is the first conjunct in front of them."""
+    text = conds[0] if not cond else f"{cond} && ({conds[0]})"
     for c in conds[1:]:
         text = f"({text}) && ({c})"
     return f"{ind}if ({text}) {{"
 
 
+_CHAIN_ROOT = re.compile(r"(?<![\w$'.])v_[\w$']*__[0-9]+(?![\w$'])")
+
+
+def chain_condition_split(head: str, ind: str, v: str) -> tuple[str, str]:
+    """(the condition of record 0073 item 19, "" for none; the text between `if (` and `) {` of item 18's head) of the chain's block over the link cell `v` whose head is `head`."""
+    text = head[len(ind) + 4:-3]
+    found = _CHAIN_ROOT.search(v)
+    if found is None:
+        return "", text
+    root = found.group(0)
+    opening = "(" * (2 * v.count("loc(member(") + 2)
+    anchor = f" && ({root} != null))"
+    at = text.rfind(anchor)
+    if not text.startswith(opening) or at < len(opening) or text.startswith(f"{opening}{root} != null)"):
+        return "", text
+    return text[len(opening):at], f"{opening}{root} != null)" + text[at + len(anchor):]
+
+
 def chain_blocks(lines: list[str], first: int, stop: int) -> list[tuple[int, "re.Match[str]", list[str]]]:
-    """(head line, the `unfold` line's match, the head's conjuncts) of each chain's block among the lines `first` to `stop` - 1."""
+    """(head line, the `unfold` line's match, the head's conjuncts) of each chain's block among the lines `first` to `stop` - 1; the conjuncts are item 18's, the condition of record 0073 item 19
+    is `chain_condition_split`'s."""
     out = []
     for n in range(first, stop - 2):
         m = _CHAIN_UNFOLD.match(lines[n])
@@ -5218,14 +5312,46 @@ def chain_blocks(lines: list[str], first: int, stop: int) -> list[tuple[int, "re
         head = lines[n - 1]
         if m is None or not head.startswith(f"{ind}if (") or not head.endswith(") {") or lines[n + 1] != ind + "}":
             continue
-        conds = _conjuncts(head[len(ind) + 4:-3])
+        conds = _conjuncts(chain_condition_split(head, ind, m.group("v"))[1])
         if conds[-1] == f"perm({m.group('q')}({m.group('v')})) >= write":
             out.append((n, m, conds))
     return out
 
 
+# record 0071 item 6: the inserted `unfold` of a variable's own node, whose head no condition may stand in (record 0073 item 19)
+_VARIABLE_UNFOLD = re.compile(r"^(?P<ind>\s*)unfold acc\((?P<q>PL_[A-Za-z0-9_]+__[0-9]+)\((?P<v>v_[\w$']*__[0-9]+)\), write\)$")
+
+
+def _with_condition(ind: str, head: str, cond: str) -> str:
+    """The head `head` of a guarded `unfold` with `cond` in front of its first conjunct."""
+    text = head[len(ind) + 4:-3]
+    at = len(text) - len(text.lstrip("("))
+    end = text.find(")", at)
+    return f"{ind}if ({text[:at]}{cond} && ({text[at:end]}){text[end:]}) {{"
+
+
+def chain_condition_mutants(lines: list[str], meth: Method, n: int, m: "re.Match[str]", conds: list[str]) -> list[Mutant]:
+    """`chain-condition` for one chain's block (record 0073 item 19)."""
+    ind, v = m.group("ind")[:-2], m.group("v")
+    root = _CHAIN_ROOT.search(v).group(0)
+    cond, _head = chain_condition_split(lines[n - 1], ind, v)
+    # (for a block with none: a condition of the grammar that is not the root's own conjunct, else "moved behind the root's conjunct" would be the text of a condition in front of it)
+    own = cond or f"(!({root} == null))"
+    bare = own[1:-1] if own.startswith("(") else own
+    changes = [("a field read", _chain_head(ind, conds, f"({v} != null)")),
+               ("a `perm`", _chain_head(ind, conds, f"(perm({v}) > none)")),
+               ("an application", _chain_head(ind, conds, f"(offset_of({root}) == 0)")),
+               ("a temporary", _chain_head(ind, conds, "(t__0 != null)")),
+               ("a variable the method has not", _chain_head(ind, conds, "(v_absent__999999 != null)")),
+               ("stated twice", _chain_head(ind, conds[:1] + [bare] + conds[1:], own))]
+    if bare != conds[0]:
+        # (a condition that is the root's own conjunct, `n != NULL && n->next->value`, moved behind it is the same text)
+        changes.append(("moved behind the root's conjunct", _chain_head(ind, conds[:1] + [bare] + conds[1:])))
+    return [Mutant("chain-condition", n, f"{meth.name}: the condition of a chain's block: {what}", edits={n: head}) for what, head in changes]
+
+
 def chain_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
-    """The classes of record 0073 item 18: one change of one chain's block."""
+    """The classes of record 0073 items 18 and 19: one change of one chain's block."""
     out: list[Mutant] = []
     heads = sorted(m.line for m in meths)
     for meth in meths:
@@ -5238,11 +5364,15 @@ def chain_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
                     out.append(Mutant(cls, line, f"{meth.name}: {desc}", **kw))
 
             head_ind = ind[:-2]
+            condition = chain_condition_split(lines[n - 1], head_ind, v)[0]
+            if "chain-condition" in classes:
+                out += chain_condition_mutants(lines, meth, n, m, conds)
             for i in range(len(conds)):
-                emit("chain-head-conjunct", n, f"conjunct {i + 1} of the head of a chain's block dropped", edits={n: _chain_head(head_ind, conds[:i] + conds[i + 1:])})
+                emit("chain-head-conjunct", n, f"conjunct {i + 1} of the head of a chain's block dropped", edits={n: _chain_head(head_ind, conds[:i] + conds[i + 1:], condition)})
             for i in range(len(conds) - 1):
                 if conds[i] != conds[i + 1]:
-                    emit("chain-head-conjunct", n, f"conjuncts {i + 1} and {i + 2} of the head of a chain's block exchanged", edits={n: _chain_head(head_ind, conds[:i] + [conds[i + 1], conds[i]] + conds[i + 2:])})
+                    emit("chain-head-conjunct", n, f"conjuncts {i + 1} and {i + 2} of the head of a chain's block exchanged",
+                         edits={n: _chain_head(head_ind, conds[:i] + [conds[i + 1], conds[i]] + conds[i + 2:], condition)})
             lm = _DEEP_LINK.match(v)
             if lm is None:
                 continue
@@ -5254,6 +5384,15 @@ def chain_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
             for what, w in others.items():
                 if w is not None:
                     emit("chain-unfold-other-path", n + 1, f"the `unfold` of a chain's block over {what}", edits={n + 1: f"{ind}unfold acc({q}({w}), write)"})
+        if "chain-condition" not in classes or not chain_blocks(lines, meth.line, stop):
+            continue
+        for n in range(meth.line, stop - 2):
+            vm = _VARIABLE_UNFOLD.match(lines[n])
+            if vm is None:
+                continue
+            head_ind, x = vm.group("ind")[:-2], vm.group("v")
+            if lines[n - 1].startswith(f"{head_ind}if (") and lines[n - 1].endswith(") {") and f"({x} != null)" in lines[n - 1]:
+                out.append(Mutant("chain-condition", n, f"{meth.name}: a condition on the block of the variable `{x}`", edits={n: _with_condition(head_ind, lines[n - 1], f"({x} != null)")}))
     return out
 
 
@@ -6600,6 +6739,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += return_unfold_mutants(lines, meths, classes)
     if classes & KEPT_CLASSES and scope == "contracts":
         out += kept_mutants(lines, meths, classes) + kept_move_mutants(lines, meths, classes) + kept_head_mutants(lines, meths, classes) + kept_jump_mutants(lines, meths, classes)
+    elif "chain-condition" in classes and scope == "contracts":
+        out += kept_head_mutants(lines, meths, classes)
     if classes & DEEP_CLASSES and scope == "contracts":
         out += deep_mutants(lines, meths, classes)
     if classes & FQ_CLASSES and scope == "contracts":

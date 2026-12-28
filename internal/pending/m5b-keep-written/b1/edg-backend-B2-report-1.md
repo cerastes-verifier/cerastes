@@ -1,0 +1,12 @@
+# edg-backend-B2, report 1: Commit 1, items 1 to 3 ready; waiting for "go" (pin and EDG clone untouched)
+
+**Read before "go": version 2 changes what `invocations` means, and with cerastes's sources unchanged two shapes go from refused to verified.** A pragma operator's chain now holds the operand's macros too, so `n_invocations == 0` / non-empty no longer says whether the operator stands in a macro (`accepted_pp_event`, `event_subject`, `report_pp_event`).
+- Newly accepted (probes, frozen base exit 2, tip reaches Silicon): a system header's `_Pragma(S(GCC ivdep))` outside every macro, and `_Pragma LP`. Operator and operand are all the header's; C5 as written accepts them too, but rule 2 of 0074 item 18 ("outside every macro ... is refused") no longer holds as worded. Not unsound as far as probed. Step 0 had none (no such shape in its 1,476 probes or the tests).
+- A header leaving `_Pragma(S(` open, program supplying the operand: the back end's gate now accepts, only the driver's split check refuses (4 shapes, all still exit 2). Commit 3's operand positions restore the second net.
+- I would keep Commit 1 as it is, have Commit 3 add both as tests (accepted pair must-verify; split must-fail), and correct the comment at pp_events.cpp 119-122. The other fields read (`kind`, `position`, attribute fields, `definition_position`, which 0045 only corrects) keep their meaning.
+
+**1. Guards** (register_attributes.cpp, pp_events.cpp): `EDG_PREPROCESSING_EVENTS < 2` and `!EDG_CONSTANT_ORIGIN` are `#error`. `-fsyntax-only` of both TUs: clean with the tip's headers, the new errors with the pin's. `format.sh --check` passes.
+**2. il-inventory.md:** new last section (field, enumeration, event, 0035/0036/0044/0045, 0037-0039, what above is untrue). Search: no entry gave `compare`'s value or named `is_result_of_constexpr_call`; the `push_macro`/`pop_macro` row and "expr NULL = literal" rows are corrected there. It cites `internal/pending/m5b-keep-written/b1/` for Step 0 and my probes: file them there or change the path.
+**3. Pin/feature names:** CMakeLists, cmake/, bootstrap.sh, edg_tree.py, ci*.sh, .gitmodules name neither; the fork adds no source file. Nothing to change. The pin stands only in the gitlink (and plan.md, record 0001: yours).
+**Your 0001 draft:** "no offset moves on Linux or macOS (survey)": the survey only predicted it. Measured now on Linux x86-64 (sizeof 216; type, expr, kind, variant equal); macOS not measured.
+**Not run:** bootstrap, any build or suite (item 5), gcc/clang on the probes. Counsel: 0 of 3. No commit.

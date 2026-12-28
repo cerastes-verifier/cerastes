@@ -1,0 +1,42 @@
+struct P { int a; int b; };
+struct Q { P p; int c; };
+struct W { P p[2]; };
+void g(P); void gr(const P&); void gq(Q); P h(int);
+constexpr P cp = { 1, 2 };
+template<class T> struct V { T v; };
+P f(int n)
+{
+    P p1 = P{ 11, 12 };
+    P p2 = { 13, 14 };
+    P p3{ 15, 16 };
+    P p4 = (P{ 17, 18 });
+    P p5(P{ 19, 20 });
+    P p6 = P(P{ 21, 22 });
+    P p7 = n ? P{ 23, 24 } : P{ 25, 26 };
+    Q q1 = { P{ 31, 32 }, 33 };
+    Q q2 = { { 34, 35 }, 36 };
+    Q q3{ P{ 37, 38 }, 39 };
+    Q q4 = Q{ P{ 41, 42 }, 43 };
+    W w1 = { { P{ 51, 52 }, { 53, 54 } } };
+    P a1[2] = { P{ 61, 62 }, { 63, 64 } };
+    g(P{ 71, 72 });
+    g({ 73, 74 });
+    gr(P{ 75, 76 });
+    gq({ P{ 77, 78 }, 79 });
+    gq(Q{ { 80, 81 }, 82 });
+    p1 = P{ 83, 84 };
+    p1 = { 85, 86 };
+    P&& r1 = P{ 87, 88 };
+    const P& r2 = { 89, 90 };
+    P* np = new P{ 91, 92 };
+    P* nq = new P[2]{ P{ 93, 94 }, { 95, 96 } };
+    int v1 = P{ 97, 98 }.a;
+    V<P> vp{ P{ 101, 102 } };
+    auto l = [z = P{ 103, 104 }] { return z.a; };
+    if (n) return { 105, 106 };
+    return P{ 107, 108 };
+}
+P gp = P{ 111, 112 };
+static P sp{ P{ 113, 114 } };
+Q gq1 = { P{ 115, 116 }, 117 };
+constexpr Q cq = { P{ 118, 119 }, 120 };

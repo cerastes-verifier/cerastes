@@ -1,0 +1,35 @@
+name	category	list	from	fe	clang	gxx	n headers	headers
+CHAR_MAX	other text, gxx alone	unlisted	header	 __SCHAR_MAX__	 __SCHAR_MAX__	 SCHAR_MAX	7	barrier condition_variable execution future memory stop_token thread
+HUGE_VAL_F128	only gxx	unlisted	header	-	-	 (__builtin_huge_valf128 ())	6	ccomplex cmath complex ctgmath random valarray
+INT_MIN	other text, gxx alone	unlisted	header	 (-__INT_MAX__ -1)	 (-__INT_MAX__ -1)	 (-INT_MAX - 1)	7	barrier condition_variable execution future memory stop_token thread
+LLONG_MIN	other text, gxx alone	unlisted	header	 (-__LONG_LONG_MAX__-1LL)	 (-__LONG_LONG_MAX__-1LL)	 (-LLONG_MAX-1)	7	barrier condition_variable execution future memory stop_token thread
+LONG_LONG_MIN	other text, gxx alone	unlisted	header	 (-__LONG_LONG_MAX__-1LL)	 (-__LONG_LONG_MAX__-1LL)	 (-LONG_LONG_MAX - 1LL)	7	barrier condition_variable execution future memory stop_token thread
+LONG_MIN	other text, gxx alone	unlisted	header	 (-__LONG_MAX__ -1L)	 (-__LONG_MAX__ -1L)	 (-LONG_MAX - 1L)	7	barrier condition_variable execution future memory stop_token thread
+M_1_PIf128	only gxx	unlisted	header	-	-	 __f128 (0.318309886183790671537767526745028724)	6	ccomplex cmath complex ctgmath random valarray
+M_2_PIf128	only gxx	unlisted	header	-	-	 __f128 (0.636619772367581343075535053490057448)	6	ccomplex cmath complex ctgmath random valarray
+M_2_SQRTPIf128	only gxx	unlisted	header	-	-	 __f128 (1.128379167095512573896158903121545172)	6	ccomplex cmath complex ctgmath random valarray
+M_Ef128	only gxx	unlisted	header	-	-	 __f128 (2.718281828459045235360287471352662498)	6	ccomplex cmath complex ctgmath random valarray
+M_LN10f128	only gxx	unlisted	header	-	-	 __f128 (2.302585092994045684017991454684364208)	6	ccomplex cmath complex ctgmath random valarray
+M_LN2f128	only gxx	unlisted	header	-	-	 __f128 (0.693147180559945309417232121458176568)	6	ccomplex cmath complex ctgmath random valarray
+M_LOG10Ef128	only gxx	unlisted	header	-	-	 __f128 (0.434294481903251827651128918916605082)	6	ccomplex cmath complex ctgmath random valarray
+M_LOG2Ef128	only gxx	unlisted	header	-	-	 __f128 (1.442695040888963407359924681001892137)	6	ccomplex cmath complex ctgmath random valarray
+M_PI_2f128	only gxx	unlisted	header	-	-	 __f128 (1.570796326794896619231321691639751442)	6	ccomplex cmath complex ctgmath random valarray
+M_PI_4f128	only gxx	unlisted	header	-	-	 __f128 (0.785398163397448309615660845819875721)	6	ccomplex cmath complex ctgmath random valarray
+M_PIf128	only gxx	unlisted	header	-	-	 __f128 (3.141592653589793238462643383279502884)	6	ccomplex cmath complex ctgmath random valarray
+M_SQRT1_2f128	only gxx	unlisted	header	-	-	 __f128 (0.707106781186547524400844362104849039)	6	ccomplex cmath complex ctgmath random valarray
+M_SQRT2f128	only gxx	unlisted	header	-	-	 __f128 (1.414213562373095048801688724209698079)	6	ccomplex cmath complex ctgmath random valarray
+SCHAR_MIN	other text, gxx alone	unlisted	header	 (-__SCHAR_MAX__-1)	 (-__SCHAR_MAX__-1)	 (-SCHAR_MAX - 1)	7	barrier condition_variable execution future memory stop_token thread
+SHRT_MIN	other text, gxx alone	unlisted	header	 (-__SHRT_MAX__ -1)	 (-__SHRT_MAX__ -1)	 (-SHRT_MAX - 1)	7	barrier condition_variable execution future memory stop_token thread
+SNANF128	only gxx	unlisted	header	-	-	 (__builtin_nansf128 (""))	6	ccomplex cmath complex ctgmath random valarray
+UCHAR_MAX	other text, gxx alone	unlisted	header	 (__SCHAR_MAX__*2 +1)	 (__SCHAR_MAX__*2 +1)	 (SCHAR_MAX * 2 + 1)	7	barrier condition_variable execution future memory stop_token thread
+UINT_MAX	other text, gxx alone	unlisted	header	 (__INT_MAX__ *2U +1U)	 (__INT_MAX__ *2U +1U)	 (INT_MAX * 2U + 1U)	7	barrier condition_variable execution future memory stop_token thread
+ULLONG_MAX	other text, gxx alone	unlisted	header	 (__LONG_LONG_MAX__*2ULL+1ULL)	 (__LONG_LONG_MAX__*2ULL+1ULL)	 (LLONG_MAX * 2ULL + 1)	7	barrier condition_variable execution future memory stop_token thread
+ULONG_LONG_MAX	other text, gxx alone	unlisted	header	 (__LONG_LONG_MAX__*2ULL+1ULL)	 (__LONG_LONG_MAX__*2ULL+1ULL)	 (LONG_LONG_MAX * 2ULL + 1ULL)	7	barrier condition_variable execution future memory stop_token thread
+ULONG_MAX	other text, gxx alone	unlisted	header	 (__LONG_MAX__ *2UL+1UL)	 (__LONG_MAX__ *2UL+1UL)	 (LONG_MAX * 2UL + 1UL)	7	barrier condition_variable execution future memory stop_token thread
+USHRT_MAX	other text, gxx alone	unlisted	header	 (__SHRT_MAX__ * 2 + 1)	 (__SHRT_MAX__ * 2 + 1)	 (SHRT_MAX * 2 + 1)	7	barrier condition_variable execution future memory stop_token thread
+__cpp_lib_is_layout_compatible	only gxx	unlisted	header	-	-	 201907L	36	algorithm barrier bitset ccomplex chrono cmath codecvt complex condition_variable ctgmath execution filesystem format fstream future generator iomanip ios iostream istream iterator locale memory ostream random ranges regex sstream stdexcept stop_token streambuf string syncstream system_error thread valarray
+__cpp_lib_is_pointer_interconvertible	only gxx	unlisted	header	-	-	 201907L	36	algorithm barrier bitset ccomplex chrono cmath codecvt complex condition_variable ctgmath execution filesystem format fstream future generator iomanip ios iostream istream iterator locale memory ostream random ranges regex sstream stdexcept stop_token streambuf string syncstream system_error thread valarray
+linux	only fe	A	header	 1	-	-	38	algorithm barrier bitset ccomplex chrono cmath codecvt complex condition_variable cstdlib cstring ctgmath execution filesystem format fstream future generator iomanip ios iostream istream iterator locale memory ostream random ranges regex sstream stdexcept stop_token streambuf string syncstream system_error thread valarray
+offsetof	only fe	unlisted	header	(t,d) __builtin_offsetof(t, d)	-	-	4	algorithm cstdlib cstring valarray
+offsetof	other text, gxx alone	unlisted	header	(t,d) __builtin_offsetof(t, d)	(t,d) __builtin_offsetof(t, d)	(TYPE,MEMBER) __builtin_offsetof (TYPE, MEMBER)	33	barrier bitset ccomplex chrono codecvt complex condition_variable ctgmath execution filesystem format fstream future generator iomanip ios iostream istream iterator locale memory ostream random ranges regex sstream stdexcept stop_token streambuf string syncstream system_error thread
+unix	only fe	A	header	 1	-	-	38	algorithm barrier bitset ccomplex chrono cmath codecvt complex condition_variable cstdlib cstring ctgmath execution filesystem format fstream future generator iomanip ios iostream istream iterator locale memory ostream random ranges regex sstream stdexcept stop_token streambuf string syncstream system_error thread valarray

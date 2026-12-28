@@ -46969,6 +46969,150 @@ class ChainUnfoldTests(unittest.TestCase):
         self.assertTrue(any("the map entry of a `unfold` line is `unfold.failed`" in p and f"t.vpr:{i + 2}:" in p for p in problems), problems[:4])
 
 
+class ChainConditionTests(unittest.TestCase):
+    """Record 0073 item 19 (S18): the condition of a chain's read in front of its inserted `unfold` (`chain_head_condition`, `chain_condition_problem`), default deny, and on no other block.  The fixture
+    `testdata/predicates/chain_cond.vpr` is the emitter's own output (the `.c` beside it says how); `WHY` is the refusal of a condition outside the grammar."""
+
+    NAME = "chain_cond.vpr"
+    WHY = "the condition in front of `v != null` (record 0073 item 19)"
+    HEAD = "its head is built from the path"
+    VARIABLE = "an `if` that names a list predicate is the guarded inserted `unfold`"
+    KEPT = "stand under no condition (record 0073 item 19"
+    CONDS = ["(v_have__1 != 0)", "(!v_flag__2)", "(v_p__3 != null)", "((v_have__1 != 0) || v_flag__2)", "(v_i__4 > (-1))", "(v_i__4 > (-1))"]
+    # what the emitter writes for a condition of item 19 (a variable, a literal, `!`, `&&`, `||`, a comparison; a truth value compared with another; a pointer against `null`; a negated constant)
+    ACCEPTED = ["v_flag__2", "true", "false", "(!v_flag__2)", "(!(!v_flag__2))", "(v_have__1 != 0)", "(v_have__1 == 0)", "(v_p__3 != null)", "(v_p__3 == null)", "(v_i__4 > (-1))", "(v_i__4 != (-(-5)))",
+                "(v_i__4 >= (-0))", "(v_i__4 < 2147483647)", "(v_i__4 <= v_have__1)", "((v_have__1 != 0) && (!v_flag__2))", "((v_have__1 != 0) || v_flag__2)", "((!v_flag__2) == (v_have__1 != 0))",
+                "(true && (v_have__1 <= 5))", "(1 != 0)"]
+    # every other text: a heap read, a permission, a state, an application, arithmetic, an operator of neither list, a temporary, a flag of the uninitialized, a ghost of a walk, a variable the method has not,
+    # other parentheses or blanks
+    REFUSED = ["(perm(v_n__0.f) > none)", "(perm(loc(member(v_n__0, 0), 0).v_ptr_struct_0_node) > none)", "(loc(member(v_n__0, 0), 0).v_ptr_struct_0_node != null)", "v_n__0.v_int",
+               "(v_n__0.v_int > 0)", "old(v_have__1)", "(offset_of(v_n__0) == 0)", "len(block_of(v_n__0))", "(v_have__1 + 1)", "((v_have__1 + 1) == 0)", "(v_have__1 - v_i__4)",
+               "(v_have__1 * 2)", "(v_have__1 \\ 2)", "(v_have__1 % 2)", "(-v_have__1)", "(-(-(-1)))", "(- 1)", "-1", "(v_have__1 ==> v_flag__2)", "(v_have__1 <==> v_flag__2)",
+               "(v_flag__2 ? v_have__1 : 0)", "(v_have__1 in Seq(1))", "(t__0 != null)", "t__0", "d_v_have__1", "(d_v_have__1 && v_flag__2)", "w_p_0", "(v_zz__9 != 0)", "v_zz__9",
+               "(p_have__1 != 0)", "write", "none", "v_have__1 != 0", "((v_have__1 != 0))", "(v_flag__2)", "(!(v_flag__2)) ", "!v_flag__2", "(! v_flag__2)", "(v_have__1!=0)",
+               "(v_have__1  != 0)", "(v_have__1 != 00)", "(v_have__1 != 0", "v_have__1 != 0)", "v_flag__2x", "nullx", "(v_have__1 != 0) && v_flag__2", "", "()", "(forall x: Int :: x == x)"]
+
+    def base(self):
+        return ChainUnfoldTests.base(self.NAME)
+
+    def chains(self, lines):
+        return [i for i, _root, ks in ChainUnfoldTests.blocks(lines) if ks]
+
+    def problems(self, old, new, map_text):
+        return lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(old, new, map_text), "t.vpr", "t.vpr.map")
+
+    def refused(self, change, fragment, what=""):
+        old, map_text = self.base()
+        new = list(old)
+        change(new)
+        self.assertNotEqual(old, new, "the mutant changes nothing")
+        problems = self.problems(old, new, map_text)
+        self.assertTrue(any(fragment in p for p in problems), (what, fragment, [p[:400] for p in problems[:5]]))
+
+    def names(self):
+        return {"v_n__0", "v_have__1", "v_flag__2", "v_p__3", "v_i__4", "v_v__5"}
+
+    def test_the_fixture_is_clean_and_holds_the_conditions(self):
+        lines, map_text = self.base()
+        self.assertEqual(self.problems(lines, lines, map_text), [])
+        shapes = {hm.group(1): lv.pred_shape_of(lines[k + 1].strip()) for k, line in enumerate(lines) if (hm := re.match(r"^predicate (PL_\w+)\(p: Ref\)", line)) is not None}
+        found = []
+        for i in self.chains(lines):
+            um = lv._UNFOLD_LINE_RE.match(lines[i + 1])
+            found.append(lv.chain_head_condition(lines[i].strip(), lv.link_path(um.group("a")), um.group("pred"), shapes))
+        # (the last statement opens `n->next` and `n->next->next`, both under its condition)
+        self.assertEqual(found, self.CONDS)
+
+    def test_the_grammar_is_the_emitters_printed_form(self):
+        for text in self.ACCEPTED:
+            with self.subTest(accepted=text):
+                self.assertIsNone(lv.chain_condition_problem(text, self.names()))
+        for text in self.REFUSED:
+            with self.subTest(refused=text):
+                self.assertIsNotNone(lv.chain_condition_problem(text, self.names()))
+
+    def test_a_condition_outside_the_grammar_is_refused_in_a_head(self):
+        lines, _m = self.base()
+        i = self.chains(lines)[0]
+        self.assertIn(self.CONDS[0], lines[i])
+        for text in self.ACCEPTED:
+            with self.subTest(accepted=text):
+                old, map_text = self.base()
+                new = list(old)
+                new[i] = new[i].replace(self.CONDS[0], text, 1)
+                self.assertEqual(self.problems(old, new, map_text), [])
+        for text in self.REFUSED:
+            if not text or text.count("(") != text.count(")"):
+                continue  # (no conjunct of a head: the head is then no chain's, and the grammar's test above has it)
+            with self.subTest(refused=text):
+                self.refused(lambda ls: ls.__setitem__(i, ls[i].replace(self.CONDS[0], text, 1)), "record 0073 item 18", text)
+
+    def test_the_refusal_of_a_condition_says_why(self):
+        lines, _m = self.base()
+        i = self.chains(lines)[0]
+        for text, why in (("(perm(v_n__0.f) > none)", "is no part of it"), ("(t__0 != null)", "is no part of it"), ("(v_zz__9 != 0)", "is no variable of the method"),
+                          ("((v_have__1 != 0))", "its parentheses are not the emitter's")):
+            with self.subTest(text):
+                self.refused(lambda ls: ls.__setitem__(i, ls[i].replace(self.CONDS[0], text, 1)), why, text)
+                self.refused(lambda ls: ls.__setitem__(i, ls[i].replace(self.CONDS[0], text, 1)), self.WHY, text)
+
+    def test_the_condition_stands_first_and_once(self):
+        lines, _m = self.base()
+        i = self.chains(lines)[0]
+        cond, root = self.CONDS[0], "(v_n__0 != null)"
+        both = f"({cond} && {root})"
+        self.assertIn(both, lines[i])
+        for what, new in (("behind the root's conjunct", lines[i].replace(both, f"({root} && {cond})")), ("in front and behind the root's conjunct", lines[i].replace(both, f"(({cond} && {root}) && {cond})")),
+                          ("behind the last conjunct", lines[i].replace(both, root).replace(") {", f" && {cond}) {{")),
+                          ("twice in front, the second outside the grammar's pair", lines[i].replace(both, f"({cond} && {cond} && {root})")),
+                          ("under `||` with the root's conjunct", lines[i].replace(both, f"({cond} || {root})"))):
+            with self.subTest(what):
+                self.assertNotEqual(new, lines[i])
+                old, map_text = self.base()
+                ls = list(old)
+                ls[i] = new
+                self.assertTrue(self.problems(old, ls, map_text), "not refused")
+
+    def test_a_variables_block_has_no_condition(self):
+        lines, _m = self.base()
+        variables = [i for i, _root, ks in ChainUnfoldTests.blocks(lines) if not ks]
+        self.assertGreaterEqual(len(variables), 5)
+        for i in variables:
+            for cond in (self.CONDS[0], "v_flag__2", "true"):
+                with self.subTest(line=i + 1, cond=cond):
+                    self.refused(lambda ls: ls.__setitem__(i, ls[i].replace("(v_n__0 != null)", f"({cond} && (v_n__0 != null))", 1)), self.VARIABLE, cond)
+
+    def test_a_long_condition_is_read_without_recursion(self):
+        text = "v_flag__2"
+        for _ in range(5000):
+            text = f"({text} && v_flag__2)"
+        self.assertIsNone(lv.chain_condition_problem(text, self.names()))
+        self.assertIsNotNone(lv.chain_condition_problem(text[:-1], self.names()))
+
+    def test_a_kept_walks_head_opens_its_chains_without_a_condition(self):
+        name = "cond_chain.vpr"
+        old, map_text = KeptWalkTests.base(name)
+        test = next(k for k, l in enumerate(old) if l.strip().startswith("goto l_brk"))
+        heads = [i for i, _root, ks in ChainUnfoldTests.blocks(old) if ks and i < test]
+        self.assertTrue(heads)
+        for i in heads:
+            cursor = re.search(r"\((v_[\w$']+) != null\)", old[i]).group(1)
+            new = list(old)
+            new[i] = new[i].replace(f"({cursor} != null)", f"(({cursor} != null) && ({cursor} != null))", 1)
+            with self.subTest(line=i + 1):
+                problems = lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(old, new, map_text), "t.vpr", "t.vpr.map")
+                self.assertTrue(any(self.KEPT in p for p in problems), [p[:300] for p in problems[:5]])
+
+    def test_the_block_before_a_hand_over_has_no_condition(self):
+        old, map_text = ReturnUnfoldTests.base("list.vpr")
+        i = ReturnUnfoldTests.heads(old)[0]
+        new = list(old)
+        new[i] = new[i].replace("(p_h__0 != null)", "(true && (p_h__0 != null))", 1)
+        self.assertNotEqual(old[i], new[i])
+        problems = lv.lint_vpr("\n".join(new), ListPredicateTests.aligned_map(old, new, map_text), "t.vpr", "t.vpr.map")
+        self.assertTrue(any(ReturnUnfoldTests.ELSEWHERE in p or ReturnUnfoldTests.MISSING in p for p in problems), [p[:300] for p in problems[:5]])
+
+
 class LemmaEntrySnapshotTests(unittest.TestCase):
     """L3 and the entry snapshot (record 0074 item 18 (ii), decision 0045 item 14; S13): a lemma that reads through a pointer of its contract (`cerastes_reads(*s->head)`) snapshots the loaded leaf at its
     start, `eb_1 := <the leaf>`.  The fixture `testdata/predicates/lemma_entry_snapshot.vpr(+.map)` is the emitter's own output for `tests/memory/own_via_lemma_holder.c`, C23, the S13 build (the .map names
@@ -49460,11 +49604,15 @@ class ElementTieTests(unittest.TestCase):
                     self.refused(self.TIE, "ro_tie_keep", row, f"requires {other} ==> {tie}")
 
     def test_a_cover_of_a_structures_cell_needs_its_bounds(self):
-        cell = "(loc(member(loc(block_of(p), offset_of(p) + i), 0), 0) == loc(member(loc(block_of(p), offset_of(parent_of(block_of(loc(member(loc(block_of(p), offset_of(p) + i), 0), 0))))), 0), 0))"
-        bounds = "((offset_of(p) <= offset_of(x)) && (offset_of(x) < (offset_of(p) + n)))"
+        # the form the lowering writes: the bounds are the element slot's, `parent_of(block_of(E))`, and the address is rebuilt from that slot
+        at = "loc(member(loc(block_of(p), offset_of(p) + i), 0), 0)"
+        cell = f"({at} == loc(member(loc(block_of(p), offset_of(parent_of(block_of({at})))), 0), 0))"
+        bounds = f"((offset_of(p) <= offset_of(parent_of(block_of({at})))) && (offset_of(parent_of(block_of({at}))) < (offset_of(p) + n)))"
         self.assertTrue(lv.ro_keep_condition(f"({bounds} && {cell})"))
         self.assertTrue(lv.ro_keep_condition(f"((x > 0) && ({bounds} && {cell}))"))
-        for other in (cell, f"(true && {cell})", f"((true && true) && {cell})", f"(({bounds} && {cell}) || true)"):
+        other_slot = "((offset_of(p) <= offset_of(x)) && (offset_of(x) < (offset_of(p) + n)))"
+        respelled = f"({at} == loc(member(loc(block_of(p), offset_of(p) + i), 0), 0))"
+        for other in (cell, f"(true && {cell})", f"((true && true) && {cell})", f"(({bounds} && {cell}) || true)", f"({other_slot} && {cell})", f"({bounds} && {respelled})"):
             with self.subTest(other[:40]):
                 self.assertFalse(lv.ro_keep_condition(other))
 
@@ -49486,6 +49634,176 @@ class ElementTieTests(unittest.TestCase):
 
     def test_the_pointers_of_an_array_member_are_compared_with_their_targets(self):
         self.refused("which is not a declared global of the pointee's field", "ro_ptr_member", ".v_ptr_int == loc(GB_g__0(), 0)", ".v_ptr_int == loc(GB_gc__1(), 0)", count=-1)
+
+
+class KeepRowOwnerTests(unittest.TestCase):
+    """Audit AL2 (S15), F1 to F3, over `testdata/part_sp/` (real output of the built verifier, sources as `t.c`), clean as they stand.  F1: the condition of a keep row `(C) ==> (h_post == h_pre)` speaks of the
+    ghost's own cell, and a pointer's cell needs a `reads` share; Silicon takes the row on trust, so a wrong one proves a division by zero.  F2: a tie `hvq_..(i) == h` puts `h` at the pointer's element `i`.
+    F3: a framed read of a `const` cell that is a whole argument of a call beside a range atom is read."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
+    NAMES = ("ro_keep_range", "ro_keep_owned", "ro_keep_struct", "ro_keep_two", "ro_keep_hvq", "ro_keep_pure", "ro_other_arg", "ro_other_args", "ro_other_member", "ro_keep_matrix", "ro_keep_member_array", "ro_keep_members_apart", "ro_keep_leaves")
+    CELL = "speaks of another cell than the one the ghost"
+    SHARE = "needs a share of"
+    BLOCK = "a block that no write leaves unchanged"
+    TIE = "puts a quantified ghost on the element's ghost"
+
+    def pair(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def keeps(self, name):
+        '''{ghost: (condition, the row)} of the keep rows of the definition check.'''
+        out = {}
+        for line in self.pair(name)[0].split("\n"):
+            if m := re.match(r"  requires (?P<c>\(.+) ==> \((?P<g>hv_e[\w$']*)_post == (?P=g)_pre\)$", line):
+                out[m.group("g")] = (m.group("c"), line)
+        return out
+
+    def lint(self, name, old, new):
+        text, mp = self.pair(name)
+        self.assertIn(old, text)
+        self.assertNotEqual(old, new)
+        return lv.lint_vpr(text.replace(old, new, 1), mp, "t.vpr", "t.vpr.map")
+
+    def refused(self, why, name, old, new):
+        probs = self.lint(name, old, new)
+        self.assertTrue(any(why in x for x in probs), (new[:200], why, [x[:300] for x in probs[:5]]))
+
+    def test_the_fixtures_are_clean(self):
+        for name in self.NAMES + ("ro_keep_guarded",):
+            with self.subTest(name):
+                probs = lv.lint_vpr(*self.pair(name), "t.vpr", "t.vpr.map")
+                if name == "ro_keep_guarded":
+                    # the guarded range beside a table is refused elsewhere (fails closed); the keep rows are not
+                    self.assertEqual([x for x in probs if self.SHARE in x or self.CELL in x or "nor a tie" in x], [])
+                else:
+                    self.assertEqual(probs, [])
+
+    def row(self, name, ghost, cond, other=None):
+        '''The keep row of `ghost` in `name`, and the row that says `cond` of `other` instead.'''
+        return self.keeps(name)[ghost][1], f"  requires {cond} ==> ({other or ghost}_post == {other or ghost}_pre)"
+
+    def test_a_keep_row_speaks_of_the_ghosts_own_cell(self):
+        # the owned `p[i]` (the last ghost) with the table's own cover, the audit's `keep-retarget`
+        keeps = self.keeps("ro_keep_owned")
+        table = keeps["hv_e0"][0]
+        self.refused(self.CELL, "ro_keep_owned", keeps["hv_e0"][1], f"  requires {table} ==> (hv_e1_post == hv_e1_pre)")
+        # and with the exact cover of the owned range, which lends no share
+        at = "loc(block_of(p_p__0), offset_of(p_p__0) + p_i__2)"
+        cover = f"(((block_of({at}) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of({at}))) && (offset_of({at}) < (offset_of(p_p__0) + p_n__1)))"
+        self.refused(self.SHARE, "ro_keep_owned", keeps["hv_e0"][1], f"{keeps['hv_e0'][1]}\n  requires {cover} ==> (hv_e1_post == hv_e1_pre)")
+        self.refused(self.SHARE, "ro_keep_owned", keeps["hv_e0"][1], f"{keeps['hv_e0'][1]}\n  requires ({at} == p_p__0) ==> (hv_e1_post == hv_e1_pre)")
+
+    def test_a_cover_that_holds_always_is_refused(self):
+        keeps = self.keeps("ro_keep_owned")
+        at = "loc(block_of(p_p__0), offset_of(p_p__0) + p_i__2)"
+        for cond in (f"(((block_of({at}) == block_of({at})) && (offset_of({at}) <= offset_of({at}))) && (offset_of({at}) < (offset_of({at}) + 1)))",
+                     f"({at} == loc(block_of({at}), offset_of({at}) + 0))", f"(((0 <= offset_of({at})) && (offset_of({at}) < 3)) && ({at} == {at}))"):
+            with self.subTest(cond[:60]):
+                self.assertNotEqual(self.lint("ro_keep_owned", keeps["hv_e0"][1], f"  requires {cond} ==> (hv_e1_post == hv_e1_pre)"), [])
+
+    def test_a_pointers_cover_is_the_shares_own(self):
+        keeps = self.keeps("ro_keep_range")
+        cond, row = keeps["hv_e0"]
+        # the bounds of the range that the share lends, not wider and not another pointer's
+        self.refused(self.SHARE, "ro_keep_range", row, row.replace("< (offset_of(p_p__0) + p_n__1)", "< (offset_of(p_p__0) + (p_n__1 + 1))"))
+        # a struct's cover too
+        cond, row = self.keeps("ro_keep_struct")["hv_e0_m1"]
+        self.refused(self.SHARE, "ro_keep_struct", row, row.replace("(offset_of(p_q__0) + p_n__1)", "(offset_of(p_q__0) + (p_n__1 + 1))"))
+
+    def test_a_guarded_share_needs_exactly_its_guards(self):
+        cond, row = self.keeps("ro_keep_guarded")["hv_e0"]
+        head, cover = lv._split_top(cond[1:-1], " && ")
+        self.refused(self.SHARE, "ro_keep_guarded", row, row.replace(cond, cover))
+        self.refused(self.SHARE, "ro_keep_guarded", row, row.replace(cond, f"((p_i__2 == 1) && {cover})"))
+
+    def test_a_table_cover_of_a_block_that_is_not_const_is_refused(self):
+        cond, row = self.keeps("ro_keep_two")["hv_e0"]
+        self.refused(self.BLOCK, "ro_keep_two", row, row.replace("== GB_T__0()", "== GB_x__9()"))
+
+    def test_the_block_of_a_member_of_a_const_structure(self):
+        # Audit L1 S2: a matrix member or a member array of structures, read at a variable index, keeps over the block of that member of the global's one element: the base lint refused these right texts
+        for name in ("ro_keep_matrix", "ro_keep_member_array"):
+            with self.subTest(name):
+                self.assertEqual(lv.lint_vpr(*self.pair(name), "t.vpr", "t.vpr.map"), [])
+                row = next(x for x in self.pair(name)[0].split("\n") if x.startswith("  requires ((((offset_of(") and "_post == hv_" in x)
+                block = "loc(block_of(loc(member(loc(GB_K__0(), 0), 0), 0)), offset_of("
+                self.assertIn(block, row)
+                # the same text over a block that no write leaves unchanged (no tag), and over another element of the structure's block
+                self.refused(self.BLOCK, name, row, row.replace(block, block.replace("GB_K__0", "GB_x__9")))
+                self.refused("nor a tie", name, row, row.replace(block, block.replace("GB_K__0(), 0)", "GB_K__0(), 1)")))
+
+    def test_two_ghosts_of_two_fields_do_not_exchange_their_cells(self):
+        keeps = self.keeps("ro_keep_two")
+        (c0, r0), (c1, r1) = keeps["hv_e0"], keeps["hv_e1"]
+        self.refused(self.CELL, "ro_keep_two", r0, f"  requires {c1} ==> (hv_e0_post == hv_e0_pre)")
+        text, mp = self.pair("ro_keep_two")
+        text = text.replace(r0, "@0").replace(r1, f"  requires {c0} ==> (hv_e1_post == hv_e1_pre)").replace("@0", f"  requires {c1} ==> (hv_e0_post == hv_e0_pre)")
+        probs = lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")
+        self.assertTrue(any(self.CELL in x for x in probs), probs[:5])
+
+    def test_two_tied_ghosts_do_not_exchange_their_places(self):
+        # Audit L1 S1: every `requires` row renamed, so ties and keep row agree with each other; only the order of the places in the body tells them apart (Silicon then verifies a division by zero)
+        for name in ("ro_keep_owned", "ro_keep_hvq", "ro_keep_struct"):
+            with self.subTest(name):
+                text, mp = self.pair(name)
+                first, second = ("hv_e0_m1", "hv_e1") if name == "ro_keep_struct" else ("hv_e0", "hv_e1")
+                swapped = "\n".join(re.sub(rf"(?<![\w$'])({first}|{second})(?=_(?:pre|post)(?![\w$']))", lambda m: second if m.group(1) == first else first, x) if x.startswith("  requires ") else x for x in text.split("\n"))
+                self.assertNotEqual(swapped, text)
+                probs = lv.lint_vpr(swapped, mp, "t.vpr", "t.vpr.map")
+                self.assertTrue(any("do not follow the order" in x for x in probs), [x[:300] for x in probs[:5]])
+
+    def ghosts_exchanged(self, name, first, second):
+        '''`name` with the ghosts `first` and `second` exchanged in every `requires` row, as in a consistent wrong lowering, linted.'''
+        text, mp = self.pair(name)
+        swapped = "\n".join(re.sub(rf"(?<![\w$'])({first}|{second})(?=_(?:pre|post)(?![\w$']))", lambda m: second if m.group(1) == first else first, x) if x.startswith("  requires ") else x for x in text.split("\n"))
+        self.assertNotEqual(swapped, text)
+        return lv.lint_vpr(swapped, mp, "t.vpr", "t.vpr.map")
+
+    def test_the_leaves_of_one_element_share_one_position_in_the_order(self):
+        # Audit PL SF1: `T[i].x`, then `T[j].x`, then `T[i].y` is the lowering's order of leaves and no exchange; one position per leaf refused this right text.  An exchange of two elements' ghosts is still refused
+        self.assertEqual(lv.lint_vpr(*self.pair("ro_keep_members_apart"), "t.vpr", "t.vpr.map"), [])
+        probs = self.ghosts_exchanged("ro_keep_members_apart", "hv_e0_m0", "hv_e1_m0")
+        self.assertTrue(any("do not follow the order" in x for x in probs), [x[:300] for x in probs[:5]])
+
+    def test_two_leaves_of_one_element_do_not_exchange_their_places(self):
+        # Audit PL SF2: the leaves of one element share the number, so no order changes; the member path of a ghost is the trailing member path of its place (Silicon then verifies a division by zero)
+        for name, first, second in (("ro_keep_leaves", "hv_e0_m0", "hv_e0_m1"), ("ro_keep_members_apart", "hv_e0_m0", "hv_e0_m1")):
+            with self.subTest(name):
+                probs = self.ghosts_exchanged(name, first, second)
+                self.assertTrue(any("does not end in its members" in x for x in probs), [x[:300] for x in probs[:5]])
+        self.assertTrue(lv.ro_ghost_at_leaf("hv_e1_m0", "loc(member(loc(member(loc(GB_K__0(), 0), 1), 0), 0), 0)"))
+        self.assertTrue(lv.ro_ghost_at_leaf("hv_e0", "loc(member(loc(GB_K__0(), 0), 2), 1)"))
+        for place in ("loc(member(loc(GB_T__0(), 0), 0), 0)", "loc(GB_T__0(), 0)", "loc(block_of(loc(member(loc(GB_T__0(), 0), 1), 0)), 0)"):
+            with self.subTest(place):
+                self.assertFalse(lv.ro_ghost_at_leaf("hv_e0_m1", place))
+
+    def test_a_quantified_ghost_is_tied_to_its_own_element(self):
+        text = self.pair("ro_keep_hvq")[0]
+        row = next(x for x in text.split("\n") if x.startswith("  requires hvq_"))
+        self.assertTrue(row.endswith("== hv_e0_pre"))
+        self.refused(self.TIE, "ro_keep_hvq", row, row.replace("== hv_e0_pre", "== hv_e1_pre"))
+        self.refused(self.TIE, "ro_keep_hvq", row, row.replace("offset_of(p_p__0) + 1)", "offset_of(p_p__0) + 0)"))
+
+    def test_a_whole_argument_beside_a_range_atom_is_a_framed_read(self):
+        # the block's side is read as any framed read: its bound widened is refused, and so is a cover that is no pointer's
+        for name, grown in (("ro_other_arg", ("< 3)) ? loc(", "< 4)) ? loc(")), ("ro_other_args", ("< 3)) ? loc(", "< 4)) ? loc(")), ("ro_other_member", ("+ 3))) && (loc(", "+ 4))) && (loc("))):
+            text, mp = self.pair(name)
+            row = next(x for x in text.split("\n") if x.startswith("  ensures res == c_"))
+            with self.subTest(name):
+                self.assertNotIn("block_of(p_p__0)", lv.ro_drop_other_cover(row))
+                for other in (row.replace(*grown), row.replace("block_of(p_p__0)", "block_of(GB_T__0())")):
+                    self.assertNotEqual(other, row)
+                    self.assertNotEqual(lv.lint_vpr(text.replace(row, other), mp, "t.vpr", "t.vpr.map"), [])
+
+    def test_the_parentheses_are_put_around_a_whole_argument_of_the_shape_only(self):
+        cover = "(((block_of(loc(GB_T__0(), i)) == block_of(p)) && (offset_of(p) <= offset_of(loc(GB_T__0(), i)))) && (offset_of(loc(GB_T__0(), i)) < (offset_of(p) + n)))"
+        read = f"{cover} ? loc(GB_T__0(), i).v_int : ((k) ? loc(GB_T__0(), i).v_int : 0)"
+        self.assertEqual(lv.ro_paren_other_arguments(f"f(x, {read})"), f"f(x, ({read}))")
+        self.assertEqual(lv.ro_paren_other_arguments(f"f({read}, x)"), f"f(({read}), x)")
+        for text in (f"(x == {read})", f"f(x, {cover} ? loc(GB_T__0(), i).v_int : ((k) ? loc(GB_T__0(), j).v_int : 0))", f"f(x, (true) ? loc(GB_T__0(), i).v_int : ((k) ? loc(GB_T__0(), i).v_int : 0))"):
+            with self.subTest(text[:60]):
+                self.assertEqual(lv.ro_paren_other_arguments(text), text)
 
 
 if __name__ == "__main__":

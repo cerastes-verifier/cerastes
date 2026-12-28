@@ -46,6 +46,16 @@ only, and a mutant that still verifies is their survivor):
   walk-wc-dropped        `w_c_N := v` behind a step that a jump takes (`break`, `return`, a landing), removed; no mutant where the label the jump
                          goes to states the same assignment again (a `break`'s does)
 
+The four classes of the condition of a chain's `unfold` (record 0073 item 19: `if (C && r != null && ...) { unfold ... }`).  No row of the map is about `C`
+(the guard only decides whether a sound exchange happens), so the check is read from the text (the lint's `chain_blocks` and `chain_condition_split`), for every
+case whose Viper holds such a condition, a `verified` test's too (a mutant that still verifies is its survivor):
+
+  chain-cond-false    `C` replaced by `false`: the step never fires, so a read where `C` is true and the node is closed must lose its `unfold`
+  chain-cond-dropped  `C` removed: item 18's step, which opens whatever the link holds where the flag is false
+  chain-cond-negated  `C` replaced by `!(C)`
+  chain-cond-side     one side of a merged condition dropped (`C1 || C2` to `C1`, and to `C2`; of more sides, one at a time): the read under the dropped side
+                      must lose its `unfold`
+
 A walk (numbered N) for which no give-back or no step is identified is named on stderr.  `--summary` lists every surviving walk mutant.
 
 The four classes of a freeze (record 0078 item 2: a `const` local's cell gives half its permission up where its initialization ends; a lowering that
@@ -120,8 +130,9 @@ import run_tests as rt  # noqa: E402  (the header reader and Silicon's output pa
 
 WALK_CLASSES = ("walk-giveback-dropped", "walk-giveback-moved", "walk-step-dropped", "walk-linkrow-dropped", "walk-wc-dropped")
 FREEZE_CLASSES = ("freeze-dropped", "freeze-doubled", "freeze-moved", "freeze-exit-write")
+CHAIN_COND_CLASSES = ("chain-cond-false", "chain-cond-dropped", "chain-cond-negated", "chain-cond-side")
 CLASSES = ("assert-dropped", "exhale-dropped", "clause-dropped", "conjunct-dropped", "bound-widened", "amount-raised", "guard-true", "measure-dropped",
-           *WALK_CLASSES, *FREEZE_CLASSES)
+           *WALK_CLASSES, *FREEZE_CLASSES, *CHAIN_COND_CLASSES)
 # the raw outcomes that make a mutant a survivor: the one place the record's two readings differ
 SURVIVOR_KINDS = frozenset({"same"})
 # JVM options of the mutation runs: a run is dominated by the JVM's own JIT and collector threads (11 CPU-s against 3 with these, measured on one test
@@ -762,6 +773,59 @@ def freeze_mutants(lines: list[str], classes: frozenset[str]) -> list[lm.Mutant]
     return out
 
 
+def chain_conditions(lines: list[str]) -> list[tuple[int, str, str]]:
+    """(1-based head line, `C`, the head without it) of each chain's block whose head holds a condition of record 0073 item 19, read with the lint's own
+    readers (positive identification: a block whose head is not the lint's form has no condition)."""
+    out: list[tuple[int, str, str]] = []
+    for n, m, _conds in lm.chain_blocks(lines, 1, len(lines)):
+        ind = m.group("ind")[:-2]
+        cond, bare = lm.chain_condition_split(lines[n - 1], ind, m.group("v"))
+        if cond:
+            out.append((n, cond, f"{ind}if ({bare}) {{"))
+    return out
+
+
+def merged_sides(cond: str) -> list[str]:
+    """The sides of a condition printed as `(C1 || C2)`, grouped to the left as the encoder builds a merge of places; [`cond`] where it is no `||`.  A source
+    `||` on that left spine is split too: dropping one of its sides strengthens `C` in the same way."""
+    if not (cond.startswith("(") and cond.endswith(")")):
+        return [cond]
+    depth = 0
+    for i, ch in enumerate(cond):
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        elif depth == 1 and cond.startswith(" || ", i):
+            return merged_sides(cond[1:i]) + [cond[i + 4:-1]]
+    return [cond]
+
+
+def without_side(sides: list[str], drop: int) -> str:
+    rest = sides[:drop] + sides[drop + 1:]
+    out = rest[0]
+    for side in rest[1:]:
+        out = f"({out} || {side})"
+    return out
+
+
+def chain_condition_mutants(lines: list[str], classes: frozenset[str]) -> list[lm.Mutant]:
+    out: list[lm.Mutant] = []
+    for n, cond, bare in chain_conditions(lines):
+        head = lines[n - 1]
+        for cls, desc, new in (("chain-cond-false", "the condition `false`", head.replace(f"{cond} && (", "false && (", 1)),
+                               ("chain-cond-dropped", "the condition dropped", bare),
+                               ("chain-cond-negated", "the condition negated", head.replace(f"{cond} && (", f"(!{cond}) && (", 1))):
+            if cls in classes and new != head:
+                out.append(lm.Mutant(cls, n, f"line {n}: {desc}", edits={n: new}))
+        sides = merged_sides(cond)
+        if "chain-cond-side" in classes and len(sides) > 1:
+            for i in range(len(sides)):
+                new = head.replace(f"{cond} && (", f"{without_side(sides, i)} && (", 1)
+                out.append(lm.Mutant("chain-cond-side", n, f"line {n}: side {i + 1} of the merged condition dropped", edits={n: new}))
+    return out
+
+
 def apply_mutant(lines: list[str], map_text: str, mut: lm.Mutant) -> tuple[str, str]:
     """`lm.apply`, and for a `MoveMutant` the block and the map entries of its lines moved together."""
     if not isinstance(mut, MoveMutant):
@@ -806,7 +870,7 @@ def generate(lines: list[str], targets: list[int], classes: frozenset[str] = fro
         for cls, desc, new in body_variants(body, ind, kw):
             if cls in classes and new != lines[n - 1]:
                 out.append(lm.Mutant(cls, n, f"line {n}: {desc}", edits={n: new}))
-    return out + walk_mutants(lines, classes, positive) + freeze_mutants(lines, classes)
+    return out + walk_mutants(lines, classes, positive) + freeze_mutants(lines, classes) + chain_condition_mutants(lines, classes)
 
 
 def sample(muts: list[lm.Mutant], per_class: int, rng: random.Random) -> list[lm.Mutant]:
@@ -960,11 +1024,11 @@ class Case:
 
 def load_case(test: Path, vpr_dir: Path, classes: frozenset[str] = frozenset(CLASSES)) -> Case | str:
     """The case of one test (or why there is none: a skipped test is named, never silently dropped).  A `verified` test is a case only for the
-    walk and freeze classes and only where a kept Viper of it holds a walk or a freeze of an asked class."""
+    walk, freeze and chain-condition classes and only where a kept Viper of it holds a walk, a freeze or a condition of an asked class."""
     exp = rt.read_header(test)
     if isinstance(exp, rt.HeaderError):
         return f"header error: {exp}"
-    positive = exp.kind == "verified" and bool(classes & set(WALK_CLASSES + FREEZE_CLASSES))
+    positive = exp.kind == "verified" and bool(classes & set(WALK_CLASSES + FREEZE_CLASSES + CHAIN_COND_CLASSES))
     if exp.kind != "error" and not positive:
         return f"expect: {exp.kind}"
     rel = rt.rel(test)
@@ -974,8 +1038,9 @@ def load_case(test: Path, vpr_dir: Path, classes: frozenset[str] = frozenset(CLA
             text = base.read_text()
             map_text = Path(str(base) + ".map").read_text()
             if positive and not (classes & set(WALK_CLASSES) and walk_shapes(text.split("\n")).walks
-                                 or classes & set(FREEZE_CLASSES) and freeze_shapes(text.split("\n")).freezes):
-                return "expect: verified, and its Viper holds no kept walk and no freeze"
+                                 or classes & set(FREEZE_CLASSES) and freeze_shapes(text.split("\n")).freezes
+                                 or classes & set(CHAIN_COND_CLASSES) and chain_conditions(text.split("\n"))):
+                return "expect: verified, and its Viper holds no kept walk, no freeze and no chain condition"
             return Case(rel, mode, text.split("\n"), map_text, parse_map(map_text), Counts() if positive else expected_mapped(exp, rel))
     return "no kept Viper for any mode"
 

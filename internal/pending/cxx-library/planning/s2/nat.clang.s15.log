@@ -1,0 +1,19 @@
+/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s15.cpp:255:19: error: static assertion failed due to requirement '(long long)(std::basic_string_view<char, std::char_traits<char>>("c").compare("a")) == 2LL': R184
+  255 |     static_assert((long long)(std::string_view("c").compare("a")) == 2LL, "R184");
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s15.cpp:255:67: note: expression evaluates to '1 == 2'
+  255 |     static_assert((long long)(std::string_view("c").compare("a")) == 2LL, "R184");
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s15.cpp:256:19: error: static assertion failed due to requirement '(long long)(std::basic_string_view<char, std::char_traits<char>>("a").compare("c")) == -2LL': R185
+  256 |     static_assert((long long)(std::string_view("a").compare("c")) == -2LL, "R185");
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s15.cpp:256:67: note: expression evaluates to '-1 == -2'
+  256 |     static_assert((long long)(std::string_view("a").compare("c")) == -2LL, "R185");
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s15.cpp:259:19: error: static assertion failed due to requirement '(long long)(std::char_traits<char>::compare("c", "a", 1)) == 2LL': R188
+  259 |     static_assert((long long)(std::char_traits<char>::compare("c", "a", 1)) == 2LL, "R188");
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/claude-1000/s/094487129815/scratchpad/s2/asserts.s15.cpp:259:77: note: expression evaluates to '1 == 2'
+  259 |     static_assert((long long)(std::char_traits<char>::compare("c", "a", 1)) == 2LL, "R188");
+      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+3 errors generated.

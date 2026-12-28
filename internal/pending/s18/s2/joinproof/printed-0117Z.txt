@@ -1,0 +1,14 @@
+The three-way comparison of the final joined tree 67c4f6525e (pjoin2), run by the orchestrator on 2026-12-28 at 01:17Z.  The output below is copied from
+the session's transcript: it was printed and not saved to a file (counsel, call 4, B3).  Sides: j1 = S/pjoin1 (dc07424a39 = s18 + half B, itself compared
+at 00:41Z with s18's pu2 and half B's edg-backend-M/final), e3 = M4.5e3's b1-v0; base = M4.5e3's base (f7956220ce).  pjoin1 and half B's outputs are deleted.
+== vpr
+files 37426 as their owner: base 36666, e3 94, j1 608 | not so: 62   (12 new tests of M4.5e3 that b1-v0 lacks, 48 files; 7 tests, 14 files, whose text in b1-v0 is older)
+== rej-out
+files 7054 as their owner: base 6737, e3 4, j1 314 | not so: 1       (own_text_noreturn_added_declarators.c, a test made after pjoin1)
+== st
+files 11876 as their owner: base 11734, e3 102, j1 40 | not so: 0
+forall files of M4.5e3's frozen/b2 (its Commit 3's sources): 744 same 744 differ 0
+At 00:41Z, dc07424a39:
+vpr: files 37270 as their owner: base 36666, kw 148, s18 456 | not so: 4   (own_via_cond_unfold_only.c, a test made after pu2)
+st: files 11774 as their owner: base 11734, s18 40 | not so: 0
+rej-out: files 7053 as their owner: base 6739, kw 139, s18 175 | not so: 0

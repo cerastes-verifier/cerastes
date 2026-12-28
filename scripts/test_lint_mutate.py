@@ -2858,12 +2858,61 @@ class KeptClassTests(unittest.TestCase):
 
 
 class ChainClassTests(unittest.TestCase):
-    """Record 0073 item 18's classes over `testdata/predicates/chain_*.vpr` (the inserted `unfold` over a chain of links: a conjunct of the head dropped or two exchanged, the `unfold` over another path than
-    its head's); the real lint refuses every mutant."""
+    """Record 0073 items 18 and 19's classes over `testdata/predicates/chain_*.vpr` (the inserted `unfold` over a chain of links: a conjunct of the head dropped or two exchanged, the `unfold` over another
+    path than its head's, the condition in front replaced or misplaced); the real lint refuses every mutant."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "predicates"
     # (the other fixtures' blocks are of the same shapes and their files large: `ChainUnfoldTests` reads all six)
-    FILES = ("chain_holder", "chain_node", "chain_loop")
+    FILES = ("chain_holder", "chain_node", "chain_loop", "chain_cond")
+    WALK = Path(__file__).resolve().parent / "testdata" / "part_k" / "cond_chain.vpr"
+    FORMS = ("a field read", "a `perm`", "an application", "a temporary", "a variable the method has not", "moved behind the root's conjunct", "stated twice")
+
+    def condition_mutants(self, path):
+        lines, map_text = path.read_text().split("\n"), Path(str(path) + ".map").read_text()
+        return lines, map_text, lm.generate(lines, frozenset({"chain-condition"}), "contracts", map_text)
+
+    def test_the_condition_class_has_its_forms_at_every_chain_and_on_the_variables_blocks(self):
+        lines, _m, mutants = self.condition_mutants(self.DATA / "chain_cond.vpr")
+        chains = len(lm.chain_blocks(lines, 1, len(lines) + 1))
+        self.assertGreaterEqual(chains, 6)
+        for form in self.FORMS:
+            self.assertEqual(sum(m.desc.endswith(f"the condition of a chain's block: {form}") for m in mutants), chains, form)
+        self.assertGreaterEqual(sum("on the block of the variable" in m.desc for m in mutants), 5)
+        self.assertEqual(sum("before a kept walk's test" in m.desc for m in mutants), 0)
+        self.assertEqual(len(mutants), len(self.FORMS) * chains + sum("on the block of the variable" in m.desc for m in mutants))
+
+    def test_a_condition_on_a_kept_walks_head_is_a_mutant_the_real_lint_refuses(self):
+        import lint_viper as lv
+        lines, map_text, mutants = self.condition_mutants(self.WALK)
+        self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"), [])
+        head = [m for m in mutants if "before a kept walk's test" in m.desc]
+        self.assertTrue(head)
+        for m in head:
+            mt, mm = lm.apply(lines, map_text, m)
+            self.assertTrue(any("stand under no condition" in p for p in lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")), (m.line, m.desc))
+
+    def test_each_condition_mutant_needs_its_own_rule(self):
+        # the class exercises the lint's refusals: with one of them weakened, its mutants survive
+        from unittest import mock
+
+        import lint_viper as lv
+
+        def survivors(path):
+            lines, map_text, mutants = self.condition_mutants(path)
+            found = []
+            for m in mutants:
+                mt, mm = lm.apply(lines, map_text, m)
+                if not lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"):
+                    found.append(m.desc)
+            return found
+
+        fixture = self.DATA / "chain_cond.vpr"
+        with mock.patch.object(lv, "chain_condition_problem", lambda text, names: None):
+            left = survivors(fixture)
+        for form in ("a field read", "a `perm`", "an application", "a temporary", "a variable the method has not"):
+            self.assertTrue(any(d.endswith(form) for d in left), (form, left[:3]))
+        with mock.patch.object(lv, "_kept_head_conditions", lambda *a: None):
+            self.assertTrue(any("before a kept walk's test" in d for d in survivors(self.WALK)))
 
     def test_every_mutant_changes_the_unit_and_the_real_lint_refuses_it(self):
         import lint_viper as lv
@@ -2885,12 +2934,15 @@ class ChainClassTests(unittest.TestCase):
         for f in sorted(self.DATA.glob("chain_*.vpr")):
             lines = f.read_text().split("\n")
             for n, m, conds in lm.chain_blocks(lines, 1, len(lines) + 1):
-                self.assertEqual(lm._chain_head(m.group("ind")[:-2], conds), lines[n - 1], f.name)
+                ind = m.group("ind")[:-2]
+                cond = lm.chain_condition_split(lines[n - 1], ind, m.group("v"))[0]
+                self.assertEqual(bool(cond), f.name == "chain_cond.vpr", (f.name, n))
+                self.assertEqual(lm._chain_head(ind, conds, cond), lines[n - 1], f.name)
                 seen += 1
-        self.assertEqual(seen, 19)
+        self.assertEqual(seen, 25)
 
-    def test_the_classes_are_two_apart_from_the_others_and_change_contracts_scope_only(self):
-        self.assertEqual(len(lm.CHAIN_CLASSES), 2)
+    def test_the_classes_are_three_apart_from_the_others_and_change_contracts_scope_only(self):
+        self.assertEqual(len(lm.CHAIN_CLASSES), 3)
         self.assertTrue(lm.CHAIN_CLASSES <= set(lm.CLASSES))
         self.assertFalse(lm.CHAIN_CLASSES & (lm.DEEP_CLASSES | lm.LEND_CLASSES | lm.LANDING_CLASSES))
         for f in sorted(self.DATA.glob("chain_*.vpr")):
@@ -3344,14 +3396,14 @@ class RoArrClassTests(unittest.TestCase):
     the real lint refuses every one tried (a few per class and file: the whole run is `lint_mutate.py`'s)."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "part_a"
-    FILES = ("ro_arr_elems", "ro_arr_members", "ro_arr_held", "ro_arr_loop", "ro_arr_tied", "ro_copy_ok", "ro_tie_matrix")
+    FILES = ("ro_arr_elems", "ro_arr_members", "ro_arr_held", "ro_arr_loop", "ro_arr_tied", "ro_copy_ok", "ro_tie_matrix", "ro_tie_keep", "../part_sp/ro_keep_hvq")
     PER_CLASS = 1
 
     def load(self, name):
         return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
 
     def test_the_classes_are_apart_from_the_others(self):
-        self.assertEqual(len(lm.RO_ARR_CLASSES), 17)
+        self.assertEqual(len(lm.RO_ARR_CLASSES), 20)
         self.assertTrue(lm.RO_ARR_CLASSES <= set(lm.CLASSES))
         self.assertFalse(lm.RO_ARR_CLASSES & (lm.RO_CLASSES | lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES | lm.RO_ST_CLASSES | lm.FREEZE_CLASSES | lm.LEND_CLASSES | lm.HELD_CLASSES | lm.RO_CAST_CLASSES))
 
@@ -3383,6 +3435,48 @@ class RoArrClassTests(unittest.TestCase):
                 self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
                 seen.add(m.cls)
         self.assertEqual(sorted(seen), sorted(lm.RO_ARR_CLASSES))
+
+    def test_every_change_to_a_keep_row_or_a_quantified_tie_is_refused(self):
+        import lint_viper as lv
+
+        counts = {}
+        for name in ("ro_keep_range", "ro_keep_owned", "ro_keep_struct", "ro_keep_two", "ro_keep_guarded", "ro_keep_hvq"):
+            text, mp = self.load(f"../part_sp/{name}")
+            for m in lm.generate(text.split("\n"), frozenset({"ro-arr-keep-condition", "ro-arr-hvq-tie"}), "contracts", mp):
+                mt, mm = lm.apply(text.split("\n"), mp, m)
+                self.assertNotEqual(mt, text, m.desc)
+                # a guarded range beside a table is refused unaltered (fails closed): what counts is the change's own refusal
+                probs = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                self.assertTrue(set(probs) - set(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")), (name, m.cls, m.desc))
+                counts[m.desc.partition(": ")[2]] = counts.get(m.desc.partition(": ")[2], 0) + 1
+        self.assertEqual(sorted(counts), ["a keep row moved onto another element's ghost", "a keep row's guard changed", "a pointer's range in a keep row widened",
+                                          "a quantified ghost tied at another index", "a quantified ghost tied to another element's ghost"])
+
+    def test_two_ghosts_exchanged_in_every_row_are_refused_by_their_order(self):
+        import lint_viper as lv
+
+        count = 0
+        for name in ("ro_keep_owned", "ro_keep_struct", "ro_keep_guarded", "ro_keep_hvq"):
+            text, mp = self.load(f"../part_sp/{name}")
+            for m in lm.generate(text.split("\n"), frozenset({"ro-arr-ghost-exchange"}), "contracts", mp):
+                mt, mm = lm.apply(text.split("\n"), mp, m)
+                self.assertNotEqual(mt, text, m.desc)
+                probs = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                self.assertTrue(any("do not follow the order" in x for x in set(probs) - set(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"))), (name, m.desc, probs[:5]))
+                count += 1
+        self.assertGreaterEqual(count, 3)
+
+    def test_two_leaves_of_one_element_exchanged_are_refused_by_their_members(self):
+        # Audit PL SF2: no order changes, the leaves share the number; the ghost's member path says which leaf it holds
+        import lint_viper as lv
+
+        for name in ("ro_keep_leaves", "ro_keep_members_apart"):
+            text, mp = self.load(f"../part_sp/{name}")
+            muts = [m for m in lm.generate(text.split("\n"), frozenset({"ro-arr-ghost-exchange"}), "contracts", mp) if "`hv_e0_m0` and `hv_e0_m1`" in m.desc]
+            self.assertEqual(len(muts), 1, name)
+            mt, mm = lm.apply(text.split("\n"), mp, muts[0])
+            probs = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+            self.assertTrue(any("does not end in its members" in x for x in probs), (name, [x[:300] for x in probs[:5]]))
 
     def test_every_change_to_a_copys_flags_row_is_refused(self):
         import lint_viper as lv

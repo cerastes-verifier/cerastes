@@ -1,0 +1,1 @@
+#define SA "GCC a"

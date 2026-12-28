@@ -6,9 +6,9 @@
 // Pre-registered from record 0076 (the amendment) before the run: verifies
 #include "headers/incomplete_widget_contract.h"
 
-struct widget {
-  int n;
-};
+#include "headers/incomplete_widget_private.h"
+// `struct widget` is defined in the private header above: a header's contract owns no structure
+// that the .c file completes (question 1730).
 
 void widget_set(struct widget *w, int k)
 {

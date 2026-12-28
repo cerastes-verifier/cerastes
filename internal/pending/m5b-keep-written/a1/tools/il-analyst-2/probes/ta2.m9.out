@@ -1,0 +1,14 @@
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=1:15/1:15..1:15/1:15 con=1:15/1:15..1:15/1:15 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from prep_nontype_template_argument_initializer op=3:3/3:3..3:3/3:3 con=3:3/3:3..3:3/3:3 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from prep_nontype_template_argument_initializer op=4:3/4:3..4:5/4:5 con=4:4/4:4..4:4/4:4 DIFF ck_integer 0 noexpr
+M9 extract_constant_from_operand      from prep_nontype_template_argument_initializer op=5:3/5:3..5:8/5:8 con=5:8/5:8..5:8/5:8 DIFF ck_integer 0 noexpr
+M9 extract_constant_from_operand      from prep_nontype_template_argument_initializer op=6:3/6:3..6:4/6:4 con=6:4/6:4..6:4/6:4 DIFF ck_integer 0 noexpr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=7:4/7:4..7:4/7:4 con=7:4/7:4..7:4/7:4 SAME ck_integer 0 noexpr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=7:6/7:6..7:6/7:6 con=7:6/7:6..7:6/7:6 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from prep_nontype_template_argument_initializer op=7:3/7:3..7:7/7:7 con=0:0/0:0..0:0/0:0 DIFF ck_integer 0 noexpr
+M9 extract_constant_from_operand      from prep_nontype_template_argument_initializer op=8:3/8:3..8:16/8:16 con=8:11/8:11..8:11/8:11 DIFF ck_integer 0 noexpr
+M9 extract_constant_from_operand      from prep_nontype_template_argument_initializer op=9:3/9:3..9:3/9:3 con=1:15/1:15..1:15/1:15 DIFF ck_integer 0 noexpr
+M9 extract_constant_from_operand      from prep_nontype_template_argument_initializer op=10:17/10:17..10:17/10:17 con=10:17/10:17..10:17/10:17 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from prep_nontype_template_argument_initializer op=11:3/11:3..11:10/11:10 con=11:10/11:10..11:10/11:10 DIFF ck_integer 0 noexpr
+M9 extract_constant_from_operand      from prep_nontype_template_argument_initializer op=13:3/13:3..13:3/13:3 con=0:0/0:0..0:0/0:0 DIFF ck_integer 0 noexpr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=14:50/14:50..14:50/14:50 con=14:50/14:50..14:50/14:50 SAME ck_integer 0 noexpr

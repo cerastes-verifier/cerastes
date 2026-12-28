@@ -1,0 +1,9 @@
+"/usr/lib/llvm-21/include/c++/v1/string.h", line 98: error #20: identifier "size_t" is undefined
+  inline _LIBCPP_HIDE_FROM_ABI _LIBCPP_PREFERRED_OVERLOAD const void* memchr(const void* __s, int __c, size_t __n) {
+                                                                                                       ^
+
+"/usr/lib/llvm-21/include/c++/v1/string.h", line 101: error #20: identifier "size_t" is undefined
+  inline _LIBCPP_HIDE_FROM_ABI _LIBCPP_PREFERRED_OVERLOAD void* memchr(void* __s, int __c, size_t __n) {
+                                                                                           ^
+
+2 errors detected in the compilation of "/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s1/advisor/confirm/c3_platform_guard_null.c".

@@ -9,9 +9,11 @@
 #define CERASTES_TOOL_SILICON_JAR "@CERASTES_SILICON_JAR@"
 #define CERASTES_TOOL_Z3 "@CERASTES_Z3_EXE@"
 // The clang that EDG emulates, and the system include directories (colon-separated, in the order EDG searches
-// them) for C++ and for C, scraped by bootstrap from the installed clang.
+// them) for C, scraped by bootstrap from the installed clang.
 #define CERASTES_TOOL_CLANG_VERSION "@CERASTES_CLANG_VERSION@"
-#define CERASTES_TOOL_CXX_SYS_INCLUDES "@CERASTES_CXX_SYS_INCLUDES@"
+// The C++ libraries (decision 0083 item 1), the default first: initializers of src/driver/cxx_library.cpp's rows,
+// each `{value, name, major, the library's directories, the whole C++ search list}`, the last two colon-separated.
+#define CERASTES_TOOL_CXX_LIBRARY_ROWS @CERASTES_CXX_LIBRARY_ROWS@
 #define CERASTES_TOOL_C_SYS_INCLUDES "@CERASTES_C_SYS_INCLUDES@"
 // cerastes's own include/ (it holds <cerastes.h>).
 #define CERASTES_TOOL_INCLUDE_DIR "@CERASTES_INCLUDE_DIR@"

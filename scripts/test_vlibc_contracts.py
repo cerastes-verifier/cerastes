@@ -639,6 +639,327 @@ class NotDeclarations(Base):
         code, out, err = self.list_()
         self.assertEqual((code, err), (0, ""))
 
+    def test_the_forwarder_is_admitted_by_its_exact_text(self) -> None:
+        # decision 0083 item 4 (a): `cstdlib` is the one file of the shim directory that is not a *.h header
+        self.header(self.platform_header("stdlib.h"), "stdlib.h")
+        directives = self.forwarder()
+        for text in (directives, "// SPDX line\n//\n// a comment\n\n" + directives,
+                     ("// a comment\n" + directives).replace("\n", "\r\n")):
+            with self.subTest(text=text[:20]):
+                (self.inc / "cstdlib").write_bytes(text.encode())
+                code, out, err = self.list_()
+                self.assertEqual((code, err), (0, ""))
+                self.assertEqual([ln.split(" | ")[0] for ln in out.splitlines()], ["abort", "exit"])
+
+    def test_any_other_text_of_the_forwarder_is_an_error(self) -> None:
+        self.header(self.platform_header("stdlib.h"), "stdlib.h")
+        directives = "".join(d + "\n" for d in vc.FORWARDER_DIRECTIVES)
+        lines = directives.splitlines(keepends=True)
+        event = "#if defined(_GLIBCXX_CSTDLIB) && defined(_STDLIB_H)\n"
+        cases = {
+            # the text of question 2131: it reads <stdlib.h> in a program that defines the library's guard itself
+            "no test of the library's guard": "".join(lines[3:4] + lines[5:-2]),
+            "no test before the include": directives.replace("#ifdef _GLIBCXX_CSTDLIB\n#include_next <cstdlib>\n#else\n"
+                                                             "#include_next <cstdlib>\n", "#include_next <cstdlib>\n", 1)
+                                                    [: -len("#endif\n")],
+            "a name in place of the event": directives.replace(event, "#ifdef EXIT_FAILURE\n"),
+            # without it a program that takes the library's freestanding branch gets <stdlib.h> from cerastes alone
+            "no test of the platform's header": directives.replace(event, "#ifdef _GLIBCXX_CSTDLIB\n"),
+            # a verified-file rule refuses every read of this macro: no program with <cstdlib> would be accepted
+            "a test of a configuration macro": directives.replace(event, "#if defined(_GLIBCXX_CSTDLIB) && _GLIBCXX_HOSTED\n"),
+            "a declaration": directives + "int abs(int);\n",
+            "a contract": directives + "// cerastes:trusted-contract vlibc: abs x\nint abs(int __j) CERASTES_ENSURES(false);\n",
+            "another macro": "#define EXIT_FAILURE 2\n" + directives,
+            "another include": directives + "#include <stddef.h>\n",
+            "a line between": "".join(lines[:4] + ["#define X\n"] + lines[4:]),
+            "a line left out": "".join(lines[:6] + lines[7:]),
+            "the last line left out": "".join(lines[:-1]),
+            "no directive": "// nothing\n",
+            "a blank line between": "".join(lines[:1] + ["\n"] + lines[1:]),
+            "a comment on a directive": directives.replace("#else", "#else // why"),
+            "a blank line at the end": directives + "\n",
+            "no newline at the end": directives[:-1],
+            "a comment that splices the first line away": "// \\\n" + directives,
+            "a trigraph that splices": "// ??/\n" + directives,
+            "a lone carriage return in a comment": "// x\r#define EXIT_FAILURE 2\n" + directives,
+            "a block comment": "/* x */\n" + directives,
+            "a byte order mark": "\ufeff" + directives,
+        }
+        for what, text in cases.items():
+            with self.subTest(what=what):
+                (self.inc / "cstdlib").write_bytes(text.encode())
+                code, out, err = self.list_()
+                self.assertEqual((code, out), (1, ""), what)
+                self.assertIn("cstdlib:", err)
+                self.assertIn("forwarder", err)
+
+    def test_only_the_name_cstdlib_is_admitted(self) -> None:
+        self.header(HEADER)
+        directives = "".join(d + "\n" for d in vc.FORWARDER_DIRECTIVES)
+        for name in ("cstring", "Cstdlib", "cstdlib.hpp"):
+            with self.subTest(name=name):
+                (self.inc / name).write_text(directives)
+                code, out, err = self.list_()
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("not a *.h header", err)
+                (self.inc / name).unlink()
+
+    def test_the_need_macros_stand_directly_before_stddef(self) -> None:
+        # decision 0083 item 4 (c), question 2146: size_t only, not the whole <stddef.h> and no NULL
+        for name, block in (("x.h", "#define __need_size_t\n#include <stddef.h>  // why\n"),
+                            ("stdlib.h", "#define __need_size_t\n#include <stddef.h>\n")):
+            with self.subTest(name=name):
+                text = HEADER.replace("#include <cerastes.h>\n", block + "#include <cerastes.h>\n")
+                self.header(text, name)
+                code, out, err = self.list_()
+                self.assertEqual((code, err), (0, ""))
+                if name == "stdlib.h":
+                    # beside the forwarder, the header declares only where the platform's was read (question 2141)
+                    (self.inc / "cstdlib").write_text(self.forwarder())
+                    self.header(self.platform_header(name), name)
+                    code, out, err = self.list_()
+                    self.assertEqual((code, err), (0, ""))
+                    (self.inc / "cstdlib").unlink()
+                (self.inc / name).unlink()
+
+    def test_beside_the_forwarder_stddef_is_included_only_that_way(self) -> None:
+        directives = "".join(d + "\n" for d in vc.FORWARDER_DIRECTIVES)
+        size_t, null, stddef = "#define __need_size_t\n", "#define __need_NULL\n", "#include <stddef.h>\n"
+        cases = {
+            ("string.h", "bare"): stddef,
+            ("string.h", "cstddef"): size_t + "#include <cstddef>\n",
+            ("string.h", "quoted"): size_t + '#include "stddef.h"\n',
+            ("string.h", "next"): size_t + "#include_next <stddef.h>\n",
+            ("string.h", "NULL too"): size_t + null + stddef,
+            ("string.h", "a line between"): size_t + "int f(void);\n" + stddef,
+            ("string.h", "a blank line between"): size_t + "\n" + stddef,
+            ("stdlib.h", "bare"): stddef,
+            ("stdlib.h", "NULL too"): size_t + null + stddef,
+        }
+        for (name, what), block in cases.items():
+            with self.subTest(name=name, what=what):
+                text = HEADER.replace("#include <cerastes.h>\n", block + "#include <cerastes.h>\n")
+                (self.inc / "cstdlib").write_text(directives)
+                self.assertFails(text, f"{name}:", "offsetof", name=name)
+                # twin: without the forwarder (a vlibc from before decision 0083) a bare include is read as before
+                (self.inc / "cstdlib").unlink()
+                if what == "bare":
+                    code, out, err = self.list_()
+                    self.assertEqual((code, err), (0, ""))
+                (self.inc / name).unlink()
+
+    def test_a_need_macro_anywhere_else_is_an_error(self) -> None:
+        for block in ("#define __need_size_t\n", "#define __need_size_t 1\n#include <stddef.h>\n",
+                      "#define __need_ptrdiff_t\n#include <stddef.h>\n", "#define __need_NULL\n#include <stddef.h>\n"):
+            with self.subTest(block=block):
+                self.assertFails(HEADER.replace("#include <cerastes.h>\n", block + "#include <cerastes.h>\n"),
+                                 "a `#define` in a shim header")
+
+    @staticmethod
+    def forwarder() -> str:
+        return "".join(d + "\n" for d in vc.FORWARDER_DIRECTIVES)
+
+    END = "".join(d + "\n" for d in vc.NOEXCEPT_END)
+
+    def platform_header(self, name: str, condition: str | None = None, inside: str = "", after: str = "") -> str:
+        guard = f"VLIBC_{name[:-2].upper()}_H"
+        condition = vc.PLATFORM_READ[name] if condition is None else condition
+        macro = "".join(d + "\n" for d in vc.NOEXCEPT_MACRO)
+        body = HEADER.split("#include <cerastes.h>\n", 1)[1].rsplit("#endif", 1)[0]
+        body = body.replace("abort(void) ", "abort(void) __vlibc_noexcept_as ")
+        body = body.replace("exit(int status) ", "exit(int status) __vlibc_noexcept_as ")
+        return (f"#include_next <{name}>\n{condition}\n{inside}#ifndef {guard}\n#define {guard}\n"
+                f"#define __need_size_t\n#include <stddef.h>\n#include <cerastes.h>\n{macro}{body}"
+                f"{self.END}#endif\n{after}#endif\n")
+
+    def test_the_condition_that_the_platforms_header_was_read(self) -> None:
+        # question 2141: admitted by its exact text and place, and required beside the forwarder
+        for name, macro in (("stdlib.h", "_STDLIB_H"), ("string.h", "_STRING_H")):
+            condition = f"#if defined({macro}) || (defined(__APPLE__) && defined({macro}_))"
+            with self.subTest(name=name):
+                (self.inc / "cstdlib").write_text(self.forwarder())
+                self.header(self.platform_header(name, condition), name)
+                code, out, err = self.list_()
+                self.assertEqual((code, err), (0, ""))
+                self.assertTrue(out)
+                (self.inc / name).unlink()
+
+    def test_any_other_condition_on_the_platforms_header_is_an_error(self) -> None:
+        directives = "".join(d + "\n" for d in vc.FORWARDER_DIRECTIVES)
+        right = "#if defined(_STDLIB_H) || (defined(__APPLE__) && defined(_STDLIB_H_))"
+        good = self.platform_header("stdlib.h", right)
+        cases = {
+            "another condition": self.platform_header("stdlib.h", "#if 0"),
+            "glibc's guard alone": self.platform_header("stdlib.h", "#if defined(_STDLIB_H)"),
+            "the SDK's guard on every platform": self.platform_header("stdlib.h", "#if defined(_STDLIB_H) || defined(_STDLIB_H_)"),
+            "string.h's condition": self.platform_header("stdlib.h", vc.PLATFORM_READ["string.h"]),
+            "a directive between": self.platform_header("stdlib.h", right, inside="#include <stdint.h>\n"),
+            "not closed last": good + "#include <stdint.h>\n",
+            "an else": self.platform_header("stdlib.h", right, after="#else\n"),
+            "left out": good.replace(right + "\n", "").rsplit("#endif\n", 1)[0],
+            "before the #include_next": good.replace("#include_next <stdlib.h>\n" + right + "\n",
+                                                     right + "\n#include_next <stdlib.h>\n"),
+        }
+        for what, text in cases.items():
+            with self.subTest(what=what):
+                (self.inc / "cstdlib").write_text(directives)
+                self.assertFails(text, "stdlib.h:", name="stdlib.h")
+                (self.inc / "stdlib.h").unlink()
+
+    def forwarded(self, text: str, name: str = "stdlib.h") -> tuple[int, str, str]:
+        (self.inc / "cstdlib").write_text(self.forwarder())
+        self.header(text, name)
+        return self.list_()
+
+    def test_the_helper_group_is_taken_out_of_the_declaration(self) -> None:
+        # question 2144: the listing is that of the declaration without the group
+        code, out, err = self.forwarded(self.platform_header("stdlib.h"))
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("abort | stdlib.h | void abort(void) CERASTES_ENSURES(false); |", out)
+        self.assertNotIn("__vlibc", out)
+
+    def test_a_vlibc_twin_holds_the_helper_too(self) -> None:
+        twin = "void vlibc_abort(void) __vlibc_noexcept_as CERASTES_ENSURES(false);\n"
+        good = self.platform_header("stdlib.h").replace(
+            self.END, "#ifdef __cplusplus\nextern \"C\" {\n#endif\n"
+            "// cerastes:trusted-contract vlibc: vlibc_abort never returns (C23 7.24.4.1)\n" + twin +
+            "#ifdef __cplusplus\n}\n#endif\n" + self.END)
+        code, out, err = self.forwarded(good)
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("vlibc_abort", out)
+        (self.inc / "stdlib.h").unlink()
+        code, out, err = self.forwarded(good.replace(twin, "void vlibc_abort(void) CERASTES_ENSURES(false);\n"))
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("vlibc_abort", err)
+
+    def test_a_wrong_or_missing_helper_is_an_error(self) -> None:
+        good = self.platform_header("stdlib.h")
+        use = "abort(void) __vlibc_noexcept_as "
+        cases = {
+            "none": good.replace(use, "abort(void) "),
+            "with an operand": good.replace(use, "abort(void) __vlibc_noexcept_as((abort)()) "),
+            "an argument after it": good.replace(use, "abort(void) __vlibc_noexcept_as(false) "),
+            "an argument after a space": good.replace(use, "abort(void) __vlibc_noexcept_as (false) "),
+            "a longer name": good.replace(use, "abort(void) __vlibc_noexcept_asx "),
+            "after the contract": good.replace(use + "CERASTES_ENSURES(false)",
+                                               "abort(void) CERASTES_ENSURES(false) __vlibc_noexcept_as"),
+            "twice": good.replace(use, use + "__vlibc_noexcept_as "),
+            "a plain noexcept": good.replace(use, "abort(void) noexcept "),
+            "on a declaration without a tag too": good.replace(
+                self.END, "void vlibc_free_sized(void* __ptr, size_t __size) __vlibc_noexcept_as;\n" + self.END),
+        }
+        for what, text in cases.items():
+            with self.subTest(what=what):
+                self.assertNotEqual(text, good)
+                code, out, err = self.forwarded(text)
+                self.assertEqual((code, out), (1, ""), err)
+                self.assertIn("stdlib.h:", err)
+
+    def test_the_helper_macro_is_admitted_by_its_exact_lines(self) -> None:
+        good = self.platform_header("stdlib.h")
+        macro = "".join(d + "\n" for d in vc.NOEXCEPT_MACRO)
+        gate = "#if defined(__cplusplus) && defined(__gnu_linux__)\n"
+        push = '#pragma push_macro("__vlibc_noexcept_as")\n'
+        end = self.END
+        cases = {
+            "no macro": good.replace(macro, "").replace(end, ""),
+            "no pop": good.replace(end, ""),
+            "one pop alone": good.replace(end, vc.NOEXCEPT_END[0] + "\n"),
+            "no push": good.replace(push, ""),
+            # the program's `#define noexcept` would take the keyword out of the declarations for one compiler alone
+            "the keyword not saved": good.replace('#pragma push_macro("noexcept")\n', ""),
+            "the keyword's macro not taken away": good.replace("#undef noexcept\n", ""),
+            "a declaration after the pops": good.replace(end, end + "#include <stdint.h>\n"),
+            "the pop of another name": good.replace(end, end.replace('"noexcept"', '"NULL"')),
+            "a second push": good.replace(end, push + end),
+            "noexcept(false)": good.replace("#define __vlibc_noexcept_as noexcept\n",
+                                            "#define __vlibc_noexcept_as noexcept(false)\n"),
+            # a macro that a program takes away must not decide it
+            "glibc's macro as the condition": good.replace(gate, "#if defined(__cplusplus) && defined(__GLIBC__)\n"),
+            # cerastes refuses `__has_include` in a shim header too (question 642)
+            "a test of a file": good.replace(gate, "#if defined(__cplusplus) && __has_include(<gnu/libc-version.h>)\n"),
+            "no condition of the platform": good.replace(gate, "#ifdef __cplusplus\n"),
+            "the other branch filled": good.replace("#define __vlibc_noexcept_as\n",
+                                                    "#define __vlibc_noexcept_as noexcept\n"),
+        }
+        for what, text in cases.items():
+            with self.subTest(what=what):
+                self.assertNotEqual(text, good)
+                code, out, err = self.forwarded(text)
+                self.assertEqual((code, out), (1, ""), err)
+
+    def test_beside_the_forwarder_only_vlibcs_own_functions_stand_without_a_tag(self) -> None:
+        # record 0083 item 4: an untagged declaration would be read by nothing and could change a function's type
+        def with_line(line: str) -> str:
+            return self.platform_header("stdlib.h").replace(self.END, line + "\n" + self.END)
+
+        for name in sorted(vc.UNTAGGED_NAMES["stdlib.h"]):
+            with self.subTest(admitted=name):
+                code, out, err = self.forwarded(with_line(f"void {name}(void* __ptr);"))
+                self.assertEqual((code, err), (0, ""))
+                self.assertNotIn(name, out)
+                (self.inc / "stdlib.h").unlink()
+        cases = {
+            "a second declaration of a trusted function": "void abort(void);",
+            "a standard function without a contract": "void* realloc(void* __ptr, size_t __size);",
+            "another one": "int atoi(const char* __s);",
+            "a name in parentheses": "void (vlibc_free_sized_2)(void* __ptr);",
+            "a one-line extern": 'extern "C" long atol(const char* __s);',
+            "a body": "inline int atoi(const char* __s) { return 0; }",
+            "two declarators": "void vlibc_free_sized(void* __ptr, size_t __size), free(void* __ptr);",
+            "a using declaration": "using ::atoi;",
+            "a typedef": "typedef int __vlibc_int;",
+        }
+        for what, line in cases.items():
+            with self.subTest(refused=what):
+                code, out, err = self.forwarded(with_line(line))
+                self.assertEqual((code, out), (1, ""), err)
+                self.assertIn("without a tag", err)
+                (self.inc / "stdlib.h").unlink()
+        # twin: without the forwarder, a vlibc before decision 0083, a declaration without a tag is not read
+        (self.inc / "cstdlib").unlink()
+        self.header(with_line("int atoi(const char* __s);"), "stdlib.h")
+        code, out, err = self.list_()
+        self.assertEqual((code, err), (0, ""))
+
+    def test_beside_the_forwarder_a_contract_says_nullptr(self) -> None:
+        # question 2146: the header gives no NULL again
+        good = self.platform_header("stdlib.h").replace("exit(int status) __vlibc_noexcept_as CERASTES_ENSURES(false)",
+                                                        "exit(int *__p) __vlibc_noexcept_as CERASTES_REQUIRES(__p == nullptr)")
+        code, out, err = self.forwarded(good)
+        self.assertEqual((code, err), (0, ""))
+        code, out, err = self.forwarded(good.replace("__p == nullptr", "__p == NULL"))
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("the identifier `NULL`", err)
+
+    def test_a_header_without_an_entry_is_an_error(self) -> None:
+        # fail closed (record 0083 item 4; audit P, F5): beside the forwarder any other header, without it any header of a
+        # C standard header's name
+        (self.inc / "stdlib.h").write_text(self.platform_header("stdlib.h"))
+        for name in ("stdio.h", "x.h"):
+            with self.subTest(name=name):
+                code, out, err = self.forwarded(HEADER.replace("abort", "puts").replace("exit", "putchar"), name)
+                self.assertEqual((code, out), (1, ""))
+                self.assertIn("no entry", err)
+                (self.inc / name).unlink()
+        (self.inc / "cstdlib").unlink()
+        (self.inc / "stdlib.h").unlink()
+        self.header(HEADER, "stdio.h")
+        code, out, err = self.list_()
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("no entry", err)
+
+    def test_another_header_has_no_such_condition(self) -> None:
+        self.assertFails(HEADER.replace("#include <cerastes.h>\n",
+                                        "#if defined(_STDLIB_H) || defined(_STDLIB_H_)\n#include <cerastes.h>\n#endif\n"),
+                         "a `#if`")
+
+    def test_a_comment_that_ends_in_a_backslash_is_an_error(self) -> None:
+        for line in ("// cut \\\n", "// cut ??/\n", "// cut \\ \n"):
+            with self.subTest(line=line):
+                self.assertFails(HEADER.replace("#include <cerastes.h>\n", line + "#include <cerastes.h>\n"),
+                                 "continues into the next line")
+
     def test_a_header_elsewhere_under_the_include_directory_is_an_error(self) -> None:
         self.header(HEADER)
         for name, make in (("stray.h", lambda p: p.write_text("int f(void);\n")),

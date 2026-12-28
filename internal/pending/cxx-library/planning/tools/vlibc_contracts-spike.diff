@@ -1,0 +1,11 @@
+--- vc_c3.py	2026-12-26 21:56:40.351241915 -0500
++++ tree3/scripts/vlibc_contracts.py	2026-12-26 20:26:01.255108604 -0500
+@@ -960,7 +960,7 @@
+         if p.is_dir():
+             problems.add(str(p), 0, "a subdirectory of the shim directory: every file there is a library file "
+                                     "and only the headers of this directory are read")
+-        elif p.suffix != ".h":
++        elif p.suffix != ".h" and p.name != "cstdlib":  # SPIKE (scratch copy only): the one forwarder
+             problems.add(str(p), 0, "a file of the shim directory that is not a *.h header (it could shadow a "
+                                     "standard header such as <array>)")
+     real = include_dir.resolve()

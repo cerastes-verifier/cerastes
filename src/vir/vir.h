@@ -707,7 +707,17 @@ struct Expr
         // array: a subscript, `&"abc"[i]` and `"abc" + i` are `ElemAddr` over it, with the pointer's own rows).  A leaf: no children, reads no memory, no obligation, never null.
         // In CODE only (a statement's expression, a loop condition, C's `assert`); check_program refuses it in a contract, a loop clause, a `check`, ghost code, under `Old`, in a `pure`
         // function, a predicate, a lemma or a quantifier.  c_text: the encoder's (messages only).
-        LiteralAddr
+        LiteralAddr,
+        // ---- the string of a result (record 0078 item 12, S15 Part S) ----
+        // `cerastes_string(r)`: the string of the result `a` is the rest of the string of the parameter `b`.  A Bool that claims nothing of its own and is no permission: the ordering
+        // `s <= r && r <= s + cerastes_strlen(s)` in the same chain places `r`, and `s`'s atom says where the first zero stands, so the lowering writes `true`.  `a` the `Result`, `b` a
+        // `Formal` of the same character pointer type.  Set by the encoder's atom reader for a result binder; check_program (`result_string_rules`) accepts it only in the positions item 12
+        // names, in an `ensures`.
+        StrResult,
+        // `cerastes_strlen(r)` of the result `a`, `ghost(b) - (offset_of(a) - offset_of(b))`: what is left of the string of `b` from `a` on (never C's `a - b`, which has rows).  Type: size_t's.
+        // `a` the `Result`, `b` a `Formal`, as StrResult's.  A node of its own, because every reader of `StrLen` takes `a->index` of a `Formal`.  Set by the encoder's `cerastes_strlen`
+        // reader for a result binder; check_program accepts it only in an `ensures`, in the chain of a `StrResult` over the same `b` and behind it.
+        StrRest
     };
     Kind kind {Kind::Const};
     Type type; // the type of the value (Void only for a Call of a void function)
@@ -935,6 +945,13 @@ struct Stmt
     bool inserted {false};
     // Unfold with `inserted` only (record 0077 item 10): one of the first statements of the body Block of a kept walk, lowered at the top of each iteration BEFORE the loop's test (after `w_p := v`)
     bool at_head {false};
+    // Unfold with `inserted` over a CHAIN of links only (record 0073 item 19): the condition `C` under which the source statement behind it uses the chain.  The lowering writes it, without rows, as the
+    // first conjunct of item 18's guard.  Null: none, item 18's guard byte for byte.  An `Expr` of the shapes of `chain_condition`, over locals that the statements of the range below do not write.
+    const Expr* when {nullptr};
+    // with `when`: how many sibling statements right behind this one, in the same statement list, belong to the same source statement (the other inserted `unfold`s of the run behind it count too)
+    int when_extent {0};
+    // with `when`: the last of these statements (an `If`, a `Switch`) counts by its controlling expression only
+    bool when_head_only {false};
     // If only, record 0076 item 5: a branch of a dispatcher (`fp == f` for the implementer `fn_impl`).  While `then_body` is lowered every map entry but an `internal` one gets
     // the category `function-type`, the position `fn_site` (the implementer's first conversion to the type) and a message that names `fn_impl` and the type.
     const Function* fn_impl {nullptr};
@@ -1725,6 +1742,25 @@ struct LinkChain
     bool holder {false}; // `root` points to a structure that is no node
 };
 bool link_chain(const Expr& e, LinkChain& out);
+
+// ---- the condition in front of a chain's inserted `unfold` (record 0073 item 19) -------------------------------------------------------------------------------
+// Whether `e` (a `Bool`) is a condition, or a conjunct of one, that item 19 admits, by its shape, its types and the flags of its locals; positive identification, any other expression is none.  It is
+// total and reads no memory, so that the lowering writes it without rows.  The shapes: the constants `true` and `false`, a plain local of type `Bool`, `!`, `&&`, `||`; `==` and `!=` of two `Bool`
+// conditions, of two `BoolToInt` of conditions, of two integer terms of one type and of a plain pointer local and `Null`; `<`, `<=`, `>`, `>=` of two integer terms of one type; `ToBool` of an
+// integer term, of a `BoolToInt` of a condition or of a plain pointer local.  An INTEGER TERM is a plain integer local; an integer constant in the range of its type; the negation of one whose
+// result is in the range; a `Convert` of an integer term whose target holds every value of the source (`dec::value_preserving`: no `conversion` row is written for it either); a `Convert` of an
+// integer constant (negated or not) whose value the target holds.  `ReportAt` is transparent.  A PLAIN local is a `Local` of a scalar variable that is not address-taken, not `owning`, not
+// `ref_to_uninit`, no compound literal, not frozen and not zero-filled (a ghost local is a Viper local like any other).  Whether a local is WRITTEN in the range is not its question.
+bool chain_condition(const Expr& e);
+// Whether the statement `s`, or one inside it, writes or declares the local `v`: a `Decl`, an `Assign`, a `GhostDecl`, a `GhostAssign` or an `AssignE` anywhere.  `head_only` (an `If` or a `Switch`):
+// the controlling expression alone; for any other statement it is ignored.
+bool stmt_writes(const Stmt& s, const Var* v, bool head_only);
+// The locals that the condition `e` reads, appended to `out`, each once.
+void condition_locals(const Expr& e, std::vector<const Var*>& out);
+// Item 19 (question 1738): whether `body` holds, anywhere in it (branches, loop bodies and steps, blocks, `switch` bodies), a WRITTEN (not `inserted`) `fold` or `unfold` of a node predicate
+// (`is_list_predicate`: `cerastes_owns_block`).  Only in such a function does a chain's step carry a condition: every other use of a list instance folds on demand, so a wrong opening can
+// meet only a written step.  A user's predicate counts as none (it nests no node predicate, record 0073 item 2).  THE one definition that the encoder's pass and check_program share.
+bool holds_written_fold(const Stmt* body);
 // Record 0073 items 1 and 2 (Part P): a PAYLOAD is an owning member of a node that is no link (its pointee is no node: an integer type, or a structure that is no node); `node_payloads(st)` lists them in declaration
 // order.  A holder has none.  check_program requires a node predicate's `PredicateBody::payloads` to be exactly these (`list_predicate_rules`)
 bool is_node_payload(const StructType& st, const StructMember& m);
@@ -2363,6 +2399,11 @@ public:
     void give_entry_args(Function& entry, SrcLoc loc);
     // Record 0075 item 4: `cerastes_strlen(p)`: `formal` is a `Formal` of a pointer parameter, `size_t_type` the integer type of size_t.  Kind StrLen, type `size_t_type`; the encoder sets c_text.
     const Expr* str_len(const Expr* formal, Type size_t_type, SrcLoc loc);
+    // Record 0078 item 12: `cerastes_string(r)` on a result (Kind StrResult, Bool) and `cerastes_strlen(r)` behind it (Kind StrRest, type `size_t_type`): `result` is a `Result`,
+    // `formal` a `Formal`, both of one pointer type (std::logic_error otherwise).  c_text "cerastes_string(r)" / "cerastes_strlen(r)" when `result` has a spelling (give the result
+    // its binder name with `text` first).
+    const Expr* str_result(const Expr* result, const Expr* formal, SrcLoc loc);
+    const Expr* str_rest(const Expr* result, const Expr* formal, Type size_t_type, SrcLoc loc);
     // Record 0075 item 3: the string atom `cerastes_owns_string(p)` (kind OwnsRange) or `cerastes_string(p)` (ReadsRange) on the pointer `Formal` `formal`: a range atom with `string_atom` set,
     // `b` = `Binary(Add, StrLen(formal), Const "1")` of `size_t_type`, `c` null; `amount` numbered as range_atom() (the requires atoms 0, 1, ..., an ensures atom the number of the requires
     // atom it returns).  c_text "cerastes_string(p)" / "cerastes_owns_string(p)" when `formal` has a spelling.
@@ -2490,6 +2531,12 @@ public:
     // `inserted`: record 0071 item 6, the statement is cerastes's (the reader's `unfold` before a dereference), not the user's.
     const Stmt* fold_stmt(const Expr* instance, SrcLoc loc, bool inserted = false);
     const Stmt* unfold_stmt(const Expr* instance, SrcLoc loc, bool inserted = false);
+    // The reader's inserted `unfold` of a chain with its condition (record 0073 item 19; Stmt::when, when_extent, when_head_only).  `when` may be null: item 18's statement, `extent` and
+    // `head_only` are then dropped.
+    const Stmt* chain_unfold_stmt(const Expr* instance, SrcLoc loc, const Expr* when, int extent, bool head_only);
+    // Item 19, once the body of `f` is built: unless `holds_written_fold(f->body)`, `when`, `when_extent` and `when_head_only` are taken off every inserted `Unfold` of it, so that `f` is item
+    // 18's, byte for byte.  With such a step nothing changes.  A null `f` or a function without a body is left alone.
+    void settle_chain_conditions(const Function* f);
     // A ghost local's declaration and assignment (record 0074 items 13 (b) and 15; Stmt::Kind::GhostDecl, GhostAssign): `v` is a Var from Function::new_ghost_local, the expression an annotation expression of its type.
     const Stmt* ghost_decl(const Var* v, const Expr* init, SrcLoc loc);
     const Stmt* ghost_assign(const Var* v, const Expr* value, SrcLoc loc);

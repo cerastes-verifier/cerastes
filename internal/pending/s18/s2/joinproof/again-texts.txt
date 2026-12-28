@@ -1,0 +1,12 @@
+The refusal texts, 2026-12-28T03:42:49Z, the same sides
+files 7054 as their owner: base 6902, e3 2, kw 139 | not so: 13
+  not base's (absent in the joined tree): tests__memory__negative__forall_struct_reject_code.c [2]
+  not base's (absent there): tests__memory__negative__own_text_noreturn_added_declarators.c [1]
+  not e3's: tests__memory__negative__old_loop_forall_reject_cell.c [2]
+  not e3's: tests__memory__negative__old_loop_forall_reject_offset.c [2]
+  not e3's: tests__memory__negative__old_loop_forall_reject_pointer_element.c [2]
+  not e3's: tests__memory__negative__old_loop_forall_reject_scalar.c [2]
+  not e3's: tests__memory__negative__old_loop_forall_reject_trailing_index.c [2]
+How the exceptions read: forall_struct_reject_code.c was deleted by M4.5e3's Commit 3 (the comparison takes a file that this side lacks as the base's);
+own_text_noreturn_added_declarators.c was made after the sides' outputs; the five old_loop_forall_reject_* are texts that only M4.5e3's Commit 4 changes,
+and its o2-v0 holds Commit 4: the joined tree has the base's text there, as it should.

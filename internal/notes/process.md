@@ -512,6 +512,19 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **Two sessions, one check:** the second one runs it, in the container that the first one has bootstrapped; a deadline in the agreement keeps the first one's fallback alive until the check has started.
 - **"Lost to load" is a guess until the lost test has run alone on a quiet server,** several times, the number fixed before the first run and every result reported. The check's own rerun is not quiet (others' jobs: load 107 when it began). Here the third of three runs reached the limit with the server at a load of 17 on 172 cores: the test is unstable, and accepting "load" twice had hidden it.
 
+## From S18 session 1 (2026-12-27)
+
+- **A rule that starts from an annotation misses the contracts that show none:** a `_Noreturn` (`ensures false`) and a plain function type (the empty contract) each let a wrong program through, one audit round each. Ask of a rule about contracts: "what gives a declaration a meaning for the other file although nothing is written?" The third round closed it by going over every kind of declaration, with an internal error for an unknown one: do that in the first.
+- **A point that an implementer calls "not a hole today" goes to the next re-read as a question of its own.** It was one (Re-read H2-R2); the reason given ("M8 refuses it") held for one of three forms.
+- **When two findings have one cause, close the cause with independent nets, and ask counsel for a table of every use** ("if this entry is wrong, is the program refused?"). Two holes came from trusting one of several readings of an odd literal; the third audit, with a fuzzer that finds the old bug by itself, found none.
+- **What exempts takes the narrowest reading, what refuses the widest.** One range used for both was the first hole.
+- **A plan written on an older base meets tests that came after it:** T-H1's survey found two tests of the pin move that pinned the very form the plan refuses, before any code: one question to the owner, answered in a minute, instead of a red run at the end.
+- **Try the way out that a question names before the question is asked:** `-D_GNU_SOURCE`, offered with 1721, is refused by an older rule.
+- **The harness's own header check, not a private one, before the drafts are called done:** 34 tests lacked a `twin:` line.
+- **Audit on a frozen snapshot while the next part is built in a tree of its own** (as S15 did): Part H2 was built during Audit H and lost no time.
+- **A script that checks and then lands stops at the first failed check** (`set -e`, or `&&`): the first landing of Commit 1 went ahead over a red docs check.
+- **A run whose output nobody kept is a run to repeat:** counsel asked for one log that the state log only named.
+
 ## From M4.5e3 session 2 (2026-12-27)
 
 - **A script that times runs records the exit status and the answer.** A watchdog killed z3 replays of another agent; the script wrote them as finished, and "1 of 448" stood in a commit message that had reached `main` before it was seen. The watchdog's rule was "z3 whose parent is not Silicon"; it kills only processes orphaned to the init system now (`internal/pending/m4.5e3/s2/tools/watchdog.sh`). Tell the agents that a watchdog runs and what it takes for an orphan.
@@ -531,4 +544,14 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **A checkpoint by counsel before each commit read the texts against the logs four times and found something each time:** a number doubled (files and maps counted together), a limit without a test, a refusal ascribed to a stage that does not make it, a mutation lane that nobody had started. Tell whoever was told the wrong number.
 - **Another session's final sources can be built on before its merge commit exists,** if it names them by hash: `git checkout <hash> -- src`, and `git reset --mixed <merge>` when it lands, then every path but `src` checked out. It saved about an hour.
 - **When a long check is shared, say what is in it by hash,** also after the last commit: Commit 4 missed it by an hour, and only the hashes say so.
+
+## From S18 session 2 (2026-12-27/28)
+
+- **Ask the audit what a repair costs, not only whether it is sound.** Part U had no soundness content, so a lazy audit would have passed it. Audit U ran correct programs on both builds and found that ordinary functions stopped verifying; the cure (only where a hand-written step stands) was one sentence that the question to the owner already held: "Without a hand-written step nothing is reported."
+- **Try the repair with its condition set to `false` before the tests are written.** All three programs that the plan named passed with a condition that never holds; the test-mutator's extra line in a table showed it, and most new tests were written for the shape where the step must fire.
+- **A checker rule that asks for a place ("a direct statement of a block") needs a search for every walk of a statement list.** The `switch` arm has its own; two audits found it independently.
+- **Read the way out against the code, sentence by sentence.** "Write no `fold`" was wrong for a function that keeps an `unfold`, and "copy the flag into a local" for a flag that is a local already: counsel found both before the commit.
+- **Three branches, one check: prove each join by ownership.** Every file of the joined output must be the file of the one side that changed it (`internal/pending/s18/s2/tools/cmpjoin.py`): two joins of 37,000 Viper files and 7,000 refusals took an hour, and a conflict of rules cannot hide in it. Say "copied" only after the last comparison that needs a side: the first join, once proved, stood in for the two sides it was made of.
+- **An agent's tool can undo another's limit:** `memrun` set the slice's memory at every call; the check needed a larger one in the same slice. One slice a purpose.
+- **Take the time from the clock,** not from the head: the first entries of the state log were ten minutes in the future.
 

@@ -153,6 +153,9 @@ if runs "edg configuration"; then
   scripts/check_edg_options.sh
   # vlibc's headers compiled as ordinary (non-system) headers with the driver's flags, no diagnostic (decision 0046 item 3)
   scripts/check_vlibc_headers.sh
+  # what cerastes sees through vlibc's shim is what g++ and clang see (decision 0083 item 4), over every C++ library; every
+  # difference is printed, so that one run shows a platform's whole list
+  python3 scripts/shim_fingerprint.py --all
 fi
 
 step "harness self-test"
@@ -207,8 +210,8 @@ step "vir self-test"
 # the way, or a file that is not run, must not pass either).
 # The rejection cases are checked inside the tool and leave no file, so the number it states is
 # pinned from below too: a dropped rejection case must not pass.
-VIR_CASES_MIN=5940
-VIR_REJECTIONS_MIN=1860
+VIR_CASES_MIN=5969
+VIR_REJECTIONS_MIN=1917
 rm -rf build/vir-selftest
 mkdir -p build/vir-selftest
 vir_out="$(build/cerastes-vir-selftest build/vir-selftest)"

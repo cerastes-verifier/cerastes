@@ -1,0 +1,1096 @@
+id	section	operand	front end	gcc 16	clang 21	driver (cerastes verify front end)
+230	primary	1.0f32	REJECT: extra text after expected end of number	{OTHER (no candidate type)} size=4 align=4 prvalue	REJECT: invalid suffix 'f32' on floating constant	
+231	parenthesized	(1.0f32)	REJECT: extra text after expected end of number	{OTHER (no candidate type)} size=4 align=4 prvalue	REJECT: invalid suffix 'f32' on floating constant	
+232	primary	1.0f64	REJECT: extra text after expected end of number	{OTHER (no candidate type)} size=8 align=8 prvalue	REJECT: invalid suffix 'f64' on floating constant	
+233	parenthesized	(1.0f64)	REJECT: extra text after expected end of number	{OTHER (no candidate type)} size=8 align=8 prvalue	REJECT: invalid suffix 'f64' on floating constant	
+234	primary	1.0f128	REJECT: extra text after expected end of number	{OTHER (no candidate type)} size=16 align=16 prvalue	REJECT: invalid suffix 'f128' on floating constant	
+235	parenthesized	(1.0f128)	REJECT: extra text after expected end of number	{OTHER (no candidate type)} size=16 align=16 prvalue	REJECT: invalid suffix 'f128' on floating constant	
+236	primary	1.0q	{OTHER (no candidate type)} size=16 align=16 prvalue	REJECT: unable to find numeric literal operator ‘operator""q’	{OTHER (no candidate type)} size=16 align=16 prvalue	
+237	parenthesized	(1.0q)	{OTHER (no candidate type)} size=16 align=16 prvalue	REJECT: unable to find numeric literal operator ‘operator""q’	{OTHER (no candidate type)} size=16 align=16 prvalue	
+238	primary	1.0df	REJECT: user-defined literal operator not found	{OTHER (no candidate type)} size=4 align=4 prvalue	REJECT: invalid suffix 'df' on floating constant	
+239	parenthesized	(1.0df)	REJECT: user-defined literal operator not found	{OTHER (no candidate type)} size=4 align=4 prvalue	REJECT: invalid suffix 'df' on floating constant	
+240	primary	1.0i	{OTHER (no candidate type)} size=16 align=8 prvalue	REJECT: unable to find numeric literal operator ‘operator""i’	{OTHER (no candidate type)} size=16 align=8 prvalue	
+241	parenthesized	(1.0i)	{OTHER (no candidate type)} size=16 align=8 prvalue	REJECT: unable to find numeric literal operator ‘operator""i’	{OTHER (no candidate type)} size=16 align=8 prvalue	
+308	primary	__func__	{const char[1]} size=1 align=1 lvalue	{OTHER (no candidate type)} size=10 align=1 lvalue	{const char[1]} size=1 align=1 lvalue	
+309	parenthesized	(__func__)	{const char[1]} size=1 align=1 lvalue	{OTHER (no candidate type)} size=10 align=1 lvalue	{const char[1]} size=1 align=1 lvalue	
+384	primary	g_fn	{int (int)} size=1 align=1 lvalue	REJECT: ISO C++ forbids applying ‘sizeof’ to an expression of function type [-fpermissive]	REJECT: invalid application of 'sizeof' to a function type	
+385	parenthesized	(g_fn)	{int (int)} size=1 align=1 lvalue	REJECT: ISO C++ forbids applying ‘sizeof’ to an expression of function type [-fpermissive]	REJECT: invalid application of 'sizeof' to a function type	
+386	primary	g_vfn	{void (void)} size=1 align=1 lvalue	REJECT: ISO C++ forbids applying ‘sizeof’ to an expression of function type [-fpermissive]	REJECT: invalid application of 'sizeof' to a function type	
+387	parenthesized	(g_vfn)	{void (void)} size=1 align=1 lvalue	REJECT: ISO C++ forbids applying ‘sizeof’ to an expression of function type [-fpermissive]	REJECT: invalid application of 'sizeof' to a function type	
+781	unary !	!nullptr	{bool} size=1 align=1 prvalue	REJECT: converting to ‘bool’ from ‘std::nullptr_t’ requires direct-initialization [-fpermissive]	{bool} size=1 align=1 prvalue	
+981	unary ++/--	g_s.b1++	{int} size=4 align=4 prvalue	{int} size=1 align=1 prvalue	{int} size=4 align=4 prvalue	
+982	unary ++/--	g_s.b1--	{int} size=4 align=4 prvalue	{int} size=1 align=1 prvalue	{int} size=4 align=4 prvalue	
+985	unary ++/--	g_s.ub1++	{unsigned} size=4 align=4 prvalue	{unsigned} size=1 align=1 prvalue	{unsigned} size=4 align=4 prvalue	
+986	unary ++/--	g_s.ub1--	{unsigned} size=4 align=4 prvalue	{unsigned} size=1 align=1 prvalue	{unsigned} size=4 align=4 prvalue	
+989	unary ++/--	g_s.b3++	{int} size=4 align=4 prvalue	{int} size=1 align=1 prvalue	{int} size=4 align=4 prvalue	
+990	unary ++/--	g_s.b3--	{int} size=4 align=4 prvalue	{int} size=1 align=1 prvalue	{int} size=4 align=4 prvalue	
+993	unary ++/--	g_s.ub3++	{unsigned} size=4 align=4 prvalue	{unsigned} size=1 align=1 prvalue	{unsigned} size=4 align=4 prvalue	
+994	unary ++/--	g_s.ub3--	{unsigned} size=4 align=4 prvalue	{unsigned} size=1 align=1 prvalue	{unsigned} size=4 align=4 prvalue	
+997	unary ++/--	g_s.b16++	{int} size=4 align=4 prvalue	{int} size=2 align=2 prvalue	{int} size=4 align=4 prvalue	
+998	unary ++/--	g_s.b16--	{int} size=4 align=4 prvalue	{int} size=2 align=2 prvalue	{int} size=4 align=4 prvalue	
+1065	unary ++/--	g_s.bl8++	{long} size=8 align=8 prvalue	{long} size=1 align=1 prvalue	{long} size=8 align=8 prvalue	
+1066	unary ++/--	g_s.bl8--	{long} size=8 align=8 prvalue	{long} size=1 align=1 prvalue	{long} size=8 align=8 prvalue	
+1069	unary ++/--	g_u.ub++	{int} size=4 align=4 prvalue	{int} size=1 align=1 prvalue	{int} size=4 align=4 prvalue	
+1070	unary ++/--	g_u.ub--	{int} size=4 align=4 prvalue	{int} size=1 align=1 prvalue	{int} size=4 align=4 prvalue	
+1077	unary ++/--	g_vs.b3++	{int} size=4 align=4 prvalue	{int} size=1 align=1 prvalue	{int} size=4 align=4 prvalue	
+1078	unary ++/--	g_vs.b3--	{int} size=4 align=4 prvalue	{int} size=1 align=1 prvalue	{int} size=4 align=4 prvalue	
+1081	unary ++/--	g_ps->ub3++	{unsigned} size=4 align=4 prvalue	{unsigned} size=1 align=1 prvalue	{unsigned} size=4 align=4 prvalue	
+1082	unary ++/--	g_ps->ub3--	{unsigned} size=4 align=4 prvalue	{unsigned} size=1 align=1 prvalue	{unsigned} size=4 align=4 prvalue	
+1087	unary ++/--	++g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 lvalue	REJECT: arithmetic on a pointer to void	
+1088	unary ++/--	--g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 lvalue	REJECT: arithmetic on a pointer to void	
+1089	unary ++/--	g_pv++	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+1090	unary ++/--	g_pv--	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+1249	dereference *	*g_pfn	{int (int)} size=1 align=1 lvalue	{int (int)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+1250	dereference *	**g_pfn	{int (int)} size=1 align=1 lvalue	{int (int)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+1251	dereference *	*g_pvfn	{void (void)} size=1 align=1 lvalue	{void (void)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+1252	dereference *	**g_pvfn	{void (void)} size=1 align=1 lvalue	{void (void)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+1285	dereference *	*g_fn	{int (int)} size=1 align=1 lvalue	{int (int)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+1286	dereference *	**g_fn	{int (int)} size=1 align=1 lvalue	{int (int)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+1287	dereference *	*g_vfn	{void (void)} size=1 align=1 lvalue	{void (void)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+1288	dereference *	**g_vfn	{void (void)} size=1 align=1 lvalue	{void (void)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+1319	dereference *	*&g_fn	{int (int)} size=1 align=1 lvalue	{int (int)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+1320	dereference *	**&g_fn	{int (int)} size=1 align=1 lvalue	{int (int)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+1340	cast	(char)g_pi	{char} size=1 align=1 prvalue	REJECT: cast from ‘int*’ to ‘char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'char' loses information	
+1342	cast	(char)g_ai	{char} size=1 align=1 prvalue	REJECT: cast from ‘int*’ to ‘char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'char' loses information	
+1344	cast	(char)g_fn	{char} size=1 align=1 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'char' loses information	
+1348	cast	(signed char)g_pi	{signed char} size=1 align=1 prvalue	REJECT: cast from ‘int*’ to ‘signed char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'signed char' loses information	
+1350	cast	(signed char)g_ai	{signed char} size=1 align=1 prvalue	REJECT: cast from ‘int*’ to ‘signed char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'signed char' loses information	
+1352	cast	(signed char)g_fn	{signed char} size=1 align=1 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘signed char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'signed char' loses information	
+1356	cast	(unsigned char)g_pi	{unsigned char} size=1 align=1 prvalue	REJECT: cast from ‘int*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+1358	cast	(unsigned char)g_ai	{unsigned char} size=1 align=1 prvalue	REJECT: cast from ‘int*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+1360	cast	(unsigned char)g_fn	{unsigned char} size=1 align=1 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+1364	cast	(short)g_pi	{short} size=2 align=2 prvalue	REJECT: cast from ‘int*’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+1366	cast	(short)g_ai	{short} size=2 align=2 prvalue	REJECT: cast from ‘int*’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+1368	cast	(short)g_fn	{short} size=2 align=2 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+1372	cast	(unsigned short)g_pi	{unsigned short} size=2 align=2 prvalue	REJECT: cast from ‘int*’ to ‘short unsigned int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned short' loses information	
+1374	cast	(unsigned short)g_ai	{unsigned short} size=2 align=2 prvalue	REJECT: cast from ‘int*’ to ‘short unsigned int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned short' loses information	
+1376	cast	(unsigned short)g_fn	{unsigned short} size=2 align=2 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘short unsigned int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned short' loses information	
+1380	cast	(int)g_pi	{int} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+1382	cast	(int)g_ai	{int} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+1384	cast	(int)g_fn	{int} size=4 align=4 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+1388	cast	(unsigned)g_pi	{unsigned} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘unsigned int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned int' loses information	
+1390	cast	(unsigned)g_ai	{unsigned} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘unsigned int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned int' loses information	
+1392	cast	(unsigned)g_fn	{unsigned} size=4 align=4 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘unsigned int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned int' loses information	
+1468	cast	(char8_t)g_pi	{char8_t} size=1 align=1 prvalue	REJECT: cast from ‘int*’ to ‘char8_t’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'char8_t' loses information	
+1470	cast	(char8_t)g_ai	{char8_t} size=1 align=1 prvalue	REJECT: cast from ‘int*’ to ‘char8_t’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'char8_t' loses information	
+1472	cast	(char8_t)g_fn	{char8_t} size=1 align=1 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘char8_t’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'char8_t' loses information	
+1476	cast	(char16_t)g_pi	{char16_t} size=2 align=2 prvalue	REJECT: cast from ‘int*’ to ‘char16_t’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'char16_t' loses information	
+1478	cast	(char16_t)g_ai	{char16_t} size=2 align=2 prvalue	REJECT: cast from ‘int*’ to ‘char16_t’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'char16_t' loses information	
+1480	cast	(char16_t)g_fn	{char16_t} size=2 align=2 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘char16_t’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'char16_t' loses information	
+1484	cast	(char32_t)g_pi	{char32_t} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘char32_t’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'char32_t' loses information	
+1486	cast	(char32_t)g_ai	{char32_t} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘char32_t’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'char32_t' loses information	
+1488	cast	(char32_t)g_fn	{char32_t} size=4 align=4 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘char32_t’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'char32_t' loses information	
+1492	cast	(wchar_t)g_pi	{wchar_t} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘wchar_t’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'wchar_t' loses information	
+1494	cast	(wchar_t)g_ai	{wchar_t} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘wchar_t’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'wchar_t' loses information	
+1496	cast	(wchar_t)g_fn	{wchar_t} size=4 align=4 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘wchar_t’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'wchar_t' loses information	
+1564	cast	(const int)g_pi	{int} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+1566	cast	(const int)g_ai	{int} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+1568	cast	(const int)g_fn	{int} size=4 align=4 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+1572	cast	(volatile int)g_pi	{int} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+1574	cast	(volatile int)g_ai	{int} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+1576	cast	(volatile int)g_fn	{int} size=4 align=4 prvalue	REJECT: cast from ‘int (*)(int)’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+1673	cast	(int[2])g_int	{int[2]} size=8 align=4 prvalue	REJECT: ISO C++ forbids casting to an array type ‘int [2]’	{int[2]} size=8 align=4 prvalue	
+1674	cast	(int[2])g_uchar	{int[2]} size=8 align=4 prvalue	REJECT: ISO C++ forbids casting to an array type ‘int [2]’	{int[2]} size=8 align=4 prvalue	
+1675	cast	(int[2])g_double	{int[2]} size=8 align=4 prvalue	REJECT: ISO C++ forbids casting to an array type ‘int [2]’	{int[2]} size=8 align=4 prvalue	
+1677	cast	(int[2])g_s.b3	{int[2]} size=8 align=4 prvalue	REJECT: ISO C++ forbids casting to an array type ‘int [2]’	{int[2]} size=8 align=4 prvalue	
+1679	cast	(int[2])0	{int[2]} size=8 align=4 prvalue	REJECT: ISO C++ forbids casting to an array type ‘int [2]’	{int[2]} size=8 align=4 prvalue	
+1717	cast	(int&&)g_s.b3	REJECT: taking the address of a bit field is not allowed	{int} size=4 align=4 xvalue	{int} size=4 align=4 xvalue	
+1747	cast	int()	{OTHER (no candidate type)} size=1 align=1 prvalue	{OTHER (no candidate type)} size=1 align=1 prvalue	REJECT: invalid application of 'sizeof' to a function type	
+1822	binary ?:	g_c ? g_bool : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+1826	binary ?:	g_c ? g_bool : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+1832	binary ?:	g_c ? g_bool : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+1928	binary ?:	g_c ? g_char : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+1932	binary ?:	g_c ? g_char : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+1938	binary ?:	g_c ? g_char : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2034	binary ?:	g_c ? g_schar : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2038	binary ?:	g_c ? g_schar : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2044	binary ?:	g_c ? g_schar : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2140	binary ?:	g_c ? g_uchar : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2144	binary ?:	g_c ? g_uchar : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2150	binary ?:	g_c ? g_uchar : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2246	binary ?:	g_c ? g_short : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2250	binary ?:	g_c ? g_short : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2256	binary ?:	g_c ? g_short : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2352	binary ?:	g_c ? g_ushort : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2356	binary ?:	g_c ? g_ushort : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2362	binary ?:	g_c ? g_ushort : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2458	binary ?:	g_c ? g_int : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2462	binary ?:	g_c ? g_int : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+2468	binary ?:	g_c ? g_int : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+3624	binary ?:	g_c ? g_char8 : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+3628	binary ?:	g_c ? g_char8 : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+3634	binary ?:	g_c ? g_char8 : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+3730	binary ?:	g_c ? g_char16 : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+3734	binary ?:	g_c ? g_char16 : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+3740	binary ?:	g_c ? g_char16 : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+3942	binary ?:	g_c ? g_wchar : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+3946	binary ?:	g_c ? g_wchar : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+3952	binary ?:	g_c ? g_wchar : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4048	binary ?:	g_c ? g_E_i : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4052	binary ?:	g_c ? g_E_i : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4058	binary ?:	g_c ? g_E_i : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4154	binary ?:	g_c ? g_E_n : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4158	binary ?:	g_c ? g_E_n : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4164	binary ?:	g_c ? g_E_n : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4260	binary ?:	g_c ? g_E_s : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4264	binary ?:	g_c ? g_E_s : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4270	binary ?:	g_c ? g_E_s : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4366	binary ?:	g_c ? g_E_u8 : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4370	binary ?:	g_c ? g_E_u8 : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4376	binary ?:	g_c ? g_E_u8 : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4472	binary ?:	g_c ? g_E_ch : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4476	binary ?:	g_c ? g_E_ch : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4482	binary ?:	g_c ? g_E_ch : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4896	binary ?:	g_c ? EI1 : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4900	binary ?:	g_c ? EI1 : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+4906	binary ?:	g_c ? EI1 : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5320	binary ?:	g_c ? ES1 : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5324	binary ?:	g_c ? ES1 : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5330	binary ?:	g_c ? ES1 : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5426	binary ?:	g_c ? g_s.b1 : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5430	binary ?:	g_c ? g_s.b1 : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5436	binary ?:	g_c ? g_s.b1 : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5456	binary ?:	g_c ? g_s.b1 : g_cint	REJECT: operand of sizeof may not be a bit field	{const int} size=4 align=4 lvalue	{int} size=4 align=4 prvalue	
+5462	binary ?:	g_c ? g_s.ub1 : g_bool	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5464	binary ?:	g_c ? g_s.ub1 : g_char	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5466	binary ?:	g_c ? g_s.ub1 : g_schar	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5468	binary ?:	g_c ? g_s.ub1 : g_uchar	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5470	binary ?:	g_c ? g_s.ub1 : g_short	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5472	binary ?:	g_c ? g_s.ub1 : g_ushort	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5474	binary ?:	g_c ? g_s.ub1 : g_int	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5496	binary ?:	g_c ? g_s.ub1 : g_char8	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5498	binary ?:	g_c ? g_s.ub1 : g_char16	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5502	binary ?:	g_c ? g_s.ub1 : g_wchar	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5504	binary ?:	g_c ? g_s.ub1 : g_E_i	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5506	binary ?:	g_c ? g_s.ub1 : g_E_n	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5508	binary ?:	g_c ? g_s.ub1 : g_E_s	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5510	binary ?:	g_c ? g_s.ub1 : g_E_u8	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5512	binary ?:	g_c ? g_s.ub1 : g_E_ch	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5520	binary ?:	g_c ? g_s.ub1 : EI1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5528	binary ?:	g_c ? g_s.ub1 : ES1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5530	binary ?:	g_c ? g_s.ub1 : g_s.b1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5534	binary ?:	g_c ? g_s.ub1 : g_s.b3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5538	binary ?:	g_c ? g_s.ub1 : g_s.b16	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5540	binary ?:	g_c ? g_s.ub1 : g_s.b31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5544	binary ?:	g_c ? g_s.ub1 : g_s.b32	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5554	binary ?:	g_c ? g_s.ub1 : g_s.bc	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5556	binary ?:	g_c ? g_s.ub1 : g_s.bush	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5558	binary ?:	g_c ? g_s.ub1 : g_s.bb	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5560	binary ?:	g_c ? g_s.ub1 : g_s.be	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5562	binary ?:	g_c ? g_s.ub1 : g_cint	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5564	binary ?:	g_c ? g_s.ub1 : g_vshort	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5638	binary ?:	g_c ? g_s.b3 : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5642	binary ?:	g_c ? g_s.b3 : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5648	binary ?:	g_c ? g_s.b3 : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5668	binary ?:	g_c ? g_s.b3 : g_cint	REJECT: operand of sizeof may not be a bit field	{const int} size=4 align=4 lvalue	{int} size=4 align=4 prvalue	
+5674	binary ?:	g_c ? g_s.ub3 : g_bool	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5676	binary ?:	g_c ? g_s.ub3 : g_char	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5678	binary ?:	g_c ? g_s.ub3 : g_schar	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5680	binary ?:	g_c ? g_s.ub3 : g_uchar	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5682	binary ?:	g_c ? g_s.ub3 : g_short	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5684	binary ?:	g_c ? g_s.ub3 : g_ushort	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5686	binary ?:	g_c ? g_s.ub3 : g_int	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5708	binary ?:	g_c ? g_s.ub3 : g_char8	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5710	binary ?:	g_c ? g_s.ub3 : g_char16	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5714	binary ?:	g_c ? g_s.ub3 : g_wchar	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5716	binary ?:	g_c ? g_s.ub3 : g_E_i	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5718	binary ?:	g_c ? g_s.ub3 : g_E_n	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5720	binary ?:	g_c ? g_s.ub3 : g_E_s	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5722	binary ?:	g_c ? g_s.ub3 : g_E_u8	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5724	binary ?:	g_c ? g_s.ub3 : g_E_ch	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5732	binary ?:	g_c ? g_s.ub3 : EI1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5740	binary ?:	g_c ? g_s.ub3 : ES1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5742	binary ?:	g_c ? g_s.ub3 : g_s.b1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5746	binary ?:	g_c ? g_s.ub3 : g_s.b3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5750	binary ?:	g_c ? g_s.ub3 : g_s.b16	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5752	binary ?:	g_c ? g_s.ub3 : g_s.b31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5756	binary ?:	g_c ? g_s.ub3 : g_s.b32	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5766	binary ?:	g_c ? g_s.ub3 : g_s.bc	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5768	binary ?:	g_c ? g_s.ub3 : g_s.bush	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5770	binary ?:	g_c ? g_s.ub3 : g_s.bb	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5772	binary ?:	g_c ? g_s.ub3 : g_s.be	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5774	binary ?:	g_c ? g_s.ub3 : g_cint	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5776	binary ?:	g_c ? g_s.ub3 : g_vshort	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5850	binary ?:	g_c ? g_s.b16 : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5854	binary ?:	g_c ? g_s.b16 : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5860	binary ?:	g_c ? g_s.b16 : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5880	binary ?:	g_c ? g_s.b16 : g_cint	REJECT: operand of sizeof may not be a bit field	{const int} size=4 align=4 lvalue	{int} size=4 align=4 prvalue	
+5956	binary ?:	g_c ? g_s.b31 : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5960	binary ?:	g_c ? g_s.b31 : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5966	binary ?:	g_c ? g_s.b31 : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5986	binary ?:	g_c ? g_s.b31 : g_cint	REJECT: operand of sizeof may not be a bit field	{const int} size=4 align=4 lvalue	{int} size=4 align=4 prvalue	
+5992	binary ?:	g_c ? g_s.ub31 : g_bool	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5994	binary ?:	g_c ? g_s.ub31 : g_char	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5996	binary ?:	g_c ? g_s.ub31 : g_schar	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+5998	binary ?:	g_c ? g_s.ub31 : g_uchar	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6000	binary ?:	g_c ? g_s.ub31 : g_short	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6002	binary ?:	g_c ? g_s.ub31 : g_ushort	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6004	binary ?:	g_c ? g_s.ub31 : g_int	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6026	binary ?:	g_c ? g_s.ub31 : g_char8	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6028	binary ?:	g_c ? g_s.ub31 : g_char16	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6032	binary ?:	g_c ? g_s.ub31 : g_wchar	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6034	binary ?:	g_c ? g_s.ub31 : g_E_i	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6036	binary ?:	g_c ? g_s.ub31 : g_E_n	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6038	binary ?:	g_c ? g_s.ub31 : g_E_s	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6040	binary ?:	g_c ? g_s.ub31 : g_E_u8	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6042	binary ?:	g_c ? g_s.ub31 : g_E_ch	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6050	binary ?:	g_c ? g_s.ub31 : EI1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6058	binary ?:	g_c ? g_s.ub31 : ES1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6060	binary ?:	g_c ? g_s.ub31 : g_s.b1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6064	binary ?:	g_c ? g_s.ub31 : g_s.b3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6068	binary ?:	g_c ? g_s.ub31 : g_s.b16	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6070	binary ?:	g_c ? g_s.ub31 : g_s.b31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6074	binary ?:	g_c ? g_s.ub31 : g_s.b32	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6084	binary ?:	g_c ? g_s.ub31 : g_s.bc	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6086	binary ?:	g_c ? g_s.ub31 : g_s.bush	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6088	binary ?:	g_c ? g_s.ub31 : g_s.bb	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6090	binary ?:	g_c ? g_s.ub31 : g_s.be	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6092	binary ?:	g_c ? g_s.ub31 : g_cint	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6094	binary ?:	g_c ? g_s.ub31 : g_vshort	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6168	binary ?:	g_c ? g_s.b32 : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6172	binary ?:	g_c ? g_s.b32 : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6178	binary ?:	g_c ? g_s.b32 : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6198	binary ?:	g_c ? g_s.b32 : g_cint	REJECT: operand of sizeof may not be a bit field	{const int} size=4 align=4 lvalue	{int} size=4 align=4 prvalue	
+6698	binary ?:	g_c ? g_s.bc : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6702	binary ?:	g_c ? g_s.bc : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6708	binary ?:	g_c ? g_s.bc : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6804	binary ?:	g_c ? g_s.bush : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6808	binary ?:	g_c ? g_s.bush : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6814	binary ?:	g_c ? g_s.bush : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6910	binary ?:	g_c ? g_s.bb : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6914	binary ?:	g_c ? g_s.bb : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+6920	binary ?:	g_c ? g_s.bb : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+7016	binary ?:	g_c ? g_s.be : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+7020	binary ?:	g_c ? g_s.be : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+7026	binary ?:	g_c ? g_s.be : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+7120	binary ?:	g_c ? g_cint : g_s.b1	REJECT: operand of sizeof may not be a bit field	{const int} size=4 align=4 lvalue	{int} size=4 align=4 prvalue	
+7122	binary ?:	g_c ? g_cint : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+7124	binary ?:	g_c ? g_cint : g_s.b3	REJECT: operand of sizeof may not be a bit field	{const int} size=4 align=4 lvalue	{int} size=4 align=4 prvalue	
+7126	binary ?:	g_c ? g_cint : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+7128	binary ?:	g_c ? g_cint : g_s.b16	REJECT: operand of sizeof may not be a bit field	{const int} size=4 align=4 lvalue	{int} size=4 align=4 prvalue	
+7130	binary ?:	g_c ? g_cint : g_s.b31	REJECT: operand of sizeof may not be a bit field	{const int} size=4 align=4 lvalue	{int} size=4 align=4 prvalue	
+7132	binary ?:	g_c ? g_cint : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+7134	binary ?:	g_c ? g_cint : g_s.b32	REJECT: operand of sizeof may not be a bit field	{const int} size=4 align=4 lvalue	{int} size=4 align=4 prvalue	
+7228	binary ?:	g_c ? g_vshort : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+7232	binary ?:	g_c ? g_vshort : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+7238	binary ?:	g_c ? g_vshort : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+10148	assignment	g_s.b3 = g_bool	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10150	assignment	g_s.b3 = g_char	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10152	assignment	g_s.b3 = g_schar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10154	assignment	g_s.b3 = g_uchar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10156	assignment	g_s.b3 = g_short	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10158	assignment	g_s.b3 = g_ushort	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10160	assignment	g_s.b3 = g_int	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10162	assignment	g_s.b3 = g_uint	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10164	assignment	g_s.b3 = g_long	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10166	assignment	g_s.b3 = g_ulong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10168	assignment	g_s.b3 = g_llong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10170	assignment	g_s.b3 = g_ullong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10172	assignment	g_s.b3 = g_i128	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10174	assignment	g_s.b3 = g_u128	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10176	assignment	g_s.b3 = g_float	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10178	assignment	g_s.b3 = g_double	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10180	assignment	g_s.b3 = g_ldouble	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10182	assignment	g_s.b3 = g_char8	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10184	assignment	g_s.b3 = g_char16	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10186	assignment	g_s.b3 = g_char32	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10188	assignment	g_s.b3 = g_wchar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10190	assignment	g_s.b3 = g_E_i	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10192	assignment	g_s.b3 = g_E_s	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10194	assignment	g_s.b3 = g_E_u8	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10196	assignment	g_s.b3 = g_E_big	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10198	assignment	g_s.b3 = g_s.b3	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10200	assignment	g_s.b3 = g_s.ub32	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10202	assignment	g_s.b3 = g_s.ul40	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10204	assignment	g_s.ub32 = g_bool	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10206	assignment	g_s.ub32 = g_char	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10208	assignment	g_s.ub32 = g_schar	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10210	assignment	g_s.ub32 = g_uchar	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10212	assignment	g_s.ub32 = g_short	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10214	assignment	g_s.ub32 = g_ushort	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10216	assignment	g_s.ub32 = g_int	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10218	assignment	g_s.ub32 = g_uint	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10220	assignment	g_s.ub32 = g_long	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10222	assignment	g_s.ub32 = g_ulong	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10224	assignment	g_s.ub32 = g_llong	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10226	assignment	g_s.ub32 = g_ullong	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10228	assignment	g_s.ub32 = g_i128	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10230	assignment	g_s.ub32 = g_u128	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10232	assignment	g_s.ub32 = g_float	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10234	assignment	g_s.ub32 = g_double	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10236	assignment	g_s.ub32 = g_ldouble	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10238	assignment	g_s.ub32 = g_char8	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10240	assignment	g_s.ub32 = g_char16	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10242	assignment	g_s.ub32 = g_char32	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10244	assignment	g_s.ub32 = g_wchar	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10246	assignment	g_s.ub32 = g_E_i	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10248	assignment	g_s.ub32 = g_E_s	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10250	assignment	g_s.ub32 = g_E_u8	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10252	assignment	g_s.ub32 = g_E_big	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10254	assignment	g_s.ub32 = g_s.b3	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10256	assignment	g_s.ub32 = g_s.ub32	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10258	assignment	g_s.ub32 = g_s.ul40	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10260	assignment	g_s.ul40 = g_bool	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10262	assignment	g_s.ul40 = g_char	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10264	assignment	g_s.ul40 = g_schar	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10266	assignment	g_s.ul40 = g_uchar	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10268	assignment	g_s.ul40 = g_short	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10270	assignment	g_s.ul40 = g_ushort	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10272	assignment	g_s.ul40 = g_int	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10274	assignment	g_s.ul40 = g_uint	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10276	assignment	g_s.ul40 = g_long	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10278	assignment	g_s.ul40 = g_ulong	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10280	assignment	g_s.ul40 = g_llong	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10282	assignment	g_s.ul40 = g_ullong	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10284	assignment	g_s.ul40 = g_i128	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10286	assignment	g_s.ul40 = g_u128	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10288	assignment	g_s.ul40 = g_float	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10290	assignment	g_s.ul40 = g_double	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10292	assignment	g_s.ul40 = g_ldouble	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10294	assignment	g_s.ul40 = g_char8	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10296	assignment	g_s.ul40 = g_char16	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10298	assignment	g_s.ul40 = g_char32	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10300	assignment	g_s.ul40 = g_wchar	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10302	assignment	g_s.ul40 = g_E_i	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10304	assignment	g_s.ul40 = g_E_s	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10306	assignment	g_s.ul40 = g_E_u8	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10308	assignment	g_s.ul40 = g_E_big	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10310	assignment	g_s.ul40 = g_s.b3	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10312	assignment	g_s.ul40 = g_s.ub32	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+10314	assignment	g_s.ul40 = g_s.ul40	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12121	assignment	g_s.b3 += g_int	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12122	assignment	g_s.b3 += g_uchar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12123	assignment	g_s.b3 += g_llong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12124	assignment	g_s.b3 += g_float	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12161	assignment	g_s.b3 -= g_int	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12162	assignment	g_s.b3 -= g_uchar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12163	assignment	g_s.b3 -= g_llong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12164	assignment	g_s.b3 -= g_float	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12201	assignment	g_s.b3 *= g_int	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12202	assignment	g_s.b3 *= g_uchar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12203	assignment	g_s.b3 *= g_llong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12204	assignment	g_s.b3 *= g_float	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12241	assignment	g_s.b3 /= g_int	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12242	assignment	g_s.b3 /= g_uchar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12243	assignment	g_s.b3 /= g_llong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12244	assignment	g_s.b3 /= g_float	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12281	assignment	g_s.b3 %= g_int	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12282	assignment	g_s.b3 %= g_uchar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12283	assignment	g_s.b3 %= g_llong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12321	assignment	g_s.b3 &= g_int	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12322	assignment	g_s.b3 &= g_uchar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12323	assignment	g_s.b3 &= g_llong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12361	assignment	g_s.b3 |= g_int	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12362	assignment	g_s.b3 |= g_uchar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12363	assignment	g_s.b3 |= g_llong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12401	assignment	g_s.b3 ^= g_int	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12402	assignment	g_s.b3 ^= g_uchar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12403	assignment	g_s.b3 ^= g_llong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12441	assignment	g_s.b3 <<= g_int	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12442	assignment	g_s.b3 <<= g_uchar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12443	assignment	g_s.b3 <<= g_llong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12481	assignment	g_s.b3 >>= g_int	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12482	assignment	g_s.b3 >>= g_uchar	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12483	assignment	g_s.b3 >>= g_llong	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+12530	assignment	g_pv = g_fn	{void*} size=8 align=8 lvalue	REJECT: invalid conversion from ‘int (*)(int)’ to ‘void*’ [-fpermissive]	REJECT: assigning to 'void *' from incompatible type 'int (int)'	
+12892	pointer compare	g_pi < nullptr	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int*’ and ‘std::nullptr_t’)	REJECT: invalid operands to binary expression ('int *' and 'std::nullptr_t')	
+12893	pointer compare	g_pi < 0	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int*’ and ‘int’)	REJECT: ordered comparison between pointer and zero ('int *' and 'int')	
+12904	pointer compare	g_pci < nullptr	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘const int*’ and ‘std::nullptr_t’)	REJECT: invalid operands to binary expression ('const int *' and 'std::nullptr_t')	
+12905	pointer compare	g_pci < 0	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘const int*’ and ‘int’)	REJECT: ordered comparison between pointer and zero ('const int *' and 'int')	
+12913	pointer compare	g_pv < g_pfn	{bool} size=1 align=1 prvalue	{bool} size=1 align=1 prvalue	REJECT: comparison of distinct pointer types ('void *' and 'int (*)(int)')	
+12914	pointer compare	g_pv < g_fn	{bool} size=1 align=1 prvalue	{bool} size=1 align=1 prvalue	REJECT: comparison of distinct pointer types ('void *' and 'int (*)(int)')	
+12916	pointer compare	g_pv < nullptr	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘void*’ and ‘std::nullptr_t’)	REJECT: invalid operands to binary expression ('void *' and 'std::nullptr_t')	
+12917	pointer compare	g_pv < 0	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘void*’ and ‘int’)	REJECT: ordered comparison between pointer and zero ('void *' and 'int')	
+12928	pointer compare	g_ps < nullptr	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘S*’ and ‘std::nullptr_t’)	REJECT: invalid operands to binary expression ('struct S *' and 'std::nullptr_t')	
+12929	pointer compare	g_ps < 0	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘S*’ and ‘int’)	REJECT: ordered comparison between pointer and zero ('struct S *' and 'int')	
+12940	pointer compare	g_ai < nullptr	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int*’ and ‘std::nullptr_t’)	REJECT: invalid operands to binary expression ('int[4]' and 'std::nullptr_t')	
+12941	pointer compare	g_ai < 0	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int*’ and ‘int’)	REJECT: ordered comparison between pointer and zero ('int *' and 'int')	
+12946	pointer compare	g_pfn < g_pv	{bool} size=1 align=1 prvalue	{bool} size=1 align=1 prvalue	REJECT: comparison of distinct pointer types ('int (*)(int)' and 'void *')	
+12952	pointer compare	g_pfn < nullptr	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int (*)(int)’ and ‘std::nullptr_t’)	REJECT: invalid operands to binary expression ('int (*)(int)' and 'std::nullptr_t')	
+12953	pointer compare	g_pfn < 0	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int (*)(int)’ and ‘int’)	REJECT: ordered comparison between pointer and zero ('int (*)(int)' and 'int')	
+12954	pointer compare	g_pfn < (void*)0	{bool} size=1 align=1 prvalue	{bool} size=1 align=1 prvalue	REJECT: comparison of distinct pointer types ('int (*)(int)' and 'void *')	
+12976	pointer compare	"a" < nullptr	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘const char*’ and ‘std::nullptr_t’)	REJECT: invalid operands to binary expression ('const char[2]' and 'std::nullptr_t')	
+12977	pointer compare	"a" < 0	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘const char*’ and ‘int’)	REJECT: ordered comparison between pointer and zero ('const char *' and 'int')	
+12980	pointer compare	nullptr < g_pi	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘int*’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'int *')	
+12981	pointer compare	nullptr < g_pci	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘const int*’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'const int *')	
+12982	pointer compare	nullptr < g_pv	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘void*’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'void *')	
+12983	pointer compare	nullptr < g_ps	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘S*’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'struct S *')	
+12984	pointer compare	nullptr < g_ai	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘int*’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'int[4]')	
+12985	pointer compare	nullptr < g_pfn	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘int (*)(int)’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'int (*)(int)')	
+12986	pointer compare	nullptr < g_fn	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘int (*)(int)’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'int (int)')	
+12987	pointer compare	nullptr < "a"	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘const char*’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'const char[2]')	
+12988	pointer compare	nullptr < nullptr	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘std::nullptr_t’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'std::nullptr_t')	
+12989	pointer compare	nullptr < 0	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘int’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'int')	
+12990	pointer compare	nullptr < (void*)0	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘void*’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'void *')	
+12991	pointer compare	nullptr < g_pa	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘int (*)[4]’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'int (*)[4]')	
+12992	pointer compare	0 < g_pi	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int’ and ‘int*’)	REJECT: ordered comparison between pointer and zero ('int' and 'int *')	
+12993	pointer compare	0 < g_pci	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int’ and ‘const int*’)	REJECT: ordered comparison between pointer and zero ('int' and 'const int *')	
+12994	pointer compare	0 < g_pv	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int’ and ‘void*’)	REJECT: ordered comparison between pointer and zero ('int' and 'void *')	
+12995	pointer compare	0 < g_ps	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int’ and ‘S*’)	REJECT: ordered comparison between pointer and zero ('int' and 'struct S *')	
+12996	pointer compare	0 < g_ai	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int’ and ‘int*’)	REJECT: ordered comparison between pointer and zero ('int' and 'int *')	
+12997	pointer compare	0 < g_pfn	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int’ and ‘int (*)(int)’)	REJECT: ordered comparison between pointer and zero ('int' and 'int (*)(int)')	
+12998	pointer compare	0 < g_fn	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int’ and ‘int (*)(int)’)	REJECT: ordered comparison between pointer and zero ('int' and 'int (*)(int)')	
+12999	pointer compare	0 < "a"	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int’ and ‘const char*’)	REJECT: ordered comparison between pointer and zero ('int' and 'const char *')	
+13000	pointer compare	0 < nullptr	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int’ and ‘std::nullptr_t’)	REJECT: invalid operands to binary expression ('int' and 'std::nullptr_t')	
+13002	pointer compare	0 < (void*)0	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int’ and ‘void*’)	REJECT: ordered comparison between pointer and zero ('int' and 'void *')	
+13003	pointer compare	0 < g_pa	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int’ and ‘int (*)[4]’)	REJECT: ordered comparison between pointer and zero ('int' and 'int (*)[4]')	
+13009	pointer compare	(void*)0 < g_pfn	{bool} size=1 align=1 prvalue	{bool} size=1 align=1 prvalue	REJECT: comparison of distinct pointer types ('void *' and 'int (*)(int)')	
+13010	pointer compare	(void*)0 < g_fn	{bool} size=1 align=1 prvalue	{bool} size=1 align=1 prvalue	REJECT: comparison of distinct pointer types ('void *' and 'int (*)(int)')	
+13012	pointer compare	(void*)0 < nullptr	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘void*’ and ‘std::nullptr_t’)	REJECT: invalid operands to binary expression ('void *' and 'std::nullptr_t')	
+13013	pointer compare	(void*)0 < 0	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘void*’ and ‘int’)	REJECT: ordered comparison between pointer and zero ('void *' and 'int')	
+13024	pointer compare	g_pa < nullptr	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int (*)[4]’ and ‘std::nullptr_t’)	REJECT: invalid operands to binary expression ('int (*)[4]' and 'std::nullptr_t')	
+13025	pointer compare	g_pa < 0	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int (*)[4]’ and ‘int’)	REJECT: ordered comparison between pointer and zero ('int (*)[4]' and 'int')	
+13436	pointer + -	g_pv + g_int	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13437	pointer + -	g_int + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13438	pointer + -	g_pv - g_int	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13441	pointer + -	g_pv + g_uint	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13442	pointer + -	g_uint + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13443	pointer + -	g_pv - g_uint	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13446	pointer + -	g_pv + g_long	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13447	pointer + -	g_long + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13448	pointer + -	g_pv - g_long	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13451	pointer + -	g_pv + g_char	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13452	pointer + -	g_char + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13453	pointer + -	g_pv - g_char	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13456	pointer + -	g_pv + g_bool	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13457	pointer + -	g_bool + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13458	pointer + -	g_pv - g_bool	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13466	pointer + -	g_pv + g_s.b3	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13467	pointer + -	g_s.b3 + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13468	pointer + -	g_pv - g_s.b3	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13471	pointer + -	g_pv + 1	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13472	pointer + -	1 + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13473	pointer + -	g_pv - 1	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13476	pointer + -	g_pv + 1ull	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13477	pointer + -	1ull + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13478	pointer + -	g_pv - 1ull	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13481	pointer + -	g_pv + g_i128	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13482	pointer + -	g_i128 + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13483	pointer + -	g_pv - g_i128	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13486	pointer + -	g_pv + 'a'	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13487	pointer + -	'a' + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13488	pointer + -	g_pv - 'a'	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+13736	pointer + -	g_pfn + g_int	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13737	pointer + -	g_int + g_pfn	REJECT: expression must be a pointer to a complete object type	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13738	pointer + -	g_pfn - g_int	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13739	subscript	g_pfn[g_int]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13740	subscript	g_int[g_pfn]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13741	pointer + -	g_pfn + g_uint	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13742	pointer + -	g_uint + g_pfn	REJECT: expression must be a pointer to a complete object type	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13743	pointer + -	g_pfn - g_uint	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13744	subscript	g_pfn[g_uint]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13745	subscript	g_uint[g_pfn]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13746	pointer + -	g_pfn + g_long	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13747	pointer + -	g_long + g_pfn	REJECT: expression must be a pointer to a complete object type	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13748	pointer + -	g_pfn - g_long	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13749	subscript	g_pfn[g_long]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13750	subscript	g_long[g_pfn]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13751	pointer + -	g_pfn + g_char	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13752	pointer + -	g_char + g_pfn	REJECT: expression must be a pointer to a complete object type	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13753	pointer + -	g_pfn - g_char	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13754	subscript	g_pfn[g_char]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13755	subscript	g_char[g_pfn]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13756	pointer + -	g_pfn + g_bool	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13757	pointer + -	g_bool + g_pfn	REJECT: expression must be a pointer to a complete object type	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13758	pointer + -	g_pfn - g_bool	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13759	subscript	g_pfn[g_bool]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13760	subscript	g_bool[g_pfn]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13764	subscript	g_pfn[g_E_i]	REJECT: no operator "[]" matches these operands	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13765	subscript	g_E_i[g_pfn]	REJECT: no operator "[]" matches these operands	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13766	pointer + -	g_pfn + g_s.b3	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13767	pointer + -	g_s.b3 + g_pfn	REJECT: expression must be a pointer to a complete object type	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13768	pointer + -	g_pfn - g_s.b3	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13769	subscript	g_pfn[g_s.b3]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13770	subscript	g_s.b3[g_pfn]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13771	pointer + -	g_pfn + 1	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13772	pointer + -	1 + g_pfn	REJECT: expression must be a pointer to a complete object type	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13773	pointer + -	g_pfn - 1	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13774	subscript	g_pfn[1]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13775	subscript	1[g_pfn]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13776	pointer + -	g_pfn + 1ull	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13777	pointer + -	1ull + g_pfn	REJECT: expression must be a pointer to a complete object type	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13778	pointer + -	g_pfn - 1ull	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13779	subscript	g_pfn[1ull]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13780	subscript	1ull[g_pfn]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13781	pointer + -	g_pfn + g_i128	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13782	pointer + -	g_i128 + g_pfn	REJECT: expression must be a pointer to a complete object type	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13783	pointer + -	g_pfn - g_i128	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13784	subscript	g_pfn[g_i128]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13785	subscript	g_i128[g_pfn]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13786	pointer + -	g_pfn + 'a'	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13787	pointer + -	'a' + g_pfn	REJECT: expression must be a pointer to a complete object type	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13788	pointer + -	g_pfn - 'a'	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to the function type 'int (int)'	
+13789	subscript	g_pfn['a']	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13790	subscript	'a'[g_pfn]	REJECT: expression must be a pointer to a complete object type	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13794	subscript	g_pfn[g_E_s]	REJECT: no operator "[]" matches these operands	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+13795	subscript	g_E_s[g_pfn]	REJECT: no operator "[]" matches these operands	{int (int)} size=1 align=1 lvalue	REJECT: subscript of pointer to function type 'int (int)'	
+14908	comma non-arithmetic	(0, g_fn)	{int (int)} size=1 align=1 lvalue	{int (int)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+14910	comma non-arithmetic	(0, g_vfn)	{void (void)} size=1 align=1 lvalue	{void (void)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+14972	?: non-arithmetic	g_c ? g_cs : g_vs	{struct S} size=112 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘const S’ and ‘volatile S’	REJECT: incompatible operand types ('const struct S' and 'volatile struct S')	
+14998	?: non-arithmetic	g_c ? g_vs : g_cs	{struct S} size=112 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘volatile S’ and ‘const S’	REJECT: incompatible operand types ('volatile struct S' and 'const struct S')	
+15195	?: non-arithmetic	g_c ? g_fn : g_fn	{int (int)} size=1 align=1 lvalue	{int (int)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+15223	?: non-arithmetic	g_c ? g_vfn : g_vfn	{void (void)} size=1 align=1 lvalue	{void (void)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+15644	?: non-arithmetic	g_c ? nullptr : 0	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘std::nullptr_t’ and ‘int’	{decltype(nullptr)} size=8 align=8 prvalue	
+15670	?: non-arithmetic	g_c ? 0 : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘std::nullptr_t’	{decltype(nullptr)} size=8 align=8 prvalue	
+15704	?: constant condition	1 ? g_cs : g_vs	{struct S} size=112 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘const S’ and ‘volatile S’	REJECT: incompatible operand types ('const struct S' and 'volatile struct S')	
+15705	?: constant condition	0 ? g_cs : g_vs	{struct S} size=112 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘const S’ and ‘volatile S’	REJECT: incompatible operand types ('const struct S' and 'volatile struct S')	
+15730	?: constant condition	1 ? g_vs : g_cs	{struct S} size=112 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘volatile S’ and ‘const S’	REJECT: incompatible operand types ('volatile struct S' and 'const struct S')	
+15731	?: constant condition	0 ? g_vs : g_cs	{struct S} size=112 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘volatile S’ and ‘const S’	REJECT: incompatible operand types ('volatile struct S' and 'const struct S')	
+15942	?: constant condition	1 ? g_fn : g_fn	{int (int)} size=1 align=1 lvalue	{int (int)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+15943	?: constant condition	0 ? g_fn : g_fn	{int (int)} size=1 align=1 lvalue	{int (int)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+15972	?: constant condition	1 ? g_vfn : g_vfn	{void (void)} size=1 align=1 lvalue	{void (void)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+15973	?: constant condition	0 ? g_vfn : g_vfn	{void (void)} size=1 align=1 lvalue	{void (void)} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to a function type	
+16070	?: two-operand (GNU)	g_int ?: g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+16077	?: two-operand (GNU)	g_s.b3 ?: g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+16084	?: two-operand (GNU)	g_char ?: g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+16091	?: two-operand (GNU)	1 ?: g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+16098	?: two-operand (GNU)	0 ?: g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+16133	?: two-operand (GNU)	g_E_s ?: g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+16152	null arm, other	1 ? 0 : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘std::nullptr_t’	{decltype(nullptr)} size=8 align=8 prvalue	
+16181	null arm, other	1 ? 0L : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘long int’ and ‘std::nullptr_t’	{decltype(nullptr)} size=8 align=8 prvalue	
+16210	null arm, other	1 ? 0u : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘unsigned int’ and ‘std::nullptr_t’	{decltype(nullptr)} size=8 align=8 prvalue	
+16239	null arm, other	1 ? 0ull : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘long long unsigned int’ and ‘std::nullptr_t’	{decltype(nullptr)} size=8 align=8 prvalue	
+16269	null arm	g_c ? false : g_pi	{int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘int*’	REJECT: incompatible operand types ('bool' and 'int *')	
+16270	null arm	g_c ? g_pi : false	{int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int*’ and ‘bool’	REJECT: incompatible operand types ('int *' and 'bool')	
+16271	null arm, condition 1	1 ? false : g_pi	{int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘int*’	REJECT: incompatible operand types ('bool' and 'int *')	
+16272	null arm, condition 0	0 ? g_pi : false	{int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int*’ and ‘bool’	REJECT: incompatible operand types ('int *' and 'bool')	
+16273	null arm	g_c ? false : g_pci	{const int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘const int*’	REJECT: incompatible operand types ('bool' and 'const int *')	
+16274	null arm	g_c ? g_pci : false	{const int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘const int*’ and ‘bool’	REJECT: incompatible operand types ('const int *' and 'bool')	
+16275	null arm, condition 1	1 ? false : g_pci	{const int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘const int*’	REJECT: incompatible operand types ('bool' and 'const int *')	
+16276	null arm, condition 0	0 ? g_pci : false	{const int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘const int*’ and ‘bool’	REJECT: incompatible operand types ('const int *' and 'bool')	
+16277	null arm	g_c ? false : g_ps	{struct S*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘S*’	REJECT: incompatible operand types ('bool' and 'struct S *')	
+16278	null arm	g_c ? g_ps : false	{struct S*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘S*’ and ‘bool’	REJECT: incompatible operand types ('struct S *' and 'bool')	
+16279	null arm, condition 1	1 ? false : g_ps	{struct S*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘S*’	REJECT: incompatible operand types ('bool' and 'struct S *')	
+16280	null arm, condition 0	0 ? g_ps : false	{struct S*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘S*’ and ‘bool’	REJECT: incompatible operand types ('struct S *' and 'bool')	
+16281	null arm	g_c ? false : g_pfn	{int (*)(int)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘int (*)(int)’	REJECT: incompatible operand types ('bool' and 'int (*)(int)')	
+16282	null arm	g_c ? g_pfn : false	{int (*)(int)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int (*)(int)’ and ‘bool’	REJECT: incompatible operand types ('int (*)(int)' and 'bool')	
+16283	null arm, condition 1	1 ? false : g_pfn	{int (*)(int)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘int (*)(int)’	REJECT: incompatible operand types ('bool' and 'int (*)(int)')	
+16284	null arm, condition 0	0 ? g_pfn : false	{int (*)(int)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int (*)(int)’ and ‘bool’	REJECT: incompatible operand types ('int (*)(int)' and 'bool')	
+16285	null arm	g_c ? false : g_pv	{void*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘void*’	REJECT: incompatible operand types ('bool' and 'void *')	
+16286	null arm	g_c ? g_pv : false	{void*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘void*’ and ‘bool’	REJECT: incompatible operand types ('void *' and 'bool')	
+16287	null arm, condition 1	1 ? false : g_pv	{void*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘void*’	REJECT: incompatible operand types ('bool' and 'void *')	
+16288	null arm, condition 0	0 ? g_pv : false	{void*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘void*’ and ‘bool’	REJECT: incompatible operand types ('void *' and 'bool')	
+16289	null arm, other	1 ? false : g_pc	{char*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘char*’	REJECT: incompatible operand types ('bool' and 'char *')	
+16290	null arm, other	1 ? false : g_ppi	{int**} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘int**’	REJECT: incompatible operand types ('bool' and 'int **')	
+16291	null arm, other	1 ? false : g_pa	{int (*)[4]} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘int (*)[4]’	REJECT: incompatible operand types ('bool' and 'int (*)[4]')	
+16292	null arm, other	1 ? false : g_ai	{int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘int*’	REJECT: incompatible operand types ('bool' and 'int *')	
+16293	null arm, other	1 ? false : g_fn	{int (*)(int)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘int (*)(int)’	REJECT: incompatible operand types ('bool' and 'int (*)(int)')	
+16294	null arm, other	1 ? false : "a"	{const char*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘const char*’	REJECT: incompatible operand types ('bool' and 'const char *')	
+16296	null arm, other	1 ? false : (void*)0	{void*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘bool’ and ‘void*’	REJECT: incompatible operand types ('bool' and 'void *')	
+16327	null arm	g_c ? (long)0 : g_pi	REJECT: operand types are incompatible ("long" and "int *")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int *')	
+16328	null arm	g_c ? g_pi : (long)0	REJECT: operand types are incompatible ("int *" and "long")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'long')	
+16329	null arm, condition 1	1 ? (long)0 : g_pi	REJECT: operand types are incompatible ("long" and "int *")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int *')	
+16330	null arm, condition 0	0 ? g_pi : (long)0	REJECT: operand types are incompatible ("int *" and "long")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'long')	
+16331	null arm	g_c ? (long)0 : g_pci	REJECT: operand types are incompatible ("long" and "const int *")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'const int *')	
+16332	null arm	g_c ? g_pci : (long)0	REJECT: operand types are incompatible ("const int *" and "long")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'long')	
+16333	null arm, condition 1	1 ? (long)0 : g_pci	REJECT: operand types are incompatible ("long" and "const int *")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'const int *')	
+16334	null arm, condition 0	0 ? g_pci : (long)0	REJECT: operand types are incompatible ("const int *" and "long")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'long')	
+16335	null arm	g_c ? (long)0 : g_ps	REJECT: operand types are incompatible ("long" and "S *")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'struct S *')	
+16336	null arm	g_c ? g_ps : (long)0	REJECT: operand types are incompatible ("S *" and "long")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'long')	
+16337	null arm, condition 1	1 ? (long)0 : g_ps	REJECT: operand types are incompatible ("long" and "S *")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'struct S *')	
+16338	null arm, condition 0	0 ? g_ps : (long)0	REJECT: operand types are incompatible ("S *" and "long")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'long')	
+16339	null arm	g_c ? (long)0 : g_pfn	REJECT: operand types are incompatible ("long" and "int (*)(int)")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int (*)(int)')	
+16340	null arm	g_c ? g_pfn : (long)0	REJECT: operand types are incompatible ("int (*)(int)" and "long")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'long')	
+16341	null arm, condition 1	1 ? (long)0 : g_pfn	REJECT: operand types are incompatible ("long" and "int (*)(int)")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int (*)(int)')	
+16342	null arm, condition 0	0 ? g_pfn : (long)0	REJECT: operand types are incompatible ("int (*)(int)" and "long")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'long')	
+16343	null arm	g_c ? (long)0 : g_pv	REJECT: operand types are incompatible ("long" and "void *")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'void *')	
+16344	null arm	g_c ? g_pv : (long)0	REJECT: operand types are incompatible ("void *" and "long")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'long')	
+16345	null arm, condition 1	1 ? (long)0 : g_pv	REJECT: operand types are incompatible ("long" and "void *")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'void *')	
+16346	null arm, condition 0	0 ? g_pv : (long)0	REJECT: operand types are incompatible ("void *" and "long")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'long')	
+16347	null arm, other	1 ? (long)0 : g_pc	REJECT: operand types are incompatible ("long" and "char *")	{char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'char *')	
+16348	null arm, other	1 ? (long)0 : g_ppi	REJECT: operand types are incompatible ("long" and "int **")	{int**} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int **')	
+16349	null arm, other	1 ? (long)0 : g_pa	REJECT: operand types are incompatible ("long" and "int (*)[4]")	{int (*)[4]} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int (*)[4]')	
+16350	null arm, other	1 ? (long)0 : g_ai	REJECT: operand types are incompatible ("long" and "int *")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int *')	
+16351	null arm, other	1 ? (long)0 : g_fn	REJECT: operand types are incompatible ("long" and "int (*)(int)")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int (*)(int)')	
+16352	null arm, other	1 ? (long)0 : "a"	REJECT: operand types are incompatible ("long" and "const char *")	{const char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'const char *')	
+16354	null arm, other	1 ? (long)0 : (void*)0	REJECT: operand types are incompatible ("long" and "void *")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'void *')	
+16414	null arm	g_c ? (short)0 : g_pi	REJECT: operand types are incompatible ("short" and "int *")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'int *')	
+16415	null arm	g_c ? g_pi : (short)0	REJECT: operand types are incompatible ("int *" and "short")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'short')	
+16416	null arm, condition 1	1 ? (short)0 : g_pi	REJECT: operand types are incompatible ("short" and "int *")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'int *')	
+16417	null arm, condition 0	0 ? g_pi : (short)0	REJECT: operand types are incompatible ("int *" and "short")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'short')	
+16418	null arm	g_c ? (short)0 : g_pci	REJECT: operand types are incompatible ("short" and "const int *")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'const int *')	
+16419	null arm	g_c ? g_pci : (short)0	REJECT: operand types are incompatible ("const int *" and "short")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'short')	
+16420	null arm, condition 1	1 ? (short)0 : g_pci	REJECT: operand types are incompatible ("short" and "const int *")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'const int *')	
+16421	null arm, condition 0	0 ? g_pci : (short)0	REJECT: operand types are incompatible ("const int *" and "short")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'short')	
+16422	null arm	g_c ? (short)0 : g_ps	REJECT: operand types are incompatible ("short" and "S *")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'struct S *')	
+16423	null arm	g_c ? g_ps : (short)0	REJECT: operand types are incompatible ("S *" and "short")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'short')	
+16424	null arm, condition 1	1 ? (short)0 : g_ps	REJECT: operand types are incompatible ("short" and "S *")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'struct S *')	
+16425	null arm, condition 0	0 ? g_ps : (short)0	REJECT: operand types are incompatible ("S *" and "short")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'short')	
+16426	null arm	g_c ? (short)0 : g_pfn	REJECT: operand types are incompatible ("short" and "int (*)(int)")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'int (*)(int)')	
+16427	null arm	g_c ? g_pfn : (short)0	REJECT: operand types are incompatible ("int (*)(int)" and "short")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'short')	
+16428	null arm, condition 1	1 ? (short)0 : g_pfn	REJECT: operand types are incompatible ("short" and "int (*)(int)")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'int (*)(int)')	
+16429	null arm, condition 0	0 ? g_pfn : (short)0	REJECT: operand types are incompatible ("int (*)(int)" and "short")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'short')	
+16430	null arm	g_c ? (short)0 : g_pv	REJECT: operand types are incompatible ("short" and "void *")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'void *')	
+16431	null arm	g_c ? g_pv : (short)0	REJECT: operand types are incompatible ("void *" and "short")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'short')	
+16432	null arm, condition 1	1 ? (short)0 : g_pv	REJECT: operand types are incompatible ("short" and "void *")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'void *')	
+16433	null arm, condition 0	0 ? g_pv : (short)0	REJECT: operand types are incompatible ("void *" and "short")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'short')	
+16434	null arm, other	1 ? (short)0 : g_pc	REJECT: operand types are incompatible ("short" and "char *")	{char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'char *')	
+16435	null arm, other	1 ? (short)0 : g_ppi	REJECT: operand types are incompatible ("short" and "int **")	{int**} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'int **')	
+16436	null arm, other	1 ? (short)0 : g_pa	REJECT: operand types are incompatible ("short" and "int (*)[4]")	{int (*)[4]} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'int (*)[4]')	
+16437	null arm, other	1 ? (short)0 : g_ai	REJECT: operand types are incompatible ("short" and "int *")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'int *')	
+16438	null arm, other	1 ? (short)0 : g_fn	REJECT: operand types are incompatible ("short" and "int (*)(int)")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'int (*)(int)')	
+16439	null arm, other	1 ? (short)0 : "a"	REJECT: operand types are incompatible ("short" and "const char *")	{const char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'const char *')	
+16441	null arm, other	1 ? (short)0 : (void*)0	REJECT: operand types are incompatible ("short" and "void *")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('short' and 'void *')	
+17341	null arm, other	1 ? (0) : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘std::nullptr_t’	{decltype(nullptr)} size=8 align=8 prvalue	
+17370	null arm, other	1 ? ((0)) : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘std::nullptr_t’	{decltype(nullptr)} size=8 align=8 prvalue	
+17387	null arm, other	1 ? nullptr : 0	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘std::nullptr_t’ and ‘int’	{decltype(nullptr)} size=8 align=8 prvalue	
+17418	null arm, other	1 ? __null : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘long int’ and ‘std::nullptr_t’	{decltype(nullptr)} size=8 align=8 prvalue	
+17419	null arm	g_c ? __builtin_constant_p(g_c) : g_pi	{int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘int*’	REJECT: incompatible operand types ('int' and 'int *')	
+17420	null arm	g_c ? g_pi : __builtin_constant_p(g_c)	{int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int*’ and ‘int’	REJECT: incompatible operand types ('int *' and 'int')	
+17421	null arm, condition 1	1 ? __builtin_constant_p(g_c) : g_pi	{int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘int*’	REJECT: incompatible operand types ('int' and 'int *')	
+17422	null arm, condition 0	0 ? g_pi : __builtin_constant_p(g_c)	{int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int*’ and ‘int’	REJECT: incompatible operand types ('int *' and 'int')	
+17423	null arm	g_c ? __builtin_constant_p(g_c) : g_pci	{const int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘const int*’	REJECT: incompatible operand types ('int' and 'const int *')	
+17424	null arm	g_c ? g_pci : __builtin_constant_p(g_c)	{const int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘const int*’ and ‘int’	REJECT: incompatible operand types ('const int *' and 'int')	
+17425	null arm, condition 1	1 ? __builtin_constant_p(g_c) : g_pci	{const int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘const int*’	REJECT: incompatible operand types ('int' and 'const int *')	
+17426	null arm, condition 0	0 ? g_pci : __builtin_constant_p(g_c)	{const int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘const int*’ and ‘int’	REJECT: incompatible operand types ('const int *' and 'int')	
+17427	null arm	g_c ? __builtin_constant_p(g_c) : g_ps	{struct S*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘S*’	REJECT: incompatible operand types ('int' and 'struct S *')	
+17428	null arm	g_c ? g_ps : __builtin_constant_p(g_c)	{struct S*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘S*’ and ‘int’	REJECT: incompatible operand types ('struct S *' and 'int')	
+17429	null arm, condition 1	1 ? __builtin_constant_p(g_c) : g_ps	{struct S*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘S*’	REJECT: incompatible operand types ('int' and 'struct S *')	
+17430	null arm, condition 0	0 ? g_ps : __builtin_constant_p(g_c)	{struct S*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘S*’ and ‘int’	REJECT: incompatible operand types ('struct S *' and 'int')	
+17431	null arm	g_c ? __builtin_constant_p(g_c) : g_pfn	{int (*)(int)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘int (*)(int)’	REJECT: incompatible operand types ('int' and 'int (*)(int)')	
+17432	null arm	g_c ? g_pfn : __builtin_constant_p(g_c)	{int (*)(int)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int (*)(int)’ and ‘int’	REJECT: incompatible operand types ('int (*)(int)' and 'int')	
+17433	null arm, condition 1	1 ? __builtin_constant_p(g_c) : g_pfn	{int (*)(int)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘int (*)(int)’	REJECT: incompatible operand types ('int' and 'int (*)(int)')	
+17434	null arm, condition 0	0 ? g_pfn : __builtin_constant_p(g_c)	{int (*)(int)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int (*)(int)’ and ‘int’	REJECT: incompatible operand types ('int (*)(int)' and 'int')	
+17435	null arm	g_c ? __builtin_constant_p(g_c) : g_pv	{void*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘void*’	REJECT: incompatible operand types ('int' and 'void *')	
+17436	null arm	g_c ? g_pv : __builtin_constant_p(g_c)	{void*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘void*’ and ‘int’	REJECT: incompatible operand types ('void *' and 'int')	
+17437	null arm, condition 1	1 ? __builtin_constant_p(g_c) : g_pv	{void*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘void*’	REJECT: incompatible operand types ('int' and 'void *')	
+17438	null arm, condition 0	0 ? g_pv : __builtin_constant_p(g_c)	{void*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘void*’ and ‘int’	REJECT: incompatible operand types ('void *' and 'int')	
+17439	null arm, other	1 ? __builtin_constant_p(g_c) : g_pc	{char*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘char*’	REJECT: incompatible operand types ('int' and 'char *')	
+17440	null arm, other	1 ? __builtin_constant_p(g_c) : g_ppi	{int**} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘int**’	REJECT: incompatible operand types ('int' and 'int **')	
+17441	null arm, other	1 ? __builtin_constant_p(g_c) : g_pa	{int (*)[4]} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘int (*)[4]’	REJECT: incompatible operand types ('int' and 'int (*)[4]')	
+17442	null arm, other	1 ? __builtin_constant_p(g_c) : g_ai	{int*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘int*’	REJECT: incompatible operand types ('int' and 'int *')	
+17443	null arm, other	1 ? __builtin_constant_p(g_c) : g_fn	{int (*)(int)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘int (*)(int)’	REJECT: incompatible operand types ('int' and 'int (*)(int)')	
+17444	null arm, other	1 ? __builtin_constant_p(g_c) : "a"	{const char*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘const char*’	REJECT: incompatible operand types ('int' and 'const char *')	
+17446	null arm, other	1 ? __builtin_constant_p(g_c) : (void*)0	{void*} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘void*’	REJECT: incompatible operand types ('int' and 'void *')	
+17447	null arm, other	1 ? __builtin_constant_p(g_c) : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘std::nullptr_t’	REJECT: non-pointer operand type 'int' incompatible with nullptr	
+17448	null arm	g_c ? __builtin_offsetof(struct S, m) : g_pi	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'int *')	
+17449	null arm	g_c ? g_pi : __builtin_offsetof(struct S, m)	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'unsigned long')	
+17450	null arm, condition 1	1 ? __builtin_offsetof(struct S, m) : g_pi	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'int *')	
+17451	null arm, condition 0	0 ? g_pi : __builtin_offsetof(struct S, m)	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'unsigned long')	
+17452	null arm	g_c ? __builtin_offsetof(struct S, m) : g_pci	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'const int *')	
+17453	null arm	g_c ? g_pci : __builtin_offsetof(struct S, m)	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'unsigned long')	
+17454	null arm, condition 1	1 ? __builtin_offsetof(struct S, m) : g_pci	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'const int *')	
+17455	null arm, condition 0	0 ? g_pci : __builtin_offsetof(struct S, m)	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'unsigned long')	
+17456	null arm	g_c ? __builtin_offsetof(struct S, m) : g_ps	{struct S*} size=8 align=8 prvalue	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'struct S *')	
+17457	null arm	g_c ? g_ps : __builtin_offsetof(struct S, m)	{struct S*} size=8 align=8 prvalue	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'unsigned long')	
+17458	null arm, condition 1	1 ? __builtin_offsetof(struct S, m) : g_ps	{struct S*} size=8 align=8 prvalue	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'struct S *')	
+17459	null arm, condition 0	0 ? g_ps : __builtin_offsetof(struct S, m)	{struct S*} size=8 align=8 prvalue	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'unsigned long')	
+17460	null arm	g_c ? __builtin_offsetof(struct S, m) : g_pfn	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'int (*)(int)')	
+17461	null arm	g_c ? g_pfn : __builtin_offsetof(struct S, m)	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'unsigned long')	
+17462	null arm, condition 1	1 ? __builtin_offsetof(struct S, m) : g_pfn	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'int (*)(int)')	
+17463	null arm, condition 0	0 ? g_pfn : __builtin_offsetof(struct S, m)	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'unsigned long')	
+17464	null arm	g_c ? __builtin_offsetof(struct S, m) : g_pv	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'void *')	
+17465	null arm	g_c ? g_pv : __builtin_offsetof(struct S, m)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'unsigned long')	
+17466	null arm, condition 1	1 ? __builtin_offsetof(struct S, m) : g_pv	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'void *')	
+17467	null arm, condition 0	0 ? g_pv : __builtin_offsetof(struct S, m)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'unsigned long')	
+17468	null arm, other	1 ? __builtin_offsetof(struct S, m) : g_pc	{char*} size=8 align=8 prvalue	{char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'char *')	
+17469	null arm, other	1 ? __builtin_offsetof(struct S, m) : g_ppi	{int**} size=8 align=8 prvalue	{int**} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'int **')	
+17470	null arm, other	1 ? __builtin_offsetof(struct S, m) : g_pa	{int (*)[4]} size=8 align=8 prvalue	{int (*)[4]} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'int (*)[4]')	
+17471	null arm, other	1 ? __builtin_offsetof(struct S, m) : g_ai	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'int *')	
+17472	null arm, other	1 ? __builtin_offsetof(struct S, m) : g_fn	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'int (*)(int)')	
+17473	null arm, other	1 ? __builtin_offsetof(struct S, m) : "a"	{const char*} size=8 align=8 prvalue	{const char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'const char *')	
+17475	null arm, other	1 ? __builtin_offsetof(struct S, m) : (void*)0	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('unsigned long' and 'void *')	
+17476	null arm, other	1 ? __builtin_offsetof(struct S, m) : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘long unsigned int’ and ‘std::nullptr_t’	REJECT: non-pointer operand type 'unsigned long' incompatible with nullptr	
+17680	null arm	g_c ? __extension__ 0 : g_pi	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int *')	
+17681	null arm	g_c ? g_pi : __extension__ 0	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'int')	
+17682	null arm, condition 1	1 ? __extension__ 0 : g_pi	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int *')	
+17683	null arm, condition 0	0 ? g_pi : __extension__ 0	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'int')	
+17684	null arm	g_c ? __extension__ 0 : g_pci	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'const int *')	
+17685	null arm	g_c ? g_pci : __extension__ 0	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'int')	
+17686	null arm, condition 1	1 ? __extension__ 0 : g_pci	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'const int *')	
+17687	null arm, condition 0	0 ? g_pci : __extension__ 0	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'int')	
+17688	null arm	g_c ? __extension__ 0 : g_ps	{struct S*} size=8 align=8 prvalue	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'struct S *')	
+17689	null arm	g_c ? g_ps : __extension__ 0	{struct S*} size=8 align=8 prvalue	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'int')	
+17690	null arm, condition 1	1 ? __extension__ 0 : g_ps	{struct S*} size=8 align=8 prvalue	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'struct S *')	
+17691	null arm, condition 0	0 ? g_ps : __extension__ 0	{struct S*} size=8 align=8 prvalue	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'int')	
+17692	null arm	g_c ? __extension__ 0 : g_pfn	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int (*)(int)')	
+17693	null arm	g_c ? g_pfn : __extension__ 0	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'int')	
+17694	null arm, condition 1	1 ? __extension__ 0 : g_pfn	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int (*)(int)')	
+17695	null arm, condition 0	0 ? g_pfn : __extension__ 0	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'int')	
+17696	null arm	g_c ? __extension__ 0 : g_pv	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'void *')	
+17697	null arm	g_c ? g_pv : __extension__ 0	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'int')	
+17698	null arm, condition 1	1 ? __extension__ 0 : g_pv	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'void *')	
+17699	null arm, condition 0	0 ? g_pv : __extension__ 0	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'int')	
+17700	null arm, other	1 ? __extension__ 0 : g_pc	{char*} size=8 align=8 prvalue	{char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'char *')	
+17701	null arm, other	1 ? __extension__ 0 : g_ppi	{int**} size=8 align=8 prvalue	{int**} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int **')	
+17702	null arm, other	1 ? __extension__ 0 : g_pa	{int (*)[4]} size=8 align=8 prvalue	{int (*)[4]} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int (*)[4]')	
+17703	null arm, other	1 ? __extension__ 0 : g_ai	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int *')	
+17704	null arm, other	1 ? __extension__ 0 : g_fn	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int (*)(int)')	
+17705	null arm, other	1 ? __extension__ 0 : "a"	{const char*} size=8 align=8 prvalue	{const char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'const char *')	
+17707	null arm, other	1 ? __extension__ 0 : (void*)0	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'void *')	
+17708	null arm, other	1 ? __extension__ 0 : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘std::nullptr_t’	REJECT: non-pointer operand type 'int' incompatible with nullptr	
+17709	null arm	g_c ? __builtin_choose_expr(1, 0, g_c) : g_pi	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int*} size=8 align=8 prvalue	
+17710	null arm	g_c ? g_pi : __builtin_choose_expr(1, 0, g_c)	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int*} size=8 align=8 prvalue	
+17711	null arm, condition 1	1 ? __builtin_choose_expr(1, 0, g_c) : g_pi	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int*} size=8 align=8 prvalue	
+17712	null arm, condition 0	0 ? g_pi : __builtin_choose_expr(1, 0, g_c)	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int*} size=8 align=8 prvalue	
+17713	null arm	g_c ? __builtin_choose_expr(1, 0, g_c) : g_pci	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{const int*} size=8 align=8 prvalue	
+17714	null arm	g_c ? g_pci : __builtin_choose_expr(1, 0, g_c)	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{const int*} size=8 align=8 prvalue	
+17715	null arm, condition 1	1 ? __builtin_choose_expr(1, 0, g_c) : g_pci	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{const int*} size=8 align=8 prvalue	
+17716	null arm, condition 0	0 ? g_pci : __builtin_choose_expr(1, 0, g_c)	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{const int*} size=8 align=8 prvalue	
+17717	null arm	g_c ? __builtin_choose_expr(1, 0, g_c) : g_ps	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{struct S*} size=8 align=8 prvalue	
+17718	null arm	g_c ? g_ps : __builtin_choose_expr(1, 0, g_c)	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{struct S*} size=8 align=8 prvalue	
+17719	null arm, condition 1	1 ? __builtin_choose_expr(1, 0, g_c) : g_ps	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{struct S*} size=8 align=8 prvalue	
+17720	null arm, condition 0	0 ? g_ps : __builtin_choose_expr(1, 0, g_c)	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{struct S*} size=8 align=8 prvalue	
+17721	null arm	g_c ? __builtin_choose_expr(1, 0, g_c) : g_pfn	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int (*)(int)} size=8 align=8 prvalue	
+17722	null arm	g_c ? g_pfn : __builtin_choose_expr(1, 0, g_c)	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int (*)(int)} size=8 align=8 prvalue	
+17723	null arm, condition 1	1 ? __builtin_choose_expr(1, 0, g_c) : g_pfn	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int (*)(int)} size=8 align=8 prvalue	
+17724	null arm, condition 0	0 ? g_pfn : __builtin_choose_expr(1, 0, g_c)	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int (*)(int)} size=8 align=8 prvalue	
+17725	null arm	g_c ? __builtin_choose_expr(1, 0, g_c) : g_pv	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{void*} size=8 align=8 prvalue	
+17726	null arm	g_c ? g_pv : __builtin_choose_expr(1, 0, g_c)	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{void*} size=8 align=8 prvalue	
+17727	null arm, condition 1	1 ? __builtin_choose_expr(1, 0, g_c) : g_pv	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{void*} size=8 align=8 prvalue	
+17728	null arm, condition 0	0 ? g_pv : __builtin_choose_expr(1, 0, g_c)	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{void*} size=8 align=8 prvalue	
+17729	null arm, other	1 ? __builtin_choose_expr(1, 0, g_c) : g_pc	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{char*} size=8 align=8 prvalue	
+17730	null arm, other	1 ? __builtin_choose_expr(1, 0, g_c) : g_ppi	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int**} size=8 align=8 prvalue	
+17731	null arm, other	1 ? __builtin_choose_expr(1, 0, g_c) : g_pa	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int (*)[4]} size=8 align=8 prvalue	
+17732	null arm, other	1 ? __builtin_choose_expr(1, 0, g_c) : g_ai	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int*} size=8 align=8 prvalue	
+17733	null arm, other	1 ? __builtin_choose_expr(1, 0, g_c) : g_fn	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int (*)(int)} size=8 align=8 prvalue	
+17734	null arm, other	1 ? __builtin_choose_expr(1, 0, g_c) : "a"	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{const char*} size=8 align=8 prvalue	
+17735	null arm, other	1 ? __builtin_choose_expr(1, 0, g_c) : 0	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int} size=4 align=4 prvalue	
+17736	null arm, other	1 ? __builtin_choose_expr(1, 0, g_c) : (void*)0	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{void*} size=8 align=8 prvalue	
+17737	null arm, other	1 ? __builtin_choose_expr(1, 0, g_c) : nullptr	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{decltype(nullptr)} size=8 align=8 prvalue	
+17738	null arm	g_c ? _Generic(0, int: 0, default: 1) : g_pi	{int*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{int*} size=8 align=8 prvalue	
+17739	null arm	g_c ? g_pi : _Generic(0, int: 0, default: 1)	{int*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{int*} size=8 align=8 prvalue	
+17740	null arm, condition 1	1 ? _Generic(0, int: 0, default: 1) : g_pi	{int*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{int*} size=8 align=8 prvalue	
+17741	null arm, condition 0	0 ? g_pi : _Generic(0, int: 0, default: 1)	{int*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{int*} size=8 align=8 prvalue	
+17742	null arm	g_c ? _Generic(0, int: 0, default: 1) : g_pci	{const int*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{const int*} size=8 align=8 prvalue	
+17743	null arm	g_c ? g_pci : _Generic(0, int: 0, default: 1)	{const int*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{const int*} size=8 align=8 prvalue	
+17744	null arm, condition 1	1 ? _Generic(0, int: 0, default: 1) : g_pci	{const int*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{const int*} size=8 align=8 prvalue	
+17745	null arm, condition 0	0 ? g_pci : _Generic(0, int: 0, default: 1)	{const int*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{const int*} size=8 align=8 prvalue	
+17746	null arm	g_c ? _Generic(0, int: 0, default: 1) : g_ps	{struct S*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{struct S*} size=8 align=8 prvalue	
+17747	null arm	g_c ? g_ps : _Generic(0, int: 0, default: 1)	{struct S*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{struct S*} size=8 align=8 prvalue	
+17748	null arm, condition 1	1 ? _Generic(0, int: 0, default: 1) : g_ps	{struct S*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{struct S*} size=8 align=8 prvalue	
+17749	null arm, condition 0	0 ? g_ps : _Generic(0, int: 0, default: 1)	{struct S*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{struct S*} size=8 align=8 prvalue	
+17750	null arm	g_c ? _Generic(0, int: 0, default: 1) : g_pfn	{int (*)(int)} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{int (*)(int)} size=8 align=8 prvalue	
+17751	null arm	g_c ? g_pfn : _Generic(0, int: 0, default: 1)	{int (*)(int)} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{int (*)(int)} size=8 align=8 prvalue	
+17752	null arm, condition 1	1 ? _Generic(0, int: 0, default: 1) : g_pfn	{int (*)(int)} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{int (*)(int)} size=8 align=8 prvalue	
+17753	null arm, condition 0	0 ? g_pfn : _Generic(0, int: 0, default: 1)	{int (*)(int)} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{int (*)(int)} size=8 align=8 prvalue	
+17754	null arm	g_c ? _Generic(0, int: 0, default: 1) : g_pv	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+17755	null arm	g_c ? g_pv : _Generic(0, int: 0, default: 1)	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+17756	null arm, condition 1	1 ? _Generic(0, int: 0, default: 1) : g_pv	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+17757	null arm, condition 0	0 ? g_pv : _Generic(0, int: 0, default: 1)	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+17758	null arm, other	1 ? _Generic(0, int: 0, default: 1) : g_pc	{char*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{char*} size=8 align=8 prvalue	
+17759	null arm, other	1 ? _Generic(0, int: 0, default: 1) : g_ppi	{int**} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{int**} size=8 align=8 prvalue	
+17760	null arm, other	1 ? _Generic(0, int: 0, default: 1) : g_pa	{int (*)[4]} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{int (*)[4]} size=8 align=8 prvalue	
+17761	null arm, other	1 ? _Generic(0, int: 0, default: 1) : g_ai	{int*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{int*} size=8 align=8 prvalue	
+17762	null arm, other	1 ? _Generic(0, int: 0, default: 1) : g_fn	{int (*)(int)} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{int (*)(int)} size=8 align=8 prvalue	
+17763	null arm, other	1 ? _Generic(0, int: 0, default: 1) : "a"	{const char*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{const char*} size=8 align=8 prvalue	
+17764	null arm, other	1 ? _Generic(0, int: 0, default: 1) : 0	{int} size=4 align=4 prvalue	REJECT: expected primary-expression before ‘int’	{int} size=4 align=4 prvalue	
+17765	null arm, other	1 ? _Generic(0, int: 0, default: 1) : (void*)0	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+17766	null arm, other	1 ? _Generic(0, int: 0, default: 1) : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{decltype(nullptr)} size=8 align=8 prvalue	
+17824	null arm, other	1 ? 0x0 : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘std::nullptr_t’	{decltype(nullptr)} size=8 align=8 prvalue	
+17853	null arm, other	1 ? 00 : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘std::nullptr_t’	{decltype(nullptr)} size=8 align=8 prvalue	
+17911	null arm, other	1 ? 0LL : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘long long int’ and ‘std::nullptr_t’	{decltype(nullptr)} size=8 align=8 prvalue	
+18057	null arm	g_c ? int() : g_pi	REJECT: operand types are incompatible ("int" and "int *")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int *')	
+18058	null arm	g_c ? g_pi : int()	REJECT: operand types are incompatible ("int *" and "int")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'int')	
+18059	null arm, condition 1	1 ? int() : g_pi	REJECT: operand types are incompatible ("int" and "int *")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int *')	
+18060	null arm, condition 0	0 ? g_pi : int()	REJECT: operand types are incompatible ("int *" and "int")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'int')	
+18061	null arm	g_c ? int() : g_pci	REJECT: operand types are incompatible ("int" and "const int *")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'const int *')	
+18062	null arm	g_c ? g_pci : int()	REJECT: operand types are incompatible ("const int *" and "int")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'int')	
+18063	null arm, condition 1	1 ? int() : g_pci	REJECT: operand types are incompatible ("int" and "const int *")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'const int *')	
+18064	null arm, condition 0	0 ? g_pci : int()	REJECT: operand types are incompatible ("const int *" and "int")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'int')	
+18065	null arm	g_c ? int() : g_ps	REJECT: operand types are incompatible ("int" and "S *")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'struct S *')	
+18066	null arm	g_c ? g_ps : int()	REJECT: operand types are incompatible ("S *" and "int")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'int')	
+18067	null arm, condition 1	1 ? int() : g_ps	REJECT: operand types are incompatible ("int" and "S *")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'struct S *')	
+18068	null arm, condition 0	0 ? g_ps : int()	REJECT: operand types are incompatible ("S *" and "int")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'int')	
+18069	null arm	g_c ? int() : g_pfn	REJECT: operand types are incompatible ("int" and "int (*)(int)")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int (*)(int)')	
+18070	null arm	g_c ? g_pfn : int()	REJECT: operand types are incompatible ("int (*)(int)" and "int")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'int')	
+18071	null arm, condition 1	1 ? int() : g_pfn	REJECT: operand types are incompatible ("int" and "int (*)(int)")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int (*)(int)')	
+18072	null arm, condition 0	0 ? g_pfn : int()	REJECT: operand types are incompatible ("int (*)(int)" and "int")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'int')	
+18073	null arm	g_c ? int() : g_pv	REJECT: operand types are incompatible ("int" and "void *")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'void *')	
+18074	null arm	g_c ? g_pv : int()	REJECT: operand types are incompatible ("void *" and "int")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'int')	
+18075	null arm, condition 1	1 ? int() : g_pv	REJECT: operand types are incompatible ("int" and "void *")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'void *')	
+18076	null arm, condition 0	0 ? g_pv : int()	REJECT: operand types are incompatible ("void *" and "int")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'int')	
+18077	null arm, other	1 ? int() : g_pc	REJECT: operand types are incompatible ("int" and "char *")	{char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'char *')	
+18078	null arm, other	1 ? int() : g_ppi	REJECT: operand types are incompatible ("int" and "int **")	{int**} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int **')	
+18079	null arm, other	1 ? int() : g_pa	REJECT: operand types are incompatible ("int" and "int (*)[4]")	{int (*)[4]} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int (*)[4]')	
+18080	null arm, other	1 ? int() : g_ai	REJECT: operand types are incompatible ("int" and "int *")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int *')	
+18081	null arm, other	1 ? int() : g_fn	REJECT: operand types are incompatible ("int" and "int (*)(int)")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int (*)(int)')	
+18082	null arm, other	1 ? int() : "a"	REJECT: operand types are incompatible ("int" and "const char *")	{const char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'const char *')	
+18084	null arm, other	1 ? int() : (void*)0	REJECT: operand types are incompatible ("int" and "void *")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'void *')	
+18086	null arm	g_c ? int{} : g_pi	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int *')	
+18087	null arm	g_c ? g_pi : int{}	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'int')	
+18088	null arm, condition 1	1 ? int{} : g_pi	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int *')	
+18089	null arm, condition 0	0 ? g_pi : int{}	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'int')	
+18090	null arm	g_c ? int{} : g_pci	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'const int *')	
+18091	null arm	g_c ? g_pci : int{}	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'int')	
+18092	null arm, condition 1	1 ? int{} : g_pci	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'const int *')	
+18093	null arm, condition 0	0 ? g_pci : int{}	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'int')	
+18094	null arm	g_c ? int{} : g_ps	{struct S*} size=8 align=8 prvalue	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'struct S *')	
+18095	null arm	g_c ? g_ps : int{}	{struct S*} size=8 align=8 prvalue	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'int')	
+18096	null arm, condition 1	1 ? int{} : g_ps	{struct S*} size=8 align=8 prvalue	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'struct S *')	
+18097	null arm, condition 0	0 ? g_ps : int{}	{struct S*} size=8 align=8 prvalue	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'int')	
+18098	null arm	g_c ? int{} : g_pfn	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int (*)(int)')	
+18099	null arm	g_c ? g_pfn : int{}	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'int')	
+18100	null arm, condition 1	1 ? int{} : g_pfn	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int (*)(int)')	
+18101	null arm, condition 0	0 ? g_pfn : int{}	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'int')	
+18102	null arm	g_c ? int{} : g_pv	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'void *')	
+18103	null arm	g_c ? g_pv : int{}	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'int')	
+18104	null arm, condition 1	1 ? int{} : g_pv	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'void *')	
+18105	null arm, condition 0	0 ? g_pv : int{}	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'int')	
+18106	null arm, other	1 ? int{} : g_pc	{char*} size=8 align=8 prvalue	{char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'char *')	
+18107	null arm, other	1 ? int{} : g_ppi	{int**} size=8 align=8 prvalue	{int**} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int **')	
+18108	null arm, other	1 ? int{} : g_pa	{int (*)[4]} size=8 align=8 prvalue	{int (*)[4]} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int (*)[4]')	
+18109	null arm, other	1 ? int{} : g_ai	{int*} size=8 align=8 prvalue	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int *')	
+18110	null arm, other	1 ? int{} : g_fn	{int (*)(int)} size=8 align=8 prvalue	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'int (*)(int)')	
+18111	null arm, other	1 ? int{} : "a"	{const char*} size=8 align=8 prvalue	{const char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'const char *')	
+18113	null arm, other	1 ? int{} : (void*)0	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int' and 'void *')	
+18114	null arm, other	1 ? int{} : nullptr	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘int’ and ‘std::nullptr_t’	REJECT: non-pointer operand type 'int' incompatible with nullptr	
+18115	null arm	g_c ? long{0} : g_pi	REJECT: operand types are incompatible ("long" and "int *")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int *')	
+18116	null arm	g_c ? g_pi : long{0}	REJECT: operand types are incompatible ("int *" and "long")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'long')	
+18117	null arm, condition 1	1 ? long{0} : g_pi	REJECT: operand types are incompatible ("long" and "int *")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int *')	
+18118	null arm, condition 0	0 ? g_pi : long{0}	REJECT: operand types are incompatible ("int *" and "long")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('int *' and 'long')	
+18119	null arm	g_c ? long{0} : g_pci	REJECT: operand types are incompatible ("long" and "const int *")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'const int *')	
+18120	null arm	g_c ? g_pci : long{0}	REJECT: operand types are incompatible ("const int *" and "long")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'long')	
+18121	null arm, condition 1	1 ? long{0} : g_pci	REJECT: operand types are incompatible ("long" and "const int *")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'const int *')	
+18122	null arm, condition 0	0 ? g_pci : long{0}	REJECT: operand types are incompatible ("const int *" and "long")	{const int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('const int *' and 'long')	
+18123	null arm	g_c ? long{0} : g_ps	REJECT: operand types are incompatible ("long" and "S *")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'struct S *')	
+18124	null arm	g_c ? g_ps : long{0}	REJECT: operand types are incompatible ("S *" and "long")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'long')	
+18125	null arm, condition 1	1 ? long{0} : g_ps	REJECT: operand types are incompatible ("long" and "S *")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'struct S *')	
+18126	null arm, condition 0	0 ? g_ps : long{0}	REJECT: operand types are incompatible ("S *" and "long")	{struct S*} size=8 align=8 prvalue	REJECT: incompatible operand types ('struct S *' and 'long')	
+18127	null arm	g_c ? long{0} : g_pfn	REJECT: operand types are incompatible ("long" and "int (*)(int)")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int (*)(int)')	
+18128	null arm	g_c ? g_pfn : long{0}	REJECT: operand types are incompatible ("int (*)(int)" and "long")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'long')	
+18129	null arm, condition 1	1 ? long{0} : g_pfn	REJECT: operand types are incompatible ("long" and "int (*)(int)")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int (*)(int)')	
+18130	null arm, condition 0	0 ? g_pfn : long{0}	REJECT: operand types are incompatible ("int (*)(int)" and "long")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('int (*)(int)' and 'long')	
+18131	null arm	g_c ? long{0} : g_pv	REJECT: operand types are incompatible ("long" and "void *")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'void *')	
+18132	null arm	g_c ? g_pv : long{0}	REJECT: operand types are incompatible ("void *" and "long")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'long')	
+18133	null arm, condition 1	1 ? long{0} : g_pv	REJECT: operand types are incompatible ("long" and "void *")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'void *')	
+18134	null arm, condition 0	0 ? g_pv : long{0}	REJECT: operand types are incompatible ("void *" and "long")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('void *' and 'long')	
+18135	null arm, other	1 ? long{0} : g_pc	REJECT: operand types are incompatible ("long" and "char *")	{char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'char *')	
+18136	null arm, other	1 ? long{0} : g_ppi	REJECT: operand types are incompatible ("long" and "int **")	{int**} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int **')	
+18137	null arm, other	1 ? long{0} : g_pa	REJECT: operand types are incompatible ("long" and "int (*)[4]")	{int (*)[4]} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int (*)[4]')	
+18138	null arm, other	1 ? long{0} : g_ai	REJECT: operand types are incompatible ("long" and "int *")	{int*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int *')	
+18139	null arm, other	1 ? long{0} : g_fn	REJECT: operand types are incompatible ("long" and "int (*)(int)")	{int (*)(int)} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'int (*)(int)')	
+18140	null arm, other	1 ? long{0} : "a"	REJECT: operand types are incompatible ("long" and "const char *")	{const char*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'const char *')	
+18142	null arm, other	1 ? long{0} : (void*)0	REJECT: operand types are incompatible ("long" and "void *")	{void*} size=8 align=8 prvalue	REJECT: incompatible operand types ('long' and 'void *')	
+18286	null arm, other	1 ? decltype(nullptr)() : 0	{decltype(nullptr)} size=8 align=8 prvalue	REJECT: operands to ‘?:’ have different types ‘std::nullptr_t’ and ‘int’	{decltype(nullptr)} size=8 align=8 prvalue	
+19826	null arm	g_c ? (void*)_Generic(0, int: 0, default: 1) : g_pi	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19827	null arm	g_c ? g_pi : (void*)_Generic(0, int: 0, default: 1)	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19828	null arm, condition 1	1 ? (void*)_Generic(0, int: 0, default: 1) : g_pi	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19829	null arm, condition 0	0 ? g_pi : (void*)_Generic(0, int: 0, default: 1)	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19830	null arm	g_c ? (void*)_Generic(0, int: 0, default: 1) : g_pci	{const void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{const void*} size=8 align=8 prvalue	
+19831	null arm	g_c ? g_pci : (void*)_Generic(0, int: 0, default: 1)	{const void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{const void*} size=8 align=8 prvalue	
+19832	null arm, condition 1	1 ? (void*)_Generic(0, int: 0, default: 1) : g_pci	{const void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{const void*} size=8 align=8 prvalue	
+19833	null arm, condition 0	0 ? g_pci : (void*)_Generic(0, int: 0, default: 1)	{const void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{const void*} size=8 align=8 prvalue	
+19834	null arm	g_c ? (void*)_Generic(0, int: 0, default: 1) : g_ps	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19835	null arm	g_c ? g_ps : (void*)_Generic(0, int: 0, default: 1)	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19836	null arm, condition 1	1 ? (void*)_Generic(0, int: 0, default: 1) : g_ps	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19837	null arm, condition 0	0 ? g_ps : (void*)_Generic(0, int: 0, default: 1)	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19842	null arm	g_c ? (void*)_Generic(0, int: 0, default: 1) : g_pv	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19843	null arm	g_c ? g_pv : (void*)_Generic(0, int: 0, default: 1)	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19844	null arm, condition 1	1 ? (void*)_Generic(0, int: 0, default: 1) : g_pv	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19845	null arm, condition 0	0 ? g_pv : (void*)_Generic(0, int: 0, default: 1)	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19846	null arm, other	1 ? (void*)_Generic(0, int: 0, default: 1) : g_pc	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19847	null arm, other	1 ? (void*)_Generic(0, int: 0, default: 1) : g_ppi	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19848	null arm, other	1 ? (void*)_Generic(0, int: 0, default: 1) : g_pa	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19849	null arm, other	1 ? (void*)_Generic(0, int: 0, default: 1) : g_ai	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19851	null arm, other	1 ? (void*)_Generic(0, int: 0, default: 1) : "a"	{const void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{const void*} size=8 align=8 prvalue	
+19852	null arm, other	1 ? (void*)_Generic(0, int: 0, default: 1) : 0	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19853	null arm, other	1 ? (void*)_Generic(0, int: 0, default: 1) : (void*)0	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+19854	null arm, other	1 ? (void*)_Generic(0, int: 0, default: 1) : nullptr	{void*} size=8 align=8 prvalue	REJECT: expected primary-expression before ‘int’	{void*} size=8 align=8 prvalue	
+20037	null compare	g_pi == false	{bool} size=1 align=1 prvalue	REJECT: ISO C++ forbids comparison between pointer and integer [-fpermissive]	REJECT: comparison between pointer and integer ('int *' and 'bool')	
+20041	null compare	g_pi == (long)0	REJECT: operand types are incompatible ("int *" and "long")	{bool} size=1 align=1 prvalue	REJECT: comparison between pointer and integer ('int *' and 'long')	
+20042	null assign	g_pi = (long)0	REJECT: a value of type "long" cannot be assigned to an entity of type "int *"	{int*} size=8 align=8 lvalue	REJECT: incompatible integer to pointer conversion assigning to 'int *' from 'long'	
+20047	null compare	g_pi == (short)0	REJECT: operand types are incompatible ("int *" and "short")	{bool} size=1 align=1 prvalue	REJECT: comparison between pointer and integer ('int *' and 'short')	
+20048	null assign	g_pi = (short)0	REJECT: a value of type "short" cannot be assigned to an entity of type "int *"	{int*} size=8 align=8 lvalue	REJECT: incompatible integer to pointer conversion assigning to 'int *' from 'short'	
+20115	null compare	g_pi == __builtin_constant_p(g_c)	{bool} size=1 align=1 prvalue	REJECT: ISO C++ forbids comparison between pointer and integer [-fpermissive]	REJECT: comparison between pointer and integer ('int *' and 'int')	
+20116	null assign	g_pi = __builtin_constant_p(g_c)	{int*} size=8 align=8 lvalue	REJECT: invalid conversion from ‘int’ to ‘int*’ [-fpermissive]	REJECT: incompatible integer to pointer conversion assigning to 'int *' from 'int'	
+20117	null compare	g_pi == __builtin_offsetof(struct S, m)	{bool} size=1 align=1 prvalue	{bool} size=1 align=1 prvalue	REJECT: comparison between pointer and integer ('int *' and 'unsigned long')	
+20118	null assign	g_pi = __builtin_offsetof(struct S, m)	{int*} size=8 align=8 lvalue	{int*} size=8 align=8 lvalue	REJECT: incompatible integer to pointer conversion assigning to 'int *' from 'unsigned long'	
+20133	null compare	g_pi == __extension__ 0	{bool} size=1 align=1 prvalue	{bool} size=1 align=1 prvalue	REJECT: comparison between pointer and integer ('int *' and 'int')	
+20134	null assign	g_pi = __extension__ 0	{int*} size=8 align=8 lvalue	{int*} size=8 align=8 lvalue	REJECT: incompatible integer to pointer conversion assigning to 'int *' from 'int'	
+20135	null compare	g_pi == __builtin_choose_expr(1, 0, g_c)	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{bool} size=1 align=1 prvalue	
+20136	null assign	g_pi = __builtin_choose_expr(1, 0, g_c)	REJECT: identifier "__builtin_choose_expr" is undefined	REJECT: ‘__builtin_choose_expr’ was not declared in this scope; did you mean ‘__builtin_cospi’?	{int*} size=8 align=8 lvalue	
+20137	null compare	g_pi == _Generic(0, int: 0, default: 1)	{bool} size=1 align=1 prvalue	REJECT: expected primary-expression before ‘int’	{bool} size=1 align=1 prvalue	
+20138	null assign	g_pi = _Generic(0, int: 0, default: 1)	{int*} size=8 align=8 lvalue	REJECT: expected primary-expression before ‘int’	{int*} size=8 align=8 lvalue	
+20159	null compare	g_pi == int()	REJECT: operand types are incompatible ("int *" and "int")	{bool} size=1 align=1 prvalue	REJECT: comparison between pointer and integer ('int *' and 'int')	
+20160	null assign	g_pi = int()	REJECT: a value of type "int" cannot be assigned to an entity of type "int *"	{int*} size=8 align=8 lvalue	REJECT: incompatible integer to pointer conversion assigning to 'int *' from 'int'	
+20161	null compare	g_pi == int{}	{bool} size=1 align=1 prvalue	{bool} size=1 align=1 prvalue	REJECT: comparison between pointer and integer ('int *' and 'int')	
+20162	null assign	g_pi = int{}	{int*} size=8 align=8 lvalue	{int*} size=8 align=8 lvalue	REJECT: incompatible integer to pointer conversion assigning to 'int *' from 'int'	
+20163	null compare	g_pi == long{0}	REJECT: operand types are incompatible ("int *" and "long")	{bool} size=1 align=1 prvalue	REJECT: comparison between pointer and integer ('int *' and 'long')	
+20164	null assign	g_pi = long{0}	REJECT: a value of type "long" cannot be assigned to an entity of type "int *"	{int*} size=8 align=8 lvalue	REJECT: incompatible integer to pointer conversion assigning to 'int *' from 'long'	
+20280	null compare	g_pi == (void*)_Generic(0, int: 0, default: 1)	{bool} size=1 align=1 prvalue	REJECT: expected primary-expression before ‘int’	{bool} size=1 align=1 prvalue	
+20349	two levels	(g_c ? g_uchar : g_s.ub1) << g_ullong	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+20416	two levels	(g_c ? g_cint : g_E_i) + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+20441	two levels	(g_c ? g_s.bush : g_s.ub31) & g_s.b3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+20471	two levels	g_c ? (g_s.b31 >> g_uchar) : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+20514	two levels	((unsigned char)g_E_ubig + g_pv)	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+20650	two levels	g_c ? (g_E_n && g_cint) : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+20675	two levels	g_c ? (g_s.bc = g_s.b32) : g_char	REJECT: operand of sizeof may not be a bit field	{char} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+20680	two levels	(g_c ? g_s.bb : g_s.ub3) + g_s.b3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+20701	two levels	((nullptr < 0) & g_ushort)	{int} size=4 align=4 prvalue	REJECT: ordered comparison of pointer with integer zero (‘std::nullptr_t’ and ‘int’)	REJECT: invalid operands to binary expression ('std::nullptr_t' and 'int')	
+20710	two levels	(++(g_s.ll63) = g_s.ub32)	REJECT: operand of sizeof may not be a bit field	{long long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+20736	two levels	((0, g_s.ub32) = 0)	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+20791	two levels	(g_c ? g_s.ub31 : g_s.bush) + EI1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+20861	two levels	((void*)g_pi + 1)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+20910	two levels	(++(g_s.b31) = g_u128)	REJECT: operand of sizeof may not be a bit field	{int} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+20973	two levels	(g_c ? g_char : g_s.ub1) + g_E_u8	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+21070	two levels	g_c ? (g_E_n, g_s.ub1) : g_E_n	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+21281	two levels	((void*)g_wchar + g_char16)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+21333	two levels	(g_i128 = g_llong) + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+21336	two levels	((unsigned)g_ai * g_cint)	{unsigned} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘unsigned int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned int' loses information	
+21395	two levels	(g_c ? g_s.ub1 : 'a') - g_E_ch	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+21421	two levels	(g_char16 * g_char16) + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+21424	two levels	((short)nullptr >> g_ushort)	{int} size=4 align=4 prvalue	REJECT: cast from ‘std::nullptr_t’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+21623	two levels	((unsigned char)g_ai | g_E_u8)	{int} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+21638	two levels	((int)g_pv | g_s.be)	{int} size=4 align=4 prvalue	REJECT: cast from ‘void*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+21642	two levels	((void*)g_short - g_char32)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+21697	two levels	(g_c ? g_s.ub1 : g_E_i) - g_char8	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+21702	two levels	(g_uchar << EWX) + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+21805	two levels	(g_c ? EI1 : g_s.ub3) & g_s.bb	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+21850	two levels	((void*)g_EC + g_cint)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+21912	two levels	((void*)g_int < 0)	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘void*’ and ‘int’)	REJECT: ordered comparison between pointer and zero ('void *' and 'int')	
+21965	two levels	(g_s.b3 && g_s.bc) + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+22097	two levels	((void*)g_bool + g_s.b31)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+22370	two levels	(g_c ? g_s.b3 : g_s.ub3) + 1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+22423	two levels	(const int*)(g_E_s && nullptr)	REJECT: no operator "&&" matches these operands	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	
+22436	two levels	((int)g_ps * g_s.ub32)	{unsigned} size=4 align=4 prvalue	REJECT: cast from ‘S*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+22516	two levels	(!(nullptr) - g_u128)	{unsigned __int128} size=16 align=16 prvalue	REJECT: converting to ‘bool’ from ‘std::nullptr_t’ requires direct-initialization [-fpermissive]	{unsigned __int128} size=16 align=16 prvalue	
+22522	two levels	g_c ? ('a' < g_uchar) : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+22896	two levels	g_c ? (ES1 && g_ldouble) : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+22905	two levels	g_c ? (g_E_s + g_s.bush) : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+22916	two levels	(g_c ? g_s.ub1 : g_short) - g_s.be	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+22919	two levels	((unsigned)g_ai && g_s.ll63)	{bool} size=1 align=1 prvalue	REJECT: cast from ‘int*’ to ‘unsigned int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned int' loses information	
+22934	two levels	(unsigned char)("a" + g_E_neg64)	{unsigned char} size=1 align=1 prvalue	REJECT: cast from ‘const char*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+22994	two levels	((void*)nullptr - g_char)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+23080	two levels	g_c ? (g_s.b3 | EI1) : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+23150	two levels	((short)g_pi | g_E_u8)	{int} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+23252	two levels	((g_ai, g_pv) + 1)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+23276	two levels	(g_c ? g_s.be : g_s.ub3) << g_i128	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+23299	two levels	(g_s.b32 | g_s.l33) + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+23329	two levels	(g_E_u8 && nullptr) + g_E_n	REJECT: no operator "&&" matches these operands	{int} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+23334	two levels	(++(g_s.ub1) & g_wchar)	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+23411	two levels	(g_double, g_uint) + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+23435	two levels	(g_c ? nullptr : g_pv) + g_s.ub3	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+23489	two levels	((unsigned char)g_pi * EBX)	{long} size=8 align=8 prvalue	REJECT: cast from ‘int*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+23569	two levels	((g_s.ll63 + g_pv) - 0)	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+23647	two levels	g_c ? (g_pi < 0) : g_E_i	{int} size=4 align=4 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int*’ and ‘int’)	REJECT: ordered comparison between pointer and zero ('int *' and 'int')	
+23651	two levels	(++(g_s.b3) = g_vshort)	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+23726	two levels	(short)(g_s.bb + g_pi)	{short} size=2 align=2 prvalue	REJECT: cast from ‘int*’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+23744	two levels	((short)g_pi - g_ldouble)	{long double} size=16 align=16 prvalue	REJECT: cast from ‘int*’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+23758	two levels	(g_c ? EI1 : g_s.ub3) - EI1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+23861	two levels	((unsigned char)g_pv >> ES1)	{int} size=4 align=4 prvalue	REJECT: cast from ‘void*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+23893	two levels	g_c ? (g_cint == g_u128) : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+23929	two levels	g_c ? (g_uchar && g_char16) : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+23933	two levels	((unsigned char)g_ps + g_s.bush)	{int} size=4 align=4 prvalue	REJECT: cast from ‘S*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+24039	two levels	((unsigned char)g_pi & g_s.ub31)	{int} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+24067	two levels	(g_s.ub31 && g_E_neg64) + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+24069	two levels	(g_c ? g_E_s : g_s.ub31) << g_E_neg64	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+24141	two levels	(g_c ? g_s.bb : g_s.ub3) << g_i128	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+24184	two levels	(g_c ? g_s.ub3 : g_s.be) - 1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+24200	two levels	(++(g_s.b31) = g_vshort)	REJECT: operand of sizeof may not be a bit field	{int} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+24217	two levels	(g_c ? g_E_i : g_s.ub31) - g_schar	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+24243	two levels	((unsigned char)nullptr + g_wchar)	{int} size=4 align=4 prvalue	REJECT: cast from ‘std::nullptr_t’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+24531	two levels	((unsigned char)"a" < g_s.ul40)	{bool} size=1 align=1 prvalue	REJECT: cast from ‘const char*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+24560	two levels	(g_c ? g_s.ub1 : g_char8) & g_E_ch	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+24724	two levels	g_c ? (1, g_s.be) : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+24757	two levels	(EI1, g_pv) + g_s.bc	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+24784	two levels	g_c ? (g_s.b1 = g_s.ub1) : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+24964	two levels	g_c ? (g_E_n < g_char8) : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+24966	two levels	(unsigned char)(g_ps + g_s.ul40)	{unsigned char} size=1 align=1 prvalue	REJECT: cast from ‘S*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+24988	two levels	(g_c ? g_s.ub31 : g_s.bc) - g_s.bc	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+25031	two levels	(++(g_s.bc) = g_s.bc)	REJECT: operand of sizeof may not be a bit field	{char} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+25141	two levels	(float)(g_E_s && nullptr)	REJECT: no operator "&&" matches these operands	{float} size=4 align=4 prvalue	{float} size=4 align=4 prvalue	
+25145	two levels	(g_c ? g_vshort : g_s.ub31) << g_u128	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+25164	two levels	((unsigned char)g_pv, g_char)	{char} size=1 align=1 lvalue	REJECT: cast from ‘void*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+25308	two levels	(g_c ? EI1 : g_s.ub31) << g_u128	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+25341	two levels	(g_c ? g_int : g_s.ub1) - g_char	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+25454	two levels	(bool)(g_E_big && nullptr)	REJECT: no operator "&&" matches these operands	{bool} size=1 align=1 prvalue	{bool} size=1 align=1 prvalue	
+25714	two levels	((unsigned)g_ps, g_schar)	{signed char} size=1 align=1 lvalue	REJECT: cast from ‘S*’ to ‘unsigned int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned int' loses information	
+25789	two levels	(g_c ? g_s.ub31 : g_vshort) << g_ullong	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+25819	two levels	((int)g_ps | g_s.ul40)	{unsigned long} size=8 align=8 prvalue	REJECT: cast from ‘S*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+25972	two levels	(short)(g_ps + EWX)	{short} size=2 align=2 prvalue	REJECT: cast from ‘S*’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+26238	two levels	((short)g_ps == g_s.b1)	{bool} size=1 align=1 prvalue	REJECT: cast from ‘S*’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+26265	two levels	(0 < g_ai) + "a"	{const char*} size=8 align=8 prvalue	REJECT: ordered comparison of pointer with integer zero (‘int’ and ‘int*’)	REJECT: ordered comparison between pointer and zero ('int' and 'int *')	
+26287	two levels	g_c ? (g_u128 == g_double) : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+26319	two levels	(g_s.ll63 + g_pv) + g_short	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+26459	two levels	g_c ? (g_char32 < g_char) : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+26464	two levels	(int)(g_ai + g_s.b31)	{int} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+26480	two levels	(g_c ? 'a' : g_s.ub31) - g_bool	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+26518	two levels	((int)g_pi << g_E_i)	{int} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+26552	two levels	((void*)EWX + g_s.b16)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+26563	two levels	!(g_pv - g_char32)	{bool} size=1 align=1 prvalue	{bool} size=1 align=1 prvalue	REJECT: arithmetic on a pointer to void	
+26586	two levels	(('a', g_s.ub32) = g_u128)	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+26602	two levels	((short)g_pv | g_s.bush)	{int} size=4 align=4 prvalue	REJECT: cast from ‘void*’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+26691	two levels	((void*)g_s.l33 + g_s.ul40)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+26865	two levels	((short)nullptr + g_E_u8)	{int} size=4 align=4 prvalue	REJECT: cast from ‘std::nullptr_t’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+26867	two levels	g_c ? (g_s.ub3 == g_cint) : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+26882	two levels	(("a" < 0) == g_E_neg64)	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘const char*’ and ‘int’)	REJECT: ordered comparison between pointer and zero ('const char *' and 'int')	
+26893	two levels	(++(g_s.b31) = g_llong)	REJECT: operand of sizeof may not be a bit field	{int} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+26895	two levels	~(nullptr && ES1)	REJECT: no operator "&&" matches these operands	{int} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+26973	two levels	(g_s.ul40 + g_pv) + g_short	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+26980	two levels	((void*)g_E_n + g_bool)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+27033	two levels	(g_pv + g_ushort) + g_char32	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+27170	two levels	((int)"a" << g_wchar)	{int} size=4 align=4 prvalue	REJECT: cast from ‘const char*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+27257	two levels	((int)g_pi && g_ps)	{bool} size=1 align=1 prvalue	REJECT: cast from ‘int*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+27339	two levels	((int)g_pv + g_s.bb)	{int} size=4 align=4 prvalue	REJECT: cast from ‘void*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+27377	two levels	(g_c ? g_ushort : g_s.ub3) << EBX	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+27467	two levels	((short)g_pv - 'a')	{int} size=4 align=4 prvalue	REJECT: cast from ‘void*’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+27592	two levels	g_c ? (g_uchar = g_u128) : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+27657	two levels	(g_c ? g_s.ub1 : g_s.bb) + g_E_s	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+27691	two levels	(unsigned)(g_s.ul40, g_ai)	{unsigned} size=4 align=4 prvalue	REJECT: cast from ‘int*’ to ‘unsigned int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned int' loses information	
+27736	two levels	((unsigned char)g_ai == g_i128)	{bool} size=1 align=1 prvalue	REJECT: cast from ‘int*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+27771	two levels	(g_c ? 'a' : g_s.ub3) - g_s.bush	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+27839	two levels	(g_c ? 0 : g_s.bush) + g_pv	REJECT: expression must be a pointer to a complete object type	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+27944	two levels	g_c ? (0 & g_s.bc) : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+28040	two levels	g_c ? (g_s.b1 < 1) : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+28115	two levels	(g_c ? 0 : g_pv) - g_wchar	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+28128	two levels	g_c ? (g_s.bc >> g_s.ub31) : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+28133	two levels	((unsigned char)nullptr & g_cint)	{int} size=4 align=4 prvalue	REJECT: cast from ‘std::nullptr_t’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+28292	two levels	(g_c ? 0 : g_s.ub3) & g_wchar	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+28332	two levels	g_c ? (g_char8 + g_schar) : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+28452	two levels	((unsigned char)"a", 0)	{int} size=4 align=4 prvalue	REJECT: cast from ‘const char*’ to ‘unsigned char’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned char' loses information	
+28472	two levels	(&(g_char32) < nullptr)	{bool} size=1 align=1 prvalue	REJECT: ordered comparison of pointer with integer zero (‘char32_t*’ and ‘std::nullptr_t’)	REJECT: invalid operands to binary expression ('char32_t *' and 'std::nullptr_t')	
+28521	two levels	((int)"a" - g_ldouble)	{long double} size=16 align=16 prvalue	REJECT: cast from ‘const char*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+28582	two levels	g_c ? (g_char16 >> g_bool) : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+28589	two levels	(g_c ? g_s.ub3 : g_bool) + g_bool	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+28704	two levels	g_c ? (g_float, g_s.bb) : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+28724	two levels	(short)(g_pi + g_s.ub32)	{short} size=2 align=2 prvalue	REJECT: cast from ‘int*’ to ‘short int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'short' loses information	
+28846	two levels	((void*)g_int + g_s.bc)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+28867	two levels	(g_c ? g_s.b32 : g_s.ub31) << g_char16	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+28888	two levels	((g_pv - g_s.b31) && g_pv)	{bool} size=1 align=1 prvalue	{bool} size=1 align=1 prvalue	REJECT: arithmetic on a pointer to void	
+28895	two levels	(const int*)(g_pv + g_char)	{const int*} size=8 align=8 prvalue	{const int*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+29022	two levels	((void*)g_s.b32 - g_s.bush)	{void*} size=8 align=8 prvalue	{void*} size=8 align=8 prvalue	REJECT: arithmetic on a pointer to void	
+29042	two levels	((unsigned)nullptr | 1)	{unsigned} size=4 align=4 prvalue	REJECT: cast from ‘std::nullptr_t’ to ‘unsigned int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'unsigned int' loses information	
+29043	two levels	(g_c ? g_s.bush : g_s.ub3) << g_llong	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29094	two levels	((int)"a" + g_float)	{float} size=4 align=4 prvalue	REJECT: cast from ‘const char*’ to ‘int’ loses precision [-fpermissive]	REJECT: cast from pointer to smaller type 'int' loses information	
+29297	bit-field two levels	(g_s.b1 = 0)	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29298	bit-field two levels	(g_s.b1 += 1)	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29326	bit-field two levels	g_c ? g_s.ub1 : 0	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29327	bit-field two levels	g_c ? 0 : g_s.ub1	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29329	bit-field two levels	g_s.ub1 ?: 0	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29330	bit-field two levels	(g_s.ub1 = 0)	REJECT: operand of sizeof may not be a bit field	{unsigned} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29331	bit-field two levels	(g_s.ub1 += 1)	REJECT: operand of sizeof may not be a bit field	{unsigned} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29333	bit-field two levels	(g_c ? g_s.ub1 : 0) + 0	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29338	bit-field two levels	(g_s.ub1++) + 0	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	
+29362	bit-field two levels	(g_s.b3 = 0)	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29363	bit-field two levels	(g_s.b3 += 1)	REJECT: operand of sizeof may not be a bit field	{int} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29390	bit-field two levels	g_c ? g_s.ub3 : 0	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29391	bit-field two levels	g_c ? 0 : g_s.ub3	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29393	bit-field two levels	g_s.ub3 ?: 0	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29394	bit-field two levels	(g_s.ub3 = 0)	REJECT: operand of sizeof may not be a bit field	{unsigned} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29395	bit-field two levels	(g_s.ub3 += 1)	REJECT: operand of sizeof may not be a bit field	{unsigned} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29397	bit-field two levels	(g_c ? g_s.ub3 : 0) + 0	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29402	bit-field two levels	(g_s.ub3++) + 0	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	
+29427	bit-field two levels	(g_s.b31 = 0)	REJECT: operand of sizeof may not be a bit field	{int} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29428	bit-field two levels	(g_s.b31 += 1)	REJECT: operand of sizeof may not be a bit field	{int} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29456	bit-field two levels	g_c ? g_s.ub31 : 0	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29457	bit-field two levels	g_c ? 0 : g_s.ub31	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29459	bit-field two levels	g_s.ub31 ?: 0	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29460	bit-field two levels	(g_s.ub31 = 0)	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29461	bit-field two levels	(g_s.ub31 += 1)	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29463	bit-field two levels	(g_c ? g_s.ub31 : 0) + 0	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	
+29468	bit-field two levels	(g_s.ub31++) + 0	{unsigned} size=4 align=4 prvalue	{int} size=4 align=4 prvalue	{unsigned} size=4 align=4 prvalue	
+29493	bit-field two levels	(g_s.b32 = 0)	REJECT: operand of sizeof may not be a bit field	{int} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29494	bit-field two levels	(g_s.b32 += 1)	REJECT: operand of sizeof may not be a bit field	{int} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29526	bit-field two levels	(g_s.ub32 = 0)	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29527	bit-field two levels	(g_s.ub32 += 1)	REJECT: operand of sizeof may not be a bit field	{unsigned} size=4 align=4 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29559	bit-field two levels	(g_s.l33 = 0)	REJECT: operand of sizeof may not be a bit field	{long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29560	bit-field two levels	(g_s.l33 += 1)	REJECT: operand of sizeof may not be a bit field	{long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29591	bit-field two levels	(g_s.ul40 = 0)	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29592	bit-field two levels	(g_s.ul40 += 1)	REJECT: operand of sizeof may not be a bit field	{unsigned long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29624	bit-field two levels	(g_s.ll63 = 0)	REJECT: operand of sizeof may not be a bit field	{long long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29625	bit-field two levels	(g_s.ll63 += 1)	REJECT: operand of sizeof may not be a bit field	{long long} size=8 align=8 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29657	bit-field two levels	(g_s.bush = 0)	REJECT: operand of sizeof may not be a bit field	{unsigned short} size=2 align=2 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29658	bit-field two levels	(g_s.bush += 1)	REJECT: operand of sizeof may not be a bit field	{unsigned short} size=2 align=2 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29690	bit-field two levels	(g_s.bb = 0)	REJECT: operand of sizeof may not be a bit field	{bool} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	
+29691	bit-field two levels	(g_s.bb += 1)	REJECT: operand of sizeof may not be a bit field	{bool} size=1 align=1 lvalue	REJECT: invalid application of 'sizeof' to bit-field	

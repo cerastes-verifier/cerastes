@@ -1,0 +1,22 @@
+struct S { int b1 : 1; int b3 : 3; int b16 : 16; long l33 : 33; unsigned long ul40 : 40; enum E_i { EI0 } be : 3; } s;
+enum E_big { EB0, EBX = 0x100000000 };
+int c, a; int *p; char cc[1];
+int k_zero_is_const; const int k0 = 0;
+_Alignas(32) int al32;
+void f(void) {}
+unsigned long long v01 = sizeof(*(1 ? (void *)(0 && a) : p));
+unsigned long long v02 = sizeof(*(1 ? (void *)(0 ? a : 0) : p));
+unsigned long long v03 = sizeof(*(1 ? (void *)((void)0, 0) : p));
+unsigned long long v04 = sizeof(*(1 ? (void *)(int)(float)0 : p));
+unsigned long long v05 = sizeof(*(1 ? (void *)(0, 0) : p));
+unsigned long long v08 = sizeof(++s.b1);
+unsigned long long v09 = sizeof(s.b3 = 0);
+unsigned long long v10 = sizeof(s.b3++);
+unsigned long long v11 = sizeof(++s.b16);
+unsigned long long v12 = sizeof(s.be = 0);
+unsigned long long v13 = sizeof(*u8"a") + 2 * ((__typeof__(*u8"a"))-1 > 0);
+unsigned long long v14 = ((__typeof__(-EBX))-1 > 0);
+unsigned long long v15 = ((__typeof__(EBX))-1 > 0);
+unsigned long long v16 = __alignof__(*&al32);
+unsigned long long v17 = __alignof__(al32);
+unsigned long long v18 = __alignof__(f);

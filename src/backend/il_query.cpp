@@ -216,6 +216,10 @@ void collect_entry(char* entry, an_il_entry_kind kind)
     {
         return;
     }
+    if (source_corresp_for_il_entry(entry, kind) != nullptr)
+    {
+        g_collect_out->entities.emplace_back(entry, kind);
+    }
     switch (kind)
     {
         case iek_routine:
@@ -243,10 +247,15 @@ void collect_entry(char* entry, an_il_entry_kind kind)
         case iek_src_seq_secondary_decl:
         {
             auto sd {reinterpret_cast<a_src_seq_secondary_decl_ptr>(entry)};
+            if (sd->entity.kind == iek_type)
+            {
+                g_collect_out->type_secondary_decls[reinterpret_cast<a_type_ptr>(sd->entity.ptr)].push_back(
+                    sd->decl_position);
+            }
             if (sd->entity.kind == iek_routine)
             {
                 g_collect_out->secondary_decls[reinterpret_cast<a_routine_ptr>(sd->entity.ptr)].push_back(
-                    {sd->decl_position, sd->declared_type, sd->attributes});
+                    {sd->decl_position, sd->declared_type, sd->attributes, sd->decl_pos_info});
             }
             if (sd->entity.kind == iek_variable)
             {

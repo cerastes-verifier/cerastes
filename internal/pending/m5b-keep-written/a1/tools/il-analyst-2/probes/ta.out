@@ -1,0 +1,36 @@
+X1 ck_integer =0 pos=10:1..10:1 NOEXPR is_simple_zero
+X2 ck_integer =0 pos=10:9..10:9 NOEXPR is_simple_zero
+X3 ck_integer =0 pos=10:19..10:19 NOEXPR is_simple_zero
+X4 ck_integer =0 pos=10:32..10:32 NOEXPR is_simple_zero
+X5 ck_integer =0 pos=10:45..10:45 NOEXPR is_simple_zero
+X6 ck_integer =0 pos=10:58..10:58 NOEXPR is_simple_zero
+X7 ck_integer =0 pos=-:-..-:- NOEXPR
+X8 ck_integer =-1 pos=-:-..-:- NOEXPR non_arithmetic
+X9 ck_integer =0 pos=-:-..-:- NOEXPR
+X10 ck_integer =0 pos=-:-..-:- NOEXPR orig_type
+X11 ck_integer =0 pos=11:1..11:1 NOEXPR is_simple_zero
+X12 ck_integer =0 pos=11:20..11:20 NOEXPR is_simple_zero
+X13 ck_integer =0 pos=11:36..11:36 NOEXPR is_simple_zero
+X14 ck_integer =0 pos=-:-..-:- NOEXPR
+X15 ck_integer =0 pos=11:68..11:68 NOEXPR is_simple_zero
+X16 ck_integer =0 pos=1:15..1:15 NOEXPR is_simple_zero
+X17 ck_integer =0 pos=-:-..-:- NOEXPR orig_type
+X18 ck_integer =1 pos=-:-..-:- NOEXPR orig_type
+X19 ck_integer =0 pos=-:-..-:- NOEXPR
+X20 ck_integer =0 pos=-:-..-:- NOEXPR
+X21 ck_integer =0 pos=-:-..-:- NOEXPR
+X22 ck_integer =0 pos=-:-..-:- NOEXPR
+X23 ck_integer =4 pos=-:-..-:- NOEXPR orig_type
+X24 ck_integer =0 pos=12:60..12:60 NOEXPR is_simple_zero
+X25 ck_integer =0 pos=-:-..-:- NOEXPR
+X26 ck_integer =0 pos=13:1..13:1 NOEXPR is_simple_zero
+X27 ck_integer =0 pos=-:-..-:- NOEXPR orig_type
+X28 ck_integer =0 pos=-:-..-:- NOEXPR orig_type
+X29 ck_integer =0 pos=13:60..13:60 NOEXPR is_simple_zero
+X30 ck_integer =0 pos=-:-..-:- NOEXPR
+X31 ck_integer =3UL pos=-:-..-:- NOEXPR orig_type
+X32 ck_integer =3UL pos=-:-..-:- NOEXPR orig_type
+X33 ck_integer =0UL pos=-:-..-:- NOEXPR orig_type
+X34 ck_integer =0UL pos=-:-..-:- NOEXPR orig_type
+X35 ck_integer =97 pos=-:-..-:- NOEXPR orig_type
+X36 ck_integer =1 pos=-:-..-:- NOEXPR orig_type

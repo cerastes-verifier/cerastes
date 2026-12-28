@@ -1,0 +1,996 @@
+AIO_PRIO_DELTA_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+BC_BASE_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+BC_DIM_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+BC_SCALE_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+BC_STRING_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+BIG_ENDIAN	only s15		unlisted	1	semaphore
+BOOL_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+BOOL_WIDTH	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+BYTE_ORDER	only s15		unlisted	1	semaphore
+CHARCLASS_NAME_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+CHAR_BIT	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+CHAR_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+CHAR_MIN	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+CHAR_WIDTH	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+CLOSE_RANGE_CLOEXEC	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+CLOSE_RANGE_UNSHARE	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+COLL_WEIGHTS_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+DELAYTIMER_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+E2BIG	only s15		unlisted	2	atomic latch
+EACCES	only s15		unlisted	2	atomic latch
+EADDRINUSE	only s15		unlisted	2	atomic latch
+EADDRNOTAVAIL	only s15		unlisted	2	atomic latch
+EADV	only s15		unlisted	2	atomic latch
+EAFNOSUPPORT	only s15		unlisted	2	atomic latch
+EAGAIN	only s15		unlisted	2	atomic latch
+EALREADY	only s15		unlisted	2	atomic latch
+EBADE	only s15		unlisted	2	atomic latch
+EBADF	only s15		unlisted	2	atomic latch
+EBADFD	only s15		unlisted	2	atomic latch
+EBADMSG	only s15		unlisted	2	atomic latch
+EBADR	only s15		unlisted	2	atomic latch
+EBADRQC	only s15		unlisted	2	atomic latch
+EBADSLT	only s15		unlisted	2	atomic latch
+EBFONT	only s15		unlisted	2	atomic latch
+EBUSY	only s15		unlisted	2	atomic latch
+ECANCELED	only s15		unlisted	2	atomic latch
+ECHILD	only s15		unlisted	2	atomic latch
+ECHRNG	only s15		unlisted	2	atomic latch
+ECOMM	only s15		unlisted	2	atomic latch
+ECONNABORTED	only s15		unlisted	2	atomic latch
+ECONNREFUSED	only s15		unlisted	2	atomic latch
+ECONNRESET	only s15		unlisted	2	atomic latch
+EDEADLK	only s15		unlisted	2	atomic latch
+EDEADLOCK	only s15		unlisted	2	atomic latch
+EDESTADDRREQ	only s15		unlisted	2	atomic latch
+EDOM	only s15		unlisted	2	atomic latch
+EDOTDOT	only s15		unlisted	2	atomic latch
+EDQUOT	only s15		unlisted	2	atomic latch
+EEXIST	only s15		unlisted	2	atomic latch
+EFAULT	only s15		unlisted	2	atomic latch
+EFBIG	only s15		unlisted	2	atomic latch
+EFSBADCRC	only s15		unlisted	2	atomic latch
+EFSCORRUPTED	only s15		unlisted	2	atomic latch
+EHOSTDOWN	only s15		unlisted	2	atomic latch
+EHOSTUNREACH	only s15		unlisted	2	atomic latch
+EHWPOISON	only s15		unlisted	2	atomic latch
+EIDRM	only s15		unlisted	2	atomic latch
+EILSEQ	only s15		unlisted	2	atomic latch
+EINPROGRESS	only s15		unlisted	2	atomic latch
+EINTR	only s15		unlisted	2	atomic latch
+EINVAL	only s15		unlisted	2	atomic latch
+EIO	only s15		unlisted	2	atomic latch
+EISCONN	only s15		unlisted	2	atomic latch
+EISDIR	only s15		unlisted	2	atomic latch
+EISNAM	only s15		unlisted	2	atomic latch
+EKEYEXPIRED	only s15		unlisted	2	atomic latch
+EKEYREJECTED	only s15		unlisted	2	atomic latch
+EKEYREVOKED	only s15		unlisted	2	atomic latch
+EL2HLT	only s15		unlisted	2	atomic latch
+EL2NSYNC	only s15		unlisted	2	atomic latch
+EL3HLT	only s15		unlisted	2	atomic latch
+EL3RST	only s15		unlisted	2	atomic latch
+ELIBACC	only s15		unlisted	2	atomic latch
+ELIBBAD	only s15		unlisted	2	atomic latch
+ELIBEXEC	only s15		unlisted	2	atomic latch
+ELIBMAX	only s15		unlisted	2	atomic latch
+ELIBSCN	only s15		unlisted	2	atomic latch
+ELNRNG	only s15		unlisted	2	atomic latch
+ELOOP	only s15		unlisted	2	atomic latch
+EMEDIUMTYPE	only s15		unlisted	2	atomic latch
+EMFILE	only s15		unlisted	2	atomic latch
+EMLINK	only s15		unlisted	2	atomic latch
+EMSGSIZE	only s15		unlisted	2	atomic latch
+EMULTIHOP	only s15		unlisted	2	atomic latch
+ENAMETOOLONG	only s15		unlisted	2	atomic latch
+ENAVAIL	only s15		unlisted	2	atomic latch
+ENETDOWN	only s15		unlisted	2	atomic latch
+ENETRESET	only s15		unlisted	2	atomic latch
+ENETUNREACH	only s15		unlisted	2	atomic latch
+ENFILE	only s15		unlisted	2	atomic latch
+ENOANO	only s15		unlisted	2	atomic latch
+ENOBUFS	only s15		unlisted	2	atomic latch
+ENOCSI	only s15		unlisted	2	atomic latch
+ENODATA	only s15		unlisted	2	atomic latch
+ENODEV	only s15		unlisted	2	atomic latch
+ENOENT	only s15		unlisted	2	atomic latch
+ENOEXEC	only s15		unlisted	2	atomic latch
+ENOKEY	only s15		unlisted	2	atomic latch
+ENOLCK	only s15		unlisted	2	atomic latch
+ENOLINK	only s15		unlisted	2	atomic latch
+ENOMEDIUM	only s15		unlisted	2	atomic latch
+ENOMEM	only s15		unlisted	2	atomic latch
+ENOMSG	only s15		unlisted	2	atomic latch
+ENONET	only s15		unlisted	2	atomic latch
+ENOPKG	only s15		unlisted	2	atomic latch
+ENOPROTOOPT	only s15		unlisted	2	atomic latch
+ENOSPC	only s15		unlisted	2	atomic latch
+ENOSR	only s15		unlisted	2	atomic latch
+ENOSTR	only s15		unlisted	2	atomic latch
+ENOSYS	only s15		unlisted	2	atomic latch
+ENOTBLK	only s15		unlisted	2	atomic latch
+ENOTCONN	only s15		unlisted	2	atomic latch
+ENOTDIR	only s15		unlisted	2	atomic latch
+ENOTEMPTY	only s15		unlisted	2	atomic latch
+ENOTNAM	only s15		unlisted	2	atomic latch
+ENOTRECOVERABLE	only s15		unlisted	2	atomic latch
+ENOTSOCK	only s15		unlisted	2	atomic latch
+ENOTSUP	only s15		unlisted	2	atomic latch
+ENOTTY	only s15		unlisted	2	atomic latch
+ENOTUNIQ	only s15		unlisted	2	atomic latch
+ENXIO	only s15		unlisted	2	atomic latch
+EOPNOTSUPP	only s15		unlisted	2	atomic latch
+EOVERFLOW	only s15		unlisted	2	atomic latch
+EOWNERDEAD	only s15		unlisted	2	atomic latch
+EPERM	only s15		unlisted	2	atomic latch
+EPFNOSUPPORT	only s15		unlisted	2	atomic latch
+EPIPE	only s15		unlisted	2	atomic latch
+EPROTO	only s15		unlisted	2	atomic latch
+EPROTONOSUPPORT	only s15		unlisted	2	atomic latch
+EPROTOTYPE	only s15		unlisted	2	atomic latch
+ERANGE	only s15		unlisted	2	atomic latch
+EREMCHG	only s15		unlisted	2	atomic latch
+EREMOTE	only s15		unlisted	2	atomic latch
+EREMOTEIO	only s15		unlisted	2	atomic latch
+ERESTART	only s15		unlisted	2	atomic latch
+ERFKILL	only s15		unlisted	2	atomic latch
+EROFS	only s15		unlisted	2	atomic latch
+ESHUTDOWN	only s15		unlisted	2	atomic latch
+ESOCKTNOSUPPORT	only s15		unlisted	2	atomic latch
+ESPIPE	only s15		unlisted	2	atomic latch
+ESRCH	only s15		unlisted	2	atomic latch
+ESRMNT	only s15		unlisted	2	atomic latch
+ESTALE	only s15		unlisted	2	atomic latch
+ESTRPIPE	only s15		unlisted	2	atomic latch
+ETIME	only s15		unlisted	2	atomic latch
+ETIMEDOUT	only s15		unlisted	2	atomic latch
+ETOOMANYREFS	only s15		unlisted	2	atomic latch
+ETXTBSY	only s15		unlisted	2	atomic latch
+EUCLEAN	only s15		unlisted	2	atomic latch
+EUNATCH	only s15		unlisted	2	atomic latch
+EUSERS	only s15		unlisted	2	atomic latch
+EWOULDBLOCK	only s15		unlisted	2	atomic latch
+EXDEV	only s15		unlisted	2	atomic latch
+EXFULL	only s15		unlisted	2	atomic latch
+EXPR_NEST_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+F_LOCK	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+F_OK	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+F_TEST	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+F_TLOCK	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+F_ULOCK	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+HOST_NAME_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+INT16_C	only s15		unlisted	3	barrier latch memory
+INT16_MAX	only s15		unlisted	3	barrier latch memory
+INT16_MIN	only s15		unlisted	3	barrier latch memory
+INT16_WIDTH	only s15		unlisted	3	barrier latch memory
+INT32_C	only s15		unlisted	3	barrier latch memory
+INT32_MAX	only s15		unlisted	3	barrier latch memory
+INT32_MIN	only s15		unlisted	3	barrier latch memory
+INT32_WIDTH	only s15		unlisted	3	barrier latch memory
+INT64_C	only s15		unlisted	3	barrier latch memory
+INT64_MAX	only s15		unlisted	3	barrier latch memory
+INT64_MIN	only s15		unlisted	3	barrier latch memory
+INT64_WIDTH	only s15		unlisted	3	barrier latch memory
+INT8_C	only s15		unlisted	3	barrier latch memory
+INT8_MAX	only s15		unlisted	3	barrier latch memory
+INT8_MIN	only s15		unlisted	3	barrier latch memory
+INT8_WIDTH	only s15		unlisted	3	barrier latch memory
+INTMAX_C	only s15		unlisted	3	barrier latch memory
+INTMAX_MAX	only s15		unlisted	3	barrier latch memory
+INTMAX_MIN	only s15		unlisted	3	barrier latch memory
+INTMAX_WIDTH	only s15		unlisted	3	barrier latch memory
+INTPTR_MAX	only s15		unlisted	3	barrier latch memory
+INTPTR_MIN	only s15		unlisted	3	barrier latch memory
+INTPTR_WIDTH	only s15		unlisted	3	barrier latch memory
+INT_FAST16_MAX	only s15		unlisted	3	barrier latch memory
+INT_FAST16_MIN	only s15		unlisted	3	barrier latch memory
+INT_FAST16_WIDTH	only s15		unlisted	3	barrier latch memory
+INT_FAST32_MAX	only s15		unlisted	3	barrier latch memory
+INT_FAST32_MIN	only s15		unlisted	3	barrier latch memory
+INT_FAST32_WIDTH	only s15		unlisted	3	barrier latch memory
+INT_FAST64_MAX	only s15		unlisted	3	barrier latch memory
+INT_FAST64_MIN	only s15		unlisted	3	barrier latch memory
+INT_FAST64_WIDTH	only s15		unlisted	3	barrier latch memory
+INT_FAST8_MAX	only s15		unlisted	3	barrier latch memory
+INT_FAST8_MIN	only s15		unlisted	3	barrier latch memory
+INT_FAST8_WIDTH	only s15		unlisted	3	barrier latch memory
+INT_LEAST16_MAX	only s15		unlisted	3	barrier latch memory
+INT_LEAST16_MIN	only s15		unlisted	3	barrier latch memory
+INT_LEAST16_WIDTH	only s15		unlisted	3	barrier latch memory
+INT_LEAST32_MAX	only s15		unlisted	3	barrier latch memory
+INT_LEAST32_MIN	only s15		unlisted	3	barrier latch memory
+INT_LEAST32_WIDTH	only s15		unlisted	3	barrier latch memory
+INT_LEAST64_MAX	only s15		unlisted	3	barrier latch memory
+INT_LEAST64_MIN	only s15		unlisted	3	barrier latch memory
+INT_LEAST64_WIDTH	only s15		unlisted	3	barrier latch memory
+INT_LEAST8_MAX	only s15		unlisted	3	barrier latch memory
+INT_LEAST8_MIN	only s15		unlisted	3	barrier latch memory
+INT_LEAST8_WIDTH	only s15		unlisted	3	barrier latch memory
+INT_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+INT_MIN	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+INT_WIDTH	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+IOV_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+LINE_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+LITTLE_ENDIAN	only s15		unlisted	1	semaphore
+LLONG_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+LLONG_MIN	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+LLONG_WIDTH	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+LOGIN_NAME_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+LONG_BIT	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+LONG_LONG_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+LONG_LONG_MIN	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+LONG_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+LONG_MIN	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+LONG_WIDTH	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+L_INCR	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+L_SET	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+L_XTND	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+MAX_CANON	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+MAX_INPUT	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+MB_LEN_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+MQ_PRIO_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+NAME_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+NGROUPS_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+NL_ARGMAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+NL_LANGMAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+NL_MSGMAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+NL_NMAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+NL_SETMAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+NL_TEXTMAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+NZERO	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+PATH_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+PDP_ENDIAN	only s15		unlisted	1	semaphore
+PIPE_BUF	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+PTHREAD_DESTRUCTOR_ITERATIONS	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+PTHREAD_KEYS_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+PTRDIFF_MAX	only s15		unlisted	3	barrier latch memory
+PTRDIFF_MIN	only s15		unlisted	3	barrier latch memory
+PTRDIFF_WIDTH	only s15		unlisted	3	barrier latch memory
+RE_DUP_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+RTSIG_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+R_OK	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SCHAR_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SCHAR_MIN	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SCHAR_WIDTH	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SEEK_CUR	only s15		unlisted	3	atomic latch semaphore
+SEEK_DATA	only s15		unlisted	3	atomic latch semaphore
+SEEK_END	only s15		unlisted	3	atomic latch semaphore
+SEEK_HOLE	only s15		unlisted	3	atomic latch semaphore
+SEEK_SET	only s15		unlisted	3	atomic latch semaphore
+SEM_FAILED	only s15	never	unlisted	5	condition_variable future semaphore stop_token thread
+SEM_VALUE_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SHRT_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SHRT_MIN	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SHRT_WIDTH	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SIG_ATOMIC_MAX	only s15		unlisted	3	barrier latch memory
+SIG_ATOMIC_MIN	only s15		unlisted	3	barrier latch memory
+SIG_ATOMIC_WIDTH	only s15		unlisted	3	barrier latch memory
+SIZE_MAX	only s15		unlisted	3	barrier latch memory
+SIZE_WIDTH	only s15		unlisted	3	barrier latch memory
+SSIZE_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+STDERR_FILENO	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+STDIN_FILENO	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+STDOUT_FILENO	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS__sysctl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_accept	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_accept4	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_access	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_acct	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_add_key	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_adjtimex	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_afs_syscall	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_alarm	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_arch_prctl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_bind	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_bpf	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_brk	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_cachestat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_capget	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_capset	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_chdir	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_chmod	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_chown	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_chroot	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_clock_adjtime	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_clock_getres	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_clock_gettime	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_clock_nanosleep	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_clock_settime	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_clone	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_clone3	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_close	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_close_range	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_connect	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_copy_file_range	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_creat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_create_module	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_delete_module	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_dup	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_dup2	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_dup3	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_epoll_create	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_epoll_create1	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_epoll_ctl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_epoll_ctl_old	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_epoll_pwait	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_epoll_pwait2	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_epoll_wait	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_epoll_wait_old	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_eventfd	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_eventfd2	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_execve	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_execveat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_exit	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_exit_group	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_faccessat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_faccessat2	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fadvise64	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fallocate	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fanotify_init	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fanotify_mark	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fchdir	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fchmod	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fchmodat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fchmodat2	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fchown	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fchownat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fcntl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fdatasync	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fgetxattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_file_getattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_file_setattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_finit_module	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_flistxattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_flock	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fork	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fremovexattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fsconfig	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fsetxattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fsmount	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fsopen	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fspick	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fstat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fstatfs	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_fsync	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_ftruncate	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_futex	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_futex_requeue	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_futex_wait	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_futex_waitv	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_futex_wake	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_futimesat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_get_kernel_syms	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_get_mempolicy	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_get_robust_list	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_get_thread_area	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getcpu	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getcwd	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getdents	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getdents64	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getegid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_geteuid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getgid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getgroups	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getitimer	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getpeername	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getpgid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getpgrp	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getpid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getpmsg	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getppid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getpriority	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getrandom	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getresgid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getresuid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getrlimit	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getrusage	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getsid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getsockname	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getsockopt	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_gettid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_gettimeofday	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getuid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getxattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_getxattrat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_init_module	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_inotify_add_watch	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_inotify_init	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_inotify_init1	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_inotify_rm_watch	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_io_cancel	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_io_destroy	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_io_getevents	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_io_pgetevents	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_io_setup	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_io_submit	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_io_uring_enter	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_io_uring_register	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_io_uring_setup	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_ioctl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_ioperm	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_iopl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_ioprio_get	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_ioprio_set	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_kcmp	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_kexec_file_load	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_kexec_load	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_keyctl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_kill	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_landlock_add_rule	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_landlock_create_ruleset	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_landlock_restrict_self	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_lchown	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_lgetxattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_link	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_linkat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_listen	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_listmount	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_listxattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_listxattrat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_llistxattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_lookup_dcookie	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_lremovexattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_lseek	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_lsetxattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_lsm_get_self_attr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_lsm_list_modules	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_lsm_set_self_attr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_lstat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_madvise	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_map_shadow_stack	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mbind	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_membarrier	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_memfd_create	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_memfd_secret	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_migrate_pages	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mincore	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mkdir	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mkdirat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mknod	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mknodat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mlock	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mlock2	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mlockall	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mmap	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_modify_ldt	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mount	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mount_setattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_move_mount	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_move_pages	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mprotect	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mq_getsetattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mq_notify	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mq_open	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mq_timedreceive	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mq_timedsend	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mq_unlink	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mremap	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_mseal	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_msgctl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_msgget	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_msgrcv	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_msgsnd	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_msync	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_munlock	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_munlockall	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_munmap	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_name_to_handle_at	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_nanosleep	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_newfstatat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_nfsservctl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_open	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_open_by_handle_at	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_open_tree	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_open_tree_attr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_openat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_openat2	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pause	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_perf_event_open	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_personality	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pidfd_getfd	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pidfd_open	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pidfd_send_signal	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pipe	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pipe2	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pivot_root	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pkey_alloc	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pkey_free	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pkey_mprotect	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_poll	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_ppoll	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_prctl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pread64	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_preadv	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_preadv2	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_prlimit64	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_process_madvise	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_process_mrelease	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_process_vm_readv	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_process_vm_writev	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pselect6	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_ptrace	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_putpmsg	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pwrite64	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pwritev	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_pwritev2	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_query_module	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_quotactl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_quotactl_fd	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_read	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_readahead	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_readlink	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_readlinkat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_readv	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_reboot	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_recvfrom	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_recvmmsg	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_recvmsg	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_remap_file_pages	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_removexattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_removexattrat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_rename	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_renameat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_renameat2	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_request_key	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_restart_syscall	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_rmdir	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_rseq	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_rt_sigaction	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_rt_sigpending	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_rt_sigprocmask	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_rt_sigqueueinfo	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_rt_sigreturn	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_rt_sigsuspend	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_rt_sigtimedwait	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_rt_tgsigqueueinfo	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sched_get_priority_max	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sched_get_priority_min	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sched_getaffinity	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sched_getattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sched_getparam	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sched_getscheduler	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sched_rr_get_interval	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sched_setaffinity	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sched_setattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sched_setparam	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sched_setscheduler	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sched_yield	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_seccomp	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_security	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_select	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_semctl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_semget	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_semop	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_semtimedop	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sendfile	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sendmmsg	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sendmsg	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sendto	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_set_mempolicy	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_set_mempolicy_home_node	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_set_robust_list	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_set_thread_area	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_set_tid_address	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setdomainname	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setfsgid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setfsuid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setgid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setgroups	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sethostname	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setitimer	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setns	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setpgid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setpriority	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setregid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setresgid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setresuid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setreuid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setrlimit	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setsid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setsockopt	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_settimeofday	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setuid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setxattr	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_setxattrat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_shmat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_shmctl	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_shmdt	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_shmget	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_shutdown	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sigaltstack	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_signalfd	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_signalfd4	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_socket	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_socketpair	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_splice	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_stat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_statfs	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_statmount	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_statx	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_swapoff	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_swapon	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_symlink	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_symlinkat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sync	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sync_file_range	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_syncfs	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sysfs	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_sysinfo	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_syslog	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_tee	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_tgkill	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_time	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_timer_create	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_timer_delete	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_timer_getoverrun	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_timer_gettime	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_timer_settime	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_timerfd_create	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_timerfd_gettime	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_timerfd_settime	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_times	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_tkill	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_truncate	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_tuxcall	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_umask	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_umount2	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_uname	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_unlink	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_unlinkat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_unshare	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_uretprobe	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_uselib	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_userfaultfd	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_ustat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_utime	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_utimensat	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_utimes	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_vfork	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_vhangup	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_vmsplice	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_vserver	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_wait4	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_waitid	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_write	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+SYS_writev	only s15	never	unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+TEMP_FAILURE_RETRY	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+TTY_NAME_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+UCHAR_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+UCHAR_WIDTH	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+UINT16_C	only s15		unlisted	3	barrier latch memory
+UINT16_MAX	only s15		unlisted	3	barrier latch memory
+UINT16_WIDTH	only s15		unlisted	3	barrier latch memory
+UINT32_C	only s15		unlisted	3	barrier latch memory
+UINT32_MAX	only s15		unlisted	3	barrier latch memory
+UINT32_WIDTH	only s15		unlisted	3	barrier latch memory
+UINT64_C	only s15		unlisted	3	barrier latch memory
+UINT64_MAX	only s15		unlisted	3	barrier latch memory
+UINT64_WIDTH	only s15		unlisted	3	barrier latch memory
+UINT8_C	only s15		unlisted	3	barrier latch memory
+UINT8_MAX	only s15		unlisted	3	barrier latch memory
+UINT8_WIDTH	only s15		unlisted	3	barrier latch memory
+UINTMAX_C	only s15		unlisted	3	barrier latch memory
+UINTMAX_MAX	only s15		unlisted	3	barrier latch memory
+UINTMAX_WIDTH	only s15		unlisted	3	barrier latch memory
+UINTPTR_MAX	only s15		unlisted	3	barrier latch memory
+UINTPTR_WIDTH	only s15		unlisted	3	barrier latch memory
+UINT_FAST16_MAX	only s15		unlisted	3	barrier latch memory
+UINT_FAST16_WIDTH	only s15		unlisted	3	barrier latch memory
+UINT_FAST32_MAX	only s15		unlisted	3	barrier latch memory
+UINT_FAST32_WIDTH	only s15		unlisted	3	barrier latch memory
+UINT_FAST64_MAX	only s15		unlisted	3	barrier latch memory
+UINT_FAST64_WIDTH	only s15		unlisted	3	barrier latch memory
+UINT_FAST8_MAX	only s15		unlisted	3	barrier latch memory
+UINT_FAST8_WIDTH	only s15		unlisted	3	barrier latch memory
+UINT_LEAST16_MAX	only s15		unlisted	3	barrier latch memory
+UINT_LEAST16_WIDTH	only s15		unlisted	3	barrier latch memory
+UINT_LEAST32_MAX	only s15		unlisted	3	barrier latch memory
+UINT_LEAST32_WIDTH	only s15		unlisted	3	barrier latch memory
+UINT_LEAST64_MAX	only s15		unlisted	3	barrier latch memory
+UINT_LEAST64_WIDTH	only s15		unlisted	3	barrier latch memory
+UINT_LEAST8_MAX	only s15		unlisted	3	barrier latch memory
+UINT_LEAST8_WIDTH	only s15		unlisted	3	barrier latch memory
+UINT_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+UINT_WIDTH	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+ULLONG_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+ULLONG_WIDTH	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+ULONG_LONG_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+ULONG_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+ULONG_WIDTH	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+USHRT_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+USHRT_WIDTH	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+WCHAR_MAX	only s15		unlisted	1	latch
+WCHAR_MIN	only s15		unlisted	1	latch
+WCHAR_WIDTH	only s15		unlisted	3	barrier latch memory
+WINT_MAX	only s15		unlisted	3	barrier latch memory
+WINT_MIN	only s15		unlisted	3	barrier latch memory
+WINT_WIDTH	only s15		unlisted	3	barrier latch memory
+WORD_BIT	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+W_OK	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+XATTR_LIST_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+XATTR_NAME_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+XATTR_SIZE_MAX	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+X_OK	only s15		unlisted	10	atomic barrier condition_variable execution future latch memory semaphore stop_token thread
+__cpp_lib_addressof_constexpr	only s15		unlisted	1	latch
+__cpp_lib_as_const	only s15		unlisted	1	latch
+__cpp_lib_constexpr_algorithms	only s15		unlisted	1	latch
+__cpp_lib_constexpr_utility	only s15		unlisted	1	latch
+__cpp_lib_constrained_equality	only s15		unlisted	1	latch
+__cpp_lib_exchange_function	only s15		unlisted	1	latch
+__cpp_lib_integer_comparison_functions	only s15		unlisted	1	latch
+__cpp_lib_integer_sequence	only s15		unlisted	1	latch
+__cpp_lib_make_obj_using_allocator	only s15	never	unlisted	1	version
+__cpp_lib_quoted_string_io	only s15		unlisted	1	chrono
+__cpp_lib_tuple_element_t	only s15		unlisted	1	latch
+__cpp_lib_tuples_by_type	only s15		unlisted	1	latch
+be16toh	only s15		unlisted	1	semaphore
+be32toh	only s15		unlisted	1	semaphore
+be64toh	only s15		unlisted	1	semaphore
+errno	only s15		unlisted	2	atomic latch
+htobe16	only s15		unlisted	1	semaphore
+htobe32	only s15		unlisted	1	semaphore
+htobe64	only s15		unlisted	1	semaphore
+htole16	only s15		unlisted	1	semaphore
+htole32	only s15		unlisted	1	semaphore
+htole64	only s15		unlisted	1	semaphore
+le16toh	only s15		unlisted	1	semaphore
+le32toh	only s15		unlisted	1	semaphore
+le64toh	only s15		unlisted	1	semaphore
+ADJ_ESTERROR	only s16		unlisted	1	random
+ADJ_FREQUENCY	only s16		unlisted	1	random
+ADJ_MAXERROR	only s16		unlisted	1	random
+ADJ_MICRO	only s16		unlisted	1	random
+ADJ_NANO	only s16		unlisted	1	random
+ADJ_OFFSET	only s16		unlisted	1	random
+ADJ_OFFSET_SINGLESHOT	only s16		unlisted	1	random
+ADJ_OFFSET_SS_READ	only s16		unlisted	1	random
+ADJ_SETOFFSET	only s16		unlisted	1	random
+ADJ_STATUS	only s16		unlisted	1	random
+ADJ_TAI	only s16		unlisted	1	random
+ADJ_TICK	only s16		unlisted	1	random
+ADJ_TIMECONST	only s16		unlisted	1	random
+CLOCKS_PER_SEC	only s16		unlisted	1	random
+CLOCK_BOOTTIME	only s16		unlisted	1	random
+CLOCK_BOOTTIME_ALARM	only s16		unlisted	1	random
+CLOCK_MONOTONIC	only s16		unlisted	1	random
+CLOCK_MONOTONIC_COARSE	only s16		unlisted	1	random
+CLOCK_MONOTONIC_RAW	only s16		unlisted	1	random
+CLOCK_PROCESS_CPUTIME_ID	only s16		unlisted	1	random
+CLOCK_REALTIME	only s16		unlisted	1	random
+CLOCK_REALTIME_ALARM	only s16		unlisted	1	random
+CLOCK_REALTIME_COARSE	only s16		unlisted	1	random
+CLOCK_TAI	only s16		unlisted	1	random
+CLOCK_THREAD_CPUTIME_ID	only s16		unlisted	1	random
+CLONE_CHILD_CLEARTID	only s16		unlisted	1	random
+CLONE_CHILD_SETTID	only s16		unlisted	1	random
+CLONE_DETACHED	only s16		unlisted	1	random
+CLONE_FILES	only s16		unlisted	1	random
+CLONE_FS	only s16		unlisted	1	random
+CLONE_IO	only s16		unlisted	1	random
+CLONE_NEWCGROUP	only s16		unlisted	1	random
+CLONE_NEWIPC	only s16		unlisted	1	random
+CLONE_NEWNET	only s16		unlisted	1	random
+CLONE_NEWNS	only s16		unlisted	1	random
+CLONE_NEWPID	only s16		unlisted	1	random
+CLONE_NEWTIME	only s16		unlisted	1	random
+CLONE_NEWUSER	only s16		unlisted	1	random
+CLONE_NEWUTS	only s16		unlisted	1	random
+CLONE_PARENT	only s16		unlisted	1	random
+CLONE_PARENT_SETTID	only s16		unlisted	1	random
+CLONE_PIDFD	only s16		unlisted	1	random
+CLONE_PTRACE	only s16		unlisted	1	random
+CLONE_SETTLS	only s16		unlisted	1	random
+CLONE_SIGHAND	only s16		unlisted	1	random
+CLONE_SYSVSEM	only s16		unlisted	1	random
+CLONE_THREAD	only s16		unlisted	1	random
+CLONE_UNTRACED	only s16		unlisted	1	random
+CLONE_VFORK	only s16		unlisted	1	random
+CLONE_VM	only s16		unlisted	1	random
+CPU_ALLOC	only s16		unlisted	1	random
+CPU_ALLOC_SIZE	only s16		unlisted	1	random
+CPU_AND	only s16		unlisted	1	random
+CPU_AND_S	only s16		unlisted	1	random
+CPU_CLR	only s16		unlisted	1	random
+CPU_CLR_S	only s16		unlisted	1	random
+CPU_COUNT	only s16		unlisted	1	random
+CPU_COUNT_S	only s16		unlisted	1	random
+CPU_EQUAL	only s16		unlisted	1	random
+CPU_EQUAL_S	only s16		unlisted	1	random
+CPU_FREE	only s16		unlisted	1	random
+CPU_ISSET	only s16		unlisted	1	random
+CPU_ISSET_S	only s16		unlisted	1	random
+CPU_OR	only s16		unlisted	1	random
+CPU_OR_S	only s16		unlisted	1	random
+CPU_SET	only s16		unlisted	1	random
+CPU_SETSIZE	only s16		unlisted	1	random
+CPU_SET_S	only s16		unlisted	1	random
+CPU_XOR	only s16		unlisted	1	random
+CPU_XOR_S	only s16		unlisted	1	random
+CPU_ZERO	only s16		unlisted	1	random
+CPU_ZERO_S	only s16		unlisted	1	random
+CSIGNAL	only s16		unlisted	1	random
+INT16_C	only s16		unlisted	1	syncstream
+INT16_MAX	only s16		unlisted	1	syncstream
+INT16_MIN	only s16		unlisted	1	syncstream
+INT16_WIDTH	only s16		unlisted	1	syncstream
+INT32_C	only s16		unlisted	1	syncstream
+INT32_MAX	only s16		unlisted	1	syncstream
+INT32_MIN	only s16		unlisted	1	syncstream
+INT32_WIDTH	only s16		unlisted	1	syncstream
+INT64_C	only s16		unlisted	1	syncstream
+INT64_MAX	only s16		unlisted	1	syncstream
+INT64_MIN	only s16		unlisted	1	syncstream
+INT64_WIDTH	only s16		unlisted	1	syncstream
+INT8_C	only s16		unlisted	1	syncstream
+INT8_MAX	only s16		unlisted	1	syncstream
+INT8_MIN	only s16		unlisted	1	syncstream
+INT8_WIDTH	only s16		unlisted	1	syncstream
+INTMAX_C	only s16		unlisted	1	syncstream
+INTMAX_MAX	only s16		unlisted	1	syncstream
+INTMAX_MIN	only s16		unlisted	1	syncstream
+INTMAX_WIDTH	only s16		unlisted	1	syncstream
+INTPTR_MAX	only s16		unlisted	1	syncstream
+INTPTR_MIN	only s16		unlisted	1	syncstream
+INTPTR_WIDTH	only s16		unlisted	1	syncstream
+INT_FAST16_MAX	only s16		unlisted	1	syncstream
+INT_FAST16_MIN	only s16		unlisted	1	syncstream
+INT_FAST16_WIDTH	only s16		unlisted	1	syncstream
+INT_FAST32_MAX	only s16		unlisted	1	syncstream
+INT_FAST32_MIN	only s16		unlisted	1	syncstream
+INT_FAST32_WIDTH	only s16		unlisted	1	syncstream
+INT_FAST64_MAX	only s16		unlisted	1	syncstream
+INT_FAST64_MIN	only s16		unlisted	1	syncstream
+INT_FAST64_WIDTH	only s16		unlisted	1	syncstream
+INT_FAST8_MAX	only s16		unlisted	1	syncstream
+INT_FAST8_MIN	only s16		unlisted	1	syncstream
+INT_FAST8_WIDTH	only s16		unlisted	1	syncstream
+INT_LEAST16_MAX	only s16		unlisted	1	syncstream
+INT_LEAST16_MIN	only s16		unlisted	1	syncstream
+INT_LEAST16_WIDTH	only s16		unlisted	1	syncstream
+INT_LEAST32_MAX	only s16		unlisted	1	syncstream
+INT_LEAST32_MIN	only s16		unlisted	1	syncstream
+INT_LEAST32_WIDTH	only s16		unlisted	1	syncstream
+INT_LEAST64_MAX	only s16		unlisted	1	syncstream
+INT_LEAST64_MIN	only s16		unlisted	1	syncstream
+INT_LEAST64_WIDTH	only s16		unlisted	1	syncstream
+INT_LEAST8_MAX	only s16		unlisted	1	syncstream
+INT_LEAST8_MIN	only s16		unlisted	1	syncstream
+INT_LEAST8_WIDTH	only s16		unlisted	1	syncstream
+MOD_CLKA	only s16		unlisted	1	random
+MOD_CLKB	only s16		unlisted	1	random
+MOD_ESTERROR	only s16		unlisted	1	random
+MOD_FREQUENCY	only s16		unlisted	1	random
+MOD_MAXERROR	only s16		unlisted	1	random
+MOD_MICRO	only s16		unlisted	1	random
+MOD_NANO	only s16		unlisted	1	random
+MOD_OFFSET	only s16		unlisted	1	random
+MOD_STATUS	only s16		unlisted	1	random
+MOD_TAI	only s16		unlisted	1	random
+MOD_TIMECONST	only s16		unlisted	1	random
+PTHREAD_ADAPTIVE_MUTEX_INITIALIZER_NP	only s16		unlisted	1	random
+PTHREAD_ATTR_NO_SIGMASK_NP	only s16		unlisted	1	random
+PTHREAD_BARRIER_SERIAL_THREAD	only s16		unlisted	1	random
+PTHREAD_CANCELED	only s16		unlisted	1	random
+PTHREAD_CANCEL_ASYNCHRONOUS	only s16		unlisted	1	random
+PTHREAD_CANCEL_DEFERRED	only s16		unlisted	1	random
+PTHREAD_CANCEL_DISABLE	only s16		unlisted	1	random
+PTHREAD_CANCEL_ENABLE	only s16		unlisted	1	random
+PTHREAD_COND_INITIALIZER	only s16		unlisted	1	random
+PTHREAD_CREATE_DETACHED	only s16		unlisted	1	random
+PTHREAD_CREATE_JOINABLE	only s16		unlisted	1	random
+PTHREAD_ERRORCHECK_MUTEX_INITIALIZER_NP	only s16		unlisted	1	random
+PTHREAD_EXPLICIT_SCHED	only s16		unlisted	1	random
+PTHREAD_INHERIT_SCHED	only s16		unlisted	1	random
+PTHREAD_MUTEX_INITIALIZER	only s16		unlisted	1	random
+PTHREAD_ONCE_INIT	only s16		unlisted	1	random
+PTHREAD_PROCESS_PRIVATE	only s16		unlisted	1	random
+PTHREAD_PROCESS_SHARED	only s16		unlisted	1	random
+PTHREAD_RECURSIVE_MUTEX_INITIALIZER_NP	only s16		unlisted	1	random
+PTHREAD_RWLOCK_INITIALIZER	only s16		unlisted	1	random
+PTHREAD_RWLOCK_WRITER_NONRECURSIVE_INITIALIZER_NP	only s16		unlisted	1	random
+PTHREAD_SCOPE_PROCESS	only s16		unlisted	1	random
+PTHREAD_SCOPE_SYSTEM	only s16		unlisted	1	random
+PTHREAD_STACK_MIN	only s16		unlisted	1	random
+PTRDIFF_MAX	only s16		unlisted	1	syncstream
+PTRDIFF_MIN	only s16		unlisted	1	syncstream
+PTRDIFF_WIDTH	only s16		unlisted	1	syncstream
+SCHED_ATTR_SIZE_VER0	only s16		unlisted	1	random
+SCHED_ATTR_SIZE_VER1	only s16		unlisted	1	random
+SCHED_BATCH	only s16		unlisted	1	random
+SCHED_DEADLINE	only s16		unlisted	1	random
+SCHED_EXT	only s16		unlisted	1	random
+SCHED_FIFO	only s16		unlisted	1	random
+SCHED_FLAG_DL_OVERRUN	only s16		unlisted	1	random
+SCHED_FLAG_KEEP_ALL	only s16		unlisted	1	random
+SCHED_FLAG_KEEP_PARAMS	only s16		unlisted	1	random
+SCHED_FLAG_KEEP_POLICY	only s16		unlisted	1	random
+SCHED_FLAG_RECLAIM	only s16		unlisted	1	random
+SCHED_FLAG_RESET_ON_FORK	only s16		unlisted	1	random
+SCHED_FLAG_UTIL_CLAMP	only s16		unlisted	1	random
+SCHED_FLAG_UTIL_CLAMP_MAX	only s16		unlisted	1	random
+SCHED_FLAG_UTIL_CLAMP_MIN	only s16		unlisted	1	random
+SCHED_IDLE	only s16		unlisted	1	random
+SCHED_ISO	only s16		unlisted	1	random
+SCHED_NORMAL	only s16		unlisted	1	random
+SCHED_OTHER	only s16		unlisted	1	random
+SCHED_RESET_ON_FORK	only s16		unlisted	1	random
+SCHED_RR	only s16		unlisted	1	random
+SIG_ATOMIC_MAX	only s16		unlisted	1	syncstream
+SIG_ATOMIC_MIN	only s16		unlisted	1	syncstream
+SIG_ATOMIC_WIDTH	only s16		unlisted	1	syncstream
+SIZE_MAX	only s16		unlisted	1	syncstream
+SIZE_WIDTH	only s16		unlisted	1	syncstream
+STA_CLK	only s16		unlisted	1	random
+STA_CLOCKERR	only s16		unlisted	1	random
+STA_DEL	only s16		unlisted	1	random
+STA_FLL	only s16		unlisted	1	random
+STA_FREQHOLD	only s16		unlisted	1	random
+STA_INS	only s16		unlisted	1	random
+STA_MODE	only s16		unlisted	1	random
+STA_NANO	only s16		unlisted	1	random
+STA_PLL	only s16		unlisted	1	random
+STA_PPSERROR	only s16		unlisted	1	random
+STA_PPSFREQ	only s16		unlisted	1	random
+STA_PPSJITTER	only s16		unlisted	1	random
+STA_PPSSIGNAL	only s16		unlisted	1	random
+STA_PPSTIME	only s16		unlisted	1	random
+STA_PPSWANDER	only s16		unlisted	1	random
+STA_RONLY	only s16		unlisted	1	random
+STA_UNSYNC	only s16		unlisted	1	random
+TIMER_ABSTIME	only s16		unlisted	1	random
+TIME_ACTIVE	only s16		unlisted	1	random
+TIME_MONOTONIC	only s16		unlisted	1	random
+TIME_THREAD_ACTIVE	only s16		unlisted	1	random
+TIME_UTC	only s16		unlisted	1	random
+UINT16_C	only s16		unlisted	1	syncstream
+UINT16_MAX	only s16		unlisted	1	syncstream
+UINT16_WIDTH	only s16		unlisted	1	syncstream
+UINT32_C	only s16		unlisted	1	syncstream
+UINT32_MAX	only s16		unlisted	1	syncstream
+UINT32_WIDTH	only s16		unlisted	1	syncstream
+UINT64_C	only s16		unlisted	1	syncstream
+UINT64_MAX	only s16		unlisted	1	syncstream
+UINT64_WIDTH	only s16		unlisted	1	syncstream
+UINT8_C	only s16		unlisted	1	syncstream
+UINT8_MAX	only s16		unlisted	1	syncstream
+UINT8_WIDTH	only s16		unlisted	1	syncstream
+UINTMAX_C	only s16		unlisted	1	syncstream
+UINTMAX_MAX	only s16		unlisted	1	syncstream
+UINTMAX_WIDTH	only s16		unlisted	1	syncstream
+UINTPTR_MAX	only s16		unlisted	1	syncstream
+UINTPTR_WIDTH	only s16		unlisted	1	syncstream
+UINT_FAST16_MAX	only s16		unlisted	1	syncstream
+UINT_FAST16_WIDTH	only s16		unlisted	1	syncstream
+UINT_FAST32_MAX	only s16		unlisted	1	syncstream
+UINT_FAST32_WIDTH	only s16		unlisted	1	syncstream
+UINT_FAST64_MAX	only s16		unlisted	1	syncstream
+UINT_FAST64_WIDTH	only s16		unlisted	1	syncstream
+UINT_FAST8_MAX	only s16		unlisted	1	syncstream
+UINT_FAST8_WIDTH	only s16		unlisted	1	syncstream
+UINT_LEAST16_MAX	only s16		unlisted	1	syncstream
+UINT_LEAST16_WIDTH	only s16		unlisted	1	syncstream
+UINT_LEAST32_MAX	only s16		unlisted	1	syncstream
+UINT_LEAST32_WIDTH	only s16		unlisted	1	syncstream
+UINT_LEAST64_MAX	only s16		unlisted	1	syncstream
+UINT_LEAST64_WIDTH	only s16		unlisted	1	syncstream
+UINT_LEAST8_MAX	only s16		unlisted	1	syncstream
+UINT_LEAST8_WIDTH	only s16		unlisted	1	syncstream
+WCHAR_WIDTH	only s16		unlisted	1	syncstream
+WINT_MAX	only s16		unlisted	1	syncstream
+WINT_MIN	only s16		unlisted	1	syncstream
+WINT_WIDTH	only s16		unlisted	1	syncstream
+__cpp_lib_algorithm_iterator_requirements	only s16	never	unlisted	7	algorithm execution memory numeric random valarray version
+__cpp_lib_bit_cast	only s16		unlisted	3	mutex scoped_allocator tuple
+__cpp_lib_bitops	only s16		unlisted	3	mutex scoped_allocator tuple
+__cpp_lib_common_reference_wrapper	only s16	never	unlisted	3	execution functional version
+__cpp_lib_concepts	only s16		unlisted	1	atomic
+__cpp_lib_endian	only s16		unlisted	3	mutex scoped_allocator tuple
+__cpp_lib_int_pow2	only s16		unlisted	3	mutex scoped_allocator tuple
+__cpp_lib_three_way_comparison	only s16		unlisted	1	atomic
+__cpp_lib_uncaught_exceptions	only s16		unlisted	1	random
+pthread_cleanup_pop	only s16		unlisted	1	random
+pthread_cleanup_pop_restore_np	only s16		unlisted	1	random
+pthread_cleanup_push	only s16		unlisted	1	random
+pthread_cleanup_push_defer_np	only s16		unlisted	1	random
+sched_priority	only s16		unlisted	1	random
+__cpp_lib_concepts	other text		unlisted	68	algorithm array barrier bit bitset ccomplex charconv chrono cmath codecvt compare complex concepts condition_variable coroutine ctgmath deque execution filesystem format forward_list fstream functional future generator iomanip ios iostream istream iterator latch list locale map memory memory_resource mutex numeric optional ostream queue random ranges regex scoped_allocator semaphore set shared_mutex span sstream stack stdexcept stop_token streambuf string string_view syncstream system_error thread tuple typeindex unordered_map unordered_set utility valarray variant vector version

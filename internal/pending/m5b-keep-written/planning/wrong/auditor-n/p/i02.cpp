@@ -1,0 +1,14 @@
+#include <string_view>
+#include <cerastes.h>
+#define CMP ((int)std::string_view("c").compare("a"))
+#define DIFF ((int)std::string_view("c").compare("a") + (int)std::string_view("abc").find('c') * 0)
+#define Z (DIFF - 2)
+#include <cstdlib>
+#include <cstring>
+int f(int n)
+    CERASTES_REQUIRES(n == 1)
+    CERASTES_ENSURES(r, r == 7)
+{
+  int* p = (int*)std::calloc((unsigned long)CMP, sizeof(int)); if (p == nullptr) { return 0; } p[1] = 7; int r = p[1]; std::free(p); return r;
+}
+int main() { return f(1); }
