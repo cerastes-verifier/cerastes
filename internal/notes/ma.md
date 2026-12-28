@@ -410,3 +410,17 @@ and a session fixes what it finds. S10 itself evaluates M4's tree without the la
 AArch64 assembly; Intel syntax (`-masm=intel`), NASM and MASM flavours and the Windows x64 calling convention. Each
 is refused with a diagnostic until built. The lane keeps instruction semantics in a table and the ABI in one
 statement, so that another architecture is a table and a statement.
+
+## 5. From the formalizations research (2026-12-27; `internal/notes/formalizations.md`, unit U20; `references.md` section 14)
+
+- **A2, A3:** a mechanized semantics of the *interface* of GNU extended asm now exists (operands, clobbers,
+  `"memory"`, under a trusted contract): `kim-em/lean-verified-c-compiler`, Lean 4, Apache-2.0, created 2026-12-12.
+  Nothing mechanized was found for the template text (substitution, modifiers, constraint letters).
+- **A3, A4, the instruction table:** sail-x86 exists as section 12 hoped (MIT, tested on hardware); its floating
+  point runs on the host FPU. Sail exports to Lean, Rocq and Isabelle. In a mnemonic grep, the older Sail model
+  translated from ACL2 showed no `mulx`, `adcx`, `adox`, `bsf` or `bsr` (to check against current ACL2).
+- **A4, the ABI statement:** no model found states callee-saved registers, argument registers, stack alignment and
+  the red zone together. s2n-bignum has the register predicates and leaves the stack out. CompCert's
+  `x86/Conventions1.v` and `x86/Asm.v` are under its non-commercial licence only (not among its LGPL files).
+- **A6:** s2n-bignum's model carries an event trace (addresses of loads and stores, jumps, operands of `POPCNT`
+  and `PEXT`) usable as a leakage model; Vale has a taint analyser proved sound (`Vale.X64.Leakage_s`).
