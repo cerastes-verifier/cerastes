@@ -234,7 +234,7 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   can see another type: `sizeof(*(1 ? (void *)(0 && a) : p))` is 4 for the front end and 1 for both compilers. **The operand is accepted only when it is on the
   list below; everything else is refused,** `unsupported_expression`, at the operator, "the type of the operand of ..., which GCC and Clang may compute otherwise".
   The list is read on the written tree: a constant is followed to its expression, the scope's reference first (C1 (a)); a conversion that the front end made is walked through.
-  (i) *Leaves.* A literal of a standard arithmetic type (none with a bit-precise, `_Float`*N*, decimal or imaginary type; in C++ no decimal integer above 2^63 - 1 without a `u`, which g++ gives the type `__int128`: refused wherever it is written, question 2038); `nullptr`; `__null`; a string literal,
+  (i) *Leaves.* A literal of a standard arithmetic type (none with a bit-precise, `_Float`*N*, decimal or imaginary type; in C++ no integer above 2^63 - 1 without a `u` that is decimal, which g++ gives the type `__int128`, or has the suffix `z`, which is signed for g++ and unsigned for clang: refused wherever it is written, question 2038); `nullptr`; `__null`; a string literal,
   but in C a `u8` one only as the whole operand of `sizeof` (its elements are `char` for the front end, `unsigned char` for both compilers); the name of a variable,
   of a parameter, `this`; in a contract its own names too (a parameter as the contract refers to it, the result, a quantified variable); an enumerator of an enumeration of a verified file (record 0018);
   `sizeof` and `_Alignof` themselves (`size_t`; what stands in them is judged by itself). In C++ no name of the library's (C6's test).
