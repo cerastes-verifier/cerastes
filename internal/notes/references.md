@@ -1,4 +1,6 @@
-# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), (section 7) DiVincenzo's thesis, and (section 8) fold and unfold synthesis and magic wands, and (section 9) Rocq and C++: Crane, OxCaml's Lean back end, Ramananandro's thesis, and (section 10) Safe C, and (section 11) Viper's front ends for C++ features: Prusti, Gobra, Nagini, and (section 12) x86-64 assembly and intrinsics (the lane MA), and (section 13) three assessments as they stood in `plan.md`
+# External references for cerastes: Vermilion, FloatLib, BRiCk, Krebbers' thesis (CH2O), (section 7) DiVincenzo's thesis, and (section 8) fold and unfold synthesis and magic wands, and (section 9) Rocq and C++: Crane, OxCaml's Lean back end, Ramananandro's thesis, and (section 10) Safe C, and (section 11) Viper's front ends for C++ features: Prusti, Gobra, Nagini, and (section 12) x86-64 assembly and intrinsics (the lane MA), and (section 13) three assessments as they stood in `plan.md`, and (section 14) corrections and additions from the formalizations research of 2026-12-27
+
+**2026-12-27: section 14 corrects sections 1, 4, 6, 9 and 12 in places and adds to them; read it with them.**
 
 Researched 2026-12-04. Sources:
 - the blog post, via WebFetch;
@@ -580,3 +582,79 @@ Under **Reference for Floating Point: Vermillion**:
 *Assessed 2026-12-04 (`internal/notes/references.md`): FloatLib (MIT) fits M8 and vlibm as "Viper first, Lean for
 the facts Z3 cannot prove", each such fact a tagged trusted axiom with a Lean twin; Vermilion (Apache-2.0) is a
 design template; nothing in M4 changes to keep a Lean back end possible.*
+
+## 14. Corrections and additions from the formalizations research (2026-12-27)
+
+From the research that opened the lane MF (`internal/notes/formalizations.md`; the reports with their sources and
+what they did not read: `internal/pending/formalizations/`). **Nothing was built; one probe was run** (item 13).
+[read] and [inferred] are as above; each item names the section it corrects.
+
+1. **BRiCk is no longer only axiomatic** (section 1) [read: a shallow clone at `8e71f2e`].
+   `rocq-skylabs-brick/theories/lang/cpp/model/opsem/` holds a CEK machine and an adequacy proof for an
+   "incomplete" variant: 34 files, about 16,900 lines. Its `machine.v` says it is "a port to Rocq of the operational
+   semantics of `SkyLabsAI/brick-lean`", a Lean original that is not public. Its limits are stated in its files: at
+   an unmodelled form the machine loops, so the rule holds vacuously; the memory is abstract; one lemma is admitted.
+   `Axiom` lines in `logic/` are 375 by regex (section 1 has 333). Its licence is as section 1 says.
+2. **Two limits of BRiCk for M7** (section 2), both stated by its authors in `adequacy.v` [read]: its rules accept
+   a member call on an object after the end of its lifetime (`s.~S(); s.f();`), and its machine does not detect
+   unsequenced side effects. Do not follow it there.
+3. **Ramananandro's thesis, read in the PDF** (section 9 read only its web pages) [read: the introduction, §8.4,
+   §12.4, §13.2 and the virtual call rule of chapter 9, of 351 pages]. It models virtual calls through the
+   generalized dynamic type. Its stated holes:
+   - "We currently do not handle pure virtual functions, or unimplemented virtual functions";
+   - dispatch requires exactly matching argument types, and covariant returns are future work (§8.4.1.2);
+   - **no free store**: "Our κ++ language only features objects with a lifetime controlled by statement blocks"
+     (§12.4.1.1), so no `new` and no `delete`;
+   - **no temporaries**: its languages are 3-address (§12.4.1.2);
+   - no exceptions; "templates are out of the scope of our work"; no concurrency.
+
+   And it has **no program logic**: no rule for verifying a call, a constructor or a destructor. M7 builds the free
+   store and temporaries, so the thesis is the reference for construction order and the dynamic type, not for them.
+4. **Its Coq archive grants no licence** (section 9 says "no licence is stated") [read: `construction.tbz2`]: the
+   README has a copyright and no-warranty line only, and the archive bundles CompCert files.
+5. **CH2O is stale** (section 6) [read]: last push 2022-02-09, README "known to compile with Coq 8.13.2 or higher".
+   Whether it builds on a current Rocq is not known. VeriFast's per-run certificates (Wils and Jacobs, 2023) target
+   its semantics.
+6. **CompCert's licence is file by file** (section 12 names its assembly model and calling convention) [read: its
+   `LICENSE`]: the INRIA Non-Commercial licence, with `lib/`, `common/` and twelve files of `cfrontend/` also under
+   LGPL-2.1+. `Cexec.v`, the interpreter, `x86/Asm.v` and `x86/Conventions1.v` are **not** in the LGPL list. Use
+   for research is granted (article 2), with a citation in publications that use its results (article 6); the
+   owner, 2026-12-27: its interpreter may be run as a test oracle.
+7. **"No mechanized inline asm"** (section 12) needs one correction [read]: `kim-em/lean-verified-c-compiler`
+   (Apache-2.0, Lean 4, created 2026-12-12) has a semantics of the *interface* of GNU extended asm (operands,
+   clobbers, `"memory"`, under a trusted contract), not of the template text.
+8. **sail-x86 exists as section 12 hoped** [read: its repository, two pages of the preprint]: MIT, arXiv
+   2611.40606 v2, 4,043 of 4,218 instructions claimed, tested on hardware. Its floating point runs on the host
+   FPU, so it is no model of floating point. s2n-bignum's HOL Light model also carries an event trace usable as a
+   leakage model, and System V register predicates.
+9. **FloatLib has moved** since section 1's reading [read: its README and `TRUST.md`]: Lean v4.37.0 (was v4.36.0),
+   51 commits (was 43), created 2026-09-14, two contributors. It ships an adapter to `kim-em/lean-hardware-float`
+   (Apache-2.0, created 2026-12-12), a Lean model of SSE, FMA3 and MXCSR and of "the x87 80-bit format with its
+   control word": section 4's "`long double`: binary80 ... which FloatLib does not list or test" is still true of
+   FloatLib itself.
+10. **Flocq against FloatLib** (sections 2 and 9, route B) [read: Flocq as CompCert bundles it]: Flocq's IEEE
+    layer has `+ - * /`, `sqrt`, `fma` and the rounding operations in five modes, with **no exception flags and no
+    elementary functions**; FloatLib has both. `internal/pending/formalizations/research/06-rocq-or-lean.md`.
+11. **Question 632's open half is settled** (section 9): the owner, 2026-12-27, after that comparison: Lean 4 with
+    FloatLib for the facts Z3 cannot prove. Reading (1), the Rocq semantics as the references that records argue
+    against, stands.
+12. **Silicon has six open unsoundness reports in features cerastes emits** (section 8 names #757, fixed before
+    the pin) [read: the issues, open on 2026-12-27; not reproduced]: #1045 (a function's postcondition can prove
+    itself), #1046 (`wildcard` assumed below infinitely many amounts), #1039 (snapshot maps in functions), #1016 (a
+    guarded function call inside a wand), #656 and #573 (wands). Whether an emitted shape reaches one is the lane's
+    first step (F0); a hit is a file in `internal/cerastes_bugs/`.
+13. **EDG's own lowering of C++ to C** is a route no section names [read and run: one probe,
+    `internal/pending/formalizations/research/08-edg-lowering-probe.md`]. The stock build (`build/edg/bin/cpfe
+    --gen_c_file_name`) turns a C++ program into C that gcc compiles; `doc/source/lower_il.rst` in the EDG tree
+    (3,917 lines) describes each rewriting (virtual function tables, constructor and destructor code, temporaries,
+    `new` and `delete`, exceptions). It checks EDG's reading of a program against g++ and clang, and it is a
+    written operational account for M7. **It erases what is undefined in C++:** in the probe, reading a destroyed
+    temporary through a reference is a `stack-use-after-scope` under g++ with AddressSanitizer and runs clean as
+    lowered C. Decision 0002 turns lowering off for cerastes's own front end; this uses the stock `cpfe` beside it.
+
+**Where nothing exists** [searched on the web only; an absence found, not proved]: a mechanized semantics of
+templates verified once, of the correspondence between a dependent form and its instantiations, of C++20 concepts
+(with or without contracts), of constant evaluation, of C++26 contracts, of C23, of TS 6010 (provenance); a
+reference C semantics that treats a leak as an error; a mechanized semantics of Viper outside Isabelle/HOL, or of
+quantified permissions, `forperm`, the termination plugin and `goto` anywhere; a complete mechanized `<string.h>`.
+

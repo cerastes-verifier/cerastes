@@ -7,7 +7,7 @@ plan (`.claude/plans/`), `internal/handoff.md` and the record items its plan nam
 row's notes (`internal/notes/<session>.md`).
 
 This file holds what is live, at most about 45 KB; `CLAUDE.md` names it without importing it (owner, 2026-12-04), so
-planning sessions and the orchestrator read it and agents do not. The last change is the close of S15's session 2 and of M5b's pin move (2026-12-26), after the planning of MA and its rows A1 and A2; the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
+planning sessions and the orchestrator read it and agents do not. The last change is the opening of the lane MF (2026-12-27, documents only), after the close of S15's session 2 and of M5b's pin move (2026-12-26), after the planning of MA and its rows A1 and A2; the changes before it are in `git log -- plan.md`, and the long rows and lists that left this
 file are in `internal/notes/`. Earlier states: `git show ba090a85:plan.md` (before the planning of M4.6), `git show
 2bd31a32:plan.md` (before the re-plan of 2026-12-04), `git show 840576e6:plan.md` (before the re-plan of 2026-12-01),
 `git show 1fcc43b:plan.md` (the finished milestones' plans and appendices). The milestones were renumbered on 2026-10-20
@@ -241,7 +241,8 @@ reinvent. *Assessed the same day: MPL-2.0, so designs, not code; what to read fo
 **Reference: BRiCk** https://github.com/SkylabsAI/BRiCk. This can be used more directly since it has a compatible liscense.
 It contains formalizations of parts of C++ in ROCq which we can then translate into cerastes for our useage.
 *Assessed 2026-12-04 (`internal/notes/references.md`, sections 1 to 5 and 13): its licence is NOT compatible; ideas
-only, for M7's records, like VerCors (the owner, 2026-12-04).*
+only, for M7's records, like VerCors (the owner, 2026-12-04). 2026-12-27: it now has an operational model, and
+two limits to know at M7 (`references.md` section 14).*
 
 **Reference: Safe C** (owner, 2026-12-24): https://github.com/safe-c-project/safe-c, https://safe-c-project.github.io/.
 *Assessed the same day: our licence; attack programs for S10 (`internal/notes/references.md` section 10).*
@@ -272,7 +273,8 @@ We should look into multi-modal verification when it comes to floating point bec
 https://github.com/lean-dojo/FloatLib exists and if we can use its lean proofs directly instead of Verifast style lemmas for implementation of floating point arithmetic and math functions
 we may be able to have a far more efficient and reliable product.
 *Assessed 2026-12-04 (`internal/notes/references.md`, sections 1 to 5 and 13): FloatLib fits M8 and vlibm as "Viper
-first, Lean for the facts Z3 cannot prove"; Vermilion is a design template; nothing in M4 changes.*
+first, Lean for the facts Z3 cannot prove"; Vermilion is a design template; nothing in M4 changes. The owner,
+2026-12-27: Lean 4 with FloatLib it is (question 632's open half; the lane MF).*
 
 **Docs:** each session extends "Verifying a program", "Annotations" and "Error messages" (one section per new error
 category) and the "Memory and ownership" page. The tutorial gains a chapter in the session that completes its concept
@@ -319,6 +321,15 @@ of a joined tree (1803, beside invariant 8). Rules, scopes, spikes, what is trus
 Order: A1 to A4; A5 to A7 in the order set at A4's close; A8 last. Each row: a planning first, a record, its page;
 a tutorial chapter at A3. **To M8** (question 1801): AArch64; Intel syntax, NASM, MASM and Win64. References:
 `internal/notes/references.md` section 12.
+
+---
+
+## MF — Formalizations and the executable oracle
+
+[formalizations](https://github.com/cerastes-verifier/formalizations) owns F0 (pinned Silicon assessment), F1
+(the executable C/C++ oracle), and the first Lean proofs T1 and T3. Its plan is `.codex/plans/mf-f1-oracle.md`.
+The [lane note](internal/notes/formalizations.md) records decisions, component triggers and parked work.
+Confirmed defects go to [cerastes bugs](internal/cerastes_bugs/README.md) for a cerastes remediation session.
 
 ---
 
@@ -397,7 +408,9 @@ Criteria, in order: readable to C++ programmers; unambiguous matching from requi
 - Body expressions that correspond to a requirement become calls to that method. Matching a dependent body expression to its requirement is a core research problem. Write the matching rule into `encoding.md` and test it adversarially.
 - **Obligation per instantiation:**
   - Read the selected overload from the instance IL: a builtin operation, a free function, an ADL-found function, or a hidden friend.
-  - Emit a Viper method checking `req.pre ⇒ ovl.pre` and `ovl.post ⇒ req.post`.
+  - Emit a Viper method checking `req.pre ⇒ ovl.pre` and `ovl.post ⇒ req.post`. *Noted 2026-12-27
+    (`internal/notes/m6-m7.md`): with permissions this needs a frame, and the overload is the one selected at the
+    use in the body.*
   - Builtin operations use M3 semantics.
 
 **Contract manifest** (owner, 2026-10-20, M3 handoff question 3): the manifest of the contracts a unit relies on (M2 handoff §6), which cross-unit termination needs (0013 item 5). Schedule it here; if it does not fit M6, move it to M7 and say why in the handoff.

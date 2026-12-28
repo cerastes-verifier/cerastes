@@ -2755,7 +2755,11 @@ unsound option; record 0075 holds each):
   toolchain; (2) Rocq instead of Lean as the back end for facts Z3 cannot prove (section 2's route B, with Flocq in
   place of FloatLib), at the cost of a Rocq pin; (3) Crane with cerastes (Rocq theorems turned into contracts on the
   extracted C++). **The owner: (1) now; (2) "could be worth pursuing once we've reached the point of needing to handle
-  floating point semantics"**, so it is weighed against Lean when M8's floats are planned. (3) was not chosen; it stays
+  floating point semantics"**, so it is weighed against Lean when M8's floats are planned. **Settled on 2026-12-27**
+  (the owner, in chat, in the research that opened the lane MF, after a comparison of Flocq with FloatLib,
+  `internal/pending/formalizations/research/06-rocq-or-lean.md`): first "I would do it in Rocq", then **"Let's
+  switch to lean then"**: Lean 4, with FloatLib, for the facts Z3 cannot prove and for every formalization of the
+  lane; reading (1) stands. Not a soundness matter. `internal/notes/formalizations.md`. (3) was not chosen; it stays
   in section 9 as a candidate for M9's evaluation.
 ## M4.6 session 5 (2026-12-17): questions from 633 (session 4's open questions, answered (a) by the owner)
 
