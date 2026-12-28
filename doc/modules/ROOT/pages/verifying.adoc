@@ -205,8 +205,9 @@ There are two ways to reach it:
 * *Without changing your code.* When cerastes verifies a file, a bare
   `#include <stdlib.h>` reaches vlibc's `<stdlib.h>`, which includes the
   system's. That also holds when a system header includes `<stdlib.h>` itself,
-  as the pass:[C++] library's `<cstdlib>`, `<array>` and `<exception>` do. Your
-  ordinary build is unchanged.
+  as libc++'s `<cstdlib>`, `<array>` and `<exception>` do. For libstdc++, whose
+  `<cstdlib>` goes past it, vlibc has a `<cstdlib>` of its own that includes the
+  library's and adds the contracts. Your ordinary build is unchanged.
 * *Explicitly.* `#include <vlibc/stdlib.h>` names vlibc's header in every build.
   Add vlibc's `include/` directory to your include path (see
   xref:ordinary-compilers.adoc#_the_include_path[Building annotated code with ordinary compilers]).
@@ -1662,7 +1663,12 @@ under `-funsigned-char`, `math_errhandling` under `-fno-math-errno`); the pass:[
 configuration macros (`+_LIBCPP_STD_VER+` and the other `+_LIBCPP_*+` names, which a pass:[libstdc++] build does not
 define; only the library's version is on the list); in pass:[C++], a name of the C library that a pass:[C++] header brings in one
 of the two libraries only (behind `<string>`, `+#ifdef LC_ALL+` is true for pass:[libstdc++] and false for cerastes: include the C header that
-defines what you test); and a build given a `-D` that cerastes refuses
+defines what you test); the names of `<cerastes.h>` and of vlibc's headers (`+CERASTES_H+`, `+CERASTES_ENSURES+`,
+`+VLIBC_STDLIB_H+`), which cerastes defines behind a bare `<stdlib.h>` or `<string.h>` too, and your compiler only where you
+include the header yourself (test `+__CERASTES__+` instead); in pass:[C++], a function of your own with one of vlibc's
+`vlibc_` names, if you do not include vlibc's header by its name (rename it); a guard of a system header that your own code
+defines (`#define _STRING_H` before `<string.h>`): the header is then empty for your compiler, and cerastes still
+has vlibc's part of it; and a build given a `-D` that cerastes refuses
 (`-D_GNU_SOURCE`, `-D_FORTIFY_SOURCE=2`): define such a macro in your own code instead, where both builds read
 it. A build with a flag that changes the language itself (`-funsigned-char`, `-fshort-wchar`, `-fwrapv`,
 `-ffast-math`) is another program than the one cerastes verifies, whatever it reads.

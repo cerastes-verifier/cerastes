@@ -153,6 +153,9 @@ if runs "edg configuration"; then
   scripts/check_edg_options.sh
   # vlibc's headers compiled as ordinary (non-system) headers with the driver's flags, no diagnostic (decision 0046 item 3)
   scripts/check_vlibc_headers.sh
+  # what cerastes sees through vlibc's shim is what g++ and clang see (decision 0083 item 4), over every C++ library; every
+  # difference is printed, so that one run shows a platform's whole list
+  python3 scripts/shim_fingerprint.py --all
 fi
 
 step "harness self-test"

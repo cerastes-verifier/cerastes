@@ -10,6 +10,9 @@
 # `cerastes verify` would pass, with the two vlibc directories as plain -I directories in the places where verify mode
 # puts them as --sys_include (the shim first, so a bare <stdlib.h> reaches it; <vlibc>/include second, for
 # <vlibc/...>).  build/cerastes-fe runs them; it defines __CERASTES__ itself, so that argument is left out.
+# Decision 0083 item 4: the C++ compilations run once over every C++ library of the installation (CERASTES_CXX_LIBRARIES,
+# the values of --stdlib=), and the shim's forwarder `cstdlib`, which is no *.h header, is compiled like the headers, in
+# C++ only.
 # Decision 0075 item 15: a file under <vlibc>/src is a vlibc source file, which a test may include through the system
 # include directory.  So every *.c file under <vlibc>/src (found by find, any depth, regular files and symlinks) is compiled once
 # more the same way, in C23 (libvlibc is C), and the script prints exactly the files it compiled.  A vlibc tree that has
@@ -45,24 +48,42 @@ fi
 work="$(mktemp -d "${TMPDIR:-/tmp}/cerastes-vlibc-headers.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
+# The C++ libraries of this installation; C has none, so its one row is the empty word.
+libraries=()
+read -ra libraries <<< "${CERASTES_CXX_LIBRARIES:-}"
+[[ ${#libraries[@]} -gt 0 ]] || { echo "check_vlibc_headers.sh: no CERASTES_CXX_LIBRARIES in build/env.sh: run scripts/bootstrap.sh" >&2; exit 2; }
+rows=("c23:")
+for library in "${libraries[@]}"; do
+  rows+=("c++20:$library")
+done
+
 failed=0
 checked=0
 compiled=()
-for mode in c23 c++20; do
+for row in "${rows[@]}"; do
+  mode="${row%%:*}"
+  library="${row#*:}"
+  what="$mode${library:+, $library}"
+  option=()
+  [[ -z "$library" ]] || option=("--stdlib=$library")
+  # A command that fails must fail the script: a process substitution would hide its status.
+  command="$("$CERASTES_VERIFY" --cerastes_print_edg_command "$mode" ${option[@]+"${option[@]}"})" \
+    || { echo "check_vlibc_headers.sh: FAIL: no EDG command for $what" >&2; exit 1; }
   args=()
   while IFS= read -r line; do
     # Also the driver's macOS `-D_FORTIFY_SOURCE=0` (decision 0075 item 14, amended in session 8): cerastes-fe refuses a -D of a
     # reserved identifier, and the header check then reads the SDK's default headers, not the unfortified ones verify mode reads.
-    [[ "$line" == -D__CERASTES__=* || "$line" == -D_FORTIFY_SOURCE=* ]] || args+=("$line")
-  done < <("$CERASTES_VERIFY" --cerastes_print_edg_command "$mode")
-  [[ ${#args[@]} -gt 0 ]] || { echo "check_vlibc_headers.sh: no EDG arguments for $mode" >&2; exit 1; }
-  # C++ only: EDG #541 (an exception specification that does not match the earlier declaration's) fires on glibc, where __THROW is
-  # `noexcept(true)` and vlibc's redeclarations of `exit` and `_Exit` have none (decision 0046 item 3; GCC and Clang accept them, and cerastes
-  # models no exceptions).
-  [[ "$mode" == c23 ]] || args+=(--diag_suppress=541)
+    [[ -z "$line" || "$line" == -D__CERASTES__=* || "$line" == -D_FORTIFY_SOURCE=* ]] || args+=("$line")
+  done <<< "$command"
+  [[ ${#args[@]} -gt 0 ]] || { echo "check_vlibc_headers.sh: no EDG arguments for $what" >&2; exit 1; }
+  # A vlibc from before question 2144 (no forwarder `cstdlib`) redeclares the functions without the platform's exception
+  # specification, and EDG #541 fires on glibc, whose __THROW is `noexcept(true)`: suppressed for that older pin alone.
+  [[ "$mode" == c23 || -f "$shim/cstdlib" ]] || args+=(--diag_suppress=541)
   ext=c
   [[ "$mode" == c23 ]] || ext=cpp
-  for header in "$shim"/*.h; do
+  headers=("$shim"/*.h)
+  [[ "$mode" == c23 || ! -f "$shim/cstdlib" ]] || headers+=("$shim/cstdlib")
+  for header in "${headers[@]}"; do
     [[ -f "$header" ]] || continue
     name="$(basename "$header")"
     for form in "$name" "vlibc/$name"; do
@@ -72,7 +93,7 @@ for mode in c23 c++20; do
       "$CERASTES_FE" "${args[@]}" "$tu" > "$work/out.txt" 2>&1 || status=$?
       checked=$((checked + 1))
       if [[ $status -ne 0 || -s "$work/out.txt" ]]; then
-        echo "check_vlibc_headers.sh: FAIL: #include <$form> ($mode): exit $status" >&2
+        echo "check_vlibc_headers.sh: FAIL: #include <$form> ($what): exit $status" >&2
         cat "$work/out.txt" >&2
         failed=$((failed + 1))
       fi
@@ -119,4 +140,6 @@ else
   note="vlibc source files compiled: ${compiled[*]}"
 fi
 [[ -e "$CERASTES_VLIBC_DIR/src/string.c" ]] || note="$note; this vlibc has no src/string.c (an older pin)"
-echo "check_vlibc_headers.sh: $checked compilations as non-system files, no diagnostics: vlibc's headers (C23 and C++20); $note"
+forwarder="no forwarder cstdlib (an older pin)"
+[[ ! -f "$shim/cstdlib" ]] || forwarder="its forwarder cstdlib (C++)"
+echo "check_vlibc_headers.sh: $checked compilations as non-system files, no diagnostics: vlibc's headers (C23, and C++20 over ${libraries[*]}), $forwarder; $note"

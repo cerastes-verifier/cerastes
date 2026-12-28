@@ -630,7 +630,8 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     // (defence in depth: the diagnostic pragmas that could downgrade #1901 are rejected below).  #188 (C: an enumerated type
     // mixed with another type, as in `enum color c = 2;` or `case 1:` over an enumeration) is replaced by the `conversion`
     // check of every conversion into an enumeration (decision 0018 item 5; P27).
-    edg.push_back("--diag_suppress=61,62,63,39,179,68,69,188,546,940,1305,2803");
+    // #541: vlibc keeps the platform's noexcept, so a program's own declaration without it warns; gcc and clang do not (2147).
+    edg.push_back("--diag_suppress=61,62,63,39,179,68,69,188,541,546,940,1305,2803");
     // #549 (a variable is used before its value is set) goes by the order of the source, not by paths: it misses the one-armed
     // `if (c) x = 1; return x;` and fires on a dead read, so it is no evidence either way.  cerastes checks every read of a local
     // declared without an initializer itself, on each feasible path (`uninitialized`, decision 0019 items 3 and 7).  The option

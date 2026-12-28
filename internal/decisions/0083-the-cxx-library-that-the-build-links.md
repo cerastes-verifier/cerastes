@@ -4,10 +4,10 @@
   from §2 of the plan `.claude/plans/cxx-library.md`, which the owner approved on 2026-12-26, after Step 0 and the
   advisor's read (Fable): `internal/pending/cxx-library/s1/` (`edg-backend-A-report-1.md`, `il-analyst-report-1.md`,
   `advisor-report-1.md`, `step0/`). From its filing on it wins over the plan. The owner's answers: 2101 to 2106, 2120 to
-  2123, 2125, 2032 (a). Settled by the planner for his review: 2108 to 2119, 2124; by the 15-minute rule: 2126, 2127;
-  by the advisor: 2131 to 2136.
+  2123, 2125, 2032 (a). Settled by the planner for his review: 2108 to 2119, 2124; by the 15-minute rule: 2126, 2127, 2130, 2137, 2141, 2144, 2146;
+  by the advisor: 2131 to 2136; by counsel's proposal: 2139.
   **What differs from the approved text:** item 4's forwarder has another text than the one that 2123 rested on (2131),
-  the headers take less from `<stddef.h>` (2126), and its check compares every macro; item 1 makes rows only for measured
+  it adds something only when libstdc++'s own `<cstdlib>` was read (2139), the headers take less from `<stddef.h>` (2126) add nothing where the platform's was not read (2141) and keep the functions' types (2144), and its check compares every macro; item 1 makes rows only for measured
   versions (2133); item 3 accepts only an answer that is a row of the table (2132); item 5 refuses a unit that reads two
   libraries (2134); item 6 measures its list of switches (2136); item 7 speaks of macros (2032) and keeps
   `library_class_in`; item 8 keeps a check of the macros (2135); item 10 is new (2127).
@@ -76,35 +76,85 @@ and a success line that names it.
    *Stated:* the compiler is asked without the build's own options and in cerastes's environment; what a build adds
    (`-stdlib=`, `--gcc-install-dir=`, `-isystem`, `-I`, `CPLUS_INCLUDE_PATH`) is not seen.
 4. **The search order does not change; vlibc changes so that every route ends in the shim and adds nothing.**
-   (a) *(2131)* The shim directory gets `cstdlib` with exactly these directive lines:
-   `#include_next <cstdlib>`; `#ifndef VLIBC_CSTDLIB`; `#define VLIBC_CSTDLIB`; `#ifdef _GLIBCXX_INCLUDE_NEXT_C_HEADERS`;
-   `#include <stdlib.h>`; `#else`; `#define _GLIBCXX_INCLUDE_NEXT_C_HEADERS`; `#include <stdlib.h>`; `#undef
-   _GLIBCXX_INCLUDE_NEXT_C_HEADERS`; `#endif`; `#endif`.
-   The library's header is forwarded to before the guard, as in (b): a program that defines `VLIBC_CSTDLIB` still reads
-   the library's `<cstdlib>` and loses only the contracts. The macro is libstdc++'s own, by which its `<cstdlib>` passes
-   through its `stdlib.h` wrapper: that `<cstdlib>` says `#include_next <stdlib.h>` and so passes a first-placed shim by,
-   and without the macro the forwarder would read the wrapper's `using std::abs;` for a program that wrote only
-   `<cstdlib>` (`sizeof(abs(1L))` 8 here and 4 in the build). The forwarder defines and undefines it only when it is not
-   already defined, so it never undefines what the program or an outer header defined.
+   (a) *(2131, 2139)* The shim directory gets `cstdlib` with exactly these directive lines:
+
+       #ifdef _GLIBCXX_CSTDLIB
+       #include_next <cstdlib>
+       #else
+       #include_next <cstdlib>
+       #if defined(_GLIBCXX_CSTDLIB) && defined(_STDLIB_H)
+       #ifndef VLIBC_CSTDLIB
+       #define VLIBC_CSTDLIB
+       #ifdef _GLIBCXX_INCLUDE_NEXT_C_HEADERS
+       #include <stdlib.h>
+       #else
+       #define _GLIBCXX_INCLUDE_NEXT_C_HEADERS
+       #include <stdlib.h>
+       #undef _GLIBCXX_INCLUDE_NEXT_C_HEADERS
+       #endif
+       #endif
+       #endif
+       #endif
+
+   *The event, not a name:* the shim is read only when libstdc++'s own `<cstdlib>` has just been read, which is when its
+   guard goes from undefined to defined, and when the platform's `<stdlib.h>` has been read (glibc's guard), by it or
+   before it. Then the shim's own read of that header is empty and only the contracts are new. *Both are needed:* a
+   program that undefines `_GLIBCXX_HOSTED` (after `<version>`) sends the library's text into its freestanding branch,
+   which reads no `<stdlib.h>`, and without the second test a wrong program verified. (The library's own test of that
+   macro cannot stand here: it reaches `__STDC_HOSTED__`, which no verified file may read, 0011 item 4.) A program that defines the guard itself gets what its
+   build gets: nothing. (As first filed the shim was read in every case, and with `#define _GLIBCXX_CSTDLIB` or `#define
+   _LIBCPP_CSTDLIB` before `<cstdlib>` a wrong program verified. A test of a name such as `EXIT_FAILURE` in its place
+   passes a program that defines that name too.) Under libc++ the forwarder adds nothing and need not: libc++'s
+   `<cstdlib>` includes `<stdlib.h>` by name and so reaches the shim.
+   A program that defines `VLIBC_CSTDLIB` still reads the library's `<cstdlib>` and loses only the contracts. The macro
+   `_GLIBCXX_INCLUDE_NEXT_C_HEADERS` is libstdc++'s own, by which its `<cstdlib>` passes through its `stdlib.h` wrapper:
+   that `<cstdlib>` says `#include_next <stdlib.h>` and so passes a first-placed shim by, and without the macro the
+   forwarder would read the wrapper's `using std::abs;` for a program that wrote only `<cstdlib>` (`sizeof(abs(1L))` 8
+   here and 4 in the build). The forwarder defines and undefines it only when it is not already defined, so it never
+   undefines what the program or an outer header defined.
    (b) `stdlib.h` and `string.h` of the shim do their `#include_next` before their guard, so that a later `<stdlib.h>`
    still reaches the library's wrapper. *This also closes an older hole:* a guard of vlibc's that the program defined
    (`#define VLIBC_STDLIB_H` before `<stdlib.h>`) used to cut the platform's header off for cerastes alone, and `#ifdef
    EXIT_FAILURE` verified the wrong arm; it now gives the platform's header and no contract.
-   (c) *(2126; unsound and older, found by Step 0)* The shim takes from `<stddef.h>` only what it needs: `#define
-   __need_size_t` and `#define __need_NULL` before the include, as glibc's own `<stdlib.h>` does. Until this row it
-   included the whole header, so behind a bare `<stdlib.h>` or `<string.h>` the macro `offsetof` (in C23 `unreachable`
-   too) existed for cerastes and for no compiler, and `#ifdef offsetof` verified the arm that no build takes. *Not closed,
-   stated (question 2130):* under a platform guard that the program defined itself (`#define _STRING_H`, a reserved name),
-   `NULL` and `size_t` come from the shim alone.
+   (c) *(2126, 2146; unsound and older)* The shim defines no public macro and leaves none of its own behind but its guards. It takes `size_t` alone from
+   `<stddef.h>` (`#define __need_size_t` before the include, as glibc's own `<stdlib.h>` does), and its contracts say
+   `nullptr`. Until this row it included the whole header, so behind a bare `<stdlib.h>` or `<string.h>` the macro
+   `offsetof` (in C23 `unreachable` too) existed for cerastes and for no compiler, and `#ifdef offsetof` verified the arm
+   that no build takes; and it defined `NULL` again for a program that had taken it away with `#pragma pop_macro`.
+   (d) *(2141)* Each of the two headers adds its part (the lines of (c), `<cerastes.h>`, the declarations) only where the
+   platform's header has really been read: `_STDLIB_H` or `_STRING_H` is defined, glibc's guards, or on macOS
+   (`__APPLE__`) the SDK's `_STDLIB_H_`, `_STRING_H_`; the header's own guard is defined only there. Until this row
+   the declarations stood in any case, so a program that made the library's wrapper pass the platform's header by (a
+   `#define` of the wrapper's guard, an `#undef` of `_GLIBCXX_HOSTED`) had `malloc`, `labs`, `NULL` for cerastes alone, and a
+   program with a `labs` of its own verified with the wrong overload.
+   (e) *(2144; unsound and older, found by Audit P)* **A declaration of the shim's gives the function the type that the
+   platform gave it.** In C++ it says `noexcept` on GNU/Linux (`__gnu_linux__`, whose `#undef` cerastes refuses): glibc
+   declares all 17 functions so. Elsewhere it says nothing (the macOS SDK declares none). It does so by a helper macro; the
+   header saves and restores a program's macro of that name and of the name `noexcept`. Without it the merged type lost
+   glibc's `noexcept`, which is part of a function's type in C++: an overload over `long (*)(long) noexcept` was not
+   chosen, in a program with nothing unusual in it. The driver suppresses the front end's warning #541, which a program's
+   own declaration without `noexcept` then gets (2147; the compilers are silent).
+   *Not closed, stated (question 2148):* a program that defines or undefines a reserved name of `<stddef.h>`'s (`#define
+   __need_NULL`, `#undef _SIZE_T`) before it includes the header has it changed by the shim's read of `<stddef.h>`, and
+   can get `NULL` from it. *Refused, though the compilers take it:* a program's own
+   declaration of one of the `<stdlib.h>` functions between a library header that declares it and `<cstdlib>` (#536). The
+   lasting way is that vlibc's headers declare the standard functions again for cerastes alone, and need no
+   `<stddef.h>`; a vlibc session's.
+   *Not closed, stated until session 2 (question 2145; unsound and older, found by Audit P):* vlibc's own names
+   (`vlibc_malloc`, `vlibc_abs`, ...) stand behind a bare `<stdlib.h>` for cerastes alone and are not reserved names of
+   C. A program that has an overload of one (`int vlibc_abs(long)`) without including a `<vlibc/...>` header itself can be
+   verified with vlibc's function in its place. Item 10's recognition of the program's own include closes it.
+   *Not closed, stated (question 2130):* a program that defines the platform's own guard itself (`#define _STRING_H`, a
+   reserved name) has the shim's part and its build does not.
    **The property, kept by a check in `check.sh`** (`scripts/shim_fingerprint.py`): after each way of including the header
    cerastes sees what g++ and clang see with only `-I <vlibc>/include`, plus the contracts. The check compares three
-   things, in C23 and C++20, over every row of the table: (i) the fingerprint of overloads and guards, front end against
-   g++ and clang; (ii) every macro, reserved names included, of the front end with vlibc's directories against the front
+   things, in C23 and C++20, over every row of the table: (i) the fingerprint of overloads, guards and the types of every
+   function that the shim declares again (their `noexcept` too), front end against g++ and clang; (ii) every macro, reserved names included, of the front end with vlibc's directories against the front
    end without them: a name on one side only, or with another text, is red unless the script lists it with its reason
    (vlibc's guards, the names of `<cerastes.h>`); (iii) the public macros of the front end against both compilers, in both
    directions (listed: `linux`, `unix`, and what item 7 lists). Forms: each header alone and in pairs; a later
-   `<stddef.h>`; each guard of vlibc defined first; the pass-through macro defined first; each platform guard defined
-   first.
+   `<stddef.h>`; each guard of vlibc defined first; the pass-through macro defined first; each guard of the platform's and
+   of the C++ library's headers defined first; two of these at once, and one of them with `EXIT_FAILURE`.
    `scripts/vlibc_contracts.py` and `scripts/check_vlibc_headers.sh` admit the file `cstdlib`, and the two lines of (c),
    by their exact text and not by name alone. Not covered, fail closed: a header that reaches the C header by
    `#include_next` without `<cstdlib>` (libstdc++'s `bits/std_abs.h`, from `<cmath>`): no contract until the program
@@ -176,6 +226,9 @@ and a success line that names it.
      expressions, libstdc++ does not:** `std::wstring_view(L"a") < std::wstring_view(L"\xffffffff")` is true for the front
      end and false for clang over libc++ 21 (34 of 948 probed rows, all of this kind); every way tried to bring such a
      value into verified code is refused by record 0084;
+   - what a compiler's own headers declare: cerastes reads clang's `<stddef.h>` over libstdc++ too, and g++'s declares
+     `::nullptr_t` at global scope, clang's does not (a program with a `nullptr_t` of its own behind a using-directive has
+     another type in a g++ build; Audit P, F7);
    - a macro that a compiler's features decide (group F's compiler part: `__cpp_lib_modules`,
      `__cpp_lib_is_layout_compatible`, `__cpp_lib_is_pointer_interconvertible` today; M8).
 8. **Texts that become false are corrected with the switch:** `config_macros.cpp`'s "cerastes reads libc++, and a build
@@ -202,8 +255,9 @@ and a success line that names it.
    and a program's own function called `CERASTES_CHECK`.)
    *Not refused:* a read after an `#include` line, in a verified file of the program and processed by the front end, by
    which the build reads the defining file too: for a name of `<cerastes.h>`, a line naming `<cerastes.h>` or a
-   `<vlibc/...>` header; for a guard of vlibc, a line naming that header as `<vlibc/...>`. A bare `<stdlib.h>`,
-   `<string.h>` or `<cstdlib>` is no such line. The line counts whether or not the front end read the file again
+   `<vlibc/...>` header but `<vlibc/cstdlib>`; for a guard of vlibc, a line naming that header as `<vlibc/...>`. A bare
+   `<stdlib.h>`, `<string.h>` or `<cstdlib>` is no such line, and neither is `<vlibc/cstdlib>`: in a build with only
+   `-I <vlibc>/include` its `#include <stdlib.h>` finds the platform's header (Audit P, F4). The line counts whether or not the front end read the file again
    (`#include <stdlib.h>` and then `#include <cerastes.h>` is nearly every test, and the second leaves no file record).
    `__CERASTES__` stays the name to test. Built in session 2, with item 8's edit of the same file; a flip of a test is a
    question to the owner. 0011 item 4's "Not on the list, on purpose" is amended for these names.

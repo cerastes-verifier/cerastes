@@ -500,6 +500,7 @@ sys.exit(0)
         "scripts/check_edg_config.sh",
         "scripts/check_edg_options.sh",
         "scripts/check_vlibc_headers.sh",
+        "python3 scripts/shim_fingerprint.py --all",
         "python3 scripts/run_selftests.py [E2E=1]",
         "python3 scripts/run_tests.py --pr-base={base} [E2E=1]",
         "python3 scripts/lint_viper.py [E2E=1]",

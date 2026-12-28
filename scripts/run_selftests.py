@@ -66,6 +66,7 @@ SUITES = (
     "test_run_contracts",
     "test_ci_rerun",
     "test_run_selftests",
+    "test_shim_fingerprint",
 )
 
 # (suite, class) -> N: the class is cut into N units, so that no one class sets the length of the whole run.  These are the

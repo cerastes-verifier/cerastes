@@ -82,7 +82,8 @@ Three facts from this session's planning (the surveys behind the plan; P71 confi
 ## Decision
 
 *Items 2 to 4 are amended by record 0083 item 4 (the C++ library row, part P): the shim directory holds `cstdlib` too, the
-headers do their `#include_next` before their guard and take only `size_t` and `NULL` from `<stddef.h>`.*
+headers do their `#include_next` before their guard, add their part only where the platform's header was read, take only
+`size_t` from `<stddef.h>`, say `nullptr` in the contracts, and in C++ keep the platform's exception specification.*
 
 1. **The pin.** `third_party/vlibc` is a git submodule, URL `https://github.com/cerastes-verifier/vlibc.git`, pinned to
    `5962865`; record 0001 lists it beside the EDG fork and Silicon. `scripts/vlibc_tree.py check` is its guard (run by
@@ -136,7 +137,8 @@ headers do their `#include_next` before their guard and take only `size_t` and `
      incompatible with previous function"), which glibc's `__THROW` (`noexcept(true)`) declarations give vlibc's
      redeclarations without `noexcept` (P71, Linux). GCC 16 and Clang 21 accept them silently (vlibc's CI, `-Werror`),
      cerastes models no exceptions (a `noexcept` expression is rejected), and the exception specification EDG then keeps
-     is item 10's M7 entry.
+     is item 10's M7 entry. *(Since record 0083 item 4 (e): vlibc's declarations say `noexcept` on GNU/Linux, so the check needs
+     no suppression for the pinned headers, and the driver suppresses #541 for a program's own declarations.)*
 4. **Trust** (replaces 0015 item 5's table; amends 0011 items 5–6). A routine without a body is **trusted from vlibc**
    when all of these hold; it is fail closed otherwise:
    - every `requires`/`ensures` attribute of the routine is written (its `position`, the macro's use, N1) in a library
