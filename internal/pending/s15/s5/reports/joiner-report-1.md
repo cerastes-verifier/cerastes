@@ -24,3 +24,18 @@ Tests: 50 chosen (30 theirs, 20 ours) x modes: 213 passed, 2 failed (the flip). 
 ## For the merge commit
 The merge of 155d4237e9 as in J (index still `UU` for `src/viper/selftest.cpp`, `scripts/test_lint_viper.py`: resolved in the tree, no markers) plus: encode.cpp, check.cpp, selftest_cases114.inc, encoding.md, the 3 new tests.
 NOT run: merged lint over the whole tree (12 new files only: clean), lint suites, doc build, full tests. Counsel calls: none. My processes: none left. Proof: S/joiner/proof, cmp-{vpr,st,rej}.txt.
+
+## Addendum (question 1550, Audit J's pairs, lint, suites, docs)
+- Flip done: `forall_member_reject_forms.c` line 1 is `rejected cerastes-unsupported_annotation @ L42`, Pins words added; both modes pass [R].
+- 13 tests added from Audit J's pairs: `tests/memory/const_mem_forall_{leaf,bodyless,bodyless_reads,loop,loop_param,types}.c` and 7 `_wrong` in `negative/` (the heap one `c-only`). All pass; `const_mem_forall_*` + forms pin: 29 Viper files lint clean; `--check-headers` 16,061 ok [R]. Fixes of mine: a marker line, a `c-only` line, two files split for the 90 s limit, `loop_param` lost its `pure` call (96 s -> 19 s); the longest at load 50-75 was 84 s [R: S/joiner/audit-tests{,2}/times.txt].
+- GAP, ours (not the join): the lint refuses right Viper for a global with a `const` member AND an array member lent by a function whose head has no word (`S/joiner/probes/gcall.c`; reproduces with frozen m5 + W's lint). The `glo`/`ng` part is cut from the two bodyless tests (orchestrator: noted for session 6).
+- Lint files: J's four equal `git merge-file` of ours (w1 holds LINT8's final sha256s) with M4.5e3's; one append point (markers) [R].
+- Merged lint: joined Viper 19,342 files clean; self-test 6,126 files clean but the expected "no MANIFEST" line [R].
+- `build_docs`, `check_doc_examples` (and `--html`), `--check-headers`, `check_parts verify`: rc 0 [R].
+- Suites, 8 shards: `test_lint_mutate` 233, 0 failures. `test_lint_viper` 3,563: one failure, from the test: `PartESarrGlobalTests...the_contract_length_facts_of_a_global...` called `block_row_problem` with `_ELEM_ARRAYS` left set by `PartECellAtomLeafCountTests.test_the_conjunct_must_be...` (both base tests; same two-test failure on unmerged 741cdcf216). Repaired in J: it sets and restores all six type tables. Class 12/12, pair OK; shard 0 rerun 446 ran, 0 failures [R]. `run_selftests.py` runs each class in its own process, so the full check did not meet it.
+- Your question, can the rule be fooled in a real run: every unit reloads all type tables before its rules (`_load_tables`, also after an exception; `_ONLY_ALLOC` reset in `finally`; `_ENTRY_*` read only after set) [R: S/joiner/lintmerge/reach.py]. One exception in base code: `_allocation_variants` runs before that load and reaches `range_lens_members`, which reads the PREVIOUS file's `_ELEM_ARRAYS`, `_MATRIX_PAIRS`, `_SCALAR_ARRAY_COUNTS` [R: reach2.py]. It only groups structure types into variants: by reading, fail-closed [I]. Not changed; worth a row.
+
+## For the merge commit: J against `git merge-tree 741cdcf216 155d4237e9` (tree d4b045b0c4) [R]
+- TAKE J's: `src/backend/encode.cpp`, `src/vir/check.cpp`, `src/viper/selftest_cases114.inc`, `src/viper/selftest.cpp` (markers removed), `scripts/test_lint_viper.py` (markers removed + the test repair), `internal/encoding.md`, `tests/memory/negative/forall_member_reject_forms.c`, the 16 new `tests/memory/**/const_mem_*forall*` files.
+- TAKE the merge-tree's (J is stale there, built on w1; J equals merge(w1, theirs)): `internal/decisions/0078-const-objects.md`, `internal/notes/m4.8.md`, `internal/questions.md`, `plan.md`, `internal/pending/s15/s5/**` (absent in J).
+- Nothing else differs.

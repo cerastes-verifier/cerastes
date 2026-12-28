@@ -1,0 +1,7 @@
+files 12252 as their owner: base 11894, m4.5e3 206, m5 140 | not so: 12
+  not base's (absent there): const_mem_apply_local [2]
+  not base's (absent there): const_mem_apply_local_wrong [2]
+  not base's (absent there): const_mem_forall_local [2]
+  not base's (absent there): const_mem_forall_local_loop [2]
+  not base's (absent there): const_mem_forall_local_loop_wrong [2]
+  not base's (absent there): const_mem_forall_local_wrong [2]
