@@ -71,7 +71,9 @@ positive integer is a usage error), and 8, or the number of CPUs when that is
 smaller, when the variable is unset.
 
 The default paths are ``tests`` and ``doc/modules/ROOT/examples``: every
-test with a ``// expect: golden`` header, in each of its modes.  A path may be
+test with a ``// expect: golden`` header, in each of its modes.  A test with a golden of one C++ library
+(``<test>.libc++.golden``, ``<test>.libstdc++.golden``; decision 0083 item 9) is checked under each library this host
+has, with ``--stdlib=``; a golden of a library it lacks is named as skipped.  A path may be
 a golden, a source file or a directory.  ``-v`` lists every golden with its
 counts and the notes.
 
@@ -1910,21 +1912,39 @@ def read_header(text: str) -> Tuple[bool, List[str]]:
     return golden, modes
 
 
-def golden_file(source: Path, mode: str, modes: List[str]) -> Path:
-    if len(modes) == 1:
-        return source.with_name(source.name + ".golden")
-    return source.with_name(f"{source.name}.{mode}.golden")
+def golden_runs(source: Path, mode: str, modes: List[str], installed: List[str],
+                skipped: List[str]) -> List[Tuple[Path, Optional[str]]]:
+    """(golden, library) of every run that checks a golden of ``source`` in ``mode`` (record 0083 item 9, as the harness reads
+    them: ``run_tests.golden_read_path``).  A test with no golden of one library is checked once, with the default library
+    (``None``); one with such a golden is checked under each C++ library of this host, each against the file that library's
+    run reads.  A library the host does not have is named in ``skipped``, and its golden is not checked here."""
+    shared = rt.golden_path(source, mode, modes)
+    families = [f for f in rt.LIBRARY_FAMILIES if mode == "c++20"
+                and rt.library_golden_path(source, mode, modes, f).is_file()]
+    if not families:
+        return [(shared, None)]
+    runs: List[Tuple[Path, Optional[str]]] = []
+    for family in rt.LIBRARY_FAMILIES:
+        if family in installed:
+            runs.append((rt.golden_read_path(source, mode, modes, family), family))
+        elif family in families:
+            skipped.append(f"{os.path.relpath(rt.library_golden_path(source, mode, modes, family), ROOT)}: "
+                           f"{family} is not installed here: not checked")
+    if not runs:
+        raise OracleError(f"{os.path.relpath(source, ROOT)} [{mode}]: no C++ library of its goldens is installed "
+                          "(build/env.sh; run scripts/bootstrap.sh)")
+    return runs
 
 
-def run_il_display(source: Path, mode: str, cache: Optional[Path] = None) -> str:
-    """Run the cerastes front end with --il_display on ``source``."""
+def run_il_display(source: Path, mode: str, cache: Optional[Path] = None, library: Optional[str] = None) -> str:
+    """Run the cerastes front end with --il_display on ``source``; ``library`` is the C++ library it reads (None: the default)."""
     rel = os.path.relpath(source, ROOT)
     cpath = None
     if cache is not None:
-        cpath = cache / (rel.replace("/", "__") + "." + mode + ".il")
+        cpath = cache / (rel.replace("/", "__") + "." + mode + ("" if library is None else "." + library) + ".il")
         if cpath.is_file():
             return cpath.read_text(errors="replace")
-    cmd = [str(FE_SCRIPT), MODE_OPTIONS[mode], "--il_display", rel]
+    cmd = [str(FE_SCRIPT), MODE_OPTIONS[mode], *rt.stdlib_args(mode, library), "--il_display", rel]
     try:
         p = subprocess.run(cmd, cwd=ROOT, capture_output=True, timeout=FE_TIMEOUT_S)
     except subprocess.TimeoutExpired:
@@ -1944,9 +1964,14 @@ class Job:
     source: Path
     mode: str
     golden: Path
+    library: Optional[str] = None  # the C++ library the front end reads; None: the default
 
 
-def discover(paths: List[str]) -> List[Job]:
+# the goldens that the last discover() left unchecked, each with its reason: main() prints them
+skipped_goldens: List[str] = []
+
+
+def discover(paths: List[str], env: Optional[Dict[str, str]] = None, skipped: Optional[List[str]] = None) -> List[Job]:
     files: List[Path] = []
     for p in paths:
         pp = Path(p)
@@ -1959,7 +1984,8 @@ def discover(paths: List[str]) -> List[Job]:
         elif pp.suffix == ".golden":
             # <src>.golden or <src>.<mode>.golden
             stem = pp.name[: -len(".golden")]
-            m = re.match(r"^(.*\.(?:c|cpp))(?:\.(c\+\+20|c23))?$", stem)
+            # <src>[.<mode>][.<library>].golden
+            m = re.match(r"^(.*\.(?:c|cpp))(?:\.(?:c\+\+20|c23))?(?:\.(?:libc\+\+|libstdc\+\+))?$", stem)
             if not m:
                 raise OracleError(f"{p}: not a golden file name")
             files.append(pp.with_name(m.group(1)))
@@ -1967,6 +1993,11 @@ def discover(paths: List[str]) -> List[Job]:
             files.append(pp)
         else:
             raise OracleError(f"{p}: no such file or directory")
+    env = rt.load_env() if env is None else env
+    installed = [f for f in rt.LIBRARY_FAMILIES if f in rt.installed_libraries(env)]
+    if skipped is None:
+        del skipped_goldens[:]
+        skipped = skipped_goldens
     seen = set()
     jobs: List[Job] = []
     for f in files:
@@ -1979,16 +2010,16 @@ def discover(paths: List[str]) -> List[Job]:
         if not modes:
             modes = ["c23"] if f.suffix == ".c" else ["c++20"]
         for mode in modes:
-            g = golden_file(f, mode, modes)
-            if not g.is_file():
-                raise OracleError(f"{os.path.relpath(f, ROOT)} [{mode}]: golden file {os.path.relpath(g, ROOT)} is missing")
-            jobs.append(Job(f, mode, g))
+            for g, library in golden_runs(f, mode, modes, installed, skipped):
+                if not g.is_file():
+                    raise OracleError(f"{os.path.relpath(f, ROOT)} [{mode}]: golden file {os.path.relpath(g, ROOT)} is missing")
+                jobs.append(Job(f, mode, g, library))
     return jobs
 
 
 def check_job(job: Job, cache: Optional[Path] = None) -> Tuple[Job, Optional[Report], Optional[str]]:
     try:
-        il = run_il_display(job.source, job.mode, cache)
+        il = run_il_display(job.source, job.mode, cache, job.library)
         rep = analyse(job.golden.read_text(errors="replace"), il, job.source.read_text(errors="replace"))
         return job, rep, None
     except OracleError as e:
@@ -2010,6 +2041,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"walker_oracle: {e}", file=sys.stderr)
             return 2
     t0 = time.time()
+    del skipped_goldens[:]
     try:
         jobs = discover(args.paths or list(DEFAULT_PATHS))
     except OracleError as e:
@@ -2027,7 +2059,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     by_cat: collections.Counter = collections.Counter()
     unv_total: collections.Counter = collections.Counter()
     for job, rep, err in results:
-        name = f"{os.path.relpath(job.source, ROOT)} [{job.mode}]"
+        name = f"{os.path.relpath(job.source, ROOT)} [{job.mode}{'' if job.library is None else ', ' + job.library}]"
         if err is not None:
             bad += 1
             print(f"FAIL {name}: {err}")
@@ -2052,6 +2084,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             for n in rep.notes:
                 print("  note: " + n)
     dt = time.time() - t0
+    for note in skipped_goldens:
+        print("skipped: " + note)
     unv = ", ".join(f"{k}={v}" for k, v in sorted(unv_total.items())) or "none"
     if args.verbose:
         print("checked by category: " + ", ".join(f"{k}={v}" for k, v in sorted(by_cat.items())))

@@ -182,7 +182,10 @@ and a success line that names it.
    under `/usr/include`, a system directory of every row, so "a system file" is no test: Audit T1, F3). Two values of the option can
    name one installation (`libstdc++` and `libstdc++-16`): rows with the same directories are one row here. The refusal's tag is
    `other_cxx_library_read`. A unit that read a file of the library and in which no such file defined the version macro (a header that
-   includes none of the library's configuration) prints the row's version unchecked; `scripts/stdlib_macros.py` shows that every standard header of every row
+   includes none of the library's configuration) prints the row's version unchecked. **Before the front end runs in C++, every directory of the chosen row must exist and its first must
+   hold `cstddef`** (Audit W1, finding 2): else the run is a tool failure, exit status 3, that says which directory is missing and to run
+   `scripts/bootstrap.sh`. (The front end passes a missing directory by, and glibc's `<stdlib.h>` was then read without libstdc++'s
+   wrapper: another overload of `abs`, and no library named.) `scripts/stdlib_macros.py` shows that every standard header of every row
    defines the macro, so only a unit that names an internal header alone is unchecked. *Stated:* a GCC installation without a row
    (item 1) has no directories in the table, so a file of it that a program names by its path is read as a system file, by cerastes and
    by the build alike, and the line then names the chosen library only.
@@ -215,7 +218,10 @@ and a success line that names it.
      **A differing value is red.** The script may list one as known only when its expression is a library call that the
      front end folds, by its text and the bug's number; a size, an alignment, a type or an enumerator has no such list; a
      listed one that agrees again is red. The nine ways tried to bring such a value into verified code, all refused by
-     0084, are must-fail tests tied to libc++;
+     0084, are must-fail tests tied to libc++. *(Audit W1, finding 4: a tenth way verifies, older and not the library's alone:
+     `decltype(std::conditional_t<(COND), int, long>{})`, where COND is a value that the library computes, picks an overload by
+     its type: `internal/pending/cxx-library/s2/audit-w1/` `sl3b`, `wv`, `sz`. Of `T{}` with an empty list the front end keeps no name.
+     Half B closes it in record 0084 C7 (v), in a commit of the same day; open in a tree without that commit);*
    - *macros* (question 2032): `LC_ALL` and its kin are what the build's own headers define, because they are the same
      headers. Measured by session 1's Step 0 for every top-level standard header alone, over libstdc++ 16, 15 and 14 and
      libc++ 21: over one library the front end's public macros differ from clang's by `linux`, `unix` and
@@ -242,8 +248,10 @@ and a success line that names it.
      them.** Known at the pin `27b2162025`: `__builtin_wmemcmp`, `__builtin_wcscmp` and `__builtin_wcsncmp` compare
      `wchar_t` as unsigned (EDG bug 0043). **libc++ reaches it in constant
      expressions, libstdc++ does not:** `std::wstring_view(L"a") < std::wstring_view(L"\xffffffff")` is true for the front
-     end and false for clang over libc++ 21 (34 of 948 probed rows, all of this kind); every way tried to bring such a
-     value into verified code is refused by record 0084;
+     end and false for clang over libc++ 21 (34 of 948 probed rows, all of this kind); nine of the ten ways
+     tried to bring such a value into verified code are refused by record 0084, and one is open (above);
+   - what glibc declares for GCC alone: the overloads of `wcschr` and four more (refused by name), of `index` and `rindex` (0011,
+     session 2's amendment, (5));
    - what a compiler's own headers declare: cerastes reads clang's `<stddef.h>` over libstdc++ too, and g++'s declares
      `::nullptr_t` at global scope, clang's does not (a program with a `nullptr_t` of its own behind a using-directive has
      another type in a g++ build; Audit P, F7);
@@ -282,9 +290,10 @@ and a success line that names it.
    **Rule.** *A file of the program whose own text reads such a name is refused (`verifier_header_name`, at the token) unless the
    build reads F before that place.* "Reads" is 0011 item 4's, **and here a write is a read too**: the name as an identifier anywhere,
    the macro name of a `#define` or `#undef` included, in a skipped group too, with its routes for a formed name, an expansion record and
-   a command-line body (which has no place and is refused whatever the program includes). Between the front end's reading of F and the
+   a command-line body (which has no place: it is refused unless the program has, anywhere in the unit, a line by which the build reads F). Between the front end's reading of F and the
    program's own include, `#undef CERASTES_ENSURES` takes from cerastes what the build's include then defines, and `#define CERASTES_H`
-   makes the build's include empty.
+   makes the build's include empty. **So is a name in a `#pragma push_macro("N")` or `pop_macro("N")`** *(as built)*: a `pop_macro` after the
+   program's include undid it here and not in the build, and the wrong arm verified.
    **"The build reads F before that place"** means: an `#include` line that names F, in a file of the program, that the front end
    processed (did not skip), stands before the token in the order of translation. A line that names F is, by its `<...>` form,
    `<cerastes.h>` for `<cerastes.h>`; `<vlibc/stdlib.h>` or `<vlibc/string.h>` for that header and for `<cerastes.h>`, which each of
@@ -299,7 +308,8 @@ and a success line that names it.
    *The line counts whether or not the front end opened F again* (`#include <stdlib.h>` and then `#include <cerastes.h>` is nearly
    every test, and the second leaves no file record). *That it was processed is shown, never assumed.* The definition is the front end's
    own listing (`pragma_gate.h`), which marks each line live or skipped: live in the listings of both readings. Three shortcuts save that
-   run, and each may only say "processed" where the listing would (a self-test compares them with it): a file record of the line; the
+   run, and each may only say "processed" where the listing would (a self-test compares them with it, by the hook `include_evidence`; *as
+   built* only the second is used, the listing decides the rest): a file record of the line; the
    line's place outside every conditional group of a file that was opened; a macro definition of which the front end holds its own record,
    matched by its sequence number, where the innermost conditional group of the `#define` line and of the `#include` line is the same
    arm. A line for which none of these speaks does not count. **The evidence is of one reading of the line, and the line counts from that
@@ -312,7 +322,8 @@ and a success line that names it.
    of the program, whatever it holds (an empty one, `inline`, `namespace cerastes::x`), an alias or a using-directive that names it, a
    using-declaration of a member, and a declaration by a qualified name. Without one of these the build has no namespace of that name: a
    qualified name in code is an error there and no argument's type brings the namespace into a lookup, so a member's name needs no rule.
-   A form that the IL does not show with its place is read from the text: the token `cerastes` outside `[[ ]]`.
+   *As built, one test for all of these:* the token `cerastes` outside `[[ ]]`, anywhere in the text of a file of the program (a local
+   variable of that name is refused too, fail closed).
    *Reported* after the configuration macros (0011 item 4), and only when nothing else was: a program that is refused for another
    reason keeps that error alone. `__CERASTES__` stays the name to test. vlibc's headers and vlibc's own sources are no files of the
    program for this rule.
@@ -325,6 +336,22 @@ and a success line that names it.
    include and changes the declarations that the build then reads (`#define size_t unsigned char` before `<vlibc/stdlib.h>`): gcc and
    clang refuse each program tried, in C and C++, because every type word of vlibc's own declarations stands in its declaration of a
    standard function too, which then conflicts with the platform's. A change of vlibc's headers that ends this ends the argument.
+   *What this closes of question 2130* (a program that defines the platform's own guard before the header): a name counts as the
+   platform's only where the platform's headers declare or define it in this unit, so behind `#define _STDLIB_H` the names `labs`,
+   `malloc`, `strlen`, `NULL`, `EXIT_FAILURE` are the shim's and refused (question 2152). *Left:* in C such a program has `size_t` for
+   cerastes alone; no wrong program was found (the build has no such type and does not compile).
+   **What the first commit of this rule does not close** *(Audit W2a; each a wrong program that verifies, all older than the rule, none opened
+   by it; programs: `internal/pending/cxx-library/s2/audit-w2a/`)*: (a) a `<vlibc/...>` line that brings nothing in the build, because the
+   platform's or the library's header was read before (`#include <string>`, `#include <vlibc/cstdlib>`, `#ifdef VLIBC_CSTDLIB`), or a
+   reserved guard was defined or taken away around it; (b) a name of the platform's that the build declares only later; (c) `namespace
+   cerastes` inside the arguments of a macro that also gets a `[[`; (d) a name that is pasted, where the same pieces stand elsewhere too;
+   (e) in C++ two types of `<cerastes.h>`'s (`cerastes_seq_tag_`, `cerastes_seq_any_`); (f) a macro of the command line whose body holds
+   a name, read by a system header above the program's own include; (g) *no unusual name needed (counsel; `counsel-2/n5v.cpp`, `n6v.c`):* one of
+   vlibc's headers included inside a namespace or a block of the program's, behind a bare `<stdlib.h>`: the build declares `labs` there,
+   cerastes read it at global scope before, and a call picks another function. To (a) belongs, too, a file that only the build opens. **A list of the ways a name can arrive grew in every
+   read of this rule** (the advisor's, the builder's, this audit's), which is the sign of question 2140: two results are to be compared
+   instead. *Next commit of this session:* the program is preprocessed once more as the build has it, without vlibc's shim directory, and
+   the two are compared (question 2156); the rule above stays in front of the comparison.
    **A flip of an existing test is a question to the owner.**
 11. **What part W found that a compiler reads otherwise** *(2142, 2149, the owner's (a); 2137, by the 15-minute rule)*: `#include_next` in
    the program's own files, a function of the platform's declared again with another exception specification, and four feature-test
@@ -346,8 +373,8 @@ the command line is a row of the driver's self-test. Beside the plan's lists, fo
   another row read by its path; `-I` of a library directory;
 - item 10 (part W), must fail: `"stdlib.h"` between quotes and through a macro; `#undef CERASTES_ENSURES`, `#define CERASTES_H` and
   `#define VLIBC_STDLIB_H` between the shim and the program's include; the guard defined before `<string.h>`; a header without a guard
-  opened twice, its include live the second time only; each way of reading a name; an own `vlibc_abs`; `decltype(vlibc_abs(t))` in a
-  template; each form of the namespace. Must verify: `#include <stdlib.h>` and then `#include <cerastes.h>`, first of all; a guarded
+  opened twice, its include live the second time only; each way of reading a name; an own `vlibc_abs`; `decltype(vlibc_abs(1))` (in a
+  template it is refused earlier, until M5); each form of the namespace. Must verify: `#include <stdlib.h>` and then `#include <cerastes.h>`, first of all; a guarded
   header of the program's that holds the include; the three tests that session 1's draft of 2145 flipped;
 - item 11 (0011, session 2's amendment): (1) in each spelling and in a skipped group, a comment and a literal that only look like it
   accepted; (2) both directions, `namespace my { extern "C" ... }`, the same specification accepted; (3) each of the four names.
@@ -357,4 +384,6 @@ the command line is a row of the driver's self-test. Beside the plan's lists, fo
 - **M5 may verify a program over library classes from session 3's commit on.**
 - The result of a run depends on what is installed: the same command can name libstdc++ 16 on one machine and 14 on
   another. The success line says which; a test that needs a version says so by its tie.
-- A library upgrade changes the table: bootstrap again. The version check of item 5 catches a table that is out of date.
+- A library upgrade changes the table: bootstrap again. Item 5 catches a table that is out of date where the chosen row's directories
+  are gone or hold another version. *Stated:* a newer GCC that is installed beside it is not seen until bootstrap runs again: the build
+  then reads the newer library, and the line names the older one.

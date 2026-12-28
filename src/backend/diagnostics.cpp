@@ -297,6 +297,11 @@ std::string rendered_error(Diag d, const DiagPos& at, const std::vector<std::str
     return render(Entry {d, at, substitute(template_of(d), args), std::string()});
 }
 
+std::string rendered_text_error(Diag d, const DiagPos& at, const std::string& message)
+{
+    return render(Entry {d, at, message, std::string()});
+}
+
 size_t reported_count()
 {
     return entries().size();

@@ -137,6 +137,11 @@ def main(argv: list[str] | None = None) -> int:
                                       or (problem := rt.edg_stamp_problem()) is not None):
             raise rt.UsageError(problem)
         tests = select(args.only or [])
+        # a test tied to a C++ library that this host does not have cannot run: named, as run_tests.py names it
+        for f, exp in tests:
+            if (library := rt.unavailable_library(exp, env)) is not None:
+                print(f"SKIP  {rt.rel(f)}: {rt.library_skip_reason(library, env)}")
+        tests = [(f, exp) for f, exp in tests if rt.unavailable_library(exp, env) is None]
         if not tests:
             raise rt.UsageError("no test that keeps Viper is selected")
         out.mkdir(parents=True, exist_ok=True)

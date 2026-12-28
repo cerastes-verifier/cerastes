@@ -820,19 +820,49 @@ declaration outside the program; where those differ among themselves the program
 language linkage of the same name in another namespace declares the same function (after `namespace my { extern "C" void abort(void); }`
 the operator `noexcept` over `my::abort()` is false for g++ and true for clang and the front end).
 *Not refused:* a declaration that says the same as every declaration of the function outside the program. A function that only the
-program declares has the program's type for every reader, but not one answer under the operator `noexcept`: g++ and clang know `abs`,
+program declares has, for every reader, the program's `noexcept` in its type (clang alone keeps `__attribute__((noreturn))` in the type of
+a function too, g++ and the front end do not: a type that is chosen by a comparison of two function types then picks another overload.
+*Open, unsound and older:* question 2042; `internal/pending/cxx-library/s2/audit-w3/e2.cpp`. Record 0084 C7 refuses that program for its
+library member under `decltype`, not for this difference, which shows without one; `[[noreturn]]` does not have it, half B's session), but not one answer under the operator `noexcept`: g++ and clang know `abs`,
 `malloc` and their like without a header (`noexcept(abs(1))` is true for them after a program's own `extern "C" int abs(int);`, false for
-the front end). No such program verifies today, in code or in a constant expression: a call in the operand is refused as a side effect
-that is never evaluated (record 0020) unless the function is `pure`, and a `pure` one is refused there as a specification call. **A
-session that lifts either refusal owes this one a rule of its own first** (0084 C6 does not cover it: its reader takes for a library
-function only what a system file declares).
+the front end). *In code, in a bound, a `case` label, an enumerator, a `static_assert`* such an operand is refused today as a side effect
+that is never evaluated (record 0020), or as a specification call where the function is `pure`; **a session that lifts either refusal owes
+this one a rule of its own first** (0084 C6 does not cover it: its reader takes for a library function only what a system file declares).
+*In a declaration's own specifier* nobody judged it: (7).
 
 **(3) Four feature-test macros join the closed list** (question 2137; it narrows the owner's 672 (ii) for these names):
 `__cpp_modules`, which only the front end predefines, and `__cpp_lib_modules`, which libstdc++'s headers define from it (group A);
-`__cpp_lib_is_layout_compatible` and `__cpp_lib_is_pointer_interconvertible`, which g++ alone has (group D). The list has **227 names**
-(A 22, B 46, C 4, D 37, E 11, H 107).
+`__cpp_lib_is_layout_compatible` and `__cpp_lib_is_pointer_interconvertible`, which g++ alone has (group D). *With them, from Audit W1
+(finding 3):* `_GLIBCXX_ASSERTIONS` and `_GLIBCXX_EXTERN_TEMPLATE` (group B): libstdc++'s configuration header defines them by
+`__OPTIMIZE__`, so they follow the build's `-O`. The list has **229 names** (A 22, B 48, C 4, D 37, E 11, H 107).
 
 **(4) The names of cerastes's own headers** leave item 4's "Not on the list, on purpose": record 0083 item 10.
 
-(1) and (2) are reported among the last gates, in a run that has no other report, so that a program refused for another reason keeps
+**(5) Five functions with another type for g++ than for clang over one library** (Audit W1, finding 1; unsound, new with libstdc++ as
+the default). glibc's `<wchar.h>` gives C++ the two overloads of `wcschr`, `wcsrchr`, `wcspbrk`, `wcsstr` and `wmemchr` only for a
+compiler that says it is GCC 4.4 or later: over a `const wchar_t*` g++'s returns `const wchar_t*`, clang's and the front end's
+`wchar_t*`, and an overload chosen by `decltype(std::wcschr(...))` was another function. *Rule:* in C++ a file of the program whose text
+reads one of the five names (as the names of the list are read, but in a `#define` or `#undef` too) is refused, `config_macro_read`,
+with a text that says that it is a function. No such function has a contract, so a call in code was refused before. `index` and `rindex`
+of `<strings.h>` differ in the same way (older; unsound); a token rule would refuse every variable called `index`: closed by record
+0084 C7, which refuses the call of a library function under `decltype`, `sizeof` and in a deduced type.
+
+**(6)** *Open until this session's next commit (questions 2040 and 2154, the owner's (a) to both; unsound, older, C and C++):* macros on
+which gcc, clang and the front end differ, those of the headers that each compiler brings itself and a few `__cpp_*` among them
+(`__cpp_constexpr`), and the spelling of an ordinary macro that a program sees by pasting.
+
+**(7) The operand of a `noexcept(E)` specifier** (question 2155, the owner's (a); C++ only; unsound, older; Audit W2b). The front end
+computes E, the value is part of the function's type, and an overload over a pointer to the function is chosen by it. After `extern "C"
+int abs(int);`, `int foo(const char*) noexcept(noexcept(abs(1)));` is a `noexcept` function for g++ and clang and none here, and a program
+verified whose three binaries read outside an array; `noexcept(__is_same(decltype(&ex), void(*)(int)))` over a `noreturn` function, and a
+value of the library's, did the same (`internal/pending/cxx-library/s2/audit-w2b/`: `ub1`, `ub2`, `nr3`, `nr4`, `z3b`). *Rule:* in a file
+of the program a `noexcept(E)` specifier is refused (`unsupported_expression`, at the specifier) unless E, **after macro replacement**, is
+one literal, `true`, `false` or an integer, under parentheses at most (`#define YES true`, `noexcept(YES)` is accepted; so is a specifier
+that a macro wrote). It is read from the tokens of the annotated reading, not from the IL, which keeps nothing of a type that the front
+end has folded away; so it holds wherever a function's type is written: a declaration, a definition, a typedef, an alias, a parameter, a
+pointer. `noexcept (` is taken for the specifier unless the token before it can only begin an operand: the *operator* after a `)`, `&&`,
+`>`, `}` or a name can be refused too, where nothing else refuses the program (fail closed). System files and vlibc's headers are not
+asked. (`throw()` and a bare `noexcept` have no operand.) No existing test or example changes (25,936 runs).
+
+(1), (2), (5) and (7) are reported among the last gates, in a run that has no other report, so that a program refused for another reason keeps
 its error; an existing test whose outcome changes is a question to the owner.

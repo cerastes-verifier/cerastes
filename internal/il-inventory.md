@@ -10078,3 +10078,18 @@ The fork's branch `cerastes-keep-written`; no upstream commit comes in. What of 
 - **Which declaration wrote that a function does not return:** `does_not_return` stands on the composite routine type only, not on any declaration's `declared_type`. The `_Noreturn` keyword is an element position of kind `epk_noreturn` in `decl_pos_info->extra_positions` of the declaration (the secondary declaration's, or the definition's `source_corresp`); an attribute spelling is an `ak_noreturn` entry of the declaration's attributes; a noreturn typedef of a function type is refused by record 0011 item 7.
 - **C++'s `cerastes::owns(*p)`** passes `reference_to(lvalue_adjust(indirect(p)))`, the two outer nodes compiler-generated.
 - **`cerastes_old(e)` in C** is `*(T *)cerastes_old_(&(e))`: `indirect(cast(call(cerastes_old_, cast_to_const_void_ptr(address_of(e)))))`, the argument's cast compiler-generated.
+
+## The C++ library row, session 2: the library that a unit read (record 0083 item 5)
+
+- **`il_header.macros` keeps every definition of a name**, each with `text` (`#define NAME list`) and `source_corresp.decl_position`; libstdc++ 16's `_GLIBCXX_RELEASE` is `#define _GLIBCXX_RELEASE 16` in `bits/c++config.h`, libc++ 21's `_LIBCPP_VERSION` is `#define _LIBCPP_VERSION 210108` in `__config`: `physical_file` of the position gives the file that made it.
+- **A file a program names by its path** in another library's directory is a file record like any other; its own `#include`s are searched in the chosen list and often fail (`<__config>`), which the front end reports first.
+
+## The C++ library row, session 2: declarations as written, and the front end's listing (decision 0011's amendment, record 0083 item 10)
+
+- **Every declaration of a routine has an `a_src_seq_secondary_decl`** with its own `declared_type` (`il_def.h` 2133 to 2272), also the first one and a block-scope one; a definition's type is `a_routine::declared_type`. The exception specification is `declared_type`'s `a_routine_type_supplement::exception_specification`; `__attribute__((nothrow))` is not in it (`ak_nothrow`), and a deallocation function written without one shows none. In gpp mode a redeclaration of a system header's function replaces the merged type's specification and moves `decl_position` (`decls.c` 9868 to 9888), so neither says what the platform's declaration said. `extern "C"` functions declared in other namespaces are one routine entry.
+- **A later declaration of a function template that is no definition** is a second `a_template` entry (`canonical_template` -> the first) with no secondary declaration and no type.
+- **The raw listing (`--list`)** lists an `#include` line, every physical line of it, before the `L <n> "<file>" 1` that enters the file, so the number of lines an includer has listed at that point is the line of its include; a file entered twice is listed twice; a skipped line is `S`.
+
+## The C++ library row, session 2: what a `noexcept(E)` specifier leaves in the IL
+
+Probed at pin `27b2162025` (`--il_display`). `an_exception_specification` (`il_def.h:7204-7281`): `is_noexcept`, `variant.noexcept_arg` (the folded constant; its `expr` and `decl_position` are the operand's), `source_range` (from the word to the `)`, at the invocation for a macro's), and `arg_cached` for an operand not yet scanned (members of classes, templates), where there is no constant. The entry hangs on the routine type, so it is there only for a type that the IL keeps; the operand as written (a literal or an expression) is not kept as such. So the gate reads tokens (encoding.md, "The last gates"): no walker reads these fields for it.

@@ -718,6 +718,59 @@ struct SystemFiles
     }
 };
 
+// ---- the operand of a `noexcept(E)` specifier (record 0011, amendment of 2026-12-28, session 2, (7)) ----
+
+// The tokens after which `noexcept` can only be the operator: a specifier follows the end of a declarator or of what may stand
+// behind its parameter list (`)`, `]`, `&`, `&&`, `const`, `mutable`, ...), and none of these.  Closed on this side, so that
+// a token that is not known here leaves the word a specifier.
+bool precedes_an_operand(std::string_view token)
+{
+    constexpr std::string_view tokens[] {"(",  ",",  "=",  "{",  ";", "!", "?", ":", "[", "<", "||", "==",
+                                         "!=", "<=", ">=", "<<", "+", "-", "*", "/", "%", "^", "|",  "return"};
+    return std::find(std::begin(tokens), std::end(tokens), token) != std::end(tokens);
+}
+
+// `true`, `false` or an integer literal with no suffix but the language's own
+bool is_truth_or_integer_literal(std::string_view token)
+{
+    if (token == "true" || token == "false")
+    {
+        return true;
+    }
+    if (token.empty() || !is_digit(token.front()))
+    {
+        return false;
+    }
+    std::string_view digits {"0123456789"};
+    size_t i {0U};
+    if (token.size() > 1U && token[0U] == '0' && (token[1U] == 'x' || token[1U] == 'X'))
+    {
+        digits = "0123456789abcdefABCDEF";
+        i = 2U;
+    }
+    else if (token.size() > 1U && token[0U] == '0' && (token[1U] == 'b' || token[1U] == 'B'))
+    {
+        digits = "01";
+        i = 2U;
+    }
+    const size_t first {i};
+    while (i < token.size() && (digits.find(token[i]) != std::string_view::npos || (token[i] == '\'' && i > first)))
+    {
+        ++i;
+    }
+    if (i == first)
+    {
+        return false;
+    }
+    std::string suffix {token.substr(i)};
+    for (char& c : suffix)
+    {
+        c = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+    }
+    constexpr std::string_view suffixes[] {"", "u", "l", "ll", "ul", "ull", "lu", "llu", "z", "uz", "zu"};
+    return std::find(std::begin(suffixes), std::end(suffixes), suffix) != std::end(suffixes);
+}
+
 // ---- queries of the evaluation mode (record 0020, item 4 of the amendment of 2026-12-26) ------------
 
 // The identifier `name` asks whether it is evaluated while the program is compiled.
@@ -728,9 +781,12 @@ bool is_mode_query(std::string_view name)
     {
         return false;
     }
+    // `__is_valid_range` is libc++'s helper; `__valid_range`, `__valid_range_aux`, `__check_singular` and `__can_advance` are
+    // libstdc++'s (<debug/helper_functions.h>, <debug/safe_iterator.h>)
     return name.find("constant_evaluated") != std::string_view::npos || name == "__builtin_constant_p" ||
            name == "__builtin_object_size" || name == "__builtin_dynamic_object_size" || name == "__is_valid_range" ||
-           name == "consteval";
+           name == "__valid_range" || name == "__valid_range_aux" || name == "__check_singular" ||
+           name == "__can_advance" || name == "consteval";
 }
 
 // The first token at or behind `i` that is neither a `#` line nor part of a `_Pragma` operator (the preprocessor keeps both).
@@ -968,6 +1024,70 @@ std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annot
                     }
                 }
             }
+        }
+    }
+    return found;
+}
+
+std::vector<ReadingDifference> computed_noexcept_findings(const std::string& annotated,
+                                                          const std::function<bool(const std::string&)>& system_file)
+{
+    std::vector<ReadingDifference> found;
+    Stream s;
+    unsigned long line {0U};
+    size_t file {0U};
+    if (!tokenize(annotated, true, s, line, file))
+    {
+        ReadingDifference d;
+        d.file = s.files[file].name;
+        d.line = line;
+        d.what = "text that cannot be split into tokens";
+        found.push_back(std::move(d));
+        return found;
+    }
+    const std::vector<Token>& t {s.tokens};
+    SystemFiles in_system_file {s, system_file};
+    std::set<std::pair<std::string, unsigned long>> lines;
+    // the next token that is no `#` line, else t.size()
+    auto next = [&](size_t i)
+    {
+        for (++i; i < t.size() && t[i].directive; ++i)
+        {
+        }
+        return i;
+    };
+    size_t before {kNone};
+    for (size_t i {0U}; i < t.size(); i = next(i))
+    {
+        const size_t previous {before};
+        before = i;
+        if (!is_token(t, i, "noexcept") || in_system_file(t[i].file))
+        {
+            continue;
+        }
+        size_t j {next(i)};
+        if (!is_token(t, j, "(") || (previous != kNone && precedes_an_operand(t[previous].text)))
+        {
+            continue;
+        }
+        size_t depth {0U};
+        for (; is_token(t, j, "("); j = next(j))
+        {
+            ++depth;
+        }
+        bool literal {j < t.size() && is_truth_or_integer_literal(t[j].text)};
+        for (; literal && depth > 0U; --depth)
+        {
+            j = next(j);
+            literal = is_token(t, j, ")");
+        }
+        if (!literal && lines.emplace(s.files[t[i].file].name, t[i].line).second)
+        {
+            found.push_back(at_token(
+                s, t[i],
+                "a `noexcept(E)` specifier with an operand that is not a literal (the front end's value of E is part of the "
+                "function's type, and a compiler can compute another one; write `noexcept`, `noexcept(true)` or "
+                "`noexcept(false)`)"));
         }
     }
     return found;
@@ -2167,6 +2287,17 @@ ReadingsResult TwoReadings::check_evaluation_modes(const std::function<bool(cons
         err += render_error(d, "unsupported_expression", filled(kExpressionMessage, {d.what}), m_cplusplus);
     }
     return ReadingsResult {2, err + summary(found.size(), m_primary)};
+}
+
+std::vector<std::string> computed_noexcept_errors(const std::string& annotated,
+                                                  const std::function<bool(const std::string&)>& system_file)
+{
+    std::vector<std::string> errors;
+    for (const ReadingDifference& d : computed_noexcept_findings(annotated, system_file))
+    {
+        errors.push_back(render_error(d, "unsupported_expression", filled(kExpressionMessage, {d.what}), true));
+    }
+    return errors;
 }
 
 namespace {

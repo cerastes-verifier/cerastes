@@ -225,7 +225,7 @@ long = false
 # which all reach Silicon: with 4 parts, `ubuntu-26.04-tests-3-of-4` of 3452b1b6 ran 6.1 hours and was cancelled
 # (2026-12-24), the one job that reached the six hours since the check runs in parts.  So Linux has 6 parts (the owner,
 # 2026-12-25, question 1712), which would have been about a third fewer tests a part (not measured); macOS stays at 4
-# (GitHub drops macOS jobs that find no runner, and has not dropped a Linux one).  Thirteen jobs a push: static and 4
-# parts on macOS, static and 6 on Linux, and Windows.
+# (GitHub drops macOS jobs that find no runner, and has not dropped a Linux one).  Fourteen jobs a push: static and 4
+# parts on macOS, static, 6 parts and libcxx on Linux (the second pass, decision 0083 item 9), and Windows.
 pr_macos = 4
 pr_linux = 6

@@ -252,6 +252,12 @@ void collect_entry(char* entry, an_il_entry_kind kind)
                 g_collect_out->type_secondary_decls[reinterpret_cast<a_type_ptr>(sd->entity.ptr)].push_back(
                     sd->decl_position);
             }
+            if (sd->entity.kind == iek_template)
+            {
+                g_collect_out->template_secondary_decls.push_back(
+                    {reinterpret_cast<a_template_ptr>(sd->entity.ptr),
+                     {sd->decl_position, sd->declared_type, sd->attributes, sd->decl_pos_info}});
+            }
             if (sd->entity.kind == iek_routine)
             {
                 g_collect_out->secondary_decls[reinterpret_cast<a_routine_ptr>(sd->entity.ptr)].push_back(

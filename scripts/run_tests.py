@@ -1441,6 +1441,12 @@ def unavailable_library(exp: Expectation, env: dict[str, str]) -> str | None:
     return None if library is None or library in installed_libraries(env) else library
 
 
+def library_skip_reason(library: str, env: dict[str, str]) -> str:
+    """Why a test tied to `library` is not run here: the words every tool that skips it says after the test's name."""
+    return (f"tied to {STDLIB_OPTION}{library}, which is not installed here ({' '.join(installed_libraries(env))}) "
+            "(record 0083 item 9)")
+
+
 def stdlib_args(mode: str, library: str | None) -> list[str]:
     """What the second pass adds to a command: `--stdlib=` on a C++ run, nothing on a C one or outside the pass."""
     return [STDLIB_OPTION + library] if library is not None and mode == "c++20" else []
@@ -4079,14 +4085,13 @@ def main(argv: list[str] | None = None) -> int:
 
     # record 0083 item 9: a test tied to a library that the host does not have, and in the second pass every tied test, is
     # skipped here, by name
-    rows = installed_libraries(env)
     tied = [(f, tied_library(headers[f]) if args.stdlib else unavailable_library(headers[f], env))
             for f in sel.tests if isinstance(headers[f], Expectation)]
     tied = [(f, library) for f, library in tied if library is not None]
     for f, library in tied:
-        why = ("a tied test never runs in the second pass" if args.stdlib
-               else f"which is not installed here ({' '.join(rows)})")
-        print(f"SKIP  {rel(f)}: tied to {STDLIB_OPTION}{library}, {why} (record 0083 item 9)")
+        why = (f"tied to {STDLIB_OPTION}{library}, a tied test never runs in the second pass (record 0083 item 9)"
+               if args.stdlib else library_skip_reason(library, env))
+        print(f"SKIP  {rel(f)}: {why}")
         del headers[f]
     sel.tests = [f for f in sel.tests if f in headers]
 

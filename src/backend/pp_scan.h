@@ -24,8 +24,9 @@ struct PpIdentifier
 {
     std::string
         name; // as the preprocessor spells it: a universal character name that designates an ASCII character is that character
-    unsigned long line; // 1-based, in the file as written (a splice does not renumber)
-    unsigned long col;  // 1-based, of the identifier's first character
+    unsigned long line;     // 1-based, in the file as written (a splice does not renumber)
+    unsigned long col;      // 1-based, of the identifier's first character
+    bool attribute {false}; // it stands between a `[[` and its `]]`, in every reading
 };
 
 // The `defined`s of one list: an `#if` or `#elif` line, or the replacement list of a macro (decision 0011 item 4 (h)).  A `(`

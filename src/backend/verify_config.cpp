@@ -36,6 +36,37 @@ std::string canonical_path(const std::string& path)
     return buf;
 }
 
+bool says_major_version(const std::string& text, const std::string& macro, int major)
+{
+    const std::size_t at {text.find(macro)};
+    if (at == std::string::npos)
+    {
+        return false;
+    }
+    std::size_t k {at + macro.size()};
+    while (k < text.size() && (text[k] == ' ' || text[k] == '\t'))
+    {
+        ++k;
+    }
+    long value {0};
+    const std::size_t from {k};
+    while (k < text.size() && text[k] >= '0' && text[k] <= '9' && value < 100000000L)
+    {
+        value = value * 10L + static_cast<long>(text[k] - '0');
+        ++k;
+    }
+    const bool digits {k != from};
+    while (k < text.size() && (text[k] == ' ' || text[k] == '\t' || text[k] == '\n' || text[k] == '\r'))
+    {
+        ++k;
+    }
+    if (!digits || k != text.size())
+    {
+        return false;
+    }
+    return (macro == "_LIBCPP_VERSION" ? value / 10000L : value) == static_cast<long>(major);
+}
+
 bool path_is_under(const std::string& path, const std::string& dir)
 {
     if (dir.empty() || path.size() <= dir.size())

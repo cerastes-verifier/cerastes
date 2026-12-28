@@ -9,6 +9,7 @@
 #include <optional>
 #include <set>
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -54,7 +55,26 @@ struct ConfigRead
     DiagPos at; // `known` false: no position
     ConfigRoute route;
     std::string what;
+    std::string name {}; // the listed or target name that the read is of
 };
+
+// The names whose reads in the program's text a gate looks for: the configuration macros (0011 item 4) and the names that only
+// cerastes sees (0083 item 10).
+struct NameReads
+{
+    std::set<std::string> names;
+    std::function<std::string(const std::string&)> clause;
+    std::string noun {"the macro "};
+    std::function<bool(const char*)> skipped {}; // files of the program that are not scanned
+    // The names are read where they are written too: by a `#define`, an `#undef`, a `-D`, `#pragma push_macro` and `pop_macro`
+    bool writes {false};
+    // A name that is not read inside `[[ ]]` ("" for none), and that no macro outside the program's text is followed to
+    std::string plain_outside_attributes {};
+    // Every read is reported, not one for a line and not only the first of a name: one of them may be excused and another not
+    bool every_read {false};
+};
+
+std::vector<ConfigRead> name_reads(const NameReads& target);
 
 // The text routes (direct, reached, formed, command line); nothing is reported.  Verify mode, at the last gate (macro_channel.cpp).
 std::vector<ConfigRead> config_macro_text_reads();

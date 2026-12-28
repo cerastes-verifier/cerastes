@@ -151,14 +151,21 @@ cerastes_cxx="$(sed -n 's/^CMAKE_CXX_COMPILER:[A-Z]*=//p' build/cmake/CMakeCache
 [[ "$cerastes_cxx" == "$build_cxx" ]] || want "cerastes was configured with the C++ compiler '$cerastes_cxx', expected $build_cxx"
 [[ "$EDG_CLANG_VER_SCRAPE" =~ ^[1-9][0-9]{4,}$ ]] || want "build/env.sh has EDG_CLANG_VER_SCRAPE=$EDG_CLANG_VER_SCRAPE, not a clang version"
 [[ "$((EDG_CLANG_VER_SCRAPE / 10000))" == "$CLANG_MAJOR" ]] || want "build/env.sh has EDG_CLANG_VER_SCRAPE=$EDG_CLANG_VER_SCRAPE, expected clang $CLANG_MAJOR (${CLANG_MAJOR}0000 to ${CLANG_MAJOR}9999)"
-[[ ":$EDG_CLANG_INCL_SCRAPE:" == *":/usr/lib/llvm-$CLANG_MAJOR/include/c++/v1:"* ]] \
-  || want "the C++ include directories do not name libc++ $CLANG_MAJOR: $EDG_CLANG_INCL_SCRAPE"
-[[ "$EDG_CLANG_INCL_SCRAPE" != *"/c++/$GCC_MAJOR"* && "$EDG_CLANG_INCL_SCRAPE" != *"include/c++/1"[0-9]* ]] \
-  || want "the C++ include directories name libstdc++: $EDG_CLANG_INCL_SCRAPE"
-# The table of the installed C++ libraries (decision 0083 item 1): libc++ first (the default), libstdc++ as clang selects it and the profile's GCC.
-[[ "$CERASTES_CXX_LIBRARIES" == "libc++ "* ]] || want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libc++ first"
+[[ ":$EDG_CLANG_INCL_SCRAPE:" == *":/usr/include/c++/$CERASTES_CXX_LIBRARY_LIBSTDCXX_MAJOR:"* ]] \
+  || want "the default C++ include directories do not name libstdc++ $CERASTES_CXX_LIBRARY_LIBSTDCXX_MAJOR: $EDG_CLANG_INCL_SCRAPE"
+[[ "$EDG_CLANG_INCL_SCRAPE" != *"/c++/v1"* ]] \
+  || want "the default C++ include directories name libc++: $EDG_CLANG_INCL_SCRAPE"
+# The table of the installed C++ libraries (decision 0083 items 1 and 2): libstdc++ as clang selects it first (the default), libc++ N and
+# the profile's GCC.
+[[ "$CERASTES_CXX_LIBRARIES" == "libstdc++ "* ]] || want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libstdc++ first"
+[[ ":$CERASTES_CXX_LIBRARY_LIBCXX_INCLUDES:" == *":/usr/lib/llvm-$CLANG_MAJOR/include/c++/v1:"* ]] \
+  || want "build/env.sh has CERASTES_CXX_LIBRARY_LIBCXX_INCLUDES=$CERASTES_CXX_LIBRARY_LIBCXX_INCLUDES, expected libc++ $CLANG_MAJOR"
 [[ " $CERASTES_CXX_LIBRARIES " == *" libstdc++ "* && " $CERASTES_CXX_LIBRARIES " == *" libstdc++-$GCC_MAJOR "* ]] \
   || want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libstdc++ and libstdc++-$GCC_MAJOR"
+# The row libstdc++-$GCC_MAJOR is that GCC's: its list names its headers.
+row_list="CERASTES_CXX_LIBRARY_LIBSTDCXX_${GCC_MAJOR}_INCLUDES"
+[[ ":${!row_list:-}:" == *"/c++/$GCC_MAJOR:"* ]] \
+  || want "build/env.sh has $row_list=${!row_list:-}, expected a directory /c++/$GCC_MAJOR"
 
 step "toolchain report"
 {

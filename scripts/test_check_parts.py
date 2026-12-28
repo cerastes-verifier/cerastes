@@ -209,8 +209,8 @@ class EnvironmentTests(unittest.TestCase):
 
 
 class SecondPassPartTests(unittest.TestCase):
-    """The part `libcxx` (record 0083 item 9): Linux's second pass, `run_tests.py --stdlib=libc++`.  check.sh does not call
-    it yet."""
+    """The part `libcxx` (record 0083 item 9): Linux's second pass, `run_tests.py --stdlib=libc++`, which check.sh runs as
+    its stage `second pass` (the tests under tests/long in the part `long`)."""
 
     def test_the_name(self):
         self.assertEqual(cp.parse("libcxx"), ("libcxx", 0, 0))
@@ -229,9 +229,25 @@ class SecondPassPartTests(unittest.TestCase):
 
     def test_its_stages(self):
         ran = [stage for stage in cp.STAGES if cp.runs("libcxx", stage, {})]
-        self.assertEqual(ran, [stage for stage, who in cp.STAGES.items() if who == "all" or stage == "tests"])
-        self.assertIn("tests", ran)
+        self.assertEqual(ran, [stage for stage, who in cp.STAGES.items() if who in ("all", "second")])
+        self.assertIn("second pass", ran)
+        self.assertNotIn("tests", ran)  # the pass is its own stage: the part runs it once
         self.assertNotIn("viper lint", ran)  # the pass leaves nothing in build/vpr
+        self.assertEqual([p for p in ("static", "long", "libcxx", "tests-1-of-2") if cp.runs(p, "second pass", {})],
+                         ["long", "libcxx"])
+
+    def test_the_long_parts_second_pass_is_the_long_tests_it_selects(self):
+        tests = [("tests/a/x.cpp", False), ("tests/long/a/y.cpp", True), ("tests/long/a/z.cpp", True)]
+        with mock.patch.object(rt, "second_pass_selects", lambda path: path.name != "z.cpp"):
+            self.assertEqual(cp.pass_share("long", tests), ["tests/long/a/y.cpp"])
+            self.assertEqual(cp.pass_share("libcxx", tests), ["tests/a/x.cpp"])
+            for part in ("static", "tests-1-of-2"):
+                self.assertEqual(cp.pass_share(part, tests), [])
+
+    def test_the_long_tier_has_cxx_library_tests_for_the_pass(self):
+        share = cp.pass_share("long", cp.universe())
+        self.assertIn("tests/long/vlibc/string_cxx_strcmp.cpp", share)
+        self.assertTrue(all(name.startswith("tests/long/") for name in share), share)
 
     def test_it_selects_what_the_harness_selects_and_no_long_test(self):
         tests = [("tests/a/x.cpp", False), ("tests/a/y.cpp", False), ("tests/long/a/z.cpp", True)]
@@ -261,19 +277,25 @@ class SecondPassPartTests(unittest.TestCase):
                     mock.patch.object(rt, "second_pass_selects", lambda path: True), \
                     mock.patch.object(cp, "validate"), mock.patch.dict(os.environ, {"CERASTES_CHECK_BASE": base}):
                 calls.clear()
-                self.assertEqual(cp.run_tests_of("libcxx"), 0)
+                self.assertEqual(cp.main(["second-pass", "libcxx"]), 0)
                 prefix = [f"--pr-base={base}"] if base else []
-                self.assertEqual(calls, [prefix + ["--stdlib=libc++"] + [str(ROOT / name) for name, _ in tests]])
+                files = [str(ROOT / name) for name, _ in tests]
+                self.assertEqual(calls, [prefix + ["--stdlib=libc++"] + files])
+                calls.clear()
+                report = "--time-limit-report=build/x.log"
+                self.assertEqual(cp.main(["second-pass", "libcxx", report]), 0)
+                self.assertEqual(calls, [prefix + ["--stdlib=libc++", report] + files])
 
-    def test_no_report_of_lost_runs_and_nothing_to_run_is_red(self):
+    def test_nothing_to_run_and_no_second_pass_of_another_part_are_red(self):
         with mock.patch.object(rt, "main", lambda argv: self.fail("run_tests.py ran")), mock.patch.object(cp, "validate"), \
                 mock.patch.object(cp, "universe", lambda: [("tests/a/x.cpp", False)]), \
                 mock.patch.dict(os.environ, {"CERASTES_CHECK_BASE": ""}):
-            with mock.patch.object(rt, "second_pass_selects", lambda path: True), \
-                    self.assertRaisesRegex(cp.PartError, "takes no --time-limit-report="):
-                cp.run_tests_of("libcxx", ("--time-limit-report=build/x.log",))
             with mock.patch.object(rt, "second_pass_selects", lambda path: False):
-                self.assertEqual(cp.run_tests_of("libcxx"), 1)
+                self.assertEqual(cp.run_second_pass_of("libcxx"), 1)
+            with self.assertRaisesRegex(cp.PartError, "no second pass"):
+                cp.run_second_pass_of("tests-1-of-2")
+            with self.assertRaisesRegex(cp.PartError, "second pass alone"):
+                cp.run_tests_of("libcxx")
 
     def test_it_has_no_vir_case_and_is_no_slice(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(cp, "validate"), \
@@ -285,7 +307,7 @@ class SecondPassPartTests(unittest.TestCase):
 
 
 class StageTests(unittest.TestCase):
-    PARTS = ("static", "tests-1-of-3", "tests-2-of-3", "tests-3-of-3", "long")
+    PARTS = ("static", "tests-1-of-3", "tests-2-of-3", "tests-3-of-3", "long", "libcxx")
 
     def test_the_table_is_the_steps_of_check_sh(self):
         steps = STEP_RE.findall(CHECK_SH.read_text(encoding="utf-8"))
@@ -299,8 +321,11 @@ class StageTests(unittest.TestCase):
                     self.assertEqual(runners, list(self.PARTS))
                 elif who == "static":
                     self.assertEqual(runners, ["static"])
+                elif who == "second":
+                    self.assertEqual(runners, ["long", "libcxx"])
                 else:
-                    self.assertEqual(runners, [p for p in self.PARTS if p != "static"])
+                    self.assertEqual(who, "slices")
+                    self.assertEqual(runners, [p for p in self.PARTS if p not in ("static", "libcxx")])
 
     def test_an_unknown_stage_is_refused(self):
         with self.assertRaises(cp.PartError):
@@ -312,11 +337,12 @@ class StageTests(unittest.TestCase):
         # the unsplit PR tier runs every stage but the token table (check.sh: `if [[ -z "$pr_base" ]]`); a part that ran it
         # would add a stage, and one that dropped another would lose one
         pr = {"CERASTES_CHECK_BASE": "origin/main"}
-        for part in ("static", "tests-1-of-4", "tests-4-of-4"):
+        for part in ("static", "tests-1-of-4", "tests-4-of-4", "libcxx"):
             for stage in cp.STAGES:
                 with self.subTest(part=part, stage=stage):
                     self.assertEqual(cp.runs(part, stage, pr), False if stage == "token table" else cp.runs(part, stage, {}))
-        self.assertEqual([s for s in cp.STAGES if not any(cp.runs(p, s, pr) for p in ("static", "tests-1-of-4"))], ["token table"])
+        self.assertEqual([s for s in cp.STAGES if not any(cp.runs(p, s, pr) for p in ("static", "tests-1-of-4", "libcxx"))],
+                         ["token table"])
         self.assertTrue(cp.runs("static", "token table", {"CERASTES_CHECK_BASE": ""}))
 
     def test_each_gated_stage_is_gated_in_check_sh(self):
@@ -333,7 +359,9 @@ class StageTests(unittest.TestCase):
                     break
                 block.append(follow)
             text = "\n".join(block)
-            self.assertRegex(text, r'(?m)^(if|elif) runs "?' + re.escape(m.group(1)) + r'"?; then$', m.group(1))
+            # the second pass is Linux's alone: its gate asks the platform too
+            platform = re.escape(' && [[ "$(uname -s)" == Linux ]]') if m.group(1) == "second pass" else ""
+            self.assertRegex(text, r'(?m)^(if|elif) runs "?' + re.escape(m.group(1)) + r'"?' + platform + r'; then$', m.group(1))
         self.assertIn('elif runs tests; then', "\n".join(lines))
 
 
@@ -368,6 +396,14 @@ if how and args[:2] == ["scripts/edg_tree.py", "describe"]:
         with open("build/check-time-limits.txt", "w", encoding="utf-8") as f:
             f.write("" if how == "empty" else "\\n")
 lost = [n for n in os.environ.get("SANDBOX_LOST", "").split("\\n") if n]
+pass_lost = [n for n in os.environ.get("SANDBOX_PASS_LOST", "").split("\\n") if n]
+# the second pass (the unsplit run or a part's): SANDBOX_PASS_STATUS is its status, its report has the names of SANDBOX_PASS_LOST
+if args[:2] == ["scripts/check_parts.py", "second-pass"] or args[:2] == ["scripts/run_tests.py", "--stdlib=libc++"]:
+    for a in args:
+        if a.startswith("--time-limit-report=") and not os.environ.get("SANDBOX_NO_REPORT"):
+            with open(a.split("=", 1)[1], "w", encoding="utf-8") as f:
+                f.write("".join(n + "\\n" for n in pass_lost))
+    sys.exit(int(os.environ.get("SANDBOX_PASS_STATUS", "0")))
 # the tests stage (the unsplit run or a part's): SANDBOX_TESTS_STATUS is its status, and with the report option it writes
 # the names of SANDBOX_LOST (SANDBOX_NO_REPORT=1: it writes nothing)
 if args[:2] == ["scripts/check_parts.py", "run-tests"] or (args[:1] == ["scripts/run_tests.py"] and len(args) > 1
@@ -381,7 +417,7 @@ if args[:2] == ["scripts/check_parts.py", "run-tests"] or (args[:1] == ["scripts
 # the lost tests alone: a PASS line for each name of SANDBOX_ALONE_PASS, a FAIL line for every other lost run
 if args[:3] == ["scripts/run_tests.py", "-j", "1"]:
     passing = os.environ.get("SANDBOX_ALONE_PASS", "").split("\\n")
-    for n in lost:
+    for n in (pass_lost if "--stdlib=libc++" in args else lost):
         print(("PASS  " if n in passing else "FAIL  ") + n)
     print("PASS  tests/other.c [c23]")
     sys.exit(int(os.environ.get("SANDBOX_ALONE_STATUS", "0")))
@@ -424,6 +460,8 @@ sys.exit(0)
     STUB_SH = '#!/usr/bin/env bash\necho "${0#"$PWD"/}${*:+ $*}${CERASTES_REQUIRE_E2E:+ [E2E=$CERASTES_REQUIRE_E2E]}" >> "$SANDBOX_LOG"\n'
     STUB_VIR = ('#!/usr/bin/env bash\necho "build/cerastes-vir-selftest $*${{CERASTES_REQUIRE_E2E:+ [E2E=$CERASTES_REQUIRE_E2E]}}" >> "$SANDBOX_LOG"\n'
                 'echo "{line}"\n')
+    # `uname -s` answers SANDBOX_UNAME (Linux): the second pass runs on Linux only
+    STUB_UNAME = '#!/usr/bin/env bash\necho "${SANDBOX_UNAME:-Linux}"\n'
     STUB_LINE = "cerastes-vir-selftest: {cases} lowering cases written to $1, {rejections} rejection cases checked, 0 problems"
 
     @staticmethod
@@ -449,6 +487,8 @@ sys.exit(0)
                     (t / "scripts" / sh.name).chmod(0o755)
             (t / "bin" / "python3").write_text(self.STUB_PYTHON.format(python=sys.executable), encoding="utf-8")
             (t / "bin" / "shellcheck").write_text(self.STUB_SH, encoding="utf-8")
+            (t / "bin" / "uname").write_text(self.STUB_UNAME, encoding="utf-8")
+            (t / "bin" / "uname").chmod(0o755)
             (t / "build" / "cerastes-vir-selftest").write_text(
                 self.STUB_VIR.format(line=vir_line if vir_line is not None else self.STUB_LINE.format(
                     cases=self.vir_floor(text) + 3, rejections=self.vir_rejection_floor(text) + 3)), encoding="utf-8")
@@ -472,11 +512,11 @@ sys.exit(0)
         cls.text = CHECK_SH.read_text(encoding="utf-8")
         cls.default = cls.run_check(cls, cls.text)
         cls.parts = {part: cls.run_check(cls, cls.text, part=part, long_tier="1" if part == "long" else None)
-                     for part in ("static", "tests-1-of-3", "tests-2-of-3", "tests-3-of-3", "long")}
+                     for part in ("static", "tests-1-of-3", "tests-2-of-3", "tests-3-of-3", "long", "libcxx")}
         # the parts in the PR tier (question 656): the same parts of the same script, CERASTES_CHECK_BASE set
         cls.pr_default = cls.run_check(cls, cls.text, base="origin/main")
         cls.pr_parts = {part: cls.run_check(cls, cls.text, part=part, base="origin/main")
-                        for part in ("static", "tests-1-of-3", "tests-2-of-3", "tests-3-of-3")}
+                        for part in ("static", "tests-1-of-3", "tests-2-of-3", "tests-3-of-3", "libcxx")}
 
     # The default run (CERASTES_CHECK_PART, CERASTES_CHECK_BASE and CERASTES_LONG unset): every command check.sh runs, in order,
     # as the stubs log them.  {shellcheck} is the scripts/*.sh of the sandbox (the real names), {cases} the VIR case count.
@@ -501,8 +541,10 @@ sys.exit(0)
         "scripts/check_edg_options.sh",
         "scripts/check_vlibc_headers.sh",
         "python3 scripts/shim_fingerprint.py --all",
+        "python3 scripts/stdlib_macros.py",
         "python3 scripts/run_selftests.py [E2E=1]",
         "python3 scripts/run_tests.py --pr-base={base} [E2E=1]",
+        "python3 scripts/run_tests.py --stdlib=libc++ --pr-base={base} [E2E=1]",
         "python3 scripts/lint_viper.py [E2E=1]",
         "build/cerastes-vir-selftest build/vir-selftest [E2E=1]",
         "python3 scripts/run_tests.py --pr-base={base} --expect-passed {cases} build/vir-selftest [E2E=1]",
@@ -659,10 +701,11 @@ sys.exit(0)
             "python3 scripts/edg_tree.py check", "python3 scripts/vlibc_tree.py check", "scripts/bootstrap.sh --build-only",
             "python3 scripts/edg_tree.py describe --verify-build", "python3 scripts/vlibc_tree.py describe",
             f"build/cerastes-vir-selftest build/vir-selftest"}))
-        slices = [p for p in self.parts if p != "static"]
+        slices = [p for p in self.parts if p not in ("static", "libcxx")]
         # replaced by the part's own form
         replaced = {
             "python3 scripts/run_tests.py --pr-base=",
+            "python3 scripts/run_tests.py --stdlib=libc++ --pr-base=",
             f"python3 scripts/run_tests.py --pr-base= --expect-passed {self.vir_floor(self.text) + 3} build/vir-selftest",
             "python3 scripts/lint_viper.py build/vir-selftest/*.vpr",
             "python3 scripts/test_viper_tokens.py AllowListTests.test_the_corpus_of_the_table [CORPUS=build/vpr:build/vir-selftest]",
@@ -679,6 +722,10 @@ sys.exit(0)
                 for p in owners:
                     self.assertEqual(runs[p].count(command), 1)
         # and what a part does in place of them
+        # the second pass, in the parts `long` and `libcxx` only, and each once
+        self.assertEqual({p: [c for c in cmds if "second-pass" in c] for p, cmds in runs.items() if any("second-pass" in c for c in cmds)},
+                         {p: [f"python3 scripts/check_parts.py second-pass {p}"] for p in ("long", "libcxx")})
+        self.assertEqual([c for c in runs["libcxx"] if "run-tests" in c], [])
         for part in slices:
             self.assertIn(f"python3 scripts/check_parts.py run-tests {part}", runs[part])
         for part in slices:
@@ -713,9 +760,10 @@ sys.exit(0)
             "python3 scripts/edg_tree.py check", "python3 scripts/vlibc_tree.py check", "scripts/bootstrap.sh --build-only",
             "python3 scripts/edg_tree.py describe --verify-build", "python3 scripts/vlibc_tree.py describe",
             "build/cerastes-vir-selftest build/vir-selftest"}))
-        slices = [p for p in self.pr_parts if p != "static"]
+        slices = [p for p in self.pr_parts if p not in ("static", "libcxx")]
         replaced = {
             f"python3 scripts/run_tests.py --pr-base={base}",
+            f"python3 scripts/run_tests.py --stdlib=libc++ --pr-base={base}",
             f"python3 scripts/run_tests.py --pr-base={base} --expect-passed {self.vir_floor(self.text) + 3} build/vir-selftest",
             "python3 scripts/lint_viper.py build/vir-selftest/*.vpr",
         }
@@ -812,12 +860,77 @@ class KeepGoingSandboxTests(unittest.TestCase):
         self.assertEqual(status, 0, out)
         return commands
 
+    PASS_REPORT = "--time-limit-report=build/check-time-limits-libcxx.txt"
+    PASS_LOST = ("tests/p/three.cpp [c++20, libc++]",)
+    PASS_ALONE = "python3 scripts/run_tests.py -j 1 --stdlib=libc++ --vpr-dir build/check-alone/vpr tests/p/three.cpp"
+
     def with_report(self, commands):
-        """The same, the test run given the report option."""
+        """The same, the test run given the report option and the second pass its own."""
         out = [c + " " + self.REPORT if c.startswith(("python3 scripts/check_parts.py run-tests ", "python3 scripts/run_tests.py --pr-base="))
-               and "--expect-passed" not in c else c for c in commands]
+               and "--expect-passed" not in c else
+               c + " " + self.PASS_REPORT if c.startswith(("python3 scripts/check_parts.py second-pass ",
+                                                           "python3 scripts/run_tests.py --stdlib=libc++ ")) else c for c in commands]
         self.assertNotEqual(out, commands)
         return out
+
+    def pass_check(self, pass_status=75, tests_status=0, lost=(), pass_lost=None, part=None, base=None, keep="1",
+                   alone_pass=(), alone_status=0, extra=None):
+        """A check whose second pass ended with `pass_status`, having lost `pass_lost` to the time limit."""
+        pass_lost = self.PASS_LOST if pass_lost is None else pass_lost
+        return self.check(tests_status=tests_status, lost=lost, keep=keep, part=part, base=base, alone_pass=alone_pass,
+                          alone_status=alone_status,
+                          extra={"SANDBOX_PASS_STATUS": str(pass_status), "SANDBOX_PASS_LOST": "\n".join(pass_lost), **(extra or {})})
+
+    def test_a_lost_run_of_the_second_pass_ends_red_and_is_run_again_on_its_library(self):
+        for part, base in ((None, None), (None, "origin/main"), ("libcxx", None), ("libcxx", "origin/main"), ("long", None)):
+            with self.subTest(part=part, base=base):
+                status, out, commands = self.pass_check(part=part, base=base, alone_pass=self.PASS_LOST)
+                self.assertEqual(status, 1, out)
+                self.assert_not_green(out)
+                self.assertEqual(commands, self.with_report(self.normal(part, base)) + [self.PASS_ALONE])
+                self.assertIn("1 test run(s) lost to the Silicon time limit in the second pass (libc++)", out)
+                self.assertRegex(out, r"(?m)^check\.sh: NOT green: .*: 1 test run\(s\) reached the Silicon time limit in the "
+                                      r"second pass, 1 passed alone and 0 did not")
+
+    def test_lost_runs_of_both_are_run_again_each_on_its_own_library(self):
+        both = self.LOST + self.PASS_LOST
+        for alone_status, passing, passed in ((0, both, 4), (1, self.LOST, 3)):
+            with self.subTest(passed=passed):
+                status, out, commands = self.pass_check(tests_status=75, lost=self.LOST, alone_pass=passing,
+                                                        alone_status=alone_status)
+                self.assertEqual(status, 1, out)
+                self.assert_not_green(out)
+                self.assertEqual(commands, self.with_report(self.normal(None, None)) + [self.ALONE, self.PASS_ALONE])
+                self.assertIn(f"\ncheck.sh: NOT green: the check: 4 test run(s) reached the Silicon time limit in the tests stage "
+                              f"and the second pass, {passed} passed alone and {4 - passed} did not; every later stage was green; "
+                              f"the run alone ended with status {alone_status}\n", out)
+
+    def test_a_second_pass_that_fails_ends_the_check_red(self):
+        for part in (None, "libcxx", "long"):
+            for keep, code, lost in ((None, 1, self.PASS_LOST), (None, 75, self.PASS_LOST), ("1", 1, self.PASS_LOST),
+                                     ("1", 2, ()), ("1", 137, ())):
+                with self.subTest(part=part, keep=keep, code=code):
+                    status, out, commands = self.pass_check(pass_status=code, pass_lost=lost, keep=keep, part=part)
+                    self.assertEqual(status, code, out)
+                    self.assertNotIn("green", out)
+                    self.assertFalse([c for c in commands if "lint_viper" in c or "describe" in c or " -j 1 " in c], commands)
+
+    def test_a_75_of_the_second_pass_without_a_report_stops(self):
+        status, out, commands = self.pass_check(pass_lost=(), extra={"SANDBOX_NO_REPORT": "1"})
+        self.assertEqual(status, 1, out)
+        self.assertNotIn("green", out)
+        self.assertIn("the second pass ended with status 75", out)
+        self.assertFalse([c for c in commands if "lint_viper" in c or " -j 1 " in c], commands)
+
+    def test_the_second_pass_is_linux_only(self):
+        # macOS reads libc++ already: its stage runs nothing, in the whole check and in the part `long`
+        for part in (None, "long"):
+            with self.subTest(part=part):
+                status, out, commands = self.check(tests_status=0, keep=None, part=part, extra={"SANDBOX_UNAME": "Darwin"})
+                self.assertEqual(status, 0, out)
+                self.assertFalse([c for c in commands if "--stdlib" in c or "second-pass" in c], commands)
+                self.assertTrue([c for c in self.check(tests_status=0, keep=None, part=part)[2]
+                                 if "--stdlib" in c or "second-pass" in c])
 
     def scenarios(self):
         for part in (None, "tests-1-of-3"):
@@ -917,8 +1030,9 @@ class KeepGoingSandboxTests(unittest.TestCase):
                                   "tests stage, 0 passed alone and 3 did not; every later stage was green; nothing was run "
                                   "alone: build/check-time-limits.txt names no test\n", out)
         # without the guard the harness is started on no path
-        unguarded = self.text.replace("(( ${#lost_tests[@]} == 0 ))", "(( ${#lost_tests[@]} == 999 ))")
+        unguarded = self.text.replace("(( ${#lost_tests[@]} + ${#pass_tests[@]} == 0 ))", "(( ${#lost_tests[@]} + ${#pass_tests[@]} == 999 ))")
         self.assertNotEqual(unguarded, self.text)
+        unguarded = unguarded.replace("(( ${#lost_tests[@]} > 0 ))", "(( ${#lost_tests[@]} >= 0 ))")
         _, _, commands = self.check(tests_status=75, lost=self.LOST, text=unguarded, extra={"SANDBOX_LOSE_REPORT": "empty"})
         self.assertIn("python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr", commands)
 
@@ -1023,7 +1137,7 @@ class KeepGoingSandboxTests(unittest.TestCase):
 
     # audit H2, D-N1: every configuration of the check, as (part, CERASTES_LONG, CERASTES_CHECK_BASE)
     CONFIGS = ((None, None, None), (None, "1", None), (None, None, "origin/main"), ("static", None, None),
-               ("tests-1-of-3", None, None), ("tests-1-of-3", None, "origin/main"), ("long", "1", None))
+               ("tests-1-of-3", None, None), ("tests-1-of-3", None, "origin/main"), ("long", "1", None), ("libcxx", None, None))
 
     def swallowed(self, text, only=None):
         """Every python3 command of every configuration made to fail in turn (`only`: these commands), in the default mode
@@ -1167,31 +1281,60 @@ class CiPartsTests(unittest.TestCase):
         self.assertEqual(ci_profile.problems_of(data, ROOT), [])
         import tomllib
         table = tomllib.loads((HERE / "ci_toolchains.toml").read_text(encoding="utf-8"))["parts"]
-        self.assertEqual(ci_profile.load_parts(), {platform: ci_profile.part_names(table[platform], table["long"])
+        self.assertEqual(ci_profile.load_parts(), {platform: ci_profile.part_names(table[platform], table["long"],
+                                                                                    platform == "linux")
                                                    for platform in ("macos", "linux")})
         # the PR tier has its own counts and never the long tier
-        self.assertEqual(ci_profile.load_parts(tier="pr"), {platform: ci_profile.part_names(table[f"pr_{platform}"])
+        self.assertEqual(ci_profile.load_parts(tier="pr"), {platform: ci_profile.part_names(table[f"pr_{platform}"],
+                                                                                            libcxx=platform == "linux")
                                                             for platform in ("macos", "linux")})
         # decision 1702: twelve parts of the full check; question 656: four parts of the PR tier, six on Linux (question
         # 1712: a Linux part of a large merge push reached the six hours)
         self.assertEqual((table["macos"], table["linux"]), (12, 12))
         self.assertEqual((table["pr_macos"], table["pr_linux"]), (4, 6))
         self.assertEqual(ci_profile.parts_of(table, "pr")["macos"], ["static", *(f"tests-{k}-of-4" for k in range(1, 5))])
-        self.assertEqual(ci_profile.parts_of(table, "pr")["linux"], ["static", *(f"tests-{k}-of-6" for k in range(1, 7))])
+        self.assertEqual(ci_profile.parts_of(table, "pr")["linux"],
+                         ["static", *(f"tests-{k}-of-6" for k in range(1, 7)), "libcxx"])
         with self.assertRaises(ci_profile.ProfileError):
             ci_profile.parts_of(table, "nightly")
 
     def test_the_names_are_check_parts_names(self):
         for slices in (1, 2, 8, 64):
-            for long in (False, True):
-                names = ci_profile.part_names(slices, long)
-                self.assertEqual(len(names), 1 + slices + long)
+            for long, libcxx in ((l, c) for l in (False, True) for c in (False, True)):
+                names = ci_profile.part_names(slices, long, libcxx)
+                self.assertEqual(len(names), 1 + slices + long + libcxx)
                 self.assertEqual(len(set(names)), len(names))
                 self.assertEqual(names[0], "static")
                 kinds = [cp.parse(n) for n in names]
                 self.assertEqual([k for k in kinds if k[0] == "tests"], [("tests", i, slices) for i in range(1, slices + 1)])
                 self.assertEqual(sum(1 for k in kinds if k[0] == "long"), int(long))
+                self.assertEqual(sum(1 for k in kinds if k[0] == "libcxx"), int(libcxx))
         self.assertEqual(ci_profile.parts_of({}), {})
+
+    def test_the_parts_ci_runs_are_the_parts_check_parts_accepts_on_that_platform(self):
+        # record 0083 item 9: a kind of part that check_parts.py knows and CI never runs is a test that nobody runs (without
+        # `libcxx` Linux CI would lose libc++ at the switch and nothing would turn red), and a CI part that it refuses is a
+        # red job.  The kinds are check_parts.PART_KINDS, the list behind the parts' names.
+        table = {"macos": 3, "linux": 3, "long": True, "pr_macos": 2, "pr_linux": 2}
+        for platform, host in (("macos", "darwin"), ("linux", "linux")):
+            for tier, base in (("full", ""), ("pr", "origin/main")):
+                with self.subTest(platform=platform, tier=tier):
+                    names = ci_profile.parts_of(table, tier)[platform]
+                    accepted = set()
+                    for kind in cp.PART_KINDS:
+                        name = kind if kind != "tests" else "tests-1-of-3"
+                        env = {"CERASTES_CHECK_BASE": base, **({"CERASTES_LONG": "1"} if kind == "long" else {})}
+                        try:
+                            cp.validate(name, env, host)
+                        except cp.PartError:
+                            continue
+                        accepted.add(kind)
+                    self.assertEqual({cp.parse(n)[0] for n in names}, accepted)
+                    # and every stage that runs on this platform is run by one of them
+                    env = {"CERASTES_CHECK_BASE": base}
+                    unrun = [stage for stage in cp.STAGES if not any(cp.runs(n, stage, env) for n in names)
+                             and not (platform == "macos" and stage == "second pass")]  # check.sh runs it on Linux only
+                    self.assertEqual(unrun, [cp.PR_TIER_SKIPS] if base else [])
 
     def test_the_schedule_and_a_dispatch_run_every_part_of_every_profile(self):
         profiles = ci_profile.load()
@@ -1227,7 +1370,8 @@ class CiPartsTests(unittest.TestCase):
             self.assertEqual([n for n in names if profiles[n]["platform"] != "windows"], ["macos-27", "ubuntu-26.04"])
             for platform, name, n in (("macos", "macos-27", 4), ("linux", "ubuntu-26.04", 6)):
                 entries = got[platform]
-                self.assertEqual([e["part"] for e in entries], ["static", *(f"tests-{k}-of-{n}" for k in range(1, n + 1))])
+                self.assertEqual([e["part"] for e in entries], ["static", *(f"tests-{k}-of-{n}" for k in range(1, n + 1)),
+                                                               *(["libcxx"] if platform == "linux" else [])])
                 self.assertEqual([e["label"] for e in entries], [f"{name}-{e['part']}" for e in entries])
                 self.assertEqual({(e["profile"], e["runner"], e["jobs"]) for e in entries},
                                  {(name, profiles[name]["runner"], profiles[name]["jobs"])})
@@ -1238,7 +1382,7 @@ class CiPartsTests(unittest.TestCase):
             self.assertEqual(len(got["windows"]), 1)
             labels = [e.get("label", e["profile"]) for entries in got.values() for e in entries]
             self.assertEqual(len(labels), len(set(labels)))
-            self.assertEqual(len(labels), 13, "a push or pull request is thirteen check jobs")
+            self.assertEqual(len(labels), 14, "a push or pull request is fourteen check jobs")
 
     def test_the_matrix_command_per_event(self):
         # the command the workflow runs (ci_profile.py matrix --event E): the PR tier's entries carry parts, the full check's its own
@@ -1247,22 +1391,23 @@ class CiPartsTests(unittest.TestCase):
                                  capture_output=True, text=True, check=True).stdout
             import json
             return {line.split("=", 1)[0]: json.loads(line.split("=", 1)[1]) for line in out.splitlines()}
-        pr_linux = ["static", *(f"tests-{k}-of-6" for k in range(1, 7))]
+        pr_linux = ["static", *(f"tests-{k}-of-6" for k in range(1, 7)), "libcxx"]
         for event in ("push", "pull_request"):
             got = entries(event)
             self.assertEqual([e["part"] for e in got["macos"]], ["static", "tests-1-of-4", "tests-2-of-4", "tests-3-of-4", "tests-4-of-4"])
             self.assertEqual([e["part"] for e in got["linux"]], pr_linux)
         for event in ("schedule", "workflow_dispatch"):
             got = entries(event)
-            for platform in ("macos", "linux"):
-                self.assertEqual({e["part"] for e in got[platform]}, {"static", *(f"tests-{k}-of-12" for k in range(1, 13))})
+            full = {"static", *(f"tests-{k}-of-12" for k in range(1, 13))}
+            self.assertEqual({e["part"] for e in got["macos"]}, full)
+            self.assertEqual({e["part"] for e in got["linux"]}, full | {"libcxx"})
         # and the `parts` command, with the event
         def parts(*args):
             return subprocess.run([sys.executable, "-I", str(HERE / "ci_profile.py"), "parts", *args], capture_output=True,
                                   text=True, check=True).stdout.split()
         self.assertEqual(parts("linux", "--event", "push"), pr_linux)
         self.assertEqual(parts("macos", "--event", "push"), ["static", "tests-1-of-4", "tests-2-of-4", "tests-3-of-4", "tests-4-of-4"])
-        self.assertEqual(len(parts("linux")), 13)
+        self.assertEqual(len(parts("linux")), 14)
         self.assertEqual(len(parts("macos")), 13)
         self.assertEqual(parts("linux", "--event", "schedule"), parts("linux"))
         self.assertEqual(parts("windows", "--event", "push"), [])
@@ -1286,15 +1431,20 @@ class CiPartsTests(unittest.TestCase):
                 with self.subTest(tier=tier, platform=platform):
                     for stage, who in cp.STAGES.items():
                         runners = [p for p in names if cp.runs(p, stage, environ)]
+                        if who == "second":
+                            # check.sh runs the second pass on Linux only (record 0083 item 9)
+                            self.assertEqual(runners, ["libcxx"] if platform == "linux" else [])
+                            continue
                         if tier == "pr" and stage == cp.PR_TIER_SKIPS:
                             self.assertEqual(runners, [])
                             continue
                         self.assertTrue(runners, stage)
                         if who == "static":
                             self.assertEqual(runners, ["static"])
-                    share = sum((cp.select_tests(p, tests) for p in names), [])
+                    # the second pass is a second run of the slices' tests, not a slice of them
+                    share = sum((cp.select_tests(p, tests) for p in names if p != "libcxx"), [])
                     self.assertEqual(sorted(share), sorted(n for n, long in tests if not long))
-                    self.assertEqual(cp.verify([len(names) - 1 - (1 if "long" in names else 0)], tests), [])
+                    self.assertEqual(cp.verify([sum(1 for p in names if p.startswith("tests-"))], tests), [])
                     # `long = true` adds the part to the full check and never to the PR tier
                     both = {"macos": 8, "linux": 8, "long": True, "pr_macos": 4, "pr_linux": 4}
                     self.assertEqual("long" in ci_profile.parts_of(both, tier)[platform], tier == "full")

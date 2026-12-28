@@ -3,10 +3,11 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #
 # Run the pinned EDG front end (build/edg/bin/cpfe) the way cerastes does:
-# emulating the installed clang and parsing the system SDK/libc++ headers.
+# emulating the installed clang and parsing the headers of the system (the SDK's on macOS) and of the C++ library.
 # All arguments are passed through to cpfe.  A C mode option (--c, --c99,
 # --c11, --c17, --c23, ...) selects the C include path; otherwise C++, of the library
-# that --stdlib=<value> names (default: build/env.sh's first; decision 0083 item 2).
+# that --stdlib=<value> names (default: build/env.sh's first: libstdc++ on Linux, libc++ on macOS;
+# decision 0083 item 2).
 #
 # Example: scripts/cpfe.sh --c++20 --no_code_gen tests/edg-smoke/hello.cpp
 

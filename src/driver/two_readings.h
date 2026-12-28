@@ -61,6 +61,19 @@ std::optional<ReadingDifference> split_pragma_operator(const std::string& annota
 std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annotated, bool cplusplus,
                                                         const std::function<bool(const std::string&)>& system_file);
 
+// Record 0011, amendment of 2026-12-28 (session 2), (7) (question 2155): every `noexcept(E)` specifier of the annotated
+// reading of a C++ program, at a token of a file that `system_file` does not take for a system file (as above), whose operand
+// is not one literal (`true`, `false` or an integer) under parentheses.  The reading is the front end's own tokens after macro
+// expansion, so a specifier counts wherever a type is written, also where a macro wrote it and also where the front end keeps
+// nothing of the type.  The word is taken for the specifier unless the token before it can only begin an operator's place.
+// One report a line.  A text that cannot be split is reported too.
+std::vector<ReadingDifference> computed_noexcept_findings(const std::string& annotated,
+                                                          const std::function<bool(const std::string&)>& system_file);
+
+// The findings as the errors of a run, one text each, without the summary line
+std::vector<std::string> computed_noexcept_errors(const std::string& annotated,
+                                                  const std::function<bool(const std::string&)>& system_file);
+
 // What a file of an output is to record 0076 items 25 and 26 (S18): the primary file, a user header, or a protected file (0011 item 4)
 enum class IncludeKind
 {

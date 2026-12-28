@@ -4,10 +4,10 @@
 // expect: rejected cerastes-unsupported_expression @ L45
 // expect: rejected cerastes-unsupported_expression @ L55
 // twin: tests/scalar/constant_written_literals.cpp
-// Pins: record 0020, question 1614 (Audit N): `sizeof` and `alignof` of a class of a system header, also through a reference or an alias, are the front end's library's, and the program's may have another
+// verify-options: --stdlib=libc++
+// Pins: record 0020, question 1614 (Audit N): `sizeof` and `alignof` of a class of a system header, also through a reference or an alias, are the front end's library's, and the program's may have another. Tied to libc++ (record 0083 item 9): the sizes it pins are libc++'s (`sizeof(std::string)` is 24 there and 32 under libstdc++); until session 3 of the C++ library row removes this refusal, and then this file.
 #include <string>
 #include <cerastes.h>
-
 // with libstdc++ the compilers return 0 and `a[32]` is written behind the array; with libc++ they return 7
 int written_behind_an_array(int n)
     CERASTES_REQUIRES(n == 1)

@@ -1358,6 +1358,17 @@ void test_pipeline(Checks& c, const SiliconTools& tools)
                     "t.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)\n"),
                 "the verdict line");
             c.eq(r.err, std::string(""), "nothing on standard error");
+            // decision 0083 item 5: the library that was read stands last, behind a note
+            const std::string head {
+                "t.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here"};
+            PipelineOptions built {po};
+            built.built_with = "libstdc++ 16";
+            c.eq(run_pipeline(built, b.vpr, b.map).out, head + "; built with libstdc++ 16)\n",
+                 "the verdict line names the library");
+            built.note = "self-test hook library_fixture";
+            c.eq(run_pipeline(built, b.vpr, b.map).out,
+                 head + "; self-test hook library_fixture; built with libstdc++ 16)\n",
+                 "the library stands behind the note");
             PipelineOptions timeout {po};
             timeout.timeout_seconds = 0;
             PipelineResult t {run_pipeline(timeout, b.vpr, b.map)};
@@ -1539,11 +1550,11 @@ void test_directive_classifier(Checks& c)
 void test_config_macros(Checks& c)
 {
     const std::vector<ConfigMacro>& list {config_macros()};
-    c.eq(list.size(), static_cast<size_t>(223U), "the list holds 223 names");
-    for (const auto& [group, want] : {std::pair<ConfigGroup, size_t> {ConfigGroup::front_end, 20U},
-                                      {ConfigGroup::build_flags, 46U},
+    c.eq(list.size(), static_cast<size_t>(229U), "the list holds 229 names");
+    for (const auto& [group, want] : {std::pair<ConfigGroup, size_t> {ConfigGroup::front_end, 22U},
+                                      {ConfigGroup::build_flags, 48U},
                                       {ConfigGroup::library, 4U},
-                                      {ConfigGroup::compiler, 35U},
+                                      {ConfigGroup::compiler, 37U},
                                       {ConfigGroup::probes, 11U},
                                       {ConfigGroup::build_headers, 107U}})
     {
@@ -3226,6 +3237,65 @@ void test_pragma_operators(Checks& c)
              "pragma operator, refused: a text that cannot be split");
 }
 
+// Record 0011, amendment of 2026-12-28 (session 2), (7) (computed_noexcept_findings): the operand of a `noexcept(E)`
+// specifier in a verified file.  `s.h` is the system file here; `p.c` is the program.
+void test_computed_noexcept(Checks& c)
+{
+    auto system_file = [](const std::string& name)
+    {
+        return name == "s.h";
+    };
+    const std::string head {"# 1 \"p.c\"\n"};
+    const std::string in_s {"# 1 \"s.h\"\n"};
+    const std::string in_p {"# 3 \"p.c\"\n"};
+    auto none = [&](const std::string& text, const std::string& what)
+    {
+        const std::vector<ReadingDifference> d {computed_noexcept_findings(head + text, system_file)};
+        c.expect(d.empty(), "noexcept operand, accepted: " + what +
+                                (d.empty() ? std::string() : " (" + std::to_string(d.front().line) + ")"));
+    };
+    auto lines = [&](const std::string& text, const std::vector<unsigned long>& expected, const std::string& what)
+    {
+        std::vector<unsigned long> got;
+        for (const ReadingDifference& d : computed_noexcept_findings(head + text, system_file))
+        {
+            got.push_back(d.line);
+        }
+        c.expect(got == expected, "noexcept operand, refused: " + what);
+    };
+    none("void a() noexcept; void b() throw(); void d() noexcept(true); void e() noexcept(false);\n",
+         "no operand, a truth");
+    none("void a() noexcept(1); void b() noexcept(((0))); void d() noexcept(0x1Fu); void e() noexcept((1'000LL));\n",
+         "integers, under parentheses");
+    none("void a() noexcept(0b1); void b() noexcept(017); void d() noexcept(1uz); void e() noexcept ( true ) ;\n",
+         "other integers");
+    for (const std::string before : {"(",  ",",  "=",  "{",  ";", "!", "?", ":", "[", "<", "||", "==",
+                                     "!=", "<=", ">=", "<<", "+", "-", "*", "/", "%", "^", "|",  "return"})
+    {
+        none("x " + before + " noexcept(f(1))\n", "the operator after `" + before + "`");
+    }
+    for (const std::string before : {")", "]", "&", "&&", "const", "volatile", "mutable", "constexpr", "consteval",
+                                     "__restrict", ">", "}", "and", "bitand", "_Nonnull"})
+    {
+        lines("x " + before + " noexcept(f(1))\n", {1UL}, "a specifier after `" + before + "`");
+    }
+    lines("noexcept(f(1))\n", {1UL}, "nothing before the word");
+    for (const std::string operand : {"k", "noexcept(f(1))", "true && true", "(true) && (true)", "!false", "1.0", "1e3",
+                                      "'a'", "\"a\"", "1_s", "1ms", "0x", "-1", "true, true", "(true", ""})
+    {
+        lines("void a() noexcept(" + operand + ");\n", {1UL}, "the operand `" + operand + "`");
+    }
+    lines("void a() noexcept\n# pragma x\n(k);\n", {1UL}, "a `#` line between the word and its operand");
+    lines("void a()\n# pragma x\nnoexcept(k);\n", {3UL}, "a `#` line before the word");
+    lines("void a() noexcept(k); void b() noexcept(k);\nvoid d() noexcept(k);\n", {1UL, 2UL}, "one report a line");
+    none("char const* s = \"void f() noexcept(k)\"; auto t = R\"(noexcept(k))\";\n", "in literals");
+    none("void my_noexcept(int) ; int x = noexcept_(k);\n", "longer names");
+    none(in_s + "void a() noexcept(k);\n", "in a system header");
+    lines(in_s + "void a() noexcept(k);\n" + in_p + "void b() noexcept(k);\n", {3UL}, "the program's own beside it");
+    c.expect(computed_noexcept_findings(head + "int a = '1;\n", system_file).size() == 1U,
+             "noexcept operand, refused: a text that cannot be split");
+}
+
 // Record 0020, the amendment of 2026-12-26, item 4 (evaluation_mode_findings): a query of the evaluation mode, and in C++ a
 // statement expression that holds a statement, at a token of a verified file.  `s.h` is the system file here; `p.c` is the program.
 void test_evaluation_modes(Checks& c)
@@ -3264,9 +3334,10 @@ void test_evaluation_modes(Checks& c)
     };
     for (const bool cplusplus : {false, true})
     {
-        for (const std::string name : {"__builtin_is_constant_evaluated", "__libcpp_is_constant_evaluated",
-                                       "is_constant_evaluated", "__builtin_constant_p", "__builtin_object_size",
-                                       "__builtin_dynamic_object_size", "__is_valid_range", "consteval"})
+        for (const std::string name :
+             {"__builtin_is_constant_evaluated", "__libcpp_is_constant_evaluated", "is_constant_evaluated",
+              "__builtin_constant_p", "__builtin_object_size", "__builtin_dynamic_object_size", "__is_valid_range",
+              "__valid_range", "__valid_range_aux", "__check_singular", "__can_advance", "consteval"})
         {
             found("int a = " + name + ";\n", {"1 " + name + " " + query + name + answer},
                   name + (cplusplus ? " in C++" : " in C"), cplusplus);
@@ -3722,6 +3793,15 @@ void test_cxx_libraries(Checks& c)
         const Choice r {cxx::choose_library(given, c_mode, table)};
         c.expect(r.library == nullptr && r.refusal.find(text) != std::string::npos, "--stdlib= refused: " + what);
     };
+    // Record 0083 item 5: a library whose headers say another version than the table's row is an internal error; the comparison
+    c.expect(says_major_version("#define _GLIBCXX_RELEASE 16", "_GLIBCXX_RELEASE", 16) &&
+                 says_major_version("#define _LIBCPP_VERSION 210108\n", "_LIBCPP_VERSION", 21),
+             "the version macro says the row's major version");
+    c.expect(!says_major_version("#define _GLIBCXX_RELEASE 15", "_GLIBCXX_RELEASE", 16) &&
+                 !says_major_version("#define _LIBCPP_VERSION 220000", "_LIBCPP_VERSION", 21) &&
+                 !says_major_version("#define _GLIBCXX_RELEASE (16)", "_GLIBCXX_RELEASE", 16) &&
+                 !says_major_version("#define _GLIBCXX_RELEASE", "_GLIBCXX_RELEASE", 0),
+             "another version, or a list that is no number, is not it");
     refuses({"libc++", "libc++"}, false, three, "given twice", "twice, the same value");
     refuses({"libstdc++", "libc++"}, false, three, "given twice", "twice, two values");
     refuses({"libc++"}, true, three, "for C++ programs only", "a C program");
@@ -3746,7 +3826,7 @@ void test_cxx_libraries(Checks& c)
          "the C++ search list is the chosen row's");
     c.eq(cxx::system_includes_of(true, three[1U], {"/c"}), std::vector<std::string> {"/c"},
          "the C search list does not follow the row");
-    c.eq(cxx::versions_line(three),
+    c.eq(cxx::versions_line(three, /*mark_missing=*/false),
          std::string("C++ libraries (--stdlib=): libc++ (libc++ 21, default), libstdc++ (libstdc++ 16), "
                      "libstdc++-15 (libstdc++ 15)"),
          "the line of --version");
@@ -3764,7 +3844,13 @@ void test_cxx_libraries(Checks& c)
         }
     }
     const std::vector<Library>& table {cxx::libraries()};
-    c.expect(!table.empty() && table.front().value == "libc++", "the default row is libc++ (decision 0083, part T)");
+#if defined(__APPLE__)
+    const std::string by_platform {"libc++"};
+#else
+    const std::string by_platform {"libstdc++"};
+#endif
+    c.expect(!table.empty() && table.front().value == by_platform,
+             "the default row is libstdc++ on Linux and libc++ on macOS (decision 0083 item 2)");
     std::vector<std::string> values;
     for (const Library& l : table)
     {
@@ -3802,11 +3888,167 @@ void test_cxx_libraries(Checks& c)
     }
 }
 
+// ---- 0083 item 5: the rows the back end reads, the success line's clause, and -I ------------------------------
+
+void test_cxx_library_rows(Checks& c)
+{
+    using cxx::Library;
+    std::error_code ec;
+    fs::path tmp {fs::temp_directory_path(ec)};
+    std::string templ {(tmp / "cerastes-selftest-XXXXXX").string()};
+    std::vector<char> buf(templ.begin(), templ.end());
+    buf.push_back('\0');
+    if (::mkdtemp(buf.data()) == nullptr)
+    {
+        c.expect(false, "cannot create a temporary directory");
+        return;
+    }
+    const fs::path base {canonical_path(buf.data())};
+    struct Cleanup
+    {
+        fs::path p;
+        ~Cleanup()
+        {
+            std::error_code e;
+            fs::remove_all(p, e);
+        }
+    } cleanup {base};
+
+    touch(base / "c++/16/cstddef");
+    touch(base / "c++/16/bits/a.h");
+    touch(base / "c++/15/cstddef");
+    touch(base / "c++x/cstddef");
+    touch(base / "libcxx/v1/cstddef");
+    fs::create_directory_symlink("c++/16", base / "link16");
+    fs::create_directory_symlink("c++", base / "linkup");
+
+    const std::string v1 {(base / "libcxx/v1").string()};
+    const std::string s16 {(base / "c++/16").string()};
+    const std::string s15 {(base / "c++/15").string()};
+    // Linux's table and macOS's, the default first: two values of the first name one installation.
+    const std::vector<Library> linux_table {{"libstdc++", "libstdc++", 16, {s16}, {s16, "/usr/include"}},
+                                            {"libc++", "libc++", 21, {v1}, {v1, "/usr/include"}},
+                                            {"libstdc++-15", "libstdc++", 15, {s15}, {s15, "/usr/include"}},
+                                            {"libstdc++-16", "libstdc++", 16, {s16}, {s16, "/usr/include"}}};
+    const std::vector<Library> mac_table {linux_table[1U]};
+    c.expect(cxx::choose_library({}, false, linux_table).library->value == "libstdc++",
+             "the default of Linux's table is libstdc++");
+    c.expect(cxx::choose_library({}, false, mac_table).library->value == "libc++",
+             "the default of macOS's table is libc++");
+    c.expect(cxx::choose_library({"msvc"}, false, linux_table).refusal.find("(default libstdc++;") != std::string::npos,
+             "the refusal's list names Linux's default");
+    c.eq(cxx::versions_line(mac_table), std::string("C++ libraries (--stdlib=): libc++ (libc++ 21, default)"),
+         "the line of --version names macOS's default");
+
+    auto shown = [](const std::vector<CxxLibraryRow>& rows)
+    {
+        std::string out;
+        for (const CxxLibraryRow& r : rows)
+        {
+            out += r.label + " " + r.version_macro + " " + std::to_string(r.major) + " " +
+                   (r.dirs.empty() ? std::string("-") : r.dirs.front()) + "|";
+        }
+        return out;
+    };
+    const std::string row16 {"libstdc++ 16 _GLIBCXX_RELEASE 16 " + s16 + "|"};
+    const std::string row15 {"libstdc++ 15 _GLIBCXX_RELEASE 15 " + s15 + "|"};
+    const std::string rowxx {"libc++ 21 _LIBCPP_VERSION 21 " + v1 + "|"};
+    c.eq(shown(cxx::back_end_rows(linux_table[0U], false, linux_table)), row16 + rowxx + row15,
+         "the rows of the back end: the chosen one first, one installation once");
+    c.eq(shown(cxx::back_end_rows(linux_table[3U], false, linux_table)), row16 + rowxx + row15,
+         "libstdc++-16 names the installation that libstdc++ names");
+    c.eq(shown(cxx::back_end_rows(linux_table[2U], false, linux_table)), row15 + row16 + rowxx,
+         "the chosen row is first");
+    c.expect(cxx::back_end_rows(linux_table[0U], true, linux_table).empty(), "a C program has no rows");
+    {
+        const std::vector<Library> spelled {{"libstdc++", "libstdc++", 16, {(base / "linkup/16/../16").string()}, {}}};
+        c.eq(shown(cxx::back_end_rows(spelled.front(), false, spelled)), row16, "the directories are canonical");
+    }
+
+    const std::vector<CxxLibraryRow> rows {cxx::back_end_rows(linux_table[0U], false, linux_table)};
+    c.eq(cxx::built_with(rows, true), std::string("libstdc++ 16"), "a read library is named");
+    c.eq(cxx::built_with(rows, false), std::string(), "a library that was not read is not named");
+    c.eq(cxx::built_with({}, true), std::string(), "a C program names none");
+
+    auto refused = [&](const std::string& dir, const std::string& label, const std::string& value)
+    {
+        const std::optional<std::string> why {cxx::library_directory_refusal(dir, linux_table)};
+        c.expect(why && why->rfind("-I" + dir + " is not supported: ", 0U) == 0U &&
+                     why->find("the C++ library " + label + " (the row " + value + " ") != std::string::npos,
+                 "-I refused: " + dir);
+    };
+    refused(s16, "libstdc++ 16", "libstdc++");
+    refused(s16 + "/", "libstdc++ 16", "libstdc++");
+    refused(s16 + "/bits", "libstdc++ 16", "libstdc++");
+    refused(s16 + "/nowhere/more", "libstdc++ 16", "libstdc++");
+    refused(s15, "libstdc++ 15", "libstdc++-15");
+    refused(v1, "libc++ 21", "libc++");
+    refused((base / "link16").string(), "libstdc++ 16", "libstdc++");
+    refused((base / "link16/bits").string(), "libstdc++ 16", "libstdc++");
+    refused((base / "linkup/16").string(), "libstdc++ 16", "libstdc++");
+    refused((base / "c++x/../c++/16").string(), "libstdc++ 16", "libstdc++");
+    auto taken = [&](const std::string& dir)
+    {
+        c.expect(!cxx::library_directory_refusal(dir, linux_table), "-I taken: " + dir);
+    };
+    taken((base / "c++x").string());
+    taken((base / "c++").string());
+    taken((base / "linkup").string());
+    taken(base.string());
+    taken((base / "c++/17").string());
+    taken((base / "nowhere").string());
+    taken("/");
+    // A row whose directories are gone since bootstrap (item 5): each one a directory, the first with `cstddef`.
+    {
+        const std::string gone {(base / "gone").string()};
+        auto row = [](std::vector<std::string> dirs)
+        {
+            return Library {"libstdc++", "libstdc++", 16, std::move(dirs), {}};
+        };
+        auto missing = [&c](const Library& l, const std::string& text, const std::string& what)
+        {
+            const std::optional<std::string> why {cxx::library_missing(l)};
+            c.expect(why && why->rfind("the C++ library libstdc++ 16 (the row libstdc++ ", 0U) == 0U &&
+                         why->find(text) != std::string::npos &&
+                         why->find("run scripts/bootstrap.sh") != std::string::npos,
+                     "not installed any more: " + what);
+        };
+        c.expect(!cxx::library_missing(row({s16, s15})), "a row whose directories are all there is read");
+        missing(row({gone, s15}), gone + " is not a directory", "the first directory");
+        missing(row({s16, gone}), gone + " is not a directory", "a later directory");
+        missing(row({s16, s16 + "/cstddef"}), s16 + "/cstddef is not a directory", "a file in its place");
+        missing(row({s16 + "/bits", s15}), s16 + "/bits holds no <cstddef>", "the first without cstddef");
+        missing(row({}), "names no directory", "a row without directories");
+        const std::vector<Library> stale {row({gone}), linux_table[1U], row({s16})};
+        c.eq(cxx::versions_line(stale),
+             std::string("C++ libraries (--stdlib=): libstdc++ (libstdc++ 16, default, not installed any more), "
+                         "libc++ (libc++ 21), libstdc++ (libstdc++ 16)"),
+             "the line of --version marks a row that is not installed any more");
+        for (const Library& l : cxx::libraries())
+        {
+            c.expect(!cxx::library_missing(l), "installed here: the row " + l.value);
+        }
+    }
+    // The compiled table: every row's directories, and what stands above and beside them.
+    for (const Library& l : cxx::libraries())
+    {
+        for (const std::string& d : l.directories)
+        {
+            const std::optional<std::string> why {cxx::library_directory_refusal(d, cxx::libraries())};
+            c.expect(why && why->find("a directory of the C++ library ") != std::string::npos,
+                     "-I refused, the row " + l.value + ": " + d);
+        }
+    }
+    c.expect(!cxx::library_directory_refusal("/usr/include", cxx::libraries()), "-I/usr/include is taken");
+    c.expect(!cxx::library_directory_refusal("/usr/include/c++x", cxx::libraries()), "-I/usr/include/c++x is taken");
+}
+
 int run_selftest(const SiliconTools& tools)
 {
     Checks c;
     test_paths(c);
     test_cxx_libraries(c);
+    test_cxx_library_rows(c);
     test_directive_classifier(c);
     test_config_macros(c);
     test_ambiguous_source_text(c);
@@ -3817,6 +4059,7 @@ int run_selftest(const SiliconTools& tools)
     test_user_first(c);
     test_pragma_operators(c);
     test_evaluation_modes(c);
+    test_computed_noexcept(c);
     test_pp_directives(c);
     test_include_stream(c);
     test_includes_first(c);

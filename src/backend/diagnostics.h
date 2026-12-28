@@ -59,6 +59,9 @@ void report_text_at(Diag d, const DiagPos& at, const std::string& message);
 // after its own comparisons (record 0076 item 8).
 std::string rendered_error(Diag d, const DiagPos& at, const std::vector<std::string>& args);
 
+// As rendered_error(), with the whole message: for a refusal that keeps a tag and does not fit the tag's template.
+std::string rendered_text_error(Diag d, const DiagPos& at, const std::string& message);
+
 // For the self-test hooks `drop_pp_scan` and `refuse_pp_events` (record 0011 item 13) only: while on, report_at() records
 // neither `preprocessor_state_change` nor `preprocessor_scan_incomplete`, so that a program reaches the events gate behind
 // the preprocessor scan (pp_events.h).  Both tags are the scan's; report_evaluated_otherwise reports the second too, and its

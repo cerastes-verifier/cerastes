@@ -108,22 +108,25 @@ def parts_problems(table):
     return problems
 
 
-def part_names(slices, long=False):
-    """The parts of the full check, in the order of their jobs: scripts/check_parts.py's names."""
-    return ["static", *(f"tests-{k}-of-{slices}" for k in range(1, slices + 1)), *(["long"] if long else [])]
+def part_names(slices, long=False, libcxx=False):
+    """The parts of the full check, in the order of their jobs: scripts/check_parts.py's names.  `libcxx` is Linux's
+    second pass (record 0083 item 9): without its job Linux CI would read libstdc++ alone."""
+    return ["static", *(f"tests-{k}-of-{slices}" for k in range(1, slices + 1)), *(["long"] if long else []),
+            *(["libcxx"] if libcxx else [])]
 
 
 def parts_of(table, tier="full"):
     """The parts a job of each splitting platform runs, from the `[parts]` table (an empty one: no split).  `tier` is
     `full` (the schedule and a dispatch: `macos` and `linux` slices, and `long` when the table says so) or `pr` (pull
-    requests and pushes: `pr_macos` and `pr_linux` slices, never `long`: the PR tier never selects a long test)."""
+    requests and pushes: `pr_macos` and `pr_linux` slices, never `long`: the PR tier never selects a long test).  Linux
+    runs `libcxx` in both tiers."""
     if not table:
         return {}
     if tier == "pr":
-        return {platform: part_names(table[f"pr_{platform}"]) for platform in ("macos", "linux")}
+        return {platform: part_names(table[f"pr_{platform}"], libcxx=platform == "linux") for platform in ("macos", "linux")}
     if tier != "full":
         raise ProfileError(f"no tier `{tier}`")
-    return {platform: part_names(table[platform], table["long"]) for platform in ("macos", "linux")}
+    return {platform: part_names(table[platform], table["long"], platform == "linux") for platform in ("macos", "linux")}
 
 
 def _check_fields(where, table, required, optional):

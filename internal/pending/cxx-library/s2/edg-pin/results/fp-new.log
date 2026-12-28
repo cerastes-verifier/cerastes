@@ -1,0 +1,6 @@
+shim_fingerprint: row libstdc++ 16: compared with clang++-21 -stdlib=libstdc++ --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/16, and g++-16
+shim_fingerprint: row libc++ 21: compared with clang++-21 -stdlib=libc++, not with g++ (build/env.sh's g++ is over another library)
+shim_fingerprint: row libstdc++-15 15: compared with clang++-21 -stdlib=libstdc++ --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/15, not with g++ (build/env.sh's g++ is over another library)
+shim_fingerprint: row libstdc++-16 16: compared with clang++-21 -stdlib=libstdc++ --gcc-install-dir=/usr/lib/gcc/x86_64-linux-gnu/16, and g++-16
+shim_fingerprint: row C: compared with clang-21, and gcc-16
+shim_fingerprint: 1115 forms over rows, 6365 runs, 0 differences not allowed, 0 stale entries

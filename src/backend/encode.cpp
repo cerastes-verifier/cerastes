@@ -45,6 +45,7 @@
 #include "exprutil.h"
 #include "il_names.h"
 #include "il_query.h"
+#include "late_checks.h"
 #include "lower.h"
 #include "macro_channel.h"
 #include "pp_events.h"
@@ -21905,7 +21906,7 @@ private:
     }
     // The class, structure or union of the C++ library (declared in namespace `std` or inside it) that `t` is, is a reference to,
     // is an array of, or holds as a member or a base; null when none.  Its size and alignment are those of the library that the
-    // front end reads (libc++), while a build may link another.
+    // front end reads (the chosen one, decision 0083), and a build may link another.
     static a_type_ptr library_class_in(a_type_ptr t, int depth = 0)
     {
         t = t != nullptr ? skip_typerefs(t) : nullptr;
@@ -61673,6 +61674,7 @@ void verify_encode()
     cfg.out.functions = enc.verified_functions();
     // record 0076 items 25 and 26: what the driver's check of the includes reads (every report above has returned)
     collect_include_facts(cfg.out.includes);
+    collect_late_errors(cfg.out);
     cfg.out.encoded = true;
 }
 

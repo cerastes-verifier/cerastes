@@ -825,6 +825,24 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
     bool after_pragma {false};   // the previous token is the directive name `pragma`
     std::string
         last_parameter; // the parameter just read in a parameter list: a `...` after it makes it the variadic one
+    // Whether the token stands between `[[` and its `]]` (`PpIdentifier::attribute`).  Never too many: a `;`, the start and the end
+    // of a directive's line, and a closing `)` or `}` of something opened before the `[[` end it
+    bool attribute {false};
+    bool in_directive {false};
+    bool after_bracket {false}; // the previous token is `[`
+    int brackets {0};           // the `[` that are open
+    int groups {0};             // the `(` and `{` that are open
+    int attribute_brackets {0}; // `brackets` before the `[[`
+    int attribute_groups {0};   // `groups` at the `[[`
+    size_t digraph_end {0U};    // the end of a punctuator of two characters that was read at its first
+    size_t marked {out.size()}; // the identifiers of `out` that are marked
+    auto mark = [&]()
+    {
+        for (; marked < out.size(); ++marked)
+        {
+            out[marked].attribute = attribute;
+        }
+    };
     size_t i {0U};
     // The line and column (1-based, in the file as written: a splice does not renumber, the byte order mark is no column) of the
     // byte at offset `off` of `text`; the raw string literals' contents are read from `text` and not from the spliced copy
@@ -1110,8 +1128,11 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
     while (i < n)
     {
         const char c {s[i]};
+        mark();
         if (c == '\n')
         {
+            attribute = attribute && !in_directive;
+            in_directive = false;
             end_line();
             line_start = true;
             after_hash = false;
@@ -1143,6 +1164,8 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             }
             continue;
         }
+        const bool was_after_bracket {after_bracket};
+        after_bracket = false;
         // a header name
         if (c == '<' && header_ok)
         {
@@ -1202,6 +1225,11 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
             stringize_next = define_stage == 4;
             after_hash = was_line_start;
             hash_at = was_line_start ? i : hash_at;
+            if (was_line_start && !macro_text)
+            {
+                in_directive = true;
+                attribute = false;
+            }
             if (was_line_start && hazards != nullptr && !macro_text)
             {
                 note_directive(i, i + len);
@@ -1694,8 +1722,51 @@ bool read_identifiers(const std::string& text, bool cplusplus, bool to_line_end,
         {
             defined_state = 2;
         }
+        if (i >= digraph_end)
+        {
+            const char next {i + 1U < n ? s[i + 1U] : '\0'};
+            // in C++ `<::` is `<` and `::` unless a `:` or a `>` follows (lex.pptoken)
+            const bool angle_colon {c == '<' && next == ':' &&
+                                    !(cplusplus && i + 2U < n && s[i + 2U] == ':' &&
+                                      (i + 3U >= n || (s[i + 3U] != ':' && s[i + 3U] != '>')))};
+            if (c == '[' || angle_colon)
+            {
+                ++brackets;
+                if (!attribute && was_after_bracket)
+                {
+                    attribute = true;
+                    attribute_brackets = brackets - 2;
+                    attribute_groups = groups;
+                }
+                after_bracket = true;
+            }
+            else if (c == ']' || (c == ':' && next == '>'))
+            {
+                --brackets;
+                attribute = attribute && brackets > attribute_brackets;
+            }
+            else if (c == '(' || c == '{' || (c == '<' && next == '%'))
+            {
+                ++groups;
+            }
+            else if (c == ')' || c == '}' || (c == '%' && next == '>'))
+            {
+                --groups;
+                attribute = attribute && groups >= attribute_groups;
+            }
+            else if (c == ';')
+            {
+                attribute = false;
+            }
+            if (angle_colon || (c == ':' && (next == '>' || next == ':')) || (c == '<' && next == '%') ||
+                (c == '%' && next == '>'))
+            {
+                digraph_end = i + 2U;
+            }
+        }
         ++i;
     }
+    mark();
     end_line();
     return true;
 }
@@ -1711,7 +1782,16 @@ void sort_unique(std::vector<T>& a)
     std::sort(a.begin(), a.end(),
               [](const T& x, const T& y)
               {
-                  return std::tie(x.line, x.col, x.name) < std::tie(y.line, y.col, y.name);
+                  // of the readings' copies of one identifier the one outside an attribute comes first and is kept
+                  if constexpr (requires { x.attribute; })
+                  {
+                      return std::tie(x.line, x.col, x.name, x.attribute) <
+                             std::tie(y.line, y.col, y.name, y.attribute);
+                  }
+                  else
+                  {
+                      return std::tie(x.line, x.col, x.name) < std::tie(y.line, y.col, y.name);
+                  }
               });
     a.erase(std::unique(a.begin(), a.end(),
                         [](const T& x, const T& y)

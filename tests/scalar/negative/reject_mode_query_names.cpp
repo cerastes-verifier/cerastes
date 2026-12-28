@@ -11,14 +11,14 @@
 // expect: frontend-warning if_consteval_nonstandard @ L55
 // expect: frontend-warning if_consteval_in_nonconstexpr_function @ L55
 // twin: tests/scalar/mode_query_system_headers.cpp
+// verify-options: --stdlib=libc++
 // Pins: record 0020, question 1610: bounds that ask for the mode of evaluation and that the front end used to drop whole. It keeps them now (EDG bug 0035):
 // each is refused at its line by the array-bound rule, before the driver's check of the names runs; `if consteval` at the bound's last line.
 // The names by themselves: reject_mode_query_names_static_assert.cpp and reject_mode_query_identifiers.cpp.
-// No line of this file says which name was met
+// No line of this file says which name was met. Tied to libc++ (record 0083 item 9): it names libc++'s own `std::__libcpp_is_constant_evaluated` and `std::__is_valid_range`.
 #include <string_view>
 #include <type_traits>
 #include <cerastes.h>
-
 int standard(int n)
 {
   return (int)sizeof(((int (*)[(std::is_constant_evaluated() ? 3 : n++) + (int)std::string_view("").find('a') * 0])0)[0][0]);  // <- here

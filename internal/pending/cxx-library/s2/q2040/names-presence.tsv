@@ -1,0 +1,365 @@
+ATOMIC_BOOL_LOCK_FREE	public	1b[C++16/g++16,C++15/g++15]	stdatomic.h
+ATOMIC_CHAR16_T_LOCK_FREE	public	1b[C++16/g++16,C++15/g++15]	stdatomic.h
+ATOMIC_CHAR32_T_LOCK_FREE	public	1b[C++16/g++16,C++15/g++15]	stdatomic.h
+ATOMIC_CHAR_LOCK_FREE	public	1b[C++16/g++16,C++15/g++15]	stdatomic.h
+ATOMIC_FLAG_INIT	public	1b[C++16/g++16,C++15/g++15]	stdatomic.h
+ATOMIC_INT_LOCK_FREE	public	1b[C++16/g++16,C++15/g++15]	stdatomic.h
+ATOMIC_LLONG_LOCK_FREE	public	1b[C++16/g++16,C++15/g++15]	stdatomic.h
+ATOMIC_LONG_LOCK_FREE	public	1b[C++16/g++16,C++15/g++15]	stdatomic.h
+ATOMIC_POINTER_LOCK_FREE	public	1b[C++16/g++16,C++15/g++15]	stdatomic.h
+ATOMIC_SHORT_LOCK_FREE	public	1b[C++16/g++16,C++15/g++15]	stdatomic.h
+ATOMIC_VAR_INIT	public	1b[C++16/g++16,C++15/g++15]	stdatomic.h
+ATOMIC_WCHAR_T_LOCK_FREE	public	1b[C++16/g++16,C++15/g++15]	stdatomic.h
+INT16_C	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT16_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT16_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT16_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT32_C	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT32_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT32_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT32_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT64_C	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT64_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT64_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT64_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT8_C	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT8_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT8_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT8_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INTMAX_C	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INTMAX_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INTMAX_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INTMAX_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INTPTR_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INTPTR_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INTPTR_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_FAST16_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_FAST16_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_FAST16_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_FAST32_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_FAST32_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_FAST32_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_FAST64_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_FAST64_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_FAST64_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_FAST8_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_FAST8_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_FAST8_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_LEAST16_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_LEAST16_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_LEAST16_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_LEAST32_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_LEAST32_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_LEAST32_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_LEAST64_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_LEAST64_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_LEAST64_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_LEAST8_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_LEAST8_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+INT_LEAST8_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+NULL	public	1b[C/gcc16,C/gcc16,C/gcc15,C/gcc15,C++16/g++16,C++16/g++16,C++15/g++15,C++15/g++15]	stdatomic.h,x86gprintrin.h
+PTRDIFF_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+PTRDIFF_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+PTRDIFF_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+SIG_ATOMIC_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+SIG_ATOMIC_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+SIG_ATOMIC_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+SIZE_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+SIZE_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT16_C	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT16_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT16_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT32_C	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT32_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT32_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT64_C	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT64_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT64_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT8_C	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT8_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT8_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINTMAX_C	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINTMAX_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINTMAX_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINTPTR_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINTPTR_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_FAST16_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_FAST16_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_FAST32_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_FAST32_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_FAST64_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_FAST64_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_FAST8_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_FAST8_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_LEAST16_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_LEAST16_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_LEAST32_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_LEAST32_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_LEAST64_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_LEAST64_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_LEAST8_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+UINT_LEAST8_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+WCHAR_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+WCHAR_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+WCHAR_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+WINT_MAX	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+WINT_MIN	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+WINT_WIDTH	public	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+_ATFILE_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_BITS_STDINT_INTN_H	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+_BITS_STDINT_LEAST_H	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+_BITS_STDINT_UINTN_H	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+_BITS_TIME64_H	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+_BITS_TYPESIZES_H	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+_BITS_TYPES_H	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+_BITS_WCHAR_H	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+_DEFAULT_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_DYNAMIC_STACK_SIZE_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_FEATURES_H	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+_ISOC11_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_ISOC23_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_ISOC2Y_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_ISOC95_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_ISOC99_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_LARGEFILE64_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_LARGEFILE_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_MM3DNOW_H_INCLUDED	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_MM_GET_DENORMALS_ZERO_MODE	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_SET_DENORMALS_ZERO_MODE	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_POSIX_C_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_POSIX_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_PTRDIFF_T	reserved-testable	1b[C/gcc16,C/gcc16,C/gcc15,C/gcc15,C++16/g++16,C++16/g++16,C++15/g++15,C++15/g++15]	immintrin.h,stdatomic.h,x86gprintrin.h (+1)
+_SIZE_T	reserved-testable	1b[C/gcc16,C/gcc16,C/gcc15,C/gcc15,C++16/g++16,C++16/g++16,C++15/g++15,C++15/g++15]	stdatomic.h,x86gprintrin.h
+_STDC_PREDEF_H	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+_STDINT_H	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+_SYS_CDEFS_H	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+_VA_LIST_DEFINED	reserved-internal	1a[C/gcc16,C/gcc15] 1b[C++16/g++16,C++15/g++15]	cstdarg,printf.h,stdarg.h (+2)
+_WCHAR_T	reserved-testable	1a[C++16/clang,C++15/clang,libc++/clang] 1b[C/gcc16,C/gcc16,C/gcc15,C/gcc15,C++16/g++16,C++15/g++15] text[C++16/g++16,C++15/g++15]	predefined
+_XABORT_CAPACITY	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	x86gprintrin.h
+_XABORT_CODE	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	x86gprintrin.h
+_XABORT_CONFLICT	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	x86gprintrin.h
+_XABORT_DEBUG	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	x86gprintrin.h
+_XABORT_EXPLICIT	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	x86gprintrin.h
+_XABORT_NESTED	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	x86gprintrin.h
+_XABORT_RETRY	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	x86gprintrin.h
+_XBEGIN_STARTED	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	x86gprintrin.h
+_XOPEN_SOURCE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+_XOPEN_SOURCE_EXTENDED	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__ASMNAME	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__ASMNAME2	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__BEGIN_DECLS	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__BLKCNT64_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__BLKCNT_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__BLKSIZE_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__CLOCKID_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__CLOCK_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__COLD	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__CONCAT	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__CPU_MASK_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__DADDR_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__DEV_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__END_DECLS	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__FD_SETSIZE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__FSBLKCNT64_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__FSBLKCNT_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__FSFILCNT64_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__FSFILCNT_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__FSID_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__FSWORD_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GID_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_MINOR__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_PREREQ	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE_C23_STRTOL	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE_DEPRECATED_GETS	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE_DEPRECATED_SCANF	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE_IEC_60559_BFP_EXT	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE_IEC_60559_BFP_EXT_C23	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE_IEC_60559_EXT	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE_IEC_60559_FUNCS_EXT	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE_IEC_60559_FUNCS_EXT_C23	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE_IEC_60559_TYPES_EXT	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE_ISOC23	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE_ISOC2Y	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC_USE_LIB_EXT2	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GLIBC__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__GNUC_PREREQ	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__GNU_LIBRARY__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__HAVE_GENERIC_SELECTION	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__ID_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__INO64_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__INO_T_MATCHES_INO64_T	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__INO_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__KERNEL_OLD_TIMEVAL_MATCHES_TIMEVAL64	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__KERNEL_STRICT_NAMES	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__KEY_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__LDBL_REDIR	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__LDBL_REDIR1	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__LDBL_REDIR1_NTH	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15]	after a prefix only
+__LDBL_REDIR2_DECL	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__LDBL_REDIR_DECL	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__LDBL_REDIR_NTH	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15]	after a prefix only
+__LDOUBLE_REDIRECTS_TO_FLOAT128_ABI	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__LEAF	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__LEAF_ATTR	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__MODE_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__NLINK_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__NTH	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__NTHNL	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__OFF64_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__OFF_T_MATCHES_OFF64_T	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__OFF_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__P	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__PID_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__PMT	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__REDIRECT	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__REDIRECT_FORTIFY	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__REDIRECT_FORTIFY_NTH	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__REDIRECT_LDBL	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__REDIRECT_NTH	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15]	after a prefix only
+__REDIRECT_NTHNL	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__REDIRECT_NTH_LDBL	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15]	after a prefix only
+__RLIM64_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__RLIM_T_MATCHES_RLIM64_T	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__RLIM_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__S16_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__S32_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__S64_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__SLONG32_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__SLONGWORD_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__SQUAD_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__SSIZE_T_TYPE	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__STATFS_MATCHES_STATFS64	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__STDC_VERSION_STDINT_H__	reserved-testable	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__STRING	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__SUSECONDS64_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__SUSECONDS_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__SWORD_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__SYSCALL_SLONG_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__SYSCALL_ULONG_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__SYSCALL_WORDSIZE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__THROW	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15]	after a prefix only
+__THROWNL	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__TIME64_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__TIMER_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__TIMESIZE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__TIME_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__U16_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__U32_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__U64_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__UID_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__ULONG32_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__ULONGWORD_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__UQUAD_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__USECONDS_T_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__USE_ATFILE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_DYNAMIC_STACK_SIZE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_GNU	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_ISOC11	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__USE_ISOC95	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__USE_ISOC99	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__USE_ISOCXX11	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_LARGEFILE	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_LARGEFILE64	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_MISC	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_POSIX	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_POSIX199309	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_POSIX199506	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_POSIX2	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_TIME_BITS64	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__USE_UNIX98	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_XOPEN	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_XOPEN2K	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_XOPEN2K24	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_XOPEN2K24XSI	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_XOPEN2K8	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_XOPEN2K8XSI	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_XOPEN2KXSI	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__USE_XOPEN_EXTENDED	reserved-internal	1b[C++16/g++16,C++15/g++15]	unwind.h
+__UWORD_TYPE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__WCHAR_MAX	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__WCHAR_MIN	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__WORDSIZE	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__WORDSIZE_TIME64_COMPAT32	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__always_inline	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attr_access	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__attr_access_none	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__attr_dealloc	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__attr_dealloc_free	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__attribute_alloc_align__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15,C/clang,C++16/clang,C++15/clang,libc++/clang]	after a prefix only
+__attribute_alloc_size__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__attribute_artificial__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_const__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_copy__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__attribute_deprecated__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_deprecated_msg__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_format_arg__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_format_strfmon__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_malloc__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_maybe_unused__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_noinline__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_nonnull__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_nonstring__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__attribute_overloadable__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__attribute_pure__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_returns_twice__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_struct_may_alias__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_used__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__attribute_warn_unused_result__	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__bextri_u32	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+__bextri_u64	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+__bos	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__bos0	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__errordecl	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__extern_always_inline	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__extern_inline	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__flexarr	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__fortified_attr_access	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__fortify_function	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__glibc_c99_flexarr_available	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__glibc_clang_prereq	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__glibc_const_generic	reserved-internal	1b[C/gcc16,C/gcc15]	stdatomic.h,unwind.h
+__glibc_has_attribute	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__glibc_has_builtin	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__glibc_has_extension	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__glibc_likely	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__glibc_macro_warning	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__glibc_macro_warning1	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__glibc_objsize	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__glibc_objsize0	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__glibc_unlikely	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__intptr_t_defined	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__lwpins32	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+__lwpins64	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+__lwpval32	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+__lwpval64	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+__nonnull	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__ptr_t	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__restrict_arr	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__returns_nonnull	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15,C/clang,C++16/clang,C++15/clang,libc++/clang]	after a prefix only
+__stub___compat_bdflush	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__stub_chflags	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__stub_fchflags	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__stub_gtty	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__stub_revoke	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__stub_setlogin	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__stub_sigreturn	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__stub_stty	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+__warnattr	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__wur	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h,unwind.h
+_bit_scan_forward	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_bit_scan_reverse	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_bswap64	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_lrotl	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+_lrotr	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+_popcnt32	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_popcnt64	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_rdpmc	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+_rdtsc	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+_rotl	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+_rotr	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+_rotwl	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+_rotwr	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	immintrin.h,x86gprintrin.h
+_xabort	reserved-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] text[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+offsetof	public	1b[C/gcc16,C/gcc16,C/gcc15,C/gcc15,C++16/g++16,C++16/g++16,C++15/g++15,C++15/g++15]	immintrin.h,stdatomic.h,x86gprintrin.h (+1)
+unreachable	public	1b[C/gcc16,C/gcc16,C/gcc15,C/gcc15] text[C/gcc16,C/gcc15]	after a prefix only

@@ -12,9 +12,11 @@
 #pragma once
 // No EDG headers: the driver's unit tests (`cerastes --selftest`) use the directive classifier without a front end.
 
+#include <functional>
 #include <set>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace cerastes {
 
@@ -37,6 +39,15 @@ void report_file_queries_of_the_program(const std::set<std::pair<std::string, un
 // from the macro invocation records), a line once, and returns whether it reported anything.  Verify mode only (the caller checks); called after the
 // encoder and item 4's channel check, only when nothing else was reported.  An inconsistent invocation tree is an internal error (exit status 3).
 bool report_config_macro_reads();
+
+// The reads of `reads` (name_reads) and those that the macro invocation records show, each given to `sink`: a line once, or with
+// `target.every_read` a line once for each name; a read with no position once.
+struct NameReads;
+struct ConfigRead;
+struct DiagPos;
+void collect_name_reads(
+    const std::vector<ConfigRead>& reads, const NameReads& target,
+    const std::function<void(const DiagPos&, const std::string& what, const std::string& name)>& sink);
 
 // Record 0076 items 25 and 26 (S18): the files the front end opened and what its macro invocation records say of the includes, for
 // the driver's check (two_readings.h, check_includes_first).  Verify mode only; called last, when nothing was reported.  An

@@ -750,6 +750,29 @@ class RunTests(RunCase):
             self.assertNotIn("--strict-init", call)
             self.assertEqual(len(call), 4)
 
+    def test_a_test_tied_to_a_library_that_is_not_installed_is_skipped_by_name(self):
+        # record 0083 item 9: the driver would end every run of it with exit status 2; a library the host has is run
+        self.all_killed()
+        (self.base / "env.sh").write_text('export CERASTES_CXX_LIBRARIES="libc++"\n')
+        tied = self.put("a.cpp", GOOD.replace("// expect: verified\n",
+                                              "// expect: verified\n// verify-options: --stdlib=libstdc++-15\n"))
+        here = self.put("b.cpp", GOOD.replace("// expect: verified\n",
+                                              "// expect: verified\n// verify-options: --stdlib=libc++\n"))
+        # an equivalence entry of the skipped test's mutant is not stale: that mutant did not run here
+        self.equivalents.write_text("# reviewed: me\n" + self.mid("a.cpp", 5, 12, "relop", "<-><=") + "\tx is never 5 here\n")
+        status, out, _ = self.run_main(tied, here)
+        self.assertEqual(status, 0, out)
+        self.assertNotIn("stale", out)
+        self.assertIn(f"SKIP  {rt.rel(tied)}: tied to --stdlib=libstdc++-15, which is not installed here (libc++) "
+                      "(record 0083 item 9)", out)
+        self.assertIn("1 tests, 4 mutants: 4 killed", out)
+        self.assertEqual({Path(c[1]).name for c in self.calls()}, {"b.cpp"})
+        self.log.unlink()
+        status, out, err = self.run_main(tied)
+        self.assertEqual(status, 2, out)
+        self.assertIn("every selected test is tied to a C++ library that is not installed here", err)
+        self.assertEqual(self.calls(), [])
+
     def test_the_test_file_is_never_touched(self):
         self.all_killed()
         t = self.put("a.c")

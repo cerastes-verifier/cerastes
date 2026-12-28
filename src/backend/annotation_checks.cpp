@@ -3185,7 +3185,7 @@ DiagPos config_pos(a_source_file_ptr f, unsigned long line, unsigned long col)
     return p;
 }
 
-std::vector<ConfigRead> scan_config_macro_text()
+std::vector<ConfigRead> scan_name_reads(const NameReads& target)
 {
     std::vector<ConfigRead> reads;
     a_source_file_ptr primary {il_header.primary_source_file};
@@ -3200,15 +3200,22 @@ std::vector<ConfigRead> scan_config_macro_text()
         files.push_back(primary);
     }
     collect_own_files(primary->first_child_file, 0, files);
+    if (target.skipped)
+    {
+        files.erase(std::remove_if(files.begin(), files.end(),
+                                   [&](a_source_file_ptr f)
+                                   {
+                                       return target.skipped(f->full_name);
+                                   }),
+                    files.end());
+    }
     const std::vector<PpMacro> defs {pp_macro_definitions(cplusplus)};
     report_unreadable_macros(defs);
     // The tainted names: the closure over the definitions outside the verified files (a macro of a verified file has its listed token
     // refused where it is written)
-    std::set<std::string> targets;
-    for (const ConfigMacro& m : config_macros())
-    {
-        targets.insert(m.name);
-    }
+    const std::set<std::string>& targets {target.names};
+    std::set<std::string> followed {targets}; // those that macros outside the program's text are followed to
+    followed.erase(target.plain_outside_attributes);
     std::vector<PpMacro> outside;
     for (const PpMacro& d : defs)
     {
@@ -3220,7 +3227,7 @@ std::vector<ConfigRead> scan_config_macro_text()
     std::set<std::string> tainted;
     std::set<std::string> unused;
     std::map<std::string, std::string> reaches;
-    pp_tainted_macros(outside, targets, tainted, unused, &reaches);
+    pp_tainted_macros(outside, followed, tainted, unused, &reaches);
     for (auto it {tainted.begin()}; it != tainted.end();)
     {
         it = targets.count(*it) != 0U ? tainted.erase(it) : std::next(it); // a listed name is a direct read
@@ -3234,13 +3241,22 @@ std::vector<ConfigRead> scan_config_macro_text()
         {
             continue;
         }
+        if (target.writes && targets.count(d.name) != 0U)
+        {
+            reads.push_back(
+                {DiagPos(), ConfigRoute::command_line,
+                 target.noun + "\"" + d.name + "\" is defined on the command line, and " + target.clause(d.name),
+                 d.name});
+            continue;
+        }
         for (const std::string& b : d.body)
         {
-            if (const ConfigMacro* m {find_config_macro(b)}; m != nullptr)
+            if (targets.count(b) != 0U)
             {
                 reads.push_back({DiagPos(), ConfigRoute::command_line,
-                                 "the macro \"" + d.name + "\", defined on the command line, holds the macro \"" + b +
-                                     "\" in its replacement list, and " + config_group_clause(m->group)});
+                                 "the macro \"" + d.name + "\", defined on the command line, holds " + target.noun +
+                                     "\"" + b + "\" in its replacement list, and " + target.clause(b),
+                                 b});
                 break;
             }
             if (b != d.name && tainted.count(b) != 0U)
@@ -3248,18 +3264,15 @@ std::vector<ConfigRead> scan_config_macro_text()
                 const std::string& reached {reaches[b]};
                 reads.push_back({DiagPos(), ConfigRoute::command_line,
                                  "the macro \"" + d.name + "\", defined on the command line, holds the macro \"" + b +
-                                     "\" in its replacement list, which reaches the macro \"" + reached + "\" (" +
-                                     config_what_clause(reached) + ")"});
+                                     "\" in its replacement list, which reaches " + target.noun + "\"" + reached +
+                                     "\" (" + target.clause(reached) + ")",
+                                 reached});
                 break;
             }
         }
     }
     // the names the preprocessor can form: every listed name, and the tainted names
-    std::set<std::string> triggers;
-    for (const ConfigMacro& m : config_macros())
-    {
-        triggers.insert(m.name);
-    }
+    std::set<std::string> triggers {targets};
     triggers.insert(tainted.begin(), tainted.end());
     std::map<std::string, std::vector<const PpMacro*>> macros;
     for (const PpMacro& d : defs)
@@ -3325,21 +3338,43 @@ std::vector<ConfigRead> scan_config_macro_text()
                          {
                              return std::tie(x.first->line, x.first->col) < std::tie(y.first->line, y.first->col);
                          });
+        // `#pragma push_macro("N")` and `pop_macro("N")` save and write the macro `N`; the name is in a string there
+        for (const PpPragma& pragma : hazards.pragmas)
+        {
+            const std::vector<std::string>& w {pragma.words};
+            if (!target.writes || w.size() < 3U || (w[0U] != "push_macro" && w[0U] != "pop_macro") ||
+                w[2U].size() < 2U || w[2U].front() != '"' || w[2U].back() != '"')
+            {
+                continue;
+            }
+            const std::string name {w[2U].substr(1U, w[2U].size() - 2U)};
+            if (targets.count(name) != 0U)
+            {
+                reads.push_back({config_pos(f, pragma.line, pragma.col), ConfigRoute::direct,
+                                 target.noun + "\"" + name + "\" is saved or written here by the pragma, and " +
+                                     target.clause(name),
+                                 name});
+            }
+        }
         for (const auto& [tok, is_number] : tokens)
         {
             const PpIdentifier& id {*tok};
+            if (id.attribute && id.name == target.plain_outside_attributes)
+            {
+                continue;
+            }
             const DiagPos p {config_pos(f, id.line, id.col)};
             bool direct {false};
             // the macro name that a `#define` or `#undef` writes is written, not read
-            if (!is_number && operands.count({id.line, id.col, id.name}) == 0U)
+            if (!is_number && (target.writes || operands.count({id.line, id.col, id.name}) == 0U))
             {
-                if (const ConfigMacro* m {find_config_macro(id.name)}; m != nullptr)
+                if (targets.count(id.name) != 0U)
                 {
                     direct = true;
                     written.insert(id.name);
-                    reads.push_back(
-                        {p, ConfigRoute::direct,
-                         "the macro \"" + id.name + "\" is read here, and " + config_group_clause(m->group)});
+                    reads.push_back({p, ConfigRoute::direct,
+                                     target.noun + "\"" + id.name + "\" is read here, and " + target.clause(id.name),
+                                     id.name});
                 }
                 else if (tainted.count(id.name) != 0U)
                 {
@@ -3347,9 +3382,9 @@ std::vector<ConfigRead> scan_config_macro_text()
                     written.insert(id.name);
                     const std::string& reached {reaches[id.name]};
                     reads.push_back({p, ConfigRoute::reached,
-                                     "the macro \"" + id.name +
-                                         "\" is read here, and its replacement list reaches the macro \"" + reached +
-                                         "\" (" + config_what_clause(reached) + ")"});
+                                     "the macro \"" + id.name + "\" is read here, and its replacement list reaches " +
+                                         target.noun + "\"" + reached + "\" (" + target.clause(reached) + ")",
+                                     reached});
                 }
             }
             if (direct)
@@ -3432,7 +3467,7 @@ std::vector<ConfigRead> scan_config_macro_text()
     for (const std::string& t : triggers)
     {
         PpSpelling how;
-        if (!paste_possible || written.count(t) != 0U || !pp_spell(t, pool, 2U, true, how))
+        if (!paste_possible || (!target.every_read && written.count(t) != 0U) || !pp_spell(t, pool, 2U, true, how))
         {
             continue;
         }
@@ -3450,17 +3485,17 @@ std::vector<ConfigRead> scan_config_macro_text()
         const std::string tail {std::string(at.known ? " can be formed here" : " can be formed") +
                                 " by token pasting from the identifiers " + spelled +
                                 " of the program and of the macros it can reach, and "};
-        if (const ConfigMacro* m {find_config_macro(t)}; m != nullptr)
+        if (targets.count(t) != 0U)
         {
-            reads.push_back(
-                {at, ConfigRoute::formed, "the macro \"" + t + "\"" + tail + config_group_clause(m->group)});
+            reads.push_back({at, ConfigRoute::formed, target.noun + "\"" + t + "\"" + tail + target.clause(t), t});
         }
         else
         {
             const std::string& reached {reaches[t]};
             reads.push_back({at, ConfigRoute::formed,
-                             "the macro \"" + t + "\"" + tail + "its replacement list reaches the macro \"" + reached +
-                                 "\" (" + config_what_clause(reached) + ")"});
+                             "the macro \"" + t + "\"" + tail + "its replacement list reaches " + target.noun + "\"" +
+                                 reached + "\" (" + target.clause(reached) + ")",
+                             reached});
         }
     }
     return reads;
@@ -5653,9 +5688,23 @@ void refuse_ghost_code()
 
 } // namespace
 
+std::vector<ConfigRead> name_reads(const NameReads& target)
+{
+    return scan_name_reads(target);
+}
+
 std::vector<ConfigRead> config_macro_text_reads()
 {
-    return scan_config_macro_text();
+    NameReads target;
+    for (const ConfigMacro& m : config_macros())
+    {
+        target.names.insert(m.name);
+    }
+    target.clause = [](const std::string& n)
+    {
+        return config_what_clause(n);
+    };
+    return scan_name_reads(target);
 }
 
 bool report_command_line_ambiguities()
