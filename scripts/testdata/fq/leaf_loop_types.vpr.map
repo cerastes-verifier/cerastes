@@ -1,0 +1,214 @@
+33	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f`
+34	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f`
+35	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f`
+36	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f`
+37	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f`
+38	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f`
+39	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+40	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+41	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+42	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+43	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+44	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+45	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+46	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+47	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+48	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+49	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+50	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+51	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+52	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+53	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+54	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+55	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+56	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+57	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+58	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+59	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+60	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+61	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+62	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+63	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+64	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+65	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+66	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+67	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+68	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+69	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+70	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+71	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+72	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+73	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+74	not.wellformed	internal	t.c	63	3	internal check: well-formedness of the contract of `f`
+75	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+75	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+76	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+76	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+77	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+77	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+78	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+78	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+79	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+79	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+80	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+80	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+81	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+81	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+82	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+82	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+83	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+83	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+84	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+84	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+85	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+85	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+86	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+86	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+87	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+88	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+88	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+89	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+89	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+90	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+90	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+91	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+91	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+92	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+92	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+93	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+93	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+94	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+94	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+95	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+95	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+96	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+96	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+97	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+97	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+98	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+98	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+99	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+99	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+100	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+100	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+101	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+101	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+102	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+102	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+103	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+103	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+104	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+104	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+105	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+105	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+106	not.wellformed	internal	t.c	71	3	internal check: well-formedness of the contract of `f`
+106	postcondition.violated	internal	t.c	71	3	internal check: Silicon's own check of the postcondition of `f`
+125	assert.failed[insufficient.permission]	permission	t.c	108	3	this loop begins without the permission to the member `x` of every element of `p[0..n)`
+126	assert.failed[insufficient.permission]	permission	t.c	108	3	this loop begins without the permission to the member `x` of every element of `p[0..n)`
+127	assert.failed[insufficient.permission]	permission	t.c	108	3	this loop begins without the permission to the member `y` of every element of `p[0..n)`
+128	assert.failed[insufficient.permission]	permission	t.c	108	3	this loop begins without the permission to the member `y` of every element of `p[0..n)`
+129	assert.failed[insufficient.permission]	permission	t.c	108	3	this loop begins without the permission to the member `x` of every element of `q[0..m)`
+130	assert.failed[insufficient.permission]	permission	t.c	108	3	this loop begins without the permission to the member `x` of every element of `q[0..m)`
+131	assert.failed[insufficient.permission]	permission	t.c	108	3	this loop begins without the permission to the member `y` of every element of `q[0..m)`
+132	assert.failed[insufficient.permission]	permission	t.c	108	3	this loop begins without the permission to the member `y` of every element of `q[0..m)`
+133	assert.failed	permission	t.c	89	3	in `all`: this loop invariant reads `x[i].x`, which this loop does not hold	t.c:85:this is the operation in `all`
+136	invariant.not.established	internal	t.c	108	3	internal check: automatic range invariant of `i`
+136	invariant.not.preserved	internal	t.c	108	3	internal check: automatic range invariant of `i`
+137	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	t.c	108	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	invariant-entry	t.c	101	3	this loop invariant may not hold on entry
+159	invariant.not.preserved	invariant-preserved	t.c	101	3	this loop invariant may not be preserved by an iteration
+160	invariant.not.established	uninitialized	t.c	89	3	in `all`: this loop invariant reads `x[i].x` before it is given a value	t.c:85:this is the operation in `all`
+160	invariant.not.preserved	uninitialized	t.c	89	3	in `all`: this loop invariant reads `x[i].x` before it is given a value	t.c:85:this is the operation in `all`
+161	invariant.not.established	invariant-entry	t.c	90	3	this loop invariant may not hold on entry
+161	invariant.not.preserved	invariant-preserved	t.c	90	3	this loop invariant may not be preserved by an iteration
+162	invariant.not.established	overflow	t.c	104	3	signed `int` subtraction may overflow
+162	invariant.not.preserved	overflow	t.c	104	3	signed `int` subtraction may overflow
+163	termination.failed	termination	t.c	105	3	the measure of this loop may not decrease, or may not be bounded below by zero
+165	assert.failed	overflow	t.c	106	3	signed `int` addition may overflow
+167	assert.failed	permission	t.c	108	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
+168	assert.failed	permission	t.c	108	3	an iteration of this loop ends without the permission to `q[0..m)` that it began with
+169	assert.failed[insufficient.permission]	permission	t.c	108	3	an iteration of this loop ends without the permission to the member `x` of every element of `p[0..n)` that it began with
+170	assert.failed[insufficient.permission]	permission	t.c	108	3	an iteration of this loop ends without the permission to the member `x` of every element of `p[0..n)` that it began with
+171	assert.failed[insufficient.permission]	permission	t.c	108	3	an iteration of this loop ends without the permission to the member `y` of every element of `p[0..n)` that it began with
+172	assert.failed[insufficient.permission]	permission	t.c	108	3	an iteration of this loop ends without the permission to the member `y` of every element of `p[0..n)` that it began with
+173	assert.failed[insufficient.permission]	permission	t.c	108	3	an iteration of this loop ends without the permission to the member `x` of every element of `q[0..m)` that it began with
+174	assert.failed[insufficient.permission]	permission	t.c	108	3	an iteration of this loop ends without the permission to the member `x` of every element of `q[0..m)` that it began with
+175	assert.failed[insufficient.permission]	permission	t.c	108	3	an iteration of this loop ends without the permission to the member `y` of every element of `q[0..m)` that it began with
+176	assert.failed[insufficient.permission]	permission	t.c	108	3	an iteration of this loop ends without the permission to the member `y` of every element of `q[0..m)` that it began with
+177	assert.failed	permission	t.c	89	3	in `all`: this loop invariant reads `x[i].x`, which this loop does not hold	t.c:85:this is the operation in `all`
+179	assert.failed[insufficient.permission]	permission	t.c	112	3	returns without the permission to read `p[0..n)` it borrowed	t.c:71:this is the postcondition
+180	assert.failed[insufficient.permission]	permission	t.c	112	3	returns without the permission to read `p[0..n)` it borrowed	t.c:71:this is the postcondition
+181	assert.failed[insufficient.permission]	permission	t.c	112	3	returns without the permission to read `p[0..n)` it borrowed	t.c:71:this is the postcondition
+182	assert.failed[insufficient.permission]	permission	t.c	112	3	returns without the permission to read `p[0..n)` it borrowed	t.c:71:this is the postcondition
+183	assert.failed	permission	t.c	112	3	returns without the permission to read `p[0..n)` it borrowed	t.c:71:this is the postcondition
+184	assert.failed	permission	t.c	112	3	returns without the permission to read `p[0..n)` it borrowed	t.c:71:this is the postcondition
+185	assert.failed	permission	t.c	112	3	returns without the permission to read `p[0..n)` it borrowed	t.c:71:this is the postcondition
+186	assert.failed	permission	t.c	112	3	returns without the permission to read `p[0..n)` it borrowed	t.c:71:this is the postcondition
+187	assert.failed	permission	t.c	112	3	returns without the permission to read `p[0..n)` it borrowed	t.c:71:this is the postcondition
+188	assert.failed	permission	t.c	112	3	returns without the permission to read `p[0..n)` it borrowed	t.c:71:this is the postcondition
+189	assert.failed	permission	t.c	112	3	returns without the permission to read `p[0..n)` it borrowed	t.c:71:this is the postcondition
+190	assert.failed[insufficient.permission]	permission	t.c	112	3	returns without the permission to read `q[0..m)` it borrowed	t.c:71:this is the postcondition
+191	assert.failed[insufficient.permission]	permission	t.c	112	3	returns without the permission to read `q[0..m)` it borrowed	t.c:71:this is the postcondition
+192	assert.failed[insufficient.permission]	permission	t.c	112	3	returns without the permission to read `q[0..m)` it borrowed	t.c:71:this is the postcondition
+193	assert.failed[insufficient.permission]	permission	t.c	112	3	returns without the permission to read `q[0..m)` it borrowed	t.c:71:this is the postcondition
+194	assert.failed	permission	t.c	112	3	returns without the permission to read `q[0..m)` it borrowed	t.c:71:this is the postcondition
+195	assert.failed	permission	t.c	112	3	returns without the permission to read `q[0..m)` it borrowed	t.c:71:this is the postcondition
+196	assert.failed	permission	t.c	112	3	returns without the permission to read `q[0..m)` it borrowed	t.c:71:this is the postcondition
+197	assert.failed	permission	t.c	112	3	returns without the permission to read `q[0..m)` it borrowed	t.c:71:this is the postcondition
+198	assert.failed	permission	t.c	112	3	returns without the permission to read `q[0..m)` it borrowed	t.c:71:this is the postcondition
+199	assert.failed	permission	t.c	112	3	returns without the permission to read `q[0..m)` it borrowed	t.c:71:this is the postcondition
+200	assert.failed	permission	t.c	112	3	returns without the permission to read `q[0..m)` it borrowed	t.c:71:this is the postcondition
+212	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f (well-formedness)`
+213	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f (well-formedness)`
+214	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f (well-formedness)`
+215	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f (well-formedness)`
+216	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f (well-formedness)`
+217	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f (well-formedness)`
+218	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f (well-formedness)`
+219	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the contract of `f (well-formedness)`
+222	assert.failed	permission	t.c	43	3	in `all`: the contract of `f` reads `x[i].x` without owning it	t.c:39:this is the operation in `all`
+223	assert.failed	permission	t.c	61	3	in `all`: the contract of `f` reads `x[i].x` without owning it	t.c:57:this is the operation in `all`

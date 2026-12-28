@@ -388,7 +388,8 @@ xref:memory.adoc#heap-arrays[Arrays on the heap] has the rules.
 
 == What is next
 
-A quantifier inside another is not supported yet; nor is a quantifier over a member of a structure or over the cells of a matrix. An
+A quantifier inside another is not supported yet; nor is a quantifier over an array inside a structure or over the cells of a matrix. A quantifier over the
+members of the structures in an array is on xref:memory.adoc#quantifiers-structures[Structures in an array]. An
 array of structures may also be a global or a member of a structure
 (xref:memory.adoc#global-arrays[Global arrays], xref:memory.adoc#array-members[Array
 members]). Arrays of scalars in

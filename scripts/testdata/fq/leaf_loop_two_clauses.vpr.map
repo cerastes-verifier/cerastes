@@ -1,0 +1,102 @@
+30	not.wellformed	internal	twoloop.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	not.wellformed	internal	twoloop.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	postcondition.violated	internal	twoloop.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+32	not.wellformed	internal	twoloop.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+32	postcondition.violated	internal	twoloop.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	twoloop.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	twoloop.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	twoloop.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	twoloop.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	twoloop.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	twoloop.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	twoloop.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	twoloop.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	twoloop.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	twoloop.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	twoloop.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	twoloop.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	twoloop.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	twoloop.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+44	not.wellformed	internal	twoloop.c	7	5	internal check: well-formedness of the contract of `f`
+44	postcondition.violated	internal	twoloop.c	7	5	internal check: Silicon's own check of the postcondition of `f`
+51	call.precondition	internal	twoloop.c	9	12	internal check: Silicon's own check of the allocation of `a`
+52	assert.failed	out-of-bounds	twoloop.c	10	10	writes `a[0]`, whose index may be outside `a`
+54	assert.failed	permission	twoloop.c	10	10	writes `a[0].x` without owning it: the object it points to may have ended
+58	assert.failed[insufficient.permission]	permission	twoloop.c	16	3	this loop begins without the permission to the member `x` of every element of `a`
+59	assert.failed[insufficient.permission]	permission	twoloop.c	16	3	this loop begins without the permission to the member `x` of every element of `a`
+61	assert.failed[insufficient.permission]	permission	twoloop.c	16	3	this loop begins without the permission to the member `y` of every element of `a`
+62	assert.failed[insufficient.permission]	permission	twoloop.c	16	3	this loop begins without the permission to the member `y` of every element of `a`
+63	assert.failed	permission	twoloop.c	13	37	in `any_x`: this loop invariant reads `p[k].x`, which this loop does not hold	twoloop.c:5:this is the operation in `any_x`
+64	assert.failed	permission	twoloop.c	13	37	in `any_x`: this loop invariant reads `p[k].x`, which this loop does not hold	twoloop.c:5:this is the operation in `any_x`
+65	assert.failed	permission	twoloop.c	14	37	in `any_x`: this loop invariant reads `p[k].x`, which this loop does not hold	twoloop.c:5:this is the operation in `any_x`
+66	assert.failed	permission	twoloop.c	14	37	in `any_x`: this loop invariant reads `p[k].x`, which this loop does not hold	twoloop.c:5:this is the operation in `any_x`
+69	invariant.not.established	internal	twoloop.c	16	3	internal check: automatic range invariant of `i`
+69	invariant.not.preserved	internal	twoloop.c	16	3	internal check: automatic range invariant of `i`
+70	invariant.not.established	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+70	invariant.not.preserved	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+71	invariant.not.established	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+71	invariant.not.preserved	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.established	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.preserved	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.established	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.preserved	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.established	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.preserved	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.established	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.preserved	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.established	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.preserved	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.established	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+77	invariant.not.preserved	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.established	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+78	invariant.not.preserved	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.established	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+79	invariant.not.preserved	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+80	invariant.not.established	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+80	invariant.not.preserved	internal	twoloop.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+81	invariant.not.established	invariant-entry	twoloop.c	12	3	this loop invariant may not hold on entry
+81	invariant.not.preserved	invariant-preserved	twoloop.c	12	3	this loop invariant may not be preserved by an iteration
+82	invariant.not.established	out-of-bounds	twoloop.c	13	37	in `any_x`: this loop invariant reads `p[k].x`, whose index may be outside `a`	twoloop.c:5:this is the operation in `any_x`
+82	invariant.not.preserved	out-of-bounds	twoloop.c	13	37	in `any_x`: this loop invariant reads `p[k].x`, whose index may be outside `a`	twoloop.c:5:this is the operation in `any_x`
+83	invariant.not.established	uninitialized	twoloop.c	13	37	in `any_x`: this loop invariant reads `p[k].x` before it is given a value	twoloop.c:5:this is the operation in `any_x`
+83	invariant.not.preserved	uninitialized	twoloop.c	13	37	in `any_x`: this loop invariant reads `p[k].x` before it is given a value	twoloop.c:5:this is the operation in `any_x`
+84	invariant.not.established	out-of-bounds	twoloop.c	13	37	in `any_x`: this loop invariant reads `p[k].x`, whose index may be outside `a`	twoloop.c:5:this is the operation in `any_x`
+84	invariant.not.preserved	out-of-bounds	twoloop.c	13	37	in `any_x`: this loop invariant reads `p[k].x`, whose index may be outside `a`	twoloop.c:5:this is the operation in `any_x`
+85	invariant.not.established	uninitialized	twoloop.c	13	37	in `any_x`: this loop invariant reads `p[k].x` before it is given a value	twoloop.c:5:this is the operation in `any_x`
+85	invariant.not.preserved	uninitialized	twoloop.c	13	37	in `any_x`: this loop invariant reads `p[k].x` before it is given a value	twoloop.c:5:this is the operation in `any_x`
+86	invariant.not.established	invariant-entry	twoloop.c	13	3	this loop invariant may not hold on entry
+86	invariant.not.preserved	invariant-preserved	twoloop.c	13	3	this loop invariant may not be preserved by an iteration
+87	invariant.not.established	out-of-bounds	twoloop.c	14	37	in `any_x`: this loop invariant reads `p[k].x`, whose index may be outside `a`	twoloop.c:5:this is the operation in `any_x`
+87	invariant.not.preserved	out-of-bounds	twoloop.c	14	37	in `any_x`: this loop invariant reads `p[k].x`, whose index may be outside `a`	twoloop.c:5:this is the operation in `any_x`
+88	invariant.not.established	uninitialized	twoloop.c	14	37	in `any_x`: this loop invariant reads `p[k].x` before it is given a value	twoloop.c:5:this is the operation in `any_x`
+88	invariant.not.preserved	uninitialized	twoloop.c	14	37	in `any_x`: this loop invariant reads `p[k].x` before it is given a value	twoloop.c:5:this is the operation in `any_x`
+89	invariant.not.established	out-of-bounds	twoloop.c	14	37	in `any_x`: this loop invariant reads `p[k].x`, whose index may be outside `a`	twoloop.c:5:this is the operation in `any_x`
+89	invariant.not.preserved	out-of-bounds	twoloop.c	14	37	in `any_x`: this loop invariant reads `p[k].x`, whose index may be outside `a`	twoloop.c:5:this is the operation in `any_x`
+90	invariant.not.established	uninitialized	twoloop.c	14	37	in `any_x`: this loop invariant reads `p[k].x` before it is given a value	twoloop.c:5:this is the operation in `any_x`
+90	invariant.not.preserved	uninitialized	twoloop.c	14	37	in `any_x`: this loop invariant reads `p[k].x` before it is given a value	twoloop.c:5:this is the operation in `any_x`
+91	invariant.not.established	invariant-entry	twoloop.c	14	3	this loop invariant may not hold on entry
+91	invariant.not.preserved	invariant-preserved	twoloop.c	14	3	this loop invariant may not be preserved by an iteration
+92	invariant.not.established	overflow	twoloop.c	15	24	signed `int` subtraction may overflow
+92	invariant.not.preserved	overflow	twoloop.c	15	24	signed `int` subtraction may overflow
+93	termination.failed	termination	twoloop.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+95	assert.failed	overflow	twoloop.c	17	11	signed `int` addition may overflow
+97	assert.failed[insufficient.permission]	permission	twoloop.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+98	assert.failed[insufficient.permission]	permission	twoloop.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+99	assert.failed	permission	twoloop.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+100	assert.failed[insufficient.permission]	permission	twoloop.c	18	3	an iteration of this loop ends without the permission to the member `y` of every element of `a` that it began with
+101	assert.failed[insufficient.permission]	permission	twoloop.c	18	3	an iteration of this loop ends without the permission to the member `y` of every element of `a` that it began with
+102	assert.failed	permission	twoloop.c	13	37	in `any_x`: this loop invariant reads `p[k].x`, which this loop does not hold	twoloop.c:5:this is the operation in `any_x`
+103	assert.failed	permission	twoloop.c	13	37	in `any_x`: this loop invariant reads `p[k].x`, which this loop does not hold	twoloop.c:5:this is the operation in `any_x`
+104	assert.failed	permission	twoloop.c	14	37	in `any_x`: this loop invariant reads `p[k].x`, which this loop does not hold	twoloop.c:5:this is the operation in `any_x`
+105	assert.failed	permission	twoloop.c	14	37	in `any_x`: this loop invariant reads `p[k].x`, which this loop does not hold	twoloop.c:5:this is the operation in `any_x`
+108	assert.failed[insufficient.permission]	lifetime	twoloop.c	19	3	the address of an element of `a` may still be in use when its lifetime ends
+109	assert.failed[insufficient.permission]	lifetime	twoloop.c	19	3	the address of an element of `a` may still be in use when its lifetime ends
+110	assert.failed[insufficient.permission]	lifetime	twoloop.c	19	3	the address of an element of `a` may still be in use when its lifetime ends
+111	assert.failed[insufficient.permission]	lifetime	twoloop.c	19	3	the address of an element of `a` may still be in use when its lifetime ends
+112	assert.failed	lifetime	twoloop.c	19	3	the address of `a` may still be in use when its lifetime ends
+119	assert.failed[insufficient.permission]	lifetime	twoloop.c	20	1	the address of an element of `a` may still be in use when its lifetime ends
+120	assert.failed[insufficient.permission]	lifetime	twoloop.c	20	1	the address of an element of `a` may still be in use when its lifetime ends
+121	assert.failed[insufficient.permission]	lifetime	twoloop.c	20	1	the address of an element of `a` may still be in use when its lifetime ends
+122	assert.failed[insufficient.permission]	lifetime	twoloop.c	20	1	the address of an element of `a` may still be in use when its lifetime ends
+123	assert.failed	lifetime	twoloop.c	20	1	the address of `a` may still be in use when its lifetime ends
+129	assert.failed	missing-return	twoloop.c	20	1	control may reach the end of `f` without returning a value

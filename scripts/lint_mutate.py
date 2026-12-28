@@ -463,6 +463,8 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "fq-leaf-table-dropped", "fq-leaf-ghost", "fq-leaf-tie", "fq-leaf-fact-c", "fq-leaf-fact-d",
            # record 0082 items 3, 4 and 11: a framing row of a leaf class (its test, its site, its own leaf's set first) and the type witness of the `__wf` head
            "fq-leaf-frame-test", "fq-leaf-frame-site", "fq-leaf-frame-order", "fq-leaf-wf-witness",
+           # record 0082 items 2, 4 and 11 (5) (Part F1b): the rows of a loop and of a `check` over a member of the element
+           "fq-leaf-loop-test", "fq-leaf-loop-row", "fq-leaf-loop-flag", "fq-leaf-loop-bound", "fq-leaf-check-flag", "fq-leaf-check-reach", "fq-leaf-cover",
            "loop-test-dropped",
            # record 0081 (M4.5e1f): the least statement; no slice below names these, `LEAST_CLASSES` takes them by their prefix
            "least-guard-dropped", "least-guard-weak", "least-bound-op", "least-witness-op", "least-witness-range", "least-witness-field", "least-inner-bound", "least-split",
@@ -4561,7 +4563,9 @@ def fq_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
             if end > 0 and line[end + 1:].startswith(" ==> "):
                 antecedent = line[b:end + 1]
                 if not (kw == "invariant" and unframed):
-                    add("fq-false-guard", n, "a literal `false` conjunct in the antecedent", f"{line[:b]}({antecedent} && false){line[end + 1:]}")
+                    # (a row whose antecedent already holds the dummy of an unframed read says nothing either way)
+                    if "&& false)" not in antecedent:
+                        add("fq-false-guard", n, "a literal `false` conjunct in the antecedent", f"{line[:b]}({antecedent} && false){line[end + 1:]}")
                 at = end + 1 + len(" ==> ")
                 if line[at:at + 1] == "(" and (close := _fq_group_end(line, at)) > 0:
                     add("fq-true-consequent", n, "a literal `true` as the whole consequent", f"{line[:at]}true{line[close + 1:]}")
@@ -4627,7 +4631,8 @@ def fq_leaf_frame_mutants(lines: list[str], classes: frozenset[str], map_text: s
     for n, line in enumerate(lines, start=1):
         if (h := _FQ_HEAD.match(line)) is not None:
             meth = h.group("name")
-            if meth.endswith("__wf") and "cerastes:struct-types" in line and (w := re.search(r"(?<==)struct_[0-9]+_[A-Za-z0-9_]+(?=\s*$)", line)) is not None:
+            # (the witness of a head with no leaf table types no leaf rule)
+            if meth.endswith("__wf") and "cerastes:struct-types" in line and "cerastes:struct-leaves" in line and (w := re.search(r"(?<==)struct_[0-9]+_[A-Za-z0-9_]+(?=\s*$)", line)) is not None:
                 add("fq-leaf-wf-witness", n, f"{meth}: the last type of the witness changed", {n: line[:w.start()] + "struct_97_Zz" + line[w.end():]})
             continue
         if not meth.endswith("__wf") or not line.lstrip().startswith("assert ") or not re.search(r"hvq_[\w$']+_m[0-9]+_(?:pre|post)\(q[0-9]+\)", line):
@@ -4672,6 +4677,143 @@ def fq_leaf_frame_mutants(lines: list[str], classes: frozenset[str], map_text: s
             body = head[sets[1].end():]
             if terms[1] in body and terms[0] not in body:
                 add("fq-leaf-frame-order", n, f"{meth}: the framed leaf's trigger set printed second", {n: head[:sets[0].start()] + "{ " + terms[1] + " } { " + terms[0] + " }" + head[sets[1].end():] + tail})
+    return out
+
+
+_FQ_LOOP_SLOT_TEST = re.compile(r"block_of\((?P<slot>loc\(block_of\((?P<x>[\w$']+)\), (?P<q>q[0-9]+)\))\) == (?P<base>block_of\([\w$']+\))")
+_FQ_LOOP_TERM = re.compile(r"loc\(member\(loc\(block_of\([\w$']+\), q[0-9]+\), [0-9]+\), 0\)")
+_FQ_FLAG_READ = re.compile(rf"(?P<term>{_FQ_LOOP_TERM.pattern})\.d_(?P<t>[\w$']+)(?P<tail>(?: : false)?\)*)\s*(?://.*)?$")
+
+
+def fq_leaf_row_mutants(lines: list[str], classes: frozenset[str], map_text: str | None = None) -> list[Mutant]:
+    """The classes of Part F1b (record 0082 items 2, 4 and 11 (5)), over the rows of a loop and of a `check` that speak of a member of the element: in a framing row one test weakened, moved or its row
+    dropped; the flag line or row dropped, moved to a sibling leaf or its test changed; the bound line dropped; a `check`'s flag row narrowed by a read; the row that reports an unframed read dropped or made vacuous."""
+    out: list[Mutant] = []
+    checks = {int(f[0]) for raw in (map_text or "").split("\n") if len(f := raw.split("\t")) > 6 and f[0].isdigit() and f[2] == "check" and f[6] == "this `check` may not hold"}
+
+    def add(cls: str, n: int, desc: str, edits: dict[int, str] | None = None, drops: set[int] | None = None) -> None:
+        if cls not in classes:
+            return
+        if edits and any(lines[i - 1] != new for i, new in edits.items()) or drops:
+            out.append(Mutant(cls, n, desc, edits=edits or {}, drops=drops or set()))
+
+    group: dict[int, int] = {}  # line -> the fact row of its `check`: a group ends at the fact row before it
+    for fact in sorted(checks):
+        n = fact
+        while n > 0 and (n == fact or n not in checks) and re.match(r"^\s*(?:assert\b|[\w$']+ := perm\()", lines[n - 1]):
+            group[n] = fact
+            n -= 1
+
+    def twins(n: int) -> list[int]:
+        return [i for i, other in enumerate(lines, start=1) if other.strip() == lines[n - 1].strip()]
+
+    def asked_over(line: str) -> str:
+        return line[line.rfind("} ") + 2:line.rfind(" ==> ")]
+
+    # (the lines of a read of an element the loop does not hold: a flag line under the literal `false` says nothing, and a bound line over what a row `==> false` reports cannot fail alone)
+    unheld = {asked_over(other) for other in lines if other.lstrip().startswith("assert ") and other.rstrip().endswith(("==> false", "==> false)"))}
+
+    def stands_for(n: int) -> bool:
+        """Whether another line of the loop has the first trigger set and the consequent of line `n`: the same leaf's row under other conditions."""
+        def key(line: str) -> tuple[str, str]:
+            return line[line.find(":: {"):line.find("}")], line[line.rfind(" ==> "):].rstrip(")")
+
+        return any(i != n and other.lstrip().startswith("invariant ") and key(other) == key(lines[n - 1]) for i, other in enumerate(lines, start=1))
+
+    def narrowed(cls: str, n: int, what: str, term: str) -> None:
+        """One more conjunct that hides elements in the antecedent of a row of `term`'s read: a test of the element slot, a condition on the array's length."""
+        line, at = lines[n - 1], lines[n - 1].rfind(" ==> ")
+        if at > 0 and (m := re.search(r"loc\(block_of\((?P<x>[\w$']+)\), (?P<q>q[0-9]+)\)", term)) is not None:
+            x, q = m.group("x"), m.group("q")
+            add(cls, n, f"{meth}: {what} narrowed by a test of the slot", {n: f"{line[:at - 1]} && (offset_of(loc(block_of({x}), {q})) < 0)){line[at:]}"})
+            add(cls, n, f"{meth}: {what} narrowed by the array's length", {n: f"{line[:at - 1]} && (len(block_of({x})) <= 0)){line[at:]}"})
+    # every flag and bound line of one clause gone together: the rows of another clause's read of the member stay
+    clauses = {int(f[0]) for raw in (map_text or "").split("\n") if len(f := raw.split("\t")) > 6 and f[0].isdigit() and f[2] == "invariant-entry"}
+    for clause in sorted(clauses):
+        own_lines, n = set(), clause - 1
+        while n > 0 and n not in clauses and lines[n - 1].lstrip().startswith("invariant "):
+            if "forall q" in lines[n - 1] and (_FQ_FLAG_READ.search(lines[n - 1]) is not None or re.search(r"==> \(?!\(\(q[0-9]+ < 0\) \|\| \(len\(block_of\([\w$']+\)\) <= q[0-9]+\)\)\)+\s*(?://.*)?$", lines[n - 1])):
+                own_lines.add(n)
+            n -= 1
+        if own_lines and "forall q" in lines[clause - 1]:
+            add("fq-leaf-loop-flag", clause, "every flag and bound line of one clause dropped", drops=own_lines)
+
+    meth = ""
+    for n, line in enumerate(lines, start=1):
+        if (h := _FQ_HEAD.match(line)) is not None:
+            meth = h.group("name")
+            continue
+        word = line.lstrip().split(" ", 1)[0]
+        if meth.endswith("__wf") or word not in ("assert", "invariant") or "forall q" not in line or _FQ_LOOP_TERM.search(line) is None:
+            continue
+        flag = _FQ_FLAG_READ.search(line)
+        if n in group:
+            if flag is not None:
+                if sum(1 for i in twins(n) if group.get(i) == group[n]) == 1:
+                    add("fq-leaf-check-flag", n, f"{meth}: a `check`'s flag row dropped", drops={n})
+                narrowed("fq-leaf-check-reach", n, "a `check`'s flag row", flag.group("term"))
+                step = _fq_step(flag.group("term"), 97)
+                if step is not None:
+                    add("fq-leaf-check-flag", n, f"{meth}: a `check`'s flag row at another leaf", {n: line[:flag.start("term")] + step + line[flag.end("term"):]})
+                at = line.rfind(") ==> ")
+                if at > 0:
+                    add("fq-leaf-check-reach", n, f"{meth}: a `check`'s flag row narrowed by a read of the element", {n: f"{line[:at]} && {flag.group('term')}.v_int > 0{line[at:]}"})
+                    add("fq-leaf-check-reach", n, f"{meth}: a `check`'s flag row narrowed by a condition on the index", {n: f"{line[:at]} && (q0 > 0){line[at:]}"})
+            continue
+        if word == "assert":
+            if line.rstrip().split(" //")[0].endswith(("==> false", "==> false)")):
+                # (a row whose own antecedent holds the dummy of an earlier read says nothing: dropping it changes nothing)
+                if "&& false" not in line:
+                    add("fq-leaf-cover", n, f"{meth}: the row that reports an unframed read dropped", drops={n})
+                    at = line.rfind(" ==> false")
+                    add("fq-leaf-cover", n, f"{meth}: the row that reports an unframed read made true of every element", {n: line[:at] + " && false" + line[at:]})
+                continue
+            tail = line[line.rfind(" ==> "):]
+            first = _FQ_LOOP_SLOT_TEST.search(tail)
+            # (a consequent that reads a member is a clause restated, no framing row: a test changed in a value's membership is a listed limit)
+            if first is None or ".v_" in tail:
+                continue
+            head = line[:len(line) - len(tail)]
+            slot, base = first.group("slot"), first.group("base")
+            add("fq-leaf-loop-test", n, f"{meth}: the block test of a loop's framing row turned into another spelling of true", {n: head + tail.replace(first.group(0), f"block_of({slot}) == block_of({slot})", 1)})
+            add("fq-leaf-loop-test", n, f"{meth}: a loop's framing row tests an object that holds no place", {n: head + tail.replace(first.group(0), f"block_of({slot}) == block_of(p_zz__97)", 1)})
+            if (lower := re.search(rf"\((?:offset_of\([\w$']+\)|0) <= offset_of\({re.escape(slot)}\)\)", tail)) is not None:
+                add("fq-leaf-loop-test", n, f"{meth}: the lower end of a loop's framing test dropped", {n: head + tail.replace(lower.group(0), "(0 <= 0)", 1)})
+            if (upper := re.search(rf"offset_of\({re.escape(slot)}\) < ", tail)) is not None:
+                add("fq-leaf-loop-test", n, f"{meth}: the upper end of a loop's framing test widened", {n: head + tail.replace(upper.group(0), f"offset_of({slot}) < 1 + ", 1)})
+            narrowed("fq-leaf-loop-row", n, "a loop's framing row", _FQ_LOOP_TERM.search(head).group(0))
+            # (two reads alike write two identical rows each way, and one of them dropped leaves the other: one read has two, the entry's and the end's)
+            if len(twins(n)) <= 2:
+                add("fq-leaf-loop-row", n, f"{meth}: a loop's framing row dropped", drops={n})
+            continue
+        if flag is not None:
+            narrowed("fq-leaf-loop-flag", n, "a loop's flag line", flag.group("term"))
+            # (of two identical flag lines, one dropped leaves the other; of two over different conditions, neither)
+            if len(twins(n)) == 1 and not (re.search(r"&& false\)*$", asked_over(line)) is not None and stands_for(n)):
+                add("fq-leaf-loop-flag", n, f"{meth}: a loop's flag line dropped", drops={n})
+            if (step := _fq_step(flag.group("term"), 97)) is not None:
+                add("fq-leaf-loop-flag", n, f"{meth}: a loop's flag line at another leaf", {n: line[:flag.start("term")] + step + line[flag.end("term"):]})
+            at = line.rfind(" ==> ")
+            add("fq-leaf-loop-flag", n, f"{meth}: a loop's flag line narrowed by a condition on the index", {n: f"{line[:at - 1]} && (q0 > 0)){line[at:]}"})
+            # the whole framing test taken out (a named array's flag line guarded by its bound alone): the last group of the antecedent that opens at a slot test
+            if (a := line[:at].rfind("(((block_of(loc(block_of(")) >= 0:
+                depth = 0
+                for end in range(a, at):
+                    depth += (line[end] == "(") - (line[end] == ")")
+                    if depth == 0:
+                        add("fq-leaf-loop-flag", n, f"{meth}: the framing test taken out of a loop's flag line", {n: line[:a] + "(q0 == q0)" + line[end + 1:]})
+                        break
+            # (the framing test is the antecedent's last: an earlier one is a value's membership)
+            if tests := list(_FQ_LOOP_SLOT_TEST.finditer(line[:at])):
+                test = tests[-1]
+                add("fq-leaf-loop-flag", n, f"{meth}: the test of a loop's flag line moved to another object", {n: line[:test.start("base")] + "block_of(p_zz__97)" + line[test.end("base"):]})
+        elif re.search(r"==> \(?!\(\(q[0-9]+ < 0\) \|\| \(len\(block_of\([\w$']+\)\) <= q[0-9]+\)\)\)+\s*(?://.*)?$", line):
+            if len(twins(n)) == 1 and not (asked_over(line) in unheld and stands_for(n)):
+                add("fq-leaf-loop-bound", n, f"{meth}: a loop's bound line dropped", drops={n})
+            if (term := _FQ_LOOP_TERM.search(line)) is not None:
+                narrowed("fq-leaf-loop-bound", n, "a loop's bound line", term.group(0))
+            at = line.rfind(" ==> ")
+            add("fq-leaf-loop-bound", n, f"{meth}: a loop's bound line narrowed by a condition on the index", {n: f"{line[:at - 1]} && (q0 > 0)){line[at:]}"})
     return out
 
 
@@ -6389,7 +6531,7 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
     if classes & DEEP_CLASSES and scope == "contracts":
         out += deep_mutants(lines, meths, classes)
     if classes & FQ_CLASSES and scope == "contracts":
-        out += fq_mutants(lines, classes) + fq_leaf_mutants(lines, classes) + fq_leaf_frame_mutants(lines, classes, map_text)
+        out += fq_mutants(lines, classes) + fq_leaf_mutants(lines, classes) + fq_leaf_frame_mutants(lines, classes, map_text) + fq_leaf_row_mutants(lines, classes, map_text)
     if "loop-test-dropped" in classes and scope == "contracts":
         out += loop_test_mutants(lines, meths, classes)
     if "list-unit-dropped" in classes and scope == "contracts":

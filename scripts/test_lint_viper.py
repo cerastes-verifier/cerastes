@@ -10505,6 +10505,13 @@ class UserQuantifierTermTests(unittest.TestCase):
         }.items():
             with self.subTest(label):
                 self.refused(lines, "a literal `false`", label)
+        # (the cover of a `?:` condition is for a row over a member of the element alone: a scalar row changes no verdict, record 0082 item 11 (5))
+        choice = self.frame(cons=f"(((false) ? {self.T}.v_int : 0) >= 0)")
+        with self.subTest("a scalar line's `?:` condition"):
+            self.refused(self.covered(choice, [good], [good]), "in the condition of a `?:`")
+        with self.subTest("a scalar framing row's `?:` condition"):
+            row = self.frame(ante=f"({self.RANGE} && ((((false) ? {self.T}.v_int : 0) >= 0)))")
+            self.refused(self.covered(good, [good, row], [good]), "in the condition of a `?:`")
 
     # --- an index the tie rule cannot read (the row of an `assert` or of an `invariant` line has no pinned antecedent)
     def test_an_index_the_tie_rule_cannot_read_is_refused(self):
@@ -11141,13 +11148,13 @@ class LeafQuantifierTests(unittest.TestCase):
             self.clean(self.place(self.clause()) + alloc)
 
     # --- where a leaf may stand
-    def test_a_loop_a_check_and_a_pure_function_hold_no_leaf_yet(self):
+    def test_a_bare_loop_row_and_a_bare_check_row_are_refused_and_a_pure_function_holds_no_leaf(self):
         q = self.clause()
         self.refused(self.method(body=["  var i__1: Int := 0", "  while (i__1 < v_n)", Check(f"    invariant {q}", INV, "invariant-preserved"),
-                                       Check("    decreases v_n - i__1", "termination.failed", "termination"), "  {", "    i__1 := i__1 + 1", "  }"]), "Part F1b", "loop")
+                                       Check("    decreases v_n - i__1", "termination.failed", "termination"), "  {", "    i__1 := i__1 + 1", "  }"]), "no framing row before the loop", "loop")
         x = self.leaf("v_q")
-        check = Check(f"  assert forall q0: Int :: {{ {x} }} {self.rng(x='v_q')} ==> ({x}.v_int >= 0)", A, "check")
-        self.refused(self.method(body=["  var v_q: Ref", check, "  v_q := null"]), "a `check` holds none", "a check")
+        check = Check(f"  assert forall q0: Int :: {{ {x} }} {self.rng(x='v_q')} ==> ({x}.v_int >= 0)", A, "check", lv.CHECK_FACT_MESSAGE)
+        self.refused(self.method(body=["  var v_q: Ref", check, "  v_q := null"]), "no earlier row of its group asserts that it holds a value", "a check")
         clause = self.clause()
         pure = ["function pf_f__1(p_p__0: Ref): Bool", Check(f"  requires {clause}", WF, "internal"), "  decreases", "{", "  true", "}"]
         self.refused(pure, "a `pure` function holds no quantifier over a member", "a pure function")
@@ -11164,6 +11171,437 @@ class LeafQuantifierTests(unittest.TestCase):
         self.refused(self.caller(call=False), "a `check` holds none", "no call")
         self.refused(self.caller(head=""), "has no leaf table", "no table")
         self.refused(self.caller(callee_type="struct_1_Q"), "has no leaf table", "another type")
+
+
+class LeafLoopRealTests(unittest.TestCase):
+    """Record 0082 items 2, 4 and 11 (5), Part F1b, over the lowering's own text (testdata/fq/leaf_loop_* and leaf_check_*: the VIR self-test's `fqm_loop_*` and `fqm_check_*` cases, and
+    leaf_loop_unheld the tool's text for a C file).  Each twin changes one thing of a clean file and is refused."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "fq"
+    FILES = ("leaf_loop_fill", "leaf_loop_local", "leaf_loop_global", "leaf_loop_arrow", "leaf_loop_places", "leaf_loop_types", "leaf_loop_pairs", "leaf_loop_nested", "leaf_loop_guard",
+             "leaf_loop_unheld", "leaf_loop_noatom", "leaf_loop_noatom_guard", "leaf_loop_cell", "leaf_loop_sites", "leaf_check_writes", "leaf_check_alias", "leaf_check_heap", "leaf_check_global",
+             "leaf_check_two_reads", "leaf_loop_two_clauses", "leaf_loop_two_places", "leaf_loop_held_sibling", "leaf_loop_two_arrays", "leaf_loop_one_cell",
+             "leaf_loop_unheld_clauses")
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return [p for p in lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map") if any(w in p for w in ("decision 0061", "`forall`", "record 0082"))]
+
+    def refused(self, lines, mp, fragment, label=""):
+        found = self.problems(lines, mp)
+        self.assertTrue(any(fragment in p for p in found), (label, [p[:300] for p in found]))
+
+    def dropped(self, name, n):
+        lines, mp = self.load(name)
+        new, new_map = lm.apply(lines, mp, lm.Mutant("row-dropped", n, "", drops={n}))
+        return new.split("\n"), new_map
+
+    def edited(self, name, n, old, new):
+        lines, mp = self.load(name)
+        head, sep, tail = lines[n - 1].rpartition(old)
+        self.assertTrue(sep, (name, n, old, lines[n - 1][-600:]))
+        lines[n - 1] = head + new + tail
+        return lines, mp
+
+    def rows(self, name, kind, *needles, without=()):
+        """The 1-based lines of the `kind` statements of the first `f_` method of the file that hold every needle and none of `without`."""
+        lines, _mp = self.load(name)
+        start = next(i for i, l in enumerate(lines) if l.startswith("method f_"))
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("method ")), len(lines))
+        return [i + 1 for i in range(start, end) if lines[i].strip().startswith(kind + " ") and all(n in lines[i] for n in needles) and not any(n in lines[i] for n in without)]
+
+    SLOT = "loc(block_of(v_p__0), q0)"
+    FRAME = f"==> (((block_of({SLOT}) == block_of(p_p__0))"
+    FLAG = ".d_int : false)"
+
+    def framing(self, name="leaf_loop_fill"):
+        return self.rows(name, "assert", "forall q0", self.FRAME)
+
+    def flags(self, name="leaf_loop_fill"):
+        return self.rows(name, "invariant", "forall q0", self.FLAG, without=("overflow",))
+
+    def test_the_emitted_loop_and_check_rows_are_clean(self):
+        for name in self.FILES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(*self.load(name)), [])
+
+    def test_a_framing_row_of_a_loop_tests_the_places_this_loop_holds_as_they_are_written(self):
+        n = self.framing()[0]
+        base = f"block_of({self.SLOT}) == block_of(p_p__0)"
+        for label, old, new in (("another object", base, f"block_of({self.SLOT}) == block_of(p_zz__9)"), ("the slot against itself", base, f"block_of({self.SLOT}) == block_of({self.SLOT})"),
+                                ("the lower end dropped", f"(offset_of(p_p__0) <= offset_of({self.SLOT}))", "(0 <= 0)"),
+                                ("a longer interval", f"offset_of({self.SLOT}) < (offset_of(p_p__0) + p_n__1)", f"offset_of({self.SLOT}) < (offset_of(p_p__0) + p_n__1 + 1)")):
+            with self.subTest(label):
+                self.refused(*self.edited("leaf_loop_fill", n, old, new), "is not the test of the slot against a place this loop holds", label)
+
+    def test_a_place_of_another_structure_type_frames_nothing(self):
+        lines, mp = self.load("leaf_loop_types")
+        held = re.findall(r"block_of\((p_[\w$']+)\), k\), 0\), 0\) \} \(\(offset_of", "\n".join(lines))
+        other = next(x for x in held if x != "p_p__0")
+        types = dict(re.findall(r"(p_[\w$']+)=(struct_[\w$']+)", next(l for l in lines if l.startswith("method f_"))))
+        self.assertNotEqual(types[other], types["p_p__0"])
+        n = self.framing("leaf_loop_types")[0]
+        row = lines[n - 1]
+        at = row.index(self.FRAME)
+        # the whole test, block and interval, moved to the other type's place with its own count: a place the loop holds, printed as its row writes it
+        count = re.search(rf"k < \(offset_of\({other}\) \+ (p_[\w$']+)\)\)", "\n".join(lines)).group(1)
+        tail = row[at:].replace("p_p__0", other)
+        tail = re.sub(rf"(offset_of\({other}\) \+ )p_[\w$']+", rf"\g<1>{count}", tail)
+        lines[n - 1] = row[:at] + tail
+        self.refused(lines, mp, "is not the test of the slot against a place this loop holds")
+
+    def test_a_cell_place_beside_a_range_frames_the_element_under_its_amount(self):
+        n = self.rows("leaf_loop_cell", "assert", "forall q0", "> none)) || ")[0]
+        lines, _mp = self.load("leaf_loop_cell")
+        amount = re.search(r" && \((kv_[\w$']+) > none\)", lines[n - 1]).group(1)
+        for label, old, new in (("the amount dropped", f"{amount} > none", "0 == 0"), ("another leaf's amount", f"({amount} > none)", f"({amount.replace('_m0__', '_m1__')} > none)"),
+                                ("another cell", "offset_of(p_q__1)))", "offset_of(p_p__0)))")):
+            with self.subTest(label):
+                self.refused(*self.edited("leaf_loop_cell", n, old, new), "is not the test of the slot against a place this loop holds", label)
+
+    def test_a_cell_place_on_a_global_structure_or_behind_a_loaded_pointer_has_the_type_the_method_reads(self):
+        lines, mp = self.load("leaf_loop_sites")
+        load = next(i for i, l in enumerate(lines) if re.match(r"\s*eb_[0-9]+ := .*\.v_ptr_struct_", l))
+        head = next(i for i, l in enumerate(lines) if l.startswith("method program_start"))
+        for label, at in (("the loaded pointer's type", load), ("the global's type", head)):
+            with self.subTest(label):
+                out = list(lines)
+                out[at] = re.sub(r"struct_0_P\b", "struct_9_Q", out[at], count=1)
+                self.assertNotEqual(out[at], lines[at])
+                self.refused(out, mp, "is not the test of the slot against a place this loop holds", label)
+
+    def test_a_flag_line_a_bound_line_and_a_check_flag_row_are_asked_over_what_their_read_is(self):
+        flag = self.flags()[0]
+        lines, mp = self.load("leaf_loop_fill")
+        at = lines[flag - 1].rfind(" ==> ")
+        lines[flag - 1] = lines[flag - 1][:at - 1] + " && (q0 > 0))" + lines[flag - 1][at:]
+        self.refused(lines, mp, "is not asked over what a framing row of that read", "the flag line")
+        bound = self.rows("leaf_loop_local", "invariant", "forall q0", "==> (!((q0 < 0) || (len(block_of(")[0]
+        lines, mp = self.load("leaf_loop_local")
+        at = lines[bound - 1].rfind(" ==> ")
+        lines[bound - 1] = lines[bound - 1][:at - 1] + " && (q0 > 0))" + lines[bound - 1][at:]
+        self.refused(lines, mp, "is not asked over what a framing row of that read", "the bound line")
+        row = self.rows("leaf_check_writes", "assert", "forall q0", ".d_int", without=("wildcard",))[0]
+        lines, mp = self.load("leaf_check_writes")
+        at = lines[row - 1].rfind(") ==> ")
+        lines[row - 1] = lines[row - 1][:at] + " && (q0 > 0)" + lines[row - 1][at:]
+        self.refused(lines, mp, "is not asked over what the `wildcard` row", "the check's flag row")
+
+    def test_a_framing_row_of_each_run_and_a_flag_line_are_there(self):
+        entry, end = self.framing()[0], self.framing()[1]
+        self.refused(*self.dropped("leaf_loop_fill", entry), "no framing row before the loop", "entry")
+        self.refused(*self.dropped("leaf_loop_fill", end), "no framing row at the end of its body", "end")
+        flag = self.flags()[0]
+        self.refused(*self.dropped("leaf_loop_fill", flag), "no line of the loop asserts that it holds a value", "flag")
+        self.refused(*self.edited("leaf_loop_fill", flag, "), 0), 0).d_int : false)", "), 1), 0).d_int : false)"), "no line of the loop asserts that it holds a value", "sibling")
+
+    def test_the_test_of_a_flag_line_is_a_framing_test_of_the_loop(self):
+        flag = self.flags()[0]
+        lines, mp = self.load("leaf_loop_fill")
+        at = lines[flag - 1].rfind(" ==> ")
+        head = lines[flag - 1][:at]
+        last = head.rfind(f"block_of({self.SLOT}) == block_of(p_p__0)")
+        lines[flag - 1] = head[:last] + f"block_of({self.SLOT}) == block_of(p_zz__9)" + head[last + len(f"block_of({self.SLOT}) == block_of(p_p__0)"):] + lines[flag - 1][at:]
+        self.refused(lines, mp, "is no framing test of this loop")
+
+    def test_a_named_array_has_its_bound_line(self):
+        bounds = self.rows("leaf_loop_local", "invariant", "forall q0", "==> (!((q0 < 0) || (len(block_of(")
+        self.assertTrue(bounds)
+        lines, mp = self.load("leaf_loop_local")
+        for n in sorted(bounds, reverse=True):
+            new, mp = lm.apply(lines, mp, lm.Mutant("row-dropped", n, "", drops={n}))
+            lines = new.split("\n")
+        self.refused(lines, mp, "no bound line of the loop speaks of it")
+
+    def test_the_own_leaf_of_a_framing_row_is_first(self):
+        n = self.framing("leaf_loop_guard")[-1]
+        lines, mp = self.load("leaf_loop_guard")
+        row = lines[n - 1]
+        at = row.index("==> (forall q0")
+        sets = list(re.finditer(r"\{ [^{}]* \}", row[at:]))
+        self.assertEqual(len(sets), 2)
+        a, b = sets[0].group(), sets[1].group()
+        lines[n - 1] = row[:at] + row[at:].replace(a, "\0").replace(b, a).replace("\0", b)
+        self.refused(lines, mp, "the row's own leaf is printed first")
+
+    def test_the_flag_row_of_a_check_stands_before_what_reads_the_leaf(self):
+        name = "leaf_check_writes"
+        flags = self.rows(name, "assert", "forall q0", ".d_int", without=("wildcard",))
+        self.assertTrue(flags)
+        self.refused(*self.dropped(name, flags[0]), "no earlier row of its group asserts that it holds a value", "dropped")
+        lines, mp = self.load(name)
+        term = re.search(r"==> (loc\(member\(.*?\), 0\))\.d_int", lines[flags[0] - 1]).group(1)
+        self.refused(*self.edited(name, flags[0], f"==> {term}.d_int", "==> " + term.replace("), 0), 0)", "), 1), 0)") + ".d_int"), "no earlier row of its group asserts", "the sibling leaf")
+        at = lines[flags[0] - 1].rfind(") ==> ")
+        lines[flags[0] - 1] = lines[flags[0] - 1][:at] + f" && {term}.v_int > 0" + lines[flags[0] - 1][at:]
+        self.refused(lines, mp, "read no heap in their antecedent", "narrowed")
+
+    def test_a_check_is_known_by_the_row_the_map_gives_its_message(self):
+        lines, mp = self.load("leaf_check_writes")
+        self.assertIn(lv.CHECK_FACT_MESSAGE, mp)
+        self.refused(lines, mp.replace(lv.CHECK_FACT_MESSAGE, "something else"), "a `check` holds none")
+
+    def test_the_literal_false_of_an_unframed_read_stands_beside_the_row_that_reports_it(self):
+        lines, mp = self.load("leaf_loop_unheld")
+        covers = [n for n in self.rows("leaf_loop_unheld", "assert", "forall q0", "==> false") if "&& false" not in lines[n - 1]]
+        self.assertTrue(covers)
+        self.refused(*self.dropped("leaf_loop_unheld", covers[0]), "a literal `false`", "the report dropped")
+        row = lines[covers[0] - 1]
+        prior = row[len(row) - len(row.lstrip()) + len("assert "):row.index(" ==> (forall")]
+        self.refused(*self.edited("leaf_loop_unheld", covers[0], "false)", "true ==> false)"), "a literal", "another consequent")
+        lines2 = list(lines)
+        lines2[covers[0] - 1] = row.replace(prior, "(v_i__2 == 12345)", 1)
+        self.refused(lines2, mp, "a literal `false`", "a prior that no invariant states")
+
+    def test_a_named_arrays_flag_line_is_guarded_by_the_framing_beside_the_bound(self):
+        for name in ("leaf_loop_local", "leaf_loop_global"):
+            with self.subTest(name):
+                lines, mp = self.load(name)
+                flag = next(n for n in self.rows(name, "invariant", "forall q0", ".d_int", without=("overflow",)) if "len(block_of(" in lines[n - 1] and "old[" not in lines[n - 1])
+                at = lines[flag - 1].rfind(" ==> ")
+                head = lines[flag - 1][:at]
+                test = re.search(r" && \(\(\(block_of\(loc\(block_of\([\w$']+\), q0\)\) == block_of\(.*$", head)
+                self.assertIsNotNone(test)
+                lines[flag - 1] = head[:test.start()] + "))" + lines[flag - 1][at:]
+                self.refused(lines, mp, "is not guarded by a framing test of its read", "the bound alone")
+
+    def test_an_unheld_named_array_keeps_its_report(self):
+        lines, mp = self.load("leaf_loop_noatom")
+        covers = self.rows("leaf_loop_noatom", "assert", "forall q0", "==> false")
+        self.assertTrue(covers)
+        for n in sorted(covers, reverse=True):
+            new, mp = lm.apply(lines, mp, lm.Mutant("row-dropped", n, "", drops={n}))
+            lines = new.split("\n")
+        self.refused(lines, mp, "a literal `false`")
+
+    def guard_rows(self):
+        """`guarded`'s rows of the fixture of an unheld `bool` guard: (the rows `==> false` of the guard's own read, the framing rows of the read under it, its flag lines)."""
+        lines, _mp = self.load("leaf_loop_noatom_guard")
+        start = next(i for i, l in enumerate(lines, 1) if l.startswith("method f_guarded"))
+        dummy = "&& false) ? loc("
+        reports = [i for i, l in enumerate(lines, 1) if i > start and l.lstrip().startswith("assert") and l.rstrip().endswith("==> false)") and dummy not in l]
+        framed = [i for i, l in enumerate(lines, 1) if i > start and l.lstrip().startswith("assert") and l.rstrip().endswith("==> false)") and dummy in l]
+        flags = [i for i, l in enumerate(lines, 1) if i > start and l.lstrip().startswith("invariant") and dummy in l and ".d_int" in l]
+        self.assertEqual([len(reports), len(framed), len(flags)], [2, 2, 1], (reports, framed, flags))
+        return reports, framed, flags
+
+    def test_a_read_under_an_unheld_guard_is_reported_by_the_guards_row(self):
+        reports, framed, flags = self.guard_rows()
+        for report, row in zip(reports, framed):
+            self.refused(*self.dropped("leaf_loop_noatom_guard", report), "a literal `false`", "the guard's row dropped")
+            lines, mp = self.load("leaf_loop_noatom_guard")
+            lines[report - 1] = lines[row - 1]
+            self.refused(lines, mp, "a literal `false`", "a row that holds the dummy itself is true of every element and reports nothing")
+            self.refused(*self.edited("leaf_loop_noatom_guard", report, " ==> false)", " && false ==> false)"), "a literal `false`", "the guard's row made vacuous")
+            self.refused(*self.edited("leaf_loop_noatom_guard", report, ") < 2)", ") < 1)"), "a literal `false`", "the guard's row over fewer elements")
+            lines, mp = self.load("leaf_loop_noatom_guard")
+            moved = lm.apply(lines, mp, lm.Mutant("row-dropped", report, "", drops={report}))
+            lines, mp = moved[0].split("\n"), moved[1]
+            # (the report put back after the framing row is no earlier row of its run)
+            original, _ = self.load("leaf_loop_noatom_guard")
+            lines.insert(row, original[report - 1])
+            self.refused(lines, mp, "a literal `false`", "the guard's row after the framing row it covers")
+        lines, mp = self.load("leaf_loop_noatom_guard")
+        lines.insert(reports[0], "  v_i__0 := 2")
+        self.refused(lines, mp, "a literal `false`", "a statement between the guard's row and the framing row")
+        lines, mp = self.load("leaf_loop_noatom_guard")
+        for report in sorted(reports, reverse=True):
+            moved = lm.apply(lines, mp, lm.Mutant("row-dropped", report, "", drops={report}))
+            lines, mp = moved[0].split("\n"), moved[1]
+        # (the framing rows that hold the dummy stay, and cover nothing: the flag line and the clause are refused by their own lines)
+        found = self.problems(lines, mp)
+        for line in (flags[0], flags[0] + 1):
+            self.assertTrue(any(p.startswith(f"t.vpr:{line}:") and "a literal `false`" in p for p in found), (line, [p[:300] for p in found]))
+
+    def test_what_follows_from_a_conjunct_of_a_cover(self):
+        """A cover's conjunct may follow from the line's through a C truth value, `&&` and a negated `||`, and through nothing else."""
+        self.assertIn("!(a)", lv._implied(["!(((a||b)?1:0)!=0)"]))
+        self.assertIn("!(b)", lv._implied(["!(a||b)"]))
+        self.assertIn("!(a)", lv._implied(["((!(a||b))?1:0)!=0"]))
+        self.assertIn("b", lv._implied(["((a&&b)?1:0)!=0"]))
+        for text, not_implied in (("!(a&&b)", "!(a)"), ("!(c?a||b:d)", "!(b:d)"), ("!(a||b==>c)", "!(a)"), ("a||b", "a"), ("((a||b)?1:0)!=1", "a||b"), ("((a||b)?2:0)!=0", "a||b"), ("!(a)||b", "!(a)")):
+            with self.subTest(text):
+                self.assertNotIn(not_implied, lv._implied([text]))
+
+    CHECKS = ("leaf_check_writes", "leaf_check_alias", "leaf_check_heap", "leaf_check_global", "leaf_check_two_reads")
+
+    def without(self, name, numbers):
+        lines, mp = self.load(name)
+        new, new_map = lm.apply(lines, mp, lm.Mutant("row-dropped", min(numbers), "", drops=set(numbers)))
+        return new.split("\n"), new_map
+
+    def refused_at(self, lines, mp, line, fragment, label=""):
+        found = self.problems(lines, mp)
+        self.assertTrue(any(p.startswith(f"t.vpr:{line}:") and fragment in p for p in found), (label, line, [p[:300] for p in found]))
+
+    def test_each_check_has_its_own_flag_rows(self):
+        """Audit BL, B1: the rows of one `check` do not speak for a second read of the member in another."""
+        lines, mp = self.load("leaf_check_two_reads")
+        facts = sorted(int(f[0]) for f in (r.split("\t") for r in mp.split("\n")) if len(f) > 6 and f[2] == "check")
+        self.assertEqual(len(facts), 2)
+        second = [n for n in range(facts[0] + 1, facts[1]) if lines[n - 1].lstrip().startswith("assert")]
+        flags = [n for n in second if ".d_int" in lines[n - 1] and "wildcard" not in lines[n - 1]]
+        marked = [n for n in second if ".d_int, wildcard" in lines[n - 1]]
+        self.assertTrue(flags and marked)
+        self.refused(*self.without("leaf_check_two_reads", flags), "no flag row of this `check`", "the second flag rows")
+        self.refused(*self.without("leaf_check_two_reads", flags + marked), "asserts that it holds a value", "the flag row of the check before serves no other")
+        for name in self.CHECKS:
+            lines, mp = self.load(name)
+            facts = sorted(int(f[0]) for f in (r.split("\t") for r in mp.split("\n")) if len(f) > 6 and f[2] == "check")
+            for n, line in enumerate(lines, 1):
+                if not line.lstrip().startswith("assert") or "forall q" not in line or "wildcard" in line or not re.search(r"\.d_\w+(?: : false)?\)*$", line):
+                    continue
+                # (the identical rows of one check go together: two reads alike write one row twice)
+                start, end = max([f for f in facts if f < n], default=0), min(f for f in facts if f >= n)
+                alike = [i for i in range(start + 1, end) if lines[i - 1].strip() == line.strip()]
+                with self.subTest(name=name, line=n):
+                    self.assertTrue(self.problems(*self.without(name, alike)), line[-200:])
+
+    def loop_rows(self, name):
+        """(the flag lines of each clause of the file's loop, the framing rows of each run), by the map's clause lines and the rows' shapes."""
+        lines, mp = self.load(name)
+        clauses = sorted(int(f[0]) for f in (r.split("\t") for r in mp.split("\n")) if len(f) > 6 and f[2] == "invariant-entry" and "forall q0" in lines[int(f[0]) - 1])
+        flags, after = [], 0
+        for clause in clauses:
+            flags.append([n for n in range(after + 1, clause) if lines[n - 1].lstrip().startswith("invariant") and re.search(r"\.d_int(?: : false)?\)*$", lines[n - 1])])
+            after = clause
+        rows = [n for n, l in enumerate(lines, 1) if l.lstrip().startswith("assert") and "forall q0" in l and "v_" in l and "offset_of(loc(" in l]
+        return flags, rows
+
+    def test_no_row_of_a_check_tests_the_slot_in_its_antecedent(self):
+        for name in self.CHECKS:
+            lines, mp = self.load(name)
+            for n, line in enumerate(lines, 1):
+                if not line.lstrip().startswith("assert") or "forall q0" not in line:
+                    continue
+                m = re.search(r"loc\(block_of\((?P<x>[\w$']+)\), q0\)", line)
+                at = line.rfind(" ==> ")
+                if m is None or at < 0 or ".d_" not in line[at:]:
+                    continue
+                twin = list(lines)
+                twin[n - 1] = f"{line[:at - 1]} && (offset_of({m.group()}) < 1)){line[at:]}"
+                with self.subTest(name=name, line=n):
+                    self.refused_at(twin, mp, n, "record 0082")
+
+    def test_a_second_read_of_a_member_has_its_own_rows_in_a_loop(self):
+        """Audit BL, B1: a flag line (and a framing row) of one read does not speak for a second read over a wider range, or in another clause."""
+        for name in ("leaf_loop_two_clauses", "leaf_loop_two_places"):
+            flags, _rows = self.loop_rows(name)
+            self.assertEqual(len(flags), 2, name)
+            self.assertTrue(flags[1], name)
+            self.refused(*self.without(name, flags[1]), "since the invariant before it", (name, "the second clause's flag lines"))
+        lines, mp = self.load("leaf_loop_two_places")
+        flags, rows = self.loop_rows("leaf_loop_two_places")
+        self.assertEqual(len(rows), 4, rows)  # (each run holds the first clause's row, then the second's)
+        entry, end = [rows[1]], [rows[3]]
+        for label, gone, fragment in (("the second entry rows", entry, "has none before the loop"), ("the second end rows", end, "has none at the end of its body"),
+                                      ("both second rows", entry + end, "is not asked over what a framing row")):
+            with self.subTest(label):
+                self.refused(*self.without("leaf_loop_two_places", gone), fragment, label)
+        with self.subTest("the second read's rows and flag lines"):
+            self.refused(*self.without("leaf_loop_two_places", entry + end + flags[1]), "since the invariant before it")
+        lines, mp = self.load("leaf_loop_fill")
+        for n, line in enumerate(lines, 1):
+            if line.lstrip().startswith("invariant") and "forall q0" in line and re.search(r"\.d_int(?: : false)?\)*$", line) and sum(1 for o in lines if o.strip() == line.strip()) == 1:
+                with self.subTest("a flag line of one of two leaves", line=n):
+                    self.refused(*self.without("leaf_loop_fill", [n]), "goes without its flag line")
+
+    def test_a_bound_line_speaks_for_the_first_leaf_of_its_sets(self):
+        """A line over two leaves' sets is one leaf's bound line, the first set's: the other leaf's line does not stand for it (in both orders, the guard's and the guarded read's)."""
+        lines, _mp = self.load("leaf_loop_noatom_guard")
+        start = next(i for i, l in enumerate(lines, 1) if l.startswith("method f_guarded"))
+        bounds = [n for n, l in enumerate(lines, 1) if n > start and l.lstrip().startswith("invariant") and l.rstrip().endswith("<= q0))))")]
+        self.assertEqual(len(bounds), 2, bounds)
+        for n in bounds:
+            with self.subTest(line=n):
+                self.refused(*self.without("leaf_loop_noatom_guard", [n]), "bound line", "one bound line of two leaves")
+
+    def test_a_clause_over_an_unheld_member_has_its_own_rows_too(self):
+        """Audit BL2, B1: a row `==> false` of a member, whichever clause it belongs to, does not excuse another clause that reads it."""
+        flags, rows = self.loop_rows("leaf_loop_unheld_clauses")
+        self.assertEqual(len(flags), 2)
+        lines, mp = self.load("leaf_loop_unheld_clauses")
+        def stated(line):
+            return lv._conclusion_quantifier(line.strip().split(" ", 1)[1]) or ""
+
+        own = [n for n, l in enumerate(lines, 1) if l.lstrip().startswith("assert") and "==> false" in stated(l) and "< 2) ? 1 : 0)" in stated(l) and ".v_int" not in stated(l)]
+        self.assertEqual(len(own), 2, own)  # (the second clause's first read: the entry run and the run that ends the body)
+        clause = sorted(int(f[0]) for f in (r.split("\t") for r in mp.split("\n")) if len(f) > 6 and f[2] == "invariant-entry" and "forall q0" in lines[int(f[0]) - 1])[1]
+        since = [n for n in range(clause - 1, 0, -1) if lines[n - 1].lstrip().startswith("invariant") and "< 2) ? 1 : 0)" in stated(lines[n - 1])]
+        self.refused(*self.without("leaf_loop_unheld_clauses", own + since), "since the invariant before it", "the second clause's rows")
+        self.refused(*self.without("leaf_loop_unheld_clauses", since), "since the invariant before it", "its flag and bound lines")
+
+    def test_a_dummy_is_covered_by_its_own_leafs_row(self):
+        """Audit BL, B2: a row `==> false` of another leaf covers no `?:`."""
+        lines, mp = self.load("leaf_loop_held_sibling")
+        n = next(i for i, l in enumerate(lines, 1) if l.lstrip().startswith("invariant forall q0") and ".v_int" in l)
+        x = next(c for c, arm in lv._ternary_then_arms(lines[n - 1]) if "), 0), 0).v_int" in arm)
+        lines[n - 1] = lines[n - 1].replace(x + "?", f" false && {x.strip()} ?", 1)
+        self.refused_at(lines, mp, n, "in the condition of a `?:`", "the held member dummied beside the unheld one's row")
+        # (the other order of the two leaves: in the guard fixture the row of the leaf read second covers nothing of the guard's dummy)
+        reports, framed, flags = self.guard_rows()
+        for report, row in zip(reports, framed):
+            lines, mp = self.load("leaf_loop_noatom_guard")
+            sets = re.findall(r"\{ loc\(member\([^{}]*\) \}", lines[row - 1])
+            self.assertEqual(len(sets), 2)
+            lines[report - 1] = lines[report - 1].replace(sets[1], " ".join(sets), 1)
+            self.refused_at(lines, mp, flags[0] + 1, "in the condition of a `?:`", "the report row's first set is the other leaf")
+
+    def test_a_literal_that_stands_as_the_value_needs_each_unread_members_row(self):
+        lines, mp = self.load("leaf_loop_unheld")
+        clause = next(i for i, l in enumerate(lines, 1) if l.lstrip().startswith("invariant forall q0") and "((false && " in l)
+        reports = [i for i, l in enumerate(lines, 1) if i < clause - 4 and l.lstrip().startswith("assert") and l.rstrip().endswith("==> false)") and "forall q0" in l]
+        self.assertEqual(len(reports), 2, reports)
+        for report in reports:
+            with self.subTest(report=report):
+                self.refused_at(*self.without("leaf_loop_unheld", [report]), clause, "in the condition of a `?:`", "one of the two rows gone")
+
+    def test_a_row_of_a_read_is_asked_over_exactly_what_the_read_is(self):
+        """Audit BL, B3: no test of the slot and no condition on the length is left out of the comparison."""
+        lines, mp = self.load("leaf_loop_two_arrays")
+        flags = [n for n, l in enumerate(lines, 1) if l.lstrip().startswith("invariant") and "forall q0" in l and re.search(r"\.d_int(?: : false)?\)*$", l)]
+        self.assertTrue(flags)
+        for n in flags:
+            x = re.search(r"len\(block_of\((?P<x>[\w$']+)\)\)", lines[n - 1]).group("x")
+            slot = f"loc(block_of({x}), q0)"
+            # (the test of the loop's other place, the range that `p` owns)
+            other = f"(((block_of({slot}) == block_of(p_p__0)) && (offset_of(p_p__0) <= offset_of({slot}))) && (offset_of({slot}) < (offset_of(p_p__0) + 2)))"
+            for label, more in {"the other place's test": other, "half of it": f"(block_of({slot}) == block_of(p_p__0))",
+                                "the length": f"(len(block_of({x})) <= 0)", "the bound negated": f"((q0 < 0) || (len(block_of({x})) <= q0))",
+                                "a test of the slot": f"(offset_of(loc(block_of({x}), q0)) < 0)"}.items():
+                at = lines[n - 1].rfind(" ==> ")
+                twin = list(lines)
+                twin[n - 1] = f"{lines[n - 1][:at - 1]} && {more}){lines[n - 1][at:]}"
+                with self.subTest(label, line=n):
+                    self.refused_at(twin, mp, n, "record 0082 items 4 and 11", label)
+        lines, mp = self.load("leaf_loop_one_cell")
+        flag = next(n for n, l in enumerate(lines, 1) if l.lstrip().startswith("invariant") and "forall q0" in l and re.search(r"\.d_int(?: : false)?\)*$", l))
+        amount = re.search(r" && \((kv_[\w$']+) > none\)", lines[flag - 1])
+        self.assertIsNotNone(amount)
+        lines[flag - 1] = lines[flag - 1].replace(amount.group(0), "", 1)
+        self.refused_at(lines, mp, flag, "record 0082 items 4 and 11", "the cell's amount gone from the flag line")
+
+    def test_a_root_that_the_lint_cannot_read_has_its_word_on_the_head(self):
+        lines, mp = self.load("leaf_check_alias")
+        head = next(i for i, l in enumerate(lines) if l.startswith("method f_") and "cerastes:struct-leaves" in l)
+        word = re.search(r" (v_[\w$']+):(struct_[\w$']+)", lines[head])
+        self.assertIsNotNone(word)
+
+        def with_head(text):
+            out = list(lines)
+            out[head] = text
+            return out
+
+        self.refused(with_head(lines[head].replace(word.group(), "")), mp, "is in no witness", "no word")
+        self.refused(with_head(lines[head].replace(word.group(), f" {word.group(1)}:struct_9_Zz")), mp, "has no table word", "a type without a table")
+        self.refused(with_head(lines[head].replace(word.group(), f" v_zz__99:{word.group(2)}")), mp, "is no `Ref` local", "no such local")
+        self.refused(with_head(lines[head].replace(word.group(), word.group() + word.group())), mp, "a root has one word", "twice")
+
+    def test_old_of_a_member_waits_for_part_a2(self):
+        n = self.flags()[0]
+        self.refused(*self.edited("leaf_loop_fill", n, "==> (", "==> old("), "with Part A2 alone")
 
 
 class LeafWfTests(unittest.TestCase):

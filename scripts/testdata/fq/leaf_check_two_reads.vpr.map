@@ -1,0 +1,45 @@
+30	not.wellformed	internal	two.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	not.wellformed	internal	two.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	postcondition.violated	internal	two.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+32	not.wellformed	internal	two.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+32	postcondition.violated	internal	two.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	two.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	two.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	two.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	two.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	two.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	two.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	two.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	two.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	two.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	two.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	two.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	two.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	two.c	9	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	two.c	9	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+48	call.precondition	internal	two.c	9	12	internal check: Silicon's own check of the allocation of `a`
+49	assert.failed	out-of-bounds	two.c	10	10	writes `a[0]`, whose index may be outside `a`
+51	assert.failed	permission	two.c	10	10	writes `a[0].x` without owning it: the object it points to may have ended
+54	assert.failed	out-of-bounds	two.c	11	33	in `any_x`: reads `p[k].x`, whose index may be outside `a`	two.c:5:this is the operation in `any_x`
+55	assert.failed[insufficient.permission]	permission	two.c	11	33	in `any_x`: reads `p[k].x` without owning it: a callee may have kept its object	two.c:5:this is the operation in `any_x`
+56	assert.failed[insufficient.permission]	permission	two.c	11	33	in `any_x`: reads `p[k].x` without owning it: a callee may have kept its object	two.c:5:this is the operation in `any_x`
+57	assert.failed	uninitialized	two.c	11	33	in `any_x`: `p[k].x` may be read here before it is given a value	two.c:5:this is the operation in `any_x`
+58	assert.failed	out-of-bounds	two.c	11	33	in `any_x`: reads `p[k].x`, whose index may be outside `a`	two.c:5:this is the operation in `any_x`
+59	assert.failed[insufficient.permission]	permission	two.c	11	33	in `any_x`: reads `p[k].x` without owning it: a callee may have kept its object	two.c:5:this is the operation in `any_x`
+60	assert.failed[insufficient.permission]	permission	two.c	11	33	in `any_x`: reads `p[k].x` without owning it: a callee may have kept its object	two.c:5:this is the operation in `any_x`
+61	assert.failed	uninitialized	two.c	11	33	in `any_x`: `p[k].x` may be read here before it is given a value	two.c:5:this is the operation in `any_x`
+62	assert.failed	check	two.c	11	47	this `check` may not hold
+63	assert.failed	out-of-bounds	two.c	12	33	in `any_x`: reads `p[k].x`, whose index may be outside `a`	two.c:5:this is the operation in `any_x`
+64	assert.failed[insufficient.permission]	permission	two.c	12	33	in `any_x`: reads `p[k].x` without owning it: a callee may have kept its object	two.c:5:this is the operation in `any_x`
+65	assert.failed[insufficient.permission]	permission	two.c	12	33	in `any_x`: reads `p[k].x` without owning it: a callee may have kept its object	two.c:5:this is the operation in `any_x`
+66	assert.failed	uninitialized	two.c	12	33	in `any_x`: `p[k].x` may be read here before it is given a value	two.c:5:this is the operation in `any_x`
+67	assert.failed	out-of-bounds	two.c	12	33	in `any_x`: reads `p[k].x`, whose index may be outside `a`	two.c:5:this is the operation in `any_x`
+68	assert.failed[insufficient.permission]	permission	two.c	12	33	in `any_x`: reads `p[k].x` without owning it: a callee may have kept its object	two.c:5:this is the operation in `any_x`
+69	assert.failed[insufficient.permission]	permission	two.c	12	33	in `any_x`: reads `p[k].x` without owning it: a callee may have kept its object	two.c:5:this is the operation in `any_x`
+70	assert.failed	uninitialized	two.c	12	33	in `any_x`: `p[k].x` may be read here before it is given a value	two.c:5:this is the operation in `any_x`
+71	assert.failed	check	two.c	12	47	this `check` may not hold
+72	assert.failed[insufficient.permission]	lifetime	two.c	13	1	the address of an element of `a` may still be in use when its lifetime ends
+73	assert.failed[insufficient.permission]	lifetime	two.c	13	1	the address of an element of `a` may still be in use when its lifetime ends
+74	assert.failed[insufficient.permission]	lifetime	two.c	13	1	the address of an element of `a` may still be in use when its lifetime ends
+75	assert.failed[insufficient.permission]	lifetime	two.c	13	1	the address of an element of `a` may still be in use when its lifetime ends
+76	assert.failed	lifetime	two.c	13	1	the address of `a` may still be in use when its lifetime ends

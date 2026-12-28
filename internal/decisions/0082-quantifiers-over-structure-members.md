@@ -2,7 +2,8 @@
 
 - **Status:** **filed** (2026-12-27, M4.5e3 session 1, before any commit of code: invariant 6), written from §3 of the plan `.claude/plans/m4-5e3-quantifiers-over-structure-members.md`, approved by the owner on 2026-12-26, and read by the advisor (Fable) before it was filed (`internal/pending/m4.5e3/s1/advisor-report-1.md`). From its filing on, this record wins over the plan. **What differs from the approved text:** in item 1 two forms named as refused (an address as a value, a function that is also applied); in item 3 the one matcher and what an unmatched read does, a row's sets and the first run of the limit; item 4's list of sites; in item 5 the grammar of the ghost's name, which scalar reads fact (b) ties, fact (c) written out by root path, and fact (d)'s conditions on its atom; in item 6 the roots by name, `gs.a` among them (the plan left it to table T-A); in item 8 the read-only object (question 1971); in item 10 the refusal by name until built; item 11 (the field rule, the binder-free reads, the source of the leaf table, the literal `false`, the list of what the lint cannot check). Items 2, 4 and 6 to 10 are the approved rules of later sessions; each is revised by its session's tables before that session's code.
   **Session 2** (2026-12-27; each marked where it stands): item 3, a row's own leaf's sets first; item 4, two kinds of site not built in contracts (question 1979); item 11, where a leaf term may stand, the leaf table's checks, the framing row, six more limits, five with a carrier and one on which no verdict depends.
-  The owner's decisions (`internal/questions.md`, "The planning of M4.5e3"): **1950** the spikes; **1951** the count from memory and `cerastes_old` of a member join the row; **1952** what stays M8; **1953** the start. Settled by the planner for his review: **1954** to **1970**. Settled in session 1: **1972** to **1977**; open: **1971**. Item 11 was reworded in session 1 after the filing (question 1977): the field rule's roots, three rows of the list of limits, the fault that needs no carrier.
+  **Session 3** (2026-12-27; each marked where it stands): item 4, the kinds of place that frame a leaf in a loop (question 1981), the rows of a named array, the reach of a `check`'s rows, for scalar elements too (question 1983); item 11, the types of a body's roots, the rules for a loop's and a `check`'s rows with their presence, the literal `false` of an unheld `bool` leaf, two more limits.
+  The owner's decisions (`internal/questions.md`, "The planning of M4.5e3"): **1950** the spikes; **1951** the count from memory and `cerastes_old` of a member join the row; **1952** what stays M8; **1953** the start. Settled by the planner for his review: **1954** to **1970**. Settled in session 1: **1972** to **1977**; **1971** answered by him, (a): refused. Item 11 was reworded in session 1 after the filing (question 1977): the field rule's roots, three rows of the list of limits, the fault that needs no carrier.
 - **Parts:** items 3, 5 and 11 (1), (2) with the name parsing of (4): Part K (Commit 1, session 1; no gate opens). Items 2 and 4 in contracts: Part F1a (Commit 2, session 2). Items 2 and 4 in loop invariants and `check`s: Part F1b (Commit 3), item 9: Part A2 (Commit 4; session 3). Item 7: Part F3 (Commit 5), items 6 and 10: Part F2 (Commit 6; session 4). Item 8: Part A1 (Commit 7, session 5). Item 11's rules: with each part.
 - **Amends** 0061 items 1, 3, 4 and 6 to 12; 0062 items 4, 7 and 8; 0063 item 1; 0064 items 14 and 17; 0065 item 10. Each amendment holds from the commit of its part; until then the older text stands. No new category, no new tag, no `inhale`, no axiom, no predicate, no trusted row.
 
@@ -75,8 +76,21 @@ verdict can rest on them and no test could pin one; without them a read is unfra
 member step (Commit 2) and for F2's arguments (Commit 6); an offset argument keeps today's path. **Loops:** the
 framing `assert`s, the bound line (a named array) and the flag line of 0061 item 9 per leaf read, against the loop's
 place of that leaf (a cell place, the range place or the array place per leaf), the block equality written; no other
-kind of place frames a leaf read. **A `check`:** 0061 item 10's rows per leaf read (null and liveness once per root;
-the bound; the marked rows of `v_T` and `d_T` with `wildcard`; the flag row), then `E`'s obligations, then the fact.
+kind of place frames a leaf read. **Built** (session 3; question 1981), each shown by a test: the range place of a range atom over
+the read's structure type (a parameter's, its offset included; `owns(g)`, `reads(g)`), the array place of a local array of
+structures and of `main`'s global one, and the cell place of an atom of the function's contract whose object is the element itself
+(`q == p && owns(*q)` beside `owns_range(p + 1, n - 1)`; `reads(g)` with `p == &g`; `reads(*s->h)` with `p == s->h`). **Not built, they
+frame nothing:** the nested object, an array part of structures of a held structure, a structure local, a heap object, an owner's
+block, an `owns_block` of the contract (it cannot stand beside the range that the read needs: 0064 item 7), a global structure
+that `main` holds without an atom, an atom or `owns_block` written in the invariant: no form of item 1 needs them; the
+quantifier's pointer is a parameter with a range (or a named array), which reaches them only after an assignment or a comparison
+in the function's body. A false `permission`, never a wrong verification; home M8. The flag line and the value of a leaf over a named array
+stand behind the bound and the framing (Audit B: behind the bound alone, a global array that the function does not hold gave its
+`permission` and an internal error beside it; the scalar form keeps today's text). **A `check`:** 0061 item 10's rows per leaf read (null and liveness once per root;
+the bound; the marked rows of `v_T` and `d_T` with `wildcard`; the flag row), then `E`'s obligations, then the fact. (Session 3: a null or liveness row is left out only where both its base and its reach are another row's; and a row's reach
+keeps only parts that follow from the read's guard and read no memory: conjuncts, and the negated sides of a negated disjunction
+`!(a || b)`; any other part that reads memory is left out whole. The read is evaluated only where the whole guard holds, so the
+row still speaks of every element that is read. This holds for scalar elements too: it amends 0061 item 10.)
 
 **5. `f__wf` ghosts (amends 0061 item 7, 0062 item 8).** One ghost function per **(root, root path, leaf path,
 state)**: the root a formal or a global, taken from the argument's root node and never from `Expr::index` (a root of
@@ -139,7 +153,7 @@ rooted at the global.
 **8. A count that reads memory (A1; amends 0061 item 3; question 248).** A trailing argument **whose parameter is not
 a pointer** may read memory through reads the site's mode accepts outside a quantifier (`s->top`, `*n`, `a[0]`, a
 global scalar): no application, no `cerastes_old`, no quantifier; **a read of a named read-only object (a `const`
-object of static storage, or its member) is not such a read** (refused, M8, until question 1971 is answered; a named
+object of static storage, or its member) is not such a read** (refused, M8: question 1971, answered (a); a named
 constant that is folded to its value is no read and is accepted as today); **refused where `E` uses that parameter in
 an index or under `cerastes_old`** (the lowering's places, fact (b) and `old`'s whole-chain rule all rest on "an index
 reads no memory"), in the encoder and in `check.cpp`, each pinned. Only in an ordinary function's `requires` and
@@ -174,8 +188,8 @@ index, refuses (H1). Admitted terms: `loc(block_of(X), q)`, a leaf receiver over
 `loc(GB_g(), q)` and its leaf receiver; in `f__wf` a ghost of (4); several sets only as item 3's product over one
 binder list. Part K admits the first and the ghosts; each other term comes with its part. **Where a leaf term may
 stand** (session 2): a `requires` or `ensures` line, a call's rows (each trigger root an argument of the call that
-follows), an `ensures` restated at a `return`, and `f__wf`; a loop's rows, a `check`'s and a `pure` function's
-contract refuse one until their part (an `assert` whose trigger roots are all formals is taken for a restated
+follows), an `ensures` restated at a `return`, and `f__wf`; from session 3 also a loop's `invariant` lines and framing rows and a `check`'s rows, by the rules of (5); a `pure`
+function's contract refuses one (an `assert` whose trigger roots are all formals is taken for a restated
 `ensures`: it is asserted, so nothing rests on it). The sets are the product of each binder's own terms, each choice once.
 (2) **Every address term that names a binder**, in the antecedent and in the body alike, is a trigger term of the
 clause for that binder and names that binder alone; in `f__wf` also the framing slot `loc(block_of(X), q)`, `X` the
@@ -197,7 +211,10 @@ admitted where it agrees with the file; where there is a table, the type witness
 method's. (T-L: 539 files of
 today's corpus hold a structure type with neither a leaf row nor an allocation method.) A root that is a formal has
 the type of its witness; a call row's root has the type that the **callee's** witness gives the argument it stands in,
-so the lowering writes nothing else for the lint. Where a file has no leaf row and no
+so the lowering writes nothing else for the lint. In a body the lint types a root by the line that makes it (the local of
+the name and number of a formal with a witness, `alloc_arr_<T>`, the address of a global); for a pointer local the lowering names the structure on the head
+line, `v_q__3:<type>`, only in a method with a leaf class (session 3); a word that disagrees with what the lint reads itself is
+refused, and where it reads nothing the word is the lowering's alone. Where a file has no leaf row and no
 allocation of the type, the table is the lowering's word alone; a read there has no atom, and Silicon asks for one.
 (4) **Ghost names are parsed** against the method's formals, the globals and the table, by item 5's grammar; facts (a)
 to (d) are checked per key by item 5, (d)'s interval against its atom; a tie (b)'s scalar ghost has the tied ghost's
@@ -214,6 +231,23 @@ atom's guard where it has one. The atom is of the clause kind of the framed ghos
 `_post` an `ensures`; a row triggered in both states: one kind for all its disjuncts). An array part of structures and
 a nested object frame nothing in a contract (item 4). Any other conclusion of a `permission` row under a leaf
 quantifier is `false` or a binder-free read's: it names no bound variable and each disjunct tests two places.
+**A loop's rows over a leaf** (session 3). A *place* of a loop is one of its own `invariant` permission rows over a leaf, a range or a
+cell. A framing row stands in the entry run or in the run that ends the body, and, where its consequent is not `false` or a
+binder-free read's place tests, each disjunct of it is the printed
+test of the read's slot against a place of THIS loop that holds the framed leaf at the table's field in the read's structure type,
+with that row's own base and interval. The bound line and the flag line have their exact printed forms: under
+the prior of a framing row of its leaf in each run, a bound line is asked over exactly that row's antecedent, a flag line over exactly
+that antecedent, the row's test (a named array's too) and at most the bound of its element. Each framing row (`false`, or tests of
+the slot) has one in the other run with the same prior, antecedent and consequent; one that is not `==> false` also has a
+flag line and, over a named array, a bound line asked over what it is. **Presence:** each `invariant` line that reads a leaf's value
+under a binder (outside `old`) has framing rows of that leaf in both runs and, between it and the clause before it, its own flag
+line and, over a named array, a bound line whose FIRST trigger set is that leaf's (Audit BL: asked once for a member, a second
+clause's rows could be missing).
+**A `check`'s rows** are the run of `assert`s and permission snapshots that ends at the row mapped to the `check` and begins after
+the row mapped to the `check` before it. None tests the element's slot in its antecedent (a guard that reads a field or holds a `?:`
+aside); the null, liveness, bound, `wildcard` and flag rows read no heap there (`f`'s obligations and the fact may); for each leaf
+whose value a row reads there is an earlier flag row of that leaf; its flag rows and the `wildcard` rows of the `d` field are the
+same pairs of leaf and antecedent, compared conjunct by conjunct. These rules speak of leaf classes only; no scalar row changes its verdict.
 **A literal `false` guard:** a literal `false` conjunct, at any depth of `&&`, in the antecedent of a user quantifier
 or in the condition before it is admitted only in a loop's `invariant` line for whose loop **both** framing runs hold
 a covering row: the entry run, the `assert`s **directly** before the loop (nothing but blank lines and the loop's own
@@ -224,7 +258,14 @@ it is refused. *Sound because* an asserted `P ==> forall D ==> false` implies `P
 wrong program's text verified and linted clean). A literal `false` as the whole consequent stands only on an `assert`
 or a covered `invariant` line, never on a `requires` or `ensures`, and no literal `false` is a conjunct of the
 condition of a `?:` under a user quantifier (B2: the clause would speak of the read's dummy); an arm of a `?:` may be
-`false`, a guarded `bool` read. A literal `true` as the whole consequent of a user quantifier is refused (no corpus
+`false`, a guarded `bool` read. **An unheld `bool` leaf** lowers to that literal: in a loop's rows over a leaf it is admitted as a
+conjunct, a consequent or the condition of a `?:` where a framing row `P ==> forall D' ==> false` stands beside it with the line's
+binders, `P` of the line's prior or the loop's clauses, and every conjunct of `D'` following from the line's (through C's value of a
+truth, `&&`, and `!(A || B)` as `!(A)` and `!(B)`); `D'` holds no literal `false` but as the else arm of a `?:`. For the condition of a
+`?:`, in an `invariant` line or a framing row: for each leaf that its first arm reads (where it reads none, each leaf the line reads
+nowhere) such a row whose FIRST trigger set holds that leaf and whose antecedent does not read it; its `D'` may instead hold all the
+line's conjuncts and others besides, and then also the dummy of an earlier read. An `invariant` line needs the row in
+both runs (the entry run: directly before the loop), a framing row earlier in the same run (session 3). A literal `true` as the whole consequent of a user quantifier is refused (no corpus
 holds one; the lowering can write one where the place of an owning member frames a read, and it is admitted by name
 when a test shows it).
 (6) A1's reads in `E` and A2's `old(…)` are admitted by shape. Each rule with twins and a mutation class.
@@ -244,10 +285,21 @@ trigger set dropped from a clause for a leaf that no atom holds (its read is the
 reads every one of its trigger leaves, which of them it frames (the first set's is taken); that the atom
 behind a disjunct stands before the quantifier in the contract; which of the two clause
 kinds a row triggered in both states needs; that a `permission` row whose consequent names no element slot is a
-binder-free read's and not a leaf's (only that its disjuncts test two places). *Of a row:* that it is there at all, and in its site's
+binder-free read's and not a leaf's (only that its disjuncts test two places). *Of a row:* that it is there at all (but, over a leaf, a loop's
+framing rows, flag lines and bound lines and a `check`'s flag rows and `d` `wildcard` rows: (5)), and in its site's
 state (the entry row of a loop directly before it: only a literal `false` asks for that); that no further conjunct
 narrows its antecedent; that a guard is not false, a consequent not true, and the consequent of an assumed clause
 (`requires`, `ensures`) not false, in another spelling than the literal (`0 == 1`, `0 == 0`).
+In a loop's and a `check`'s rows the wrong sibling leaf used alike in trigger, value, flag and
+framing is not seen either, nor a binder-free `p->m` whose framing row tests the sibling leaf's cell; that a `check`'s null,
+liveness and bound rows and the `wildcard` row of its VALUE field are there, or are whole, is not asked (no wrong program verifies
+by it: the `d` field's `wildcard` row and the fact's own read ask for the permission; at most the category changes). **Presence compares rows with one another and not with the
+clause they serve:** two reads of one leaf in one clause may miss the rows of the second, the rows of a second clause or `check` may
+stand over the conditions of the first, and the framing rows and the flag line of a binder-free `p->m` may be missing. Where the literal `false` of a `?:`
+condition in an `invariant` line or a framing row is covered by a row that holds further conjuncts, those are not compared: a row and the lines beside it, all
+narrowed alike, lint clean.
+A loop's legal text that the lint refuses with leaves: a held member read after an unheld one that stands under the program's own
+guard (`internal/pending/m4.5e3/s3/dumr2.c`, `ord_x.c`; no corpus file has one).
 **Each of these limits has a carrier:** a must-fail test, or a class of `viper_mutate.py`, that turns red when the
 lowering makes that very fault. Commit 1 shows the carrier of each limit that today's text already has, by planting
 the fault, and names it under "As built"; **a limit without a carrier blocks the commit.** A fault on which no verdict
@@ -344,3 +396,26 @@ Session 1's outcomes (2026-12-27; base `104d615009`; the full tables: `internal/
 | a framing row by an atom that stands after the quantifier | `forall_struct_types_unframed.c` (`atom_after`) |
 
 - **Limits, each fails closed:** a leaf is framed only by a site that holds it in an object of its structure type (`int *q == &p[0].x` with `owns(*q)` frames nothing: `permission`); a parameter whose only atom is an `owns_block` has no facts (a) to (c) for its ghosts, as for scalars; a read of the return state outside a quantifier (`100 / p[0].x` in an `ensures`) is not tied to a quantified `requires` when no quantifier of the `ensures` reads that member: older, for scalars too, pinned now (`negative/forall_struct_post_read_false_alarm.c`; the way out is `cerastes_old(p[0].x)`, `forall_struct_old.c`); one failing `check` over a clause that bounds eight members had no verdict in 200 s with 16 provers and took 15 s with one (the eight sets are not the cause: one set was as slow); a call of a function that reads a range over a structure of many members multiplies the text with each member (question 1528), with a quantifier or without.
+
+**Commit 3 (Part F1b, session 3; items 2, 3, 4 and 11 in loop invariants and `check`s, 12).**
+- **What is accepted:** in a loop invariant a class read of a leaf, and an unindexed `p[r].m`, `p->m` beside it, over a bare pointer parameter with a range over the structure in `requires` (the range may start at an offset, `owns_range(p + 1, n - 1)`), a local array of structures and a global one; in a `check` a class read over every pointer argument that the scalar quantifier takes there (a parameter, a pointer variable, one heap structure, a named array, a `const` automatic one). **Refused by name:** in a `check` an unindexed member read (question 259) and a pointer leaf; in a loop invariant a pointer variable that is no such parameter; the limit of 8 holds in both.
+- **The gates:** `Encoder::member_reads_under_binder` with `forall_loop_body_ok`, which looks below the member steps, and a root test on the unindexed path (a conditional argument would have reached an internal error); `check.cpp`'s `forall_member_read`, which asks for the kind of site, and `forall_shape`; the lowering's internal errors behind both.
+- **The lowering:** `inv_leaf_hits` and `inv_leaf_read`, a branch of their own in `inv_framing_any`: a leaf read is framed by item 4's places alone, each with the structure type of its slots (`elem_st`), and a scalar class keeps its text. `fq_check_rows` writes its rows over the leaf's receiver. The head line names the structure of a pointer-local root beside the leaf table.
+- **Proof:** on snapshot b1 (`fc6b3a5aa2`) against the base `f7956220ce` (S15's merge of this branch): 18,336 Viper files with their maps, the self-test's 11,734 files and 6,755 rejection runs with their raw texts: 0 differ; one rejection test gone (question 1980). After it one change of `lower.cpp` (Audit B's first point), in a branch that only a leaf over a named array in a loop invariant enters: the self-test's 11,734 files and 1,434 files of the quantifier tests, 0 differ; the whole comparison was run again on the sources of Commit 4, which hold these: Viper, maps and self-test 0 differ; of the rejections only the texts of the five `old_loop_forall_reject_*`, which Commit 4 changes (same tag and line). The self-test's floors: 5,918 and 1,849.
+- **Audits:** **B** (Fable, the semantics, 150 programs of its own): passed; no wrong program verified, nothing blocking. Two should-fix, taken: an array of structures that the loop does not hold gave its `permission` and an internal error beside it (item 4, the rows of a named array); `main`'s global array had no test. The re-read of the repair (Opus, 38 programs, the snapshot after the repair against the one before): passed, nothing to fix. Its note: `permission` stands alone only where the clause holds of the dummy value (0, `false`); `p[k].x == 5` over an array that the loop does not hold gives `invariant-entry` and `invariant-preserved` beside it. **BL** (Opus, the lint, the base lint as the oracle): three blocking items, each a gap of the net and none a wrong verdict of the tool: presence was asked once for a member and not for each read; the cover of a `?:` condition took any `==> false` row; slot tests and lengths were dropped before two rows' conditions were compared. Closed; its re-read (Opus) closed two and found two more on the first (an unheld member's row excused every other clause; rows copied from another read's conditions pass): the first repaired, the second a limit with its test. The same auditor confirmed both on the final lint (4,552 mutants, none looser than before the last change). None looser than the base on 1,241 scalar cases. Reports: `internal/pending/m4.5e3/s3/`.
+- **T-S** (hand-built Viper, before the code): every form as item 4 says, 4 to 18 s with two members; the `assert false` planted at each method's and loop's end of 22 verifying fixtures were all reported; no wrong program verified without a planted fault.
+- **Tests:** 38 files: `forall_struct_loop_*`, `forall_struct_check_*`, `forall_struct_const_local*`, `forall_struct_reads_apart.c`, the scalar pair of the `check`'s reach (`forall_check_scalar_reach*`) and the pair that session 2 owed (`forall_quotient*`: an overflow of a division at a quantifier); a page's example and its wrong twin; 51 self-test cases that go to Silicon and 10 refusals. `negative/forall_struct_reject_code.c`, `fqm_rej_check` and `fqm_rej_loop_invariant` live on as positives with their twins (question 1980, the owner's (a)). The gap of Commit 1's mutation lane has its test: a framing row that fails at the end of the body alone (`negative/forall_struct_loop_unframed.c`, `later`).
+- **Carriers of item 11's limits in loops and `check`s** (`internal/pending/m4.5e3/s3/carriers-1.md`: each fault planted in emitted text that the final lint takes, and run on the pinned Silicon):
+
+| Limit | Turns red (`tests/memory/negative/`) |
+|---|---|
+| the sibling leaf used alike in trigger, value, flag and framing: a `check` | `forall_struct_const_local_wrong.c` (`false_check`) |
+| the same: a loop invariant | `forall_struct_const_local_wrong.c` (`false_entry`) |
+| a binder-free `q->y` whose framing row tests the sibling's cell | `forall_struct_loop_binder_free.c` |
+| two reads of one leaf in one clause, the second's rows dropped | `forall_struct_check_second_read.c` (a `check`; a loop) |
+| the rows of a second `check` or invariant written over the first's conditions | `forall_struct_reads_apart.c` (a `check`; a loop) |
+| the framing rows of a binder-free `p->m` dropped | `forall_struct_loop_binder_free.c` |
+| its flag line dropped | `forall_struct_loop_binder_free_unwritten.c` |
+| the framing, bound and flag rows of an unheld read narrowed alike, behind a `?:` condition with a literal `false` | `forall_struct_loop_global_unheld.c` (`guarded`) |
+
+- **Limits, each fails closed:** the kinds of place that are not built (question 1981; pinned, `negative/forall_struct_loop_member_false_alarm.c`); a `check`'s guard over one member does not excuse another (`negative/forall_struct_check_guard_false_alarm.c`); a local array of structures with about eight members gets no answer, with a quantifier or without (question 1982; older).

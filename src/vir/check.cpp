@@ -8188,13 +8188,16 @@ private:
         return false;
     }
     // Record 0082 items 1 and 2: whether `e`, a `Deref` under a quantifier's binder that is no `p[e]` and no `*p`, reads a member of an element of a pointer argument (`p[i].x`,
-    // `p[i - 1].t.x`, `p[r].x`, `p->x`), where this is built: the `requires` and `ensures` of a function that is no `pure` function and no predicate.  Positive identification:
+    // `p[i - 1].t.x`, `p[r].x`, `p->x`), where this is built: the `requires` and `ensures`, a loop invariant and a `check` of a function that is no `pure` function and no predicate.  Positive identification:
     // a class read or an unindexed read of the matcher behind member steps; the argument a pointer to a structure that decision 0064 item 2 accepts as a range's element
     // (array members of scalars standing directly in it, no `owning` or `ref_to_uninit` member); each step but the last a structure nested by value, the last a leaf (a bool,
     // an integer, an enumeration or a pointer) of the read's own type.  The pointer argument itself is `forall_shape`'s.
     bool forall_member_read(const Expr& e, Ctx ctx) const
     {
-        if ((ctx != Ctx::Requires && ctx != Ctx::Ensures) || fn_ == nullptr || fn_->pure || fn_->predicate)
+        // a loop invariant (not a `CERASTES_KEEPS` condition, which is checked as one) or a `check`
+        const bool loop_or_check {ctx == Ctx::Annot && ((in_invariant_ && !in_keeps_) || in_check_)};
+        if ((ctx != Ctx::Requires && ctx != Ctx::Ensures && !loop_or_check) || fn_ == nullptr || fn_->pure ||
+            fn_->predicate)
         {
             return false;
         }
@@ -8297,7 +8300,9 @@ private:
         if (loop_site && e->kind == Expr::Kind::Deref && e->type.is_ptr() && in_check_)
         {
             err(e->loc,
-                "a quantifier in a `check` over pointer elements (record 0061 item 10: the check's rows read integers and booleans; M8)");
+                e->a != nullptr && e->a->kind == Expr::Kind::MemberAddr
+                    ? "a pointer member (`p[i].next`) read under a quantifier in a `check` (record 0082 item 2: the check's rows read integers and booleans; M8)"
+                    : "a quantifier in a `check` over pointer elements (record 0061 item 10: the check's rows read integers and booleans; M8)");
             return;
         }
         if (e->kind == Expr::Kind::Deref && e->a != nullptr)
@@ -8329,6 +8334,17 @@ private:
                         loop_site
                             ? "an element read under a quantifier whose pointer argument is not a pointer variable or a named local array, or `&a[c]` or `a + c` over one (record 0061 item 3, record 0065 item 10; a loaded pointer, a global or `static` array, a member is M8's, item 1)"
                             : "an element read under a quantifier whose pointer argument is not a pointer parameter, or `&p[c]` or `p + c` over one (record 0061 item 1, record 0065 item 10; any other base that is not a pointer parameter is M8's, item 1)");
+                }
+                // record 0082 item 1: in a loop invariant an element of a pointer VARIABLE is framed by the places of a range over structures that the function holds, so the
+                // variable is a parameter's copy with such a range in `requires` (the predicate of the unquantified `p[e].x`, decision 0064 item 10).  A heap array of
+                // structures, and a local alias of a parameter, are not framed.  A `check` asks Silicon for the permission itself and takes every pointer a scalar element does.
+                else if (in_invariant_ && !read.path.empty() && read.elem != nullptr &&
+                         root->kind == Expr::Kind::Local &&
+                         !(root->var->is_param_copy && fn_ != nullptr &&
+                           holds_struct_range_on(*fn_, root->var->param_index)))
+                {
+                    err(e->loc,
+                        "a member read under a quantifier in a loop invariant through a pointer that is no parameter with a range over structures in the function's `requires` (record 0082 item 1: a heap array of structures is not framed in a loop; M8)");
                 }
                 else if (loop_site && in_check_ && read.kind == BoundRead::Kind::Unindexed)
                 {
@@ -10266,6 +10282,13 @@ private:
                     for (const Expr* step {e.a}; !element && step->kind == Expr::Kind::MemberAddr; step = step->a)
                     {
                         forall_member_steps_.insert(step);
+                    }
+                    // record 0082 items 1 and 4: in a loop invariant the element address of an admitted read is a place of that read (the leaf's place frames it); which
+                    // pointers it may stand on is `forall_shape`'s
+                    if (const Expr* el {!element && in_invariant_ ? member_chain_root(e.a) : nullptr};
+                        el != nullptr && el->kind == Expr::Kind::ElemAddr)
+                    {
+                        loop_struct_elem_ok_.insert(el);
                     }
                 }
                 if (ctx == Ctx::Requires || ctx == Ctx::Ensures)
