@@ -72,14 +72,15 @@ more EDG change, 2029, Commit 3) comes later: after its pin move repeat the head
 
 **Session 2 (part W), beside the plan's list:**
 - *Ties:* the plan's §1 is out of date; the table is `internal/pending/cxx-library/s1/step0/outcome.tsv`. 13 tests more need the tie and
-  `reject_library_class_sizeof_wrong.cpp` until session 3 (question 2128, the owner's); two ties of the plan are not needed.
+  `reject_library_class_sizeof_wrong.cpp` until session 3 (question 2128, answered (a)); two ties of the plan are not needed.
 - *Item 10* (question 2127, widened): every read of a name of `<cerastes.h>` or of a guard of vlibc's in a file that has not included
   the header itself. First must-verify: `#include <stdlib.h>` and then `#include <cerastes.h>` (the second leaves no file record).
 - *Question 2137:* `__cpp_modules`, `__cpp_lib_modules` and the two names of g++ alone on 0011's closed list. *Question 2142:*
-  `#include_next` in the program's own files refused, on his word.
+  `#include_next` in the program's own files refused (his (a)).
 - *Question 2145:* a program's own function with one of vlibc's `vlibc_` names; a draft with its diff is in `internal/pending/cxx-library/s1/draft-2145/`; it flips
-  three existing tests. *Question 2149:* a C library function declared again without `noexcept` in C++, on his word, after a list of the tests that change.
-  *Question 2148* waits for vlibc's next change; *2150* and *2130* go to S10.
+  three existing tests (his word is needed, with the list). *Question 2149:* a C library function declared again without `noexcept` in C++ is refused (his (a)); the list of the tests that change goes to him
+  before any line does.
+  *Question 2148* (his (a)) waits for vlibc's next change; *2150* and *2130* go to S10.
 - *Owed by session 1:* the no-prover comparison of the whole corpus under libstdc++ on vlibc's final headers (`tools/proof-t1.sh`), before the switch.
 - *Item 5* (2134): a file of another row read by its path. libstdc++ 15's files lie under `/usr/include`, so the rule compares with the rows'
   own directories, never with "a system file" (audit T1, F3).
