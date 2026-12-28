@@ -1338,9 +1338,10 @@ pure function that is not read, which are not verified.
 
 A condition that calls a function (`std::numeric_limits<int>::max()`), uses a
 type trait (`std::is_integral_v<int>`, `+__is_integral(int)+`) or a concept
-(`std::integral<int>`), or names a variable or enumerator of a system header, is
+(`std::integral<int>`), or names a variable of a system header, is
 not checked by cerastes in this version: the compiler checks it, and nothing at
-run time depends on it. Type traits are planned before generic templates. The
+run time depends on it. One that names an enumerator of a system header
+(`IPPROTO_TCP == 6`) is rejected in this version. Type traits are planned before generic templates. The
 types it names are still checked, as everywhere (<<not-supported>>):
 `std::is_same_v<char[4], char[4]>` is rejected for its array type.
 
@@ -1659,7 +1660,9 @@ can differ between cerastes and your compiler and between compilers; the instruc
 a macro that a system header defines from one of these in its own `+#if+` lines (`CHAR_MIN` and `CHAR_MAX`
 under `-funsigned-char`, `math_errhandling` under `-fno-math-errno`); the pass:[C++] library's own
 configuration macros (`+_LIBCPP_STD_VER+` and the other `+_LIBCPP_*+` names, which a pass:[libstdc++] build does not
-define; only the library's version is on the list); and a build given a `-D` that cerastes refuses
+define; only the library's version is on the list); in pass:[C++], a name of the C library that a pass:[C++] header brings in one
+of the two libraries only (behind `<string>`, `+#ifdef LC_ALL+` is true for pass:[libstdc++] and false for cerastes: include the C header that
+defines what you test); and a build given a `-D` that cerastes refuses
 (`-D_GNU_SOURCE`, `-D_FORTIFY_SOURCE=2`): define such a macro in your own code instead, where both builds read
 it. A build with a flag that changes the language itself (`-funsigned-char`, `-fshort-wchar`, `-fwrapv`,
 `-ffast-math`) is another program than the one cerastes verifies, whatever it reads.
@@ -1690,13 +1693,15 @@ Set by the build's flags and the compiler's defaults (46):
 The pass:[C++] library's identity (4):
 `+__GLIBCXX__+`, `+_GLIBCXX_RELEASE+`, `+_LIBCPP_ABI_VERSION+`, `+_LIBCPP_VERSION+`.
 
-The compiler's identity and version (25):
+The compiler's identity and version, and types that differ between compilers (35):
 `+__apple_build_version__+`, `+__APPLE_CC__+`, `+__BITINT_MAXWIDTH__+`, `+__CHAR8_TYPE__+`, `+__clang__+`,
 `+__clang_literal_encoding__+`, `+__clang_major__+`, `+__clang_minor__+`, `+__clang_patchlevel__+`,
 `+__clang_version__+`, `+__clang_wide_literal_encoding__+`, `+__FLOAT128__+`, `+__GNUC__+`,
 `+__GNUC_EXECUTION_CHARSET_NAME+`, `+__GNUC_GNU_INLINE__+`, `+__GNUC_MINOR__+`, `+__GNUC_PATCHLEVEL__+`,
 `+__GNUC_STDC_INLINE__+`, `+__GNUC_WIDE_EXECUTION_CHARSET_NAME+`, `+__GNUG__+`, `+__GXX_ABI_VERSION+`,
-`+__LITTLE_ENDIAN__+`, `+__llvm__+`, `+__SIZEOF_FLOAT80__+`, `+__VERSION__+`.
+`+__INT_FAST16_MAX__+`, `+__INT_FAST16_TYPE__+`, `+__INT_FAST16_WIDTH__+`, `+__INT_FAST32_MAX__+`,
+`+__INT_FAST32_TYPE__+`, `+__INT_FAST32_WIDTH__+`, `+__LITTLE_ENDIAN__+`, `+__llvm__+`, `+__SIZEOF_FLOAT80__+`,
+`+__UINT_FAST16_MAX__+`, `+__UINT_FAST16_TYPE__+`, `+__UINT_FAST32_MAX__+`, `+__UINT_FAST32_TYPE__+`, `+__VERSION__+`.
 
 The compiler's capability tests (11):
 `+__has_attribute+`, `+__has_builtin+`, `+__has_c_attribute+`, `+__has_constexpr_builtin+`,
@@ -2099,11 +2104,24 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   right operand of `||` in a pure function's `ensures`), on the left of `||`, in a measure, and an `E` whose index or reads it does not accept yet; and the forms of
   ghost sequences and ghost code that xref:annotations.adoc#sequences[Ghost sequences] and
   xref:annotations.adoc#ghost-code[Ghost code] list as rejected (`cerastes-sequence`, `cerastes-ghost`).
-* *Values computed while the program is compiled* (pass:[C++]). cerastes's front end computes a call such as `std::string_view("c").compare("a")` itself, and your compiler may give
-  another value: the language promises a positive one, the front end takes 2, GCC and Clang take 1. So the value of a library function is not accepted as a constant: in a `case` label, an
-  array's size, an array's elements or an initializer it is rejected.
-  *One kind is a known gap: a wrong program can be reported as verified.* Where a number is computed only from operands that are not evaluated (`sizeof`, `noexcept`), and one of them calls a library function with a default argument, cerastes takes the front end's number for one that you wrote, for example in
-  `(int)sizeof(char[N]) + 0 * (int)sizeof(s.find('a'))`, where `N` comes from such a value and `s` is a `std::string_view`, and in `(int)noexcept(s.find('a')) + 0 * (int)sizeof(int)`.
+* *Values computed while the program is compiled.* cerastes's front end computes constants itself, and your build may give
+  another value: `std::string().capacity()` is 22 in pass:[libc++], which cerastes reads, and 15 in pass:[libstdc++], which GCC and Clang link on Linux. So cerastes accepts a constant only where it sees what you wrote for it:
+  a number, a character, an enumerator, a named constant, or an expression that it can judge as code. These are rejected:
+** the value of a library function as a constant (pass:[C++]): in a `case` label, an array's size, an array's elements, an initializer, a `noexcept(...)`;
+** a null pointer or an address that is computed, `+(int *)(sizeof(std::string) - 24)+` or `+static int *p = (sizeof(std::string) == 24) ? &a : &b;+`: write `nullptr`, `NULL` or `0`, and `&a`;
+** a type with a computed or written constant as a template argument, `+std::array<char, 5>+` (pass:[C++]);
+** an enumerator of a system header (`IPPROTO_TCP`, `std::regex_constants::error_collate`) as an index, an array's size or a `case` label: its number can differ between two libraries;
+** the size of a member that is named through its class, `sizeof(S::m)` (pass:[C++]): write `+sizeof(((S *)0)->m)+`;
+** the length of a text that is not only your own, as an array's size: `+char b[sizeof(__FILE__)]+` depends on how the file's path is spelled, and a string made with `#` of `NULL`, or of anything in which a macro is expanded, on the library and on the compiler.
+
++
+Where the front end computed a number and kept nothing of what was written, the message is "a constant that the front end computed without keeping what was written".
++
+*Known gap: a wrong program can be reported as verified.* The type of what stands under `sizeof`, `+_Alignof+` or `+__typeof__+` is taken as the front end sees it, and compilers can see another one: `sizeof` of a `+_Generic+` over a bit-field, or of
+`+*(c ? (void *)(0 && a) : p)+`, where only the front end takes `0 && a` for a null pointer.
++
+*Known gap: a wrong program can be reported as verified* (pass:[C++]). A string or a character that touches a macro's name, `+"%"PRId64+` without a space, is one word for cerastes and two for GCC, which expands the macro and warns (`-Wliteral-suffix`): write the space.
+* *`+_Generic+` in C.* It picks an expression by a type, and compilers do not always agree on that type (the operand may be a bit-field), so it is rejected where its value is used, whatever it picks (under `sizeof` it is not: see the known gap above).
 * *The size of a class of the pass:[C++] library* (`sizeof(std::string)`, `alignof` too). cerastes reads pass:[libc++], and your build may link pass:[libstdc++], as GCC and Clang do on Linux: `std::string` has 24 bytes in the one and 32 in the other.
   The same holds for a class of yours that has one as a member or a base. A type that is no class, such as `std::size_t`, is accepted, and so is a structure of the C library, such as `std::tm`.
   *At least three such types are a known gap: a wrong program can be reported as verified.* `std::filesystem::perm_options`, `std::messages_base::catalog` and `std::regex_traits<char>::char_class_type` have another size in the two libraries, so `sizeof` of one, or a value that fits the type in only one of them, is not what your program has.
@@ -2111,7 +2129,7 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   (in `+sizeof(((int (*)[next()])p)[0][0])+` GCC calls `next` and Clang does not). So the size of an array may only be built of numbers, characters, enumerators, named constants, `sizeof` and arithmetic
   over these, wherever the array type stands; and a lambda and a GNU statement expression (`+({ ...; })+`) are rejected even where they are only measured.
 * *Questions about the compiler's own work:* whatever asks whether it runs at compile time, `std::is_constant_evaluated`, `if consteval` and, in C too, `+__builtin_constant_p+` and `+__builtin_object_size+`:
-  a program could do one thing while it is compiled and another when it runs. And the compilers' own type builtins, such as `+__remove_pointer(int *)+`: write `std::remove_pointer_t<int *>` from
+  a program could do one thing while it is compiled and another when it runs. The word `+__generic+`, a selection by type that only cerastes's front end knows. And the compilers' own type builtins, such as `+__remove_pointer(int *)+`: write `std::remove_pointer_t<int *>` from
   `<type_traits>`.
 * *Preprocessor:* `+__COUNTER__+`, `_Pragma`, and the pastes and literals of <<preprocessor>>; the texts and
   constructs that compilers read or evaluate differently (<<ambiguous-text>>, <<evaluated-differently>>).

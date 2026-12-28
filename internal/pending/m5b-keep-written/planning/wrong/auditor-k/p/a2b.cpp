@@ -1,0 +1,14 @@
+#include <string_view>
+#include <algorithm>
+#include <numeric>
+#include <cerastes.h>
+constexpr char big[300000] {};
+struct S { int i = 1; int a = std::max(++i * 10, ++i); };
+int f(int n)
+    CERASTES_REQUIRES(n == 1)
+    CERASTES_ENSURES(r, r == 1)
+{
+  (void)sizeof(((int (*)[(S{}.a == 20 ? 3 : n++) + std::accumulate(big, big + 300000, 0) * 0])0)[0][0]);
+  return n;
+}
+int main() { return f(1); }

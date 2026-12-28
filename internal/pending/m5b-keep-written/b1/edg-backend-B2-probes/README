@@ -1,0 +1,3 @@
+Headers go in scripts/testdata/system_fixture/include of the tree a frozen binary was built from (S/base-wt, S/tip-wt), removed after.
+Run: tools/memrun S/frozen/<base|tip>/cerastes verify X.c --cerastes_verify_selftest=system_fixture --cerastes_verify_selftest=silicon_timeout
+Exit 3 "Silicon did not finish" = accepted by every check. Outputs: X.<base|tip>.out.

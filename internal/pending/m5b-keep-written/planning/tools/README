@@ -1,0 +1,19 @@
+Tools of the planning of M5b keep-written (2026-12-26). Each names the planning's own places: the session scratchpad
+and the lane ~/cerastes-lanes/keep-written-proto on the old computer, which was deleted at the planning's end.
+Copy and re-point; never run in place.
+
+build.sh        on the old computer: from an exported EDG tree ($L/edg) and an export of cerastes's CMakeLists.txt, cmake,
+                src, include, scripts ($L/cerastes): a stock cpfe (linux-clang-debug, clang 21) and cerastes-fe in
+                cerastes's configuration ($L/out), about 90 seconds; needs dev_tools/bin, dev_tools/pylibs and
+                dev_tools/cpp_tools of the EDG tree (edg-cmakedef) and a vlibc checkout for CERASTES_VLIBC_DIR
+build-orig.sh   the same from a copy of the tree with proto-mixed.diff reversed ($L/out-orig)
+rrun.sh         one file through $L/out/cerastes-fe with --il_display (the system include directories of Ubuntu 26.04)
+run-local.sh    the same on this workstation with a copy of the pin's cerastes-fe and build/env.sh of a bootstrapped tree
+consts.awk      one line per constant of an IL display from line `from` on (position, end, value, EXPR, ORIGTYPE, flags)
+tailconsts.awk  one pass: the constants of the last `span` source lines and the scope references, for files with headers
+cmp1.sh         the walker's listing of one test by both front ends (blind to a kept expression: do not use for that)
+cmp2.sh         the IL display of one test by both front ends, addresses normalised, with the counts of `expr:` lines
+                and scope references; the lines `time_of_compilation` and `#define __TIME__` differ between any two
+                runs and must be taken out first (so must the new field's line once il_display prints it)
+last_message.py the last long assistant text of an agent's transcript, to a file
+docker-shim     the shim of M5b's session 1 for running EDG's suites (from its build directory)

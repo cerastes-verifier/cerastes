@@ -1,0 +1,16 @@
+# test-mutator-A, part 2: the fork's tests of the field (commit 2) and of the event (commit 4). Starts only when record 0084 is filed
+
+Read: record `W/internal/decisions/0084-what-the-front-end-vouches-for.md` (all; it wins over the plan), its Tables O and C, `S/tables/tc.md` part 1 (the grammar forms with their probes), `S/tables/to.md`; the plan §3 "Fork commits" 2 and 4; in F, how the series' tests are written (`tests/tests/changes/GH-pp-events*`, `GH-reg*`, `GH-spec-only-*`: `//type:`, `//options:`, `//match_regex:`, the `.rto` recordings), `S/tables/td.md`.
+You own these test files only, in F under `tests/tests/changes/GH-<name>.sft.{c,cpp}`; edg-backend-A owns every source file, runs the suites and commits. Names of the field, its values and the display's words come from edg-backend-A (its state file names them once chosen): write the tests now against placeholders, one place each.
+
+**The field (commit 2).** A test shows the field through `--il_display` (the constant's record), or through whatever observable edg-backend-A's commit gives. Write:
+1. **one case for every row of Table C part 1, in a context that records no expression** (a non-type template argument outside a template is one: `BACKING_EXPR_FOR_NONTYPE_TEMPL_ARG`), so that the field stands alone: the case must show **no** field. Name the row in a comment. C forms in a `.c` file, in a context you find that records none (say which; if C has none, say so and test the field beside the kept expression);
+2. **one case for every row of Table O that gets a value**: the value is shown; and for every row that gets 0, that none is;
+3. `(5)`, `((5))`, `long x = 3;`, `"a" "b"`, `f<3>` to a `size_t` parameter, `enum class G : unsigned char { R = 1 }`, a literal from a macro, from a macro's argument, from a header: the field is there; a shared zero (two uses, one vouched for and one not) does not lend it to the other;
+4. a container that M4 or M5 clears: its members are clear too;
+5. enumerators: a use as a whole initializer, element, `case` label, in parentheses (value 3); `+A`, `(int)A`, `c ? A : B`, `(A, B)`, `A + 0`, a use through a template parameter, `B` made by increment and an enumerator truncated in place (no value).
+**Prove that each negative case bites:** before edg-backend-A's M5 edits are in (or on a build of its with one edit taken out, a table of which edit each case catches), the case fails. A case that no removed edit can make fail is noted as such. List the forms that rest on M5 alone (M9 does not see them).
+
+**The event (commit 4).** For rule E: the operand literal written directly, by a program macro, by a macro's argument, by a pasted or stringized token, by nested macros, by a system header's macro, `(` and `)` from another macro than the string, `__pragma` in Microsoft mode, a chain at its limit, a shared chain, C and C++. Each line of the recording is reviewed by you against the text by hand.
+
+Runs: builds and `edgy` runs only through edg-backend-A's scripts (`S/tools/BUILDS.md`), in its lane, one at a time; ask it by SendMessage when you need a build with an edit taken out. Report `S/test-mutator-A-report-2.md`: the cases by row, which edit each catches, what no test covers and why.

@@ -150,7 +150,7 @@ Decision 0002 fixed the integration: EDG's front end compiled into our binary, w
      `ITIMER_*` and the others one C++ library suppresses; group H, Audit A's B3, question 675). The names are
      a **closed list of exact names** (`src/backend/config_macros.cpp`, each with its group; the evidence for each in
      the design's §1 and the session's regenerated comparison); no pattern or prefix is used, so that every member is
-     evidenced and a name is added deliberately: **213 names** (A 20, B 46, C 4, D 25, E 11, H 107; the design's table held
+     evidenced and a name is added deliberately: **223 names** (A 20, B 46, C 4, D 35, E 11, H 107; 213 with D 25 until 2026-12-27, question 2027: the ten of `__[U]INT_FAST{16,32}_{MAX,TYPE,WIDTH}__`, which are `long` for gcc and `short` or `int` for clang and the front end, found by comparing `-dM -E` of the two compilers, `internal/pending/m5b-keep-written/b1/orch/auditE/predefined-compare.txt`; the design's table held
      86, and the session's regenerated comparison added 20 that differ at the default flags or under an ordinary flag:
      `__FLT_EVAL_METHOD__` and its kin, `__GCC_IEC_559`, the `<stdc-predef.h>` names `__STDC_IEC_559__` and its kin and
      `__STDC_ISO_10646__`, which gcc predefines before any include and some flags remove, `__STDC_HOSTED__`, which

@@ -30,8 +30,8 @@
 #include "attribute.h"
 #include "macro.h"
 
-#ifndef EDG_PREPROCESSING_EVENTS
-#error "cerastes reads the front end's preprocessing events (EDG_PREPROCESSING_EVENTS, the fork's macro.h)"
+#if !defined(EDG_PREPROCESSING_EVENTS) || EDG_PREPROCESSING_EVENTS < 2
+#error "cerastes reads the front end's preprocessing events, version 2 (EDG_PREPROCESSING_EVENTS, the fork's macro.h)"
 #endif
 
 namespace cerastes {
@@ -115,14 +115,34 @@ std::string macro_class(const a_preprocessing_macro_invocation& m)
                : file_class_name(file_class(m.definition_position.seq));
 }
 
+// The operator stands outside every macro.  An empty chain says so, but since version 2 of the events (record 0084, E) the
+// chain of a pragma operator also holds the macros of its operand, so that a chain that is not empty no longer says that a
+// macro holds the operator.  Its two places do: for text of a macro `seq`/`column` are the outermost invocation's and
+// `orig_seq`/`orig_column` those of the token in the macro's own text, and outside every macro the two are equal.  A
+// `__COUNTER__` event has no operand: its chain means what it did.
+bool outside_every_macro(const a_preprocessing_event& e)
+{
+    return e.n_invocations == 0U || (e.kind != ppek_counter_expansion && e.position.seq == e.position.orig_seq &&
+                                     e.position.column == e.position.orig_column);
+}
+
+// How many invocations of the chain say where the operator stands: outside every macro none does.
+std::size_t holding_invocations(const a_preprocessing_event& e)
+{
+    return outside_every_macro(e) ? 0U : e.n_invocations;
+}
+
 // Record 0074, item 18, the amendment's rule 2: an event that the program's text had no part in.  An operator that stands
-// outside every macro (an empty chain) is refused in a system file too: the program can supply its operand without a macro
-// (a header that ends in a bare `_Pragma` takes the program's own `("...")` behind the `#include`), and no scan reads a
-// system header.  A system macro that ends in the operator, or a `_Pragma (` that the header leaves open, is the same hole with
-// an event that is accepted: the driver's check of the annotated reading closes it (two_readings.h, split_pragma_operator).
+// outside every macro is refused in a system file too, whatever made its operand: the program can supply the operand
+// without a macro (a header that ends in a bare `_Pragma` takes the program's own `("...")` behind the `#include`), no scan
+// reads a system header, and a whole operator there as a header's last text binds to the program's loop (record 0017 item
+// 4).  A system macro that ends in the operator, or a `_Pragma (` that such a macro leaves open, is the same hole with an
+// event that is accepted: the driver's check of the annotated reading closes these split forms (two_readings.h,
+// split_pragma_operator), and them only.  A whole operator inside a system macro as a header's last text (`DO(GCC ivdep)`)
+// stays accepted (record 0017 item 4; the rule is owed to M8).
 bool accepted_pp_event(const a_preprocessing_event& e)
 {
-    if (e.n_invocations == 0U || !platform_position(e.position))
+    if (outside_every_macro(e) || !platform_position(e.position))
     {
         return false;
     }
@@ -139,7 +159,7 @@ bool accepted_pp_event(const a_preprocessing_event& e)
 
 bool inside_annotation(const a_preprocessing_event& e)
 {
-    for (std::size_t i {0U}; i < e.n_invocations; ++i)
+    for (std::size_t i {0U}; i < holding_invocations(e); ++i)
     {
         if (file_class(e.invocations[i].definition_position.seq) == FileClass::cerastes_header)
         {
@@ -173,11 +193,11 @@ std::string event_subject(const a_preprocessing_event& e)
     {
         return op + " inside an annotation";
     }
-    if (e.n_invocations == 0U && platform_position(e.position))
+    if (outside_every_macro(e) && platform_position(e.position))
     {
         return op + " outside every macro in a system header";
     }
-    for (std::size_t i {0U}; i < e.n_invocations; ++i)
+    for (std::size_t i {0U}; i < holding_invocations(e); ++i)
     {
         const std::string name {e.invocations[i].macro_name};
         if (name != operator_name(e))
@@ -277,20 +297,20 @@ void report_pp_event(const a_preprocessing_event& e)
 {
     std::vector<std::pair<a_seq_number, a_column_number>> candidates;
     candidates.emplace_back(e.position.seq, e.position.column);
-    for (std::size_t i {0U}; i < e.n_invocations; ++i)
+    for (std::size_t i {0U}; i < holding_invocations(e); ++i)
     {
         const a_source_position& p {e.invocations[i].position};
         candidates.emplace_back(p.seq, p.column);
         candidates.emplace_back(p.orig_seq, p.orig_column);
     }
     candidates.emplace_back(e.position.orig_seq, e.position.orig_column);
-    for (std::size_t i {0U}; i < e.n_invocations; ++i)
+    for (std::size_t i {0U}; i < holding_invocations(e); ++i)
     {
         const a_source_position& p {e.invocations[i].definition_position};
         candidates.emplace_back(p.seq, p.column);
     }
     // An operator that a system header writes outside every macro is refused for its operand, which the event does not hold.
-    const bool operand {e.n_invocations == 0U && platform_position(e.position) && e.kind != ppek_counter_expansion &&
+    const bool operand {outside_every_macro(e) && platform_position(e.position) && e.kind != ppek_counter_expansion &&
                         !inside_annotation(e)};
     report_event(Diag::preprocessor_state_change, candidates,
                  {event_subject(e), operand ? kStateChangeOperand : kStateChangeExpansion});

@@ -1,0 +1,12 @@
+struct P { int x; int y; };
+struct Q { P p; int z; };
+constexpr P cp = { 1, 2 };
+constexpr P pa[2] = { { 3, 4 }, { 5, 6 } };
+constexpr bool COND = true;
+template<Q q> struct T1 { }; T1<{ cp, 7 }> v1;
+template<Q q> struct T2 { }; T2<{ pa[COND], 8 }> v2;
+template<Q q> struct T3 { }; T3<Q{ { 9, 10 }, 11 }> v3;
+template<Q q> struct T4 { }; T4<{ P{ 12, 13 }, 14 }> v4;
+template<Q q> struct T5 { }; T5<{ COND ? P{ 15, 16 } : P{ 17, 18 }, 19 }> v5;
+template<Q q> struct T6 { }; T6<{ { 20, 21 }, 22 }> v6;
+template<P q> struct T7 { }; T7<pa[COND]> v7;

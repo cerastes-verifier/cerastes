@@ -1,0 +1,12 @@
+#include <cerastes.h>
+#include <string_view>
+enum class E { zero, one, two, three, four };
+struct P { int x; };
+using Arr = const int[2];
+int f()
+{
+  static const Arr X = {2, std::string_view("c").compare("a")};
+  int a[(int)X[1] + 1];
+  a[0] = 0;
+  return (int)(sizeof(a) / sizeof(a[0])) + a[0];
+}

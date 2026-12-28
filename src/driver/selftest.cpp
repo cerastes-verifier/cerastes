@@ -1537,11 +1537,11 @@ void test_directive_classifier(Checks& c)
 void test_config_macros(Checks& c)
 {
     const std::vector<ConfigMacro>& list {config_macros()};
-    c.eq(list.size(), static_cast<size_t>(213U), "the list holds 213 names");
+    c.eq(list.size(), static_cast<size_t>(223U), "the list holds 223 names");
     for (const auto& [group, want] : {std::pair<ConfigGroup, size_t> {ConfigGroup::front_end, 20U},
                                       {ConfigGroup::build_flags, 46U},
                                       {ConfigGroup::library, 4U},
-                                      {ConfigGroup::compiler, 25U},
+                                      {ConfigGroup::compiler, 35U},
                                       {ConfigGroup::probes, 11U},
                                       {ConfigGroup::build_headers, 107U}})
     {
@@ -2991,6 +2991,22 @@ void test_evaluation_modes(Checks& c)
     none(in_s + "#define X\nint a = ({ 1; });\n" + in_p + "int b = a;\n", "a system header's own");
     c.expect(evaluation_mode_findings(head + "int a = '1;\n", true, system_file).size() == 1U,
              "evaluation mode, refused: a text that cannot be split");
+
+    // record 0084 C6 (question 2016): the keyword `__generic`, in C and in C++
+    const std::string generic {
+        "the keyword `__generic`, a selection by type that is the front end's own: no other compiler has it, and it leaves "
+        "no trace of what it picked (record 0084)"};
+    for (const bool cplusplus : {false, true})
+    {
+        const std::string in {cplusplus ? " in C++" : " in C"};
+        found("int a = __generic(1.0,,, x, y, z,,,);\n", {"1 __generic " + generic}, "__generic" + in, cplusplus);
+        // what a macro of the program expands to, on its line behind the `#define`
+        found("#define PICK __generic\nint a = __generic (n,,, x,,,);\n", {"2 __generic " + generic},
+              "__generic from a macro's expansion" + in, cplusplus);
+        none("int my__generic = 1, __generic_two = my__generic;\n", "longer names than __generic" + in, cplusplus);
+        none("char const* s = \"__generic\";\n", "__generic in a string" + in, cplusplus);
+        none(in_s + "int a = __generic(1,,, x,,,);\n", "__generic in a system header" + in, cplusplus);
+    }
 }
 
 // The front end's output shows every token boundary that a macro expansion makes (--separate_pp_tokens), and tokenize takes it

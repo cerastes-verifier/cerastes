@@ -1,0 +1,25 @@
+854ea070fe WIP field
+build/m84/compile_commands.json
+cbuild/m84/compile_commands.json
+  421 tc2/w84.q
+  472 tc2/wpin.q
+  893 total
+total 174 -> 148
+- 1 WRITE_own_expr class_decl.c [22075] | decl_info->bit_field_size->expr = NULL;
+- 1 WRITE_own_expr decl_spec.c [6037] | constant->expr = NULL;
+- 1 WRITE_own_expr expr.c [53035] | call.variant.constant.expr = NULL;
+- 3 WRITE_own_expr expr.c [47653, 54914, 55260] | constant->expr = NULL;
+- 1 WRITE_own_expr expr.c [56809] | if (is_constant_operand(result)) result->variant.constant.expr = NULL;
+- 1 WRITE_own_expr expr.c [45272] | node_constant(arg_list)->expr = NULL;
+- 1 WRITE_own_expr expr.c [45275] | node_constant(arg_list->next)->expr = NULL;
+- 1 WRITE_own_expr expr.c [34758] | result.variant.constant.expr = NULL;
+- 4 WRITE_own_expr exprutil.c [6620, 6946, 10210, 10215] | constant->expr = NULL;
+- 1 WRITE_own_expr exprutil.c [4217] | operand->variant.constant.expr = NULL;
+- 1 WRITE_own_expr exprutil.c [6741] | opnd->variant.constant.expr = NULL;
+- 1 WRITE_own_expr folding.c [7317] | con->expr = NULL;
+- 1 WRITE_own_expr folding.c [2832] | new_constant->expr = NULL;
+- 1 WRITE_own_expr il.c [22813] | caller_con->expr = NULL;
+- 2 WRITE_own_expr il.c [21830, 23455, 23465] | constant->expr = NULL;
+- 2 WRITE_own_expr il.c [5686, 5702, 9947] | cp->expr = NULL;
+- 2 WRITE_own_expr interpret.c [9991, 30597, 34786, 34897] | addr_con->expr = NULL;
+- 1 WRITE_own_expr interpret.c [23981] | cp->expr = NULL;

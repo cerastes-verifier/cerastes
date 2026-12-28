@@ -1,0 +1,13 @@
+#include <string_view>
+#include <cerastes.h>
+#define CMP ((int)std::string_view("c").compare("a"))
+#define DIFF ((int)std::string_view("c").compare("a") + (int)std::string_view("abc").find('c') * 0)
+#define Z (DIFF - 2)
+struct S { long a[2]; };
+int f(int n)
+    CERASTES_REQUIRES(n == 1)
+    CERASTES_ENSURES(r, r == 2)
+{
+  constexpr S s {{DIFF, 5}}; return (int)s.a[0];
+}
+int main() { return f(1); }

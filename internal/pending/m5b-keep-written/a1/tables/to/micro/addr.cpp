@@ -1,0 +1,10 @@
+int gi;
+int ga[4];
+struct U { int n; };
+void g();
+int *p = &gi;
+int *q = ga;
+int *r = ga + 2;
+int *s = &ga[1];
+void (*fp)() = g;
+int U::*pm = &U::n;

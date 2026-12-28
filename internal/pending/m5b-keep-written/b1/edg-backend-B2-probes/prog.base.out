@@ -1,0 +1,5 @@
+"/tmp/claude-1000/s/676674575445/scratchpad/b2probe/src/prog.c", line 4: error #cerastes-preprocessor_state_change: "_Pragma" changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+    _Pragma(B2_STR(GCC diagnostic push))
+    ^
+
+1 error detected in the compilation of "/tmp/claude-1000/s/676674575445/scratchpad/b2probe/src/prog.c".

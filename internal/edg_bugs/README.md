@@ -79,6 +79,17 @@ file per bug, numbered like the decision records: `NNNN-short-name.md`.
 | [0032](0032-macro-definition-text-loses-closing-parenthesis-of-trailing-va-opt.md) | The text of a macro definition that ends in `__VA_OPT__(...)` lacks the closing parenthesis (`--list_macros`, the generated C++) | open |
 | [0033](0033-rescanned-requires-expression-sees-later-declared-overloads.md) | A requires-expression evaluated for an instantiation sees functions of an overload set declared after the template | open |
 | [0034](0034-using-declaration-makes-hidden-friend-visible.md) | A using-declaration of a set with a hidden friend makes the friend visible to ordinary lookup | open |
+| [0035](0035-expression-dropped-when-it-names-a-file-scope-constant.md) | The expression behind a constant is dropped when it names a file-scope constant that has an expression of its own | fixed on branch `0035`; not filed |
+| [0036](0036-builtin-memcmp-constant-value-is-the-hosts.md) | `__builtin_memcmp` in a constant expression has the value of the host's `memcmp`, not -1, 0 or 1 | fixed on branch `0036`; not filed |
+| [0037](0037-c11-noreturn-second-declarator-crash.md) | `_Noreturn` on a declaration with two function declarators crashes the front end | fixed on branch `0037`; not filed |
+| [0038](0038-gnu-noreturn-on-a-parameter-crash.md) | `[[gnu::noreturn]]` on a parameter crashes the front end; in a type-id a type is read as a routine | fixed on branch `0038`; not filed |
+| [0039](0039-attribute-on-using-enum-in-class-internal-error.md) | An attribute on a `using enum` declaration in a class is an internal error (Clang mode) | fixed on branch `0039`; not filed |
+| [0040](0040-block-scope-noreturn-internal-error.md) | A `_Noreturn` declaration at block scope is an internal error in builds with source sequence lists | open |
+| [0041](0041-statement-expression-in-a-bound-aborts-the-generator.md) | The C++-generating back end aborts on a statement expression in the bound of a cast's type | open |
+| [0042](0042-lambda-capture-in-a-block-scope-enumerator-internal-error.md) | An enumerator of a block-scope enumeration whose value is a call of a lambda that captures a constant is an internal error | open |
+| [0043](0043-wide-comparison-builtins-compare-unsigned.md) | `__builtin_wmemcmp`, `__builtin_wcscmp` and `__builtin_wcsncmp` in a constant expression compare `wchar_t` as unsigned | open |
+| [0044](0044-generic-selection-of-an-enumerator-is-not-recorded.md) | A `_Generic` that selects an enumerator is not recorded in the IL, and the generated C++ has the enumerator alone | fixed on branch `0044`, `d864b360cc` |
+| [0045](0045-pop-macro-does-not-restore-the-macros-position.md) | `#pragma pop_macro` does not restore a macro that was redefined and then undefined, nor its position | fixed on branch `0045`, `5cc08e6f5c` |
 
 0008 to 0019 were found while fixing 0003 to 0007 and 0016. They are
 recorded only. On 2026-10-15 the owner decided that only bugs that block

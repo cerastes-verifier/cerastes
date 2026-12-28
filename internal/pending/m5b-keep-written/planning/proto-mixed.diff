@@ -1,0 +1,18 @@
+--- a/src/il.c
++++ b/src/il.c
+@@ -27192,6 +27192,15 @@
+     if (tree_has_file_scope_node && tree_has_local_node) {
+       tblock->result = TRUE;
+       tblock->terminate = TRUE;
++    } else if (node_is(expr, enk_constant) &&
++               in_file_scope(node_constant(expr))) {
++      /* PROTOTYPE (cerastes planning, 2026-12-26): a constant in the file
++         scope region is an entry of its own.  The tree only refers to it,
++         as it refers to a variable or a routine, and the expression that
++         such a constant records lies in file scope with it: nothing that a
++         move of this tree would leave dangling.  So the expression recorded
++         for it is not part of this tree. */
++      tblock->suppress_subtree_walk = TRUE;
+     }  /* if */
+   }  /* if */
+ }  /* check_node_for_mixed_memory_regions */

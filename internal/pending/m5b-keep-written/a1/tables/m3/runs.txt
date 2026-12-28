@@ -1,0 +1,26 @@
+2026-12-27, question 2014: the pin's verifier (9a224d16f2, cerastes at 53dd9983f8) and the two compilers
+$ cerastes verify pop.c
+"pop.c", line 5: warning #47-D: incompatible redefinition of macro "N" (declared at line 3)
+  #define N 2
+          ^
+
+pop.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0
+$ cerastes verify pop1.c
+"pop1.c", line 5: warning #47-D: incompatible redefinition of macro "N" (declared at line 3)
+  #define N 2
+          ^
+
+pop1.c:11: error: postcondition: the postcondition of `f` may not hold
+pop1.c:9: note: this is the postcondition
+exit 1
+$ gcc-16 -Wall run.c && ./a.out
+run.c:3:9: warning: ‘N’ redefined
+    3 | #define N 2
+      |         ^
+run.c:1:9: note: this is the location of the previous definition
+    1 | #define N 1
+      |         ^
+exit 1
+$ clang-21 -Wall run.c && ./a.out
+exit 1
