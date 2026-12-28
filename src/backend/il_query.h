@@ -89,7 +89,8 @@ struct IlEntities
     std::vector<std::pair<char*, an_il_entry_kind>> entities;
     std::map<a_type_ptr, std::vector<a_source_position>> type_secondary_decls;
     std::vector<a_template_ptr> templates;
-    std::vector<a_variable_ptr> variables; // those not declared inside a routine
+    std::vector<a_using_decl_ptr> using_decls; // of every scope, function and block scopes included (record 0084 C8)
+    std::vector<a_variable_ptr> variables;     // those not declared inside a routine
     // Record 0076 item 8 (question 836): the variables of every scope, function bodies and parameters included, that an asm
     // label puts in a register (`asm_name_is_valid` FALSE, so `reg` is the valid field, il_def.h:11373).
     std::vector<a_variable_ptr> register_label_variables;

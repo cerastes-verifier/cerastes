@@ -20778,8 +20778,11 @@ class SystemFixtureTests(unittest.TestCase):
                                  "sysfix_own_condition_character.h", "sysfix_own_condition_elif.h",
                                  "sysfix_own_condition_if.h", "sysfix_own_condition_reached.h",
                                  "sysfix_own_condition_steered.h", "sysfix_own_condition_use.h",
-                                 "sysfix_pop_macro.h", "sysfix_pragma_bare.h", "sysfix_pragma_half_tail.h",
-                                 "sysfix_pragma_macro_places.h", "sysfix_pragma_macro_tail.h",
+                                 "sysfix_pop_macro.h", "sysfix_pragma_bare.h", "sysfix_pragma_close.h", "sysfix_pragma_counter.h",
+                                 "sysfix_pragma_half_tail.h",
+                                 "sysfix_pragma_macro_open_paren.h", "sysfix_pragma_macro_places.h",
+                                 "sysfix_pragma_macro_rest.h", "sysfix_pragma_macro_tail.h",
+                                 "sysfix_pragma_macro_unclosed.h",
                                  "sysfix_pragma_macro_whole.h", "sysfix_pragma_open_macro.h",
                                  "sysfix_pragma_open_macro_push.h", "sysfix_pragma_open_macro_word.h",
                                  "sysfix_pragma_open_tail.h", "sysfix_pragma_operand.h",
@@ -21006,6 +21009,34 @@ class EventsReaderTests(unittest.TestCase):
         (line1, column1, written_line1, written_column1), (line2, column2, written_line2, written_column2) = places
         self.assertEqual((line1 == written_line1, column1 == written_column1), (True, False), places)
         self.assertEqual((line2 == written_line2, column2 == written_column2), (False, True), places)
+
+    def test_an_operand_position_in_the_programs_text_makes_the_event_the_programs_own(self):
+        # Record 0084 C5: the "(", the string and the ")" of a pragma operator stand in system files, each by itself.  In each
+        # program one of the three is written by the program, and the operator and its one macro are a system header's.  The
+        # driver's check of the annotated reading refuses the three programs too, so that only the event's class shows C5
+        # (tests/memory/negative/system_pragma_split_*.c).  The twin: the whole operator from one header is accepted.
+        frame = "#include <cerastes.h>\nint f(void)\n{\n%s\n  return 1;\n}\n"
+        cases = (
+            ("lparen", "#include <sysfix_pragma_macro_tail.h>\n  (\n#include <sysfix_pragma_macro_rest.h>", self.OWN),
+            ("string", '#include <sysfix_pragma_macro_open_paren.h>\n  "GCC diagnostic push"\n'
+                       "#include <sysfix_pragma_close.h>", self.OWN),
+            ("rparen", "#include <sysfix_pragma_macro_unclosed.h>\n  )", self.OWN),
+        )
+        for name, body, verdict in cases:
+            with self.subTest(name):
+                run = self.verify("p.c", frame % body, SYSTEM_FIXTURE_HOOK, self.LIST)
+                self.refused(run)
+                self.assertEqual(self.events(run), [("_Pragma", verdict, (("SF_OP", "system file"),))], run.stderr[-4000:])
+                # the refusal says where the operand came from
+                self.assertIn("takes its operand, in whole or in part, from the program while its operator is a system header's",
+                              run.stderr, run.stderr[-4000:])
+        with self.subTest("whole"):
+            # the twin: both operators of the header are accepted; the program's `__COUNTER__` is what refuses the run
+            run = self.verify("w.c", frame % "#include <sysfix_pragma_macro_whole.h>\n  (void)__COUNTER__;",
+                              SYSTEM_FIXTURE_HOOK, self.LIST)
+            self.refused(run)
+            whole = ("_Pragma", "accepted", (("SF_OP", "system file"),))
+            self.assertEqual(self.events(run), [whole, whole, ("__COUNTER__", self.OWN, ())], run.stderr[-4000:])
 
     def test_a_system_headers_operator_outside_every_macro_has_an_empty_chain_and_is_refused(self):
         # record 0074 item 18, rule 2: an accepted operator event has a chain that is not empty.  Both of the header's
@@ -25725,6 +25756,63 @@ class HeaderThatCannotBeOpenedTests(unittest.TestCase):
         where = self.layout("zero")
         os.symlink("/dev/zero", where / "d1" / "n.h")
         self.assert_cannot_open(self.verify(where, limit=4 * 1024 ** 3))
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class SystemEnumeratorMessageTests(unittest.TestCase):
+    """Records 0018 and 0084: a system file's enumerator that is refused says why.  The harness compares a rejection by its
+    tag and line alone, so that the words are pinned here.  In the size of an array the report said "a constant that the front
+    end computed without keeping what was written"."""
+
+    CAUSE = "an enumerator of an enumeration declared in a system file"
+    REGEN = "--cerastes_verify_selftest=silicon_timeout"
+
+    def test_the_message_names_the_system_enumeration_wherever_the_value_is_refused(self):
+        env = rt.load_env()
+        cases = (("value", "int f(void)\n{\n  int x = IPPROTO_TCP;\n  return x;\n}\n"),
+                 ("bound", "int f(void)\n{\n  char b[IPPROTO_TCP];\n  return (int)sizeof b;\n}\n"),
+                 ("index", "static const int t[10] = {0};\nint f(void)\n{\n  return t[IPPROTO_TCP];\n}\n"))
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, body in cases:
+                with self.subTest(name):
+                    (Path(tmp) / "p.c").write_text("#include <netinet/in.h>\n#include <cerastes.h>\n" + body)
+                    run = subprocess.run([env["CERASTES_VERIFY"], "verify", "p.c", rt.VERIFY_STD_OPTIONS["c23"], self.REGEN],
+                                         cwd=tmp, capture_output=True, text=True, env=env, timeout=rt.VERIFY_TIMEOUT_S)
+                    self.assertEqual(run.returncode, 2, run.stdout + run.stderr[-4000:])
+                    errors = [line for line in run.stderr.splitlines() if "error #" in line]
+                    self.assertEqual(len(errors), 1, run.stderr[-4000:])
+                    self.assertIn("error #cerastes-unsupported_expression:", errors[0])
+                    self.assertIn(self.CAUSE, errors[0])
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class TrigraphLengthTests(unittest.TestCase):
+    """Record 0084 C3 (ii), question 2035 (3): the length of a string that holds a trigraph spelling is the count of its
+    characters in an array's size, as in C23 and C++17 on.  The front end warns (`trigraph_ignored`), and a verified test
+    cannot name that warning (VERIFY_WARNING_TAGS), so the form is pinned here."""
+
+    PROGRAM = ('#include <cerastes.h>\nvoid f() { [[maybe_unused]] char b[sizeof("??=")]; '
+               'CERASTES_CHECK(sizeof b == %d); }\n')
+
+    def verify(self, claim):
+        env = rt.load_env()
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "p.cpp").write_text(self.PROGRAM % claim)
+            return subprocess.run([env["CERASTES_VERIFY"], "verify", "p.cpp", rt.VERIFY_STD_OPTIONS["c++20"]], cwd=tmp,
+                                  capture_output=True, text=True, env=env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_the_length_is_the_count_of_the_characters(self):
+        run = self.verify(4)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+        self.assertIn("warning #1406", run.stderr, run.stderr[-4000:])
+
+    def test_another_length_is_reported(self):
+        # the twin: a trigraph that were replaced would make the string one character
+        run = self.verify(2)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr[-4000:])
+        self.assertIn("p.cpp:2: error: check: ", run.stdout)
 
 
 if __name__ == "__main__":
