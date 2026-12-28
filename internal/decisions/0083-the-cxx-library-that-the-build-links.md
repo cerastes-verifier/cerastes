@@ -146,7 +146,7 @@ and a success line that names it.
    verified with vlibc's function in its place. Item 10's recognition of the program's own include closes it.
    *Not closed, stated (question 2130):* a program that defines the platform's own guard itself (`#define _STRING_H`, a
    reserved name) has the shim's part and its build does not.
-   *Not closed, stated (question 2149; open):* after a program's own `extern "C" void abort(void);` in C++ g++ takes `noexcept` out of
+   *Not closed, stated until session 2 refuses such a declaration (question 2149, the owner's (a)):* after a program's own `extern "C" void abort(void);` in C++ g++ takes `noexcept` out of
    the function's type, clang keeps it, and the front end does the one or the other by function and order. (e) is about vlibc's
    declarations, not the program's.
    *Not closed, stated (question 2150; not the shim's):* `__GNUC_PREREQ` defined as 0 by the program and `<sys/cdefs.h>` read again: the

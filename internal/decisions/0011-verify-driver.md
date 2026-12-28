@@ -786,5 +786,5 @@ configuration of the build: under optimization (`__OPTIMIZE__`) glibc's `<libint
 libraries `locale.h` is the only public name). The front end has no such reading. A pipe with a header's name in a `-I` directory holds the reading until its time limit, then exit status 3.
 **The front end's, until the next change of the EDG fork (question 2143, the owner's (a)):** a header that is a character device (a link to `/dev/null`): the compilers read it as empty, the front end
 passes it by in every reading.
-**Not this rule's, open (question 2142):** `#include_next` in a file of the program that was not found through a searched directory (beside the
+**Not this rule's; refused from the C++ library row's session 2 on (question 2142, the owner's (a)):** `#include_next` in a file of the program that was not found through a searched directory (beside the
 program, or by quotes beside another header): gcc and the front end begin the search at its start, clang 21 goes on from the includer's place.
