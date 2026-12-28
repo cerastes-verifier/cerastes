@@ -1,0 +1,92 @@
+35	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+35	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+36	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+36	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+37	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+37	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+38	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+38	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+39	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+39	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+40	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+40	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+41	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+41	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+47	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+47	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+48	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+48	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+49	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+49	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+50	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+50	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+51	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+51	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+52	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+52	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+53	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+53	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+54	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+54	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+55	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+55	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+56	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+56	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+61	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+62	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+63	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+64	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+65	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+66	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+67	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+68	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+69	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+70	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+71	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+72	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+73	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `d7`
+74	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+74	postcondition.violated	internal	t.c	4	5	internal check: Silicon's own check of the postcondition of `d7`
+75	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+75	postcondition.violated	internal	t.c	4	5	internal check: Silicon's own check of the postcondition of `d7`
+76	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+76	postcondition.violated	internal	t.c	4	5	internal check: Silicon's own check of the postcondition of `d7`
+77	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+77	postcondition.violated	internal	t.c	4	5	internal check: Silicon's own check of the postcondition of `d7`
+78	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+78	postcondition.violated	internal	t.c	4	5	internal check: Silicon's own check of the postcondition of `d7`
+79	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+79	postcondition.violated	internal	t.c	4	5	internal check: Silicon's own check of the postcondition of `d7`
+80	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+80	postcondition.violated	internal	t.c	4	5	internal check: Silicon's own check of the postcondition of `d7`
+81	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+81	postcondition.violated	internal	t.c	4	5	internal check: Silicon's own check of the postcondition of `d7`
+82	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7`
+82	postcondition.violated	internal	t.c	4	5	internal check: Silicon's own check of the postcondition of `d7`
+83	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `d7`
+83	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `d7`
+90	assert.failed	out-of-bounds	t.c	8	16	reads `K.a[i][j]`, whose first index may be outside `K.a`
+91	assert.failed	out-of-bounds	t.c	8	16	reads `K.a[i][j]`, whose second index may be outside `K.a[i]`
+92	assert.failed	permission	t.c	8	16	reads `K.a[i][j]` without owning it: a callee may have kept its object
+93	assert.failed	uninitialized	t.c	8	16	`K.a[i][j]` may be read here before it is given a value
+95	assert.failed[insufficient.permission]	permission	t.c	8	3	`d7` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+96	assert.failed[insufficient.permission]	permission	t.c	8	3	`d7` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+97	assert.failed	permission	t.c	8	3	`d7` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+98	assert.failed	postcondition	t.c	8	3	the postcondition of `d7` may not hold	t.c:6:this is the postcondition
+100	assert.failed	missing-return	t.c	9	1	control may reach the end of `d7` without returning a value
+106	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7 (well-formedness)`
+107	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7 (well-formedness)`
+108	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7 (well-formedness)`
+109	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7 (well-formedness)`
+110	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7 (well-formedness)`
+111	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7 (well-formedness)`
+112	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7 (well-formedness)`
+113	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7 (well-formedness)`
+114	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7 (well-formedness)`
+115	not.wellformed	internal	t.c	4	5	internal check: well-formedness of the contract of `d7 (well-formedness)`
+118	assert.failed	out-of-bounds	t.c	5	67	the contract of `d7` reads `K.a[i][j]`, whose index may be outside `K.a`
+119	assert.failed	out-of-bounds	t.c	5	84	the contract of `d7` reads `K.a[0][j]`, whose index may be outside `K.a`
+120	assert.failed	out-of-bounds	t.c	6	31	the contract of `d7` reads `K.a[i][j]`, whose index may be outside `K.a`
+121	assert.failed	out-of-bounds	t.c	6	54	the contract of `d7` reads `K.a[i][j]`, whose index may be outside `K.a`
+122	assert.failed	division-by-zero	t.c	6	46	the divisor may be zero
+123	assert.failed	overflow	t.c	6	46	dividing the smallest value of `int` by -1 overflows
