@@ -233,7 +233,7 @@ There are two ways to reach it:
 * *Without changing your code.* When cerastes verifies a file, a bare
   `#include <stdlib.h>` reaches vlibc's `<stdlib.h>`, which includes the
   system's. That also holds when a system header includes `<stdlib.h>` itself,
-  as libc++'s `<cstdlib>`, `<array>` and `<exception>` do. For libstdc++, whose
+  as pass:[libc++]'s `<cstdlib>`, `<array>` and `<exception>` do. For pass:[libstdc++], whose
   `<cstdlib>` goes past it, vlibc has a `<cstdlib>` of its own that includes the
   library's and adds the contracts. Your ordinary build is unchanged.
 * *Explicitly.* `#include <vlibc/stdlib.h>` names vlibc's header in every build.
