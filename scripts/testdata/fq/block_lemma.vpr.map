@@ -1,0 +1,459 @@
+31	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of`
+32	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of`
+33	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of`
+34	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of`
+35	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of`
+36	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of`
+37	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of`
+38	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of`
+39	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of`
+40	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of`
+41	postcondition.violated	postcondition	tests/memory/forall_global_contract_forms.c	23	11	`head_of` may return a value that its postcondition does not allow	tests/memory/forall_global_contract_forms.c:21:this is the postcondition
+41	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of`
+49	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	26	5	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+49	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	26	5	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+50	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	26	5	internal check: well-formedness of the trusted contract of program_start for `g`
+50	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	26	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+51	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	26	5	internal check: well-formedness of the trusted contract of program_start for `g`
+51	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	26	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+52	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	26	5	internal check: well-formedness of the trusted contract of program_start for `g`
+52	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	26	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+53	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	26	5	internal check: well-formedness of the trusted contract of program_start for `g`
+53	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	26	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+54	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	26	5	internal check: well-formedness of the trusted contract of program_start for `g`
+54	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	26	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+59	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	28	1	internal check: well-formedness of the contract of `weaken`
+60	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	28	1	internal check: well-formedness of the contract of `weaken`
+61	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	30	41	internal check: well-formedness of the contract of `weaken`
+62	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	30	41	internal check: well-formedness of the contract of `weaken`
+63	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	30	41	internal check: well-formedness of the contract of `weaken`
+64	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	30	41	internal check: well-formedness of the contract of `weaken`
+65	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	30	41	internal check: well-formedness of the contract of `weaken`
+66	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	30	41	internal check: well-formedness of the contract of `weaken`
+67	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: well-formedness of the contract of `weaken`
+67	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: Silicon's own check of the postcondition of `weaken`
+68	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: well-formedness of the contract of `weaken`
+68	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: Silicon's own check of the postcondition of `weaken`
+69	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: well-formedness of the contract of `weaken`
+69	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: Silicon's own check of the postcondition of `weaken`
+70	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: well-formedness of the contract of `weaken`
+70	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: Silicon's own check of the postcondition of `weaken`
+71	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: well-formedness of the contract of `weaken`
+71	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: Silicon's own check of the postcondition of `weaken`
+72	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: well-formedness of the contract of `weaken`
+72	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: Silicon's own check of the postcondition of `weaken`
+73	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: well-formedness of the contract of `weaken`
+73	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	31	73	internal check: Silicon's own check of the postcondition of `weaken`
+78	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	33	1	returns without the permission to read `g` it borrowed	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+79	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	33	1	returns without the permission to read `g` it borrowed	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+80	assert.failed	permission	tests/memory/forall_global_contract_forms.c	33	1	returns without the permission to read `g` it borrowed	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+81	assert.failed	permission	tests/memory/forall_global_contract_forms.c	33	1	returns without the permission to read `g` it borrowed	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+82	assert.failed	permission	tests/memory/forall_global_contract_forms.c	33	1	returns without the permission to read `g` it borrowed	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+83	assert.failed	postcondition	tests/memory/forall_global_contract_forms.c	33	1	the postcondition of `weaken` may not hold	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+84	assert.failed	postcondition	tests/memory/forall_global_contract_forms.c	33	1	the postcondition of `weaken` may not hold	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+86	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	33	1	returns without the permission to read `g` it borrowed	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+87	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	33	1	returns without the permission to read `g` it borrowed	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+88	assert.failed	permission	tests/memory/forall_global_contract_forms.c	33	1	returns without the permission to read `g` it borrowed	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+89	assert.failed	permission	tests/memory/forall_global_contract_forms.c	33	1	returns without the permission to read `g` it borrowed	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+90	assert.failed	permission	tests/memory/forall_global_contract_forms.c	33	1	returns without the permission to read `g` it borrowed	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+91	assert.failed	postcondition	tests/memory/forall_global_contract_forms.c	33	1	the postcondition of `weaken` may not hold	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+92	assert.failed	postcondition	tests/memory/forall_global_contract_forms.c	33	1	the postcondition of `weaken` may not hold	tests/memory/forall_global_contract_forms.c:31:this is the postcondition
+98	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	35	6	internal check: well-formedness of the contract of `use_lemma`
+99	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	35	6	internal check: well-formedness of the contract of `use_lemma`
+100	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	36	5	internal check: well-formedness of the contract of `use_lemma`
+101	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	36	5	internal check: well-formedness of the contract of `use_lemma`
+102	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	36	5	internal check: well-formedness of the contract of `use_lemma`
+103	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	36	5	internal check: well-formedness of the contract of `use_lemma`
+104	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	36	5	internal check: well-formedness of the contract of `use_lemma`
+105	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	36	5	internal check: well-formedness of the contract of `use_lemma`
+106	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	37	5	internal check: well-formedness of the contract of `use_lemma`
+106	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	37	5	internal check: Silicon's own check of the postcondition of `use_lemma`
+107	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	37	5	internal check: well-formedness of the contract of `use_lemma`
+107	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	37	5	internal check: Silicon's own check of the postcondition of `use_lemma`
+108	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	37	5	internal check: well-formedness of the contract of `use_lemma`
+108	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	37	5	internal check: Silicon's own check of the postcondition of `use_lemma`
+109	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	37	5	internal check: well-formedness of the contract of `use_lemma`
+109	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	37	5	internal check: Silicon's own check of the postcondition of `use_lemma`
+110	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	37	5	internal check: well-formedness of the contract of `use_lemma`
+110	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	37	5	internal check: Silicon's own check of the postcondition of `use_lemma`
+118	assert.failed	permission	tests/memory/forall_global_contract_forms.c	39	3	calls `weaken`, which needs to read `g`, without the permission to read it
+119	assert.failed	permission	tests/memory/forall_global_contract_forms.c	39	3	calls `weaken`, which needs to read `g`, without the permission to read it
+121	assert.failed	permission	tests/memory/forall_global_contract_forms.c	39	3	calls `weaken`, which needs to read `g`, without the permission to read it
+122	assert.failed	permission	tests/memory/forall_global_contract_forms.c	39	3	calls `weaken`, which needs to read `g`, without the permission to read it
+123	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	39	3	calls `weaken`, which needs to read `g`, without the permission to read it
+124	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	39	3	calls `weaken`, which needs to read `g`, without the permission to read it
+125	assert.failed	uninitialized	tests/memory/forall_global_contract_forms.c	39	3	calls `weaken`, which needs every element of `g` to have a value; it may not have one here
+126	assert.failed	permission	tests/memory/forall_global_contract_forms.c	39	3	calls `weaken`, which needs to read `g`, without the permission to read it
+127	assert.failed	permission	tests/memory/forall_global_contract_forms.c	39	3	calls `weaken`, which needs to read `g`, without the permission to read it
+128	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	39	3	the precondition of `weaken` may not hold	tests/memory/forall_global_contract_forms.c:30:this is the requirement of `weaken`
+129	call.precondition	internal	tests/memory/forall_global_contract_forms.c	39	3	internal check: Silicon's own check of the precondition of `weaken`
+130	assert.failed	out-of-bounds	tests/memory/forall_global_contract_forms.c	40	19	reads `g[3]`, whose index may be outside `g`
+131	assert.failed	permission	tests/memory/forall_global_contract_forms.c	40	19	reads `g[3]` without owning it: `use_lemma` needs `reads(g)` or `owns(g)` in its contract
+132	assert.failed	uninitialized	tests/memory/forall_global_contract_forms.c	40	19	`g[3]` may be read here before it is given a value
+133	assert.failed	check	tests/memory/forall_global_contract_forms.c	40	28	this `check` may not hold
+134	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	41	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:37:this is the postcondition
+135	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	41	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:37:this is the postcondition
+136	assert.failed	permission	tests/memory/forall_global_contract_forms.c	41	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:37:this is the postcondition
+137	assert.failed	permission	tests/memory/forall_global_contract_forms.c	41	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:37:this is the postcondition
+138	assert.failed	permission	tests/memory/forall_global_contract_forms.c	41	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:37:this is the postcondition
+144	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	47	6	internal check: well-formedness of the contract of `use_elsewhere`
+145	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	47	6	internal check: well-formedness of the contract of `use_elsewhere`
+146	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	48	5	internal check: well-formedness of the contract of `use_elsewhere`
+147	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	48	5	internal check: well-formedness of the contract of `use_elsewhere`
+148	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	48	5	internal check: well-formedness of the contract of `use_elsewhere`
+149	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	48	5	internal check: well-formedness of the contract of `use_elsewhere`
+150	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	48	5	internal check: well-formedness of the contract of `use_elsewhere`
+151	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	48	5	internal check: well-formedness of the contract of `use_elsewhere`
+152	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	49	5	internal check: well-formedness of the contract of `use_elsewhere`
+152	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	49	5	internal check: Silicon's own check of the postcondition of `use_elsewhere`
+153	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	49	5	internal check: well-formedness of the contract of `use_elsewhere`
+153	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	49	5	internal check: Silicon's own check of the postcondition of `use_elsewhere`
+154	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	49	5	internal check: well-formedness of the contract of `use_elsewhere`
+154	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	49	5	internal check: Silicon's own check of the postcondition of `use_elsewhere`
+155	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	49	5	internal check: well-formedness of the contract of `use_elsewhere`
+155	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	49	5	internal check: Silicon's own check of the postcondition of `use_elsewhere`
+156	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	49	5	internal check: well-formedness of the contract of `use_elsewhere`
+156	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	49	5	internal check: Silicon's own check of the postcondition of `use_elsewhere`
+164	assert.failed	permission	tests/memory/forall_global_contract_forms.c	51	12	calls `elsewhere`, which needs to own `g`, without owning it
+166	assert.failed	permission	tests/memory/forall_global_contract_forms.c	51	12	calls `elsewhere`, which needs to own `g`, without owning it
+167	assert.failed	permission	tests/memory/forall_global_contract_forms.c	51	12	calls `elsewhere`, which needs to own `g`, without owning it
+168	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	51	12	calls `elsewhere`, which needs to own `g`, without owning it
+169	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	51	12	calls `elsewhere`, which needs to own `g`, without owning it
+170	assert.failed	uninitialized	tests/memory/forall_global_contract_forms.c	51	12	calls `elsewhere`, which needs every element of `g` to have a value; it may not have one here
+171	assert.failed	permission	tests/memory/forall_global_contract_forms.c	51	12	calls `elsewhere`, which needs to own `g`, without owning it
+172	assert.failed	permission	tests/memory/forall_global_contract_forms.c	51	12	calls `elsewhere`, which needs to own `g`, without owning it
+173	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	51	12	the precondition of `elsewhere` may not hold	tests/memory/forall_global_contract_forms.c:44:this is the requirement of `elsewhere`
+174	call.precondition	internal	tests/memory/forall_global_contract_forms.c	51	12	internal check: Silicon's own check of the precondition of `elsewhere`
+175	assert.failed	out-of-bounds	tests/memory/forall_global_contract_forms.c	52	19	reads `g[2]`, whose index may be outside `g`
+176	assert.failed	permission	tests/memory/forall_global_contract_forms.c	52	19	reads `g[2]` without owning it: `use_elsewhere` needs `reads(g)` or `owns(g)` in its contract
+177	assert.failed	uninitialized	tests/memory/forall_global_contract_forms.c	52	19	`g[2]` may be read here before it is given a value
+178	assert.failed	check	tests/memory/forall_global_contract_forms.c	52	27	this `check` may not hold
+179	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	53	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:49:this is the postcondition
+180	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	53	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:49:this is the postcondition
+181	assert.failed	permission	tests/memory/forall_global_contract_forms.c	53	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:49:this is the postcondition
+182	assert.failed	permission	tests/memory/forall_global_contract_forms.c	53	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:49:this is the postcondition
+183	assert.failed	permission	tests/memory/forall_global_contract_forms.c	53	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:49:this is the postcondition
+189	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	55	6	internal check: well-formedness of the contract of `give`
+190	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	55	6	internal check: well-formedness of the contract of `give`
+191	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	56	5	internal check: well-formedness of the contract of `give`
+192	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	56	5	internal check: well-formedness of the contract of `give`
+193	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	56	5	internal check: well-formedness of the contract of `give`
+194	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	56	5	internal check: well-formedness of the contract of `give`
+195	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	56	5	internal check: well-formedness of the contract of `give`
+196	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	57	5	internal check: well-formedness of the contract of `give`
+196	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	57	5	internal check: Silicon's own check of the postcondition of `give`
+197	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	57	5	internal check: well-formedness of the contract of `give`
+197	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	57	5	internal check: Silicon's own check of the postcondition of `give`
+198	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	57	5	internal check: well-formedness of the contract of `give`
+198	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	57	5	internal check: Silicon's own check of the postcondition of `give`
+199	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	57	5	internal check: well-formedness of the contract of `give`
+199	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	57	5	internal check: Silicon's own check of the postcondition of `give`
+200	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	57	5	internal check: well-formedness of the contract of `give`
+200	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	57	5	internal check: Silicon's own check of the postcondition of `give`
+201	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	57	5	internal check: well-formedness of the contract of `give`
+201	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	57	5	internal check: Silicon's own check of the postcondition of `give`
+210	assert.failed	out-of-bounds	tests/memory/forall_global_contract_forms.c	59	8	writes `g[0]`, whose index may be outside `g`
+212	assert.failed	permission	tests/memory/forall_global_contract_forms.c	59	8	writes `g[0]` without owning it: `give` needs `owns(g)` in its contract
+215	assert.failed	out-of-bounds	tests/memory/forall_global_contract_forms.c	60	8	writes `g[1]`, whose index may be outside `g`
+217	assert.failed	permission	tests/memory/forall_global_contract_forms.c	60	8	writes `g[1]` without owning it: `give` needs `owns(g)` in its contract
+220	assert.failed	out-of-bounds	tests/memory/forall_global_contract_forms.c	61	8	writes `g[2]`, whose index may be outside `g`
+222	assert.failed	permission	tests/memory/forall_global_contract_forms.c	61	8	writes `g[2]` without owning it: `give` needs `owns(g)` in its contract
+225	assert.failed	out-of-bounds	tests/memory/forall_global_contract_forms.c	62	8	writes `g[3]`, whose index may be outside `g`
+227	assert.failed	permission	tests/memory/forall_global_contract_forms.c	62	8	writes `g[3]` without owning it: `give` needs `owns(g)` in its contract
+230	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	63	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:57:this is the postcondition
+231	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	63	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:57:this is the postcondition
+232	assert.failed	permission	tests/memory/forall_global_contract_forms.c	63	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:57:this is the postcondition
+233	assert.failed	permission	tests/memory/forall_global_contract_forms.c	63	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:57:this is the postcondition
+234	assert.failed	permission	tests/memory/forall_global_contract_forms.c	63	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:57:this is the postcondition
+235	assert.failed	postcondition	tests/memory/forall_global_contract_forms.c	63	1	the postcondition of `give` may not hold	tests/memory/forall_global_contract_forms.c:57:this is the postcondition
+241	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	73	6	internal check: well-formedness of the contract of `through_weaker`
+242	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	73	6	internal check: well-formedness of the contract of `through_weaker`
+243	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	74	5	internal check: well-formedness of the contract of `through_weaker`
+244	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	74	5	internal check: well-formedness of the contract of `through_weaker`
+245	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	74	5	internal check: well-formedness of the contract of `through_weaker`
+246	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	74	5	internal check: well-formedness of the contract of `through_weaker`
+247	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	74	5	internal check: well-formedness of the contract of `through_weaker`
+248	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	75	5	internal check: well-formedness of the contract of `through_weaker`
+248	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	75	5	internal check: Silicon's own check of the postcondition of `through_weaker`
+249	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	75	5	internal check: well-formedness of the contract of `through_weaker`
+249	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	75	5	internal check: Silicon's own check of the postcondition of `through_weaker`
+250	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	75	5	internal check: well-formedness of the contract of `through_weaker`
+250	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	75	5	internal check: Silicon's own check of the postcondition of `through_weaker`
+251	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	75	5	internal check: well-formedness of the contract of `through_weaker`
+251	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	75	5	internal check: Silicon's own check of the postcondition of `through_weaker`
+252	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	75	5	internal check: well-formedness of the contract of `through_weaker`
+252	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	75	5	internal check: Silicon's own check of the postcondition of `through_weaker`
+262	assert.failed	permission	tests/memory/forall_global_contract_forms.c	78	4	calls `owns_fn`, which needs to own `g`, without owning it
+264	assert.failed	permission	tests/memory/forall_global_contract_forms.c	78	4	calls `owns_fn`, which needs to own `g`, without owning it
+265	assert.failed	permission	tests/memory/forall_global_contract_forms.c	78	4	calls `owns_fn`, which needs to own `g`, without owning it
+266	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	78	4	calls `owns_fn`, which needs to own `g`, without owning it
+267	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	78	4	calls `owns_fn`, which needs to own `g`, without owning it
+268	assert.failed	uninitialized	tests/memory/forall_global_contract_forms.c	78	4	calls `owns_fn`, which needs every element of `g` to have a value; it may not have one here
+269	assert.failed	permission	tests/memory/forall_global_contract_forms.c	78	4	calls `owns_fn`, which needs to own `g`, without owning it
+270	assert.failed	permission	tests/memory/forall_global_contract_forms.c	78	4	calls `owns_fn`, which needs to own `g`, without owning it
+271	assert.failed	null-dereference	tests/memory/forall_global_contract_forms.c	78	4	calls `f`, which may be null	tests/memory/forall_global_contract_forms.c:78:a call through a function pointer needs it to be non-null
+272	call.precondition	internal	tests/memory/forall_global_contract_forms.c	78	4	internal check: Silicon's own check of the precondition of `owns_fn`
+273	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	79	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:75:this is the postcondition
+274	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	79	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:75:this is the postcondition
+275	assert.failed	permission	tests/memory/forall_global_contract_forms.c	79	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:75:this is the postcondition
+276	assert.failed	permission	tests/memory/forall_global_contract_forms.c	79	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:75:this is the postcondition
+277	assert.failed	permission	tests/memory/forall_global_contract_forms.c	79	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:75:this is the postcondition
+283	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	81	6	internal check: well-formedness of the contract of `through_last`
+284	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	81	6	internal check: well-formedness of the contract of `through_last`
+285	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	82	5	internal check: well-formedness of the contract of `through_last`
+286	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	82	5	internal check: well-formedness of the contract of `through_last`
+287	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	82	5	internal check: well-formedness of the contract of `through_last`
+288	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	82	5	internal check: well-formedness of the contract of `through_last`
+289	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	82	5	internal check: well-formedness of the contract of `through_last`
+290	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	83	5	internal check: well-formedness of the contract of `through_last`
+290	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	83	5	internal check: Silicon's own check of the postcondition of `through_last`
+291	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	83	5	internal check: well-formedness of the contract of `through_last`
+291	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	83	5	internal check: Silicon's own check of the postcondition of `through_last`
+292	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	83	5	internal check: well-formedness of the contract of `through_last`
+292	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	83	5	internal check: Silicon's own check of the postcondition of `through_last`
+293	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	83	5	internal check: well-formedness of the contract of `through_last`
+293	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	83	5	internal check: Silicon's own check of the postcondition of `through_last`
+294	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	83	5	internal check: well-formedness of the contract of `through_last`
+294	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	83	5	internal check: Silicon's own check of the postcondition of `through_last`
+295	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	83	5	internal check: well-formedness of the contract of `through_last`
+295	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	83	5	internal check: Silicon's own check of the postcondition of `through_last`
+305	assert.failed	permission	tests/memory/forall_global_contract_forms.c	86	4	calls `last_fn`, which needs to own `g`, without owning it
+307	assert.failed	permission	tests/memory/forall_global_contract_forms.c	86	4	calls `last_fn`, which needs to own `g`, without owning it
+308	assert.failed	permission	tests/memory/forall_global_contract_forms.c	86	4	calls `last_fn`, which needs to own `g`, without owning it
+309	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	86	4	calls `last_fn`, which needs to own `g`, without owning it
+310	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	86	4	calls `last_fn`, which needs to own `g`, without owning it
+311	assert.failed	uninitialized	tests/memory/forall_global_contract_forms.c	86	4	calls `last_fn`, which needs every element of `g` to have a value; it may not have one here
+312	assert.failed	permission	tests/memory/forall_global_contract_forms.c	86	4	calls `last_fn`, which needs to own `g`, without owning it
+313	assert.failed	permission	tests/memory/forall_global_contract_forms.c	86	4	calls `last_fn`, which needs to own `g`, without owning it
+314	assert.failed	null-dereference	tests/memory/forall_global_contract_forms.c	86	4	calls `f`, which may be null	tests/memory/forall_global_contract_forms.c:86:a call through a function pointer needs it to be non-null
+315	call.precondition	internal	tests/memory/forall_global_contract_forms.c	86	4	internal check: Silicon's own check of the precondition of `last_fn`
+316	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	87	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:83:this is the postcondition
+317	assert.failed[insufficient.permission]	permission	tests/memory/forall_global_contract_forms.c	87	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:83:this is the postcondition
+318	assert.failed	permission	tests/memory/forall_global_contract_forms.c	87	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:83:this is the postcondition
+319	assert.failed	permission	tests/memory/forall_global_contract_forms.c	87	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:83:this is the postcondition
+320	assert.failed	permission	tests/memory/forall_global_contract_forms.c	87	1	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:83:this is the postcondition
+321	assert.failed	postcondition	tests/memory/forall_global_contract_forms.c	87	1	the postcondition of `through_last` may not hold	tests/memory/forall_global_contract_forms.c:83:this is the postcondition
+328	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	43	6	internal check: well-formedness of the contract of `elsewhere`
+329	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	43	6	internal check: well-formedness of the contract of `elsewhere`
+330	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	44	5	internal check: well-formedness of the contract of `elsewhere`
+331	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	44	5	internal check: well-formedness of the contract of `elsewhere`
+332	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	44	5	internal check: well-formedness of the contract of `elsewhere`
+333	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	44	5	internal check: well-formedness of the contract of `elsewhere`
+334	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	44	5	internal check: well-formedness of the contract of `elsewhere`
+335	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	44	5	internal check: well-formedness of the contract of `elsewhere`
+336	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: well-formedness of the contract of `elsewhere`
+336	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: Silicon's own check of the postcondition of `elsewhere`
+337	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: well-formedness of the contract of `elsewhere`
+337	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: Silicon's own check of the postcondition of `elsewhere`
+338	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: well-formedness of the contract of `elsewhere`
+338	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: Silicon's own check of the postcondition of `elsewhere`
+339	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: well-formedness of the contract of `elsewhere`
+339	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: Silicon's own check of the postcondition of `elsewhere`
+340	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: well-formedness of the contract of `elsewhere`
+340	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: Silicon's own check of the postcondition of `elsewhere`
+341	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: well-formedness of the contract of `elsewhere`
+341	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: Silicon's own check of the postcondition of `elsewhere`
+342	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: well-formedness of the contract of `elsewhere`
+342	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	45	5	internal check: Silicon's own check of the postcondition of `elsewhere`
+348	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	65	14	internal check: well-formedness of the contract of `owns_fn`
+349	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	65	14	internal check: well-formedness of the contract of `owns_fn`
+350	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	66	5	internal check: well-formedness of the contract of `owns_fn`
+351	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	66	5	internal check: well-formedness of the contract of `owns_fn`
+352	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	66	5	internal check: well-formedness of the contract of `owns_fn`
+353	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	66	5	internal check: well-formedness of the contract of `owns_fn`
+354	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	66	5	internal check: well-formedness of the contract of `owns_fn`
+355	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: well-formedness of the contract of `owns_fn`
+355	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: Silicon's own check of the postcondition of `owns_fn`
+356	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: well-formedness of the contract of `owns_fn`
+356	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: Silicon's own check of the postcondition of `owns_fn`
+357	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: well-formedness of the contract of `owns_fn`
+357	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: Silicon's own check of the postcondition of `owns_fn`
+358	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: well-formedness of the contract of `owns_fn`
+358	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: Silicon's own check of the postcondition of `owns_fn`
+359	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: well-formedness of the contract of `owns_fn`
+359	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: Silicon's own check of the postcondition of `owns_fn`
+364	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	65	14	internal check: well-formedness of the contract of `owns_fn`
+365	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	65	14	internal check: well-formedness of the contract of `owns_fn`
+366	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	66	5	internal check: well-formedness of the contract of `owns_fn`
+367	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	66	5	internal check: well-formedness of the contract of `owns_fn`
+368	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	66	5	internal check: well-formedness of the contract of `owns_fn`
+369	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	66	5	internal check: well-formedness of the contract of `owns_fn`
+370	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	66	5	internal check: well-formedness of the contract of `owns_fn`
+371	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	65	14	internal check: well-formedness of the contract of `owns_fn`
+372	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: well-formedness of the contract of `owns_fn`
+372	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: Silicon's own check of the postcondition of `owns_fn`
+373	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: well-formedness of the contract of `owns_fn`
+373	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: Silicon's own check of the postcondition of `owns_fn`
+374	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: well-formedness of the contract of `owns_fn`
+374	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: Silicon's own check of the postcondition of `owns_fn`
+375	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: well-formedness of the contract of `owns_fn`
+375	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: Silicon's own check of the postcondition of `owns_fn`
+376	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: well-formedness of the contract of `owns_fn`
+376	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	67	5	internal check: Silicon's own check of the postcondition of `owns_fn`
+389	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+391	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+392	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+393	assert.failed[insufficient.permission]	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+394	assert.failed[insufficient.permission]	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+395	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [uninitialized] calls `give`, which needs every element of `g` to have a value; it may not have one here	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+396	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+397	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+398	call.precondition	internal	tests/memory/forall_global_contract_forms.c	77	14	internal check: Silicon's own check of the precondition of `give`
+399	assert.failed[insufficient.permission]	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [permission] returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:67:this is the postcondition
+400	assert.failed[insufficient.permission]	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [permission] returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:67:this is the postcondition
+401	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [permission] returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:67:this is the postcondition
+402	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [permission] returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:67:this is the postcondition
+403	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	77	14	`give` does not satisfy `owns_fn`: [permission] returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:67:this is the postcondition
+407	assert.failed	internal	tests/memory/forall_global_contract_forms.c	65	14	calls `owns_fn`, which needs to own `g`, without owning it
+409	assert.failed	internal	tests/memory/forall_global_contract_forms.c	65	14	calls `owns_fn`, which needs to own `g`, without owning it
+410	assert.failed	internal	tests/memory/forall_global_contract_forms.c	65	14	calls `owns_fn`, which needs to own `g`, without owning it
+411	assert.failed[insufficient.permission]	internal	tests/memory/forall_global_contract_forms.c	65	14	calls `owns_fn`, which needs to own `g`, without owning it
+412	assert.failed[insufficient.permission]	internal	tests/memory/forall_global_contract_forms.c	65	14	calls `owns_fn`, which needs to own `g`, without owning it
+413	assert.failed	internal	tests/memory/forall_global_contract_forms.c	65	14	calls `owns_fn`, which needs every element of `g` to have a value; it may not have one here
+414	assert.failed	internal	tests/memory/forall_global_contract_forms.c	65	14	calls `owns_fn`, which needs to own `g`, without owning it
+415	assert.failed	internal	tests/memory/forall_global_contract_forms.c	65	14	calls `owns_fn`, which needs to own `g`, without owning it
+416	call.precondition	internal	tests/memory/forall_global_contract_forms.c	65	14	internal check: Silicon's own check of the precondition of `owns_fn`
+417	assert.failed[insufficient.permission]	internal	tests/memory/forall_global_contract_forms.c	65	14	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:67:this is the postcondition
+418	assert.failed[insufficient.permission]	internal	tests/memory/forall_global_contract_forms.c	65	14	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:67:this is the postcondition
+419	assert.failed	internal	tests/memory/forall_global_contract_forms.c	65	14	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:67:this is the postcondition
+420	assert.failed	internal	tests/memory/forall_global_contract_forms.c	65	14	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:67:this is the postcondition
+421	assert.failed	internal	tests/memory/forall_global_contract_forms.c	65	14	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:67:this is the postcondition
+428	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	69	14	internal check: well-formedness of the contract of `last_fn`
+429	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	69	14	internal check: well-formedness of the contract of `last_fn`
+430	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	70	5	internal check: well-formedness of the contract of `last_fn`
+431	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	70	5	internal check: well-formedness of the contract of `last_fn`
+432	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	70	5	internal check: well-formedness of the contract of `last_fn`
+433	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	70	5	internal check: well-formedness of the contract of `last_fn`
+434	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	70	5	internal check: well-formedness of the contract of `last_fn`
+435	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: well-formedness of the contract of `last_fn`
+435	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: Silicon's own check of the postcondition of `last_fn`
+436	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: well-formedness of the contract of `last_fn`
+436	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: Silicon's own check of the postcondition of `last_fn`
+437	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: well-formedness of the contract of `last_fn`
+437	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: Silicon's own check of the postcondition of `last_fn`
+438	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: well-formedness of the contract of `last_fn`
+438	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: Silicon's own check of the postcondition of `last_fn`
+439	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: well-formedness of the contract of `last_fn`
+439	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: Silicon's own check of the postcondition of `last_fn`
+440	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: well-formedness of the contract of `last_fn`
+440	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: Silicon's own check of the postcondition of `last_fn`
+445	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	69	14	internal check: well-formedness of the contract of `last_fn`
+446	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	69	14	internal check: well-formedness of the contract of `last_fn`
+447	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	70	5	internal check: well-formedness of the contract of `last_fn`
+448	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	70	5	internal check: well-formedness of the contract of `last_fn`
+449	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	70	5	internal check: well-formedness of the contract of `last_fn`
+450	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	70	5	internal check: well-formedness of the contract of `last_fn`
+451	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	70	5	internal check: well-formedness of the contract of `last_fn`
+452	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	69	14	internal check: well-formedness of the contract of `last_fn`
+453	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: well-formedness of the contract of `last_fn`
+453	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: Silicon's own check of the postcondition of `last_fn`
+454	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: well-formedness of the contract of `last_fn`
+454	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: Silicon's own check of the postcondition of `last_fn`
+455	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: well-formedness of the contract of `last_fn`
+455	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: Silicon's own check of the postcondition of `last_fn`
+456	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: well-formedness of the contract of `last_fn`
+456	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: Silicon's own check of the postcondition of `last_fn`
+457	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: well-formedness of the contract of `last_fn`
+457	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: Silicon's own check of the postcondition of `last_fn`
+458	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: well-formedness of the contract of `last_fn`
+458	postcondition.violated	internal	tests/memory/forall_global_contract_forms.c	71	5	internal check: Silicon's own check of the postcondition of `last_fn`
+471	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+473	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+474	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+475	assert.failed[insufficient.permission]	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+476	assert.failed[insufficient.permission]	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+477	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [uninitialized] calls `give`, which needs every element of `g` to have a value; it may not have one here	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+478	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+479	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [permission] calls `give`, which needs to own `g`, without owning it	tests/memory/forall_global_contract_forms.c:55:`give` is declared here
+480	call.precondition	internal	tests/memory/forall_global_contract_forms.c	85	14	internal check: Silicon's own check of the precondition of `give`
+481	assert.failed[insufficient.permission]	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [permission] returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:71:this is the postcondition
+482	assert.failed[insufficient.permission]	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [permission] returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:71:this is the postcondition
+483	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [permission] returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:71:this is the postcondition
+484	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [permission] returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:71:this is the postcondition
+485	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [permission] returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:71:this is the postcondition
+486	assert.failed	function-type	tests/memory/forall_global_contract_forms.c	85	14	`give` does not satisfy `last_fn`: [postcondition] the postcondition of `last_fn` may not hold	tests/memory/forall_global_contract_forms.c:71:this is the postcondition
+490	assert.failed	internal	tests/memory/forall_global_contract_forms.c	69	14	calls `last_fn`, which needs to own `g`, without owning it
+492	assert.failed	internal	tests/memory/forall_global_contract_forms.c	69	14	calls `last_fn`, which needs to own `g`, without owning it
+493	assert.failed	internal	tests/memory/forall_global_contract_forms.c	69	14	calls `last_fn`, which needs to own `g`, without owning it
+494	assert.failed[insufficient.permission]	internal	tests/memory/forall_global_contract_forms.c	69	14	calls `last_fn`, which needs to own `g`, without owning it
+495	assert.failed[insufficient.permission]	internal	tests/memory/forall_global_contract_forms.c	69	14	calls `last_fn`, which needs to own `g`, without owning it
+496	assert.failed	internal	tests/memory/forall_global_contract_forms.c	69	14	calls `last_fn`, which needs every element of `g` to have a value; it may not have one here
+497	assert.failed	internal	tests/memory/forall_global_contract_forms.c	69	14	calls `last_fn`, which needs to own `g`, without owning it
+498	assert.failed	internal	tests/memory/forall_global_contract_forms.c	69	14	calls `last_fn`, which needs to own `g`, without owning it
+499	call.precondition	internal	tests/memory/forall_global_contract_forms.c	69	14	internal check: Silicon's own check of the precondition of `last_fn`
+500	assert.failed[insufficient.permission]	internal	tests/memory/forall_global_contract_forms.c	69	14	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:71:this is the postcondition
+501	assert.failed[insufficient.permission]	internal	tests/memory/forall_global_contract_forms.c	69	14	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:71:this is the postcondition
+502	assert.failed	internal	tests/memory/forall_global_contract_forms.c	69	14	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:71:this is the postcondition
+503	assert.failed	internal	tests/memory/forall_global_contract_forms.c	69	14	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:71:this is the postcondition
+504	assert.failed	internal	tests/memory/forall_global_contract_forms.c	69	14	returns without owning `g`, which its contract promises	tests/memory/forall_global_contract_forms.c:71:this is the postcondition
+505	assert.failed	internal	tests/memory/forall_global_contract_forms.c	69	14	the postcondition of `last_fn` may not hold	tests/memory/forall_global_contract_forms.c:71:this is the postcondition
+516	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of (well-formedness)`
+517	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of (well-formedness)`
+518	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of (well-formedness)`
+519	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of (well-formedness)`
+520	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of (well-formedness)`
+521	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of (well-formedness)`
+522	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	19	19	internal check: well-formedness of the contract of `head_of (well-formedness)`
+525	assert.failed	permission	tests/memory/forall_global_contract_forms.c	20	78	in `nonneg`: the contract of `head_of` reads `a[i]` without owning it	tests/memory/forall_global_contract_forms.c:16:this is the operation in `nonneg`
+526	assert.failed	permission	tests/memory/forall_global_contract_forms.c	23	11	in `head_of`: reads `a[0]`, which its `requires` does not own
+538	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	28	1	internal check: well-formedness of the contract of `weaken (well-formedness)`
+539	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	28	1	internal check: well-formedness of the contract of `weaken (well-formedness)`
+540	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	28	1	internal check: well-formedness of the contract of `weaken (well-formedness)`
+541	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	28	1	internal check: well-formedness of the contract of `weaken (well-formedness)`
+542	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	28	1	internal check: well-formedness of the contract of `weaken (well-formedness)`
+543	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	28	1	internal check: well-formedness of the contract of `weaken (well-formedness)`
+544	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	28	1	internal check: well-formedness of the contract of `weaken (well-formedness)`
+547	assert.failed	permission	tests/memory/forall_global_contract_forms.c	30	59	in `pos_at`: the contract of `weaken` reads `a[i]` without owning it	tests/memory/forall_global_contract_forms.c:11:this is the operation in `pos_at`
+548	assert.failed	permission	tests/memory/forall_global_contract_forms.c	31	58	in `nonneg`: the contract of `weaken` reads `a[i]` without owning it	tests/memory/forall_global_contract_forms.c:16:this is the operation in `nonneg`
+549	assert.failed	permission	tests/memory/forall_global_contract_forms.c	31	83	in `nonneg`: the contract of `weaken` reads `a[i]` without owning it	tests/memory/forall_global_contract_forms.c:16:this is the operation in `nonneg`
+550	assert.failed	permission	tests/memory/forall_global_contract_forms.c	31	83	the contract of `weaken` calls `head_of`, which reads `g[0..4)`, without owning it	tests/memory/forall_global_contract_forms.c:20:this is the `reads` of `head_of`
+551	assert.failed	internal	tests/memory/forall_global_contract_forms.c	31	83	internal check: an argument of the application of `head_of` is a value of its parameter's type
+552	assert.failed	internal	tests/memory/forall_global_contract_forms.c	31	83	internal check: an argument of the application of `head_of` is a value of its parameter's type
+553	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	31	83	the contract of `weaken` calls `head_of`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_global_contract_forms.c:20:this is the `reads` of `head_of`
+554	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	31	83	the contract of `weaken` calls `head_of`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_global_contract_forms.c:20:this is the `reads` of `head_of`
+555	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	31	83	the contract of `weaken` calls `head_of`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_global_contract_forms.c:20:this is the `reads` of `head_of`
+556	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	31	83	the contract of `weaken` calls `head_of`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_global_contract_forms.c:20:this is the `reads` of `head_of`
+557	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	31	83	the contract of `weaken` calls `head_of`, whose `requires` may not hold	tests/memory/forall_global_contract_forms.c:20:this is the `requires` of `head_of`
+558	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	31	83	the contract of `weaken` calls `head_of`, whose `requires` may not hold: `forall(nonneg, a, n)`	tests/memory/forall_global_contract_forms.c:20:this is the `requires` of `head_of`
+568	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	35	6	internal check: well-formedness of the contract of `use_lemma (well-formedness)`
+569	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	35	6	internal check: well-formedness of the contract of `use_lemma (well-formedness)`
+570	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	35	6	internal check: well-formedness of the contract of `use_lemma (well-formedness)`
+573	assert.failed	permission	tests/memory/forall_global_contract_forms.c	36	58	in `pos_at`: the contract of `use_lemma` reads `a[i]` without owning it	tests/memory/forall_global_contract_forms.c:11:this is the operation in `pos_at`
+583	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	47	6	internal check: well-formedness of the contract of `use_elsewhere (well-formedness)`
+584	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	47	6	internal check: well-formedness of the contract of `use_elsewhere (well-formedness)`
+585	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	47	6	internal check: well-formedness of the contract of `use_elsewhere (well-formedness)`
+588	assert.failed	permission	tests/memory/forall_global_contract_forms.c	48	58	in `pos_at`: the contract of `use_elsewhere` reads `a[i]` without owning it	tests/memory/forall_global_contract_forms.c:11:this is the operation in `pos_at`
+598	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	55	6	internal check: well-formedness of the contract of `give (well-formedness)`
+599	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	55	6	internal check: well-formedness of the contract of `give (well-formedness)`
+600	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	55	6	internal check: well-formedness of the contract of `give (well-formedness)`
+603	assert.failed	permission	tests/memory/forall_global_contract_forms.c	57	57	in `pos_at`: the contract of `give` reads `a[i]` without owning it	tests/memory/forall_global_contract_forms.c:11:this is the operation in `pos_at`
+608	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	73	6	internal check: well-formedness of the contract of `through_weaker (well-formedness)`
+609	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	73	6	internal check: well-formedness of the contract of `through_weaker (well-formedness)`
+617	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	81	6	internal check: well-formedness of the contract of `through_last (well-formedness)`
+618	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	81	6	internal check: well-formedness of the contract of `through_last (well-formedness)`
+619	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	81	6	internal check: well-formedness of the contract of `through_last (well-formedness)`
+622	assert.failed	permission	tests/memory/forall_global_contract_forms.c	83	43	the contract of `through_last` reads `g[3]` without owning it
+634	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	43	6	internal check: well-formedness of the contract of `elsewhere (well-formedness)`
+635	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	43	6	internal check: well-formedness of the contract of `elsewhere (well-formedness)`
+636	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	43	6	internal check: well-formedness of the contract of `elsewhere (well-formedness)`
+637	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	43	6	internal check: well-formedness of the contract of `elsewhere (well-formedness)`
+638	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	43	6	internal check: well-formedness of the contract of `elsewhere (well-formedness)`
+639	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	43	6	internal check: well-formedness of the contract of `elsewhere (well-formedness)`
+642	assert.failed	permission	tests/memory/forall_global_contract_forms.c	44	58	in `pos_at`: the contract of `elsewhere` reads `a[i]` without owning it	tests/memory/forall_global_contract_forms.c:11:this is the operation in `pos_at`
+643	assert.failed	permission	tests/memory/forall_global_contract_forms.c	45	57	in `pos_at`: the contract of `elsewhere` reads `a[i]` without owning it	tests/memory/forall_global_contract_forms.c:11:this is the operation in `pos_at`
+644	assert.failed	permission	tests/memory/forall_global_contract_forms.c	45	82	in `nonneg`: the contract of `elsewhere` reads `a[i]` without owning it	tests/memory/forall_global_contract_forms.c:16:this is the operation in `nonneg`
+645	assert.failed	permission	tests/memory/forall_global_contract_forms.c	45	82	the contract of `elsewhere` calls `head_of`, which reads `g[0..4)`, without owning it	tests/memory/forall_global_contract_forms.c:20:this is the `reads` of `head_of`
+646	assert.failed	internal	tests/memory/forall_global_contract_forms.c	45	82	internal check: an argument of the application of `head_of` is a value of its parameter's type
+647	assert.failed	internal	tests/memory/forall_global_contract_forms.c	45	82	internal check: an argument of the application of `head_of` is a value of its parameter's type
+648	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	45	82	the contract of `elsewhere` calls `head_of`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_global_contract_forms.c:20:this is the `reads` of `head_of`
+649	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	45	82	the contract of `elsewhere` calls `head_of`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_global_contract_forms.c:20:this is the `reads` of `head_of`
+650	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	45	82	the contract of `elsewhere` calls `head_of`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_global_contract_forms.c:20:this is the `reads` of `head_of`
+651	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	45	82	the contract of `elsewhere` calls `head_of`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	tests/memory/forall_global_contract_forms.c:20:this is the `reads` of `head_of`
+652	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	45	82	the contract of `elsewhere` calls `head_of`, whose `requires` may not hold	tests/memory/forall_global_contract_forms.c:20:this is the `requires` of `head_of`
+653	assert.failed	precondition	tests/memory/forall_global_contract_forms.c	45	82	the contract of `elsewhere` calls `head_of`, whose `requires` may not hold: `forall(nonneg, a, n)`	tests/memory/forall_global_contract_forms.c:20:this is the `requires` of `head_of`
+658	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	65	14	internal check: well-formedness of the contract of `owns_fn (well-formedness)`
+659	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	65	14	internal check: well-formedness of the contract of `owns_fn (well-formedness)`
+667	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	69	14	internal check: well-formedness of the contract of `last_fn (well-formedness)`
+668	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	69	14	internal check: well-formedness of the contract of `last_fn (well-formedness)`
+669	not.wellformed	internal	tests/memory/forall_global_contract_forms.c	69	14	internal check: well-formedness of the contract of `last_fn (well-formedness)`
+672	assert.failed	permission	tests/memory/forall_global_contract_forms.c	71	43	the contract of `last_fn` reads `g[3]` without owning it

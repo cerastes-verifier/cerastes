@@ -1175,6 +1175,510 @@ void define_fqm_code_cases()
            f->body = k.blk({k.decl(i, N(k, 0)), lp});
            k.done(f);
        });
+
+    // ---- `cerastes_old` of a member in a loop invariant (record 0082 item 9; Part A2) ----
+    // `p[j].<now> == old(p[j].<then>)`
+    const auto kept = [=](const std::vector<int>& now, const std::vector<int>& then) -> Pred
+    {
+        return [=](Kit& k, const Expr* x, const Expr* j)
+        {
+            return k.eq(mr(k, x, j, now), k.old(mr(k, x, j, then)));
+        };
+    };
+    // `void f(P *p, int n) requires(owns_range(p, n) && n == 3 && <fact>) ensures(owns_range(p, n) && <post>)
+    //    { <before>; int i = 0; while (i < n) invariant(0 <= i && i <= n) invariant(forall(p, n): p[j].<now> == old(p[j].<then>)) decreases(n - i) { <body>; i++; } }`
+    struct Old
+    {
+        std::vector<int> now {1};
+        std::vector<int> then {1};
+        bool fact {false}; // the requires `forall(p, n): p[j].x == p[j].y`
+        bool post {false}; // the same clause over the formals in the ensures
+        Stmts before;      // statements before the loop
+        Stmts body;
+    };
+    const auto oloop = [=](Kit& k, const StructType* S, const Old& o, Loop* info)
+    {
+        Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(S))}, {"n", k.i32}})};
+        const Expr* req {k.land(orange(k, f, 0, 1, 0), k.eq(fx(k, f, 1), N(k, 3)))};
+        if (o.fact)
+        {
+            req = k.land(req, over(k, 2, fx(k, f, 0), fx(k, f, 1),
+                                   [=](Kit& kk, const Expr* x, const Expr* j)
+                                   {
+                                       return kk.eq(mr(kk, x, j, {0}), mr(kk, x, j, {1}));
+                                   }));
+        }
+        k.req(f, req);
+        const Expr* ens {orange(k, f, 0, 1, 0)};
+        if (o.post)
+        {
+            ens = k.land(ens, over(k, 1, fx(k, f, 0), fx(k, f, 1), kept(o.now, o.then)));
+        }
+        k.ens(f, ens);
+        Var* i {k.local(f, "i", k.i32)};
+        const Expr* q {over(k, 0, k.pn(f->param_var(0)), k.pv(f, 1), kept(o.now, o.then))};
+        const Clause user {k.cl(q)};
+        std::vector<const Stmt*> top {o.before ? o.before(k, f, i) : std::vector<const Stmt*> {}};
+        std::vector<const Stmt*> st {o.body(k, f, i)};
+        st.push_back(k.incS(i));
+        top.push_back(k.decl(i, N(k, 0)));
+        top.push_back(k.whl(k.lt(k.v(i), N(k, 3)),
+                            {k.cl(k.land(k.ge_c(k.v(i), k.i32, "0"), k.le(k.v(i), N(k, 3)))), user},
+                            {k.cl(k.sub(N(k, 3), k.v(i)))}, k.blk(st)));
+        f->body = k.blkc(top);
+        k.done(f);
+        if (info != nullptr)
+        {
+            info->q.push_back(q);
+            info->clause.push_back(user.loc);
+        }
+    };
+    // `p[i].<path> = v`
+    const auto set_at = [=](const std::vector<int>& path, int v) -> Stmts
+    {
+        return [=](Kit& k, Function* f, const Var* i)
+        {
+            return std::vector<const Stmt*> {wr(k, k.pn(f->param_var(0)), k.v(i), path, N(k, v))};
+        };
+    };
+    // the write by `way`: 0 the root, 1 another pointer to the slot, 2 the leaf stores of a copy of a whole structure
+    const auto write_y = [=](int way) -> Stmts
+    {
+        return [=](Kit& k, Function* f, const Var* i)
+        {
+            const Expr* pn {k.pn(f->param_var(0))};
+            std::vector<const Stmt*> st;
+            if (way == 0)
+            {
+                st.push_back(wr(k, pn, k.v(i), {1}, N(k, 0)));
+            }
+            else if (way == 1)
+            {
+                Var* s {k.local(f, "s", pn->type)};
+                st.push_back(k.decl(s, k.b.elem_addr(pn, k.v(i), k.at())));
+                st.push_back(k.lstore(k.pn(s), 1, N(k, 0)));
+            }
+            else
+            {
+                st.push_back(wr(k, pn, k.v(i), {0}, N(k, 0)));
+                st.push_back(wr(k, k.pn(f->param_var(0)), k.v(i), {1}, N(k, 0)));
+            }
+            return st;
+        };
+    };
+    lc("fqm_old_keep",
+       "the body writes x: p[j].y == old(p[j].y) is preserved, and gives the ensures with the same clause",
+       [=](Kit& k)
+       {
+           Old o;
+           o.post = true;
+           o.body = set_at({0}, 0);
+           oloop(k, pair_type(k), o, nullptr);
+       });
+    const auto old_written = [=](const char* name, const char* doc, int way)
+    {
+        lc(name, doc,
+           [=](Kit& k)
+           {
+               Old o;
+               o.body = write_y(way);
+               Loop info;
+               oloop(k, pair_type(k), o, &info);
+               k.fail("invariant-preserved", info.clause[0]);
+           });
+    };
+    old_written("fqm_old_keep_written", "the body writes y: not preserved", 0);
+    old_written("fqm_old_keep_written_alias", "the same through another pointer to the slot", 1);
+    old_written("fqm_old_keep_written_leaves", "the same with x and y stored", 2);
+    lc("fqm_old_entry", "p[0].y = 5 before the loop: the entry value of p[0].y is another one (invariant-entry)",
+       [=](Kit& k)
+       {
+           Old o;
+           o.before = [=](Kit& kk, Function* f, const Var*)
+           {
+               return std::vector<const Stmt*> {wr(kk, kk.pn(f->param_var(0)), N(kk, 0), {1}, N(kk, 5))};
+           };
+           o.body = set_at({0}, 0);
+           Loop info;
+           oloop(k, pair_type(k), o, &info);
+           k.fail("invariant-entry", info.clause[0]);
+       });
+    lc("fqm_old_current_claim", "p[j].x == old(p[j].x) while the body writes x (no tautology): not preserved",
+       [=](Kit& k)
+       {
+           Old o;
+           o.now = {0};
+           o.then = {0};
+           o.body = set_at({0}, 0);
+           Loop info;
+           oloop(k, pair_type(k), o, &info);
+           k.fail("invariant-preserved", info.clause[0]);
+       });
+    const auto old_sibling = [=](Kit& k, bool fact, Loop* info)
+    {
+        Old o;
+        o.then = {0};
+        o.fact = fact;
+        o.body = set_at({0}, 0);
+        oloop(k, pair_type(k), o, info);
+    };
+    lc("fqm_old_sibling", "p[j].y == old(p[j].x) with x == y at entry: the entry value of x, not the current one",
+       [=](Kit& k)
+       {
+           old_sibling(k, true, nullptr);
+       });
+    lc("fqm_old_sibling_nofact", "without the fact: y need not equal the entry x (invariant-entry)",
+       [=](Kit& k)
+       {
+           Loop info;
+           old_sibling(k, false, &info);
+           k.fail("invariant-entry", info.clause[0]);
+       });
+    const auto nested_type = [](Kit& k)
+    {
+        const StructType* I {k.strukt("In", {{"a", k.i32}, {"b", k.i32}})};
+        return k.strukt("T", {{"t", k.st(I)}, {"z", k.i32}});
+    };
+    const auto old_nested = [=](Kit& k, int written, Loop* info)
+    {
+        Old o;
+        o.now = {0, 0};
+        o.then = {0, 0};
+        o.body = set_at({0, written}, 0);
+        oloop(k, nested_type(k), o, info);
+    };
+    lc("fqm_old_nested", "a member of a member: t.a kept while t.b is written",
+       [=](Kit& k)
+       {
+           old_nested(k, 1, nullptr);
+       });
+    lc("fqm_old_nested_written", "t.a written: not preserved",
+       [=](Kit& k)
+       {
+           Loop info;
+           old_nested(k, 0, &info);
+           k.fail("invariant-preserved", info.clause[0]);
+       });
+    const auto old_bool = [=](Kit& k, bool write_used, Loop* info)
+    {
+        const StructType* B {k.strukt("B", {{"used", k.bl}, {"v", k.i32}})};
+        Old o;
+        o.now = {0};
+        o.then = {0};
+        o.body = [=](Kit& kk, Function* f, const Var* i)
+        {
+            const Expr* pn {kk.pn(f->param_var(0))};
+            return std::vector<const Stmt*> {write_used ? wr(kk, pn, kk.v(i), {0}, kk.yes())
+                                                        : wr(kk, pn, kk.v(i), {1}, N(kk, 0))};
+        };
+        oloop(k, B, o, info);
+    };
+    lc("fqm_old_bool", "a bool leaf: used kept while v is written",
+       [=](Kit& k)
+       {
+           old_bool(k, false, nullptr);
+       });
+    lc("fqm_old_bool_written", "used written: not preserved",
+       [=](Kit& k)
+       {
+           Loop info;
+           old_bool(k, true, &info);
+           k.fail("invariant-preserved", info.clause[0]);
+       });
+
+    // two ranges of two structure types of one layout: p's `y` is written, q's entry values are read
+    const auto old_two = [=](Kit& k, bool write_q, int qcount, Loop* info)
+    {
+        const StructType* P {pair_type(k)};
+        const StructType* S {k.strukt("S", {{"x", k.i32}, {"y", k.i32}})};
+        Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(P))}, {"q", k.ptr(k.st(S))}, {"n", k.i32}})};
+        const auto atoms = [&]()
+        {
+            return k.land(orange(k, f, 0, 2, 0), k.b.range_atom(AtomKind::OwnsRange, fx(k, f, 1),
+                                                                qcount == 3 ? fx(k, f, 2) : N(k, qcount), 1, k.at()));
+        };
+        k.req(f, k.land(k.eq(fx(k, f, 2), N(k, 3)), atoms()));
+        k.ens(f, atoms());
+        Var* i {k.local(f, "i", k.i32)};
+        const Expr* q {over(k, 0, k.pn(f->param_var(1)), k.pv(f, 2), kept({1}, {1}))};
+        const Clause user {k.cl(q)};
+        const Stmt* lp {
+            k.whl(k.lt(k.v(i), N(k, 3)), {k.cl(k.land(k.ge_c(k.v(i), k.i32, "0"), k.le(k.v(i), N(k, 3)))), user},
+                  {k.cl(k.sub(N(k, 3), k.v(i)))},
+                  k.blk({wr(k, k.pn(f->param_var(write_q && qcount == 3 ? 1 : 0)), k.v(i), {1}, N(k, 0)), k.incS(i)}))};
+        f->body = k.blk({k.decl(i, N(k, 0)), lp});
+        k.done(f);
+        if (info != nullptr)
+        {
+            info->q.push_back(q);
+            info->clause.push_back(user.loc);
+        }
+    };
+    lc("fqm_old_two_types", "q's y kept while p's y is written",
+       [=](Kit& k)
+       {
+           old_two(k, false, 3, nullptr);
+       });
+    lc("fqm_old_two_types_written", "q's y written: not preserved",
+       [=](Kit& k)
+       {
+           Loop info;
+           old_two(k, true, 3, &info);
+           k.fail("invariant-preserved", info.clause[0]);
+       });
+    lc("fqm_old_two_types_outside", "q's range holds 2 of the 3 elements the clause reads: permission",
+       [=](Kit& k)
+       {
+           Loop info;
+           old_two(k, false, 2, &info);
+           k.fail("permission", info.q[0]->loc, 4U);
+       });
+
+    // a range at an offset, `owns_range(p + 1, n - 1)`: the elements 1 and 2; the clause over `from <= j < n`
+    const auto old_offset = [=](Kit& k, int from, Loop* info)
+    {
+        Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(pair_type(k)))}, {"n", k.i32}})};
+        const auto atoms = [&]()
+        {
+            return k.b.range_atom(AtomKind::OwnsRange, fx(k, f, 0), k.sub(fx(k, f, 1), N(k, 1)), 0, k.at(), N(k, 1));
+        };
+        k.req(f, k.land(k.eq(fx(k, f, 1), N(k, 3)), atoms()));
+        k.ens(f, atoms());
+        Var* i {k.local(f, "i", k.i32)};
+        const Expr* q {mq(k, 0, "kept_from", {k.pn(f->param_var(0)), k.pv(f, 1)},
+                          [&](const Expr* j, const std::vector<const Expr*>& x)
+                          {
+                              return k.lor(k.lnot(k.land(k.ge_c(j, k.i32, std::to_string(from)), k.lt(j, x[1]))),
+                                           k.eq(mr(k, x[0], j, {1}), k.old(mr(k, x[0], j, {1}))));
+                          })};
+        const Clause user {k.cl(q)};
+        const Stmt* lp {k.whl(
+            k.lt(k.v(i), N(k, 3)), {k.cl(k.land(k.ge_c(k.v(i), k.i32, "1"), k.le(k.v(i), N(k, 3)))), user},
+            {k.cl(k.sub(N(k, 3), k.v(i)))}, k.blk({wr(k, k.pn(f->param_var(0)), k.v(i), {0}, N(k, 0)), k.incS(i)}))};
+        f->body = k.blk({k.decl(i, N(k, 1)), lp});
+        k.done(f);
+        if (info != nullptr)
+        {
+            info->q.push_back(q);
+            info->clause.push_back(user.loc);
+        }
+    };
+    lc("fqm_old_offset", "owns_range(p + 1, n - 1): the elements 1 and 2 keep y",
+       [=](Kit& k)
+       {
+           old_offset(k, 1, nullptr);
+       });
+    lc("fqm_old_offset_outside", "the clause reaches p[0], which the range does not hold (permission)",
+       [=](Kit& k)
+       {
+           Loop info;
+           old_offset(k, 0, &info);
+           k.fail("permission", info.q[0]->loc, 4U);
+       });
+
+    lc("fqm_old_identity", "p[j].x == old(p[j].x) over reads_range(p, n), nothing written: verifies",
+       [=](Kit& k)
+       {
+           const StructType* P {pair_type(k)};
+           Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(P))}, {"n", k.i32}})};
+           k.req(f, k.land(rrange(k, f, 0, 1, 0), k.eq(fx(k, f, 1), N(k, 3))));
+           k.ens(f, rrange(k, f, 0, 1, 0));
+           const Expr* q {over(k, 0, k.pn(f->param_var(0)), k.pv(f, 1), kept({0}, {0}))};
+           Var* i {k.local(f, "i", k.i32)};
+           const Stmt* lp {k.whl(k.lt(k.v(i), N(k, 3)), {k.cl(q)}, {k.cl(k.sub(N(k, 3), k.v(i)))}, k.blk({k.incS(i)}))};
+           f->body = k.blk({k.decl(i, N(k, 0)), lp});
+           k.done(f);
+       });
+
+    // ---- a leaf read under `old` alone: its entry value is framed by the `requires` and asked initialized ----
+    // the body writes p[i].y = -1 and the clause speaks of the entry values only.  mode 0: `old(p[j].y) >= 0` over n (the requires says so); 1: the same over n + 1
+    // (p[3] is in no range); 2: `old(p[j].y) == old(p[j].y)` over n; 3: the same where `p` is `ref_to_uninit` (no entry value)
+    const auto old_alone = [=](Kit& k, int mode, Loop* info)
+    {
+        const StructType* P {pair_type(k)};
+        Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(P))}, {"n", k.i32}})};
+        if (mode == 3)
+        {
+            f->params[0U].init = InitMarker::RefToUninit;
+        }
+        const Pred ge_zero {[=](Kit& kk, const Expr* x, const Expr* j)
+                            {
+                                return kk.ge_c(kk.old(mr(kk, x, j, {1})), kk.i32, "0");
+                            }};
+        const Pred itself {[=](Kit& kk, const Expr* x, const Expr* j)
+                           {
+                               return kk.eq(kk.old(mr(kk, x, j, {1})), kk.old(mr(kk, x, j, {1})));
+                           }};
+        const Expr* req {k.land(orange(k, f, 0, 1, 0), k.eq(fx(k, f, 1), N(k, 3)))};
+        if (mode < 2)
+        {
+            req = k.land(req, over(k, 1, fx(k, f, 0), fx(k, f, 1),
+                                   [=](Kit& kk, const Expr* x, const Expr* j)
+                                   {
+                                       return kk.ge_c(mr(kk, x, j, {1}), kk.i32, "0");
+                                   }));
+        }
+        k.req(f, req);
+        k.ens(f, orange(k, f, 0, 1, 0));
+        Var* i {k.local(f, "i", k.i32)};
+        const Expr* q {over(k, 0, k.pn(f->param_var(0)), mode == 1 ? k.add(k.pv(f, 1), N(k, 1)) : k.pv(f, 1),
+                            mode < 2 ? ge_zero : itself)};
+        const Clause user {k.cl(q)};
+        const Stmt* lp {k.whl(k.lt(k.v(i), N(k, 3)),
+                              {k.cl(k.land(k.ge_c(k.v(i), k.i32, "0"), k.le(k.v(i), N(k, 3)))), user},
+                              {k.cl(k.sub(N(k, 3), k.v(i)))},
+                              k.blk({wr(k, k.pn(f->param_var(0)), k.v(i), {1}, k.neg(N(k, 1))), k.incS(i)}))};
+        f->body = k.blk({k.decl(i, N(k, 0)), lp});
+        k.done(f);
+        if (info != nullptr)
+        {
+            info->q.push_back(q);
+            info->clause.push_back(user.loc);
+        }
+    };
+    lc("fqm_old_alone", "old(p[j].y) >= 0 while the body writes y = -1: the entry values, not the current ones",
+       [=](Kit& k)
+       {
+           old_alone(k, 0, nullptr);
+       });
+    lc("fqm_old_alone_past", "the same over n + 1: no range of the requires owns the entry value of p[3].y",
+       [=](Kit& k)
+       {
+           Loop info;
+           old_alone(k, 1, &info);
+           k.fail("permission", info.q[0]->loc, 2U);
+       });
+    lc("fqm_old_initialized", "old(p[j].y) == old(p[j].y) over an initialized range",
+       [=](Kit& k)
+       {
+           old_alone(k, 2, nullptr);
+       });
+    lc("fqm_old_uninitialized", "the same where p is ref_to_uninit: the entry value was never initialized",
+       [=](Kit& k)
+       {
+           Loop info;
+           old_alone(k, 3, &info);
+           // the clause reads the value twice (two rows at the entry, two at the end of the body); once the first has failed, Silicon goes on knowing it
+           k.fail_only("uninitialized", info.q[0]->loc, 4U, 0U);
+       });
+
+    // ---- what stays refused (no prover): the invariant is `forall(<root>, n): <site>` in `void f(S *p, int n)` ----
+    // `way`: 0 the parameter; 1 the parameter, assigned in the body; 2 a local array of structures; 3 a local pointer `s = p`; 4 the parameter under `reads(*p)` alone;
+    // 5 `p + 1`; 6 the parameter whose address is taken
+    const auto old_refused = [=](const char* name, const char* message, int way, const Pred& pred,
+                                 const std::function<const StructType*(Kit&)>& type)
+    {
+        rc(name, message,
+           [=](Kit& k)
+           {
+               const StructType* S {type ? type(k) : pair_type(k)};
+               Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(S))}, {"n", k.i32}})};
+               const auto atoms = [&]()
+               {
+                   return way == 4 ? k.b.atom(AtomKind::Reads, fx(k, f, 0), 0, k.at()) : orange(k, f, 0, 1, 0);
+               };
+               k.req(f, k.land(atoms(), k.eq(fx(k, f, 1), N(k, 3))));
+               k.ens(f, atoms());
+               Var* i {k.local(f, "i", k.i32)};
+               Var* a {f->new_local("a", k.prog.array_of(k.st(S), 3U), k.at())};
+               Var* s {k.local(f, "s", k.ptr(k.st(S)))};
+               if (way == 2)
+               {
+                   f->mark_address_taken(a);
+               }
+               if (way == 6)
+               {
+                   f->mark_address_taken(f->param_var(0));
+               }
+               const Expr* root {k.pn(f->param_var(0))};
+               if (way == 2)
+               {
+                   root = k.addr(a);
+               }
+               else if (way == 3)
+               {
+                   root = k.pn(s);
+               }
+               else if (way == 5)
+               {
+                   root = k.b.elem_addr(root, N(k, 1), k.at());
+               }
+               const Expr* q {over(k, 0, root, k.pv(f, 1), pred)};
+               std::vector<const Stmt*> st {k.incS(i)};
+               if (way == 1)
+               {
+                   st.push_back(k.asg(f->param_var(0), k.pn(f->param_var(0))));
+               }
+               const Stmt* lp {k.whl(k.lt(k.v(i), N(k, 3)), {k.cl(q)}, {k.cl(k.sub(N(k, 3), k.v(i)))}, k.blk(st))};
+               std::vector<const Stmt*> top {k.decl(i, N(k, 0)), lp};
+               if (way == 2)
+               {
+                   top.insert(top.begin(), k.decl(a, nullptr));
+               }
+               else if (way == 3)
+               {
+                   top.insert(top.begin(), k.decl(s, k.pn(f->param_var(0))));
+               }
+               f->body = k.blkc(top);
+               k.done(f);
+           });
+    };
+    const auto at_index = [=](const std::function<const Expr*(Kit&, const Expr*)>& index) -> Pred
+    {
+        return [=](Kit& k, const Expr* x, const Expr* j)
+        {
+            return k.eq(mr(k, x, j, {0}), k.old(mr(k, x, index(k, j), {0})));
+        };
+    };
+    const Pred same {kept({0}, {0})};
+    old_refused("fqm_rej_old_assigned", "reads the entry value through", 1, same, nullptr);
+    old_refused("fqm_rej_old_address_taken", "reads the entry value through", 6, same, nullptr);
+    old_refused("fqm_rej_old_local_array", "reads the entry value through", 2, same, nullptr);
+    old_refused("fqm_rej_old_local_pointer", "reads the entry value through", 3, same, nullptr);
+    old_refused("fqm_rej_old_no_range", "reads the entry value through", 4, same, nullptr);
+    old_refused("fqm_rej_old_offset_argument", "reads the entry value through", 5, same, nullptr);
+    old_refused("fqm_rej_old_index_constant", "`old` outside an `ensures`", 0,
+                at_index(
+                    [=](Kit& k, const Expr*)
+                    {
+                        return N(k, 0);
+                    }),
+                nullptr);
+    old_refused(
+        "fqm_rej_old_arrow", "`old` outside an `ensures`", 0,
+        [=](Kit& k, const Expr* x, const Expr* j)
+        {
+            return k.eq(mr(k, x, j, {0}), k.old(k.deref(k.mem(x, 0))));
+        },
+        nullptr);
+    old_refused(
+        "fqm_rej_old_pointer_leaf", "`cerastes_old` of a pointer member under a quantifier", 0,
+        [=](Kit& k, const Expr* x, const Expr* j)
+        {
+            return k.eq(mr(k, x, j, {0}), k.old(mr(k, x, j, {0})));
+        },
+        [](Kit& k)
+        {
+            return k.strukt("L", {{"q", k.ptr(k.i32)}, {"x", k.i32}});
+        });
+    old_refused(
+        "fqm_rej_old_whole_member", "`old` outside an `ensures`", 0,
+        [=](Kit& k, const Expr* x, const Expr* j)
+        {
+            return k.eq(k.old(mr(k, x, j, {0})), k.old(mr(k, x, j, {0})));
+        },
+        nested_type);
+    old_refused(
+        "fqm_rej_old_array_member", "`old` outside an `ensures`", 0,
+        [=](Kit& k, const Expr* x, const Expr* j)
+        {
+            const Expr* e {k.deref(k.b.elem_addr(k.mem(k.b.elem_addr(x, j, k.at()), 0), N(k, 0), k.at()))};
+            return k.eq(e, k.old(e));
+        },
+        [](Kit& k)
+        {
+            return k.strukt("A", {{"a", k.prog.array_of(k.i32, 2U)}, {"x", k.i32}});
+        });
 }
 
 } // namespace

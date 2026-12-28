@@ -1310,8 +1310,10 @@ void define_fqm_cases()
                k.done(f);
            });
     };
-    // a root that is no formal, past the checker: a global array of structures as the pointer argument, whose member reads F1a neither frames nor keys
-    ru("fqm_lower_global_array_argument", "whose pointer argument is no parameter that points to a structure",
+    // A global array of structures as the pointer argument, with no atom on the array.  Until Part F3 (record 0082 item 7) this program was refused past the checker ("a
+    // root that is no formal").  F3 makes check_program accept it, and the owner's answer (a) to question 1984 keeps the name and the program as a must-fail lowering case:
+    // no atom holds the array, so the quantifier's reads fail with `permission`.
+    lc("fqm_lower_global_array_argument", "a quantified requires over a global array of structures that no atom holds",
        [=](Kit& k)
        {
            const StructType* P {pair_type(k)};
@@ -1320,9 +1322,12 @@ void define_fqm_cases()
            const Expr* i {k.b.bound(0, k.i32.int_type, "i", k.at())};
            const Expr* x {k.b.forall_arg(0, 0, k.ptr(k.st(P)), "x", k.at())};
            const Expr* body {k.lor(k.lnot(in(k, i, N(k, 4))), k.ge_c(mr(k, x, i, {0}), k.i32, "0"))};
-           k.req(f, k.b.forall(0, k.i32.int_type, body, {k.b.global_addr(g, k.at())}, "forall(all)", "all", k.at()));
+           const Expr* q {
+               k.b.forall(0, k.i32.int_type, body, {k.b.global_addr(g, k.at())}, "forall(all)", "all", k.at())};
+           k.req(f, q);
            f->body = k.blk({});
            k.done(f);
+           k.fail("permission", q->loc);
        });
     marked("fqm_rej_marked_member_read", false);
     marked("fqm_rej_marked_member_read_at_an_offset", true);

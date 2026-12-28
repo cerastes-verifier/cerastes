@@ -1,0 +1,69 @@
+32	not.wellformed	internal	h3.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
+32	postcondition.violated	internal	h3.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
+33	not.wellformed	internal	h3.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
+33	postcondition.violated	internal	h3.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
+34	not.wellformed	internal	h3.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
+34	postcondition.violated	internal	h3.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
+35	not.wellformed	internal	h3.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
+35	postcondition.violated	internal	h3.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
+36	not.wellformed	internal	h3.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
+36	postcondition.violated	internal	h3.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
+37	not.wellformed	internal	h3.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
+37	postcondition.violated	internal	h3.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
+38	not.wellformed	internal	h3.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
+38	postcondition.violated	internal	h3.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
+39	not.wellformed	internal	h3.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
+39	postcondition.violated	internal	h3.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
+40	not.wellformed	internal	h3.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
+40	postcondition.violated	internal	h3.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
+41	not.wellformed	internal	h3.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct two`
+41	postcondition.violated	internal	h3.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct two`
+46	not.wellformed	internal	h3.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct bl`
+46	postcondition.violated	internal	h3.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct bl`
+47	not.wellformed	internal	h3.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct bl`
+47	postcondition.violated	internal	h3.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct bl`
+48	not.wellformed	internal	h3.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct bl`
+48	postcondition.violated	internal	h3.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct bl`
+49	not.wellformed	internal	h3.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct bl`
+49	postcondition.violated	internal	h3.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct bl`
+50	not.wellformed	internal	h3.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct bl`
+50	postcondition.violated	internal	h3.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct bl`
+51	not.wellformed	internal	h3.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct bl`
+51	postcondition.violated	internal	h3.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct bl`
+56	not.wellformed	internal	h3.c	9	5	internal check: well-formedness of the contract of `h3`
+57	not.wellformed	internal	h3.c	9	5	internal check: well-formedness of the contract of `h3`
+58	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+59	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+60	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+61	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+62	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+63	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+64	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+65	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+66	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+67	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+68	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+69	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+70	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+71	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+72	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+73	not.wellformed	internal	h3.c	10	5	internal check: well-formedness of the contract of `h3`
+74	not.wellformed	internal	h3.c	9	5	internal check: well-formedness of the contract of `h3`
+74	postcondition.violated	internal	h3.c	9	5	internal check: Silicon's own check of the postcondition of `h3`
+75	not.wellformed	internal	h3.c	11	5	internal check: well-formedness of the contract of `h3`
+75	postcondition.violated	internal	h3.c	11	5	internal check: Silicon's own check of the postcondition of `h3`
+76	not.wellformed	internal	h3.c	11	5	internal check: well-formedness of the contract of `h3`
+76	postcondition.violated	internal	h3.c	11	5	internal check: Silicon's own check of the postcondition of `h3`
+81	assert.failed	lifetime	h3.c	12	9	uses `p` after the object it points to may have ended
+83	assert.failed	postcondition	h3.c	12	12	the postcondition of `h3` may not hold	h3.c:11:this is the postcondition
+84	assert.failed	internal	h3.c	12	12	internal check: a ground term for the array member of a quantifier
+85	assert.failed	internal	h3.c	12	12	internal check: a ground term for the array member of a quantifier
+86	assert.failed	postcondition	h3.c	12	12	the postcondition of `h3` may not hold	h3.c:11:this is the postcondition
+88	assert.failed	missing-return	h3.c	12	22	control may reach the end of `h3` without returning a value
+100	not.wellformed	internal	h3.c	9	5	internal check: well-formedness of the contract of `h3 (well-formedness)`
+101	not.wellformed	internal	h3.c	9	5	internal check: well-formedness of the contract of `h3 (well-formedness)`
+102	not.wellformed	internal	h3.c	9	5	internal check: well-formedness of the contract of `h3 (well-formedness)`
+103	not.wellformed	internal	h3.c	9	5	internal check: well-formedness of the contract of `h3 (well-formedness)`
+104	not.wellformed	internal	h3.c	9	5	internal check: well-formedness of the contract of `h3 (well-formedness)`
+107	assert.failed	permission	h3.c	11	50	in `both`: the contract of `h3` reads `a[i]` without owning it	h3.c:7:this is the operation in `both`
+108	assert.failed	permission	h3.c	11	50	in `both`: the contract of `h3` reads `c[i]` without owning it	h3.c:7:this is the operation in `both`

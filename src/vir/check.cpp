@@ -8128,7 +8128,8 @@ private:
                 static_cast<size_t>(base->arg_index) < fq->args.size())
             {
                 const Expr* const arg {fq->args[static_cast<size_t>(base->arg_index)]};
-                const Expr* const root {member_path.empty() ? arg : forall_arg_root(arg)};
+                // record 0082 item 6: an array member as the argument (`p->a`) is read through the parameter its member chain starts at
+                const Expr* const root {member_path.empty() ? member_chain_root(arg) : forall_arg_root(arg)};
                 if (root != nullptr && root->kind == Expr::Kind::Formal && root->index == k)
                 {
                     out.push_back({e, in_old});
@@ -8633,9 +8634,9 @@ private:
         }
     }
     // A `T *` parameter given the decay of a named array of `T`: the argument `AddrOf(a)` has type `Ptr(Array(T, N))` (record 0061 item 3, Part C).
-    static bool array_decay_of(const Type& param, const Expr& arg)
+    bool array_decay_of(const Type& param, const Expr& arg) const
     {
-        const Type* at {array_of_named(&arg)};
+        const Type* at {arg.kind == Expr::Kind::MemberAddr ? array_of_member(arg) : array_of_named(&arg)};
         return param.is_ptr() && param.pointee != nullptr && at != nullptr && at->element != nullptr &&
                *at->element == *param.pointee;
     }
@@ -8676,6 +8677,185 @@ private:
         return x != nullptr && x->kind == Expr::Kind::ElemAddr && x->elem_form != ElemForm::Sub && x->a != nullptr
                    ? x->a
                    : x;
+    }
+    // Record 0082 item 6: the array type of the address of an array member of scalars (`MemberAddr` of an array of bools, integers, enumerations or pointers), or null.
+    const Type* array_of_member(const Expr& a) const
+    {
+        if (!member_array_base(&a) || a.type.pointee->element == nullptr)
+        {
+            return nullptr;
+        }
+        const Type& element {*a.type.pointee->element};
+        return element.is_bool() || element.is_int() || accepted_pointer(element) ? &*a.type.pointee : nullptr;
+    }
+    // Record 0082 item 6: whether `root`, the node under the member steps of an array member, is an object whose member array a contract or a loop invariant and a
+    // `check` (`contract` false) takes.  Each root by name: a loaded pointer, the result, an element of an array and any other node is none.
+    static bool member_array_root(const Expr& root, bool contract)
+    {
+        const bool struct_pointer {root.type.is_ptr() && root.type.pointee != nullptr &&
+                                   root.type.pointee->is_struct()};
+        switch (root.kind)
+        {
+            case Expr::Kind::Formal:
+                return contract && struct_pointer;
+            case Expr::Kind::GlobalAddr:
+                // a `static` local structure has no name in a contract
+                return root.global != nullptr && root.global->type.is_struct() && !root.global->read_only &&
+                       (!contract || root.global->owner == nullptr);
+            case Expr::Kind::AddrOf:
+                // a local whose `const` members alone are frozen (record 0078 item 10) holds its other cells at `write`; a whole-frozen one is no root
+                return !contract && root.var != nullptr && root.var->type.is_struct() &&
+                       (!root.var->frozen || root.var->frozen_members);
+            case Expr::Kind::Local:
+                return !contract && root.var != nullptr && struct_pointer && !root.var->address_taken;
+            default:
+                return false;
+        }
+    }
+    // Record 0078 item 10: whether some member step of the chain `a` names a `const` member (the leaf stands at the half, so it is no array argument: record 0082 item 6).  True too
+    // where a step's structure or number cannot be read (fail closed)
+    static bool through_const_member(const Expr& a)
+    {
+        for (const Expr* x {&a}; x != nullptr && x->kind == Expr::Kind::MemberAddr; x = x->a)
+        {
+            const Expr* const b {x->a};
+            if (b == nullptr || !b->type.is_ptr() || b->type.pointee == nullptr || !b->type.pointee->is_struct() ||
+                x->index < 0 || static_cast<size_t>(x->index) >= b->type.pointee->struct_type->members.size() ||
+                b->type.pointee->struct_type->members[static_cast<size_t>(x->index)].is_const)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Record 0082 items 6 and 7 (M4.5e3 session 4): whether `a` is a whole array that a quantifier or a `pure` application takes in `ctx` beyond the named arrays of code
+    // (`array_of_named`).  Positive identification, each root by name, in a function that is no `pure` function and no predicate, in a `requires`, an `ensures`, a loop
+    // invariant or a `check` (no `CERASTES_KEEPS` condition and no `do ... while (0)` invariant).  An array member of scalars (item 6): `member_array_root`.  A named
+    // global array (item 7): in a `requires` or an `ensures`, not `const`, of scalars or of structures.  The argument is the array's own address: an offset (`&g[1]`,
+    // `p->a + 1`) is no such argument.
+    bool array_argument(const Expr& a, Ctx ctx) const
+    {
+        const bool contract {ctx == Ctx::Requires || ctx == Ctx::Ensures};
+        const bool code {ctx == Ctx::Annot && ((in_invariant_ && !in_keeps_) || in_check_)};
+        if (fn_ == nullptr || fn_->pure || fn_->predicate || (!contract && !code))
+        {
+            return false;
+        }
+        if (a.kind == Expr::Kind::MemberAddr)
+        {
+            const Expr* const root {member_chain_root(&a)};
+            return array_of_member(a) != nullptr && root != nullptr && member_array_root(*root, contract) &&
+                   !through_const_member(a);
+        }
+        if (!contract || a.kind != Expr::Kind::GlobalAddr || a.global == nullptr || !a.global->type.is_array() ||
+            a.global->read_only || a.global->owner != nullptr || !a.type.is_ptr() || a.type.pointee == nullptr ||
+            !a.type.pointee->is_array() || a.type.pointee->element == nullptr)
+        {
+            return false;
+        }
+        const Type& element {*a.type.pointee->element};
+        return element.is_bool() || element.is_int() || element.is_struct() || accepted_pointer(element);
+    }
+    // Record 0082 item 10: how the quantified `requires` clauses of `g` take its parameter `k`, which an application gives a whole array.  The clause is the quantifier
+    // it would be at the site (nothing walks it again there): `Bare` where each argument of such a quantifier that mentions the parameter is the parameter itself and no
+    // read of it in the body is one that a written quantifier over such an array refuses.  Refused: `*a` and `a->m`; in a `check` (`in_check`), also every read at an
+    // index that leaves the bound variable out (`a[0]`: record 0061 item 10, the rows are per read class).
+    enum class WholeArrayUse
+    {
+        Bare,
+        Computed,
+        Dereferenced,
+        Unindexed,
+    };
+    // How a subtree of the body of the quantifier `bound_id` reads its pointer argument `j`: `Bare` where each read of it is one the site takes.
+    static WholeArrayUse whole_array_reads(const Expr* e, int bound_id, int j, bool in_check)
+    {
+        if (e == nullptr)
+        {
+            return WholeArrayUse::Bare;
+        }
+        if (const BoundRead read {bound_read(*e, bound_id)};
+            read.arg != nullptr && read.arg->arg_index == j && read_not_indexed_by_bound(read))
+        {
+            if (read.elem == nullptr)
+            {
+                return WholeArrayUse::Dereferenced;
+            }
+            if (in_check)
+            {
+                return WholeArrayUse::Unindexed;
+            }
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (const WholeArrayUse use {whole_array_reads(x, bound_id, j, in_check)}; use != WholeArrayUse::Bare)
+            {
+                return use;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (const WholeArrayUse use {whole_array_reads(x, bound_id, j, in_check)}; use != WholeArrayUse::Bare)
+            {
+                return use;
+            }
+        }
+        return WholeArrayUse::Bare;
+    }
+    // every quantifier anywhere under `e`, one clause of the callee
+    static WholeArrayUse whole_array_use_in(const Expr* e, int k, bool in_check)
+    {
+        if (e == nullptr)
+        {
+            return WholeArrayUse::Bare;
+        }
+        if (e->kind == Expr::Kind::Forall)
+        {
+            for (size_t j {0U}; j < e->args.size(); ++j)
+            {
+                const Expr* const x {e->args[j]};
+                if (!mentions_formal(x, k))
+                {
+                    continue;
+                }
+                if (x->kind != Expr::Kind::Formal)
+                {
+                    return WholeArrayUse::Computed;
+                }
+                if (const WholeArrayUse use {whole_array_reads(e->a, e->bound_id, static_cast<int>(j), in_check)};
+                    use != WholeArrayUse::Bare)
+                {
+                    return use;
+                }
+            }
+            return WholeArrayUse::Bare;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (const WholeArrayUse use {whole_array_use_in(x, k, in_check)}; use != WholeArrayUse::Bare)
+            {
+                return use;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (const WholeArrayUse use {whole_array_use_in(x, k, in_check)}; use != WholeArrayUse::Bare)
+            {
+                return use;
+            }
+        }
+        return WholeArrayUse::Bare;
+    }
+    static WholeArrayUse whole_array_use(const Function& g, int k, bool in_check)
+    {
+        for (const Clause& c : g.requires_)
+        {
+            if (const WholeArrayUse use {whole_array_use_in(c.expr, k, in_check)}; use != WholeArrayUse::Bare)
+            {
+                return use;
+            }
+        }
+        return WholeArrayUse::Bare;
     }
     // Record 0065 item 10's rule on a quantifier body whose pointer argument is at an offset (`p + c`, `&p[c]`): a read of the argument that the bound variable does not index
     // (`*a`, `a[0]`) is refused.  `read` is the matcher's answer for the read (`bound_read`); the rule of a written quantifier (`forall_shape`).  A callee's quantified
@@ -8839,15 +9019,19 @@ private:
                 const size_t k {static_cast<size_t>(read.arg->arg_index)};
                 // record 0065 item 10 (Part C4): the argument may be `&p[c]` or `p + c` over a base the position accepts; the base is its ROOT (`forall_arg_root`)
                 const Expr* const root {k < q.args.size() ? forall_arg_root(q.args[k]) : nullptr};
-                const bool bad_base {k >= q.args.size() || q.args[k] == nullptr ||
-                                     (loop_site ? !forall_loop_base(root) : root->kind != Expr::Kind::Formal)};
+                const bool array_arg {k < q.args.size() && forall_array_args_.count(q.args[k]) != 0U};
+                const bool bad_base {
+                    k >= q.args.size() || q.args[k] == nullptr ||
+                    (!array_arg && (loop_site ? !forall_loop_base(root) : root->kind != Expr::Kind::Formal))};
                 const bool at_offset {!bad_base && root != q.args[k]};
                 if (at_offset && read_not_indexed_by_bound(read))
                 {
                     err(e->loc,
                         "a read the bound variable does not index (`*a` or `a[c]`), under a quantifier whose pointer argument is at an offset (`p + c`, `&p[c]`: record 0065 item 10 builds the reads the bound variable indexes; M8)");
                 }
-                else if (loop_site && read.elem == nullptr && !bad_base && root->kind != Expr::Kind::Local)
+                // record 0082 items 6 and 7: `*a` of a whole array that the contract takes is refused as in code
+                else if ((loop_site || array_arg) && read.elem == nullptr && !bad_base &&
+                         root->kind != Expr::Kind::Local)
                 {
                     err(e->loc,
                         "`*p` in the body of a quantifier of an array argument (record 0061 item 3: write `p[0]`; M8, record 0065 item 1)");
@@ -9091,6 +9275,7 @@ private:
                 "a quantifier that is ill-formed: a bool over a bound variable of an integer type other than bool and an enumeration, with a bool body");
             return;
         }
+        forall_array_args_.clear();
         for (const Expr* x : e.args)
         {
             if (x == nullptr)
@@ -9125,6 +9310,24 @@ private:
             {
                 array_addr_ok_.insert(
                     x); // the decay of a named array, the base its element reads subscript (checked by `forall_shape`)
+            }
+            // record 0082 items 6 and 7: a whole array as the argument (`array_argument`), which `forall_shape` then takes as a base; in a contract every other argument over
+            // a global array is refused (an offset, a `const` or `static` array, the contract of a `pure` function)
+            if (array_argument(*x, ctx))
+            {
+                forall_array_args_.insert(x);
+                array_addr_ok_.insert(x);
+                mark_contract_place(x);
+            }
+            else if (!loop_site && global_array_base(forall_arg_root(x)))
+            {
+                err(x->loc,
+                    "a global array as the argument of a quantifier in a contract that is not taken here (record 0082 item 7: the `requires` and `ensures` of a function that is no `pure` function take a global array that is not `const`, named itself; M8)");
+            }
+            else if (member_array_base(x))
+            {
+                err(x->loc,
+                    "an array member as the argument of a quantifier that is not taken here (record 0082 item 6: an array member of scalars, reached by member steps from a pointer parameter or a global structure that is not `const` in the `requires` and `ensures` of a function that is no `pure` function, and also from a local structure or a pointer variable in a loop invariant and a `check`; M8)");
             }
             // record 0065 items 7 and 10 (Part C0): a trailing argument of a contract's quantifier (an argument that is no pointer) is held to the count's rule
             const bool saved_count {in_count_};
@@ -13299,7 +13502,8 @@ private:
         return false;
     }
     // Record 0065 item 14 (D3, decided in session 4): `old(e)` in the body of a quantifier of a loop invariant, where `e` is exactly the read `a[k]`, `Deref(ElemAddr(ForallArg, Bound))`, of a scalar,
-    // and the quantifier's argument for `a` is a pointer PARAMETER of the verified function that the function never assigns and never takes the address of, and whose `requires` holds a range
+    // or (record 0082 item 9) of a member of the element, `a[k].m...`: member steps over that element address to a `bool` or integer leaf of a structure the quantifier reads members of
+    // (`forall_member_read`); a pointer leaf has its own text.  The quantifier's argument for `a` is a pointer PARAMETER of the verified function that the function never assigns and never takes the address of, and whose `requires` holds a range
     // atom.  Why: in the loop the invariant names the parameter by its local, so Viper's unlabeled `old(...)` of a read through it is the entry value of `a[k]` only while that local still holds
     // the entry pointer (an ensures names the immutable formal, which is why record 0061 item 12 lets it take an assigned parameter); the encoder meets the invariant before the body's
     // assignments, so the test is made here.  Another shape keeps the message of an `old` that is not in an `ensures`; the right shape through anything but such a parameter (a local pointer, a named array, a parameter the function assigns or takes the address of, one whose `requires` holds no range atom) has one text naming M8.  Returns whether the node may go on to be checked as an `old`.
@@ -13307,15 +13511,25 @@ private:
     {
         const Expr* read {e.a};
         const Expr* addr {read != nullptr && read->kind == Expr::Kind::Deref ? read->a : nullptr};
-        if (addr == nullptr || addr->kind != Expr::Kind::ElemAddr || addr->a == nullptr ||
-            addr->a->kind != Expr::Kind::ForallArg || addr->a->bound_id != cur_forall_->bound_id ||
-            addr->b == nullptr || addr->b->kind != Expr::Kind::Bound || addr->b->bound_id != cur_forall_->bound_id ||
-            read->type.is_struct() || read->type.is_array())
+        // the element address under the member steps; a read of the element itself has none
+        const Expr* element {member_chain_root(addr)};
+        const bool member {element != addr};
+        if (element == nullptr || element->kind != Expr::Kind::ElemAddr || element->a == nullptr ||
+            element->a->kind != Expr::Kind::ForallArg || element->a->bound_id != cur_forall_->bound_id ||
+            element->b == nullptr || element->b->kind != Expr::Kind::Bound ||
+            element->b->bound_id != cur_forall_->bound_id || read->type.is_struct() || read->type.is_array() ||
+            (member && !forall_member_read(*read, Ctx::Annot)))
         {
             err(e.loc, "`old` outside an `ensures`");
             return false;
         }
-        const int index {addr->a->arg_index};
+        if (member && read->type.is_ptr())
+        {
+            err(e.loc,
+                "`cerastes_old` of a pointer member under a quantifier in a loop invariant: the entry value of a `bool` or integer member, `cerastes_old(p[k].m)`, is the one read there (record 0082 item 9; M8)");
+            return false;
+        }
+        const int index {element->a->arg_index};
         if (index < 0 || static_cast<size_t>(index) >= cur_forall_->args.size() ||
             cur_forall_->args[static_cast<size_t>(index)] == nullptr)
         {
@@ -13334,9 +13548,10 @@ private:
                 }
             }
         }
-        // the read has the accepted shape; the pointer it goes through must be a parameter the function never assigns or takes the address of, whose range its `requires` owns (one text for each way it is not)
+        // the read has the accepted shape; the pointer it goes through must be a parameter the function never assigns or takes the address of, whose range (for a member: a range over
+        // structures) its `requires` owns (one text for each way it is not)
         if (param < 0 || arg.var->address_taken || assigned_params(*fn_).count(param) != 0U ||
-            !holds_range_on(*fn_, param))
+            !(member ? holds_struct_range_on(*fn_, param) : holds_range_on(*fn_, param)))
         {
             const std::string spelled {!arg.c_text.empty() ? arg.c_text
                                        : (arg.kind == Expr::Kind::Local && arg.var != nullptr)
@@ -15744,6 +15959,31 @@ private:
             {
                 array_addr_ok_.insert(a); // the decay of a named array: the base the callee's rows subscript
             }
+            // record 0082 items 6, 7 and 10: a whole array for a parameter the callee names (`array_argument`; a getter takes none)
+            const bool array_arg {!getter && !in_old_value_ && named.count(static_cast<int>(k)) != 0U &&
+                                  array_argument(*a, ctx)};
+            if (array_arg)
+            {
+                array_addr_ok_.insert(a);
+                mark_contract_place(a);
+            }
+            // record 0082 item 10: a quantified `requires` clause of the callee at such an argument is the quantifier it would be at the site, which is not checked again
+            if (array_arg && quantified.count(static_cast<int>(k)) != 0U)
+            {
+                const WholeArrayUse use {whole_array_use(g, static_cast<int>(k), ctx == Ctx::Annot && in_check_)};
+                if (use != WholeArrayUse::Bare)
+                {
+                    err(a->loc,
+                        "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
+                            "' is a whole array, and a quantified clause of the callee " +
+                            (use == WholeArrayUse::Computed
+                                 ? "takes that parameter otherwise than by itself (`a + 1`, `&a[1]`)"
+                                 : (use == WholeArrayUse::Dereferenced
+                                        ? "reads it with no index (`*a`, `a->m`)"
+                                        : "reads it, at an application in a `check`, at an index that does not name the bound variable (`a[0]`)")) +
+                            " (record 0082 item 10: M8)");
+                }
+            }
             // record 0065 item 10 (Part C4): the pointer argument a callee's atom or quantified clause names may be `p + c` or `&p[c]` (an element address of the Add or Subscript form) with a
             // constant `c >= 0`; its base is the ROOT `p`, and the callee's read interval moves by `c`.  `p - c`, a variable offset and a negative constant stay refused (M8)
             bool arg_refused {false};
@@ -15773,9 +16013,9 @@ private:
             expr(*a, ctx, false);
             // a named array passed for a pointer to its element type is the decay (as e1c's quantifier argument is)
             const Type* named_array {array_of_named(a)};
-            const bool decay {in_check && named_array != nullptr && g.params[k].type.is_ptr() &&
-                              g.params[k].type.pointee != nullptr && named_array->element != nullptr &&
-                              *named_array->element == *g.params[k].type.pointee};
+            const Type* const passed {array_arg ? a->type.pointee : (in_check ? named_array : nullptr)};
+            const bool decay {passed != nullptr && g.params[k].type.is_ptr() && g.params[k].type.pointee != nullptr &&
+                              passed->element != nullptr && *passed->element == *g.params[k].type.pointee};
             if (a->type != g.params[k].type && !decay)
             {
                 err(a->loc, "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name + "' is " +
@@ -15819,7 +16059,8 @@ private:
                                     "' is not the place `*n`, beside an instance over a place (record 0076 item 13: `" +
                                     g.c_name + "(*n)`, or a pointer with an instance of its own beside the place; M8)");
                 }
-                const bool ok {old_inv   ? true
+                const bool ok {old_inv     ? true
+                               : array_arg ? true
                                : in_pure ? ((root->kind == Expr::Kind::Formal && (!getter || a == root)) || result_ok ||
                                             link_arg || place_arg)
                                          : ((root->kind == Expr::Kind::Local && root->var != nullptr &&
@@ -15837,8 +16078,8 @@ private:
                         "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
                             "' is a pointer the callee's `reads` names, and is not " +
                             (in_pure
-                                 ? "a parameter of the function, or `p + c` or `&p[c]` over one"
-                                 : "a pointer variable that is not address-taken or a named array, or `p + c` or `&p[c]` over one") +
+                                 ? "a parameter of the function, or `p + c` or `&p[c]` over one, or a whole global array that is not `const` or array member of scalars (record 0082 items 6 and 7)"
+                                 : "a pointer variable that is not address-taken or a named array, or `p + c` or `&p[c]` over one, or an array member of scalars (record 0082 item 6)") +
                             " (record 0062 item 4, record 0065 item 10; any other argument: M8)");
                 }
             }
@@ -16610,6 +16851,8 @@ private:
     std::set<const Expr*> ok_members_;
     // the `AddrOf` nodes of array locals that stand as the base of an ElemAddr (decision 0059 item 4)
     std::set<const Expr*> array_addr_ok_;
+    // the arguments of the quantifier `forall_node` is checking that `array_argument` admits
+    std::set<const Expr*> forall_array_args_;
     // the ElemAddr nodes that are the operand of a Deref in a contract (record 0060 item 5: `p[e]` is a read there, `&p[e]` is not)
     std::set<const Expr*> contract_elem_ok_;
     // the ElemAddr nodes on the address chain of a Deref in any position (`p[e]`, `p[e].x`, `p[e][f]`): the place of a READ, which record 0065 item 7's value-form rules do not touch

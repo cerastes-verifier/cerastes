@@ -536,6 +536,15 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **An environment made for an auditor is tried before the auditor gets it** (one file with annotations through the frozen binary): its `env.sh` named another include path.
 - **A figure in a message to another session is checked like one to the owner:** one was made up in passing and had to be taken back.
 
+## From M4.5e3 session 3 (2026-12-27)
+
+- **Try the sentence that explains an example by taking away the thing it explains.** The tutorial's text said why the second invariant is needed; without it the program verified (a `bool` and an `int`): the example was wrong for its text. The page's own spelling of a guarded fact had given a false alarm that no test had met.
+- **An audit of a rule that compares rows with one another asks which row serves which read.** Three rounds on the lint found the same root: presence was asked for a member, then for each clause, and never against the clause itself. Where a comparison stops, the rest is a limit with a test, not a silence.
+- **Give a long suite its shards before it is started,** and look at how many run: one of ours ran with one for ten minutes.
+- **A checkpoint by counsel before each commit read the texts against the logs four times and found something each time:** a number doubled (files and maps counted together), a limit without a test, a refusal ascribed to a stage that does not make it, a mutation lane that nobody had started. Tell whoever was told the wrong number.
+- **Another session's final sources can be built on before its merge commit exists,** if it names them by hash: `git checkout <hash> -- src`, and `git reset --mixed <merge>` when it lands, then every path but `src` checked out. It saved about an hour.
+- **When a long check is shared, say what is in it by hash,** also after the last commit: Commit 4 missed it by an hour, and only the hashes say so.
+
 ## From S18 session 2 (2026-12-27/28)
 
 - **Ask the audit what a repair costs, not only whether it is sound.** Part U had no soundness content, so a lazy audit would have passed it. Audit U ran correct programs on both builds and found that ordinary functions stopped verifying; the cure (only where a hand-written step stands) was one sentence that the question to the owner already held: "Without a hand-written step nothing is reported."
@@ -566,3 +575,14 @@ From M5b session 2: [before a rule that lists bad forms is built, try whether th
 From S15 session 4: [a read-only object is no wall for a rule about what another file can reach: ask of every new carrier of an address who else can start there]; [measure a pin's new outcome before you ask the owner about it]; [a shard runner that returns 0 on a failed test hides it: read the summary lines, and fix the exit status]; [two parts in one tree: each agent keeps one patch per part, and the first part lands while the second is repaired]; [never write that the owner has answered before he has: the draft of a passage says OPEN].
 
 From the C++ library row's session 1: [probe with the driver up to the encoder, the front end alone passes what a rule for verified files refuses]; [`#undef` before an include matters as much as `#define`, and pairs of them more]; [a list of dangerous shapes that grows in every audit: compare two results instead, and compare with what the compiler sees, not with a third reading of ours]; [ask of a fix that names an entity what happens where it is not declared]; [an agent's probes write where they are started: look for stray files before every cut]; [run every lint over a page before the check, not the docs build alone].
+
+## From M4.5e3 session 4 (2026-12-28)
+
+- **A repair that works on the program of the finding can miss its most ordinary form.** The line that ended an internal error did nothing where the function held nothing at all; the auditor of the re-read tried exactly that, and had the better line ready.
+- **A mutation run over a commit's tests found a hole that two reads of the lint had not:** a row whose loss made a wrong program verify, seen by no test and no rule. Start the lane as soon as the tests are landed, on the frozen snapshot, and let it name gaps at once.
+- **An audit of the lint in two halves,** the committed part first, while the second is written: its first blocking point was shared by both, so the second part was built with it.
+- **Read an agent's state file for lines meant for you** each time you wait: one held a question for the owner for 40 minutes. An agent at work cannot send a message.
+- **A figure copied from a report that is still being written is wrong an hour later.** Wait for the hand-back.
+- **`/tmp` is memory and has a limit** (24 GB for our user): `TMPDIR` on the disk for every run; two empty files compare as "same".
+- **Write the next part in a worktree of its own from the snapshot under audit** (`snapx.sh`): Part F2's sources stood when Part F3's commit was cut.
+- **Counsel before each commit** found 14 and 17 points, five of them blocking each time (a false sentence, a missing pin, evidence cited but not in the tree, a run without a log), and 15 before the close; the texts were written by the one who knew the session best.

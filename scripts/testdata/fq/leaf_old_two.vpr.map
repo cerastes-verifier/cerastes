@@ -1,0 +1,197 @@
+32	not.wellformed	internal	old_two.c	9	6	internal check: well-formedness of the contract of `g`
+33	not.wellformed	internal	old_two.c	9	6	internal check: well-formedness of the contract of `g`
+34	not.wellformed	internal	old_two.c	9	6	internal check: well-formedness of the contract of `g`
+35	not.wellformed	internal	old_two.c	9	6	internal check: well-formedness of the contract of `g`
+36	not.wellformed	internal	old_two.c	9	6	internal check: well-formedness of the contract of `g`
+37	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+38	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+39	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+40	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+41	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+42	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+43	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+44	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+45	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+46	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+47	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+48	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+49	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+50	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+51	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+52	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+53	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+54	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+55	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+56	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+57	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+58	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+59	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+60	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+61	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+62	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+63	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+64	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+65	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+66	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+67	not.wellformed	internal	old_two.c	10	5	internal check: well-formedness of the contract of `g`
+68	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+68	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+69	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+69	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+70	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+70	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+71	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+71	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+72	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+72	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+73	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+73	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+74	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+74	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+75	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+75	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+76	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+76	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+77	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+77	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+78	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+78	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+79	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+79	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+80	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+80	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+81	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+81	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+82	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+82	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+83	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+83	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+84	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+84	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+85	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+85	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+86	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+86	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+87	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+87	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+88	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+88	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+89	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+89	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+90	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+90	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+91	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+91	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+92	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+92	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+93	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+93	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+94	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+94	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+95	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+95	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+96	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+96	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+97	not.wellformed	internal	old_two.c	11	5	internal check: well-formedness of the contract of `g`
+97	postcondition.violated	internal	old_two.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+114	assert.failed[insufficient.permission]	permission	old_two.c	16	3	this loop begins without the permission to the member `used` of every element of `p[0..n)`
+115	assert.failed[insufficient.permission]	permission	old_two.c	16	3	this loop begins without the permission to the member `used` of every element of `p[0..n)`
+116	assert.failed[insufficient.permission]	permission	old_two.c	16	3	this loop begins without the permission to the member `x` of every element of `p[0..n)`
+117	assert.failed[insufficient.permission]	permission	old_two.c	16	3	this loop begins without the permission to the member `x` of every element of `p[0..n)`
+118	assert.failed[insufficient.permission]	permission	old_two.c	16	3	this loop begins without the permission to the member `used` of every element of `q[0..n)`
+119	assert.failed[insufficient.permission]	permission	old_two.c	16	3	this loop begins without the permission to the member `used` of every element of `q[0..n)`
+120	assert.failed[insufficient.permission]	permission	old_two.c	16	3	this loop begins without the permission to the member `x` of every element of `q[0..n)`
+121	assert.failed[insufficient.permission]	permission	old_two.c	16	3	this loop begins without the permission to the member `x` of every element of `q[0..n)`
+122	assert.failed	permission	old_two.c	14	57	in `same`: this loop invariant reads `p[k].x`, which this loop does not hold	old_two.c:7:this is the operation in `same`
+123	assert.failed	permission	old_two.c	14	57	in `same`: this loop invariant reads the entry value of `q[k].x`, which no range of the function's `requires` owns	old_two.c:7:this is the operation in `same`
+126	invariant.not.established	internal	old_two.c	16	3	internal check: automatic range invariant of `i`
+126	invariant.not.preserved	internal	old_two.c	16	3	internal check: automatic range invariant of `i`
+127	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.established	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.preserved	internal	old_two.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.established	invariant-entry	old_two.c	14	3	this loop invariant may not hold on entry
+147	invariant.not.preserved	invariant-preserved	old_two.c	14	3	this loop invariant may not be preserved by an iteration
+148	invariant.not.established	uninitialized	old_two.c	14	57	in `same`: this loop invariant reads `p[k].x` before it is given a value	old_two.c:7:this is the operation in `same`
+148	invariant.not.preserved	uninitialized	old_two.c	14	57	in `same`: this loop invariant reads `p[k].x` before it is given a value	old_two.c:7:this is the operation in `same`
+149	invariant.not.established	uninitialized	old_two.c	14	57	in `same`: this loop invariant reads the entry value of `q[k].x`, which the function's `requires` does not initialize	old_two.c:7:this is the operation in `same`
+149	invariant.not.preserved	uninitialized	old_two.c	14	57	in `same`: this loop invariant reads the entry value of `q[k].x`, which the function's `requires` does not initialize	old_two.c:7:this is the operation in `same`
+150	invariant.not.established	invariant-entry	old_two.c	14	3	this loop invariant may not hold on entry
+150	invariant.not.preserved	invariant-preserved	old_two.c	14	3	this loop invariant may not be preserved by an iteration
+151	invariant.not.established	overflow	old_two.c	15	24	signed `int` subtraction may overflow
+151	invariant.not.preserved	overflow	old_two.c	15	24	signed `int` subtraction may overflow
+152	termination.failed	termination	old_two.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+154	assert.failed	overflow	old_two.c	17	11	signed `int` addition may overflow
+156	assert.failed	permission	old_two.c	18	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
+157	assert.failed	permission	old_two.c	18	3	an iteration of this loop ends without the permission to `q[0..n)` that it began with
+158	assert.failed[insufficient.permission]	permission	old_two.c	18	3	an iteration of this loop ends without the permission to the member `used` of every element of `p[0..n)` that it began with
+159	assert.failed[insufficient.permission]	permission	old_two.c	18	3	an iteration of this loop ends without the permission to the member `used` of every element of `p[0..n)` that it began with
+160	assert.failed[insufficient.permission]	permission	old_two.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `p[0..n)` that it began with
+161	assert.failed[insufficient.permission]	permission	old_two.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `p[0..n)` that it began with
+162	assert.failed[insufficient.permission]	permission	old_two.c	18	3	an iteration of this loop ends without the permission to the member `used` of every element of `q[0..n)` that it began with
+163	assert.failed[insufficient.permission]	permission	old_two.c	18	3	an iteration of this loop ends without the permission to the member `used` of every element of `q[0..n)` that it began with
+164	assert.failed[insufficient.permission]	permission	old_two.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `q[0..n)` that it began with
+165	assert.failed[insufficient.permission]	permission	old_two.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `q[0..n)` that it began with
+166	assert.failed	permission	old_two.c	14	57	in `same`: this loop invariant reads `p[k].x`, which this loop does not hold	old_two.c:7:this is the operation in `same`
+167	assert.failed	permission	old_two.c	14	57	in `same`: this loop invariant reads the entry value of `q[k].x`, which no range of the function's `requires` owns	old_two.c:7:this is the operation in `same`
+169	assert.failed[insufficient.permission]	permission	old_two.c	19	1	returns without owning `p[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+170	assert.failed[insufficient.permission]	permission	old_two.c	19	1	returns without owning `p[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+171	assert.failed[insufficient.permission]	permission	old_two.c	19	1	returns without owning `p[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+172	assert.failed[insufficient.permission]	permission	old_two.c	19	1	returns without owning `p[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+173	assert.failed	permission	old_two.c	19	1	returns without owning `p[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+174	assert.failed	permission	old_two.c	19	1	returns without owning `p[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+175	assert.failed	permission	old_two.c	19	1	returns without owning `p[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+176	assert.failed	permission	old_two.c	19	1	returns without owning `p[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+177	assert.failed	permission	old_two.c	19	1	returns without owning `p[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+178	assert.failed	permission	old_two.c	19	1	returns without owning `p[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+179	assert.failed[insufficient.permission]	permission	old_two.c	19	1	returns without owning `q[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+180	assert.failed[insufficient.permission]	permission	old_two.c	19	1	returns without owning `q[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+181	assert.failed[insufficient.permission]	permission	old_two.c	19	1	returns without owning `q[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+182	assert.failed[insufficient.permission]	permission	old_two.c	19	1	returns without owning `q[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+183	assert.failed	permission	old_two.c	19	1	returns without owning `q[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+184	assert.failed	permission	old_two.c	19	1	returns without owning `q[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+185	assert.failed	permission	old_two.c	19	1	returns without owning `q[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+186	assert.failed	permission	old_two.c	19	1	returns without owning `q[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+187	assert.failed	permission	old_two.c	19	1	returns without owning `q[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+188	assert.failed	permission	old_two.c	19	1	returns without owning `q[0..n)`, which its contract promises	old_two.c:11:this is the postcondition
+194	not.wellformed	internal	old_two.c	9	6	internal check: well-formedness of the contract of `g (well-formedness)`
+195	not.wellformed	internal	old_two.c	9	6	internal check: well-formedness of the contract of `g (well-formedness)`
+196	not.wellformed	internal	old_two.c	9	6	internal check: well-formedness of the contract of `g (well-formedness)`
+197	not.wellformed	internal	old_two.c	9	6	internal check: well-formedness of the contract of `g (well-formedness)`
+198	not.wellformed	internal	old_two.c	9	6	internal check: well-formedness of the contract of `g (well-formedness)`

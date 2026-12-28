@@ -738,7 +738,7 @@ right is missing:
   object the loop started with (a function called in the loop kept it), and at
   a loop invariant or measure that reads an object the loop does not hold
   (xref:memory.adoc#loops[Memory and ownership]); and at a loop invariant whose
-  quantifier reads an element's value on entry (`cerastes_old(a[k])`) that no
+  quantifier reads an element's value on entry (`cerastes_old(a[k])`, `cerastes_old(a[k].x)`) that no
   range of the function's `requires` owns ("this loop invariant reads the entry
   value of `a[k]`, which no range of the function's `requires` owns"; an element
   the `requires` owns only through `cerastes_owns` of one cell or through a

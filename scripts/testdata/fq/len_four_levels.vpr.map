@@ -1,0 +1,132 @@
+31	not.wellformed	internal	len_four_levels.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+31	postcondition.violated	internal	len_four_levels.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+32	not.wellformed	internal	len_four_levels.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+32	postcondition.violated	internal	len_four_levels.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+33	not.wellformed	internal	len_four_levels.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+33	postcondition.violated	internal	len_four_levels.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+34	not.wellformed	internal	len_four_levels.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+34	postcondition.violated	internal	len_four_levels.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+35	not.wellformed	internal	len_four_levels.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+35	postcondition.violated	internal	len_four_levels.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+36	not.wellformed	internal	len_four_levels.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct T`
+36	postcondition.violated	internal	len_four_levels.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct T`
+41	not.wellformed	internal	len_four_levels.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+41	postcondition.violated	internal	len_four_levels.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+42	not.wellformed	internal	len_four_levels.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+42	postcondition.violated	internal	len_four_levels.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+43	not.wellformed	internal	len_four_levels.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+43	postcondition.violated	internal	len_four_levels.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+44	not.wellformed	internal	len_four_levels.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+44	postcondition.violated	internal	len_four_levels.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+45	not.wellformed	internal	len_four_levels.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+45	postcondition.violated	internal	len_four_levels.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+46	not.wellformed	internal	len_four_levels.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+46	postcondition.violated	internal	len_four_levels.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+47	not.wellformed	internal	len_four_levels.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+47	postcondition.violated	internal	len_four_levels.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+48	not.wellformed	internal	len_four_levels.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+48	postcondition.violated	internal	len_four_levels.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+49	not.wellformed	internal	len_four_levels.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+49	postcondition.violated	internal	len_four_levels.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+54	not.wellformed	internal	len_four_levels.c	4	17	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+54	postcondition.violated	internal	len_four_levels.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+55	not.wellformed	internal	len_four_levels.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs`
+55	postcondition.violated	internal	len_four_levels.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+56	not.wellformed	internal	len_four_levels.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs.t.a`
+56	postcondition.violated	internal	len_four_levels.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs.t.a`
+57	not.wellformed	internal	len_four_levels.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs.t.a`
+57	postcondition.violated	internal	len_four_levels.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs.t.a`
+58	not.wellformed	internal	len_four_levels.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs.t.a`
+58	postcondition.violated	internal	len_four_levels.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs.t.a`
+59	not.wellformed	internal	len_four_levels.c	4	17	internal check: well-formedness of the trusted contract of program_start for `gs.t.a`
+59	postcondition.violated	internal	len_four_levels.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `gs.t.a`
+64	not.wellformed	internal	len_four_levels.c	6	5	internal check: well-formedness of the contract of `three`
+65	not.wellformed	internal	len_four_levels.c	6	5	internal check: well-formedness of the contract of `three`
+66	not.wellformed	internal	len_four_levels.c	6	5	internal check: well-formedness of the contract of `three`
+67	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+68	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+69	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+70	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+71	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+72	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+73	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+74	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+75	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+76	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+77	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+78	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+79	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+80	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+81	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+82	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+83	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+84	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+85	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+86	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+87	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+88	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+89	not.wellformed	internal	len_four_levels.c	7	5	internal check: well-formedness of the contract of `three`
+90	not.wellformed	internal	len_four_levels.c	6	5	internal check: well-formedness of the contract of `three`
+90	postcondition.violated	internal	len_four_levels.c	6	5	internal check: Silicon's own check of the postcondition of `three`
+91	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+91	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+92	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+92	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+93	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+93	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+94	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+94	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+95	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+95	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+96	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+96	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+97	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+97	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+98	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+98	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+99	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+99	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+100	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+100	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+101	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+101	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+102	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+102	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+103	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+103	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+104	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+104	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+105	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+105	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+106	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+106	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+107	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+107	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+108	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+108	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+109	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+109	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+110	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+110	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+111	not.wellformed	internal	len_four_levels.c	8	5	internal check: well-formedness of the contract of `three`
+111	postcondition.violated	internal	len_four_levels.c	8	5	internal check: Silicon's own check of the postcondition of `three`
+117	assert.failed	out-of-bounds	len_four_levels.c	10	16	reads `gs.t.a[e]`, whose index may be outside `gs.t.a`
+118	assert.failed	permission	len_four_levels.c	10	16	reads `gs.t.a[e]` without owning it: `three` needs `reads(gs.t.a[e])` or `owns(gs.t.a[e])` in its contract
+119	assert.failed	uninitialized	len_four_levels.c	10	16	`gs.t.a[e]` may be read here before it is given a value
+121	assert.failed	permission	len_four_levels.c	10	3	returns without owning `gs`, which its contract promises	len_four_levels.c:8:this is the postcondition
+122	assert.failed	internal	len_four_levels.c	10	3	internal check: WF of a pointer parameter
+123	assert.failed	internal	len_four_levels.c	10	3	internal check: a pointer parameter points into its block
+124	assert.failed	permission	len_four_levels.c	10	3	returns without owning `gs`, which its contract promises	len_four_levels.c:8:this is the postcondition
+125	assert.failed	permission	len_four_levels.c	10	3	returns without owning `gs`, which its contract promises	len_four_levels.c:8:this is the postcondition
+126	assert.failed	permission	len_four_levels.c	10	3	returns without owning `gs`, which its contract promises	len_four_levels.c:8:this is the postcondition
+127	assert.failed	permission	len_four_levels.c	10	3	returns without owning `gs`, which its contract promises	len_four_levels.c:8:this is the postcondition
+128	assert.failed	permission	len_four_levels.c	10	3	returns without owning `gs`, which its contract promises	len_four_levels.c:8:this is the postcondition
+130	assert.failed[insufficient.permission]	permission	len_four_levels.c	10	3	returns without owning `gs.t.a`, which its contract promises	len_four_levels.c:8:this is the postcondition
+131	assert.failed[insufficient.permission]	permission	len_four_levels.c	10	3	returns without owning `gs.t.a`, which its contract promises	len_four_levels.c:8:this is the postcondition
+132	assert.failed	permission	len_four_levels.c	10	3	returns without owning `gs.t.a`, which its contract promises	len_four_levels.c:8:this is the postcondition
+133	assert.failed	permission	len_four_levels.c	10	3	returns without owning `gs.t.a`, which its contract promises	len_four_levels.c:8:this is the postcondition
+135	assert.failed	missing-return	len_four_levels.c	11	1	control may reach the end of `three` without returning a value
+141	not.wellformed	internal	len_four_levels.c	6	5	internal check: well-formedness of the contract of `three (well-formedness)`
+142	not.wellformed	internal	len_four_levels.c	6	5	internal check: well-formedness of the contract of `three (well-formedness)`
+143	not.wellformed	internal	len_four_levels.c	6	5	internal check: well-formedness of the contract of `three (well-formedness)`
+144	not.wellformed	internal	len_four_levels.c	6	5	internal check: well-formedness of the contract of `three (well-formedness)`

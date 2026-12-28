@@ -1,0 +1,131 @@
+32	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first`
+33	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first`
+34	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first`
+35	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first`
+36	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first`
+37	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first`
+38	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first`
+39	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first`
+40	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first`
+48	not.wellformed	internal	block_audit_hv.c	12	5	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+48	postcondition.violated	internal	block_audit_hv.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+49	not.wellformed	internal	block_audit_hv.c	12	5	internal check: well-formedness of the trusted contract of program_start for `g`
+49	postcondition.violated	internal	block_audit_hv.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+50	not.wellformed	internal	block_audit_hv.c	12	5	internal check: well-formedness of the trusted contract of program_start for `g`
+50	postcondition.violated	internal	block_audit_hv.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+51	not.wellformed	internal	block_audit_hv.c	12	5	internal check: well-formedness of the trusted contract of program_start for `g`
+51	postcondition.violated	internal	block_audit_hv.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+52	not.wellformed	internal	block_audit_hv.c	12	5	internal check: well-formedness of the trusted contract of program_start for `g`
+52	postcondition.violated	internal	block_audit_hv.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+53	not.wellformed	internal	block_audit_hv.c	12	5	internal check: well-formedness of the trusted contract of program_start for `g`
+53	postcondition.violated	internal	block_audit_hv.c	12	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+54	not.wellformed	internal	block_audit_hv.c	13	5	internal check: well-formedness of the trusted contract of program_start for `h`
+54	postcondition.violated	internal	block_audit_hv.c	13	5	internal check: Silicon's own check of the trusted contract of program_start for `h`
+55	not.wellformed	internal	block_audit_hv.c	13	5	internal check: well-formedness of the trusted contract of program_start for `h`
+55	postcondition.violated	internal	block_audit_hv.c	13	5	internal check: Silicon's own check of the trusted contract of program_start for `h`
+56	not.wellformed	internal	block_audit_hv.c	13	5	internal check: well-formedness of the trusted contract of program_start for `h`
+56	postcondition.violated	internal	block_audit_hv.c	13	5	internal check: Silicon's own check of the trusted contract of program_start for `h`
+57	not.wellformed	internal	block_audit_hv.c	13	5	internal check: well-formedness of the trusted contract of program_start for `h`
+57	postcondition.violated	internal	block_audit_hv.c	13	5	internal check: Silicon's own check of the trusted contract of program_start for `h`
+58	not.wellformed	internal	block_audit_hv.c	13	5	internal check: well-formedness of the trusted contract of program_start for `h`
+58	postcondition.violated	internal	block_audit_hv.c	13	5	internal check: Silicon's own check of the trusted contract of program_start for `h`
+63	not.wellformed	internal	block_audit_hv.c	14	5	internal check: well-formedness of the contract of `past`
+64	not.wellformed	internal	block_audit_hv.c	14	5	internal check: well-formedness of the contract of `past`
+65	not.wellformed	internal	block_audit_hv.c	15	5	internal check: well-formedness of the contract of `past`
+66	not.wellformed	internal	block_audit_hv.c	15	5	internal check: well-formedness of the contract of `past`
+67	not.wellformed	internal	block_audit_hv.c	15	5	internal check: well-formedness of the contract of `past`
+68	not.wellformed	internal	block_audit_hv.c	15	5	internal check: well-formedness of the contract of `past`
+69	not.wellformed	internal	block_audit_hv.c	15	5	internal check: well-formedness of the contract of `past`
+70	not.wellformed	internal	block_audit_hv.c	15	5	internal check: well-formedness of the contract of `past`
+71	not.wellformed	internal	block_audit_hv.c	15	5	internal check: well-formedness of the contract of `past`
+72	not.wellformed	internal	block_audit_hv.c	14	5	internal check: well-formedness of the contract of `past`
+72	postcondition.violated	internal	block_audit_hv.c	14	5	internal check: Silicon's own check of the postcondition of `past`
+73	not.wellformed	internal	block_audit_hv.c	16	5	internal check: well-formedness of the contract of `past`
+73	postcondition.violated	internal	block_audit_hv.c	16	5	internal check: Silicon's own check of the postcondition of `past`
+74	not.wellformed	internal	block_audit_hv.c	16	5	internal check: well-formedness of the contract of `past`
+74	postcondition.violated	internal	block_audit_hv.c	16	5	internal check: Silicon's own check of the postcondition of `past`
+75	not.wellformed	internal	block_audit_hv.c	16	5	internal check: well-formedness of the contract of `past`
+75	postcondition.violated	internal	block_audit_hv.c	16	5	internal check: Silicon's own check of the postcondition of `past`
+76	not.wellformed	internal	block_audit_hv.c	16	5	internal check: well-formedness of the contract of `past`
+76	postcondition.violated	internal	block_audit_hv.c	16	5	internal check: Silicon's own check of the postcondition of `past`
+77	not.wellformed	internal	block_audit_hv.c	16	5	internal check: well-formedness of the contract of `past`
+77	postcondition.violated	internal	block_audit_hv.c	16	5	internal check: Silicon's own check of the postcondition of `past`
+78	not.wellformed	internal	block_audit_hv.c	16	5	internal check: well-formedness of the contract of `past`
+78	postcondition.violated	internal	block_audit_hv.c	16	5	internal check: Silicon's own check of the postcondition of `past`
+85	assert.failed	out-of-bounds	block_audit_hv.c	18	11	reads `g[1]`, whose index may be outside `g`
+86	assert.failed	permission	block_audit_hv.c	18	11	reads `g[1]` without owning it: `past` needs `reads(g)` or `owns(g)` in its contract
+87	assert.failed	uninitialized	block_audit_hv.c	18	11	`g[1]` may be read here before it is given a value
+89	assert.failed[insufficient.permission]	permission	block_audit_hv.c	18	3	returns without the permission to read `g` it borrowed	block_audit_hv.c:16:this is the postcondition
+90	assert.failed[insufficient.permission]	permission	block_audit_hv.c	18	3	returns without the permission to read `g` it borrowed	block_audit_hv.c:16:this is the postcondition
+91	assert.failed	permission	block_audit_hv.c	18	3	returns without the permission to read `g` it borrowed	block_audit_hv.c:16:this is the postcondition
+92	assert.failed	permission	block_audit_hv.c	18	3	returns without the permission to read `g` it borrowed	block_audit_hv.c:16:this is the postcondition
+93	assert.failed	permission	block_audit_hv.c	18	3	returns without the permission to read `g` it borrowed	block_audit_hv.c:16:this is the postcondition
+94	assert.failed	postcondition	block_audit_hv.c	18	3	the postcondition of `past` may not hold	block_audit_hv.c:16:this is the postcondition
+96	assert.failed	missing-return	block_audit_hv.c	19	1	control may reach the end of `past` without returning a value
+102	not.wellformed	internal	block_audit_hv.c	20	5	internal check: well-formedness of the contract of `past2`
+103	not.wellformed	internal	block_audit_hv.c	20	5	internal check: well-formedness of the contract of `past2`
+104	not.wellformed	internal	block_audit_hv.c	21	5	internal check: well-formedness of the contract of `past2`
+105	not.wellformed	internal	block_audit_hv.c	21	5	internal check: well-formedness of the contract of `past2`
+106	not.wellformed	internal	block_audit_hv.c	21	5	internal check: well-formedness of the contract of `past2`
+107	not.wellformed	internal	block_audit_hv.c	21	5	internal check: well-formedness of the contract of `past2`
+108	not.wellformed	internal	block_audit_hv.c	21	5	internal check: well-formedness of the contract of `past2`
+109	not.wellformed	internal	block_audit_hv.c	21	5	internal check: well-formedness of the contract of `past2`
+110	not.wellformed	internal	block_audit_hv.c	21	5	internal check: well-formedness of the contract of `past2`
+111	not.wellformed	internal	block_audit_hv.c	20	5	internal check: well-formedness of the contract of `past2`
+111	postcondition.violated	internal	block_audit_hv.c	20	5	internal check: Silicon's own check of the postcondition of `past2`
+112	not.wellformed	internal	block_audit_hv.c	22	5	internal check: well-formedness of the contract of `past2`
+112	postcondition.violated	internal	block_audit_hv.c	22	5	internal check: Silicon's own check of the postcondition of `past2`
+113	not.wellformed	internal	block_audit_hv.c	22	5	internal check: well-formedness of the contract of `past2`
+113	postcondition.violated	internal	block_audit_hv.c	22	5	internal check: Silicon's own check of the postcondition of `past2`
+114	not.wellformed	internal	block_audit_hv.c	22	5	internal check: well-formedness of the contract of `past2`
+114	postcondition.violated	internal	block_audit_hv.c	22	5	internal check: Silicon's own check of the postcondition of `past2`
+115	not.wellformed	internal	block_audit_hv.c	22	5	internal check: well-formedness of the contract of `past2`
+115	postcondition.violated	internal	block_audit_hv.c	22	5	internal check: Silicon's own check of the postcondition of `past2`
+116	not.wellformed	internal	block_audit_hv.c	22	5	internal check: well-formedness of the contract of `past2`
+116	postcondition.violated	internal	block_audit_hv.c	22	5	internal check: Silicon's own check of the postcondition of `past2`
+117	not.wellformed	internal	block_audit_hv.c	22	5	internal check: well-formedness of the contract of `past2`
+117	postcondition.violated	internal	block_audit_hv.c	22	5	internal check: Silicon's own check of the postcondition of `past2`
+124	assert.failed	out-of-bounds	block_audit_hv.c	24	11	reads `g[1]`, whose index may be outside `g`
+125	assert.failed	permission	block_audit_hv.c	24	11	reads `g[1]` without owning it: `past2` needs `reads(g)` or `owns(g)` in its contract
+126	assert.failed	uninitialized	block_audit_hv.c	24	11	`g[1]` may be read here before it is given a value
+128	assert.failed[insufficient.permission]	permission	block_audit_hv.c	24	3	returns without the permission to read `g` it borrowed	block_audit_hv.c:22:this is the postcondition
+129	assert.failed[insufficient.permission]	permission	block_audit_hv.c	24	3	returns without the permission to read `g` it borrowed	block_audit_hv.c:22:this is the postcondition
+130	assert.failed	permission	block_audit_hv.c	24	3	returns without the permission to read `g` it borrowed	block_audit_hv.c:22:this is the postcondition
+131	assert.failed	permission	block_audit_hv.c	24	3	returns without the permission to read `g` it borrowed	block_audit_hv.c:22:this is the postcondition
+132	assert.failed	permission	block_audit_hv.c	24	3	returns without the permission to read `g` it borrowed	block_audit_hv.c:22:this is the postcondition
+133	assert.failed	postcondition	block_audit_hv.c	24	3	the postcondition of `past2` may not hold	block_audit_hv.c:22:this is the postcondition
+135	assert.failed	missing-return	block_audit_hv.c	25	1	control may reach the end of `past2` without returning a value
+141	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first (well-formedness)`
+142	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first (well-formedness)`
+143	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first (well-formedness)`
+144	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first (well-formedness)`
+145	not.wellformed	internal	block_audit_hv.c	7	19	internal check: well-formedness of the contract of `first (well-formedness)`
+148	assert.failed	permission	block_audit_hv.c	10	11	in `first`: reads `a[0]`, which its `requires` does not own
+159	not.wellformed	internal	block_audit_hv.c	14	5	internal check: well-formedness of the contract of `past (well-formedness)`
+160	not.wellformed	internal	block_audit_hv.c	14	5	internal check: well-formedness of the contract of `past (well-formedness)`
+161	not.wellformed	internal	block_audit_hv.c	14	5	internal check: well-formedness of the contract of `past (well-formedness)`
+162	not.wellformed	internal	block_audit_hv.c	14	5	internal check: well-formedness of the contract of `past (well-formedness)`
+163	not.wellformed	internal	block_audit_hv.c	14	5	internal check: well-formedness of the contract of `past (well-formedness)`
+166	assert.failed	permission	block_audit_hv.c	15	49	the contract of `past` calls `first`, which reads `g[0..4)`, without owning it	block_audit_hv.c:8:this is the `reads` of `first`
+167	assert.failed	internal	block_audit_hv.c	15	49	internal check: an argument of the application of `first` is a value of its parameter's type
+168	assert.failed	internal	block_audit_hv.c	15	49	internal check: an argument of the application of `first` is a value of its parameter's type
+169	assert.failed	precondition	block_audit_hv.c	15	49	the contract of `past` calls `first`, whose `requires` may not hold	block_audit_hv.c:8:this is the `requires` of `first`
+170	assert.failed	precondition	block_audit_hv.c	15	49	the contract of `past` calls `first`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	block_audit_hv.c:8:this is the `reads` of `first`
+171	assert.failed	precondition	block_audit_hv.c	15	49	the contract of `past` calls `first`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	block_audit_hv.c:8:this is the `reads` of `first`
+172	assert.failed	precondition	block_audit_hv.c	15	49	the contract of `past` calls `first`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	block_audit_hv.c:8:this is the `reads` of `first`
+173	assert.failed	precondition	block_audit_hv.c	15	49	the contract of `past` calls `first`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	block_audit_hv.c:8:this is the `reads` of `first`
+174	assert.failed	permission	block_audit_hv.c	15	78	in `pos`: the contract of `past` reads `a[i]` without owning it	block_audit_hv.c:5:this is the operation in `pos`
+185	not.wellformed	internal	block_audit_hv.c	20	5	internal check: well-formedness of the contract of `past2 (well-formedness)`
+186	not.wellformed	internal	block_audit_hv.c	20	5	internal check: well-formedness of the contract of `past2 (well-formedness)`
+187	not.wellformed	internal	block_audit_hv.c	20	5	internal check: well-formedness of the contract of `past2 (well-formedness)`
+188	not.wellformed	internal	block_audit_hv.c	20	5	internal check: well-formedness of the contract of `past2 (well-formedness)`
+189	not.wellformed	internal	block_audit_hv.c	20	5	internal check: well-formedness of the contract of `past2 (well-formedness)`
+192	assert.failed	permission	block_audit_hv.c	21	59	in `pos`: the contract of `past2` reads `a[i]` without owning it	block_audit_hv.c:5:this is the operation in `pos`
+193	assert.failed	permission	block_audit_hv.c	21	79	the contract of `past2` calls `first`, which reads `g[0..4)`, without owning it	block_audit_hv.c:8:this is the `reads` of `first`
+194	assert.failed	internal	block_audit_hv.c	21	79	internal check: an argument of the application of `first` is a value of its parameter's type
+195	assert.failed	internal	block_audit_hv.c	21	79	internal check: an argument of the application of `first` is a value of its parameter's type
+196	assert.failed	precondition	block_audit_hv.c	21	79	the contract of `past2` calls `first`, whose `requires` may not hold	block_audit_hv.c:8:this is the `requires` of `first`
+197	assert.failed	precondition	block_audit_hv.c	21	79	the contract of `past2` calls `first`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	block_audit_hv.c:8:this is the `reads` of `first`
+198	assert.failed	precondition	block_audit_hv.c	21	79	the contract of `past2` calls `first`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	block_audit_hv.c:8:this is the `reads` of `first`
+199	assert.failed	precondition	block_audit_hv.c	21	79	the contract of `past2` calls `first`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	block_audit_hv.c:8:this is the `reads` of `first`
+200	assert.failed	precondition	block_audit_hv.c	21	79	the contract of `past2` calls `first`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	block_audit_hv.c:8:this is the `reads` of `first`

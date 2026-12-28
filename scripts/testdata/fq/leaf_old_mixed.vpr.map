@@ -1,0 +1,169 @@
+30	not.wellformed	internal	old_mixed.c	9	6	internal check: well-formedness of the contract of `g`
+31	not.wellformed	internal	old_mixed.c	9	6	internal check: well-formedness of the contract of `g`
+32	not.wellformed	internal	old_mixed.c	9	6	internal check: well-formedness of the contract of `g`
+33	not.wellformed	internal	old_mixed.c	9	6	internal check: well-formedness of the contract of `g`
+34	not.wellformed	internal	old_mixed.c	9	6	internal check: well-formedness of the contract of `g`
+35	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+36	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+37	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+38	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+39	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+40	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+41	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+42	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+43	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+44	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+45	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+46	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+47	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+48	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+49	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+50	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+51	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+52	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+53	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+54	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+55	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+56	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+57	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+58	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+59	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+60	not.wellformed	internal	old_mixed.c	10	5	internal check: well-formedness of the contract of `g`
+61	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+61	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+62	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+62	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+63	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+63	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+64	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+64	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+65	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+65	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+66	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+66	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+67	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+67	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+68	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+68	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+69	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+69	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+70	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+70	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+71	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+71	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+72	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+72	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+73	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+73	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+74	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+74	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+75	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+75	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+76	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+76	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+77	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+77	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+78	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+78	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+79	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+79	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+80	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+80	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+81	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+81	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+82	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+82	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+83	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+83	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+84	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+84	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+85	not.wellformed	internal	old_mixed.c	11	5	internal check: well-formedness of the contract of `g`
+85	postcondition.violated	internal	old_mixed.c	11	5	internal check: Silicon's own check of the postcondition of `g`
+102	assert.failed[insufficient.permission]	permission	old_mixed.c	16	3	this loop begins without the permission to the member `x` of every element of `p[0..n)`
+103	assert.failed[insufficient.permission]	permission	old_mixed.c	16	3	this loop begins without the permission to the member `x` of every element of `p[0..n)`
+104	assert.failed[insufficient.permission]	permission	old_mixed.c	16	3	this loop begins without the permission to the member `y` of every element of `p[0..n)`
+105	assert.failed[insufficient.permission]	permission	old_mixed.c	16	3	this loop begins without the permission to the member `y` of every element of `p[0..n)`
+106	assert.failed[insufficient.permission]	permission	old_mixed.c	16	3	this loop begins without the permission to every element of `a[0..n)`
+107	assert.failed[insufficient.permission]	permission	old_mixed.c	16	3	this loop begins without the permission to every element of `a[0..n)`
+108	assert.failed	permission	old_mixed.c	14	57	in `same`: this loop invariant reads `p[k].x`, which this loop does not hold	old_mixed.c:7:this is the operation in `same`
+109	assert.failed	permission	old_mixed.c	14	57	in `same`: this loop invariant reads the entry value of `a[k]`, which no range of the function's `requires` owns	old_mixed.c:7:this is the operation in `same`
+112	invariant.not.established	internal	old_mixed.c	16	3	internal check: automatic range invariant of `i`
+112	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: automatic range invariant of `i`
+113	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+113	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+114	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+114	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.established	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.preserved	internal	old_mixed.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.established	invariant-entry	old_mixed.c	14	3	this loop invariant may not hold on entry
+130	invariant.not.preserved	invariant-preserved	old_mixed.c	14	3	this loop invariant may not be preserved by an iteration
+131	invariant.not.established	uninitialized	old_mixed.c	14	57	in `same`: this loop invariant reads `p[k].x` before it is given a value	old_mixed.c:7:this is the operation in `same`
+131	invariant.not.preserved	uninitialized	old_mixed.c	14	57	in `same`: this loop invariant reads `p[k].x` before it is given a value	old_mixed.c:7:this is the operation in `same`
+132	invariant.not.established	uninitialized	old_mixed.c	14	57	in `same`: this loop invariant reads the entry value of `a[k]`, which the function's `requires` does not initialize	old_mixed.c:7:this is the operation in `same`
+132	invariant.not.preserved	uninitialized	old_mixed.c	14	57	in `same`: this loop invariant reads the entry value of `a[k]`, which the function's `requires` does not initialize	old_mixed.c:7:this is the operation in `same`
+133	invariant.not.established	invariant-entry	old_mixed.c	14	3	this loop invariant may not hold on entry
+133	invariant.not.preserved	invariant-preserved	old_mixed.c	14	3	this loop invariant may not be preserved by an iteration
+134	invariant.not.established	overflow	old_mixed.c	15	24	signed `int` subtraction may overflow
+134	invariant.not.preserved	overflow	old_mixed.c	15	24	signed `int` subtraction may overflow
+135	termination.failed	termination	old_mixed.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+137	assert.failed	overflow	old_mixed.c	16	25	signed `int` addition may overflow
+139	assert.failed	permission	old_mixed.c	16	30	an iteration of this loop ends without the permission to `p[0..n)` that it began with
+140	assert.failed	permission	old_mixed.c	16	30	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+141	assert.failed[insufficient.permission]	permission	old_mixed.c	16	30	an iteration of this loop ends without the permission to the member `x` of every element of `p[0..n)` that it began with
+142	assert.failed[insufficient.permission]	permission	old_mixed.c	16	30	an iteration of this loop ends without the permission to the member `x` of every element of `p[0..n)` that it began with
+143	assert.failed[insufficient.permission]	permission	old_mixed.c	16	30	an iteration of this loop ends without the permission to the member `y` of every element of `p[0..n)` that it began with
+144	assert.failed[insufficient.permission]	permission	old_mixed.c	16	30	an iteration of this loop ends without the permission to the member `y` of every element of `p[0..n)` that it began with
+145	assert.failed[insufficient.permission]	permission	old_mixed.c	16	30	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+146	assert.failed[insufficient.permission]	permission	old_mixed.c	16	30	an iteration of this loop ends without the permission to `a[0..n)` that it began with
+147	assert.failed	permission	old_mixed.c	14	57	in `same`: this loop invariant reads `p[k].x`, which this loop does not hold	old_mixed.c:7:this is the operation in `same`
+148	assert.failed	permission	old_mixed.c	14	57	in `same`: this loop invariant reads the entry value of `a[k]`, which no range of the function's `requires` owns	old_mixed.c:7:this is the operation in `same`
+150	assert.failed[insufficient.permission]	permission	old_mixed.c	17	1	returns without owning `p[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+151	assert.failed[insufficient.permission]	permission	old_mixed.c	17	1	returns without owning `p[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+152	assert.failed[insufficient.permission]	permission	old_mixed.c	17	1	returns without owning `p[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+153	assert.failed[insufficient.permission]	permission	old_mixed.c	17	1	returns without owning `p[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+154	assert.failed	permission	old_mixed.c	17	1	returns without owning `p[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+155	assert.failed	permission	old_mixed.c	17	1	returns without owning `p[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+156	assert.failed	permission	old_mixed.c	17	1	returns without owning `p[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+157	assert.failed	permission	old_mixed.c	17	1	returns without owning `p[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+158	assert.failed	permission	old_mixed.c	17	1	returns without owning `p[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+159	assert.failed	permission	old_mixed.c	17	1	returns without owning `p[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+160	assert.failed	permission	old_mixed.c	17	1	returns without owning `p[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+161	assert.failed[insufficient.permission]	permission	old_mixed.c	17	1	returns without owning `a[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+162	assert.failed[insufficient.permission]	permission	old_mixed.c	17	1	returns without owning `a[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+163	assert.failed	permission	old_mixed.c	17	1	returns without owning `a[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+164	assert.failed	permission	old_mixed.c	17	1	returns without owning `a[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+165	assert.failed	permission	old_mixed.c	17	1	returns without owning `a[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+166	assert.failed	permission	old_mixed.c	17	1	returns without owning `a[0..n)`, which its contract promises	old_mixed.c:11:this is the postcondition
+172	not.wellformed	internal	old_mixed.c	9	6	internal check: well-formedness of the contract of `g (well-formedness)`
+173	not.wellformed	internal	old_mixed.c	9	6	internal check: well-formedness of the contract of `g (well-formedness)`
+174	not.wellformed	internal	old_mixed.c	9	6	internal check: well-formedness of the contract of `g (well-formedness)`
+175	not.wellformed	internal	old_mixed.c	9	6	internal check: well-formedness of the contract of `g (well-formedness)`
+176	not.wellformed	internal	old_mixed.c	9	6	internal check: well-formedness of the contract of `g (well-formedness)`

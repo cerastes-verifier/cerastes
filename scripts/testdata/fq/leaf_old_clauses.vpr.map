@@ -1,0 +1,121 @@
+32	not.wellformed	internal	old_clauses.c	13	6	internal check: well-formedness of the contract of `g`
+33	not.wellformed	internal	old_clauses.c	13	6	internal check: well-formedness of the contract of `g`
+34	not.wellformed	internal	old_clauses.c	13	6	internal check: well-formedness of the contract of `g`
+35	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+36	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+37	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+38	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+39	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+40	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+41	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+42	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+43	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+44	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+45	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+46	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+47	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+48	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+49	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+50	not.wellformed	internal	old_clauses.c	14	5	internal check: well-formedness of the contract of `g`
+51	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+51	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+52	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+52	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+53	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+53	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+54	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+54	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+55	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+55	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+56	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+56	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+57	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+57	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+58	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+58	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+59	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+59	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+60	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+60	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+61	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+61	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+62	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+62	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+63	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+63	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+64	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+64	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+65	not.wellformed	internal	old_clauses.c	15	5	internal check: well-formedness of the contract of `g`
+65	postcondition.violated	internal	old_clauses.c	15	5	internal check: Silicon's own check of the postcondition of `g`
+76	assert.failed[insufficient.permission]	permission	old_clauses.c	20	3	this loop begins without the permission to the member `used` of every element of `p[0..n)`
+77	assert.failed[insufficient.permission]	permission	old_clauses.c	20	3	this loop begins without the permission to the member `used` of every element of `p[0..n)`
+78	assert.failed[insufficient.permission]	permission	old_clauses.c	20	3	this loop begins without the permission to the member `x` of every element of `p[0..n)`
+79	assert.failed[insufficient.permission]	permission	old_clauses.c	20	3	this loop begins without the permission to the member `x` of every element of `p[0..n)`
+80	assert.failed	permission	old_clauses.c	18	57	in `first`: this loop invariant reads the entry value of `p[k].x`, which no range of the function's `requires` owns	old_clauses.c:7:this is the operation in `first`
+81	assert.failed	permission	old_clauses.c	18	57	in `first`: this loop invariant reads `p[k].x`, which this loop does not hold	old_clauses.c:7:this is the operation in `first`
+82	assert.failed	permission	old_clauses.c	18	89	in `second`: this loop invariant reads the entry value of `p[k].x`, which no range of the function's `requires` owns	old_clauses.c:11:this is the operation in `second`
+83	assert.failed	permission	old_clauses.c	18	89	in `second`: this loop invariant reads the entry value of `p[k].x`, which no range of the function's `requires` owns	old_clauses.c:11:this is the operation in `second`
+86	invariant.not.established	internal	old_clauses.c	20	3	internal check: automatic range invariant of `i`
+86	invariant.not.preserved	internal	old_clauses.c	20	3	internal check: automatic range invariant of `i`
+87	invariant.not.established	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.preserved	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.established	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.preserved	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.established	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.preserved	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.established	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.preserved	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.established	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.preserved	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.established	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.preserved	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.established	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.preserved	internal	old_clauses.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.established	invariant-entry	old_clauses.c	18	3	this loop invariant may not hold on entry
+97	invariant.not.preserved	invariant-preserved	old_clauses.c	18	3	this loop invariant may not be preserved by an iteration
+98	invariant.not.established	uninitialized	old_clauses.c	18	57	in `first`: this loop invariant reads the entry value of `p[k].x`, which the function's `requires` does not initialize	old_clauses.c:7:this is the operation in `first`
+98	invariant.not.preserved	uninitialized	old_clauses.c	18	57	in `first`: this loop invariant reads the entry value of `p[k].x`, which the function's `requires` does not initialize	old_clauses.c:7:this is the operation in `first`
+99	invariant.not.established	uninitialized	old_clauses.c	18	57	in `first`: this loop invariant reads `p[k].x` before it is given a value	old_clauses.c:7:this is the operation in `first`
+99	invariant.not.preserved	uninitialized	old_clauses.c	18	57	in `first`: this loop invariant reads `p[k].x` before it is given a value	old_clauses.c:7:this is the operation in `first`
+100	invariant.not.established	invariant-entry	old_clauses.c	18	3	this loop invariant may not hold on entry
+100	invariant.not.preserved	invariant-preserved	old_clauses.c	18	3	this loop invariant may not be preserved by an iteration
+101	invariant.not.established	overflow	old_clauses.c	18	89	in `second`: signed `int` subtraction may overflow	old_clauses.c:11:this is the operation in `second`
+101	invariant.not.preserved	overflow	old_clauses.c	18	89	in `second`: signed `int` subtraction may overflow	old_clauses.c:11:this is the operation in `second`
+102	invariant.not.established	uninitialized	old_clauses.c	18	89	in `second`: this loop invariant reads the entry value of `p[k].x`, which the function's `requires` does not initialize	old_clauses.c:11:this is the operation in `second`
+102	invariant.not.preserved	uninitialized	old_clauses.c	18	89	in `second`: this loop invariant reads the entry value of `p[k].x`, which the function's `requires` does not initialize	old_clauses.c:11:this is the operation in `second`
+103	invariant.not.established	uninitialized	old_clauses.c	18	89	in `second`: this loop invariant reads the entry value of `p[k].x`, which the function's `requires` does not initialize	old_clauses.c:11:this is the operation in `second`
+103	invariant.not.preserved	uninitialized	old_clauses.c	18	89	in `second`: this loop invariant reads the entry value of `p[k].x`, which the function's `requires` does not initialize	old_clauses.c:11:this is the operation in `second`
+104	invariant.not.established	invariant-entry	old_clauses.c	18	3	this loop invariant may not hold on entry
+104	invariant.not.preserved	invariant-preserved	old_clauses.c	18	3	this loop invariant may not be preserved by an iteration
+105	invariant.not.established	overflow	old_clauses.c	19	24	signed `int` subtraction may overflow
+105	invariant.not.preserved	overflow	old_clauses.c	19	24	signed `int` subtraction may overflow
+106	termination.failed	termination	old_clauses.c	19	3	the measure of this loop may not decrease, or may not be bounded below by zero
+108	assert.failed	overflow	old_clauses.c	21	11	signed `int` addition may overflow
+110	assert.failed	permission	old_clauses.c	22	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
+111	assert.failed[insufficient.permission]	permission	old_clauses.c	22	3	an iteration of this loop ends without the permission to the member `used` of every element of `p[0..n)` that it began with
+112	assert.failed[insufficient.permission]	permission	old_clauses.c	22	3	an iteration of this loop ends without the permission to the member `used` of every element of `p[0..n)` that it began with
+113	assert.failed[insufficient.permission]	permission	old_clauses.c	22	3	an iteration of this loop ends without the permission to the member `x` of every element of `p[0..n)` that it began with
+114	assert.failed[insufficient.permission]	permission	old_clauses.c	22	3	an iteration of this loop ends without the permission to the member `x` of every element of `p[0..n)` that it began with
+115	assert.failed	permission	old_clauses.c	18	57	in `first`: this loop invariant reads the entry value of `p[k].x`, which no range of the function's `requires` owns	old_clauses.c:7:this is the operation in `first`
+116	assert.failed	permission	old_clauses.c	18	57	in `first`: this loop invariant reads `p[k].x`, which this loop does not hold	old_clauses.c:7:this is the operation in `first`
+117	assert.failed	permission	old_clauses.c	18	89	in `second`: this loop invariant reads the entry value of `p[k].x`, which no range of the function's `requires` owns	old_clauses.c:11:this is the operation in `second`
+118	assert.failed	permission	old_clauses.c	18	89	in `second`: this loop invariant reads the entry value of `p[k].x`, which no range of the function's `requires` owns	old_clauses.c:11:this is the operation in `second`
+120	assert.failed[insufficient.permission]	permission	old_clauses.c	23	1	returns without owning `p[0..n)`, which its contract promises	old_clauses.c:15:this is the postcondition
+121	assert.failed[insufficient.permission]	permission	old_clauses.c	23	1	returns without owning `p[0..n)`, which its contract promises	old_clauses.c:15:this is the postcondition
+122	assert.failed[insufficient.permission]	permission	old_clauses.c	23	1	returns without owning `p[0..n)`, which its contract promises	old_clauses.c:15:this is the postcondition
+123	assert.failed[insufficient.permission]	permission	old_clauses.c	23	1	returns without owning `p[0..n)`, which its contract promises	old_clauses.c:15:this is the postcondition
+124	assert.failed	permission	old_clauses.c	23	1	returns without owning `p[0..n)`, which its contract promises	old_clauses.c:15:this is the postcondition
+125	assert.failed	permission	old_clauses.c	23	1	returns without owning `p[0..n)`, which its contract promises	old_clauses.c:15:this is the postcondition
+126	assert.failed	permission	old_clauses.c	23	1	returns without owning `p[0..n)`, which its contract promises	old_clauses.c:15:this is the postcondition
+127	assert.failed	permission	old_clauses.c	23	1	returns without owning `p[0..n)`, which its contract promises	old_clauses.c:15:this is the postcondition
+128	assert.failed	permission	old_clauses.c	23	1	returns without owning `p[0..n)`, which its contract promises	old_clauses.c:15:this is the postcondition
+129	assert.failed	permission	old_clauses.c	23	1	returns without owning `p[0..n)`, which its contract promises	old_clauses.c:15:this is the postcondition
+135	not.wellformed	internal	old_clauses.c	13	6	internal check: well-formedness of the contract of `g (well-formedness)`
+136	not.wellformed	internal	old_clauses.c	13	6	internal check: well-formedness of the contract of `g (well-formedness)`
+137	not.wellformed	internal	old_clauses.c	13	6	internal check: well-formedness of the contract of `g (well-formedness)`

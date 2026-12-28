@@ -328,8 +328,8 @@ adds one to `a[i]`, which moves that element from the second group into the firs
 loop `i` is `n`, and the first invariant is the `ensures`. `small` keeps every element below
 100, so the addition cannot overflow.
 
-`cerastes_old` may stand in a loop invariant only in this form: on one element `a[k]`, `k` the
-quantifier's variable, read through a pointer parameter that the function never assigns or
+`cerastes_old` may stand in a loop invariant only in this form: on one element `a[k]`, or on a member of it
+(<<_facts_about_structures_in_an_array,below>>), `k` the quantifier's variable, read through a pointer parameter that the function never assigns or
 takes the address of and whose range its `requires` owns. Any other use in a loop invariant
 is rejected; to name a value on entry otherwise, copy it into a local before the loop.
 
@@ -347,6 +347,40 @@ arrays_inc_all_offbyone.c:26: error: invariant-entry: this loop invariant may no
 
 On entry no element has changed, and the invariant claims that `a[0]` is one more than its
 entry value. This version asks for `+n >= 1+`: with no element at all, the claim would hold.
+
+== Facts about structures in an array
+
+The elements of an array may be structures, and a pure function that a quantifier names may read their members. This
+loop sets the count of every item of a table to zero and leaves the values alone; its `ensures` says both:
+
+[source,c]
+----
+include::example$tutorial/arrays_items_clear.c[tag=source]
+----
+
+[source,console]
+----
+arrays_items_clear.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+Each member is a location of its own. `count_zero` speaks of the items below `i`, which the loop has written;
+`value_kept` speaks of all of them: the loop writes no `value`, and `cerastes_old(p[i].value)` is what it was on entry
+to the function. Without the second invariant the `ensures` is reported: a loop forgets what it does not state about
+every member of a type that it writes, and `count` and `value` are both `int`.
+
+A loop that also sets the value to zero breaks the second invariant, and only that one:
+
+[source,c]
+----
+include::example$tutorial/arrays_items_clear_error.c[tag=source]
+----
+
+[source,console]
+----
+arrays_items_clear_error.c:28: error: invariant-preserved: this loop invariant may not be preserved by an iteration
+----
+
+xref:memory.adoc#quantifiers-structures[Structures in an array] has the details.
 
 == An array on the heap
 
@@ -388,8 +422,8 @@ xref:memory.adoc#heap-arrays[Arrays on the heap] has the rules.
 
 == What is next
 
-A quantifier inside another is not supported yet; nor is a quantifier over an array inside a structure or over the cells of a matrix. A quantifier over the
-members of the structures in an array is on xref:memory.adoc#quantifiers-structures[Structures in an array]. An
+A quantifier inside another is not supported yet, nor is one over the cells of a matrix. A quantifier may also speak of an
+array inside a structure (`t->val`: xref:memory.adoc#quantifiers-members[An array in a structure]) and of a global array. An
 array of structures may also be a global or a member of a structure
 (xref:memory.adoc#global-arrays[Global arrays], xref:memory.adoc#array-members[Array
 members]). Arrays of scalars in

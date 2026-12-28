@@ -1190,6 +1190,153 @@ void define_const_mem_cases()
            k.trusted(g);
            k.done(g);
        });
+
+    // ---- record 0082 items 6 and 10 beside item 10 of 0078: an array member as the argument of a quantifier and of a `pure` application, under a member declared `const` ----
+    // `cerastes_forall(all, a, n)` with the body `0 <= i && i < n` implies `a[i] >= 0`
+    const auto over = [](Kit& k, const Expr* a, const Expr* count)
+    {
+        const Expr* i {k.b.bound(0, k.i32.int_type, "i", k.at())};
+        const Expr* x {k.b.forall_arg(0, 0, k.ptr(k.i32), "a", k.at())};
+        const Expr* n {k.b.forall_arg(0, 1, k.i32, "n", k.at())};
+        const Expr* in {k.land(k.ge_c(i, k.i32, "0"), k.lt(i, n))};
+        const Expr* body {k.lor(k.lnot(in), k.ge_c(k.deref(k.b.elem_addr(x, i, k.at())), k.i32, "0"))};
+        return k.b.forall(0, k.i32.int_type, body, {a, count}, "forall(all)", "all", k.at());
+    };
+    // `pure int last(const int *a, int n) requires(1 <= n && reads_range(a, n)) { return a[n - 1]; }`
+    const auto last_fn = [](Kit& k)
+    {
+        Function* h {k.fn("last", k.i32, {{"a", k.ptr(k.i32)}, {"n", k.i32}})};
+        h->pure = true;
+        k.req(h, k.land(k.ge_c(k.F(h, 1), k.i32, "1"),
+                        k.b.range_atom(AtomKind::ReadsRange, k.F(h, 0), k.F(h, 1), 0, k.at())));
+        h->pure_body = k.deref(k.b.elem_addr(k.F(h, 0), k.sub(k.F(h, 1), k.num(k.i32, "1")), k.at()));
+        k.done(h);
+        return h;
+    };
+    // `struct w { const int id; int a[3]; }`, or `{ int id; const int a[3]; }`, or (`nested`) `{ int id; const struct { int a[3]; } t; }`
+    enum class CmArr
+    {
+        Mutable,
+        ConstArray,
+        ConstStruct
+    };
+    const auto cm_arr = [](Kit& k, CmArr form)
+    {
+        if (form == CmArr::ConstStruct)
+        {
+            StructType* t {k.strukt("t", {{"a", k.prog.array_of(k.i32, 3U)}})};
+            StructType* s {k.strukt("w", {{"id", k.i32}, {"t", k.st(t)}})};
+            s->members[1U].is_const = true;
+            return s;
+        }
+        StructType* s {k.strukt("w", {{"id", k.i32}, {"a", k.prog.array_of(k.i32, 3U)}})};
+        s->members[form == CmArr::Mutable ? 0U : 1U].is_const = true;
+        return s;
+    };
+    // `base->a`, or `base->t.a`
+    const auto cm_member = [](Kit& k, const Expr* base, CmArr form)
+    {
+        const Expr* m {form == CmArr::ConstStruct ? k.mem(k.mem(base, 1), 0) : k.mem(base, 1)};
+        return k.b.text(m, "s.a");
+    };
+    // A local `struct w s = {1, {1, 1, last}};`, frozen in its members; then `check(all(s.a, 3))` (`apply`: `check(last(s.a, 3) == last)`; `loop`: the clause as a loop's invariant too)
+    const auto local_program = [=](Kit& k, int last, bool apply, bool loop)
+    {
+        const StructType* S {cm_arr(k, CmArr::Mutable)};
+        const Function* h {apply ? last_fn(k) : nullptr};
+        Function* f {k.fn("f", k.vd)};
+        Var* s {cm_local(k, f, "s", S)};
+        std::vector<const Stmt*> body {k.decl(s, nullptr), cm_set(k, k.addr(s), 0, "1")};
+        for (int j {0}; j < 3; ++j)
+        {
+            const Stmt* w {k.store(k.b.elem_addr(k.mem(k.addr(s), 1), k.num(k.i32, std::to_string(j)), k.at()),
+                                   k.num(k.i32, std::to_string(j == 2 ? last : 1)))};
+            body.push_back(j == 2 ? k.b.with_freezes(w, s) : w);
+        }
+        const auto claim = [&]()
+        {
+            return apply ? k.eq(k.b.apply(h, {cm_member(k, k.addr(s), CmArr::Mutable), k.num(k.i32, "3")},
+                                          "last(s.a, 3)", k.at()),
+                                k.num(k.i32, "1"))
+                         : over(k, cm_member(k, k.addr(s), CmArr::Mutable), k.num(k.i32, "3"));
+        };
+        if (loop)
+        {
+            Var* i {k.local(f, "i", k.i32)};
+            body.push_back(k.decl(i, k.num(k.i32, "0")));
+            const Clause user {k.cl(claim())};
+            body.push_back(k.whl(k.lt(k.v(i), k.num(k.i32, "3")),
+                                 {k.cl(k.land(k.ge_c(k.v(i), k.i32, "0"), k.le(k.v(i), k.num(k.i32, "3")))), user},
+                                 {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, k.blk({k.incS(i)})));
+            if (last != 1)
+            {
+                k.fail("invariant-entry", user.loc);
+            }
+        }
+        else
+        {
+            const Stmt* c {k.chk(claim())};
+            body.push_back(c);
+            if (last != 1)
+            {
+                k.fail("check", c->loc);
+            }
+        }
+        f->body = k.blkc(body);
+        k.done(f);
+    };
+    const auto local_case = [=](const char* name, const char* doc, int last, bool apply, bool loop)
+    {
+        lc(name, doc,
+           [=](Kit& k)
+           {
+               local_program(k, last, apply, loop);
+           });
+    };
+    local_case("const_mem_forall_local", "check all(s.a, 3) of a local whose `const` member is another one", 1, false,
+               false);
+    local_case("const_mem_forall_local_wrong", "s.a[2] is -1", -1, false, false);
+    local_case("const_mem_forall_local_loop", "the same clause as a loop invariant", 1, false, true);
+    local_case("const_mem_forall_local_loop_wrong", "s.a[2] is -1: invariant-entry", -1, false, true);
+    local_case("const_mem_apply_local", "check last(s.a, 3) == 1 of such a local", 1, true, false);
+    local_case("const_mem_apply_local_wrong", "s.a[2] is 7", 7, true, false);
+
+    // `void f(struct w *p) requires(reads(*p) && all(p->a, 3))`, or (`apply`) `requires(reads(*p) && last(p->a, 3) >= 0)`
+    const auto refused = [=](const char* name, CmArr form, bool apply, const char* text)
+    {
+        rc(name, text,
+           [=](Kit& k)
+           {
+               const StructType* S {cm_arr(k, form)};
+               const Function* h {apply ? last_fn(k) : nullptr};
+               Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(S))}})};
+               const Expr* a {cm_member(k, k.F(f, 0), form)};
+               const Expr* q {apply ? k.ge_c(k.b.apply(h, {a, k.num(k.i32, "3")}, "last(p->a, 3)", k.at()), k.i32, "0")
+                                    : over(k, a, k.num(k.i32, "3"))};
+               k.req(f, k.land(k.b.atom(AtomKind::Reads, k.b.text(k.F(f, 0), "p"), 0, k.at()), q));
+               f->body = k.blk({});
+               k.done(f);
+           });
+    };
+    const char* const member_text {"an array member as the argument of a quantifier that is not taken here"};
+    refused("const_mem_rej_forall_const_array", CmArr::ConstArray, false, member_text);
+    refused("const_mem_rej_forall_const_struct", CmArr::ConstStruct, false, member_text);
+    refused("const_mem_rej_apply_const_array", CmArr::ConstArray, true,
+            "a pointer to an array is the type of a row parameter");
+    refused("const_mem_rej_apply_const_struct", CmArr::ConstStruct, true,
+            "a pointer to an array is the type of a row parameter");
+    // a whole-frozen local is no root (a global structure that is `const` neither: `fqa_rej_const_global`)
+    rc("const_mem_rej_forall_frozen_local", member_text,
+       [=](Kit& k)
+       {
+           const StructType* S {k.strukt("w", {{"id", k.i32}, {"a", k.prog.array_of(k.i32, 3U)}})};
+           Function* f {k.fn("f", k.vd)};
+           Var* s {k.scell(f, "s", S)};
+           f->mark_frozen(s);
+           const Stmt* d {k.b.with_freezes(k.decl(s, nullptr), s)};
+           f->body = k.blkc({d, k.chk(over(k, cm_member(k, k.addr(s), CmArr::Mutable), k.num(k.i32, "3")))});
+           k.done(f);
+       });
 }
 
 } // namespace
