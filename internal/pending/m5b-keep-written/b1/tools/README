@@ -1,0 +1,7 @@
+Half B, session b1's tools (from S15's session 2 and the pin move's; every path points at build/m5b-keep-written/b1, the slice cerastes-kwb.slice, refs refs/tmp/kwb1-*: re-point them).
+memrun, watchdog.sh, unit.sh, mkwt.sh, snap.sh, static-stages.sh    as in internal/pending/s15/s2/tools/README
+step0.sh <base|tip> <stage>..., s0.py, cmp0.py, classify.py, isolate.py, probes_cmp.py    Step 0's comparison of two builds (regeneration with exit status and output, refusal texts, listing, readings, probes).
+    s0.py's stage for the two readings left out `-E` and compared empty output: use ../step0/readings_e.py for that stage.
+proof.sh <frozen name> <jobs>, compare.py <dir>    the proof of one build against a baseline (self-test files, regeneration, refusals in raw text). It does not keep the exit status and output of the verified runs: s0.py's stage `vpr` does.
+save-handback.py <agent id> <file>    an agent's last report from its transcript (set the directory of the session's tasks first).
+flips.py    the nine files of question 2024 on several builds.
