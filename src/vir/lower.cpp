@@ -1028,6 +1028,7 @@ public:
         check_function_cycles();
         alloc_methods();
         program_start_method();
+        const_leaf_words();
         check_poison();
         LowerResult r;
         r.program = std::move(out_);
@@ -1037,6 +1038,63 @@ public:
     }
 
 private:
+    // Record 0078 item 13, "The nets": the lint reads which leaves of a structure type are `const` from the type's entry, written from the member's declaration and never from an amount the
+    // lowering states.  One word per structure type with such a leaf, `<type>=<path>:<suffix>,...` (the grammar of `cerastes:struct-leaves`: the object view, an array member one leaf, its
+    // element cell's suffix, or the element structure's name), before every other word on the head line of the type's allocation and of each method whose witness names the type.  A program
+    // without such a type changes by no byte
+    void const_leaf_words()
+    {
+        std::vector<std::pair<std::string, std::string>> words; // the type's name, its word
+        for (const StructType& st : prog_.structs())
+        {
+            std::string leaves;
+            for (const StructLeaf& l : struct_object_leaves(st))
+            {
+                if (!l.is_const)
+                {
+                    continue;
+                }
+                Type t {l.array ? l.element : l.type};
+                while (t.is_array() && t.element != nullptr)
+                {
+                    t = *t.element;
+                }
+                std::string path;
+                for (const int k : l.path)
+                {
+                    path += (path.empty() ? "" : "_") + std::to_string(k);
+                }
+                leaves += (leaves.empty() ? "" : ",") + path + ":" +
+                          (t.is_struct() ? struct_suffix(*t.struct_type) : cell_suffix(t));
+            }
+            if (!leaves.empty())
+            {
+                words.emplace_back(struct_suffix(st), struct_suffix(st) + "=" + leaves);
+            }
+        }
+        if (words.empty())
+        {
+            return;
+        }
+        for (low::LMethod& m : out_.methods)
+        {
+            std::string add;
+            for (const auto& [name, word] : words)
+            {
+                // a witness entry `<ref>=<type>` ends a word of the head line
+                const std::string entry {"=" + name};
+                const std::string head {m.head_comment + " "};
+                if (m.name == "alloc_" + name || head.find(entry + " ") != std::string::npos)
+                {
+                    add += " " + word;
+                }
+            }
+            if (!add.empty())
+            {
+                m.head_comment = "cerastes:const-leaves" + add + (m.head_comment.empty() ? "" : " ") + m.head_comment;
+            }
+        }
+    }
     // Decision 0044 item 2: a struct value (LV::leaves) that reached a consumer other than item 2's carries the poison variable into the output; no Viper may
     // mention it (an internal error, exit 3, never a silent truncation).
     static bool poison_in(const E& e)
@@ -1157,6 +1215,8 @@ private:
         std::vector<int> path;
         std::string text; // `s.a`, `p->a`
         std::string rel;  // `a`, `t.a`
+        // record 0078 item 10: the member lies under a `const` member of the structure the walk began at (StructLeaf::is_const)
+        bool is_const {false};
     };
     // One of the trusted array methods (decision 0059 item 3): the element type, and whether it is the fill `zero_arr_<t>` rather than `alloc_arr_<t>`.
     struct ArrayAlloc
@@ -2152,6 +2212,25 @@ private:
         {
             m.trusted_reason += " (a read-only block holds its values at write / 2: record 0075 item 11)";
         }
+        // record 0078 item 10: the rows below give a `const` leaf of a global structure the const share (only such a program's text says so)
+        const bool const_members {std::any_of(prog_.globals().begin(), prog_.globals().end(),
+                                              [&](const Global& g)
+                                              {
+                                                  if (g.read_only || !g.type.is_struct())
+                                                  {
+                                                      return false;
+                                                  }
+                                                  const std::vector<StructLeaf> ls {object_leaves(*g.type.struct_type)};
+                                                  return std::any_of(ls.begin(), ls.end(),
+                                                                     [](const StructLeaf& l)
+                                                                     {
+                                                                         return l.is_const;
+                                                                     });
+                                              })};
+        if (const_members)
+        {
+            m.trusted_reason += " (a `const` member at the const share, write / 2: record 0078 item 10)";
+        }
         if (argv_entry != nullptr)
         {
             m.trusted_reason +=
@@ -2242,8 +2321,11 @@ private:
                     const E cell {chain_ref(recv, ls[i].path)};
                     const Type& lt {ls[i].type};
                     const std::string lsfx {use_cell_type(lt)};
-                    E leaf {low::and_(low::and_(low::acc(cell, "v_" + lsfx), low::acc(cell, "d_" + lsfx)),
-                                      cell_flag(cell, lt))};
+                    // record 0078 item 10: a `const` leaf of a structure that is not itself `const` starts at the const share; no other place creates permission of the cell
+                    const E given {owns_share(ls[i].is_const)};
+                    E leaf {
+                        low::and_(low::and_(acc_share(cell, "v_" + lsfx, given), acc_share(cell, "d_" + lsfx, given)),
+                                  cell_flag(cell, lt))};
                     const GlobalLeaf dflt;
                     const GlobalLeaf& gl {i < g.leaves.size() ? g.leaves[i] : dflt};
                     switch (gl.kind)
@@ -2279,7 +2361,8 @@ private:
                     const GlobalLeaf& gl {li < g.leaves.size() ? g.leaves[li] : dflt};
                     array_leaf_start_rows(g,
                                           ArrLeaf {chain_ref(recv, ls[li].path), ls[li].element, ls[li].count,
-                                                   ls[li].path, g.c_name + "." + ls[li].text, ls[li].text},
+                                                   ls[li].path, g.c_name + "." + ls[li].text, ls[li].text,
+                                                   ls[li].is_const},
                                           gl, m, clause);
                 }
                 continue;
@@ -2400,6 +2483,10 @@ private:
     {
         if (g.type.element->is_struct())
         {
+            if (refuse_const_elements(*g.type.element, false, g.loc))
+            {
+                return;
+            }
             agg_array_start_rows(global_block(g.id), *g.type.element, g.type.count, g.elems, g.rest, g.loc,
                                  "`" + g.c_name + "`", true, m, clause);
             return;
@@ -2426,21 +2513,27 @@ private:
                 g.loc, "an array leaf of a struct global whose first slot is not a member block reached program_start");
             return;
         }
+        // record 0078 item 10: a `const` array member starts at the const share, whole
+        const E given {owns_share(al.is_const)};
         if (al.element.is_struct())
         {
+            if (refuse_const_elements(al.element, al.is_const, g.loc))
+            {
+                return;
+            }
             agg_array_start_rows(blk, al.element, al.count, gl.elems, gl.rest, gl.loc.known() ? gl.loc : g.loc,
-                                 "`" + al.text + "`", false, m, clause);
+                                 "`" + al.text + "`", false, m, clause, given);
             return;
         }
         if (is_row(al.element))
         {
             // decision 0064 item 9 (Part E, slice 3b): a matrix member of a struct global has the row group of a matrix global (3a's), over the member block term, no liveness cell
             matrix_start_rows(blk, al.element, al.count, gl.elems, gl.rest, gl.loc.known() ? gl.loc : g.loc,
-                              "`" + al.text + "`", false, m, clause);
+                              "`" + al.text + "`", false, m, clause, given);
             return;
         }
         array_start_rows(blk, al.element, al.count, gl.elems, gl.rest, gl.loc.known() ? gl.loc : g.loc,
-                         "`" + al.text + "`", false, m, clause);
+                         "`" + al.text + "`", false, m, clause, given);
     }
     // The row group of an array of STRUCTURES in `program_start` (decision 0064 item 9, Part C2), each row its own `ensures`, in this order: per leaf path of the element the two
     // quantified permissions and the flags (each over the leaf's receiver `loc(member(loc(<blk>, k), j), 0)` as its trigger); then the values, known: one conjunct per leaf of each
@@ -2978,6 +3071,12 @@ private:
         bool live {true};
         std::vector<int> mpath;
         std::vector<std::pair<Type, E>> slots;
+        // record 0078 item 10: a place of a `const` leaf of its structure (Cell::is_const)
+        bool is_const {false};
+        // a parameter's or a global's place whose cell an `owns` holds (not only a `reads`)
+        bool owned {false};
+        // the value may be gone over the loop (LoopWrites::unsaid): no row keeps it
+        bool unsaid {false};
         // Record 0082 item 4: the structure `lroot` points to, where this place is the cell of an atom of a parameter or a global structure: `mpath` is then the leaf path of the element at `lroot`,
         // and the place frames a read of that leaf under a quantifier's binder.  Null for every other place, which frames no such read
         const StructType* elem_st {nullptr};
@@ -3314,6 +3413,8 @@ private:
         std::string text; // `x`, `t.y`
         // decision 0064 item 13 (Part E, slice 1): 0 for a cell leaf; for the leaf of a ROW element (row_leaf) the number of cells of the row, whose receiver then has a second index step
         unsigned long long count {0U};
+        // record 0078 item 10: a `const` leaf of the element (StructLeaf::is_const), or of an array part of a `const` member (part_leaves)
+        bool is_const {false};
     };
     std::vector<ElemLeaf> elem_leaves(const Type& element)
     {
@@ -3334,7 +3435,7 @@ private:
                     "an array of structures whose element holds an array member reached a walk that has no leaf for it (decision 0064 items 2 and 13: check.cpp refuses the form earlier)");
                 continue;
             }
-            out.push_back(ElemLeaf {l.path, l.type, l.text});
+            out.push_back(ElemLeaf {l.path, l.type, l.text, 0U, l.is_const});
         }
         return out;
     }
@@ -3357,7 +3458,7 @@ private:
             {
                 if (!l.element.is_struct() && !l.element.is_array())
                 {
-                    out.push_back(ElemLeaf {l.path, l.element, l.text, l.count});
+                    out.push_back(ElemLeaf {l.path, l.element, l.text, l.count, l.is_const});
                     continue;
                 }
                 internal_error(
@@ -3365,7 +3466,7 @@ private:
                     "an array of structures whose element holds an array member of structures or arrays reached lowering (decision 0064 item 2: not built yet; check.cpp refuses the form earlier)");
                 continue;
             }
-            out.push_back(ElemLeaf {l.path, l.type, l.text, 0U});
+            out.push_back(ElemLeaf {l.path, l.type, l.text, 0U, l.is_const});
         }
         return out;
     }
@@ -3507,7 +3608,8 @@ private:
     {
         std::vector<int> path; // the member path of the matrix member inside the element
         MatLeaf mat;
-        std::string text; // the member's spelling, `m`
+        std::string text;      // the member's spelling, `m`
+        bool is_const {false}; // record 0078 item 10, as ElemLeaf's
     };
     struct ElemEntry
     {
@@ -3531,15 +3633,16 @@ private:
             {
                 if (!l.element.is_struct() && !l.element.is_array())
                 {
-                    out.push_back(ElemEntry {false, ElemLeaf {l.path, l.element, l.text, l.count}, ElemMat {}});
+                    out.push_back(
+                        ElemEntry {false, ElemLeaf {l.path, l.element, l.text, l.count, l.is_const}, ElemMat {}});
                     continue;
                 }
                 if (l.aggregate_element && is_row(l.element) && l.count != 0U)
                 {
                     // a matrix member: `l.element` is its row, `l.count` its number of rows
-                    out.push_back(
-                        ElemEntry {true, ElemLeaf {},
-                                   ElemMat {l.path, MatLeaf {*l.element.element, l.count, l.element.count}, l.text}});
+                    out.push_back(ElemEntry {
+                        true, ElemLeaf {},
+                        ElemMat {l.path, MatLeaf {*l.element.element, l.count, l.element.count}, l.text, l.is_const}});
                     continue;
                 }
                 internal_error(
@@ -3547,7 +3650,7 @@ private:
                     "an array of structures whose element holds an array member that is neither an array of scalars nor a matrix of scalars reached lowering (decision 0064 item 13: three dimensions, shape (ii))");
                 continue;
             }
-            out.push_back(ElemEntry {false, ElemLeaf {l.path, l.type, l.text, 0U}, ElemMat {}});
+            out.push_back(ElemEntry {false, ElemLeaf {l.path, l.type, l.text, 0U, l.is_const}, ElemMat {}});
         }
         return out;
     }
@@ -3619,6 +3722,7 @@ private:
         unsigned long long count2 {0U};
         // the member path of the leaf's FIRST CELL: `path` itself, and for a matrix's leaf the path of its first row's first cell (`{0, 0}`: `path` names the first row's slot, no cell)
         std::vector<int> first;
+        bool is_const {false}; // record 0078 item 10, as ElemLeaf's
     };
     std::vector<RLeaf> range_rleaves(const Type& t)
     {
@@ -3631,7 +3735,7 @@ private:
         }
         for (const ElemLeaf& l : range_leaves(t))
         {
-            out.push_back(RLeaf {l.path, l.type, l.text, l.count, 0U, l.path});
+            out.push_back(RLeaf {l.path, l.type, l.text, l.count, 0U, l.path, l.is_const});
         }
         return out;
     }
@@ -4270,6 +4374,7 @@ private:
         std::string text;
         std::vector<int> path; // from the struct slot the cells were taken from
         std::string rel;       // its spelling from that slot: `x`, `t.x` (empty for a scalar place's own cell)
+        bool is_const {false}; // record 0078 item 10: a `const` leaf of the structure at `slot` (StructLeaf::is_const)
     };
     // The leaf cells of the struct object at `slot` of type `st`, in declaration order, depth first; `root_text` and `arrow` as struct_leaves (the guarded `leaves_of`: an array-typed leaf is an internal error, decision 0063 item 4).
     std::vector<Cell> leaf_cells(const E& slot, const StructType& st, const std::string& root_text, bool arrow)
@@ -4279,7 +4384,7 @@ private:
         size_t i {0U};
         for (StructLeaf& l : leaves_of(st, root_text, arrow))
         {
-            out.push_back(Cell {chain_ref(slot, l.path), l.type, std::move(l.text), l.path, rels[i].text});
+            out.push_back(Cell {chain_ref(slot, l.path), l.type, std::move(l.text), l.path, rels[i].text, l.is_const});
             ++i;
         }
         return out;
@@ -4295,8 +4400,8 @@ private:
         {
             if (!named[i].array)
             {
-                out.push_back(
-                    Cell {chain_ref(slot, named[i].path), named[i].type, named[i].text, named[i].path, rels[i].text});
+                out.push_back(Cell {chain_ref(slot, named[i].path), named[i].type, named[i].text, named[i].path,
+                                    rels[i].text, named[i].is_const});
             }
         }
         return out;
@@ -4315,7 +4420,7 @@ private:
             if (named[i].array)
             {
                 out.push_back(ArrLeaf {chain_ref(slot, named[i].path), named[i].element, named[i].count, named[i].path,
-                                       named[i].text, rels[i].text});
+                                       named[i].text, rels[i].text, named[i].is_const});
             }
         }
         return out;
@@ -6283,6 +6388,28 @@ private:
     {
         return x != nullptr && fn_.frozen.count(x) != 0U;
     }
+    // Record 0078 items 2 and 10: the amount that an object of automatic storage holds of a leaf where it stands (null: `write`).  Behind its freeze it is the const share; a members-only
+    // freeze (`Var::frozen_members`) gave up its `const` leaves alone
+    E local_share(const Var* x, bool is_const) const
+    {
+        return frozen_here(x) && (!x->frozen_members || is_const) ? const_share() : E();
+    }
+    // Record 0078 item 10, "Whole-object atoms": the amount that an `owns` atom states, and a caller's and a return's row ask, of a leaf of its place (null: `write`)
+    static E owns_share(bool is_const)
+    {
+        return is_const ? const_share() : E();
+    }
+    // Record 0078 item 10: an array of structures with a `const` leaf that is not itself `const` is refused where it is declared or named; a walk that would give it an amount stops here
+    bool refuse_const_elements(const Type& element, bool whole_const, const SrcLoc& at)
+    {
+        if (whole_const || !has_const_leaf(element))
+        {
+            return false;
+        }
+        internal_error(at, "an array of structures with a `const` member that is not itself `const` reached lowering "
+                           "(record 0078 item 10)");
+        return true;
+    }
     // `acc(recv.field)`, or `acc(recv.field, share)` for a share that is not null
     static E acc_share(const E& recv, const std::string& field, const E& share)
     {
@@ -6293,14 +6420,35 @@ private:
     // one before lowering (record 0075 item 11), and a string literal keeps its own text
     std::string const_object_of(const Expr* a) const
     {
+        // record 0078 item 10: of a local whose `const` members alone are frozen, an address through one of them names the member; any other address of it names no `const` object
+        const Expr* member {nullptr};
+        bool through_const {false};
         while (a != nullptr && (a->kind == Expr::Kind::ReportAt || a->kind == Expr::Kind::ElemAddr ||
                                 a->kind == Expr::Kind::MemberAddr))
         {
+            if (a->kind == Expr::Kind::MemberAddr)
+            {
+                member = member != nullptr ? member : a;
+                const Type& pt {a->a->type};
+                if (pt.is_ptr() && pt.pointee != nullptr && pt.pointee->is_struct() && a->index >= 0 &&
+                    static_cast<size_t>(a->index) < pt.pointee->struct_type->members.size())
+                {
+                    through_const =
+                        through_const || pt.pointee->struct_type->members[static_cast<size_t>(a->index)].is_const;
+                }
+            }
             a = a->a;
         }
         if (a != nullptr && a->kind == Expr::Kind::AddrOf && frozen_here(a->var))
         {
-            return a->var->name;
+            if (!a->var->frozen_members)
+            {
+                return a->var->name;
+            }
+            if (through_const && member->c_text.size() > 1U && member->c_text[0U] == '&')
+            {
+                return member->c_text.substr(1U);
+            }
         }
         return std::string();
     }
@@ -6376,7 +6524,8 @@ private:
     {
         const E r {low::var(var_name(x))};
         const E share {const_share()};
-        const std::string object {"the `const` object `" + x.name + "`"};
+        const std::string object {x.frozen_members ? "the `const` members of `" + x.name + "`"
+                                                   : "the `const` object `" + x.name + "`"};
         std::vector<E> halves; // one `exhale` for each cell leaf, after every row
         std::vector<low::LStmt>
             calls; // one call of `fz_arr_<t>` or `fz_sarr_<E>` for each array leaf, after the `exhale`s
@@ -6452,6 +6601,14 @@ private:
             const std::string sfx {cell_suffix(t)};
             halves.push_back(low::and_(low::acc(recv, "v_" + sfx, share), low::acc(recv, "d_" + sfx, share)));
         };
+        // record 0078 item 10: a members-only freeze is a structure's
+        if (x.frozen_members && (!x.type.is_struct() || !has_const_leaf(x.type)))
+        {
+            internal_error(
+                x.loc, "a freeze of the `const` members of '" + x.name +
+                           "', which is no structure with a `const` member, reached lowering (record 0078 item 10)");
+            return;
+        }
         if (x.type.is_array())
         {
             // record 0078 item 7: no freeze gives up an array of matrices, or of structures with a matrix member (positive: the elements a freeze takes)
@@ -6470,7 +6627,7 @@ private:
             // record 0078 item 7: no freeze gives up a three-dimensional member (the guard stands in front of the walk of the leaves)
             for (const StructLeaf& l : struct_object_leaves(*x.type.struct_type))
             {
-                if (l.array && l.element.is_array() && !is_row(l.element))
+                if (l.array && l.element.is_array() && !is_row(l.element) && (!x.frozen_members || l.is_const))
                 {
                     internal_error(
                         x.loc,
@@ -6480,7 +6637,19 @@ private:
                 }
             }
             // each array member's first slot is bound to a local first (the rows over an array are over a variable: decision 0063 item 15), before the run of rows
-            const std::vector<ArrLeaf> members {leaf_arrays(r, *x.type.struct_type, x.name, false)};
+            // (record 0078 item 10: a members-only freeze gives up the `const` members alone, so only they are bound and walked)
+            std::vector<ArrLeaf> members;
+            for (const ArrLeaf& al : leaf_arrays(r, *x.type.struct_type, x.name, false))
+            {
+                if (refuse_const_elements(al.element, al.is_const || (x.frozen && !x.frozen_members), x.loc))
+                {
+                    return;
+                }
+                if (!x.frozen_members || al.is_const)
+                {
+                    members.push_back(al);
+                }
+            }
             std::vector<E> firsts;
             for (const ArrLeaf& al : members)
             {
@@ -6499,7 +6668,10 @@ private:
             }
             for (const Cell& c : obj_cells(r, *x.type.struct_type, x.name, false))
             {
-                cell_rows(c.recv, c.type, "`" + c.text + "` of " + object);
+                if (!x.frozen_members || c.is_const)
+                {
+                    cell_rows(c.recv, c.type, "`" + c.text + "` of " + object);
+                }
             }
             for (size_t i {0U}; i < members.size(); ++i)
             {
@@ -6832,6 +7004,10 @@ private:
         const E r {low::var(var_name(x))};
         // record 0078 item 2: a frozen array's rows and `exhale`s at the const share (null: whole, the text of before)
         const E share {frozen_here(&x) ? const_share() : nullptr};
+        if (x.type.element != nullptr && refuse_const_elements(*x.type.element, x.frozen && !x.frozen_members, at))
+        {
+            return;
+        }
         if (share != nullptr && (x.type.element == nullptr || !freezable_element(*x.type.element)))
         {
             // record 0078 item 2: no freeze of such an array is lowered, so no exit states a share for one
@@ -6982,27 +7158,34 @@ private:
             const E share {frozen_here(&x) ? const_share() : nullptr};
             if (x.type.is_struct())
             {
+                // record 0078 item 10: each leaf at its own amount (a members-only freeze gave up the `const` leaves alone)
                 E gone;
                 std::vector<E> gone_arrays;
                 for (const Cell& c : obj_cells(r, *x.type.struct_type, x.name, false))
                 {
-                    emit_assert(out, may_write(c.recv, c.type, false, share),
+                    const E held {local_share(&x, c.is_const)};
+                    emit_assert(out, may_write(c.recv, c.type, false, held),
                                 meta("lifetime", at,
                                      "the address of " + object_phrase(x, c.text) +
                                          " may still be in use when its lifetime ends"));
-                    gone = low::and_(gone, low::and_(acc_share(c.recv, "v_" + cell_suffix(c.type), share),
-                                                     acc_share(c.recv, "d_" + cell_suffix(c.type), share)));
+                    gone = low::and_(gone, low::and_(acc_share(c.recv, "v_" + cell_suffix(c.type), held),
+                                                     acc_share(c.recv, "d_" + cell_suffix(c.type), held)));
                 }
                 // decision 0063 item 6: per array leaf, e1a's rows over the leaf's bound local (assigned once, `loc(member(X, k), 0)`): the two marked rows (`lifetime`), then its two
                 // quantified permissions join the one `exhale`
                 for (const ArrLeaf& al : leaf_arrays(r, *x.type.struct_type, x.name, false))
                 {
+                    if (refuse_const_elements(al.element, al.is_const || (x.frozen && !x.frozen_members), at))
+                    {
+                        continue;
+                    }
+                    const E held {local_share(&x, al.is_const)};
                     const std::string bt {new_temp(low::LType::Ref)};
                     assign(out, bt, al.first);
                     const E tr {low::var(bt)};
                     const std::string amsg {"the address of an element of " + object_phrase(x, al.text) +
                                             " may still be in use when its lifetime ends"};
-                    if (share != nullptr && !freezable_element(al.element))
+                    if (held != nullptr && !freezable_element(al.element))
                     {
                         internal_error(
                             at, "the exit of the frozen structure '" + x.name +
@@ -7017,11 +7200,11 @@ private:
                         const std::string lsfx {use_cell_type(rl.type)};
                         for (const char* f : {"v_", "d_"})
                         {
-                            const E perm {row_perm(tr, 0, al.count, rl.count, f + lsfx, share)};
+                            const E perm {row_perm(tr, 0, al.count, rl.count, f + lsfx, held)};
                             emit_marked_row(out, perm, meta("lifetime", at, amsg));
                             gone_arrays.push_back(perm);
                         }
-                        if (share != nullptr)
+                        if (held != nullptr)
                         {
                             exit_leaf_share_row(out, tr, al.count, rl, "v_" + lsfx, al.text, at);
                         }
@@ -7037,12 +7220,12 @@ private:
                             const std::string lsfx {use_cell_type(el.type)};
                             for (const char* f : {"v_", "d_"})
                             {
-                                const E perm {elem_leaf_perm(tr, 0, al.count, el, f + lsfx, share)};
+                                const E perm {elem_leaf_perm(tr, 0, al.count, el, f + lsfx, held)};
                                 emit_marked_row(out, perm, meta("lifetime", at, amsg));
                                 gone_arrays.push_back(perm);
                             }
                         }
-                        if (share != nullptr)
+                        if (held != nullptr)
                         {
                             for (const ElemLeaf& el : leaves)
                             {
@@ -7054,13 +7237,13 @@ private:
                     const std::string asfx {use_cell_type(al.element)};
                     const E lo {low::int_lit("0")};
                     const E hi {low::int_lit(std::to_string(al.count))};
-                    const E vall {range_perm(tr, lo, hi, "v_" + asfx, share)};
-                    const E dall {range_perm(tr, lo, hi, "d_" + asfx, share)};
+                    const E vall {range_perm(tr, lo, hi, "v_" + asfx, held)};
+                    const E dall {range_perm(tr, lo, hi, "d_" + asfx, held)};
                     emit_marked_row(out, vall, meta("lifetime", at, amsg));
                     emit_marked_row(out, dall, meta("lifetime", at, amsg));
-                    if (share != nullptr)
+                    if (held != nullptr)
                     {
-                        exit_share_row(out, tr, "v_" + asfx, share, al.text, at);
+                        exit_share_row(out, tr, "v_" + asfx, held, al.text, at);
                     }
                     gone_arrays.push_back(vall);
                     gone_arrays.push_back(dall);
@@ -13520,6 +13703,126 @@ private:
                 ,
                 env));
     }
+    // The fields of the cells of the leaf `l` of a structure, added to `out`
+    void leaf_fields(const StructLeaf& l, std::set<std::string>& out)
+    {
+        if (l.aggregate_element && is_row(l.element))
+        {
+            out.insert(cell_suffix(row_leaf(l.element).type)); // a matrix member: the field of its row's cell
+            return;
+        }
+        if (l.aggregate_element)
+        {
+            // decision 0064 item 4 (Part C2): one field per leaf of the member's element structure
+            for (const ElemLeaf& el : elem_leaves_ext(l.element))
+            {
+                out.insert(cell_suffix(el.type));
+            }
+            return;
+        }
+        out.insert(elem_cell_suffix(l.array ? l.element : l.type));
+    }
+
+    // Whether `e` is the read of the scalar leaf `path` of the object `base` points to, `(&base->m..)->n`.  `base`: member steps over a formal or a global, no load on the way
+    static bool reads_leaf(const Expr* e, const Expr* base, const std::vector<int>& path)
+    {
+        if (e == nullptr || e->kind != Expr::Kind::Deref)
+        {
+            return false;
+        }
+        const Expr* root {member_root(base, nullptr)};
+        if (root == nullptr || (root->kind != Expr::Kind::Formal && root->kind != Expr::Kind::GlobalAddr))
+        {
+            return false;
+        }
+        std::vector<int> rest {path};
+        const Expr* at {e->a};
+        while (!rest.empty() && at != nullptr && at->kind == Expr::Kind::MemberAddr && at->index == rest.back())
+        {
+            rest.pop_back();
+            at = at->a;
+        }
+        return rest.empty() && same_site_tree(at, base);
+    }
+
+    // `e` without the conversions between a comparison and a condition
+    static const Expr* bare_condition(const Expr* e)
+    {
+        while (e != nullptr &&
+               (e->kind == Expr::Kind::ToBool || e->kind == Expr::Kind::BoolToInt || e->kind == Expr::Kind::ReportAt))
+        {
+            e = e->a;
+        }
+        return e;
+    }
+
+    // Whether a top-level conjunct of `e` says `L == cerastes_old(L)` (either side first) for the leaf `path` at `base`
+    static bool says_kept(const Expr* e, const Expr* base, const std::vector<int>& path)
+    {
+        e = bare_condition(e);
+        if (e == nullptr || e->kind != Expr::Kind::Binary)
+        {
+            return false;
+        }
+        if (e->bop == BinaryOp::LAnd)
+        {
+            return says_kept(e->a, base, path) || says_kept(e->b, base, path);
+        }
+        if (e->bop != BinaryOp::Eq)
+        {
+            return false;
+        }
+        const Expr* x {e->a};
+        const Expr* y {e->b};
+        // (not ToBool: `(bool)L == (bool)cerastes_old(L)` keeps the truth value alone)
+        while (x != nullptr && y != nullptr && x->kind == y->kind && x->type == y->type &&
+               (x->kind == Expr::Kind::Convert || x->kind == Expr::Kind::BoolToInt || x->kind == Expr::Kind::ReportAt))
+        {
+            x = x->a;
+            y = y->a;
+        }
+        if (x == nullptr || y == nullptr)
+        {
+            return false;
+        }
+        if (x->kind == Expr::Kind::Old)
+        {
+            std::swap(x, y);
+        }
+        return y->kind == Expr::Kind::Old && reads_leaf(x, base, path) && reads_leaf(y->a, base, path);
+    }
+
+    // Record 0078 item 10: the fields of the `const` leaves that a call of `callee` may take whole and leaves unsaid, added to `out`.  A holder of the const share gives all of it to an `owns`
+    // atom over a structure, so what an `ensures` does not say of the leaf is gone; only a scalar leaf of which a conjunct says `L == cerastes_old(L)` is left out
+    void unsaid_const_fields(const Function& callee, std::set<std::string>& out)
+    {
+        for (const AtomSite& site : atoms_of(callee).sites)
+        {
+            if (site.in_ensures || site.atom->atom != AtomKind::Owns || !site_takes_cell(site) ||
+                !site_pointee(site).is_struct())
+            {
+                continue;
+            }
+            for (const StructLeaf& l : object_leaves(*site_pointee(site).struct_type))
+            {
+                if (!l.is_const)
+                {
+                    continue;
+                }
+                if (!l.array && site.atom->a != nullptr &&
+                    std::any_of(callee.ensures_.begin(), callee.ensures_.end(),
+                                [&](const Clause& c)
+                                {
+                                    return says_kept(c.expr, site.atom->a, l.path);
+                                }))
+                {
+                    continue;
+                }
+                leaf_fields(l, out);
+            }
+        }
+    }
+
     // The VIR field (its Viper suffix) of every cell of a site, without an environment: what `owns` and `reads` atoms are matched on (decision 0043 item 9, N2).
     std::set<std::string> site_fields(const AtomSite& s)
     {
@@ -13569,21 +13872,7 @@ private:
         {
             for (const StructLeaf& l : object_leaves(*t.struct_type))
             {
-                if (l.aggregate_element && is_row(l.element))
-                {
-                    out.insert(cell_suffix(row_leaf(l.element).type)); // a matrix member: the field of its row's cell
-                    continue;
-                }
-                if (l.aggregate_element)
-                {
-                    // decision 0064 item 4 (Part C2): one field per leaf of the member's element structure
-                    for (const ElemLeaf& el : elem_leaves_ext(l.element))
-                    {
-                        out.insert(cell_suffix(el.type));
-                    }
-                    continue;
-                }
-                out.insert(elem_cell_suffix(l.array ? l.element : l.type));
+                leaf_fields(l, out);
             }
         }
         return out;
@@ -13605,7 +13894,9 @@ private:
     // overlap by leaf cell and field, never by the atoms' pointee types): the two addresses when both atoms name objects of one type (equal slots are the only way two such
     // objects share a leaf; the member axioms make a leaf's chain injective), else every pair of cells of one field.  Never fewer pairs than needed: a missed pair costs
     // Silicon's own error, but an assumed distinctness fact would be unsound.
-    std::vector<std::pair<E, E>> overlap_pairs(const AtomSite& a, const E& pa, const AtomSite& b, const E& pb)
+    // `consts`, where given: for each pair, whether the cell of each side is a `const` leaf of its place (record 0078 item 10); for two objects compared by their roots, whether every leaf is
+    std::vector<std::pair<E, E>> overlap_pairs(const AtomSite& a, const E& pa, const AtomSite& b, const E& pb,
+                                               std::vector<std::pair<bool, bool>>* consts = nullptr)
     {
         const Type& ta {site_pointee(a)};
         const Type& tb {site_pointee(b)};
@@ -13619,6 +13910,7 @@ private:
                 const std::vector<StructLeaf> ls {object_leaves(*ta.struct_type)};
                 E fa {chain_ref(pa, ls.front().path)};
                 E fb {chain_ref(pb, ls.front().path)};
+                bool first_const {ls.front().is_const};
                 if (ls.front().aggregate_element)
                 {
                     // decision 0064 item 7 (Part C2): the first leaf is a member array of structures: its first slot is a structure slot, no cell; the first CELL is the first leaf of its
@@ -13631,9 +13923,27 @@ private:
                     {
                         fa = chain_ref(fa, el.front().path);
                         fb = chain_ref(fb, el.front().path);
+                        first_const = first_const || el.front().is_const;
                     }
                 }
+                if (consts != nullptr)
+                {
+                    consts->emplace_back(first_const, first_const);
+                }
                 return {{fa, fb}};
+            }
+            if (consts != nullptr)
+            {
+                // the two roots differ as soon as one cell's amounts do not fit
+                bool all_const {ta.is_struct() && ta.struct_type != nullptr};
+                if (all_const)
+                {
+                    for (const StructLeaf& l : object_leaves(*ta.struct_type))
+                    {
+                        all_const = all_const && l.is_const;
+                    }
+                }
+                consts->emplace_back(all_const, all_const);
             }
             return {{pa, pb}};
         }
@@ -13645,6 +13955,10 @@ private:
                 if (cell_suffix(x.type) == cell_suffix(y.type))
                 {
                     out.emplace_back(x.recv, y.recv);
+                    if (consts != nullptr)
+                    {
+                        consts->emplace_back(x.is_const, y.is_const);
+                    }
                 }
             }
         }
@@ -13660,7 +13974,12 @@ private:
     {
         if (l.element.is_struct())
         {
-            return elem_leaves_ext(l.element);
+            std::vector<ElemLeaf> out {elem_leaves_ext(l.element)};
+            for (ElemLeaf& el : out)
+            {
+                el.is_const = el.is_const || l.is_const;
+            }
+            return out;
         }
         if (is_row(l.element))
         {
@@ -13671,19 +13990,22 @@ private:
                 "a matrix member reached a walk of the array parts of a structure that has no second index for it (decision 0064 item 13: part_leaves_rows)");
             return {};
         }
-        return {ElemLeaf {{}, l.element, std::string()}};
+        return {ElemLeaf {{}, l.element, std::string(), 0U, l.is_const}};
     }
     // The same for the walks that carry `ElemLeaf::count` (slice 3b): a matrix member's part is the one leaf of its rows (`row_leaf`: path {0}, `count` M)
     std::vector<ElemLeaf> part_leaves_rows(const ArrLeaf& l)
     {
         if (is_row(l.element))
         {
-            return {row_leaf(l.element)};
+            ElemLeaf rl {row_leaf(l.element)};
+            rl.is_const = l.is_const;
+            return {rl};
         }
         return part_leaves(l);
     }
     std::vector<E> arr_disjoint(const std::vector<Cell>& ac, const std::vector<ArrLeaf>& aa,
-                                const std::vector<Cell>& bc, const std::vector<ArrLeaf>& ba)
+                                const std::vector<Cell>& bc, const std::vector<ArrLeaf>& ba,
+                                std::vector<std::pair<bool, bool>>* consts = nullptr)
     {
         std::vector<E> out;
         for (const ArrLeaf& la : aa)
@@ -13697,6 +14019,10 @@ private:
                         out.push_back(low::not_(leaf_meets(cb.recv, la.first, low::int_lit(std::to_string(la.count)),
                                                            E() /* no offset: a whole array part, never a range atom */,
                                                            ea.path, ea.count)));
+                        if (consts != nullptr)
+                        {
+                            consts->emplace_back(ea.is_const, cb.is_const);
+                        }
                     }
                 }
                 for (const ArrLeaf& lb : ba)
@@ -13712,6 +14038,10 @@ private:
                         {
                             out.push_back(
                                 low::bin(low::BinOp::Ne, chain_ref(la.first, ea.path), chain_ref(lb.first, eb.path)));
+                            if (consts != nullptr)
+                            {
+                                consts->emplace_back(ea.is_const, eb.is_const);
+                            }
                         }
                     }
                 }
@@ -13728,6 +14058,10 @@ private:
                         out.push_back(low::not_(leaf_meets(ca.recv, lb.first, low::int_lit(std::to_string(lb.count)),
                                                            E() /* no offset: a whole array part, never a range atom */,
                                                            eb.path, eb.count)));
+                        if (consts != nullptr)
+                        {
+                            consts->emplace_back(ca.is_const, eb.is_const);
+                        }
                     }
                 }
             }
@@ -14397,6 +14731,12 @@ private:
     }
 
     // Two atoms that must not name one cell: two `owns`, or an `owns` and a `reads`, of one field (decision 0037 items 8 and 10).
+    // Record 0078 item 10: the amounts that two atoms of one list take of a cell add to no more than `write` (a half and a half; a half and a read share); `ac`, `bc` say whether the cell
+    // is a `const` leaf on each side.  An `owns` atom takes `write` of any other cell, so nothing fits beside it
+    static bool amounts_fit(const AtomSite& a, bool ac, const AtomSite& b, bool bc)
+    {
+        return (a.atom->atom != AtomKind::Owns || ac) && (b.atom->atom != AtomKind::Owns || bc);
+    }
     bool exclusive_pair(const AtomSite& a, const AtomSite& b)
     {
         if (!site_takes_cell(a) || !site_takes_cell(b))
@@ -15010,16 +15350,25 @@ private:
                     {
                         continue;
                     }
-                    for (
-                        const auto& [x, y] : overlap_pairs(
+                    // record 0078 item 10, "Two atoms of one contract": two halves of a `const` leaf fit into one cell, so no fact says that such a pair of the `ensures` differ (a pair of the
+                    // `requires` is stated there, below)
+                    std::vector<std::pair<bool, bool>> consts;
+                    const std::vector<std::pair<E, E>> pairs {overlap_pairs(
+                        o,
+                        site_ref(
                             o,
-                            site_ref(
-                                o,
-                                false /* GUARD: never a range atom (see the note at `atom`: the range atom returns above; `o` is an `owns` cell site; a partner has the atom's own kind) */
-                                ,
-                                env),
-                            site, p))
+                            false /* GUARD: never a range atom (see the note at `atom`: the range atom returns above; `o` is an `owns` cell site; a partner has the atom's own kind) */
+                            ,
+                            env),
+                        site, p, &consts)};
+                    for (size_t pi {0U}; pi < pairs.size(); ++pi)
                     {
+                        if (site.in_ensures && amounts_fit(o, consts[pi].first, site, consts[pi].second))
+                        {
+                            continue;
+                        }
+                        const E x {pairs[pi].first};
+                        const E y {pairs[pi].second};
                         // an output atom's facts hold where it is not covered (decision 0052 item 2: a cover names the
                         // same place)
                         const E fact {low::implies(site_guard(o, env), low::bin(BinOp::Ne, x, y))};
@@ -15041,10 +15390,17 @@ private:
                             false /* GUARD: never a range atom (see the note at `atom`: the range atom returns above; `o` is an `owns` cell site; a partner has the atom's own kind) */
                             ,
                             env)};
-                        for (const E& c : arr_disjoint(site_cells(o, po), site_arrays(o, po), site_cells(site, p),
-                                                       site_arrays(site, p)))
+                        std::vector<std::pair<bool, bool>> arr_consts;
+                        const std::vector<E> apart {arr_disjoint(site_cells(o, po), site_arrays(o, po),
+                                                                 site_cells(site, p), site_arrays(site, p),
+                                                                 &arr_consts)};
+                        for (size_t pi {0U}; pi < apart.size(); ++pi)
                         {
-                            const E fact {low::implies(site_guard(o, env), c)};
+                            if (site.in_ensures && amounts_fit(o, arr_consts[pi].first, site, arr_consts[pi].second))
+                            {
+                                continue;
+                            }
+                            const E fact {low::implies(site_guard(o, env), apart[pi])};
                             if (is_output(fa, site))
                             {
                                 distinct = distinct ? low::and_(distinct, fact) : fact;
@@ -15210,8 +15566,10 @@ private:
             for (const Cell& c : site_cells(site, p))
             {
                 const std::string sfx {use_cell_type(c.type)};
-                put_perm(owns ? low::acc(c.recv, "v_" + sfx) : low::acc(c.recv, "v_" + sfx, amount));
-                put_perm(owns ? low::acc(c.recv, "d_" + sfx) : low::acc(c.recv, "d_" + sfx, amount));
+                // record 0078 item 10: `owns` states the const share on a `const` leaf of the place; `reads` keeps its amount
+                const E leaf_amount {owns ? owns_share(c.is_const) : amount};
+                put_perm(acc_share(c.recv, "v_" + sfx, leaf_amount));
+                put_perm(acc_share(c.recv, "d_" + sfx, leaf_amount));
                 if (!plain && site.in_ensures && e.amount >= 0 && e.amount < atoms_of(*cf_).nreq)
                 {
                     E kept {low::old_(cell_flag(c.recv, c.type))};
@@ -15246,23 +15604,28 @@ private:
                 // decision 0064 items 3 and 7 (Part C2): a member that is an array of structures takes the four lines per leaf of its element, each over the leaf's receiver; an
                 // array of scalars is the one leaf with the empty path (the text of before)
                 // decision 0064 item 13 (Part E, slice 3b): a matrix member is the one leaf of its rows (`row_leaf`, path {0}, `count` M cells: the quantifiers have two bound variables)
+                if (refuse_const_elements(al.element, al.is_const, e.loc))
+                {
+                    continue;
+                }
                 const std::vector<ElemLeaf> parts {part_leaves_rows(al)};
                 for (const ElemLeaf& pl : parts)
                 {
                     const Type& et {pl.type};
                     const std::string asfx {use_cell_type(et)};
+                    const E part_amount {owns ? owns_share(al.is_const) : amount};
                     put_perm(arr_quant(
                         al.first, al.count, pl.path,
                         [&](const E& slot)
                         {
-                            return owns ? low::acc(slot, "v_" + asfx) : low::acc(slot, "v_" + asfx, amount);
+                            return acc_share(slot, "v_" + asfx, part_amount);
                         },
                         pl.count));
                     put_perm(arr_quant(
                         al.first, al.count, pl.path,
                         [&](const E& slot)
                         {
-                            return owns ? low::acc(slot, "d_" + asfx) : low::acc(slot, "d_" + asfx, amount);
+                            return acc_share(slot, "d_" + asfx, part_amount);
                         },
                         pl.count));
                     // decision 0064 item 15 (S48 (i), F7): a borrowed marked site keeps a flag that was set (one quantifier per array part, under the partner's guard); a marked
@@ -15292,6 +15655,44 @@ private:
                                 return plain ? rng : low::implies(cell_flag(slot, et), rng);
                             },
                             pl.count));
+                    }
+                }
+            }
+        }
+        // record 0078 item 10, "Two atoms of one contract": where two amounts of the `requires` fit into one cell (two halves of a `const` leaf; a half and a read share), the `requires`
+        // states that the places differ, over exactly the pairs of the caller's rows: each call checks it, behind the row it has today
+        if (cmode_ == CMode::Method && !site.in_ensures && site_takes_cell(site))
+        {
+            for (size_t i {0U}; i < idx; ++i)
+            {
+                const AtomSite& o {fa.sites[i]};
+                if (o.in_ensures || site_key(o) == site_key(site) || !exclusive_pair(o, site) ||
+                    (!has_const_leaf(site_pointee(o)) && !has_const_leaf(site_pointee(site))))
+                {
+                    continue;
+                }
+                const E po {site_ref(o, false /* GUARD: `exclusive_pair` takes cell sites only */, env)};
+                std::vector<std::pair<bool, bool>> consts;
+                const std::vector<std::pair<E, E>> pairs {overlap_pairs(o, po, site, p, &consts)};
+                for (size_t pi {0U}; pi < pairs.size(); ++pi)
+                {
+                    if (amounts_fit(o, consts[pi].first, site, consts[pi].second))
+                    {
+                        put_fact(
+                            low::implies(site_guard(o, env), low::bin(BinOp::Ne, pairs[pi].first, pairs[pi].second)));
+                    }
+                }
+                if (site_has_arrays(o) || site_has_arrays(site))
+                {
+                    std::vector<std::pair<bool, bool>> arr_consts;
+                    const std::vector<E> apart {arr_disjoint(site_cells(o, po), site_arrays(o, po), site_cells(site, p),
+                                                             site_arrays(site, p), &arr_consts)};
+                    for (size_t pi {0U}; pi < apart.size(); ++pi)
+                    {
+                        if (amounts_fit(o, arr_consts[pi].first, site, arr_consts[pi].second))
+                        {
+                            put_fact(low::implies(site_guard(o, env), apart[pi]));
+                        }
                     }
                 }
             }
@@ -21882,6 +22283,7 @@ private:
             // `root` is the part's first slot bound to a local, `count` the literal N, `t` its element type; it shares its parent's guard and its ghost amount
             bool synth {false};
             size_t parent {0U};
+            bool is_const {false}; // record 0078 item 10: a synth part of a `const` array member (ArrLeaf::is_const)
         };
         std::vector<S> ss;
         std::deque<Type> part_types;
@@ -22318,11 +22720,16 @@ private:
                 {
                     continue;
                 }
+                if (refuse_const_elements(al.element, al.is_const, e.loc))
+                {
+                    continue;
+                }
                 S y;
                 y.site = ss[i].site;
                 y.g = ss[i].g;
                 y.range = true;
                 y.synth = true;
+                y.is_const = al.is_const;
                 y.parent = i;
                 y.root_ptr = ss[i].root_ptr;
                 y.root = bind(al.first, low::LType::Ref);
@@ -22579,9 +22986,12 @@ private:
                 const bool owns {x.site->atom->atom == AtomKind::Owns};
                 for (const Cell& c : x.cells)
                 {
-                    add(x.g, low::bin(owns ? BinOp::Eq : BinOp::Gt, value_perm(c.recv, c.type), owns ? write : none),
-                        m);
-                    add(x.g, low::bin(owns ? BinOp::Eq : BinOp::Gt, flag_perm(c.recv, c.type), owns ? write : none), m);
+                    // record 0078 item 10: of a `const` leaf `owns` asks the const share, at least (a C heap block's owner holds `write`)
+                    const E share {owns ? owns_share(c.is_const) : E()};
+                    const BinOp op {!owns ? BinOp::Gt : share != nullptr ? BinOp::Ge : BinOp::Eq};
+                    const E bound {!owns ? none : share != nullptr ? share : write};
+                    add(x.g, low::bin(op, value_perm(c.recv, c.type), bound), m);
+                    add(x.g, low::bin(op, flag_perm(c.recv, c.type), bound), m);
                     // A marked parameter's atom has no flag row, and its range holds under the flag (decision 0042 item 5).
                     if (site_marker(callee, *x.site) == InitMarker::None)
                     {
@@ -23318,7 +23728,7 @@ private:
             // Audit round 3, B1: where another `reads_range` of the field in this call may cover a slot of this one, the row asks for the sum of the two amounts there, as a return's
             // does (`range_returns`, S44 (e)): each atom's own amount would pass where the callee kept a fraction of a slot that two of them meet at, and Silicon's own check of the
             // precondition, which takes the sum, would fail.  Elsewhere the row is the atom's amount alone.
-            E marked_amount {owns ? E() : amt(amounts, i)};
+            E marked_amount {owns ? (x.synth ? owns_share(x.is_const) : E()) : amt(amounts, i)};
             if (!owns)
             {
                 const E kv {low::var("k")};
@@ -28544,7 +28954,9 @@ private:
                                 }
                                 else
                                 {
-                                    const E amt_j {sj.atom->atom == AtomKind::Owns ? write : amt_of(j)};
+                                    // (record 0078 item 10: an `owns` atom takes the const share of a `const` leaf)
+                                    const E taken_j {cj.is_const ? const_share() : write};
+                                    const E amt_j {sj.atom->atom == AtomKind::Owns ? taken_j : amt_of(j)};
                                     taken =
                                         low::bin(BinOp::Add, taken, cj_cond ? low::ite(cj_cond, amt_j, none) : amt_j);
                                 }
@@ -28684,8 +29096,13 @@ private:
                 {
                     if (owns)
                     {
-                        add(low::bin(BinOp::Eq, value_perm(c.recv, c.type), write), perm_meta(msg, k));
-                        add(low::bin(BinOp::Eq, flag_perm(c.recv, c.type), write), perm_meta(msg, k));
+                        // record 0078 item 10: of a `const` leaf the const share, at least (a heap block's owner may hold `write`)
+                        const E share {owns_share(c.is_const)};
+                        const BinOp op {share != nullptr ? BinOp::Ge : BinOp::Eq};
+                        add(low::bin(op, value_perm(c.recv, c.type), share != nullptr ? share : write),
+                            perm_meta(msg, k));
+                        add(low::bin(op, flag_perm(c.recv, c.type), share != nullptr ? share : write),
+                            perm_meta(msg, k));
                     }
                     else
                     {
@@ -28817,6 +29234,10 @@ private:
                 {
                     continue;
                 }
+                if (refuse_const_elements(al.element, al.is_const, at))
+                {
+                    continue;
+                }
                 const std::string bt {new_temp(low::LType::Ref)};
                 assign(out, bt, al.first);
                 const E tr {low::var(bt)};
@@ -28851,7 +29272,8 @@ private:
                     {
                         emit_assert(out, gk ? low::implies(gk, std::move(cond)) : std::move(cond), meta_k);
                     };
-                    E amount;
+                    // (record 0078 item 10: an `owns` atom's `const` array member at the const share; null: `write`)
+                    E amount {owns ? owns_share(al.is_const) : E()};
                     if (!owns)
                     {
                         amount = amt_of(k);
@@ -30523,6 +30945,8 @@ private:
         // record 0082 item 4: the structure of the elements where this place frames a read of a leaf under a quantifier's binder (a local array of structures, a global one that `main` holds); null
         // for every other place
         const StructType* elem_st {nullptr};
+        // record 0078 item 10: the place is a `const` array member of a structure local or parameter's copy (ArrLeaf::is_const)
+        bool is_const {false};
     };
 
     // The cell of the place at slot `k` (and, for a place of rows, cell `j` of that slot's row): `loc(block_of(r), k)` for an array of scalars, the leaf's receiver
@@ -30544,7 +30968,8 @@ private:
     E ap_perm(const ArrayPlace& ap, const std::string& field)
     {
         const E r {ap_ref(ap)};
-        if (frozen_here(ap.var))
+        // record 0078 items 2 and 10: a local behind its freeze, and a `const` array member of a structure global, which `program_start` gave at the half
+        if ((ap.var != nullptr ? local_share(ap.var, ap.is_const) : owns_share(ap.is_const)) != nullptr)
         {
             // record 0078 item 2: the place of a frozen array, or of an array member of a frozen structure, over its whole extent at the const share: of cells, of the rows of a matrix, or of one
             // leaf of the elements (no freeze gives up a matrix leaf)
@@ -30757,7 +31182,8 @@ private:
     {
         if (rp.owns)
         {
-            return nullptr;
+            // (null, `write`, but for the `const` array part of a struct place: record 0078 item 10)
+            return rp.amount;
         }
         E amount {rp.amount};
         const E kv {low::var("k")};
@@ -30836,6 +31262,8 @@ private:
         // address is a fixed term (`loc(member(...loc(GB_g(), 0)...), 0)`, no load), so only the place of that very leaf is reached; every other automatic place is another
         // leaf (distinct member blocks), another global (`unique` blocks) or an object of another block, and a write through a pointer is `fields` as before.
         std::set<std::pair<int, std::vector<int>>> gleaves;
+        // the fields of the `const` leaves a call takes and does not say (unsaid_const_fields; record 0078 item 10): their values are not kept
+        std::set<std::string> unsaid;
     };
 
     // The range places of the loop being lowered: every `requires` range atom of a parameter the function never assigns (a function that assigns it has no place for it, a pinned
@@ -30875,6 +31303,15 @@ private:
                     if (!rp.owns)
                     {
                         rp.amount = low::var(amount_name(site.atom->amount));
+                    }
+                    else
+                    {
+                        // record 0078 item 10: an `owns` atom took the half of a `const` array member, and so does the loop's place of it
+                        rp.amount = owns_share(al.is_const);
+                    }
+                    if (refuse_const_elements(al.element, al.is_const, site.atom->loc))
+                    {
+                        continue;
                     }
                     rp.text = al.text;
                     // decision 0064 item 10 (Part C2): a member array of structures is one range place per LEAF of its element (the same base, count, guard and amount; the leaf's own
@@ -31130,6 +31567,7 @@ private:
         }
         if (e->kind == Expr::Kind::Call && e->callee != nullptr)
         {
+            unsaid_const_fields(*e->callee, w.unsaid);
             for (const AtomSite& site : atoms_of(*e->callee).sites)
             {
                 if (site.in_ensures || (site.atom->atom != AtomKind::Owns && site.atom->atom != AtomKind::OwnsRange))
@@ -31758,6 +32196,8 @@ private:
                 std::vector<int> full;
                 // the cell is a block site's alone
                 bool block {false};
+                // some `owns` atom or block site holds it
+                bool owned {false};
             };
             std::vector<VCell> vcells;
             std::vector<std::pair<Type, E>> slots;
@@ -31789,13 +32229,15 @@ private:
                     std::vector<int> full {site.path};
                     full.insert(full.end(), c.path.begin(), c.path.end());
                     bool dup {false};
-                    for (const VCell& v : vcells)
+                    for (VCell& v : vcells)
                     {
                         dup = dup || v.full == full;
+                        v.owned = v.owned || (v.full == full && site.atom->atom == AtomKind::Owns);
                     }
                     if (!dup)
                     {
-                        vcells.push_back(VCell {std::move(c), std::move(full)});
+                        vcells.push_back(
+                            VCell {std::move(c), std::move(full), false, site.atom->atom == AtomKind::Owns});
                     }
                 }
             }
@@ -31834,7 +32276,7 @@ private:
                     }
                     if (!dup)
                     {
-                        vcells.push_back(VCell {std::move(c), std::move(full), true});
+                        vcells.push_back(VCell {std::move(c), std::move(full), true, true});
                     }
                 }
             }
@@ -31852,7 +32294,7 @@ private:
                     }
                     if (!dup)
                     {
-                        vcells.push_back(VCell {std::move(c), std::move(full)});
+                        vcells.push_back(VCell {std::move(c), std::move(full), false, true});
                     }
                 }
                 bool seen {false};
@@ -31963,6 +32405,8 @@ private:
                     pl.recv = v.c.recv;
                     pl.type = v.c.type;
                     pl.value = true;
+                    pl.is_const = v.c.is_const;
+                    pl.owned = v.owned;
                     pl.label = v.full.empty() ? label : v.c.text;
                     const bool first {places.size() == first_of_key};
                     add_place(std::move(pl), v.full, first);
@@ -32012,6 +32456,7 @@ private:
                     fn_.snapshots.push_back(low::LVar {ha.kd, low::LType::Perm});
                     ha.guard = gnull;
                     ha.reach = writes.fields.count(ha.cmp) != 0U;
+                    ha.unsaid = al.is_const && writes.unsaid.count(ha.cmp) != 0U;
                     heap_arrs_.push_back(std::move(ha));
                 }
             }
@@ -32046,11 +32491,12 @@ private:
                 }
                 const E ref {low::var(var_name(*cell))};
                 auto push = [&](const E& recv, const Type& t, const std::string& label, const std::vector<int>& mpath,
-                                bool live)
+                                bool live, bool is_const)
                 {
                     Place pl;
                     pl.cell = true;
                     pl.var = cell;
+                    pl.is_const = is_const;
                     pl.recv = recv;
                     pl.lroot = ref;
                     pl.type = t;
@@ -32068,7 +32514,7 @@ private:
                     bool first {true};
                     for (const Cell& c : obj_cells(ref, *cell->type.struct_type, cell->name, false))
                     {
-                        push(c.recv, c.type, c.text, c.path, first);
+                        push(c.recv, c.type, c.text, c.path, first, c.is_const);
                         first = false;
                     }
                     if (places.size() > at)
@@ -32078,7 +32524,7 @@ private:
                 }
                 else
                 {
-                    push(ref, cell->type, cell->name, {}, true);
+                    push(ref, cell->type, cell->name, {}, true, false);
                 }
             }
         }
@@ -32240,6 +32686,7 @@ private:
                     pl.type = c.type;
                     pl.ptee = pt;
                     pl.value = !cell_less;
+                    pl.is_const = c.is_const;
                     pl.suffix = cell_less ? std::string() : cell_suffix(c.type);
                     pl.label = c.text;
                     pl.live = ci == 0U;
@@ -32403,6 +32850,7 @@ private:
                             }
                         }
                         ha.reach = writes.fields.count(ha.cmp) != 0U;
+                        ha.unsaid = writes.unsaid.count(ha.cmp) != 0U; // (by the field, as the variable's cell places)
                         heap_arrs_.push_back(std::move(ha));
                     }
                 }
@@ -32476,6 +32924,10 @@ private:
                        (!pl.cell && key_is_global(pl.param) &&
                         (writes.globals.count(pl.param - kGlobalKeyBase) != 0U ||
                          writes.gleaves.count({pl.param - kGlobalKeyBase, pl.mpath}) != 0U));
+            // record 0078 item 10: a `const` leaf held whole at the const share that a call of the loop takes and does not say; a parameter's cell held by `reads` alone keeps its value (a read share
+            // cannot be taken whole).  Through a pointer variable the object may be `const` whatever the pointer's type says (`q = &o->k`): the field alone
+            const bool may_be_const {pl.heap || (pl.is_const && (pl.cell || pl.owned))};
+            pl.unsaid = may_be_const && writes.unsaid.count(pl.suffix) != 0U;
         }
         return places;
     }
@@ -32701,6 +33153,11 @@ private:
                     a.vs = "aw_s" + tag;
                 }
                 a.reach = ek != AtomKind::Live && (writes.fields.count(a.sfx) != 0U || !writes.cells.empty());
+                // record 0078 item 10: no value is kept of a cell of a field that a call of the loop takes and does not say (the pointer's object may be `const` whatever its type says)
+                if (writes.unsaid.count(a.sfx) != 0U)
+                {
+                    a.vs.clear();
+                }
                 out.push_back(std::move(a));
                 first = false;
             }
@@ -32805,7 +33262,7 @@ private:
                                                           [&](const Place& pl)
                                                           {
                                                               return pl.cell && pl.value && pl.suffix == a.sfx &&
-                                                                     frozen_here(pl.var);
+                                                                     local_share(pl.var, pl.is_const) != nullptr;
                                                           }))
             {
                 continue;
@@ -33797,6 +34254,7 @@ private:
                     {
                         ArrayPlace ap;
                         ap.var = cell;
+                        ap.is_const = al.is_const;
                         ap.element = pl.type;
                         ap.count = al.count;
                         ap.loc_name = bound;
@@ -33838,6 +34296,7 @@ private:
                         {
                             ArrayPlace ap;
                             ap.element = pl.type;
+                            ap.is_const = al.is_const;
                             ap.count = al.count;
                             ap.loc_name = bound;
                             ap.phrase = al.text;
@@ -34774,7 +35233,10 @@ private:
                 {
                     return low::and_(pl.gv, antecedent);
                 };
-                if (!pl.reach)
+                if (pl.unsaid)
+                {
+                }
+                else if (!pl.reach)
                 {
                     w.invariants.push_back(
                         auto_invariant(low::implies(rows(low::bin(BinOp::Gt, kv, none)), same), s.loc));
@@ -34992,11 +35454,14 @@ private:
             }
             const E value {cell_value(slot, h.element)};
             const E kept {h.reach ? low::and_(held_v, low::bin(BinOp::Lt, kv, low::write_perm())) : held_v};
-            w.invariants.push_back(auto_invariant(
-                guarded(low::forall_(
-                    "k", {slot},
-                    low::implies(low::and_(in, kept), low::bin(BinOp::Eq, value, low::old_(value, array_label))))),
-                s.loc));
+            if (!h.unsaid)
+            {
+                w.invariants.push_back(auto_invariant(
+                    guarded(low::forall_(
+                        "k", {slot},
+                        low::implies(low::and_(in, kept), low::bin(BinOp::Eq, value, low::old_(value, array_label))))),
+                    s.loc));
+            }
         }
 
         // the loop's places, then the written atoms' (the framing chains of decision 0038 item 6)
@@ -35694,9 +36159,12 @@ private:
                         meta("permission", at, vmsg));
                     const E part {pl.reach ? low::and_(low::bin(BinOp::Lt, none, kv), low::bin(BinOp::Lt, kv, write))
                                            : low::bin(BinOp::Gt, kv, none)};
-                    emit_assert(w.then_body,
-                                low::implies(low::and_(pl.gv, part), low::bin(BinOp::Eq, v, low::var(pl.vs))),
-                                meta("permission", at, vmsg));
+                    if (!pl.unsaid)
+                    {
+                        emit_assert(w.then_body,
+                                    low::implies(low::and_(pl.gv, part), low::bin(BinOp::Eq, v, low::var(pl.vs))),
+                                    meta("permission", at, vmsg));
+                    }
                     if (const E range = cell_range_inv(pl.recv, pl.type))
                     {
                         const E held {low::and_(low::and_(low::bin(BinOp::Gt, kv, none), low::bin(BinOp::Gt, kd, none)),
@@ -35960,6 +36428,7 @@ private:
         // Record 0065 item 19 (Part H1): the range place of a pointer local of an array-allocated type: every slot of the block of `bound`, `[0, len(block_of(bound)))`, in place of the
         // `count` slots from `bound` (`count` is then unused; `bound` is the pointer variable or its entry value `hb_`)
         bool whole {false};
+        bool unsaid {false}; // as Place::unsaid, for an array member of the field
     };
     // The slots a heap array place holds, `[lo, hi)`: from the slot `bound` designates for `count` slots (a part of a structure), or the whole block (item 19)
     E heap_arr_lo(const HeapArr& h)

@@ -392,7 +392,7 @@ written, and passed by address like any other object:
 include::example$memory/struct_local.c[tag=source]
 ----
 
-`cerastes_owns(*p)` of a pointer to a structure owns every member, and
+`cerastes_owns(*p)` of a pointer to a structure owns every member (a `const` one for reading only: <<const-members>>), and
 `+cerastes_old(p->x)+` is the value a member had on entry. (`cerastes_reads(*p)` lends every member, and a call that lends
 a whole structure gets slow with their number: seconds with four members, half a minute with five, and with six or more the run usually ends without a verdict (exit status 3). Name the members that the function reads,
 `+cerastes_reads(p->x)+`.) A function that swaps
@@ -644,7 +644,7 @@ member (`+cerastes_owns_range(p->data, n)+`) or pass it to a quantifier or a
 `pure` function.
 
 Not supported yet, each rejected with a diagnostic: unions, bit-fields,
-`const`, `volatile` and `_Atomic` members, anonymous members, members
+`volatile` and `_Atomic` members (`const` ones are supported: <<const-members>>), anonymous members, members
 that are `void *`, `packed` structures, structures
 from system headers (such as `FILE`), structures defined inside a function, and
 in pass:[C++] every class feature beyond a C structure (member functions,
@@ -2210,6 +2210,58 @@ may not read a member under `cerastes_old`, in a quantifier, in a measure or as 
 body may not read one at all; and where the structure holds a callback too, a contract may not read a member that the compiler replaces by its value (in pass:[C++], one of a `constexpr` structure). A contract that computes with an element of a member array (`r == x * cfg.step[1]`) is reported as `overflow`: say the
 bound of the element in `CERASTES_REQUIRES`. To copy the structure into a variable of your own, or to pass it by value, is a read.
 
+[[const-members]]
+*`const` members.* In a local, a global or a function's own copy of a parameter, a member that is declared `const`, or an array member of `const` elements, gets its value
+from the object's initializer, and nothing may write it afterwards, although the object itself is not `const`:
+
+[source,c]
+----
+include::example$memory/const_member.c[tag=source]
+----
+
+`cerastes_owns(*a)` lets a function write every member but the `const` ones. A write to one of these behind a cast is reported:
+
+[source,c]
+----
+include::example$memory/const_member_error.c[tag=source]
+----
+
+[source,console]
+----
+const_member_error.c:16: error: permission: writes `a->number` without owning it: the object it points to may have ended, or `a` may be one past the end of its object
+----
+
+When a function takes `cerastes_owns(*a)` of a local, a global or an object that the caller itself holds that way, the caller knows the `const` member afterwards only if the
+`ensures` says that it kept its value, as the one of `deposit` does. It is the same for every other member. A loop that holds a call without such a clause forgets the values of the
+`const` members of that type, unless its invariant states them. A contract that names the members,
+`+cerastes_owns(a->balance) && cerastes_reads(a->number)+`, needs no such clause.
+
+A loop invariant does not say `cerastes_owns(*a)` of such a structure, unless the function holds the whole block: it is reported as `permission`. Leave it out, since a loop carries what
+the function holds, or name the members.
+
+The `const` member of a global that is not `const` itself is known as the other members are: to `main` by the rules of <<globals>>, and to another function only when its contract
+says it (`g.number == 7`).
+
+In C a block from `malloc` has no declared type, so whoever holds the whole block, after `malloc` or with `cerastes_owns_block`, may write the member, and must do it
+through a cast, since the compiler refuses `+a->number = number+`:
+
+[source,c]
+----
+include::example$memory/const_member_heap.c[tag=source]
+----
+
+cerastes never sees what a function without a body does, and such a function may write the member of a block from `malloc`. So its contract, and a contract on a function type, must say which it is. If the
+function may write the member, it asks for `cerastes_owns_block(a)` (of a block whose members have values already: write them first, or use `calloc`). If it asks for `cerastes_owns(*a)`, its `ensures` says for each
+`const` member that it kept its value, `+a->number == cerastes_old(a->number)+`, and says nothing else of the value it has at the return; a contract that does not is rejected. (A `const` array member cannot be
+restated: name the members instead, `+cerastes_owns(a->balance) && cerastes_reads(a->tag)+`.) A function whose body cerastes verifies needs no such clause: a write to the member is reported in it.
+
+A node of a list or a tree may have `const` members in C too. In pass:[C++] a `const` member is a `const` object wherever it lives, so a structure that has one cannot be
+used in a block from `malloc` there.
+
+Not supported yet: an array of structures with a `const` member, unless the array itself is `const`; `cerastes_owns_range` and `cerastes_reads_range` over such structures, also of a `const` array; a
+local or a global whose structure has a `const` member and an owning one; `cerastes::must_init` and `cerastes::ref_to_uninit` over such a structure; the address of a compound literal of
+such a type; a `const` array member as the argument of `cerastes_forall` or of a `pure` function.
+
 *As the initial value of a pointer.* A pointer with static storage may start with the address of a `const` object of the file, written `&limit`, `&cfg` or, for an
 array, `small`. A pointer that is itself `const` is another name of the object: `*p`, `p\->m` and `p[i]` are read as the object is, and a contract may read them too:
 
@@ -2279,7 +2331,10 @@ object that may be written, as they do without the `const`. A block from `malloc
 pointer that owns it points to `const`; `free((void *)p)` frees it. The cast may remove or add `const` directly at the object the pointer points to,
 not further down (<<pointers-to-pointers>>), and not `volatile` or `_Atomic`.
 
-A `goto` or a `case` label may not jump past the declaration of a `const` array or structure, or of a `const` variable whose address the
+In pass:[C++] a `const` object or member is not supported yet as one arm of `?:` when the other is a variable of the same type that is not `const` (`x < l\->low ? l\->low : x`): copy the value into a
+variable first, or write an `if`.
+
+A `goto` or a `case` label may not jump past the declaration of a `const` array or structure, of a structure with a `const` member, or of a `const` variable whose address the
 program takes, not even where the declaration has no initializer; and an initializer may not take the address of the object it initializes.
 
 [[const-arrays]]
@@ -2309,8 +2364,7 @@ include::example$memory/const_table_error.c[tag=source]
 const_table_error.c:22: error: out-of-bounds: reads `prices[i]`, whose index may be outside `prices`
 ----
 
-A `const` array may be subscripted (in C a constant index must be a plain number: `K[1 + 1]`, `K[N - 1]` and
-`*(K + 1)` are rejected), measured with `sizeof`, and passed, or a pointer into it, to a function of yours
+A `const` array may be subscripted (`*(K + 1)` is rejected: write `K[1]`), measured with `sizeof`, and passed, or a pointer into it, to a function of yours
 whose contract reads a range or takes a string (not to `memcpy`, `memcmp` or `memset`, which refuse a
 global or `static` array: xref:verifying.adoc#string-h[`<string.h>`]):
 
@@ -2337,7 +2391,7 @@ elements; `K[i]` under `old`, in a quantifier, as the argument of a `pure` funct
 `pure` function, a predicate, a lemma, a contract of a function without a body, or the contract of `main`
 that names the array; a contract in a header that names an element of the header's own table, unless it is an integer of an array of one dimension; `return K` and `K == p` (but for a pointer that starts with `K`: <<const-objects>>); in C, in code, a comparison of a pointer element with an address in one expression (`q[0] == &x`: read the element into a variable first); a call that passes a pointer into the array to a function
 that also reads it itself (`permission`); and the rest of `const`:
-`const` members, a function whose result is a `const` structure, the address of a whole
+a function whose result is a `const` structure, the address of a whole
 `const` array (`&K`), and `cerastes_owns` or `cerastes_reads` of a `const` array by its name.
 
 [[program-arguments]]

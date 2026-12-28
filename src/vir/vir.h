@@ -222,6 +222,10 @@ struct StructMember
     // `[[cerastes::ref_to_uninit]]` on the field (decision 0058 item 4): a pointer to an object type whose pointee may hold no value.  The encoder sets it
     // after add_member.
     bool ref_to_uninit {false};
+    // Record 0078 item 10: the member's declared type is `const` at any depth (itself, through a typedef, an array's or a row's elements, `T *const`, a nested structure declared `const`).  Every
+    // cell reached through it is a `const` leaf (StructLeaf::is_const, LeafPath::is_const, ValueCell::is_const).  `const T *p` is no `const` member.  The encoder sets it after add_member;
+    // check_program's const_member_rules states the member kinds.
+    bool is_const {false};
 };
 
 // A C structure type (decision 0043 items 2 and 3), interned in the Program by Program::add_struct (one object per C type: two structs are
@@ -297,6 +301,9 @@ struct StructLeaf
     // type (no expansion).  Every consumer of the three views reports an internal error on such a leaf (lowering's guarded `object_leaves`, `value_leaves` and `leaves_of`) until its
     // part gives the site `object_leaf_paths`.
     bool aggregate_element {false};
+    // Record 0078 item 10: some member on the way from the root object to this leaf is `const` (StructMember::is_const), derived by the view and never stored.  The one-leaf array of a member that
+    // is an array of structures or arrays (`aggregate_element`) says only of the members down to the array, not of the element's own.
+    bool is_const {false};
 };
 // The leaves of `s` in declaration order, depth first (a nested struct's leaves in place).  `text` is `root_text` followed by `.name` for each
 // member on the way (`->name` for the first when `arrow`): struct_leaves(s, "t", false) gives "t.x", "t.u.y", struct_leaves(s, "p", true) "p->x", "p->u.y".
@@ -337,6 +344,8 @@ struct LeafPath
     std::string text;
     bool owning {false};
     bool ref_to_uninit {false};
+    // some member step of the path names a `const` member (record 0078 item 10)
+    bool is_const {false};
     // the number of cells the path stands for: the product of its index counts (1 for a cell)
     unsigned long long cells() const;
     // the number of index steps
@@ -360,6 +369,7 @@ struct ValueCell
     unsigned indexes {0U};        // the number of index steps in `steps`
     bool aggregate_below {
         false}; // some index step of `steps` is followed by another step (the cell is inside an array OF aggregates)
+    bool is_const {false}; // some member step of `steps` names a `const` member (record 0078 item 10)
 };
 // The cells of `t` (a structure, an array or a scalar) in that order.  `root_text` and `arrow` as struct_leaves.  A type that stands for more than `max_cells` cells is cut there and `*complete`
 // (when given) is false: a caller that needs the whole list refuses such a type first (kMaxByValueArrayElements is far below the default).
@@ -388,6 +398,9 @@ inline bool struct_contains(const StructType& a, const StructType& b)
 }
 // The type of the member reached from `s` by `path` (the empty path: `s` itself); a Void type when the path is invalid.
 Type struct_member_type(const StructType& s, const std::vector<int>& path);
+// Record 0078 item 10: `t` is a structure that has a `const` member at any depth, or an array of such (of such arrays): some cell of an object of `t` is a `const` leaf.  False for every
+// other type: a `const` scalar or array as a whole is the object's own qualifier, not a member's.
+bool has_const_leaf(const Type& t);
 
 // ---- expressions -----------------------------------------------------------------------------------------
 
@@ -1012,6 +1025,9 @@ struct Var
     // Record 0078 item 2: a `const` object held as a cell.  From the end of its initialization (Stmt::freezes; a parameter's copy: right after the copy-in) the lowering holds its
     // cells at the const share `write / 2`.  Only on a cell (`address_taken`).  Set with Function::mark_frozen; check_program's frozen_rules states the shapes.
     bool frozen {false};
+    // Record 0078 item 10: the object is not `const` as a whole, but its type has a `const` leaf: the freeze gives up half of its `const` leaves only, the others stay at `write`.  Only with
+    // `frozen` and has_const_leaf(type); a reader that does not look at it holds every leaf at the half, which asks for less and never more.
+    bool frozen_members {false};
 };
 
 // A named constant (decision 0017): a file-scope `const` object (global), or a `const` local of a function that a case
@@ -1182,6 +1198,8 @@ struct Param
     bool not_invalidating {false};
     // Record 0078 item 2: the parameter's copy is a frozen cell (equal to its Var's `frozen`; Function::mark_frozen sets both).
     bool frozen {false};
+    // Record 0078 item 10: equal to its Var's `frozen_members`
+    bool frozen_members {false};
 };
 
 // ---- function types (record 0076 items 1, 2 and 5) --------------------------------------------------------------
@@ -1402,8 +1420,9 @@ struct Function
     // reports the unmarked `&v` of a foreign variable.
     void mark_address_taken(const Var* v);
     // Mark `v` (a local of this function) as frozen (record 0078 item 2; Var::frozen); on a parameter's copy also Param::frozen.  It does not mark `v` as address-taken: a
-    // frozen variable must be a cell (check_program).  A foreign pointer is ignored.
-    void mark_frozen(const Var* v);
+    // frozen variable must be a cell (check_program).  A foreign pointer is ignored.  `members_only` (record 0078 item 10; Var::frozen_members): only the `const` leaves of the object are given
+    // up; a call without it freezes the whole object and stays so.
+    void mark_frozen(const Var* v, bool members_only = false);
 
 private:
     std::vector<std::unique_ptr<Var>> locals_; // all Vars (parameter copies and locals)

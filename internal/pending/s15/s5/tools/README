@@ -1,0 +1,15 @@
+S15 session 5 tools (from sessions 3 and 4, internal/pending/s15/{s3,s4}/tools/), paths point at $S = build/s15/s5, refs refs/tmp/s15-s5-*, slice cerastes-s15.slice.
+memrun <cmd...>            every verifier run goes through it (24 GB for the session, 10 GB a run, MEM_ONE=16G for a whole runner)
+watchdog.sh [seconds]      orphaned z3/Silicon of this worktree only; watchdog.log, memory.log
+mkwt.sh <dir> <rev> <name> worktree of <rev> + build, binaries frozen into frozen/<name> (README last)
+mklive.sh <dir> <rev>      a live build of <rev>, nothing frozen
+baseline.sh <name> <rev> <regen jobs> [verifier jobs=2]   mkwt, self-test files, regeneration, rejections, raw texts into $S/<name>
+proof.sh <name> <checkout> <frozen name> <jobs>   the same over a checkout with a frozen binary (REJ=0: no rejections)
+ps1.sh <snapshot name> [jobs]   proof.sh of $S/<name>-wt with frozen/<name>
+snap.sh <name>             ref refs/tmp/s15-s5-<name> of the working tree
+cmpreg.py a b              byte comparison of two trees; cmptexts.py a/rej-out b/rej-out; cmpraw.py; cmprej.sh; rej.sh, refe.py, rejtexts.py
+vlcmp.py, vlrej.py         vlibc fixture files / refusals of a build whose checkout is another tree
+edges.py, fuzz.py, nmcheck.py   session 4's escape-walk probes (nmcheck writes in $S/fuzz-work)
+shard.py <scripts-dir> <module> <n> <i>   one shard of a lint suite
+log.sh, static-stages.sh, bothsides.py, boxcheck-joint.sh (lane ~/cerastes-s15, container s15-check), watchcheck.sh
+Not copied: s4's cut6.sh, s3's vl.sh and merge/ (hard-wired to those sessions' commits).

@@ -3435,3 +3435,58 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
 - **A lend through `gp`** (`lower.cpp`, `gp_lend`, `lent_through_pointer_global`): a lent place formed out of `gp`'s value by element and member steps (`gp`, `gp->x`, `&gp[1]`), the callee holding a
   read-only block (no synthesized site, site with arrays or string atom). A `reads` cell takes the caller's own amount, `perm(..)` less the callee's groups (`callee_held`) where the cell is one of
   theirs. A `reads_range` takes that for its liveness cell, and also gets a `permission` row: the range is empty, or `gp`'s value (read from its cell) is in none of the blocks the callee holds.
+
+### Members that are `const` (record 0078 item 10, S15 session 5 Part M: the encoder's side, as built; `encode.cpp`)
+
+- **The test** (`struct_info`): `f_get_type_qualifiers(f->type, FALSE) & TQ_CONST`, at any depth (on the member, through a typedef, `T *const`, an array or a row of `const` elements, a structure declared
+  `const`); it sets `StructMember::is_const`. `const volatile` and `const _Atomic` keep the refusals for `volatile` and `_Atomic`. `edg_has_const_leaf` answers the same over the front end's types (a
+  structure still in progress too); `vir::has_const_leaf` over VIR types.
+- **The accepted forms**, positively (`const_member_form`): `bool`, integers (enumerations, function pointers), pointers; arrays of these of one dimension or rows (`array_vtype`'s `const_ok`); a
+  structure of such members, nested by value. An `owning` or marked member that is `const` or lies inside a `const` member, and an array of structures inside one, are refused.
+- **An array of structures with a `const` leaf that is not `const` as a whole** is refused where its type is read (`array_vtype`: locals, globals, `static` locals, members), by `make_range_atom`
+  (`owns_range`, `reads_range`, `owns(p[i])` over such elements) and in the heap view of more than one (question 1546: session 6).
+- **An object** of static or automatic storage whose type has both a `const` leaf and an `owning` or marked member (`const_and_owned`) is refused at the local, the by-value parameter's copy and the
+  global or `static` local (`make_global`); a heap node or payload of such a type is not (C). C++ refuses the type itself at the `const` member, an `owning` or marked pointer to a type with a `const`
+  leaf, and every heap view, `free`, `owns_block` and predicate parameter over one (`cxx_const_leaf`): a `const` member there is a `const` object in any storage. `must_init` and `ref_to_uninit` over
+  a type with a `const` leaf are refused in both languages. A compound literal whose address is used is refused over a type with a `const` leaf.
+- **The freeze** (`declaration()`, the parameter's copy-in): a cell that is not `const` as a whole and has a `const` leaf is `mark_frozen(var, true)` (`Var::frozen_members`); it is placed where a
+  `const` local's is (`place_freeze`). A `const` object is frozen whole, once.
+- **Pointer and null constants** of a structure with a `const` leaf are taken only as written (`has_new_pointer_cells`; question 2018).
+- **C++ special members** (`collect_class_features`): the deleted implicit copy or move assignment of a class with a `const` leaf is accepted; every other deleted or non-trivial one stays refused.
+- **A contract that nothing checks** (`reject_unchecked_const_reads`; question 1547, fail closed): a contract type's or a bodiless function's `requires` that holds a `const` leaf by a whole-object `owns`
+  lets an `ensures` read such a leaf at the return only as `L == cerastes_old(L)` (`L` at a parameter's or a global's members and elements). What stands under `cerastes_old` is the entry's value and is not asked
+  (question 1548; check.cpp's `const_leaf_read` alike). Refused through every pointer: a `const` member of a structure that the owned
+  type is or holds by value (check.cpp's `const_contract_rule`), a whole-structure read of one, and a `pure` application given a pointer that reaches one through its type. Beside that, every other read of
+  the `ensures`, and every pointer argument of a `pure` application, must be placed by an atom on a node of its address: no whole-object `owns` over a `const` leaf where a `const` member lies below it, and at least one atom on the way (an atom that asks
+  `write`, a `requires` atom that reads, an instance, a read-only global; a guarded atom does not place a read). Everything else is `unsupported_annotation`.
+- **Every `const` leaf comes back unchanged** (`reject_unrestated_const_leaves`, check.cpp's `const_restated_rule`; question 1549, fail closed): in such a contract, for every `owns` atom of the `requires` over a
+  structure with a `const` leaf (the synthesized `p == NULL || owns(*p)` of an `owning` parameter too), the `ensures` holds `owns` of the same term and, for every `const` leaf, `L == cerastes_old(L)` (either side first) as
+  a conjunct, both under a subset of the conditions of the `requires` atom (`||` and `?:`; a condition that reads memory is none: it is read in another state). A `const` array leaf is never restated. So an unsaid leaf,
+  an object that is not given back (a `noreturn` function too) and a loaded place (`owns(*p->q)`: refused by the read rule or here) are `unsupported_annotation`, reported at the `owns` atom; a contract that the rule above
+  refuses is not reported twice. In `L == cerastes_old(L)` (this rule's and the read rule's) the two sides may carry, the same on both, an integer conversion that holds every value of its operand's
+  representation (an enumeration counts by it, not by its range) and carries no `conversion` row, `bool` as 0 or 1, and `ReportAt`; never `ToBool`: `(bool)L == (bool)cerastes_old(L)` keeps the truth value alone. Why: the callee takes the const share alone, so a heap block's owner keeps the other half and the old value, and a silent trusted contract would assume that a right C function did not
+  write the member. Not concerned: a function with a body in the unit, `reads`, atoms on members, `owns_block`.
+
+### Members that are `const`: the VIR and the lowering (record 0078 item 10, S15 session 5 Part M: as built; `vir.h`, `check.cpp`, `lower.cpp`)
+
+- **The VIR.** `StructMember::is_const` is the one stored fact. The views derive a leaf flag, "a member on the way here is `const`" (`StructLeaf`, `LeafPath`, `ValueCell::is_const`), the lowering's cells and
+  array leaves carry it, and `has_const_leaf(Type)` asks it of a type. `Var::frozen_members` (with `frozen`; `Param` alike) says that the freeze gives up the `const` leaves alone; an object that is `const`
+  as a whole is `frozen` only. It is set by `mark_frozen(v, true)`, judged by `check.cpp`'s frozen rules (default deny: every local and parameter copy with a `const` leaf in a body is frozen) and read by the lowering.
+- **The shares.** `local_share(var, is_const)`: what an automatic object holds of a leaf behind its freeze, `write / 2` when frozen whole or when the leaf is `const`, else `write`. `owns_share(is_const)`:
+  what an `owns` atom states of a leaf of its place, and its caller's and a `return`'s rows ask: `write / 2` for a `const` leaf. Freeze, scope exits and loop array places go leaf by leaf through the first.
+- **The atom.** `acc(L, write / 2)` for a `const` leaf's value and flag cells and for a `const` array part; `reads` keeps its amount and `owns_block` `write`. The rows of a call and of a `return` are then
+  `perm(L) >= write / 2` (`==` for other leaves), since a C heap block's owner holds `write`. A loop invariant's written atom asks `write`.
+- **`program_start`** gives `write / 2` of a `const` leaf of a structure global that is not `const` (its trusted text says so only where there is one). No other place creates permission of such a cell.
+- **Two atoms of one contract.** Two amounts that fit into one cell no longer make Viper say that the places differ (`amounts_fit`: two halves, a half and a read share). The `requires` states it as a conjunct,
+  over the pairs of two `requires` atoms that the caller's rows name, in the function and both synthesized carriers; `f__wf` takes no fact from such a pair of the `ensures`. No `const` leaf: no new text.
+- **A loop that lends** (`LoopWrites::unsaid`, `unsaid_const_fields`): by field, the `const` leaves of every `owns` atom of the `requires` of every callee in the loop lose their value rows, except a scalar
+  leaf of which an unguarded conjunct of that `ensures` says `L == cerastes_old(L)` (`says_kept`, `reads_leaf`). Heap places, written atoms and heap array parts go by the field alone; a parameter's cell held by
+  `reads` alone keeps its row. Permission, flag, range and liveness rows stay. `says_kept` passes any `Convert` (not `ToBool`): a row it keeps is a loop invariant, so it is proved, never assumed.
+- **Internal stops** (`refuse_const_elements`): an array of structures with a `const` leaf that is not `const` as a whole, wherever a walk would give it an amount (the encoder refuses it first: session 6).
+- **The map word** (`const_leaf_words`; read by the lint's `lint_const_leaves`, so that its amounts are judged by the declaration and not by the lowering):
+  `cerastes:const-leaves <type>=<path>:<suffix>[,<path>:<suffix>]... [<type>=...]`, `<path>` the member indices joined by `_` (an array member is one leaf, with its element cell's suffix or element structure's
+  name), only the leaves under a `const` member. It stands first of the words at the end of the head line of `alloc_<type>` and of each method whose witness names the type. No other program changes.
+- **Contracts that nothing checks** (the two bullets above). 1547, what such an `ensures` reads of a `const` leaf: `reject_unchecked_const_reads` in the encoder, `const_contract_rule` in `check.cpp`. 1549,
+  that it says of every `const` leaf that it kept its value: `reject_unrestated_const_leaves`, `const_restated_rule`. The checker's are internal errors behind the encoder's. A restatement is
+  `L == cerastes_old(L)`, either side first, with nothing between `==` and the read but, on both sides alike, `ReportAt`, `bool` as 0 or 1 and a `Convert` that holds every value of the operand's
+  representation and has no `conversion` row (`whole_conversion`; Audits M3 and M4: no `ToBool`, no lossy cast, not even of an enumeration whose range fits).

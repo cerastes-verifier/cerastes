@@ -625,7 +625,7 @@ argument, the old value in `x += 1` or `pass:[x++]`, and an annotation such as
 the next iteration of a loop for example, the variable has no value again. A
 `goto` or a `case` label may jump past a declaration without an initializer, as
 C and pass:[C++] allow; the variable then has no value at the label until it
-is assigned. (Not past a `const` array or structure: xref:memory.adoc#const-objects[`const` objects].) A `const` local without an initializer is rejected, since it can
+is assigned. (Not past a `const` array or structure, or a structure with a `const` member: xref:memory.adoc#const-objects[`const` objects].) A `const` local without an initializer is rejected, since it can
 never be given a value. cerastes is stricter than pass:[C++] in two cases:
 copying an indeterminate `unsigned char` is allowed there and an error here,
 and an expression statement that only names the variable (`x;` or
@@ -1958,6 +1958,9 @@ whose contract you trust. Every conversion into an enumeration in verified code
 is checked, but C lets code in another file store any value of the integer type
 the compiler picks for the enumeration, and such a value is outside what the
 result covers.
+
+A `bool` is assumed to be `true` or `false` in the same way: code in another file that writes some other byte
+over one (through a `char` pointer, say) is outside what the result covers.
 
 == What a result means
 

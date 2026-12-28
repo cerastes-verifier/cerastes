@@ -292,3 +292,5 @@ results, `f().x`, temporaries (`S{…}`, `S()`, compound literals), and struct o
 *2026-12-25, amended by 0078 item 2 (S15, Part L): item 3 — `const struct S s` is accepted as a parameter: the copy is frozen right after the copy-in; the contract reads the formals as before.*
 
 *2026-12-26, amended by 0078 item 5 (S15, Part G2): items 8 and 9 — a `const` structure of static storage, a global or a `static` local, with a braced constant initializer is accepted as a read-only block (record 0075 items 9 and 11): item 8's rows per leaf at `write / 2`, every value known whatever the linkage, one liveness row, held by every function that names it and by its transitive callers. The escape rule still applies to what a pointer leaf points to.*
+
+*2026-12-28, amended by 0078 item 10 (S15, Part M): items 2 to 8 — the amounts of a structure's leaves are each leaf's own: a `const` member's is the const share in an object, in a whole-object atom (`cerastes_owns(*p)`), at a caller's and a return's row (`>=`) and in `program_start`; two atoms of one `requires` state the difference of their objects where halves would fit into one cell.*

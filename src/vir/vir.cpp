@@ -54,7 +54,9 @@ enum class LeafView
     Value
 };
 
-StructLeaf make_leaf(const std::vector<int>& path, const Type& type, std::string text, const StructMember& m)
+// `under_const`: a member above `m` on the way from the root is `const` (record 0078 item 10)
+StructLeaf make_leaf(const std::vector<int>& path, const Type& type, std::string text, const StructMember& m,
+                     bool under_const)
 {
     StructLeaf l;
     l.path = path;
@@ -62,11 +64,12 @@ StructLeaf make_leaf(const std::vector<int>& path, const Type& type, std::string
     l.text = std::move(text);
     l.owning = m.owning;
     l.ref_to_uninit = m.ref_to_uninit;
+    l.is_const = under_const || m.is_const;
     return l;
 }
 
 void collect_leaves(const StructType& s, std::vector<int>& path, const std::string& text, bool first_arrow,
-                    std::vector<StructLeaf>& out, int depth, LeafView view)
+                    std::vector<StructLeaf>& out, int depth, LeafView view, bool under_const)
 {
     if (depth > 64)
     {
@@ -80,7 +83,7 @@ void collect_leaves(const StructType& s, std::vector<int>& path, const std::stri
         path.push_back(static_cast<int>(k));
         if (m.type.is_struct() && m.type.struct_type != nullptr)
         {
-            collect_leaves(*m.type.struct_type, path, t, false, out, depth + 1, view);
+            collect_leaves(*m.type.struct_type, path, t, false, out, depth + 1, view, under_const || m.is_const);
         }
         else if (m.type.is_array() && m.type.element != nullptr &&
                  (m.type.element->is_struct() || m.type.element->is_array()))
@@ -99,7 +102,7 @@ void collect_leaves(const StructType& s, std::vector<int>& path, const std::stri
                 {
                     std::vector<StructLeaf> inner;
                     collect_leaves(*m.type.element->struct_type, path, t + "[" + std::to_string(i) + "]", false, inner,
-                                   depth + 1, view);
+                                   depth + 1, view, under_const || m.is_const);
                     for (StructLeaf& l : inner)
                     {
                         l.elem = static_cast<int>(i);
@@ -110,7 +113,7 @@ void collect_leaves(const StructType& s, std::vector<int>& path, const std::stri
                 path.pop_back();
                 continue;
             }
-            StructLeaf l {make_leaf(path, m.type, std::move(t), m)};
+            StructLeaf l {make_leaf(path, m.type, std::move(t), m, under_const)};
             l.aggregate_element = true;
             if (view == LeafView::Object)
             {
@@ -122,7 +125,7 @@ void collect_leaves(const StructType& s, std::vector<int>& path, const std::stri
         }
         else if (m.type.is_array() && view == LeafView::Object)
         {
-            StructLeaf l {make_leaf(path, m.type, std::move(t), m)};
+            StructLeaf l {make_leaf(path, m.type, std::move(t), m, under_const)};
             l.array = true;
             l.count = m.type.count;
             if (m.type.element != nullptr)
@@ -136,14 +139,14 @@ void collect_leaves(const StructType& s, std::vector<int>& path, const std::stri
             // every element is a leaf of its own, in index order (a count that is absurd is a check_program error: the member is refused there first)
             for (unsigned long long i {0U}; i < m.type.count && i < 1048576U; ++i)
             {
-                StructLeaf l {make_leaf(path, *m.type.element, t + "[" + std::to_string(i) + "]", m)};
+                StructLeaf l {make_leaf(path, *m.type.element, t + "[" + std::to_string(i) + "]", m, under_const)};
                 l.elem = static_cast<int>(i);
                 out.push_back(std::move(l));
             }
         }
         else
         {
-            out.push_back(make_leaf(path, m.type, std::move(t), m));
+            out.push_back(make_leaf(path, m.type, std::move(t), m, under_const));
         }
         path.pop_back();
     }
@@ -179,7 +182,7 @@ std::vector<StructLeaf> leaves_in_view(const StructType& s, const std::string& r
 {
     std::vector<StructLeaf> out;
     std::vector<int> path;
-    collect_leaves(s, path, root_text, arrow, out, 0, view);
+    collect_leaves(s, path, root_text, arrow, out, 0, view, false);
     return out;
 }
 } // namespace
@@ -210,6 +213,7 @@ std::vector<StructLeaf> struct_value_leaves(const StructType& s, const std::stri
         l.type = c.type;
         l.text = c.text;
         l.steps = c.steps;
+        l.is_const = c.is_const;
         Type cur {self};
         const StructMember* last {nullptr};
         for (const ValueStep& st : c.steps)
@@ -281,7 +285,7 @@ namespace {
 // The leaf paths below `t` (decision 0064 item 4): `steps` and `text` are the way to `t`.  `pending_index` is an index step's spelling `[]` that a following step writes (the trailing index
 // step is not spelled, as struct_object_leaves does not spell it).  `owning` and `ref_to_uninit` are the flags of the member that holds `t`.
 void collect_paths(const Type& t, std::vector<LeafStep>& steps, const std::string& text, bool first_arrow, bool owning,
-                   bool ref_to_uninit, bool pending_index, std::vector<LeafPath>& out, int depth)
+                   bool ref_to_uninit, bool is_const, bool pending_index, std::vector<LeafPath>& out, int depth)
 {
     if (depth > 64)
     {
@@ -297,7 +301,8 @@ void collect_paths(const Type& t, std::vector<LeafStep>& steps, const std::strin
             const std::string name {m.name.empty() ? "<" + std::to_string(k) + ">" : m.name};
             const std::string next {spelled.empty() ? name : spelled + (first_arrow ? "->" : ".") + name};
             steps.push_back(LeafStep {LeafStep::Kind::Member, static_cast<int>(k), 0U});
-            collect_paths(m.type, steps, next, false, m.owning, m.ref_to_uninit, false, out, depth + 1);
+            collect_paths(m.type, steps, next, false, m.owning, m.ref_to_uninit, is_const || m.is_const, false, out,
+                          depth + 1);
             steps.pop_back();
         }
         return;
@@ -305,7 +310,7 @@ void collect_paths(const Type& t, std::vector<LeafStep>& steps, const std::strin
     if (t.is_array() && t.element != nullptr)
     {
         steps.push_back(LeafStep {LeafStep::Kind::Index, 0, t.count});
-        collect_paths(*t.element, steps, spelled, first_arrow, owning, ref_to_uninit, true, out, depth + 1);
+        collect_paths(*t.element, steps, spelled, first_arrow, owning, ref_to_uninit, is_const, true, out, depth + 1);
         steps.pop_back();
         return;
     }
@@ -315,6 +320,7 @@ void collect_paths(const Type& t, std::vector<LeafStep>& steps, const std::strin
     p.text = text;
     p.owning = owning;
     p.ref_to_uninit = ref_to_uninit;
+    p.is_const = is_const;
     out.push_back(std::move(p));
 }
 } // namespace
@@ -323,15 +329,15 @@ std::vector<LeafPath> object_leaf_paths(const Type& t, const std::string& root_t
 {
     std::vector<LeafPath> out;
     std::vector<LeafStep> steps;
-    collect_paths(t, steps, root_text, arrow, false, false, false, out, 0);
+    collect_paths(t, steps, root_text, arrow, false, false, false, false, out, 0);
     return out;
 }
 
 namespace {
 // One walk for value_cells: `steps` and `text` are the way to `t`.  `after_index` is set once an index step has been taken, and `aggregate` once an index step is followed by another step.
 void collect_cells(const Type& t, std::vector<ValueStep>& steps, const std::string& text, bool first_arrow,
-                   unsigned indexes, bool aggregate, std::vector<ValueCell>& out, bool& complete, size_t max_cells,
-                   int depth)
+                   unsigned indexes, bool aggregate, bool is_const, std::vector<ValueCell>& out, bool& complete,
+                   size_t max_cells, int depth)
 {
     if (!complete)
     {
@@ -352,8 +358,8 @@ void collect_cells(const Type& t, std::vector<ValueStep>& steps, const std::stri
             const std::string next {text.empty() ? name : text + (first_arrow ? "->" : ".") + name};
             steps.push_back(ValueStep {false, k});
             // a step after an index step makes the cells below it cells of an array OF aggregates
-            collect_cells(m.type, steps, next, false, indexes, aggregate || indexes > 0U, out, complete, max_cells,
-                          depth + 1);
+            collect_cells(m.type, steps, next, false, indexes, aggregate || indexes > 0U, is_const || m.is_const, out,
+                          complete, max_cells, depth + 1);
             steps.pop_back();
         }
         return;
@@ -364,7 +370,7 @@ void collect_cells(const Type& t, std::vector<ValueStep>& steps, const std::stri
         {
             steps.push_back(ValueStep {true, i, t.element->is_array()});
             collect_cells(*t.element, steps, text + "[" + std::to_string(i) + "]", false, indexes + 1U,
-                          aggregate || indexes > 0U, out, complete, max_cells, depth + 1);
+                          aggregate || indexes > 0U, is_const, out, complete, max_cells, depth + 1);
             steps.pop_back();
         }
         return;
@@ -380,6 +386,7 @@ void collect_cells(const Type& t, std::vector<ValueStep>& steps, const std::stri
     c.text = text;
     c.indexes = indexes;
     c.aggregate_below = aggregate;
+    c.is_const = is_const;
     out.push_back(std::move(c));
 }
 } // namespace
@@ -390,7 +397,7 @@ std::vector<ValueCell> value_cells(const Type& t, const std::string& root_text, 
     std::vector<ValueCell> out;
     std::vector<ValueStep> steps;
     bool whole {true};
-    collect_cells(t, steps, root_text, arrow, 0U, false, out, whole, max_cells, 0);
+    collect_cells(t, steps, root_text, arrow, 0U, false, false, out, whole, max_cells, 0);
     if (complete != nullptr)
     {
         *complete = whole;
@@ -438,6 +445,37 @@ unsigned long long copied_index_cells(const Type& t)
         }
     }
     return n;
+}
+
+namespace {
+bool has_const_leaf_at(const Type& t, int depth)
+{
+    if (depth > 64)
+    {
+        return false; // a by-value cycle is a check_program error
+    }
+    if (t.is_array() && t.element != nullptr)
+    {
+        return has_const_leaf_at(*t.element, depth + 1);
+    }
+    if (!t.is_struct() || t.struct_type == nullptr)
+    {
+        return false;
+    }
+    for (const StructMember& m : t.struct_type->members)
+    {
+        if (m.is_const || has_const_leaf_at(m.type, depth + 1))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+} // namespace
+
+bool has_const_leaf(const Type& t)
+{
+    return has_const_leaf_at(t, 0);
 }
 
 std::vector<std::vector<int>> struct_slots_of(const StructType& a, const StructType& b)
@@ -648,7 +686,7 @@ void Function::mark_address_taken(const Var* v)
     locals_[static_cast<size_t>(v->id)]->address_taken = true;
 }
 
-void Function::mark_frozen(const Var* v)
+void Function::mark_frozen(const Var* v, bool members_only)
 {
     if (v == nullptr || v->id < 0 || static_cast<size_t>(v->id) >= locals_.size() ||
         locals_[static_cast<size_t>(v->id)].get() != v)
@@ -656,11 +694,13 @@ void Function::mark_frozen(const Var* v)
         return;
     }
     Var& local {*locals_[static_cast<size_t>(v->id)]};
+    local.frozen_members = members_only && (!local.frozen || local.frozen_members);
     local.frozen = true;
     if (local.is_param_copy && local.param_index >= 0 && static_cast<size_t>(local.param_index) < params.size() &&
         param_var(local.param_index) == v)
     {
         params[static_cast<size_t>(local.param_index)].frozen = true;
+        params[static_cast<size_t>(local.param_index)].frozen_members = local.frozen_members;
     }
 }
 

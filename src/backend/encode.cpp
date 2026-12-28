@@ -1027,7 +1027,7 @@ private:
             case DepthSite::RowParam:
                 return "a `const` row parameter of a form this version does not build (M8, record 0078 item 7, decision 0064 item 13)";
             case DepthSite::Member:
-                return "a `const` array member (S15, decision 0063 item 2)";
+                return "a `const` array member of a form this version does not build (M8, record 0078 item 10)";
             case DepthSite::Literal:
                 return "a `const` array compound literal (M8, decision 0063 item 12)";
             default:
@@ -1398,6 +1398,13 @@ private:
                 r.diag = Diag::unsupported_type;
                 r.name +=
                     " (an element structure with an `owning` or `ref_to_uninit` member, at any depth: M4.8, decision 0064 item 2)";
+                return r;
+            }
+            if (!const_ok && vir::has_const_leaf(se.t))
+            {
+                // record 0078 item 10 (question 1546): only an array that is `const` as a whole holds every leaf at the const share
+                r.name +=
+                    " (an array of structures with a `const` member that is not itself `const`: M8, record 0078 item 10)";
                 return r;
             }
             r.ok = true;
@@ -9036,6 +9043,21 @@ private:
                                 " (a pointer to a `const` object: nothing could initialize it, decision 0042 item 4)");
                         bad = true;
                     }
+                    else if ((kind == Annot::must_init || kind == Annot::ref_to_uninit) && edg_has_const_leaf(pe))
+                    {
+                        // record 0078 item 10: as over a pointer to `const` (no body could keep `must_init` there)
+                        reject(
+                            Diag::unsupported_annotation, ns[0U]->position,
+                            "\"" + an + "\" on parameter " + pname +
+                                " (a pointer to a structure with a `const` member: nothing could initialize it, M8, record 0078 item 10)");
+                        bad = true;
+                    }
+                    else if (kind == Annot::owning && il_header.source_language != sl_C && edg_has_const_leaf(pe))
+                    {
+                        reject(Diag::unsupported_declaration, ns[0U]->position,
+                               "\"" + an + "\" on parameter " + pname + " (" + cxx_const_heap_text() + ")");
+                        bad = true;
+                    }
                     else if (pe != nullptr && pe->kind == tk_routine)
                     {
                         reject(Diag::unsupported_annotation, ns[0U]->position,
@@ -9213,6 +9235,17 @@ private:
             }
             if (bad)
             {
+                ok = false;
+            }
+            else if (kind == Annot::owning && count_node != nullptr && k < plist.size() && plist[k]->type != nullptr &&
+                     is_pointer_type(plist[k]->type) &&
+                     edg_has_const_leaf(skip_typerefs(plist[k]->type)->variant.pointer.type))
+            {
+                // record 0078 item 10: an owned range is a range over the elements
+                reject(
+                    Diag::unsupported_annotation, ns[0U]->position,
+                    "\"" + an + "\" with a count on parameter " + pname +
+                        " (its elements are structures with a `const` member: an array of such structures is M8, record 0078 item 10)");
                 ok = false;
             }
             else if (kind == Annot::owning)
@@ -9846,6 +9879,25 @@ private:
                     marker(a) +
                         " on a function that returns a pointer to a `volatile` object or to a row of `const` elements (an owned block is writable, record 0078 item 3)");
                 return;
+            }
+            {
+                // record 0078 item 10
+                const a_type_ptr rt {skip_typerefs(return_type(r))};
+                const a_type_ptr rp {rt != nullptr && rt->kind == tk_pointer ? rt->variant.pointer.type : nullptr};
+                if (a == uninit && edg_has_const_leaf(rp))
+                {
+                    reject(
+                        Diag::unsupported_annotation, a->position,
+                        marker(a) +
+                            " on a function that returns a pointer to a structure with a `const` member (nothing could initialize it: M8, record 0078 item 10)");
+                    return;
+                }
+                if (a == owning && il_header.source_language != sl_C && edg_has_const_leaf(rp))
+                {
+                    reject(Diag::unsupported_declaration, a->position,
+                           marker(a) + " on a function that returns " + cxx_const_heap_text());
+                    return;
+                }
             }
             if (a == uninit && pointee_qualified(return_type(r)))
             {
@@ -11596,6 +11648,16 @@ private:
                 (pt.t.is_struct() || var_params[pk]->address_taken))
             {
                 f->mark_frozen(f->param_var(k));
+            }
+            else if (!f->lemma && !f->pure && pk < var_params.size() && pt.t.is_struct() && vir::has_const_leaf(pt.t))
+            {
+                // record 0078 item 10: a copy that is not `const` as a whole is frozen in its `const` leaves alone
+                f->mark_frozen(f->param_var(k), true);
+            }
+            if (!f->lemma && !f->pure && pk < var_params.size() && pt.t.is_struct() && const_and_owned(pt.t))
+            {
+                const a_source_position pp {var_params[pk]->source_corresp.decl_position};
+                reject(Diag::unsupported_declaration, pp.seq != 0U ? pp : at, const_and_owned_text());
             }
             if (pt.restrict_q && restrict_lib_ok_)
             {
@@ -15332,6 +15394,9 @@ private:
     {
         const size_t rejected_start {rejected_.size()};
         const bool has_body_here {of_type == nullptr && contract_fn_has_body_};
+        // record 0078 item 10: where each `ensures` clause of this contract was written (`reject_unchecked_const_reads`)
+        std::vector<std::pair<const Expr*, a_source_position>> ensures_at;
+        size_t ensures_written {0U};
         Ctx saved {std::move(cx_)};
         cx_ = Ctx();
         cx_.routine = r;
@@ -15348,6 +15413,7 @@ private:
         for (an_attribute_ptr a : of_type != nullptr ? type_contracts_of(of_type) : contracts_of(r))
         {
             const Annot k {classify(a)};
+            ensures_written += k == Annot::ensures ? 1U : 0U;
             cx_.contract = true;
             cx_.annot = k;
             cx_.pure_fn = f->pure ? r : nullptr; // record 0062: an application may stand in a read function's contract
@@ -15531,6 +15597,10 @@ private:
             }
             vir::Clause cl {c, loc_of(clause_at)};
             (k == Annot::requires_ ? f->requires_ : f->ensures_).push_back(cl);
+            if (k == Annot::ensures)
+            {
+                ensures_at.emplace_back(c, clause_at);
+            }
         }
         // record 0073 item 10: the instances of the `requires` list as the clauses made them (before the closure adds its own), for the implied measure
         if (r != nullptr)
@@ -15595,7 +15665,606 @@ private:
         apply_owning_closure(r, f); // decision 0055 item 3
         finish_atoms(f, rejected_.size() != rejected_start);
         finish_strings(f, rejected_.size() != rejected_start); // record 0075 items 3 and 4
+        // record 0078 item 10, "A contract that nothing checks": a contract type and a function without a body in this unit (a definition later in the file is one)
+        if ((of_type != nullptr || (r != nullptr && verified_body(r) == nullptr)) && !f->pure && !f->lemma &&
+            !f->predicate)
+        {
+            // a clause that was dropped was reported (or fails the run: `check_dropped_clauses`); what it said is not known
+            reject_unchecked_const_reads(*f, ensures_at, ensures_at.size() != ensures_written);
+        }
         cx_ = std::move(saved);
+    }
+
+    // ---- a contract that nothing checks, over a `const` member (record 0078 item 10; question 1547, fail closed) -------------------------------------------------
+    // A whole-object `owns` atom gives the callee the const share of a `const` leaf alone: a heap block's owner keeps the other half and the old value.  So an
+    // `ensures` that nothing checks must not say that such a leaf has a new value (it may be true of the C function, and it would contradict the caller's kept
+    // knowledge).  Where the `requires` holds a `const` leaf by such an atom, a read of it in an `ensures` stands only in `L == cerastes_old(L)`.  Decided by the
+    // read, by positive identification: a `const` member of a structure that the owned type is or holds by value is refused through every pointer (check.cpp's
+    // `const_contract_rule`), and any other read passes only where an atom shows that it is of no `const` leaf held by a whole-object `owns`.
+    struct ConstAtoms
+    {
+        std::vector<const Expr*> whole; // `a` of every `owns` atom whose whole object holds a `const` leaf
+        std::vector<const Expr*>
+            safe; // `a` of every atom that asks `write`, of a `requires` atom that reads, and of an instance
+        // the structures that the `requires`' whole-object `owns` atoms with a `const` leaf own, and those they hold by value
+        std::set<const vir::StructType*> held;
+    };
+
+    static void held_structures(const vir::StructType& st, std::set<const vir::StructType*>& out)
+    {
+        if (!out.insert(&st).second)
+        {
+            return;
+        }
+        for (const vir::StructMember& m : st.members)
+        {
+            const vir::Type* t {&m.type};
+            while (t->is_array() && t->element != nullptr)
+            {
+                t = &*t->element;
+            }
+            if (t->is_struct() && t->struct_type != nullptr)
+            {
+                held_structures(*t->struct_type, out);
+            }
+        }
+    }
+
+    // Whether a `held` structure is reached from the type `t` through pointers, arrays and members (a `pure` function may load through any of them).
+    static bool reaches_held(const vir::Type& t, const std::set<const vir::StructType*>& held,
+                             std::set<const vir::StructType*>& seen)
+    {
+        if ((t.is_ptr() && t.pointee != nullptr) || (t.is_array() && t.element != nullptr))
+        {
+            return reaches_held(t.is_ptr() ? *t.pointee : *t.element, held, seen);
+        }
+        if (!t.is_struct() || t.struct_type == nullptr || !seen.insert(t.struct_type).second)
+        {
+            return false;
+        }
+        if (held.count(t.struct_type) != 0U)
+        {
+            return true;
+        }
+        for (const vir::StructMember& m : t.struct_type->members)
+        {
+            if (reaches_held(m.type, held, seen))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static bool whole_const_atom(const Expr& e)
+    {
+        return e.kind == Expr::Kind::Atom && e.atom == vir::AtomKind::Owns && e.a != nullptr && e.a->type.is_ptr() &&
+               e.a->type.pointee != nullptr && e.a->type.pointee->is_struct() &&
+               vir::has_const_leaf(*e.a->type.pointee);
+    }
+
+    // The atoms of a clause.  `plain`: the node is reached from the clause through `&&` alone (an unguarded atom).
+    static void const_atoms_of(const Expr* e, bool plain, bool in_requires, ConstAtoms& out)
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (e->kind == Expr::Kind::Atom)
+        {
+            if (whole_const_atom(*e))
+            {
+                out.whole.push_back(e->a);
+                if (in_requires && e->a->type.pointee->struct_type != nullptr)
+                {
+                    held_structures(*e->a->type.pointee->struct_type, out.held);
+                }
+            }
+            else if (plain && e->atom != vir::AtomKind::Live &&
+                     (in_requires || (e->atom != vir::AtomKind::Reads && e->atom != vir::AtomKind::ReadsRange)))
+            {
+                out.safe.push_back(e->a);
+            }
+            return;
+        }
+        if (e->kind == Expr::Kind::Instance)
+        {
+            if (plain)
+            {
+                out.safe.push_back(e->a);
+            }
+            return;
+        }
+        const bool keeps {(e->kind == Expr::Kind::Binary && e->bop == vir::BinaryOp::LAnd) ||
+                          e->kind == Expr::Kind::ToBool || e->kind == Expr::Kind::BoolToInt};
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            const_atoms_of(x, plain && keeps, in_requires, out);
+        }
+        for (const Expr* x : e->args)
+        {
+            const_atoms_of(x, false, in_requires, out);
+        }
+    }
+
+    // Whether two contract expressions are one term of the same state (the addresses that atoms and reads name).
+    static bool same_contract_term(const Expr* a, const Expr* b)
+    {
+        if (a == nullptr || b == nullptr)
+        {
+            return a == b;
+        }
+        if (a->kind != b->kind || !(a->type == b->type) || a->uop != b->uop || a->bop != b->bop ||
+            a->explicit_cast != b->explicit_cast || a->index != b->index || a->value != b->value || a->var != b->var ||
+            a->global != b->global || a->literal != b->literal || a->bound_id != b->bound_id ||
+            a->arg_index != b->arg_index || a->elem_form != b->elem_form || a->callee != b->callee ||
+            a->args.size() != b->args.size())
+        {
+            return false;
+        }
+        for (size_t k {0U}; k < a->args.size(); ++k)
+        {
+            if (!same_contract_term(a->args[k], b->args[k]))
+            {
+                return false;
+            }
+        }
+        return same_contract_term(a->a, b->a) && same_contract_term(a->b, b->b) && same_contract_term(a->c, b->c);
+    }
+
+    // Whether a read of the address `n` in an `ensures` (`const_read`: what is read holds a `const` leaf; `forall`: the quantifier it stands in, or null) is of no
+    // `const` leaf that a whole-object `owns` may hold.  Every node of the address down to its root is asked: a `whole` atom over a `const` leaf refuses, a `const`
+    // member on a way through a `held` structure refuses, and one atom must place the read at all (a `read_only` global needs none).  `member`: the `const`
+    // member on the way, for the message.
+    static bool placed_read(const Expr* n, bool const_read, const ConstAtoms& atoms, const Expr* forall,
+                            std::string& member)
+    {
+        bool placed {false};
+        bool through_const {false};
+        bool through_held {false};
+        for (int guard {0}; n != nullptr && guard < 128; ++guard)
+        {
+            for (const Expr* w : atoms.whole)
+            {
+                if (same_contract_term(w, n))
+                {
+                    if (const_read)
+                    {
+                        return false;
+                    }
+                    placed = true;
+                }
+            }
+            for (const Expr* x : atoms.safe)
+            {
+                placed = placed || same_contract_term(x, n);
+            }
+            if (n->kind == Expr::Kind::MemberAddr && n->a != nullptr && n->a->type.is_ptr() &&
+                n->a->type.pointee != nullptr && n->a->type.pointee->is_struct() &&
+                n->a->type.pointee->struct_type != nullptr && n->index >= 0 &&
+                static_cast<size_t>(n->index) < n->a->type.pointee->struct_type->members.size())
+            {
+                const vir::StructMember& m {n->a->type.pointee->struct_type->members[static_cast<size_t>(n->index)]};
+                through_held = through_held || atoms.held.count(n->a->type.pointee->struct_type) != 0U;
+                if (m.is_const)
+                {
+                    const_read = true;
+                    through_const = true;
+                    member = m.name;
+                }
+                n = n->a;
+            }
+            else if (n->kind == Expr::Kind::ElemAddr || n->kind == Expr::Kind::ReportAt)
+            {
+                n = n->a;
+            }
+            else if (n->kind == Expr::Kind::ForallArg && forall != nullptr && n->arg_index >= 0 &&
+                     static_cast<size_t>(n->arg_index) < forall->args.size())
+            {
+                n = forall->args[static_cast<size_t>(n->arg_index)];
+                forall = nullptr;
+            }
+            else
+            {
+                return !(through_const && through_held) &&
+                       (placed || (n->kind == Expr::Kind::GlobalAddr && n->global != nullptr && n->global->read_only));
+            }
+        }
+        return placed && !(through_const && through_held);
+    }
+
+    // A conversion under which two equal results are two equal values, whatever the operand is and with no `conversion` row to lean on: an integer conversion whose
+    // target holds every value of its operand's REPRESENTATION (an enumeration counts by it, never by its value range) and for which the lowering writes no row.
+    // Positive identification: a conversion that loses a bit is none, so `(unsigned char)L == (unsigned char)cerastes_old(L)` is a read like any other
+    static bool whole_conversion(const Expr& e)
+    {
+        if (e.kind != Expr::Kind::Convert || e.a == nullptr || !e.type.is_int() || !e.a->type.is_int() ||
+            e.type.int_type->is_fn || e.a->type.int_type->is_fn)
+        {
+            return false;
+        }
+        vir::IntType to {*e.type.int_type};
+        vir::IntType from {*e.a->type.int_type};
+        to.is_enum = false;
+        from.is_enum = false;
+        // the second: no row into an enumeration either (`lower.cpp`, `convert`)
+        return vir::dec::value_preserving(to, from) &&
+               vir::dec::value_preserving(*e.type.int_type, *e.a->type.int_type);
+    }
+
+    // `L == cerastes_old(L)` with `l` the read and `r` its entry value (check.cpp's `kept_read`: the same conversions on both sides): `L` is a value at an address
+    // that no store to memory moves (members and elements of a parameter's or a global's object).
+    static bool unchanged_read_of(const Expr* l, const Expr* r)
+    {
+        // Passed on both sides, and nothing else: a conversion that keeps the whole value (`whole_conversion`), a `bool` as 0 or 1, and `ReportAt`.  Never `ToBool`:
+        // `(bool)L == (bool)cerastes_old(L)` keeps the truth value alone.
+        while (l != nullptr && r != nullptr && l->kind == r->kind && l->type == r->type &&
+               (whole_conversion(*l) || l->kind == Expr::Kind::BoolToInt || l->kind == Expr::Kind::ReportAt))
+        {
+            l = l->a;
+            r = r->a;
+        }
+        if (l == nullptr || r == nullptr || r->kind != Expr::Kind::Old || l->kind != Expr::Kind::Deref)
+        {
+            return false;
+        }
+        const Expr* a {l->a};
+        while (a != nullptr && (a->kind == Expr::Kind::MemberAddr || a->kind == Expr::Kind::ElemAddr))
+        {
+            if (a->kind == Expr::Kind::ElemAddr && (a->b == nullptr || vir::reads_heap(*a->b)))
+            {
+                return false;
+            }
+            a = a->a;
+        }
+        return a != nullptr && (a->kind == Expr::Kind::Formal || a->kind == Expr::Kind::GlobalAddr) &&
+               same_contract_term(l, r->a);
+    }
+
+    // The first read of the clause `e` that is not placed; null when there is none.  `positive`: `e` is a claim of the clause (a conjunct, a disjunct, a branch),
+    // where `L == cerastes_old(L)` may stand.  Nothing under `cerastes_old` is asked (question 1548; check.cpp's `const_leaf_read` alike): it is the entry's value,
+    // which contradicts nothing that the caller kept.
+    const Expr* unplaced_const_read(const Expr* e, bool positive, const ConstAtoms& atoms, const Expr* forall,
+                                    std::string& member)
+    {
+        if (e == nullptr || e->kind == Expr::Kind::Atom || e->kind == Expr::Kind::Instance ||
+            e->kind == Expr::Kind::Old)
+        {
+            return nullptr;
+        }
+        auto walk = [&](const Expr* x, bool pos, const Expr* q) -> const Expr*
+        {
+            return unplaced_const_read(x, pos, atoms, q, member);
+        };
+        const Expr* found {nullptr};
+        switch (e->kind)
+        {
+            case Expr::Kind::Binary:
+                if (positive && e->bop == vir::BinaryOp::Eq &&
+                    (unchanged_read_of(e->a, e->b) || unchanged_read_of(e->b, e->a)))
+                {
+                    return nullptr;
+                }
+                if (e->bop == vir::BinaryOp::LAnd || e->bop == vir::BinaryOp::LOr)
+                {
+                    found = walk(e->a, positive, forall);
+                    return found != nullptr ? found : walk(e->b, positive, forall);
+                }
+                break;
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+                return walk(e->a, positive, forall);
+            case Expr::Kind::Cond:
+                found = walk(e->a, false, forall);
+                found = found != nullptr ? found : walk(e->b, positive, forall);
+                return found != nullptr ? found : walk(e->c, positive, forall);
+            case Expr::Kind::Deref:
+                // a whole structure read by value reads its `const` members
+                if ((e->type.is_struct() && e->type.struct_type != nullptr &&
+                     atoms.held.count(e->type.struct_type) != 0U && vir::has_const_leaf(e->type)) ||
+                    !placed_read(e->a, vir::has_const_leaf(e->type), atoms, forall, member))
+                {
+                    return e;
+                }
+                break;
+            case Expr::Kind::Apply:
+                // the callee may read anything that its pointer arguments reach
+                for (const Expr* x : e->args)
+                {
+                    std::set<const vir::StructType*> seen;
+                    if (x != nullptr && x->type.is_ptr() &&
+                        (reaches_held(x->type, atoms.held, seen) || !placed_read(x, true, atoms, forall, member)))
+                    {
+                        return e;
+                    }
+                }
+                break;
+            case Expr::Kind::Forall:
+                found = walk(e->a, false, e);
+                for (const Expr* x : e->args)
+                {
+                    found = found != nullptr ? found : walk(x, false, forall);
+                }
+                return found;
+            default:
+                break;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            found = found != nullptr ? found : walk(x, false, forall);
+        }
+        for (const Expr* x : e->args)
+        {
+            found = found != nullptr ? found : walk(x, false, forall);
+        }
+        return found;
+    }
+
+    // Record 0078 item 10 (question 1549): where the `requires` of a contract that nothing checks holds a `const` leaf by a whole-object `owns`, the `ensures` gives the
+    // object back and says of every such leaf that it kept its value.  A contract that is silent about the leaf leaves the owner of a heap block with the old value, while a
+    // right C function may have written it.  Positive identification: `cerastes_owns` of the same term, and `L == cerastes_old(L)` (either side first) as a conjunct, each
+    // under no condition that the `requires` atom does not stand under; a condition that reads memory is none (it is read in another state).  A `const` array member is
+    // never restated.
+    struct Claim
+    {
+        const Expr* e {nullptr};
+        std::vector<vir::AtomGuard> guards;
+    };
+
+    // `e` without the conversions between a comparison and a condition
+    static const Expr* unwrapped(const Expr* e)
+    {
+        while (e != nullptr &&
+               (e->kind == Expr::Kind::ToBool || e->kind == Expr::Kind::BoolToInt || e->kind == Expr::Kind::ReportAt))
+        {
+            e = e->a;
+        }
+        return e;
+    }
+
+    // The conjuncts of a clause, each with the conditions of the `||` and `?:` around it (as `contract_atoms` reads an atom's)
+    static void claims_of(const Expr* e, std::vector<vir::AtomGuard>& guards, std::vector<Claim>& out)
+    {
+        e = unwrapped(e);
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (e->kind == Expr::Kind::Binary && e->bop == vir::BinaryOp::LAnd)
+        {
+            claims_of(e->a, guards, out);
+            claims_of(e->b, guards, out);
+        }
+        else if (e->kind == Expr::Kind::Binary && e->bop == vir::BinaryOp::LOr)
+        {
+            guards.push_back(vir::AtomGuard {e->a, false});
+            claims_of(e->b, guards, out);
+            guards.pop_back();
+        }
+        else if (e->kind == Expr::Kind::Cond)
+        {
+            guards.push_back(vir::AtomGuard {e->a, true});
+            claims_of(e->b, guards, out);
+            guards.back().holds = false;
+            claims_of(e->c, guards, out);
+            guards.pop_back();
+        }
+        else
+        {
+            out.push_back(Claim {e, guards});
+        }
+    }
+
+    // Whether what stands under `inner` holds wherever what stands under `outer` does
+    static bool guards_within(const std::vector<vir::AtomGuard>& inner, const std::vector<vir::AtomGuard>& outer)
+    {
+        return std::all_of(inner.begin(), inner.end(),
+                           [&](const vir::AtomGuard& g)
+                           {
+                               return g.cond != nullptr && !vir::reads_heap(*g.cond) &&
+                                      std::any_of(outer.begin(), outer.end(),
+                                                  [&](const vir::AtomGuard& h)
+                                                  {
+                                                      return g.holds == h.holds &&
+                                                             same_contract_term(unwrapped(g.cond), unwrapped(h.cond));
+                                                  });
+                           });
+    }
+
+    // Whether `e` is `L == cerastes_old(L)` for the leaf at the member path `path` of the object at `base`
+    static bool restates_leaf(const Expr& e, const Expr* base, const std::vector<int>& path)
+    {
+        if (e.kind != Expr::Kind::Binary || e.bop != vir::BinaryOp::Eq)
+        {
+            return false;
+        }
+        const Expr* l {e.a};
+        if (!unchanged_read_of(e.a, e.b))
+        {
+            if (!unchanged_read_of(e.b, e.a))
+            {
+                return false;
+            }
+            l = e.b;
+        }
+        // the conversions that `unchanged_read_of` passes through
+        while (l->kind != Expr::Kind::Deref)
+        {
+            l = l->a;
+        }
+        const Expr* at {l->a};
+        for (auto k {path.rbegin()}; k != path.rend(); ++k)
+        {
+            if (at == nullptr || at->kind != Expr::Kind::MemberAddr || at->index != *k)
+            {
+                return false;
+            }
+            at = at->a;
+        }
+        return same_contract_term(at, base);
+    }
+
+    void reject_unrestated_const_leaves(const vir::Function& f)
+    {
+        const std::vector<vir::AtomSite> sites {vir::contract_atoms(f)};
+        std::vector<Claim> said;
+        std::vector<vir::AtomGuard> guards;
+        for (const vir::Clause& c : f.ensures_)
+        {
+            claims_of(c.expr, guards, said);
+        }
+        for (const vir::AtomSite& s : sites)
+        {
+            if (s.in_ensures || !whole_const_atom(*s.atom))
+            {
+                continue;
+            }
+            const Expr* base {s.atom->a};
+            const bool given {std::any_of(sites.begin(), sites.end(),
+                                          [&](const vir::AtomSite& t)
+                                          {
+                                              return t.in_ensures && t.atom->atom == vir::AtomKind::Owns &&
+                                                     same_contract_term(t.atom->a, base) &&
+                                                     guards_within(t.guards, s.guards);
+                                          })};
+            // the object's names as the source writes them: `a->m` for a pointer `a`, `g.m` for a global, `p->k.m` for a member structure
+            const bool global {base->kind == Expr::Kind::GlobalAddr && base->global != nullptr};
+            const bool member {base->kind == Expr::Kind::MemberAddr};
+            const std::string root {global   ? base->global->c_name
+                                    : member ? vir::place_text(*base)
+                                             : (base->c_text.empty() ? std::string("p") : base->c_text)};
+            const std::string object {global || member ? root : "*" + root};
+            const std::vector<vir::LeafPath> leaves {
+                vir::object_leaf_paths(*base->type.pointee, root, !global && !member)};
+            const vir::LeafPath* left {nullptr};
+            for (const vir::LeafPath& leaf : leaves)
+            {
+                if (leaf.is_const && (leaf.indexes() != 0U || !std::any_of(said.begin(), said.end(),
+                                                                           [&](const Claim& c)
+                                                                           {
+                                                                               return restates_leaf(*c.e, base,
+                                                                                                    leaf.members()) &&
+                                                                                      guards_within(c.guards, s.guards);
+                                                                           })))
+                {
+                    left = &leaf;
+                    break;
+                }
+            }
+            if (given && left == nullptr)
+            {
+                continue;
+            }
+            if (left == nullptr)
+            {
+                const auto first {std::find_if(leaves.begin(), leaves.end(),
+                                               [](const vir::LeafPath& leaf)
+                                               {
+                                                   return leaf.is_const;
+                                               })};
+                if (first == leaves.end())
+                {
+                    internal_error("a structure with a `const` member and no `const` leaf (record 0078 item 10)");
+                    continue;
+                }
+                left = &*first;
+            }
+            // a member that the function may write: the first that holds nothing `const`
+            std::string other;
+            for (const vir::StructMember& m : base->type.pointee->struct_type->members)
+            {
+                if (!m.is_const && !vir::has_const_leaf(m.type))
+                {
+                    other = root + (global || member ? "." : "->") + m.name;
+                    break;
+                }
+            }
+            const bool array {left->indexes() != 0U};
+            const bool owning {owning_param_atoms_.count(s.atom) != 0U};
+            const std::string atoms_of_members {(other.empty() || array ? "`" : "`cerastes_owns(" + other + ") && ") +
+                                                ("cerastes_reads(" + left->text + ")`")};
+            const std::string named {"name the members in place of `" + object + "` (" + atoms_of_members + ")"};
+            // a function declared not to return has no `ensures` to say it in
+            std::vector<std::string> options;
+            if (!array && !f.noreturn)
+            {
+                const bool null_guard {!s.guards.empty() && base->kind == Expr::Kind::Formal &&
+                                       vir::atom_guard_shape(s, base->index) == vir::GuardShape::NullCheck};
+                options.push_back("add " + (given || owning ? std::string() : "`cerastes_owns(" + object + ")` and ") +
+                                  "`" + (null_guard ? root + " == NULL || " : std::string()) + left->text +
+                                  " == cerastes_old(" + left->text + ")` to the `ensures`" +
+                                  (!s.guards.empty() && !null_guard ? ", under the condition of the atom" : ""));
+            }
+            // no atom on a member stands beside an `owning` parameter
+            if (!owning)
+            {
+                options.push_back(named);
+            }
+            if (base->kind == Expr::Kind::Formal && il_header.source_language == sl_C)
+            {
+                options.push_back("write `cerastes_owns_block(" + root + ")` where the function may write `" +
+                                  left->text + "`");
+            }
+            std::string ways {array        ? "An `ensures` does not restate a `const` array element by element"
+                              : f.noreturn ? "A function that does not return has no `ensures`"
+                                           : ""};
+            for (size_t k {0U}; k < options.size(); ++k)
+            {
+                ways += (k != 0U ? ", or " : ways.empty() ? "Instead, " : ".  Instead, ") + options[k];
+            }
+            auto at {atom_pos_.find(s.atom)};
+            const std::string held {owning ? "the `owns` of the `owning` parameter `" + root + "`"
+                                           : "`cerastes_owns(" + object + ")`"};
+            reject(
+                Diag::unsupported_annotation, at != atom_pos_.end() ? at->second : cx_.stmt_pos,
+                held + " holds the `const` member `" + left->text + "` in a contract that nothing checks, and " +
+                    (given ? "the `ensures` does not say that it kept its value"
+                           : "the `ensures` does not give the object back") +
+                    ": where the object is a heap block, its owner would keep the old value, although the function may write it.  " +
+                    ways + " (record 0078 item 10)");
+        }
+    }
+
+    void reject_unchecked_const_reads(const vir::Function& f,
+                                      const std::vector<std::pair<const Expr*, a_source_position>>& ensures_at,
+                                      bool ensures_dropped)
+    {
+        ConstAtoms atoms;
+        for (const vir::Clause& c : f.requires_)
+        {
+            const_atoms_of(c.expr, true, true, atoms);
+        }
+        if (atoms.held.empty())
+        {
+            return;
+        }
+        for (const vir::Clause& c : f.ensures_)
+        {
+            const_atoms_of(c.expr, true, false, atoms);
+        }
+        bool read_refused {false};
+        for (const auto& [clause, at] : ensures_at)
+        {
+            std::string member;
+            if (unplaced_const_read(clause, true, atoms, nullptr, member) != nullptr)
+            {
+                read_refused = true;
+                reject(
+                    Diag::unsupported_annotation, at,
+                    "an `ensures` of a contract that nothing checks reads " +
+                        (member.empty() ? std::string("a `const` member, or what may be one,")
+                                        : "the `const` member `" + member + "`") +
+                        " whose value the `requires` holds by `cerastes_owns` of the whole object: the owner of a heap block keeps the other half of the member "
+                        "with its old value.  Write `L == cerastes_old(L)` for it, or name the block (`cerastes_owns_block(p)`) or the members "
+                        "(`cerastes_owns(p->m)`, `cerastes_reads(p->m)`) instead (record 0078 item 10)");
+            }
+        }
+        // one message for one mistake: a contract that says something else of a `const` leaf is reported where it says so, and a contract of which an `ensures`
+        // was dropped lacks that clause (the unit is refused all the same)
+        if (!read_refused && !ensures_dropped)
+        {
+            reject_unrestated_const_leaves(f);
+        }
     }
 
     // The Bool tree of a comparison `C` as the front end's `int` logic wraps it (`ToBool(BoolToInt(a && b))`, each operand again): the same tree without the wrappers, so that a
@@ -16396,6 +17065,10 @@ private:
         {
             return fail(
                 "its parameter points to a `const` object (a read predicate owns the block, with write permission, so a fraction of an instance: M8)");
+        }
+        if (cxx_const_leaf(pointee))
+        {
+            return fail(std::string("its parameter points to ") + cxx_const_heap_text());
         }
         if (pointee.is_ptr())
         {
@@ -23306,8 +23979,10 @@ private:
     {
         if (t.is_struct())
         {
-            return is_const_object(v) && t.struct_type != nullptr &&
-                   !base_held_const_struct(*t.struct_type, static_storage);
+            // record 0078 item 10: a structure with a `const` member is new in every storage, `const` as a whole or not
+            return t.struct_type != nullptr &&
+                   (vir::has_const_leaf(t) ||
+                    (is_const_object(v) && !base_held_const_struct(*t.struct_type, static_storage)));
         }
         if (!t.is_array() || !is_const_array_any_depth(v))
         {
@@ -24099,6 +24774,10 @@ private:
                     }
                 }
             }
+        }
+        if (const_and_owned(vt.t))
+        {
+            return refuse(const_and_owned_text());
         }
         if (vt.t.is_array())
         {
@@ -25224,6 +25903,83 @@ private:
             }
         }
         return false;
+    }
+    // Record 0078 item 10: whether the front end's type `t` holds a `const` leaf: a structure with a member that is `const` at any depth (on the member, through a
+    // typedef, `T *const`, an array or a row of `const` elements, a nested structure declared `const`: f_get_type_qualifiers with `top_level` false), a nested
+    // structure's members included, or an array of such structures.  A scalar or an array that is `const` itself has none (it is frozen as a whole).  It agrees with
+    // vir::has_const_leaf over the types `struct_info` accepts, and reads a structure still in progress too.
+    static bool edg_has_const_leaf(a_type_ptr t, int depth = 0)
+    {
+        t = t != nullptr ? skip_typerefs(t) : nullptr;
+        for (; t != nullptr && t->kind == tk_array && depth < 64; ++depth)
+        {
+            t = skip_typerefs(t->variant.array.element_type);
+        }
+        if (t == nullptr || !is_struct_kind(t) || t->incomplete || depth >= 64)
+        {
+            return false;
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr; f = f->next)
+        {
+            if (f->type != nullptr &&
+                ((f_get_type_qualifiers(f->type, FALSE) & TQ_CONST) != 0U || edg_has_const_leaf(f->type, depth + 1)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Record 0078 item 10: the type of a `const` member that is built, positively: `bool`, an integer (an enumeration and a function pointer included), a pointer;
+    // an array of those, of one dimension or of rows; a structure whose members are of those forms (nested by value), none `owning` or marked.  An array of
+    // structures is no such form.
+    static bool const_member_form(const vir::Type& t, int depth = 0)
+    {
+        if (depth > 32)
+        {
+            return false;
+        }
+        if (t.is_bool() || t.is_int() || t.is_ptr())
+        {
+            return true;
+        }
+        if (t.is_array() && t.element != nullptr)
+        {
+            const vir::Type& e {t.element->is_array() && t.element->element != nullptr ? *t.element->element
+                                                                                       : *t.element};
+            return e.is_bool() || e.is_int() || e.is_ptr();
+        }
+        if (!t.is_struct() || t.struct_type == nullptr)
+        {
+            return false;
+        }
+        for (const vir::StructMember& m : t.struct_type->members)
+        {
+            if (m.owning || m.ref_to_uninit || !const_member_form(m.type, depth + 1))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Record 0078 item 10: an object of static or automatic storage whose type has both a `const` leaf and an `owning` or marked member (nested, or as an array
+    // element) is not built.  A heap node or payload of such a type is (C).
+    static bool const_and_owned(const vir::Type& t)
+    {
+        return vir::has_const_leaf(t) && vir_aggregate_has_marked(t);
+    }
+    static const char* const_and_owned_text()
+    {
+        return "an object whose type has both a `const` member and an `owning` or `ref_to_uninit` member: M8, record 0078 item 10";
+    }
+    // Record 0078 item 10: in C++ a member that is declared `const` is a `const` object in any storage, so no heap block of a structure with one is built.
+    static const char* cxx_const_heap_text()
+    {
+        return "a heap block of a structure with a `const` member in C++, where that member is a `const` object in any storage (M5 brings `new`; "
+               "record 0078 item 10)";
+    }
+    bool cxx_const_leaf(const vir::Type& t) const
+    {
+        return il_header.source_language != sl_C && vir::has_const_leaf(t);
     }
     // Decision 0064 item 15's predicate (question 348) over the front end's type, for a structure that may still be provisional (a pointee read inside struct_info): a member, at any depth of the by-value nest, that is an array whose element
     // (typedefs skipped) is a structure or an array.  A structure that is incomplete counts false, as there.
@@ -31079,6 +31835,15 @@ private:
     const Expr* make_range_atom(vir::AtomKind kind, const Expr* pf, const Expr* count, const Expr* offset, bool element,
                                 const std::string& text, const a_source_position& at)
     {
+        if (pf != nullptr && pf->type.is_ptr() && pf->type.pointee != nullptr && vir::has_const_leaf(*pf->type.pointee))
+        {
+            // record 0078 item 10: an array of structures with a `const` leaf that is not itself `const` is not built
+            reject(
+                Diag::unsupported_annotation, at,
+                std::string("`") + (kind == vir::AtomKind::OwnsRange ? "owns_range" : "reads_range") +
+                    "` over elements that are structures with a `const` member (an array of such structures: M8, record 0078 item 10)");
+            return nullptr;
+        }
         const Expr* atom {b_.range_atom(kind, pf, count, -1, loc_of(at), offset_is_zero(offset) ? nullptr : offset)};
         atom_pos_[atom] = at;
         if (element)
@@ -39651,6 +40416,23 @@ private:
                 r.skip = r.bad = true;
                 continue;
             }
+            if (k == Annot::ref_to_uninit && edg_has_const_leaf(pe))
+            {
+                // record 0078 item 10
+                reject(
+                    Diag::unsupported_annotation, at,
+                    "\"" + an + "\" on `" + name +
+                        "` (a pointer to a structure with a `const` member: nothing could initialize it, M8, record 0078 item 10)");
+                r.skip = r.bad = true;
+                continue;
+            }
+            if (k == Annot::owning && il_header.source_language != sl_C && edg_has_const_leaf(pe))
+            {
+                reject(Diag::unsupported_declaration, at,
+                       "\"" + an + "\" on `" + name + "` (" + cxx_const_heap_text() + ")");
+                r.skip = r.bad = true;
+                continue;
+            }
             if (k == Annot::owning && edg_struct_holds_list(pe))
             {
                 // record 0071 item 3: a pointer to a list node is a borrower of the list; a variable that owns one is M8
@@ -40869,6 +41651,14 @@ private:
                 reject_type(vt, at);
                 return nullptr;
             }
+        }
+        if (vir::has_const_leaf(vt.t))
+        {
+            // record 0078 items 9 and 10: such a literal is a `const` object in its member, and two may share one object
+            reject(
+                Diag::unsupported_expression, at,
+                "the address of a compound literal of a structure with a `const` member (a hidden object with a `const` member: M8, record 0078 items 9 and 10)");
+            return nullptr;
         }
         a_dynamic_init_ptr d {r->variant.init.dynamic_init};
         const Expr* value {vt.t.is_struct() ? value_from_init(d, vt.t, r->position)
@@ -46242,6 +47032,11 @@ private:
                    "an allocation converted to something that is not a pointer to an object");
             return nullptr;
         }
+        if (cxx_const_leaf(*to.t.pointee))
+        {
+            reject(Diag::unsupported_expression, call->position, "`" + name + "` of " + cxx_const_heap_text());
+            return nullptr;
+        }
         // The size: the product of the size parameters' arguments, each an integer constant the front end folded, equal to sizeof(T).  Every argument is
         // also encoded through its original expression (as any folded constant is), so its own checks stay (0022's no-wrap check, 0020 item 5, 0024); its value
         // is discarded (audit S1).
@@ -46256,6 +47051,14 @@ private:
             }
             if (cs == CountedSize::Counted)
             {
+                if (vir::has_const_leaf(*to.t.pointee))
+                {
+                    reject(
+                        Diag::unsupported_expression, call->position,
+                        "`" + name +
+                            "` of more than one element of a structure with a `const` member (an array of such structures: M8, record 0078 item 10)");
+                    return nullptr;
+                }
                 if (sp.count != nullptr)
                 {
                     return counted_count_allocation(cast, call, r, sh, pt, *to.t.pointee, sp);
@@ -46476,6 +47279,11 @@ private:
                    "a conversion whose operand has another type than the IL says");
             return nullptr;
         }
+        if (cxx_const_leaf(*from.t.pointee))
+        {
+            reject(Diag::unsupported_expression, e->position, "`" + name + "` of " + cxx_const_heap_text());
+            return nullptr;
+        }
         if (vir_type_has_aggregate_array(*from.t.pointee))
         {
             reject(
@@ -46645,6 +47453,11 @@ private:
                        "\" of a pointer to a `volatile` object or to a row of `const` elements (record 0078 item 3)");
             return nullptr;
         }
+        if (p->type.is_ptr() && p->type.pointee != nullptr && cxx_const_leaf(*p->type.pointee))
+        {
+            reject(Diag::unsupported_expression, e->position, "\"" + name + "\" of " + cxx_const_heap_text());
+            return nullptr;
+        }
         const Expr* atom {b_.atom(vir::AtomKind::OwnsBlock, p, -1, loc_of(e->position))};
         atom_pos_[atom] = e->position;
         if (vlibc)
@@ -46734,6 +47547,11 @@ private:
             reject(Diag::unsupported_annotation, e->position,
                    "\"" + name +
                        "\" of a pointer to a `volatile` object or to a row of `const` elements (record 0078 item 3)");
+            return nullptr;
+        }
+        if (cxx_const_leaf(*x->type.pointee))
+        {
+            reject(Diag::unsupported_expression, e->position, "\"" + name + "\" of " + cxx_const_heap_text());
             return nullptr;
         }
         const Expr* atom {b_.atom(vir::AtomKind::OwnsBlock, x, -1, loc_of(e->position))};
@@ -50278,6 +51096,13 @@ private:
                 cx_.rejected_vars.insert(v);
                 continue;
             }
+            if (const_and_owned(vt.t))
+            {
+                // record 0078 item 10: a heap node or payload of such a type is built, an object is not
+                reject(Diag::unsupported_declaration, at, const_and_owned_text());
+                cx_.rejected_vars.insert(v);
+                continue;
+            }
             if (vt.t.is_struct())
             {
                 // Decision 0043 item 4: a struct local is a block of its struct type (always a cell).  A `const` one is frozen (record 0078 item 2) when every leaf
@@ -50413,11 +51238,14 @@ private:
             {
                 cx_.fn->mark_address_taken(var); // a struct local is always a cell (decision 0043 item 4)
             }
-            // record 0078 item 2: every `const` local that is a cell is frozen where its initialization ends (place_freeze, here or at its `stmk_init`)
-            const bool frozen {var->address_taken && (is_const_object(v) || is_const_array_any_depth(v))};
+            // record 0078 item 2: every `const` local that is a cell is frozen where its initialization ends (place_freeze, here or at its `stmk_init`).
+            // Item 10: a cell that is not `const` as a whole and has a `const` leaf is frozen in those leaves alone.
+            const bool whole {is_const_object(v) || is_const_array_any_depth(v)};
+            const bool members {!whole && vir::has_const_leaf(vt.t)};
+            const bool frozen {var->address_taken && (whole || members)};
             if (frozen)
             {
-                cx_.fn->mark_frozen(var);
+                cx_.fn->mark_frozen(var, members);
             }
             if (v->init_kind == initk_none || vt.t.is_struct() || vt.t.is_array())
             {
@@ -60159,6 +60987,13 @@ void Encoder::collect_class_features()
         {
             class_features_[c] = "a member function, a constructor or a destructor (C++ class features: M7)";
         }
+        else if (r->is_deleted && r->special_kind == sfk_operator && r->variant.opname_kind == onk_assign &&
+                 edg_has_const_leaf(c))
+        {
+            // record 0078 item 10: a `const` member, at any depth, deletes the implicit copy and move assignment of its class; every other deleted or
+            // non-trivial special member stays refused
+            continue;
+        }
         else if ((!r->is_trivial_copy_function && !r->is_trivial_default_constructor && !r->is_trivial_destructor) ||
                  r->is_deleted)
         {
@@ -60349,6 +61184,8 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
     bool non_public {false};
     // the first member that is an array or a by-value structure holding one (question 293's report)
     a_source_position first_aggregate_array_at {};
+    // record 0078 item 10: the first member declared `const` (where C++ refuses a type that has an owner too)
+    a_source_position first_const_at {};
     // record 0071 item 1: some owning member of `t` points to `t` itself; the indices in `st` of the accepted ones, in declaration order (record 0073 item 1: the node's
     // links: a list has one, a tree several, every one pointing to the structure itself; any other owning member is refused below)
     // record 0073 items 1 and 3: whether `t` is a node, by the front end's field lists
@@ -60450,11 +61287,9 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             ok = false;
             continue;
         }
-        if ((fq & TQ_CONST) != 0U)
-        {
-            refuse(fp, "a `const` member (" + who + "; const objects: S15, decision 0043 item 2)");
-            continue;
-        }
+        // record 0078 item 10: a member whose type is `const` at any depth (`top_level` false: an array, a row, a typedef).  `const volatile` and `const _Atomic`
+        // keep the refusals below
+        const bool is_const {(f_get_type_qualifiers(f->type, FALSE) & TQ_CONST) != 0U};
         if ((fq & (TQ_VOLATILE | TQ_C11_ATOMIC)) != 0U)
         {
             refuse(fp, "a `volatile` or `_Atomic` member (" + who + "; M8, decision 0043 item 2)");
@@ -60463,6 +61298,11 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
         if (u == nullptr)
         {
             refuse(fp, "a member whose type this version cannot read (" + who + ")");
+            continue;
+        }
+        if (is_const && (!own.empty() || !ref.empty()))
+        {
+            refuse(fp, "a `const` member that is `owning` or `ref_to_uninit` (" + who + "; M8, record 0078 item 10)");
             continue;
         }
         bool owning_member {false};
@@ -60500,6 +61340,11 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             else if (pe != nullptr && pe->kind == tk_void)
             {
                 refuse_owning(own[0U]->position, "a `void *`: a pointer to an untyped object; decision 0055 item 2");
+            }
+            else if (il_header.source_language != sl_C && edg_has_const_leaf(pe) && !edg_has_const_leaf(t))
+            {
+                // (a structure that has a `const` leaf of its own is refused at its `const` member, below: it can have no object)
+                refuse(own[0U]->position, "an `owning` member (" + who + ") that points to " + cxx_const_heap_text());
             }
             else if (pointee_volatile_or_const_row(f->type))
             {
@@ -60557,6 +61402,12 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                     ref[0U]->position,
                     "a pointer to a `const` or `volatile` object: nothing could initialize it; decision 0058 item 4");
             }
+            else if (edg_has_const_leaf(pe))
+            {
+                refuse_ref(
+                    ref[0U]->position,
+                    "a pointer to a structure with a `const` member: nothing could initialize it; M8, record 0078 item 10");
+            }
             else if (pointer_to_aggregate_array_struct(f->type))
             {
                 refuse_ref(
@@ -60581,12 +61432,6 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                 // message names S15), then a flexible array member (M8), the typedef and element rules, and the bound as a prologue constant of the unit (N9).
                 a_type_ptr aet {u->variant.array.element_type};
                 const a_type_qualifier_set aq {fq | (aet != nullptr ? f_get_type_qualifiers(aet, TRUE) : 0U)};
-                if ((aq & TQ_CONST) != 0U)
-                {
-                    refuse(fp,
-                           "a `const` array member (" + who + "; const objects belong to S15, decision 0063 item 2)");
-                    continue;
-                }
                 if ((aq & (TQ_VOLATILE | TQ_C11_ATOMIC)) != 0U)
                 {
                     refuse(fp, "a `volatile` or `_Atomic` array member (" + who + "; M8, decision 0063 item 2)");
@@ -60606,7 +61451,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                 }
                 // an element that is a verified structure (decision 0064 items 1 and 9, Part C2) is read for a member written with an array declarator; a typedef'd
                 // member array of structures stays rejected (array_vtype's message)
-                mt = array_vtype(f->type, aggregate_elements_ok(f->type), true, DepthSite::Member);
+                mt = array_vtype(f->type, aggregate_elements_ok(f->type), true, DepthSite::Member, is_const);
                 if (!mt.ok)
                 {
                     refuse(fp, "an array member this version cannot read (" + who + "; " + mt.name + ")");
@@ -60699,6 +61544,13 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
                     continue;
                 }
                 break;
+        }
+        if (is_const && !const_member_form(mt.t))
+        {
+            refuse(fp,
+                   "a `const` member of a form this version does not build (" + who +
+                       "; an array of structures or an `owning` or marked member inside it: M8, record 0078 item 10)");
+            continue;
         }
         if (owning_member)
         {
@@ -60803,6 +61655,11 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             }
         }
         prog_.add_member(st, fname, mt.t, loc_of(fp));
+        st->members.back().is_const = is_const;
+        if (is_const && first_const_at.seq == 0U)
+        {
+            first_const_at = fp;
+        }
         if (owning_member)
         {
             st->members.back().owning = true;
@@ -60818,6 +61675,21 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
     }
     // question 293 (decision 0064 item 15, question 348): a structure with an array member of scalars is accepted beside an `owning` or `ref_to_uninit` member (Part D);
     // one with an array member of structures or arrays (or a by-value member holding one) is not
+    if (ok && il_header.source_language != sl_C && edg_has_const_leaf(t))
+    {
+        bool owned {false};
+        for (const vir::StructMember& m : st->members)
+        {
+            owned = owned || m.owning || m.ref_to_uninit || vir_aggregate_has_marked(m.type);
+        }
+        if (owned)
+        {
+            // record 0078 item 10: in C++ a `const` member is a `const` object in the heap too, and an object of such a type is not built
+            refuse(first_const_at.seq != 0U ? first_const_at : p,
+                   "a struct with both a `const` member and an `owning` or `ref_to_uninit` member in C++ (" + spelled +
+                       "): no object or heap block of it is built (M8, record 0078 item 10)");
+        }
+    }
     if (ok && first_aggregate_array_at.seq != 0U && vir_struct_has_marked(*st))
     {
         refuse(
