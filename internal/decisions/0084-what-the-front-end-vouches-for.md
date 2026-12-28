@@ -239,16 +239,18 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   `sizeof` and `_Alignof` themselves (`size_t`; what stands in them is judged by itself). In C++ no name of the library's (C6's test).
   (ii) *Places.* `.`, `->`, `*`, `[]`, `&`, a decay, parentheses, a reference's own nodes. **No bit-field** anywhere in the operand, a library structure's either (gcc
   keeps its width through operators, clang promotes otherwise).
-  (iii) *Operators* `+ - * / % << >> & | ^ ~ ! && || == != < > <= >=`, unary `-`, unary `+` (in C not over an enumeration, whose type the front end keeps), over operands on the
-  list with an arithmetic type, or an object pointer's where the language has it; an assignment, a compound one, `++`, `--` (their type is the left operand's), where
+  (iii) *Operators* `+ - * / % << >> & | ^ ~ ! && || == != < > <= >=`, unary `-`, unary `+`, over operands on the
+  list with an arithmetic type, or an object pointer's where the language has it (**in C, under `__typeof__` and in a deduced type, no operator and no `?:` whose own type is an enumeration,** and, as the whole operand, no enumerator of an enumeration with a fixed type: the front
+  end keeps the enumeration through `+e`, `-e`, `~e`, `e << 1`, `c ? e : e`, where both compilers have its integer type; size and sign are the same in all of the 56 cases measured, so `sizeof` takes them); an assignment, a compound one, `++`, `--` (their type is the left operand's), where
   record 0020 lets an effect stand unevaluated.
   (iv) `?:` whose arms are on the list. The arms are compared as written, before the front end's own conversions: both arithmetic, or both of one structure type or one sequence type, or
   pointers to one type apart from the pointee's outermost qualifiers (a pointer to an array: the same type), or, where the arms' types differ, **one arm a null pointer as written:** under parentheses only, the literal `0`, `(void *)` over that
-  literal (in C), `nullptr` or `__null`. A cast, an operator or a name in such an arm is refused: which spellings are a null pointer *constant* is what the compilers disagree about. The condition has no say in the type.
+  literal (in C), `nullptr` or `__null`. A cast, an operator or a name in such an arm is refused: which spellings are a null pointer *constant* is what the compilers disagree about. The condition has no say in the type, but in GNU's `a ?: b` the first operand is an arm too.
   (v) *What writes its type ends the walk:* a cast, `T(e)`, `T{e}`, a compound literal: the type written there is judged, the expression under it has no say in it.
   (vi) *A call* of a function that is named directly and declared in a file (no builtin): in C any, and its arguments are not asked; in C++ one of a verified file or of `<cerastes.h>`, its arguments on the list too, because they pick the
   overload. Its type is the declared one. Where a call may stand under `sizeof` at all is record 0020's and C4's to say.
-  (vii) *A function's name* only as the whole operand of `__typeof__` or `decltype`.
+  (vii) *A function's name* only as the whole operand of `__typeof__` or `decltype`, under `&` or decayed to its address; a pointer to a function stands under `==`, `!=`, `!`, `&&`, `||` (the result is `int` or `bool` whatever the operands are) and as both arms of
+  a `?:` over one function type, or beside a written null.
   (viii) *What `<cerastes.h>`'s own macros write:* a comma whose left operand is a direct call of its `cerastes_unfolding_` has its right operand's type; a call through an operand of a sequence type (`cerastes_seq_at`) has the element's.
   (ix) *A statement expression,* in C and as the operand of `sizeof` only, whose last statement is an expression on the list with an arithmetic type that is no enumeration (question 1611 kept it).
   *Never, outside what a cast, a written type or a C call's argument hides:* a result of type `void`, a function type under `sizeof`, a vector, `_BitInt`, `_Complex`, `_Atomic`, a type with a run-time size; `_Generic`, `__builtin_choose_expr` and
@@ -264,11 +266,13 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   enumeration or structure and kept its type, field for field like `sizeof(int)`. The fork keeps the operand there now (question 2030), and the node says when its type was written; a node that holds a type
   without that sign is refused.
   **Typerefs by a list of kinds:** none, a name for a type (an alias, a template's too), attributes of a type, `__typeof__` and `decltype` (of a type; of an expression by the list above), a deduced `auto`, `__auto_type` or `decltype(auto)`.
-  Any other kind with a position in a verified file (`__underlying_type`, `__make_signed`, `__remove_pointer` and their kin) is refused.
-  **A deduced type** is its initializer's: a local's is code that the encoder judges (a selection and a `u8` string are refused there, and a computed null arm has the type `void *` for all three when it is evaluated: 60 shapes, 2026-12-28), but in C
-  a unary `+` over an enumeration is refused in it; outside a function the initializer is on the list above. (The typeref's own expression is the constraint of the `auto`, not the initializer: the gate goes from the variable.)
+  **The underlying type of an enumeration** (`__underlying_type`, `std::underlying_type_t`) is accepted for an enumeration of a verified file alone, however it is reached: that of `std::memory_order` is `unsigned` in libc++, which cerastes reads, and `int` in libstdc++, and a call
+  that picks an overload by it verified with the wrong one (this session's tests; the kind of question 1617, closed here for this form).
+  Any other kind (`__make_signed`, `__remove_pointer` and their kin) is refused unless it stands behind a name that a system file declares (`std::remove_pointer_t`); most such typerefs have no position of their own, so that a missing one excuses nothing.
+  **A deduced type** is its initializer's: a local's is code that the encoder judges (a selection and a `u8` string are refused there; of the five null arms that only the front end takes under `sizeof`, four have the type `void *` for all three when they are evaluated, which is refused, and `(void *)((void)0, 0)`, an `int *` here, is refused as a null pointer that the front end computed), but in C
+  an operator whose own type is an enumeration is refused in it, as (iii) says; outside a function the initializer is on the list above. (The typeref's own expression is the constraint of the `auto`, not the initializer: the gate goes from the variable.)
   *Where:* in the last gate, for every such node and type that C3 reaches, and for each declaration of a function or a variable at its own position (a contract on a function that a system header declared first); C4 asks the same function for the operands
-  inside a bound. *Evidence:* the types of about 57,000 generated operands in the front end, gcc 16 and clang 21 (`internal/pending/m5b-keep-written/b1/tables/operand-types.md`), and this session's comparison of the forms that those leave out; a pair that differs leaves the list.
+  inside a bound. *Evidence:* the types of about 57,000 generated operands in the front end, gcc 16 and clang 21 (`internal/pending/m5b-keep-written/b1/tables/operand-types.md`), and this session's comparison of the forms that those leave out, then of the built rule: of about 25,000 accepted rows (operand and program, C23 and C++20) none has another type, size, sign or value category in a compiler; a pair that differs leaves the list.
 - **Why sound.** A wrong value reaches Viper only through a constant that C1 accepted. (a) is judged as written, by
   rules that T-W checks on every known wrong program. (b), (c), (e) and (f) rest on M2 to M5: the field is set at a handful of
   places, lost wherever a new value is made, an expression is lost or a range grows, and a place that forgets to set it
