@@ -1,0 +1,5 @@
+"/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-keep-written/build/m5b-keep-written/b1/edg-backend-B2-probes/line.c", line 1: error #cerastes-preprocessor_state_change: the macro "B2_FL" (its expansion uses _Pragma) changes the state of the preprocessor when it is expanded, and cerastes expands the arguments of the annotation macros where another compiler does not, so cerastes would read another program than the one that is built: it is not allowed in a program cerastes verifies (decision 0074 item 18)
+  #include <sysfix_b2_line.h>
+  ^
+
+1 error detected in the compilation of "/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-keep-written/build/m5b-keep-written/b1/edg-backend-B2-probes/line.c".

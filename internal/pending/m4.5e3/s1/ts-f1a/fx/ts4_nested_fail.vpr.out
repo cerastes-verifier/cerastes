@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 4.16s:
+  [0] Postcondition of f_ty might not hold. Assertion 1 <= res might not hold. (ts4_nested_fail.vpr@89.11--89.19)
+

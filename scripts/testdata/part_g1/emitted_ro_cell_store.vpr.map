@@ -1,0 +1,45 @@
+32	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the trusted contract of program_start for `hook`
+33	postcondition.violated	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+34	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the trusted contract of program_start for `hook`
+34	postcondition.violated	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+35	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the trusted contract of program_start for `hook`
+35	postcondition.violated	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+36	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the trusted contract of program_start for `hook`
+36	postcondition.violated	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+37	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the trusted contract of program_start for `hook`
+37	postcondition.violated	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: Silicon's own check of the trusted contract of program_start for `hook`
+42	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	12	12	internal check: well-formedness of the contract of `inc`
+43	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	12	12	internal check: well-formedness of the contract of `inc`
+44	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	12	12	internal check: well-formedness of the contract of `inc`
+44	postcondition.violated	internal	tests/memory/negative/const_stat_fn_pointer_store.c	12	12	internal check: Silicon's own check of the postcondition of `inc`
+49	assert.failed	overflow	tests/memory/negative/const_stat_fn_pointer_store.c	14	26	signed `int` addition may overflow
+52	assert.failed	missing-return	tests/memory/negative/const_stat_fn_pointer_store.c	15	1	control may reach the end of `inc` without returning a value
+58	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	17	12	internal check: well-formedness of the contract of `dec`
+59	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	17	12	internal check: well-formedness of the contract of `dec`
+60	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	17	12	internal check: well-formedness of the contract of `dec`
+60	postcondition.violated	internal	tests/memory/negative/const_stat_fn_pointer_store.c	17	12	internal check: Silicon's own check of the postcondition of `dec`
+65	assert.failed	overflow	tests/memory/negative/const_stat_fn_pointer_store.c	19	14	negating the smallest value of `int` overflows
+66	assert.failed	overflow	tests/memory/negative/const_stat_fn_pointer_store.c	19	14	signed `int` subtraction may overflow
+67	assert.failed	overflow	tests/memory/negative/const_stat_fn_pointer_store.c	19	26	signed `int` subtraction may overflow
+70	assert.failed	missing-return	tests/memory/negative/const_stat_fn_pointer_store.c	20	1	control may reach the end of `dec` without returning a value
+76	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	24	5	internal check: well-formedness of the contract of `main`
+76	postcondition.violated	internal	tests/memory/negative/const_stat_fn_pointer_store.c	24	5	internal check: Silicon's own check of the postcondition of `main`
+80	call.precondition	internal	tests/memory/negative/const_stat_fn_pointer_store.c	24	5	internal check: Silicon's own check of the call of program_start
+82	assert.failed	null-dereference	tests/memory/negative/const_stat_fn_pointer_store.c	27	6	dereferences `w`, which may be null
+83	assert.failed	permission	tests/memory/negative/const_stat_fn_pointer_store.c	27	6	writes `*w` without owning it: the object it points to may have ended, or `w` may be one past the end of its object
+88	assert.failed	missing-return	tests/memory/negative/const_stat_fn_pointer_store.c	29	1	control may reach the end of `main` without returning a value
+95	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the contract of `int (int)`
+96	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the contract of `int (int)`
+97	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the contract of `int (int)`
+97	postcondition.violated	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: Silicon's own check of the postcondition of `int (int)`
+102	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the contract of `int (int)`
+103	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the contract of `int (int)`
+104	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the contract of `int (int)`
+105	not.wellformed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: well-formedness of the contract of `int (int)`
+105	postcondition.violated	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: Silicon's own check of the postcondition of `int (int)`
+116	call.precondition	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: Silicon's own check of the precondition of `inc`
+121	call.precondition	internal	tests/memory/negative/const_stat_fn_pointer_store.c	27	8	internal check: Silicon's own check of the precondition of `dec`
+125	call.precondition	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	internal check: Silicon's own check of the precondition of `int (int)`
+128	assert.failed	internal	tests/memory/negative/const_stat_fn_pointer_store.c	22	19	control may reach the end of `int (int)` without returning a value

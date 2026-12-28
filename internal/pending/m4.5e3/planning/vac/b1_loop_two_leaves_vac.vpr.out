@@ -1,0 +1,6 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 2 errors in 4.51s:
+  [0] Assert might fail. Assertion false might not hold. (b1_loop_two_leaves_vac.vpr@130.12--130.17)
+
+  [1] Assert might fail. Assertion false might not hold. (b1_loop_two_leaves_vac.vpr@132.10--132.15)
+

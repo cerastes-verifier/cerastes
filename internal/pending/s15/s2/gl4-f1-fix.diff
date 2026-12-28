@@ -1,0 +1,6 @@
+21408a21409,21413
+>     else:
+>         known, types_of = struct_alloc_types(decls), witness_global_types(src, decls)
+>         for g, counts in facts_row_member_counts(src, decls).items():
+>             if known and types_of.get(g) not in known and any(n != 1 for _k, n, _l in counts):
+>                 add(counts[0][2], f"GL4: a member length of `{g}` other than 1 in the global facts row, and no entry names its allocated type (question 380)")

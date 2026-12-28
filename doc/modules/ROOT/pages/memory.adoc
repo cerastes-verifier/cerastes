@@ -393,7 +393,9 @@ include::example$memory/struct_local.c[tag=source]
 ----
 
 `cerastes_owns(*p)` of a pointer to a structure owns every member, and
-`+cerastes_old(p->x)+` is the value a member had on entry. A function that swaps
+`+cerastes_old(p->x)+` is the value a member had on entry. (`cerastes_reads(*p)` lends every member, and a call that lends
+a whole structure gets slow with their number: seconds with four members, half a minute with five, and with six or more the run usually ends without a verdict (exit status 3). Name the members that the function reads,
+`+cerastes_reads(p->x)+`.) A function that swaps
 two members passes their addresses on, which is VeriFast's `point_mirror`:
 
 [source,c]
@@ -649,7 +651,7 @@ in pass:[C++] every class feature beyond a C structure (member functions,
 constructors, base classes, access control, `static` members, default member
 initializers). Initializers that elide the braces of an inner structure
 (`struct line l = {1, 2, 3, 4};`) and, in C, designators out of declaration
-order are rejected too, and so are `const` structure globals and results, a
+order are rejected too, and so are a `const` structure as a function's result, a
 structure `?:`, comma or assignment used as
 a value (`t = c ? a : b;`), the address of a `const` compound literal, a compound
 literal in a loop's condition or step, and a compound literal used as an object
@@ -992,7 +994,7 @@ as verified.
 
 Not supported yet, each rejected with a diagnostic: a matrix whose cells are
 structures (`struct point m[2][2];`); a pointer to an array anywhere but a parameter
-(`int (*p)[3] = m;`, `&m[i]`); a `const` matrix and a `const` row parameter; a row as
+(`int (*p)[3] = m;`, `&m[i]`); a `const` array of three dimensions; a row as
 the base of a range in a contract (`cerastes_owns_range(m[i], 3)`);
 `cerastes::owning`, `cerastes::ref_to_uninit` and `cerastes::must_init` on a row
 parameter, and `cerastes::uninit` on a matrix; `sizeof(a[0])` of a row parameter
@@ -1054,11 +1056,20 @@ n`) and xref:error-messages.adoc#_permission[`permission`] (it may go on, and th
 function does not hold the rest).
 
 A function that only reads a range lends each callee the same share of every
-element, computed from the range's first element, since a share of a whole range
-cannot be measured at once. A caller whose shares of a range's elements differ (a
-function it called kept part of one element's share and gave the rest of the object
-back) can therefore be told at a later call that it does not hold the range, though
-it holds part of every element: a known limit.
+element, computed from what it holds of the range's first element. In a function that
+calls one which keeps a share (its `requires` reads something that its `ensures` does
+not give back), the shares of a range's elements may differ. There the smallest share
+of any element is taken, so a later call that reads the whole range verifies although a
+callee kept part of one element's share, and so does the copy of a structure whose array
+member lost it. The first element's share is still taken for a loop over the range after
+such a call, for a `const` array lent to a call, for a pointer variable lent in a
+function that uses a `const` array or a string literal, and in a function whose
+`requires` reads two or more ranges, or two or more single objects, of the element type;
+for a structure copy already where the `requires` names two objects or ranges of that
+type, read or owned, the source included (the copy's own destination and an owned range
+are not counted): so for `*d = *s` in a function that also reads a third object.
+There the function can be told that it does not hold the range, though it holds part of
+every element: known limits.
 
 In a loop, the ranges of a function's parameters are carried as its arrays are
 (<<loops>>): the loop holds every element of each range the `requires` gives a
@@ -1197,11 +1208,16 @@ The contract may read a member of an element (`p[0].x`, `p[i].t.y`), also under
 `cerastes_old` and in a `decreases`, where the element lies in a range the
 contract holds; a read of an element outside it is reported in the contract as
 xref:error-messages.adoc#_permission[`permission`], as for a range of integers.
-At a call the caller must hold every member of every element it passes. An
-array one element too short is reported at the call ("calls `fill`, which needs
-to own `v[0..3)`, without owning it"), and so is a member that a called
-function kept, where the message names the member ("... (the member `x` of
-every element)").
+At a call the caller must hold every member of every element it passes. Where the
+called function owns the range, the message names the first member that is missing: an
+array one element too short is reported as "calls `fill`, which needs to own `v[0..3)`,
+without owning it (the member `x` of every element)", and a member that a called
+function kept in the same way, by its own name. For the rows of a matrix the message
+ends in "(every cell of every row)", for whole matrices in "(every cell of every row of
+every matrix)". A null pointer with a count of 0, a negative
+count, and an array too short for a function that only reads the range are reported
+without a member. After such an error over structures or rows, errors further on in the
+function may appear only when this call is mended.
 
 A range of structures and another pointer may not name the same object twice.
 A function that owns the range and also owns one member of one element, a
@@ -1354,7 +1370,7 @@ arrays at one index (`p[i] == q[i]`):
 include::example$memory/forall_two_arrays.c[tag=source]
 ----
 
-Such a fact over two reads is used where the program mentions an element of each: after
+Such a fact over two arrays, or over two elements, is used where the program mentions an element of each: after
 `p[i] == q[i]` and `q[i] >= 0`, `p[2] >= 0` follows once the program also reads `q[2]`, and
 is reported as not proved otherwise (a known limit, for a later milestone). In a
 `check`, a quantifier over a local array or a range is checked element by element: every
@@ -1373,16 +1389,85 @@ Not supported yet, each rejected with a diagnostic: designators in an array's
 initializer (`{[2] = 5}`: the front end keeps only the index's computed value,
 which cerastes cannot check as written); an element of the initializer that reads,
 writes or takes the address of the array itself; arrays of more than one
-dimension and of owning pointers; `const` arrays of other than integers, characters
-and function pointers (<<const-arrays>>); a variable length; a range of elements
+dimension and of owning pointers; a variable length; a range of elements
 in a loop invariant, a range or an element whose pointer is not a parameter; and in a
 `forall`, an index other than `i`, `i + c` and `i - c`, arithmetic on reads
 of two arrays or two offsets (and, in loops and checks, on the second of two reads), a pointer
 argument other than a parameter (in a contract) or a pointer variable, local array or global
 array (in a loop or a `check`), or one of those at a constant offset that is not negative
 (`p + 1`, `&a[2]`; `p - 1` and `p + k` are rejected), the shapes a loop invariant or a `check` does not accept yet
-(above), structure members and array members under the quantifier, and the positions
+(above), an array member under the quantifier or as its argument, and the positions
 xref:annotations.adoc#forall[forall] lists.
+
+[#quantifiers-structures]
+==== Structures in an array
+
+`f` may read the members of the structures in an array: `p[i].used`, `p[i].pos.x`. In this contract every item
+of a table that is in use holds a value that is not negative:
+
+[source,c]
+----
+include::example$memory/forall_struct.c[tag=source]
+----
+
+Each member is a location of its own. `release` writes `p[k].used` and nothing else, so what the clause
+says of every other item still holds, and it asks nothing of an item that is free. This version writes
+the other member instead and leaves `used` as it was; its `ensures` is reported
+(xref:error-messages.adoc#_postcondition[`postcondition`]):
+
+[source,c]
+----
+include::example$memory/forall_struct_error.c[tag=bad]
+----
+
+A caller that passes a table in which an item in use holds a negative value is reported at the call
+(xref:error-messages.adoc#_precondition[`precondition`]).
+
+Under `ensures`, `cerastes_old` reads a member's value on entry, so a function can say which members it
+leaves alone:
+
+[source,c]
+----
+include::example$memory/forall_struct.c[tag=old]
+----
+
+A loop invariant and a `check` take such a function too: an invariant over a pointer parameter with a range of
+structures, a local array or a global one, a `check` over any pointer variable that points to such structures as
+well. A loop that writes one member of every item says how far it has come:
+
+[source,c]
+----
+include::example$memory/forall_struct_loop.c[tag=source]
+----
+
+This version writes the other member and leaves `used` as it was, so nothing makes the invariant hold after the first
+iteration (xref:error-messages.adoc#_invariant_preserved[`invariant-preserved`]):
+
+[source,c]
+----
+include::example$memory/forall_struct_loop_error.c[tag=bad]
+----
+
+In a loop invariant, as in a contract, the function may read a member only where the loop holds it: the range of the
+parameter, or the array. An invariant over a pointer variable that is not a parameter is rejected.
+
+A `check` reads the array as code does, element by element:
+
+[source,c]
+----
+include::example$memory/forall_struct_loop.c[tag=check]
+----
+
+Every member that the function reads must hold a value. In a loop invariant a condition over another member excuses it:
+`item_ok` asks nothing of the `value` of a free item. In a `check` it does not yet (a known limit, for a later
+milestone): without `t[0].value = 0;` this `check` is reported as
+xref:error-messages.adoc#_uninitialized[`uninitialized`], although item 0 is free.
+
+An array of structures takes longer to check the more members the structure has, with a quantifier or without. For a
+local array of structures with about eight members `cerastes verify` may end without an answer (exit status 3), also
+when the program is correct (a known limit, for a later milestone).
+
+xref:annotations.adoc#forall[forall] lists what the function may read.
 
 [#array-values]
 === A value computed from an array
@@ -1731,8 +1816,8 @@ member or element. A function may return the address of its
 `static` local; its caller can use the pointer when the contract says what it
 points to (<<results,Results that give a place>>), and otherwise a use of it is
 reported as xref:error-messages.adoc#_lifetime[`lifetime`]. A `static const`
-array of integers or characters is read-only storage (<<const-arrays>>); a `static const` scalar is
-not supported yet.
+array is read-only storage (<<const-arrays>>); a `static const` scalar is a named constant
+(xref:verifying.adoc#constants[Named constants]).
 
 [#static-locals-callbacks]
 *Calls that may come back.* A function defined in another file, and any function called through a
@@ -1925,7 +2010,7 @@ include::example$memory/function_pointer_table.c[tag=result]
   (<<owning-lists>>) may hold a callback too. cerastes writes that predicate, which says nothing about it, so test a node's callback before the call.
 * A pointer to one function type is never read as a pointer to another, although the compilers take it: a `+step_fn **+` is not
   accepted where an `+int (**)(int)+` is expected.
-* In C, a contract type may own the structure that it is a member of: `cerastes_owns(*self)` may name a structure that the file completes later
+* In C, a contract type may own the structure that it is a member of: `cerastes_owns(*self)` may name a structure that is completed later (for a contract in a header: in a header too, xref:verifying.adoc#structure-in-a-c-file[A structure that only the `.c` file defines])
   (<<callback-owns-its-structure,A callback that works on its own structure>>). Only the place itself, `*self`: a member (`self->n > 0`) is an error before the structure is complete, so such a contract
   says who owns the structure and nothing about its values. To say more, put what the callback works on in a structure of its own (`struct state`), let the type own that, and keep both
   in the outer one (`w->on_click(&w->state)`). In pass:[C++], write `cerastes::owns(*self)`.
@@ -1933,15 +2018,16 @@ include::example$memory/function_pointer_table.c[tag=result]
   is rejected at the second (`attr_redeclaration_mismatch`): the contract that only one of them names would be asked of nobody.
 * A function other than `main` does not know what its `static` local holds when it is called, also where the declaration starts it with a function (`static struct
   ops table = { add_one };`): it tests the callback before the call. A function that other files can call tests a second `static` callback again after it called
-  the first (<<static-locals-callbacks,Calls that may come back>>).
+  the first (<<static-locals-callbacks,Calls that may come back>>). A `const` callback, a global (`+static step_fn *const hook = add_one;+`), a
+  `static const` local or a member of a `const` structure (`+static const struct ops table = { add_one };+`), never changes: every function that names it
+  knows which function it holds.
 * Where one expression calls functions that each hold a whole table (`cerastes_reads(table)`) more than once, the caller no longer knows the table's elements
   after it, and a correct `CERASTES_CHECK` of one may fail. Write the calls as two statements.
 * A call that could come back to its caller through a function pointer is refused where this file shows it
   (`cerastes-function_pointer_recursion`); that no other call comes back is trusted (xref:verifying.adoc#callbacks-that-come-back[What a result means]). What a function of another file, or the function a pointer leads to, can call goes by its
   contract: a callback in an object that its `requires` lets it read. An operation of a table may call another one through
   the object (`o->status(d)`) when that one's contract does not hand it the table.
-* Not supported yet: a `const` function-pointer object with static storage (a global, a `static` local), except a table (an array of one dimension),
-  so also a `const` array of structures that hold a callback; a pointer to a `const` element (`+step_fn *const *+`) anywhere but as a parameter or a local; a predicate, a list or a tree over a structure with a table in it; an initializer that names its elements (`[2] = f`); copying the
+* Not supported yet: an array of callbacks as a member of a `const` structure with static storage; a pointer to a `const` element (`+step_fn *const *+`) anywhere but as a parameter or a local; a predicate, a list or a tree over a structure with a table in it; an initializer that names its elements (`[2] = f`); copying the
   bytes of a function pointer or of a structure that holds one (`memcpy`, `memset`: assign the structure instead); an allocated block of several;
   a function type that takes or returns such a structure by
   value; a callback in ghost code or in a measure.
@@ -1995,6 +2081,9 @@ An array may be initialized from a literal: `char s[] = "abc";` and `char s[8] =
 global or a `static` local, of `char`, `signed char` or `unsigned char`) hold the literal's characters,
 its terminator when it fits, and zeros after it. A literal longer than the array is rejected.
 
+`sizeof("abc")` is 4, the characters and the terminating zero, for a literal that your files write out, and for a macro of your own that expands to one. In a contract,
+a loop clause or a `CERASTES_CHECK` write such a macro without parentheses, `sizeof MSG`: `sizeof(MSG)` is rejected there, and in a `static_assert` so is every `sizeof` of a literal.
+
 Not supported yet, each rejected: a literal as an arm of `?:`, in a cast to another type than `char *` or `const char *`, as the initializer of a
 member, of an array element, of a global or of a `static` pointer, as a default argument, in a
 contract, a loop clause, a `check`, ghost code or a `pure` function; a pointer to `unsigned char` or
@@ -2004,7 +2093,7 @@ in a predicate, a lemma or a quantifier; `+__FILE__+`, `+__DATE__+`, `+__TIME__+
 raw string literals, a parenthesized literal as an initializer (`= ("abc")`), an array compound literal
 made from a literal, literals from
 a system header's macro or from a `-D` option, and literals made by `#` or by concatenation across
-macros; wide and UTF literals (`L"..."`, `u8"..."`, `u"..."`, `U"..."`); `sizeof("abc")`; and in
+macros; wide and UTF literals (`L"..."`, `u8"..."`, `u"..."`, `U"..."`), also as the operand of `sizeof`; and in
 pass:[C++] `strlen` of a literal, which the compiler folds to a constant. A function other than `main`
 that passes a literal to a callee that keeps it is reported at its `return` (`permission`: it "does not
 give back the share of the string literal").
@@ -2022,7 +2111,8 @@ cerastes bug", exit status 3) instead of a verdict, beside a literal or a `const
 place reached through a loaded or global pointer, a structure with an array member as a whole, or a
 pointer local that copies the parameter but is assigned, has its address taken or is copied again;
 lending an owned range to a callee that only reads it while the function also reads another cell of
-the same type; lending to a callee that only needs `cerastes_live`; a wrong program whose callee keeps
+the same type; lending to a callee that only needs `cerastes_live`; lending a pointer that a call returned to a function that itself reads
+the same `const` variable or structure; a wrong program whose callee keeps
 a read cell; and a loop over a place reached through a loaded or global pointer. The wrong program
 whose callee keeps a read cell gets its verdict (`permission`: the function "does not give back the
 share of" the literal or the array) where the function's own `ensures` gives the cell back
@@ -2043,8 +2133,8 @@ declares `const`. Such an object can be read, copied, and lent to a function tha
 `cerastes_reads_range(p, n)`, a string); nothing can write it, and nothing owns it: a loop invariant over a pointer to it says
 `cerastes_reads(*p)`, not `cerastes_owns(*p)`. (And a loop that moves a pointer to other objects and writes through
 it says `cerastes_owns(*p)`: under `cerastes_reads(*p)`, in the scope of a `const` local of the same type whose address is taken, the write is reported as
-xref:error-messages.adoc#_permission[`permission`], since the pointer might point at that local.) That holds for integers, pointers and function pointers, for arrays of
-integers, characters or function pointers, and for structures of these:
+xref:error-messages.adoc#_permission[`permission`], since the pointer might point at that local.) That holds for integers, pointers and function pointers, for the arrays
+that <<const-arrays>> describes, and for structures of these:
 
 [source,c]
 ----
@@ -2063,7 +2153,62 @@ include::example$memory/const_objects_error.c[tag=source]
 const_objects_error.c:20: error: check: this `check` may not hold
 ----
 
-Removing `const`: C lets a cast remove the `const` from what a pointer points to, and a write through the result is defined where the object
+*With static storage.* A `const` integer, `bool` or enumeration at file scope and a `static const` one in a function are named constants
+(xref:verifying.adoc#constants[Named constants]): to use one by its name reads no memory. Where the program takes its address, it is also an
+object that exists for the whole run and that nothing may write. Every function that takes the address, every function that calls one of these, and
+`main` know its value through a pointer as well:
+
+[source,c]
+----
+include::example$memory/const_static.c[tag=source]
+----
+
+A wrong claim about the value read through the pointer is reported like any other:
+
+[source,c]
+----
+include::example$memory/const_static_error.c[tag=source]
+----
+
+[source,console]
+----
+const_static_error.c:23: error: check: this `check` may not hold
+----
+
+The address (`&limit`) may be passed to a function whose contract does not ask to own it, kept in a pointer variable of a function, read through, and compared with `NULL`. Not supported
+yet, each rejected where `&limit` is written: to return it, to store it in memory (a member, a global, the initial value of a static pointer), to compare it with another pointer or
+do arithmetic on it, to take it in a contract, an invariant or a `check`, in a `pure` function, a predicate or a lemma, and `cerastes_owns` or `cerastes_reads` of it.
+
+A `const` structure with static storage, at file scope or `static const` in a function, with a braced list of constants is such an object too, whether or
+not its address is taken. Its members are integers, `bool`, enumerations, pointers, callbacks, arrays of these but of callbacks, also of two dimensions or of structures, and structures of
+these. In pass:[C++] a `constexpr` structure is one as well, and a `static_assert` may read its members. Every function that reads a member by name knows its value, and
+its contract may use it:
+
+[source,c]
+----
+include::example$memory/const_struct.c[tag=source]
+----
+
+A write through a pointer to it is reported, also behind a cast:
+
+[source,c]
+----
+include::example$memory/const_struct_error.c[tag=source]
+----
+
+[source,console]
+----
+const_struct_error.c:20: error: permission: writes `m->scale` without owning it: the object it points to may have ended, or `m` may be one past the end of its object
+----
+
+What is said above of `&limit` holds for `&cfg` and for the address of a member, `&cfg.scale` and `cfg.step`, but for one thing: only `&cfg` can be compared with `NULL`
+where it is written; put a member's address in a pointer variable first. A function whose contract reads through a pointer that is given `&cfg` cannot also read `cfg` by
+its name, or call a function that does (`permission`). A member that is a pointer never changes; the object it points to is an ordinary one, which a function needs its own permission for. A contract
+may not read a member under `cerastes_old`, in a quantifier, in a measure or as the argument of a `pure` function, and the contract of `main` or of a function without a
+body may not read one at all; and where the structure holds a callback too, a contract may not read a member that the compiler replaces by its value (in pass:[C++], one of a `constexpr` structure). A contract that computes with an element of a member array (`r == x * cfg.step[1]`) is reported as `overflow`: say the
+bound of the element in `CERASTES_REQUIRES`. To copy the structure into a variable of your own, or to pass it by value, is a read.
+
+*Removing `const`.* C lets a cast remove the `const` from what a pointer points to, and a write through the result is defined where the object
 itself is not `const`. cerastes accepts the cast, in code and in contracts, and checks the write. So a function can search in a string it promises not
 to change and return a pointer into it that the caller may write through if the string is the caller's to write, as `strchr` does:
 
@@ -2098,11 +2243,31 @@ program takes, not even where the declaration has no initializer; and an initial
 [[const-arrays]]
 == `const` arrays
 
-An array of `const` integers, characters or function pointers (<<callback-tables>>) with an initializer is read-only. As a local it is a
+An array declared `const` is read-only. Its elements are integers, characters, `bool`, enumerations, pointers, function pointers (<<callback-tables>>) or structures,
+and it may have two dimensions; its type may come from a typedef or `typeof`. As a local it is a
 `const` object like any other (<<const-objects>>). As a global or a `static`
 local it is an object like a string literal: the program reads it, every function that reads it (and
-every function that calls one that does, and `main`) knows its values, and nothing may write it. It
-may be subscripted (in C a constant index must be a plain number: `K[1 + 1]`, `K[N - 1]` and
+every function that calls one that does, and `main`) knows its values, and nothing may write it. So a table of a program is
+an ordinary `static const` array, and a contract may speak of its entries:
+
+[source,c]
+----
+include::example$memory/const_table.c[tag=source]
+----
+
+An index must be shown to be inside the table, as in any array:
+
+[source,c]
+----
+include::example$memory/const_table_error.c[tag=source]
+----
+
+[source,console]
+----
+const_table_error.c:22: error: out-of-bounds: reads `prices[i]`, whose index may be outside `prices`
+----
+
+A `const` array may be subscripted (in C a constant index must be a plain number: `K[1 + 1]`, `K[N - 1]` and
 `*(K + 1)` are rejected), measured with `sizeof`, and passed, or a pointer into it, to a function of yours
 whose contract reads a range or takes a string (not to `memcpy`, `memcmp` or `memset`, which refuse a
 global or `static` array: xref:verifying.adoc#string-h[`<string.h>`]):
@@ -2112,13 +2277,26 @@ global or `static` array: xref:verifying.adoc#string-h[`<string.h>`]):
 include::example$memory/const_arrays.c[tag=source]
 ----
 
-Not supported yet, each rejected: a `const` array of `bool`, enumerations, `volatile` or `_Atomic`
+A row of a `const` matrix (`M[1]`) is passed to a parameter like `+const int *p+`, and the whole matrix to one like `const int m[][3]`. In C the front end refuses a matrix that is not `const` there (`incompatible_param`), though
+gcc and clang take it: write the cast, `(const int (*)[3])m`. pass:[C++] needs none.
+
+In C, a `static const` array without an initializer holds zeros, and so do the elements that a list leaves out. In an array with static storage, an element that is a pointer is null or the address
+of a global or `static` object that is not `const`; in a local array it may also be a pointer variable's value or the address of a local. Write a null pointer as `NULL`, `0` or `nullptr`, not as a computed value. The object it points to is an ordinary one, which a function needs its own permission for.
+
+*Declare a table `static const`, also inside a function.* A loop that writes through a pointer forgets the values of a `const` local array whose elements hold the written type
+(a `check` after the loop, or an invariant that needs them, is then reported, unless the invariant states them), and keeps those of a `static const` one. Local arrays of structures or rows are slower too, above all several of them
+beside a loop. What a table costs depends on the size of an entry more than on their number: a table of 32 entries of two numbers verifies in under ten seconds, while
+of tables whose entries hold a structure and an array of four numbers, one with four entries takes about ten seconds, two in one function about forty, and three may not
+finish within the default time limit, in which case nothing is reported as verified.
+
+Not supported yet, each rejected: string literals as elements (`+static const char *const names[] = {"a", "b"};+`) or as rows (`+const char s[3][8] = {"ab"};+`); an array of three dimensions; a structure as element
+that itself holds a matrix, an array of structures or an array of callbacks; the address of another `const` object with static storage as an element; in C, a file-scope `const` array without `static` and without an initializer, and a variable initialized with an element that has an array member (`struct s c = T[1];`: declare it, then assign); `volatile` or `_Atomic`
 elements; `K[i]` under `old`, in a quantifier, as the argument of a `pure` function or in a measure; a
 `pure` function, a predicate, a lemma, a contract of a function without a body, or the contract of `main`
-that names the array; `return K` and `K == p`; a call that passes a pointer into the array to a function
-that also reads it itself (`permission`); and the rest of `const`: `const` structures with static storage (globals and `static` locals),
-`const` members, a function whose result is a `const` structure, `const` arrays of structures, of pointers to objects or of rows, `static const` scalars, the address of a whole
-`const` global (`&K`), and `cerastes_owns` or `cerastes_reads` of a `const` array by its name.
+that names the array; a contract in a header that names an element of the header's own table, unless it is an integer of an array of one dimension; `return K` and `K == p`; in C, in code, a comparison of a pointer element with an address in one expression (`q[0] == &x`: read the element into a variable first); a call that passes a pointer into the array to a function
+that also reads it itself (`permission`); and the rest of `const`:
+`const` members, a function whose result is a `const` structure, the address of a whole
+`const` array (`&K`), and `cerastes_owns` or `cerastes_reads` of a `const` array by its name.
 
 [[program-arguments]]
 == The program's arguments
@@ -2227,6 +2405,12 @@ again as a new one (`owns(*p)` taken, a new `+owns(p->x)+` promised, or `live(p)
 beside a new `owns(*p)`): write one atom on the whole place. A reach through the
 result (`+owns(**r)+`) needs an atom on `*r` before it, as every contract read of
 an object does.
+
+A call that keeps the ownership of one argument and gives an owned result
+(`+int *pick(int *a)+`, which takes `+owns(*a)+` and promises only `+owns(*r)+`) can make
+its caller fail to give back another object that it never lent:
+xref:error-messages.adoc#_permission[`permission`] where the caller returns. A known
+limit; a callee that takes nothing and gives an owned result does not have it.
 
 *Contracts without a body.* A function declared without a body is trusted, and a
 contract nothing verifies must not promise a right its caller may already hold,
@@ -3171,18 +3355,43 @@ stores the tree it gets back; `set_dispose` hands it to `tree_dispose` and frees
   = n->next) != NULL && m->value > 0)+`). Each is `permission` (`invalid-free` at a
   `free`): copy the pointer into a local, split the statement, or write the `unfold`;
 * more nodes open at a hand-over than cerastes closes (above), until a written `fold`
-  closes the deeper ones;
+  closes the deeper ones (a node that a read through a link opened counts among them, also where the
+  read stood under a condition that was false);
 * a node read through a variable after a call took the list it is in and gave it back
   (`+m = n->next; m->value = 1; nodes_check(n); v = m->value;+`): `permission` at the read,
   since `m` is inside the list `n` owns again; and a use of such a pointer itself, in a test
   (`+m == NULL+`), a copy or a plain pointer argument, also of the call that takes the list
   (`+peek(n, m)+`): xref:error-messages.adoc#_lifetime[`lifetime`]. Read `+n->next->value+`, or
   take `+m = n->next+` once more after the call;
-* a read through a link under a condition that is false (`+v = have && n->next->value > 0;+`)
-  while the link was never written, or points to a freed node, and then a *written*
-  `fold` or `unfold` of another list `o`: `permission` there, naming `o` ("unfolds the list `o`
-  owns, which this function does not hold"), since such a link may hold any address, that of `o`
-  too. Write `+n->next = NULL+` when the node is made, or put the read into an `if` of its own;
+* in a function that writes a `fold` or an `unfold` of a list or a tree by hand: what comes after
+  a read through a link under a condition (`+v = have && n->next->value > 0;+`) and needs the
+  link's node open. There cerastes opens the node only where the condition is true, so where it is
+  false the following are reported: a written `fold` of the node, a call whose contract or a loop
+  whose invariant reads the node by itself (`+cerastes_reads(n->next->value)+`), and a read that
+  cerastes opens no node for (the first item of this list: `+(c ? n->next : m)->value+`, a
+  `switch` over `+m->value+` in a loop that does not hold the list `m`): `permission`; the address
+  of one of its members (`+bump(&n->next->value)+`): `null-dereference` and `permission`; a
+  comparison of the link with another pointer than `NULL` (`+n->next == m+`):
+  `pointer-comparison`; and the use of a pointer that was read from the node before a written
+  `fold` of the node above it: `lifetime`. Write neither a `fold` nor an `unfold` in the function
+  (cerastes places both itself), or, where only a written `fold` of the node fails, leave out that
+  `fold`; or put the use under an `if` with the same condition;
+* the same read where the condition is false and cerastes opens the node whatever it is, because
+  the condition reads memory (`+s->have && n->next->value > 0+`), a global or a variable whose
+  address is taken, or a variable that the same statement writes
+  (`+have = have && n->next->value > 0;+`), or is more than plain variables and constants under
+  `+!+`, `+&&+`, `+||+` and comparisons (for example arithmetic, `+have + 1 == 2+`; a `bool`
+  compared with a number, `+b == 1+`; a signed variable compared with an unsigned one; a function
+  pointer with `NULL`; a `static` local). If the link was never written, or points to a freed
+  node, a *written* `unfold` of another list `o`, or a written `fold` of a node whose link is `o`,
+  is then `permission`, naming the list ("unfolds the list `o` owns, which this function does not
+  hold"), since such a link may hold any address, that of `o` too. Copy the value of the condition
+  into a local before the statement (`+bool h = have + 1 == 2;+`), put the read into an `if` of
+  its own, or write `+n->next = NULL+` when the node is made and again when the node behind the
+  link is freed;
+* a read through a node variable under a false condition, where the variable is itself another list
+  that the function holds (`+n = o; if (have) { n = malloc(...); ... } v = have && n->value > 0;+`),
+  and then a *written* `unfold` of `o`: `permission` there: put the read into an `if` of its own;
 * a list or a tree beside an instance of a predicate of your own in one loop invariant
   (`permission`: cerastes cannot tell the two apart, as it can two lists or trees of
   its own, empty or not);
@@ -3752,9 +3961,8 @@ These are rejected with a diagnostic, never approximated
   `cerastes_old` in a loop invariant other than the entry value of one element
   `a[k]` in the function of a quantifier (copy the value into a local before the
   loop);
-* globals defined in another file, `volatile`, `_Atomic`, `const` structure and
-  thread-local globals, `const` arrays of structures, pointers to objects or rows, and `static const`
-  scalars (<<const-arrays>>);
+* globals defined in another file, `volatile`, `_Atomic` and
+  thread-local globals, and `const` arrays of string literals or of three dimensions (<<const-arrays>>);
 * an array of four or more dimensions, an array of three dimensions as a global, a
   `static` local or a member of a structure (<<three-dimensions>>), an array of arrays whose
   cells are structures (`struct point m[2][2]`), and an element structure with an

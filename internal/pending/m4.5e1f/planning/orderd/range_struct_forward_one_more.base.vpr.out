@@ -1,0 +1,8 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 3 errors in 15.82s:
+  [0] Assert might fail. Assertion offset_of(t__0) + t__1 <= len(block_of(t__0)) might not hold. (range_struct_forward_one_more.base.vpr@416.10--416.372)
+
+  [1] Assert might fail. Assertion (forall k: Int :: { loc(block_of(t__0), k) } offset_of(t__0) <= k && k < offset_of(t__0) + t__1 ==> len(member(loc(block_of(t__0), k), 0)) == 1 && len(member(loc(block_of(t__0), k), 1)) == 1) might not hold. (range_struct_forward_one_more.base.vpr@421.10--421.213)
+
+  [2] Assert might fail. There might be insufficient permission to access loc(member(loc(block_of(t__0), k), 0), 0).v_int (range_struct_forward_one_more.base.vpr@422.10--422.188)
+

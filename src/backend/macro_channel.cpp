@@ -618,6 +618,179 @@ bool root_is_in_if_directive(Tree& tree, a_macro_invocation_record_ptr r)
 
 } // namespace
 
+namespace {
+
+// A protected file by its name (seq_is_protected's three tests): a file record of the tree has no position of its own to ask by
+bool name_is_protected(const char* full_name)
+{
+    const VerifyConfig& cfg {verify_config()};
+    const std::string c {canonical_path(full_name)};
+    return !c.empty() && (is_system_file(cfg.system_dirs, cfg.cerastes_header, c, cfg.library_dirs) ||
+                          is_library_file(cfg.library_dirs, c) || is_vlibc_source_file(cfg.vlibc_source_dirs, c));
+}
+
+// Record 0076 items 25 and 26: every file record but the primary one, with the line of the primary file that brings it in
+void collect_include_files(IncludeFacts& out, std::map<a_source_file_ptr, std::size_t>& index)
+{
+    a_source_file_ptr primary {il_header.primary_source_file};
+    struct Pending
+    {
+        a_source_file_ptr file;
+        unsigned long include_line;
+        std::string includer;
+    };
+    std::vector<Pending> pending;
+    for (a_source_file_ptr f {primary->first_child_file}; f != nullptr; f = f->next)
+    {
+        // the line before the file's first one holds the directive that opens it (as system_read.cpp places an include)
+        const Where w {f->first_seq_number > 1U ? physical_where(f->first_seq_number - 1U) : Where()};
+        pending.push_back({f, w.file == primary ? static_cast<unsigned long>(w.line) : 0UL, std::string()});
+    }
+    // a file that the front end opens beside the primary one: no line brings it in
+    for (a_source_file_ptr f {primary->next}; f != nullptr; f = f->next)
+    {
+        pending.push_back({f, 0UL, std::string()});
+    }
+    while (!pending.empty())
+    {
+        const Pending p {pending.back()};
+        pending.pop_back();
+        // a record without a name is one of a `#line`, which no verified file may hold: its text is its parent's
+        if (p.file->full_name != nullptr)
+        {
+            index.emplace(p.file, out.files.size());
+            out.files.push_back({p.file->full_name, !name_is_protected(p.file->full_name), p.include_line, p.includer});
+        }
+        for (a_source_file_ptr c {p.file->first_child_file}; c != nullptr; c = c->next)
+        {
+            pending.push_back(
+                {c, p.include_line, p.file->full_name != nullptr ? std::string(p.file->full_name) : p.includer});
+        }
+    }
+}
+
+} // namespace
+
+void collect_include_facts(IncludeFacts& out)
+{
+    out = IncludeFacts {};
+    a_source_file_ptr primary {il_header.primary_source_file};
+    if (primary == nullptr || primary->full_name == nullptr)
+    {
+        return; // the driver takes what was not collected for an internal error
+    }
+    out.collected = true;
+    out.primary = primary->full_name;
+    std::map<a_source_file_ptr, std::size_t> index;
+    collect_include_files(out, index);
+    // a run that opens no user header asks nothing more
+    bool user_header {false};
+    for (const IncludeFile& f : out.files)
+    {
+        user_header = user_header || f.user;
+    }
+    if (!user_header)
+    {
+        return;
+    }
+    for (a_macro_ptr m {il_header.macros}; m != nullptr; m = m->next)
+    {
+        const Where w {physical_where(m->source_corresp.decl_position.seq)};
+        if (w.file == primary)
+        {
+            out.primary_macros.push_back(
+                {static_cast<unsigned long>(w.line), macro_name_of(m), static_cast<bool>(m->is_undef)});
+        }
+    }
+    auto place = [](const Where& w)
+    {
+        return std::pair<std::string, unsigned long> {
+            w.file != nullptr && w.file->full_name != nullptr ? w.file->full_name : "",
+            static_cast<unsigned long>(w.line)};
+    };
+    auto user_file = [&](const Where& w, std::size_t& at)
+    {
+        const auto it {w.file != nullptr ? index.find(w.file) : index.end()};
+        if (it == index.end() || !out.files[it->second].user)
+        {
+            return false;
+        }
+        at = it->second;
+        return true;
+    };
+    Tree tree {il_header.root_macro_invocation_record_block, ""};
+    const a_macro_invocation_record_index count {il_header.num_macro_invocation_records};
+    // of each record with a macro, its outermost invocation (a parent is recorded before its children); 0 for a placeholder
+    std::vector<a_macro_invocation_record_index> roots(static_cast<std::size_t>(count), 0);
+    std::set<a_macro_ptr> listed;
+    for (a_macro_invocation_record_index i {1}; i < count && tree.problem.empty(); ++i)
+    {
+        a_macro_invocation_record_ptr r {tree.at(i)};
+        if (r == nullptr)
+        {
+            break;
+        }
+        if (r->assoc_macro == nullptr)
+        {
+            if (r->parent_macro_index >= NO_PARENT_MACRO_INVOCATION)
+            {
+                tree.problem = "the macro invocation record " + std::to_string(i) + " has no macro and a parent";
+            }
+            continue;
+        }
+        a_macro_invocation_record_index root {i};
+        if (r->parent_macro_index != NO_PARENT_MACRO_INVOCATION)
+        {
+            const a_macro_invocation_record_index p {r->parent_macro_index};
+            if (p < NO_PARENT_MACRO_INVOCATION || p >= i || roots[static_cast<std::size_t>(p)] == 0)
+            {
+                tree.problem =
+                    "the macro invocation record " + std::to_string(i) + " has the parent " + std::to_string(p);
+                break;
+            }
+            root = roots[static_cast<std::size_t>(p)];
+        }
+        roots[static_cast<std::size_t>(i)] = root;
+        a_macro_invocation_record_ptr outer {tree.at(root)};
+        if (outer == nullptr)
+        {
+            break;
+        }
+        const Where own {physical_where(r->start.seq)};
+        const Where rooted {physical_where(outer->start.seq)};
+        const Where end {physical_where(r->end.seq)};
+        a_macro_ptr m {r->assoc_macro};
+        // item 25 (ii): expanded outside the primary file, or at a place that is not known
+        if ((own.file != primary || rooted.file != primary) && listed.insert(m).second)
+        {
+            // the place named in the report: one that is known, where there is one
+            const bool own_known {own.file != nullptr && own.file != primary};
+            out.expanded_elsewhere.emplace(macro_name_of(m),
+                                           place(own_known ? own : (rooted.file != primary ? rooted : Where())));
+        }
+        if (i == root && (rooted.file == nullptr || rooted.file == primary))
+        {
+            out.primary_uses.push_back(
+                {static_cast<unsigned long>(rooted.line), static_cast<unsigned long>(end.line), end.file == primary});
+        }
+        std::size_t at {0U};
+        const bool rooted_in_header {user_file(rooted, at)};
+        if (rooted_in_header && (end.file == nullptr || (end.file != rooted.file && end.file != own.file)))
+        {
+            out.unfinished.push_back(at);
+        }
+        if ((rooted_in_header || user_file(own, at)) && macro_name_of(m) == "__BASE_FILE__")
+        {
+            out.base_file_uses.push_back(at);
+        }
+    }
+    if (!tree.problem.empty())
+    {
+        verify_config().out.internal_inconsistency = true; // a tool failure, exit status 3 (decision 0022 item 12)
+        report_at(Diag::internal_inconsistency, DiagPos(), {"the macro invocation tree: " + tree.problem});
+    }
+}
+
 bool line_is_if_or_elif_directive(const std::string& text, unsigned long line)
 {
     const ExemptLines el {classify_text(text)};

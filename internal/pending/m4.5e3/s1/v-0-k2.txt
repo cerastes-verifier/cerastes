@@ -1,0 +1,13 @@
+V-0 on snapshot k2 6d94443d792b3f3e2ffb0a2223465325ff7aa72c (refs/tmp/e3-s1-k2; frozen/k2), written 2026-12-27T06:36:38Z. Base: 104d615009 (frozen/base), outputs S/base.
+against k1:   8 files changed, 123 insertions(+), 10 deletions(-): the fixes after Audit K (encode.cpp, check.cpp, lower.cpp, vir.h), selftest_cases109.inc and
+              selftest.cpp's two lines, check.sh's floor, one line of tests/memory/negative/forall_unindexed_root_loop_wrong.c; nothing else
+self-test:    5615 lowering cases, 1795 rejection cases, 0 problems; 11230 files compared, 0 differ, none only on one side
+viper:        17738 compared, 0 differ byte for byte; 17748 written of 17748 expected; 10 further, the five new tests in C23 and C++20
+maps:         17738 compared, 0 differ; 10 further
+new tests:    their 10 .vpr and 10 .map are identical from the base binary too (k2/cmp-new-tests.txt); all 17748 .vpr and maps identical to k1's
+rejections:   records byte-identical, 9534 lines of 6720 runs
+raw texts:    6720 compared, 0 differ, none only on one side; all 6720 exit 2 (k2/cmp-rej-texts.txt)
+format:       format.sh --check on k2-wt: 176 files conform
+headers:      run_tests.py --check-headers on k2-wt: 14805 of 14805 ok, 0 orphan goldens, 1 directory skipped
+silicon:      tests/memory/negative/forall_unindexed_root_loop_wrong.c, C23 and C++20: 2 passed (invariant-preserved at L23), no warning (k2-logs/silicon-loop-wrong*.log)
+not in k2:    the four lint files and scripts/testdata/fq; no lint run over k2

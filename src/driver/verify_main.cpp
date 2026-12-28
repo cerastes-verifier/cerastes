@@ -914,6 +914,8 @@ int verify_command(int argc, char** argv)
         std::fflush(stderr);
         return 2;
     }
+    // (the annotated reading, kept for the check of the includes below: the listing runs remove the readings' files)
+    const std::optional<std::string> annotated {readings.output(false)};
     // Record 0017's closed list of pragmas, after everything else (a last gate): a pragma line that is not on it, unless the
     // front end skipped it in both readings.
     if (!cfg.out.unlisted_pragmas.empty())
@@ -929,6 +931,17 @@ int verify_command(int argc, char** argv)
             std::fflush(stderr);
             return r.exit_code;
         }
+    }
+
+    // Record 0076 items 25 and 26: what stands above the last include of a user header, and that a header ends what it begins.
+    // Behind every other gate, so that every refusal of another kind keeps its text.
+    if (const cerastes::ReadingsResult r {
+            cerastes::check_includes_first(cfg.out.includes, annotated, a.file, a.macro_options, a.std_mode != "c23")};
+        r.exit_code != 0)
+    {
+        std::fputs(r.err.c_str(), stderr);
+        std::fflush(stderr);
+        return r.exit_code;
     }
 
     cerastes::PipelineOptions po;

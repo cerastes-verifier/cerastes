@@ -3,7 +3,7 @@
 # self-test (build/vir-selftest) at M4.5f1 session 1: 12,484 files, 59,238,002 leaves, 37 keywords, 29 symbols; since record 0075 item 18 (M4.6 Part B) `exists` (the two `str_fz_<cell>` prelude blocks' precondition: the lint's text rule confines it to them); and since record 0069 item 12 (Part A) `fold`, `unfold`, `predicate`; since Part B (record 0069 item 12) `unfolding`. Since record 0074 item 19 (M4.5f3 Part A) `Seq`, `|`, `++` and `..` (the ghost sequences and the prelude block of the eight `sq_` functions; the lint's rules say where they may stand). Since record 0077 item 13 (S14) `package`, `apply` and `--*`: a kept walk's magic wands, in the shapes the lint reads (`lint_kept_walks`); Part F added `lhs`: the label of `old[lhs](e)` inside a K2 wand (record 0077 item 11; where it may stand is `lint_kept_walks`').
 # One entry per line: `kw <text>` or `sym <text>`, sorted.  A token that is not here is refused by the lint:
 # a new entry is a decision (scripts/test_viper_tokens.py pins the shape, the counts and the entries
-# that must never appear: `inhale`, `assume`, `define`, `import`, `@`, `"`).
+# that must never appear: `assume`, `define`, `import`, `@`, `"`). `inhale` since record 0081 item 7: the lint's `lint_least` and its default deny say where it may stand (one shape).
 kw Bool
 kw Int
 kw Perm
@@ -28,6 +28,7 @@ kw function
 kw goto
 kw if
 kw in
+kw inhale
 kw invariant
 kw label
 kw let

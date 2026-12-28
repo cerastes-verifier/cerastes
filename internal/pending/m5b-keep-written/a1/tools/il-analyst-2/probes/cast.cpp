@@ -1,0 +1,18 @@
+const int a1 = (int)5;
+const int a2 = static_cast<int>(5);
+const int a3 = reinterpret_cast<int>(5);
+const int a4 = int(5);
+const int a5 = int{5};
+const int a6 = (const int)5;
+const int a7 = static_cast<const int>(5);
+const int a8 = __builtin_bit_cast(int, 5u);
+int *p1 = const_cast<int*>(nullptr);
+int *p2 = static_cast<int*>(nullptr);
+int *p3 = (int*)nullptr;
+struct B{}; struct D : B {};
+B *p4 = static_cast<B*>(static_cast<D*>(nullptr));
+using T = int;
+const int a9 = T(5);
+decltype(nullptr) n1 = static_cast<decltype(nullptr)>(nullptr);
+const char *s1 = (const char*)"ab";
+const int b1 = +5;

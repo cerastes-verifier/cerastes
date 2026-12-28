@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 3.18s:
+  [0] Assert might fail. Assertion p != null && (p == loc(block_of(p), offset_of(p)) && (0 <= offset_of(p) && offset_of(p) <= len(block_of(p))) && (0 <= n && offset_of(p) + n <= len(block_of(p)))) && (forall q0: Int :: { hvq_f_d__p_m0_pre(q0) } -2147483648 <= q0 - offset_of(p) && q0 - offset_of(p) <= 2147483647 ==> !(0 <= q0 - offset_of(p) && q0 - offset_of(p) < n) || hvq_f_d__p_m0_pre(q0) > 0) && 0 < n ==> hv_e1_pre() != 0 might not hold. (a2_wf_per_leaf_wrong_fail.vpr@70.10--70.444)
+

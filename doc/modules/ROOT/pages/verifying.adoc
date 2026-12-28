@@ -1260,7 +1260,7 @@ Here the `requires` keeps `sum` small, the `assert` states a bound that the `req
 A `const` variable at file scope (in pass:[C++] also `constexpr`, and at
 namespace scope) whose initializer is a constant can be used anywhere: in code,
 in `CERASTES_REQUIRES`, `CERASTES_ENSURES`, `CERASTES_CHECK`, invariants and
-measures. In pass:[C++] it can also be named in the initializer of another
+measures. So can a `static const` variable of a function, in its body. In pass:[C++] it can also be named in the initializer of another
 constant and be a `case` value, and so can a local `const` or `constexpr`
 variable initialized with a constant (`case LIMIT:`, `case LIMIT + 1:`,
 `case k:`).
@@ -1290,7 +1290,9 @@ are checked the same way, at its start, so a bad `case` value is reported even
 where the `switch` is never reached.
 
 A global variable that is not `const` is an object in memory, read and written
-through contracts (xref:memory.adoc#globals[Memory and ownership]).
+through contracts (xref:memory.adoc#globals[Memory and ownership]). A constant whose address the program takes (`&LIMIT`)
+is an object too, one that nothing may write (xref:memory.adoc#const-objects[`const` objects]); its name still
+stands for its value.
 
 Rejected: a `const` declared `extern`
 and not defined in the file; in C, `const int z;` without an initializer (another
@@ -1336,9 +1338,10 @@ pure function that is not read, which are not verified.
 
 A condition that calls a function (`std::numeric_limits<int>::max()`), uses a
 type trait (`std::is_integral_v<int>`, `+__is_integral(int)+`) or a concept
-(`std::integral<int>`), or names a variable or enumerator of a system header, is
+(`std::integral<int>`), or names a variable of a system header, is
 not checked by cerastes in this version: the compiler checks it, and nothing at
-run time depends on it. Type traits are planned before generic templates. The
+run time depends on it. One that names an enumerator of a system header
+(`IPPROTO_TCP == 6`) is rejected in this version. Type traits are planned before generic templates. The
 types it names are still checked, as everywhere (<<not-supported>>):
 `std::is_same_v<char[4], char[4]>` is rejected for its array type.
 
@@ -1657,7 +1660,9 @@ can differ between cerastes and your compiler and between compilers; the instruc
 a macro that a system header defines from one of these in its own `+#if+` lines (`CHAR_MIN` and `CHAR_MAX`
 under `-funsigned-char`, `math_errhandling` under `-fno-math-errno`); the pass:[C++] library's own
 configuration macros (`+_LIBCPP_STD_VER+` and the other `+_LIBCPP_*+` names, which a pass:[libstdc++] build does not
-define; only the library's version is on the list); and a build given a `-D` that cerastes refuses
+define; only the library's version is on the list); in pass:[C++], a name of the C library that a pass:[C++] header brings in one
+of the two libraries only (behind `<string>`, `+#ifdef LC_ALL+` is true for pass:[libstdc++] and false for cerastes: include the C header that
+defines what you test); and a build given a `-D` that cerastes refuses
 (`-D_GNU_SOURCE`, `-D_FORTIFY_SOURCE=2`): define such a macro in your own code instead, where both builds read
 it. A build with a flag that changes the language itself (`-funsigned-char`, `-fshort-wchar`, `-fwrapv`,
 `-ffast-math`) is another program than the one cerastes verifies, whatever it reads.
@@ -1688,13 +1693,15 @@ Set by the build's flags and the compiler's defaults (46):
 The pass:[C++] library's identity (4):
 `+__GLIBCXX__+`, `+_GLIBCXX_RELEASE+`, `+_LIBCPP_ABI_VERSION+`, `+_LIBCPP_VERSION+`.
 
-The compiler's identity and version (25):
+The compiler's identity and version, and types that differ between compilers (35):
 `+__apple_build_version__+`, `+__APPLE_CC__+`, `+__BITINT_MAXWIDTH__+`, `+__CHAR8_TYPE__+`, `+__clang__+`,
 `+__clang_literal_encoding__+`, `+__clang_major__+`, `+__clang_minor__+`, `+__clang_patchlevel__+`,
 `+__clang_version__+`, `+__clang_wide_literal_encoding__+`, `+__FLOAT128__+`, `+__GNUC__+`,
 `+__GNUC_EXECUTION_CHARSET_NAME+`, `+__GNUC_GNU_INLINE__+`, `+__GNUC_MINOR__+`, `+__GNUC_PATCHLEVEL__+`,
 `+__GNUC_STDC_INLINE__+`, `+__GNUC_WIDE_EXECUTION_CHARSET_NAME+`, `+__GNUG__+`, `+__GXX_ABI_VERSION+`,
-`+__LITTLE_ENDIAN__+`, `+__llvm__+`, `+__SIZEOF_FLOAT80__+`, `+__VERSION__+`.
+`+__INT_FAST16_MAX__+`, `+__INT_FAST16_TYPE__+`, `+__INT_FAST16_WIDTH__+`, `+__INT_FAST32_MAX__+`,
+`+__INT_FAST32_TYPE__+`, `+__INT_FAST32_WIDTH__+`, `+__LITTLE_ENDIAN__+`, `+__llvm__+`, `+__SIZEOF_FLOAT80__+`,
+`+__UINT_FAST16_MAX__+`, `+__UINT_FAST16_TYPE__+`, `+__UINT_FAST32_MAX__+`, `+__UINT_FAST32_TYPE__+`, `+__VERSION__+`.
 
 The compiler's capability tests (11):
 `+__has_attribute+`, `+__has_builtin+`, `+__has_c_attribute+`, `+__has_constexpr_builtin+`,
@@ -1749,7 +1756,7 @@ definition is checked when the file that contains it is verified; a library
 function that is never verified is trusted for good. In pass:[C++] an `inline` function is trusted to have the
 same definition in every file, as the language demands: the program may run the one of another file.
 
-A structure is trusted to have the same definition in every file, too, as C and pass:[C++] demand. A contract that says `+cerastes_owns(*p)+` means the whole structure
+A structure that two files each define for themselves is trusted to have the same definition in both, as C and pass:[C++] demand (one that a header's contract owns or reads, or that a function in a header takes or returns by value, must be defined in a header: <<structure-in-a-c-file>>). A contract that says `+cerastes_owns(*p)+` means the whole structure
 as this file defines it: where one file defines `struct w` with a member more than another, a function of the first writes behind the object of the second, and
 each file is verified. Write the definition once, in a header that all the files include.
 
@@ -1785,9 +1792,78 @@ integers in the contract of a function with a body. A constant or a pure functio
 
 A contract may name a `static` of the `.c` file that it is written in. *This is a known gap: a wrong program can be reported as verified.* If another `.c` file has a `static` of
 the same name and the same contract, each file proves the contract for its own object, and nothing compares the two. So do not copy such a contract into another file, and do
-not build one file twice with different `-D` options. The same gap opens where a header means something else in
-each file because of what stands above the `#include` (a macro, a type, a constant or a `using` that the header's contracts depend on), of the language or the options the file is compiled with, or of how the header is reached. A header should include or define
-everything that its contracts use.
+not build one file twice with different `-D` options.
+
+[#includes-first]
+=== Includes first: a header means the same in every file
+
+The callers in one file trust a header's contract, and another file proves it. That works only when the header says the same in both. Take a header whose contract reads
+`+int cap(void) CERASTES_ENSURES(r, r == N);+`: a file with `+#define N 3+` above its `#include` would prove `r == 3`, and a file with `+#define N 4+` there would rely on `r == 4`, each of them verified.
+So above its last `#include` of a header of yours, a file may hold only what cannot reach a header:
+
+* `#include` lines, conditionals (`#if`, `#ifdef` and their kin), `#error`, `#warning`, `+#pragma once+`, `+#pragma GCC diagnostic+` and comments;
+* a `#define` of a name that no other file of the run holds or builds with `pass:[##]`: system headers count, their comments and the text that the preprocessor skips too, and so does the text of a `-D` option;
+* text that the preprocessor skips (`+#if 0+`).
+
+Everything else there is rejected, a directive at its line and your own text at its first line (`cerastes-unsupported_annotation`, unless an older rule rejects it first), whether the header has a contract or not:
+
+[source,c]
+----
+include::example$verifying/includes_first_rejected.c[tag=source]
+----
+
+Write the includes first and your own text below them. Where a header needs a value from outside, a small header (here `own_text_config_wrapper.h`) sets it with a `#define` and includes the other one, and every file includes the small one:
+
+[source,c]
+----
+include::example$verifying/includes_first_fixed.c[tag=source]
+----
+
+The same way out serves most cases that seem to need the other order:
+
+* *A header that a macro configures* (`+#define LOG_MODULE "net"+` above `+#include "log.h"+`, `+#define FOO_IMPLEMENTATION+` above a single-header library, `+#define X(...)+` above a list of `X(...)` lines): the small header holds the `#define`. For a macro that belongs into one file only, or has another value in each, that file gets a small header of its own; then no contract may depend on
+  the macro, since cerastes does not compare the files (the known gap below).
+* *A feature-test macro* (`+#define _GNU_SOURCE+`) in a file that includes headers of yours: put it into a header of its own that every file includes first. `+-D_GNU_SOURCE+` is no way out, since `cerastes verify` accepts no reserved name with `-D`.
+  A file that includes only system headers may keep the `#define` at its top.
+* *A type, a constant or a `using namespace` that a header needs*: the header includes or defines it itself.
+* *A macro with a common name*: `+#define N 16+` above your includes is rejected when a system header holds the name (`N` is the parameter of a macro in glibc's `<string.h>`). Write it below the includes.
+* *`extern "C" {` or a namespace around an `#include`*: write it into the header, `extern "C" {` under `+#ifdef __cplusplus+`.
+* *A data file in the middle of a file* (`+#include "table.inc"+` inside an initializer): put the whole declaration, with the `#include` inside it, into a header.
+
+An `#include` is rejected too, at its line, when the text below your last one could finish what a header began (a declaration, a contract or a macro call), when the header, or anything it includes, includes the file you verify, or when it uses
+`+__BASE_FILE__+` or `+__INCLUDE_LEVEL__+`. End a header with a `;` or with the `}` of a function.
+
+*What stays a known gap: a wrong program can be reported as verified* where two files read a header in another way than through their own text above it: with other options (`-D`, `-I`), after other headers or in another order, or one as C and the other as pass:[C++].
+So give every file of a program the same options, and let each header include everything that its contracts use.
+
+[#structure-in-a-c-file]
+=== A structure that only the `.c` file defines
+
+A contract in a header may not take or give permission for a structure that the `.c` file defines, since another file could define it with other members:
+
+[source,c]
+----
+include::example$verifying/structure_in_c_file_rejected.c[tag=source]
+----
+
+It is rejected at the definition. Define the structure in a header; one that only this file includes is enough:
+
+[source,c]
+----
+include::example$verifying/structure_in_private_header.c[tag=source]
+----
+
+The same holds
+
+* for an enumeration that the header only declares without a base type (`+enum e;+`; `+enum e : int;+` and pass:[C++]'s `+enum class e;+` have one), and for an array whose length only the `.c` file gives (`+extern int table[];+` in the header: write its length there);
+* for every way to name the permission: `cerastes_owns`, `cerastes_reads`, `cerastes_live`, a block, a range, a predicate, and an `owning` mark on a parameter, a result, a global variable or a member that the contract covers;
+* for a function that the header declares, with a contract or without, and that takes or returns such a structure by value, and for a function pointer or a function type like that.
+
+What stays accepted is a header that declares the structure and passes pointers to it around: a contract may compare such a pointer, copy it, and own the variable that holds it (`+int make(struct s **out)+` with `+cerastes_owns(*out)+`).
+A contract that the `.c` file writes itself may own its structure as before. If a macro of a header writes that contract and forms the place itself (`+#define OWNS_ALL(p) CERASTES_REQUIRES(cerastes_owns(*p))+`), it counts as the header's: let the macro take the place
+(`+#define OWNS(x) CERASTES_REQUIRES(cerastes_owns(x))+`, used as `+OWNS(*w)+`), or write the contract out.
+Two more differences between a header and the `.c` file are rejected, at the `.c` file's declaration, since another file sees the header only: a `_Noreturn` that the `.c` file alone writes, and in C a parameter type, a result type or the type of a variable (the length of an array variable apart) that is not the header's, although C would take it
+(`+enum mode m+` for the header's `+unsigned m+`, `+int (*p)[5]+` for `+int (*p)[]+`). Write the same in both. In C, two headers of yours that declare one function or variable with two such types are rejected at the `#include` of the later one.
 
 [#one-static-two-files]
 *A `static` local handed out to another file is a known gap: a wrong program can be reported as verified.*
@@ -1912,7 +1988,7 @@ The constructs that are rejected in this version are:
   `switch` with an init-statement or with a declaration in its condition, and the
   forms of `switch` listed in <<control-flow>>.
 * *Declarations:* a `const` local with no initializer, a local initialized
-  from itself (`int x = x;`), `static const` and `static constexpr` scalar locals,
+  from itself (`int x = x;`),
   `thread_local` and `extern` locals and globals, `volatile` globals, globals
   defined in another file (`extern` with no definition here), arrays other than
   those xref:memory.adoc#arrays[Arrays] describes (arrays of scalars as locals,
@@ -1926,7 +2002,7 @@ The constructs that are rejected in this version are:
   array initializers (`{[2] = 5}`), an unused array typedef in a function (both
   compilers warn about it), classes
   other than the C structures xref:memory.adoc#structures[Structures] describes
-  (`const` structure globals and results among them), unions,
+  (a `const` structure as a function's result among them), unions,
   an enumeration declared in a function, a class or a template, or with a
   `bool` underlying type or an enumerator outside the range of `int`, an
   enumeration declared without its enumerators and without an underlying type,
@@ -1936,8 +2012,7 @@ The constructs that are rejected in this version are:
   `main` declared not to return, `CERASTES_ENSURES` on a function declared
   not to return, and some `static` locals whose address the file hands out
   (xref:memory.adoc#static-locals-callbacks[Calls that may come back]).
-* *Function pointers* in some places (xref:memory.adoc#function-pointers[Function pointers]): a `const` object other than a table, a
-  parameter or a local; an
+* *Function pointers* in some places (xref:memory.adoc#function-pointers[Function pointers]): a pointer to a `const` one (`+step_fn *const *+`) anywhere but as a parameter or a local; an
   allocated block of several; a conversion of a pointer to one (`+step_fn **+`) to another type, and a copy of its bytes;
   a function type with a function pointer
   among its parameters or as its result, with a parameter written as an array (`int a[]`: write `int *a`) or with `owning` on a parameter, or a variadic one; a function declared through a typedef that has a
@@ -1974,7 +2049,7 @@ The constructs that are rejected in this version are:
   its size — a typedef or alias of one declared in your files (`typedef int
   vec3[3];`), `typeof` and `decltype` of an array, and the operand of `sizeof`
   and `_Alignof` (`sizeof(int[3])`, `sizeof(vec3)`, `sizeof(a)` of a named
-  array) — because each bound is checked as written where it is written: the
+  array, `sizeof("abc")` of a xref:memory.adoc#string-literals[literal written out]) — because each bound is checked as written where it is written: the
   compiler computes the size from a constant, which may have wrapped, so
   `sizeof(char[65536u * 65536u + 1])` (which a compiler makes 1) is reported as
   xref:error-messages.adoc#_overflow[`overflow`] at the bound. An array type
@@ -1986,7 +2061,7 @@ The constructs that are rejected in this version are:
   rejected, as their objects are. Also rejected:
   `_BitInt`, vector types and class templates with a constant argument
   (`std::array<char, 4>`), as the operand of `sizeof`, `_Alignof`, `typeof` or
-  `decltype` too, and `sizeof("abc")`.
+  `decltype` too, and `sizeof` of a literal that xref:memory.adoc#string-literals[String literals] lists as not supported.
 * *Expressions:* the bitwise shapes the compilers warn about
   (xref:integer-semantics.adoc#bitwise[Bitwise operators]), a character literal
   with more than one character or one that does not fit its type (`'ab'`,
@@ -2029,11 +2104,24 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   right operand of `||` in a pure function's `ensures`), on the left of `||`, in a measure, and an `E` whose index or reads it does not accept yet; and the forms of
   ghost sequences and ghost code that xref:annotations.adoc#sequences[Ghost sequences] and
   xref:annotations.adoc#ghost-code[Ghost code] list as rejected (`cerastes-sequence`, `cerastes-ghost`).
-* *Values computed while the program is compiled* (pass:[C++]). cerastes's front end computes a call such as `std::string_view("c").compare("a")` itself, and your compiler may give
-  another value: the language promises a positive one, the front end takes 2, GCC and Clang take 1. So the value of a library function is not accepted as a constant: in a `case` label, an
-  array's size, an array's elements or an initializer it is rejected.
-  *One kind is a known gap: a wrong program can be reported as verified.* Where a number is computed only from operands that are not evaluated (`sizeof`, `noexcept`), and one of them calls a library function with a default argument, cerastes takes the front end's number for one that you wrote, for example in
-  `(int)sizeof(char[N]) + 0 * (int)sizeof(s.find('a'))`, where `N` comes from such a value and `s` is a `std::string_view`, and in `(int)noexcept(s.find('a')) + 0 * (int)sizeof(int)`.
+* *Values computed while the program is compiled.* cerastes's front end computes constants itself, and your build may give
+  another value: `std::string().capacity()` is 22 in pass:[libc++], which cerastes reads, and 15 in pass:[libstdc++], which GCC and Clang link on Linux. So cerastes accepts a constant only where it sees what you wrote for it:
+  a number, a character, an enumerator, a named constant, or an expression that it can judge as code. These are rejected:
+** the value of a library function as a constant (pass:[C++]): in a `case` label, an array's size, an array's elements, an initializer, a `noexcept(...)`;
+** a null pointer or an address that is computed, `+(int *)(sizeof(std::string) - 24)+` or `+static int *p = (sizeof(std::string) == 24) ? &a : &b;+`: write `nullptr`, `NULL` or `0`, and `&a`;
+** a type with a computed or written constant as a template argument, `+std::array<char, 5>+` (pass:[C++]);
+** an enumerator of a system header (`IPPROTO_TCP`, `std::regex_constants::error_collate`) as an index, an array's size or a `case` label: its number can differ between two libraries;
+** the size of a member that is named through its class, `sizeof(S::m)` (pass:[C++]): write `+sizeof(((S *)0)->m)+`;
+** the length of a text that is not only your own, as an array's size: `+char b[sizeof(__FILE__)]+` depends on how the file's path is spelled, and a string made with `#` of `NULL`, or of anything in which a macro is expanded, on the library and on the compiler.
+
++
+Where the front end computed a number and kept nothing of what was written, the message is "a constant that the front end computed without keeping what was written".
++
+*Known gap: a wrong program can be reported as verified.* The type of what stands under `sizeof`, `+_Alignof+` or `+__typeof__+` is taken as the front end sees it, and compilers can see another one: `sizeof` of a `+_Generic+` over a bit-field, or of
+`+*(c ? (void *)(0 && a) : p)+`, where only the front end takes `0 && a` for a null pointer.
++
+*Known gap: a wrong program can be reported as verified* (pass:[C++]). A string or a character that touches a macro's name, `+"%"PRId64+` without a space, is one word for cerastes and two for GCC, which expands the macro and warns (`-Wliteral-suffix`): write the space.
+* *`+_Generic+` in C.* It picks an expression by a type, and compilers do not always agree on that type (the operand may be a bit-field), so it is rejected where its value is used, whatever it picks (under `sizeof` it is not: see the known gap above).
 * *The size of a class of the pass:[C++] library* (`sizeof(std::string)`, `alignof` too). cerastes reads pass:[libc++], and your build may link pass:[libstdc++], as GCC and Clang do on Linux: `std::string` has 24 bytes in the one and 32 in the other.
   The same holds for a class of yours that has one as a member or a base. A type that is no class, such as `std::size_t`, is accepted, and so is a structure of the C library, such as `std::tm`.
   *At least three such types are a known gap: a wrong program can be reported as verified.* `std::filesystem::perm_options`, `std::messages_base::catalog` and `std::regex_traits<char>::char_class_type` have another size in the two libraries, so `sizeof` of one, or a value that fits the type in only one of them, is not what your program has.
@@ -2041,7 +2129,7 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   (in `+sizeof(((int (*)[next()])p)[0][0])+` GCC calls `next` and Clang does not). So the size of an array may only be built of numbers, characters, enumerators, named constants, `sizeof` and arithmetic
   over these, wherever the array type stands; and a lambda and a GNU statement expression (`+({ ...; })+`) are rejected even where they are only measured.
 * *Questions about the compiler's own work:* whatever asks whether it runs at compile time, `std::is_constant_evaluated`, `if consteval` and, in C too, `+__builtin_constant_p+` and `+__builtin_object_size+`:
-  a program could do one thing while it is compiled and another when it runs. And the compilers' own type builtins, such as `+__remove_pointer(int *)+`: write `std::remove_pointer_t<int *>` from
+  a program could do one thing while it is compiled and another when it runs. The word `+__generic+`, a selection by type that only cerastes's front end knows. And the compilers' own type builtins, such as `+__remove_pointer(int *)+`: write `std::remove_pointer_t<int *>` from
   `<type_traits>`.
 * *Preprocessor:* `+__COUNTER__+`, `_Pragma`, and the pastes and literals of <<preprocessor>>; the texts and
   constructs that compilers read or evaluate differently (<<ambiguous-text>>, <<evaluated-differently>>).

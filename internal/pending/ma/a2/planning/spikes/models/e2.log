@@ -1,0 +1,20 @@
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m2b.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  148.4 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m2b.c
+---
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4b.c:21: error: lifetime: uses `ap` after the object it points to may have ended
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4b.c:21: error: lifetime: uses `bp` after the object it points to may have ended
+exit 1  8.3 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4b.c
+---
+cerastes: error: /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4a.c:21: internal check: Silicon's own check of the precondition of `blk_addw` (cerastes bug: The precondition of method f_blk_addw__0 might not hold. There might be insufficient permission to access lvloc(block_of(t__0)).lv (program.vpr@361.3--361.234))
+exit 3  48.4 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4a.c
+---
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4c.c", line 16: error #cerastes-unsupported_annotation: "cerastes_old_value" of something that is neither a getter's application nor `cerastes_unfolding(P(a), E)` (a parameter, an expression: M8) (decision 0069 item 10) is not supported by "cerastes verify" (decision 0037)
+      CERASTES_ENSURES(res, cerastes_owns_range(rp, cerastes_old_value(n)) && res <= 1)
+      ^
+1 error detected in the compilation of "/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4c.c".
+exit 2  0.1 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m4c.c
+---
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m2a.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  31.2 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m2a.c
+---
+DONE

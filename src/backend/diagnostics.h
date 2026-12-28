@@ -52,6 +52,9 @@ void report(Diag d, const a_source_position& at, const std::vector<std::string>&
 void report_at(Diag d, const DiagPos& at, const std::vector<std::string>& args = {},
                const std::string& context = std::string());
 
+// As report_at(), with the whole message: for a refusal that keeps a tag and does not fit the tag's template.
+void report_text_at(Diag d, const DiagPos& at, const std::string& message);
+
 // The text of one error as flush_diagnostics() would print it, without recording it: for a refusal that the driver prints
 // after its own comparisons (record 0076 item 8).
 std::string rendered_error(Diag d, const DiagPos& at, const std::vector<std::string>& args);

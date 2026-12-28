@@ -169,6 +169,11 @@ type 0010 item 6 gives and converts the result back.
        in C++.
      - In C an enumerator is an `int` constant. Its enumeration is still identified by the front end's enumerator mark
        (0018), so `c == NB` is rejected in both modes too.
+     - *2026-12-27 (question 2022, the owner: "A"; M5b keep-written's pin):* a unary `+` on an enumerator takes the
+       mark off in C as it always did in C++, since the front end now keeps the `+` (EDG bug 0044): `c == +PEAR` is accepted in
+       both modes, here and in the rules of 0023 (`RED | +PEAR`) and 0025 (`RED + +PEAR`, `x ? RED : +PEAR`). `+PEAR` is an
+       `int`, and gcc 16 and clang 21 give no warning. On a *value* of an enumeration (`c == +p`) nothing changes: rejected in both modes. A negative enumerator stays rejected by the rule above for "a signed operand
+       that may be negative" (`c == +NA` with `NA = -1`; in C gcc and clang warn, `-Wsign-compare`), an order (`c > +NA`) by 0018's.
 
      Two values of the same enumeration stay accepted.
    - **Stricter than the compilers.** `x == (enum color)2` and `c == (x > 0 ? 1 : 2)` are rejected too. In C, the

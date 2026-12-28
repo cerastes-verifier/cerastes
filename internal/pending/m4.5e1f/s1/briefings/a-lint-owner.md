@@ -1,0 +1,13 @@
+# Part A: the lint (lint-owner, second instance; the one holder of the lint's files)
+
+Read first: /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1f/build/m4.5e1f/s1/briefings/common.md; record 0081 item 7 (/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1f/internal/decisions/0081-*.md); your predecessor's /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1f/build/m4.5e1f/s1/lint-owner-state.md and /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1f/build/m4.5e1f/s1/t-l.md (the design, accepted by the orchestrator); the plan's §1 (the lint's rows and "Rules"), §4 "Part A" (lint-owner).
+
+Build item 7 (1) to (3) exactly as t-l.md sections 2, 5 and 6 (without its Part D part) design it: `lint_least` with the view, the sweep, the default deny and the kept-walk post-check; `kw inhale` in the token table; the tests; the `least-*` classes of lint_mutate.py outside every family slice; the battery /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1f/build/m4.5e1f/s1/tools/lint_battery.py.
+Decided: `test_viper_tokens.py` line 346's input becomes `assume false` (its assertions unchanged). The default deny's "the line has no other problem" may count only a refusal, never a warning. If another existing test's expectation would change, report it, do not change it.
+Fixtures from /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1f/build/m4.5e1f/s1/test-mutator/t-s/ until the lowering emits its own; then swap them for its output and say so.
+Check: scripts/test_lint_viper.py, scripts/test_viper_tokens.py, scripts/test_lint_mutate.py (one at a time, CERASTES_JOBS=1); the battery: every mutant refused, a control per shape clean; both lint commands of check.sh over the regeneration when edg-backend has it.
+A mutant that lints clean goes to the orchestrator with Silicon's verdict on it and on its smoke probe.
+Report: /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1f/build/m4.5e1f/s1/lint-owner-report-2.md; state: /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1f/build/m4.5e1f/s1/lint-owner-state.md.
+
+**Gate:** no edit under scripts/ until Commit R (record 0081) is on the branch: `git -C /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1f/ log --oneline -3` shows "Record 0081". Until then: read, and write the battery's design under S/lint-owner/.
+**New fixtures:** S/test-mutator/t-s/{element_array,string_atom,predicate}/. **From the advisor's read (rule text, table T-L):** the default deny reads the file's raw text, and "another problem on the line" counts refusals only.

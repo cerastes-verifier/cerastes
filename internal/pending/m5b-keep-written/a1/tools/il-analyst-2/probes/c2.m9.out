@@ -1,0 +1,32 @@
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=2:9/2:9..2:9/2:9 con=2:9/2:9..2:9/2:9 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from scan_extended_integral_constant_expression op=3:9/3:9..3:9/3:9 con=3:9/3:9..3:9/3:9 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=3:15/3:15..3:15/3:15 con=3:15/3:15..3:15/3:15 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=3:18/3:18..3:20/3:20 con=3:19/3:19..3:19/3:19 DIFF ck_integer 0 noexpr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=3:23/1:11..3:23/1:11 con=3:23/1:11..3:23/1:11 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=4:31/4:31..4:31/4:31 con=4:31/4:31..4:31/4:31 SAME ck_integer 0 noexpr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=4:34/4:34..4:34/4:34 con=4:34/4:34..4:34/4:34 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=4:34/4:34..4:34/4:34 con=0:0/0:0..0:0/0:0 DIFF ck_integer 0 expr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=5:10/5:10..5:12/5:12 con=5:10/5:10..5:12/5:12 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=5:10/5:10..5:12/5:12 con=0:0/0:0..0:0/0:0 DIFF ck_integer 0 expr
+M9 extract_constant_from_operand      from scan_extended_integral_constant_expression op=6:7/6:7..6:9/6:9 con=6:8/6:8..6:8/6:8 DIFF ck_integer 0 noexpr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=7:36/7:36..7:36/7:36 con=7:36/7:36..7:36/7:36 SAME ck_integer 0 noexpr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=7:41/7:41..7:41/7:41 con=7:41/7:41..7:41/7:41 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from scan_extended_integral_constant_expression op=7:63/7:63..7:63/7:63 con=7:63/7:63..7:63/7:63 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from process_converted_constant_expression    op=7:63/7:63..7:63/7:63 con=7:63/7:63..7:63/7:63 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from scan_extended_integral_constant_expression op=7:78/7:78..7:81/7:81 con=7:79/7:79..7:80/7:80 DIFF ck_integer 0 noexpr
+M9 extract_constant_from_operand      from process_converted_constant_expression    op=7:78/7:78..7:81/7:81 con=7:79/7:79..7:80/7:80 DIFF ck_integer 0 noexpr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=7:102/7:102..7:103/7:103 con=7:102/7:102..7:103/7:103 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=7:102/7:102..7:103/7:103 con=0:0/0:0..0:0/0:0 DIFF ck_integer 0 expr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=7:116/7:116..7:117/7:117 con=7:116/7:116..7:117/7:117 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=7:116/7:116..7:117/7:117 con=0:0/0:0..0:0/0:0 DIFF ck_float  expr
+M9 extract_constant_from_operand      from scan_extended_integral_constant_expression op=8:12/8:12..8:13/8:13 con=8:12/8:12..8:13/8:13 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from scan_extended_integral_constant_expression op=8:20/8:20..8:23/8:23 con=8:21/8:21..8:22/8:22 DIFF ck_integer 0 noexpr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=9:16/9:16..9:17/9:17 con=9:16/9:16..9:17/9:17 SAME ck_integer 0 noexpr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=9:22/9:22..9:23/9:23 con=9:22/9:22..9:23/9:23 SAME ck_integer 0 noexpr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=9:16/9:16..9:23/9:23 con=0:0/0:0..0:0/0:0 DIFF ck_integer 0 expr
+M9 extract_constant_from_operand      from scan_extended_integral_constant_expression op=10:17/10:17..10:18/10:18 con=10:17/10:17..10:18/10:18 SAME ck_integer 0 noexpr
+M9 extract_constant_from_operand      from scan_extended_integral_constant_expression op=11:23/11:23..11:24/11:24 con=11:23/11:23..11:24/11:24 SAME ck_integer 0 noexpr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=11:10/11:10..11:26/11:26 con=0:0/0:0..0:0/0:0 DIFF ck_integer 0 expr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=11:10/11:10..11:26/11:26 con=0:0/0:0..0:0/0:0 DIFF ck_integer 0 expr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=12:17/12:17..12:24/12:24 con=0:0/0:0..0:0/0:0 DIFF ck_string  noexpr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=12:17/12:17..12:24/12:24 con=0:0/0:0..0:0/0:0 DIFF ck_address  expr

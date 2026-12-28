@@ -1,0 +1,22 @@
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/q2.c", line 3: error:
+          identifier "nosuch" is undefined
+  u64 f1(u64 a) { u64 r; CERASTES_ENSURES(nosuch == a) __asm__("" : "=r"(r) : "0"(a)); return r; }
+                                          ^
+
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/q2.c", line 4: error:
+          attribute "cerastes::ensures" can name the result only after the
+          parameter list of a function declaration
+  u64 f2(u64 a) { u64 r; CERASTES_ENSURES(res, r == a) __asm__("" : "=r"(r) : "0"(a)); return r; }
+                                          ^
+
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/q2.c", line 6: error:
+          expression must have arithmetic or pointer type
+  u64 f3(u64 a, struct s t) { u64 r; CERASTES_REQUIRES(t) __asm__("" : "=r"(r) : "0"(a)); return r; }
+                                                       ^
+
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/q2.c", line 7: error:
+          attribute "cerastes::invariant" does not apply here
+  u64 f4(u64 a) { u64 r; CERASTES_INVARIANT(a == a) __asm__("" : "=r"(r) : "0"(a)); return r; }
+                         ^
+
+4 errors detected in the compilation of "/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/q2.c".

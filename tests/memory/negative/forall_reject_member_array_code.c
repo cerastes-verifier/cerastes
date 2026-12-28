@@ -1,6 +1,6 @@
 // expect: rejected cerastes-unsupported_annotation @ L23
 // expect: rejected cerastes-unsupported_annotation @ L35
-// expect: rejected cerastes-forall_function @ L52
+// (F-1, record 0082 Part F1a: the row `rejected cerastes-forall_function @ L52`, a read of p[i].x under a binder, is retired; the line stays)
 // (the owns_range over structures at L52 drew unsupported_annotation here until Part C1 lifted it, question 340; its row is retired, the line stays)
 // mode: c23, c++20
 // twin: tests/memory/struct_array_owns_array.c

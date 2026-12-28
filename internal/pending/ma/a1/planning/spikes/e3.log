@@ -1,0 +1,13 @@
+ffs2.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  10.8 s  ffs2.c
+---
+o3b.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  9.6 s  o3b.c
+---
+o4.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  9.1 s  o4.c
+---
+h4.cpp: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  15.5 s  h4.cpp
+---
+DONE

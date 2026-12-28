@@ -27,7 +27,7 @@
     rejected until e1d. **232** `cerastes_old(p[i])` is allowed in the body of a `pure` function that only an `ensures`
     names. **239** the `must_init` loop filler stays pinned; e1c gives it a verifying sibling.
   - At M4.5e1c's planning (2026-11-23): **238** is a false alarm, not unsoundness; e1c runs its spike (S45 (r)) and
-    the fix is M4.5e1f's; **242** `owns_range`'s row order D is built with 238's fix, in M4.5e1f; `cerastes_old` in a
+    the fix is M4.5e1f's; **242** `owns_range`'s row order D is built with 238's fix, in M4.5e1f (for structures, rows and matrices: record 0081 item 4); `cerastes_old` in a
     loop invariant is in e1c, as its last part and its first cut (item 12).
   - Answered before the session (2026-11-23, inline, handoff §8), each the recommendation: **247** an obligation inside
     `f` is reported at the `forall` site with a note at the operation in `f` (item 7); **248** a trailing argument
@@ -95,7 +95,7 @@ plan's decision table it took.
    | a trailing argument that reads memory (the read is written inside `f`; question 248) | M4.5e2 |
    | `cerastes::old` (the C++ spelling) inside a `pure` body: the front end's `old_outside_ensures` stays (question 251) | M7 |
    | `cerastes_old` in a loop invariant (item 12, cut 1, question 260) and in a `check` | M4.5e2 |
-   | `reads_range`'s minimum amount (238), `owns_range`'s row order D (242) | M4.5e1f |
+   | `reads_range`'s minimum amount (238), `owns_range`'s row order D (242) | M4.5e1f (settled: record 0081 items 1 to 4; order D for structures, rows and matrices) |
 
    The one message in `src/` that names M4.5e1c (`"cerastes::forall" (a quantifier: M4.5e1c)`) is lifted for the
    function form and re-pointed for the lambda form (M7).
@@ -405,3 +405,7 @@ its decision table, and the item it revised. An outcome outside its table stops 
 *2026-11-24, amended by 0062 (M4.5e1d): item 1 — calls of `pure` functions are lifted outside a quantifier's binder (0062 item 4); item 3 — a `forall` naming a function with a contract stays rejected, now naming M4.5e2 (question 265); item 4 — a `pure` function that no `forall` names is read when it is called or has a contract (0062 item 2); item 7 — `f__wf` also holds `hva_` ghost functions of applications with their facts (0062 item 8); item 11 — the lint admits `pf_` functions and the `hva_` facts (0062 item 12).*
 
 *2026-11-25, amended by 0063 (M4.5e1e1): item 1 — a named global array is an argument of `cerastes_forall` in a loop invariant and a `check`; in a contract it and array members stay rejected (M4.5e1e2; 0063 item 1).*
+
+*2026-12-27, amended by 0082 (M4.5e3), each from the commit of its part: items 1, 3, 4 and 6 to 12 — a quantifier may read members of the indexed element, with one trigger set per leaf and one ghost per root, root path, leaf path and state (0082 items 2 to 5); a member array and, in a contract, a global array as the argument (items 6 and 7); a count that reads memory (item 8); `cerastes_old` of a member in a loop invariant (item 9); the lint (item 11).*
+
+*2026-12-27, amended by 0082 item 4 (M4.5e3, Commit 3): item 10, for scalar elements too: the reach of a `check`'s rows keeps the parts of the read's guard that read no memory, a negated disjunction taken apart.*

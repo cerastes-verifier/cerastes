@@ -1,0 +1,6 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 2 errors in 6.96s:
+  [0] Assert might fail. Assertion (forall q0: Int :: { loc(member(loc(block_of(v), q0), 0), 0) } -2147483648 <= q0 - offset_of(v) && q0 - offset_of(v) <= 2147483647 && (0 <= q0 - offset_of(v) && q0 - offset_of(v) < 4) ==> 0 <= q0 && q0 < 3) might not hold. (b2_check_local_array_bound_fail.vpr@76.10--76.242)
+
+  [1] Assert might fail. Assertion (forall q0: Int :: { loc(member(loc(block_of(v), q0), 1), 0) } -2147483648 <= q0 - offset_of(v) && q0 - offset_of(v) <= 2147483647 && (0 <= q0 - offset_of(v) && q0 - offset_of(v) < 4) ==> 0 <= q0 && q0 < 3) might not hold. (b2_check_local_array_bound_fail.vpr@80.10--80.242)
+

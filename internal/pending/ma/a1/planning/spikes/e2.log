@@ -1,0 +1,19 @@
+c64.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  11.7 s  c64.c
+---
+ffs.c:3: error: conversion: the value may not fit in `unsigned int` (a conversion must be exact)
+exit 1  12.7 s  ffs.c
+---
+o1.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  9.4 s  o1.c
+---
+o2.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  15.5 s  o2.c
+---
+o3.c:26: error: overflow: unsigned `unsigned long` multiplication may overflow (cerastes does not wrap)
+exit 1  7.9 s  o3.c
+---
+w64.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  45.2 s  w64.c
+---
+DONE

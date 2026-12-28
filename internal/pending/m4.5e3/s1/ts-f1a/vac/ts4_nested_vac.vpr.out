@@ -1,0 +1,8 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 3 errors in 6.20s:
+  [0] Assert might fail. Assertion false might not hold. (ts4_nested_vac.vpr@94.10--94.15)
+
+  [1] Assert might fail. Assertion false might not hold. (ts4_nested_vac.vpr@143.10--143.15)
+
+  [2] Assert might fail. Assertion false might not hold. (ts4_nested_vac.vpr@172.10--172.15)
+

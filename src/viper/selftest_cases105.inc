@@ -1466,19 +1466,19 @@ void define_cof_refusals()
            f->body = k.blkc({cof_fz(k, k.decl(c, k.num(k.i32, "1")), c)});
            k.done(f);
        });
-    rc("cof_rej_array_of_structures", "has a type whose const share is not given up",
+    rc("cof_rej_array_of_structures", "is an array of structures with a matrix member",
        [](Kit& k)
        {
-           StructType* S {k.strukt("S", {{"x", k.i32}})};
+           StructType* S {k.strukt("S", {{"m", k.prog.array_of(k.prog.array_of(k.i32, 2U), 2U)}})};
            Function* f {k.fn("f", k.vd)};
            Var* v {cof_cell(k, f, "v", k.prog.array_of(k.st(S), 2U))};
            f->body = k.blkc({cof_fz(k, k.decl(v, nullptr), v)});
            k.done(f);
        });
-    rc("cof_rej_matrix_member", "has a type whose const share is not given up",
+    rc("cof_rej_matrix_member", "is an array of three or more dimensions",
        [](Kit& k)
        {
-           StructType* S {k.strukt("S", {{"m", k.prog.array_of(k.prog.array_of(k.i32, 2U), 2U)}})};
+           StructType* S {k.strukt("S", {{"c", k.prog.array_of(k.prog.array_of(k.prog.array_of(k.i32, 2U), 2U), 2U)}})};
            Function* f {k.fn("f", k.vd)};
            Var* v {cof_cell(k, f, "s", k.st(S))};
            f->body = k.blkc({cof_fz(k, k.decl(v, nullptr), v)});
@@ -1650,7 +1650,7 @@ void define_cof_refusals()
     ru("cof_raw_array_of_structures", "an array of structures or of arrays, reached lowering",
        [](Kit& k)
        {
-           StructType* S {k.strukt("S", {{"x", k.i32}})};
+           StructType* S {k.strukt("S", {{"m", k.prog.array_of(k.prog.array_of(k.i32, 2U), 2U)}})};
            Function* f {k.fn("f", k.vd)};
            Var* v {cof_cell(k, f, "v", k.prog.array_of(k.st(S), 2U))};
            f->body = k.blkc({cof_fz(k, k.decl(v, nullptr), v)});
@@ -1659,7 +1659,7 @@ void define_cof_refusals()
     ru("cof_raw_matrix_member", "which holds an array of structures or of arrays, reached lowering",
        [](Kit& k)
        {
-           StructType* S {k.strukt("S", {{"m", k.prog.array_of(k.prog.array_of(k.i32, 2U), 2U)}})};
+           StructType* S {k.strukt("S", {{"c", k.prog.array_of(k.prog.array_of(k.prog.array_of(k.i32, 2U), 2U), 2U)}})};
            Function* f {k.fn("f", k.vd)};
            Var* v {cof_cell(k, f, "s", k.st(S))};
            f->body = k.blkc({cof_fz(k, k.decl(v, nullptr), v)});

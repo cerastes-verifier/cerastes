@@ -1,0 +1,116 @@
+38	not.wellformed	internal	chain_cond.c	4	5	internal check: well-formedness of the contract of `reads`
+39	not.wellformed	internal	chain_cond.c	4	5	internal check: well-formedness of the contract of `reads`
+40	not.wellformed	internal	chain_cond.c	4	5	internal check: well-formedness of the contract of `reads`
+41	not.wellformed	internal	chain_cond.c	4	5	internal check: well-formedness of the contract of `reads`
+42	not.wellformed	internal	chain_cond.c	5	5	internal check: well-formedness of the contract of `reads`
+43	not.wellformed	internal	chain_cond.c	4	5	internal check: well-formedness of the contract of `reads`
+43	postcondition.violated	internal	chain_cond.c	4	5	internal check: Silicon's own check of the postcondition of `reads`
+44	not.wellformed	internal	chain_cond.c	6	5	internal check: well-formedness of the contract of `reads`
+44	postcondition.violated	internal	chain_cond.c	6	5	internal check: Silicon's own check of the postcondition of `reads`
+66	unfold.failed	internal	chain_cond.c	8	9	internal check: Viper's own unfold of the list `n` owns
+69	unfold.failed	internal	chain_cond.c	8	9	internal check: Viper's own unfold of the list `n->next` owns
+71	assert.failed	null-dereference	chain_cond.c	8	20	dereferences `n`, which may be null
+72	assert.failed	permission	chain_cond.c	8	20	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+73	assert.failed	uninitialized	chain_cond.c	8	20	`n->next` may be read here before it is given a value
+75	assert.failed	null-dereference	chain_cond.c	8	26	dereferences `n->next`, which may be null
+76	assert.failed	permission	chain_cond.c	8	26	reads `(n->next)->value` without owning it: the object it points to may have ended, or `n->next` may be one past the end of its object
+77	assert.failed	uninitialized	chain_cond.c	8	26	`(n->next)->value` may be read here before it is given a value
+80	unfold.failed	internal	chain_cond.c	9	3	internal check: Viper's own unfold of the list `n` owns
+83	unfold.failed	internal	chain_cond.c	9	3	internal check: Viper's own unfold of the list `n->next` owns
+85	assert.failed	null-dereference	chain_cond.c	9	16	dereferences `n`, which may be null
+86	assert.failed	permission	chain_cond.c	9	16	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+87	assert.failed	uninitialized	chain_cond.c	9	16	`n->next` may be read here before it is given a value
+89	assert.failed	null-dereference	chain_cond.c	9	22	dereferences `n->next`, which may be null
+90	assert.failed	permission	chain_cond.c	9	22	reads `(n->next)->value` without owning it: the object it points to may have ended, or `n->next` may be one past the end of its object
+91	assert.failed	uninitialized	chain_cond.c	9	22	`(n->next)->value` may be read here before it is given a value
+94	unfold.failed	internal	chain_cond.c	10	3	internal check: Viper's own unfold of the list `n` owns
+97	unfold.failed	internal	chain_cond.c	10	3	internal check: Viper's own unfold of the list `n->next` owns
+99	assert.failed	lifetime	chain_cond.c	10	7	uses `p` after the object it points to may have ended
+100	assert.failed	null-dereference	chain_cond.c	10	20	dereferences `n`, which may be null
+101	assert.failed	permission	chain_cond.c	10	20	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+102	assert.failed	uninitialized	chain_cond.c	10	20	`n->next` may be read here before it is given a value
+104	assert.failed	null-dereference	chain_cond.c	10	26	dereferences `n->next`, which may be null
+105	assert.failed	permission	chain_cond.c	10	26	reads `(n->next)->value` without owning it: the object it points to may have ended, or `n->next` may be one past the end of its object
+106	assert.failed	uninitialized	chain_cond.c	10	26	`(n->next)->value` may be read here before it is given a value
+109	unfold.failed	internal	chain_cond.c	11	3	internal check: Viper's own unfold of the list `n` owns
+112	unfold.failed	internal	chain_cond.c	11	3	internal check: Viper's own unfold of the list `n->next` owns
+114	assert.failed	null-dereference	chain_cond.c	11	17	dereferences `n`, which may be null
+115	assert.failed	permission	chain_cond.c	11	17	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+116	assert.failed	uninitialized	chain_cond.c	11	17	`n->next` may be read here before it is given a value
+118	assert.failed	null-dereference	chain_cond.c	11	23	dereferences `n->next`, which may be null
+119	assert.failed	permission	chain_cond.c	11	23	reads `(n->next)->value` without owning it: the object it points to may have ended, or `n->next` may be one past the end of its object
+120	assert.failed	uninitialized	chain_cond.c	11	23	`(n->next)->value` may be read here before it is given a value
+121	assert.failed	null-dereference	chain_cond.c	11	49	dereferences `n`, which may be null
+122	assert.failed	permission	chain_cond.c	11	49	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+123	assert.failed	uninitialized	chain_cond.c	11	49	`n->next` may be read here before it is given a value
+125	assert.failed	null-dereference	chain_cond.c	11	55	dereferences `n->next`, which may be null
+126	assert.failed	permission	chain_cond.c	11	55	reads `(n->next)->value` without owning it: the object it points to may have ended, or `n->next` may be one past the end of its object
+127	assert.failed	uninitialized	chain_cond.c	11	55	`(n->next)->value` may be read here before it is given a value
+130	unfold.failed	internal	chain_cond.c	12	3	internal check: Viper's own unfold of the list `n` owns
+133	unfold.failed	internal	chain_cond.c	12	3	internal check: Viper's own unfold of the list `n->next` owns
+136	unfold.failed	internal	chain_cond.c	12	3	internal check: Viper's own unfold of the list `n->next->next` owns
+138	assert.failed	overflow	chain_cond.c	12	11	negating the smallest value of `int` overflows
+139	assert.failed	null-dereference	chain_cond.c	12	18	dereferences `n`, which may be null
+140	assert.failed	permission	chain_cond.c	12	18	reads `n->next` without owning it: the object it points to may have ended, or `n` may be one past the end of its object
+141	assert.failed	uninitialized	chain_cond.c	12	18	`n->next` may be read here before it is given a value
+143	assert.failed	null-dereference	chain_cond.c	12	24	dereferences `n->next`, which may be null
+144	assert.failed	permission	chain_cond.c	12	24	reads `(n->next)->next` without owning it: the object it points to may have ended, or `n->next` may be one past the end of its object
+145	assert.failed	uninitialized	chain_cond.c	12	24	`(n->next)->next` may be read here before it is given a value
+147	assert.failed	null-dereference	chain_cond.c	12	30	dereferences `(n->next)->next`, which may be null
+148	assert.failed	permission	chain_cond.c	12	30	reads `((n->next)->next)->value` without owning it: the object it points to may have ended, or `(n->next)->next` may be one past the end of its object
+149	assert.failed	uninitialized	chain_cond.c	12	30	`((n->next)->next)->value` may be read here before it is given a value
+155	assert.failed	internal	chain_cond.c	15	3	returns without owning the whole allocation `n` points to, which its contract promises
+156	assert.failed	permission	chain_cond.c	15	3	returns without owning the whole allocation `n` points to, which its contract promises
+157	assert.failed	permission	chain_cond.c	15	3	returns without owning the whole allocation `n` points to, which its contract promises
+158	assert.failed	internal	chain_cond.c	15	3	the liveness cell of a block is at slot -2
+159	assert.failed	internal	chain_cond.c	15	3	the lengths of a block
+160	assert.failed	permission	chain_cond.c	15	3	returns without owning the whole allocation `n` points to, which its contract promises
+161	assert.failed	uninitialized	chain_cond.c	15	3	returns `n->next` without a value, but its contract promises the whole allocation with its contents
+162	assert.failed	internal	chain_cond.c	15	3	the range of the value under its flag
+163	assert.failed	permission	chain_cond.c	15	3	returns without owning the whole allocation `n` points to, which its contract promises
+164	assert.failed	uninitialized	chain_cond.c	15	3	returns `n->value` without a value, but its contract promises the whole allocation with its contents
+165	assert.failed	internal	chain_cond.c	15	3	the range of the value under its flag
+167	fold.failed	internal	chain_cond.c	15	3	internal check: Viper's own fold of the empty list that ends the list `n` owns
+170	assert.failed	internal	chain_cond.c	15	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+171	assert.failed	permission	chain_cond.c	15	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+172	assert.failed	permission	chain_cond.c	15	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+173	assert.failed	internal	chain_cond.c	15	3	the liveness cell of a block is at slot -2
+174	assert.failed	internal	chain_cond.c	15	3	the lengths of a block
+175	assert.failed	permission	chain_cond.c	15	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+176	assert.failed	uninitialized	chain_cond.c	15	3	returns `n->next->next` without a value, but its contract promises the whole allocation with its contents
+177	assert.failed	internal	chain_cond.c	15	3	the range of the value under its flag
+178	assert.failed	permission	chain_cond.c	15	3	returns without owning the whole allocation `n->next` points to, which its contract promises
+179	assert.failed	uninitialized	chain_cond.c	15	3	returns `n->next->value` without a value, but its contract promises the whole allocation with its contents
+180	assert.failed	internal	chain_cond.c	15	3	the range of the value under its flag
+182	fold.failed	internal	chain_cond.c	15	3	internal check: Viper's own fold of the empty list that ends the list `n->next` owns
+185	assert.failed	internal	chain_cond.c	15	3	returns without owning the whole allocation `n->next->next` points to, which its contract promises
+186	assert.failed	permission	chain_cond.c	15	3	returns without owning the whole allocation `n->next->next` points to, which its contract promises
+187	assert.failed	permission	chain_cond.c	15	3	returns without owning the whole allocation `n->next->next` points to, which its contract promises
+188	assert.failed	internal	chain_cond.c	15	3	the liveness cell of a block is at slot -2
+189	assert.failed	internal	chain_cond.c	15	3	the lengths of a block
+190	assert.failed	permission	chain_cond.c	15	3	returns without owning the whole allocation `n->next->next` points to, which its contract promises
+191	assert.failed	uninitialized	chain_cond.c	15	3	returns `n->next->next->next` without a value, but its contract promises the whole allocation with its contents
+192	assert.failed	internal	chain_cond.c	15	3	the range of the value under its flag
+193	assert.failed	permission	chain_cond.c	15	3	returns without owning the whole allocation `n->next->next` points to, which its contract promises
+194	assert.failed	uninitialized	chain_cond.c	15	3	returns `n->next->next->value` without a value, but its contract promises the whole allocation with its contents
+195	assert.failed	internal	chain_cond.c	15	3	the range of the value under its flag
+197	fold.failed	internal	chain_cond.c	15	3	internal check: Viper's own fold of the empty list that ends the list `n->next->next` owns
+199	assert.failed	permission	chain_cond.c	15	3	`reads` returns without holding the list `n->next->next->next` owns: cerastes folds 3 nodes back here, write `CERASTES_FOLD` for the nodes beyond
+200	assert.failed	permission	chain_cond.c	15	3	`reads` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next->next->next` owns points to
+201	fold.failed	internal	chain_cond.c	15	3	internal check: Viper's own fold of the list `n->next->next` owns
+203	assert.failed	permission	chain_cond.c	15	3	`reads` returns without holding the list `n->next->next` owns
+204	assert.failed	permission	chain_cond.c	15	3	`reads` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next->next` owns points to
+205	fold.failed	internal	chain_cond.c	15	3	internal check: Viper's own fold of the list `n->next` owns
+207	assert.failed	permission	chain_cond.c	15	3	`reads` returns without holding the list `n->next` owns
+208	assert.failed	permission	chain_cond.c	15	3	`reads` returns, but this function does not hold the whole liveness cell of the allocation the list `n->next` owns points to
+209	fold.failed	internal	chain_cond.c	15	3	internal check: Viper's own fold of the list `n` owns
+211	assert.failed	permission	chain_cond.c	15	3	promises the list `n` owns on return, but this function does not hold it	chain_cond.c:6:this is the postcondition
+212	assert.failed	permission	chain_cond.c	15	3	promises the list `n` owns on return, but this function does not hold the whole liveness cell of its allocation	chain_cond.c:6:this is the postcondition
+214	assert.failed	missing-return	chain_cond.c	16	1	control may reach the end of `reads` without returning a value
+216	assert.failed	leak	chain_cond.c	16	1	`reads` may return while it still owns an allocation that its `ensures` does not hand back
+217	assert.failed	leak	chain_cond.c	16	1	`reads` may return while it still owns a list of `struct node`, which its `ensures` does not hand back
+222	not.wellformed	internal	chain_cond.c	4	5	internal check: well-formedness of the contract of `reads (well-formedness)`
+223	not.wellformed	internal	chain_cond.c	4	5	internal check: well-formedness of the contract of `reads (well-formedness)`
+224	not.wellformed	internal	chain_cond.c	4	5	internal check: well-formedness of the contract of `reads (well-formedness)`
+225	not.wellformed	internal	chain_cond.c	4	5	internal check: well-formedness of the contract of `reads (well-formedness)`
+226	not.wellformed	internal	chain_cond.c	4	5	internal check: well-formedness of the contract of `reads (well-formedness)`

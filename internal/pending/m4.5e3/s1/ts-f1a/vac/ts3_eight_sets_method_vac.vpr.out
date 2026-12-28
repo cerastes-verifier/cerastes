@@ -1,0 +1,8 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 3 errors in 9.48s:
+  [0] Assert might fail. Assertion false might not hold. (ts3_eight_sets_method_vac.vpr@88.10--88.15)
+
+  [1] Assert might fail. Assertion false might not hold. (ts3_eight_sets_method_vac.vpr@134.10--134.15)
+
+  [2] Assert might fail. Assertion false might not hold. (ts3_eight_sets_method_vac.vpr@169.10--169.15)
+

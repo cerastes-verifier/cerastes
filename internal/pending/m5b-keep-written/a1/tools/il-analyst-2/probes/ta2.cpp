@@ -1,0 +1,14 @@
+const int N = 0;
+template<int V> struct X{int m;};
+X<5> a;
+X<(5)> b;
+X<(int)5> c;
+X<+5> d;
+X<(1,5)> e;
+X<(true ? 5 : 1)> f;
+X<N> g;
+X<__extension__ 5> h;
+X<__real 5> i;
+template<unsigned long V> struct Y{int m;};
+Y<5> j;
+template<class T> struct Z{ static const int v = 1; };

@@ -1,0 +1,4 @@
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=1:17/1:17..1:21/1:21 con=0:0/0:0..0:0/0:0 DIFF ck_string  noexpr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=3:15/3:15..3:19/3:19 con=0:0/0:0..0:0/0:0 DIFF ck_string  noexpr
+M9 alloc_node_for_constant_operand    from extract_node_from_operand                op=3:9/3:9..3:19/3:19 con=0:0/0:0..0:0/0:0 DIFF ck_integer 0 expr
+M9 extract_constant_from_operand      from unshared_constant_from_operand           op=3:9/3:9..3:19/3:19 con=0:0/0:0..0:0/0:0 DIFF ck_integer 0 expr

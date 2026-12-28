@@ -38,6 +38,12 @@ void report_file_queries_of_the_program(const std::set<std::pair<std::string, un
 // encoder and item 4's channel check, only when nothing else was reported.  An inconsistent invocation tree is an internal error (exit status 3).
 bool report_config_macro_reads();
 
+// Record 0076 items 25 and 26 (S18): the files the front end opened and what its macro invocation records say of the includes, for
+// the driver's check (two_readings.h, check_includes_first).  Verify mode only; called last, when nothing was reported.  An
+// inconsistent invocation tree is an internal error (exit status 3), never a skip.
+struct IncludeFacts;
+void collect_include_facts(IncludeFacts& out);
+
 // The directive classifier, exposed for the driver's self-test: whether line `line` (1-based) of `text` belongs to a logical
 // line that, after backslash-newline continuations are joined, begins in code (not inside a block comment, a line comment,
 // a string or character literal or a C++ raw string literal, read from the top of the text) with blanks, `#`, blanks, then `if`

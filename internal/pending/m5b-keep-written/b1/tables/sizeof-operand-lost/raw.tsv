@@ -1,0 +1,645 @@
+probe	group	context	lang	operand	form	rc	error	marks	sizeof_nodes	chains
+E000	E	bound local	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E001	E	bound local	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E002	E	bound local	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E003	E	bound local	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E004	E	bound local	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E005	E	bound local	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E006	E	bound local	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E007	E	bound local	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E008	E	bound static local	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E009	E	bound static local	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E010	E	bound static local	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E011	E	bound static local	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E012	E	bound static local	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E013	E	bound static local	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E014	E	bound static local	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E015	E	bound static local	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E016	E	bound typedef local	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E017	E	bound typedef local	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E018	E	bound typedef local	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E019	E	bound typedef local	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E020	E	bound typedef local	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E021	E	bound typedef local	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E022	E	bound typedef local	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E023	E	bound typedef local	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E024	E	bound in cast (local)	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E025	E	bound in cast (local)	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E026	E	bound in cast (local)	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E027	E	bound in cast (local)	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E028	E	bound in cast (local)	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E029	E	bound in cast (local)	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E030	E	bound in cast (local)	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E031	E	bound in cast (local)	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E032	E	bound in new type (local)	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E033	E	bound in new type (local)	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E034	E	bound in new type (local)	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E035	E	bound in new type (local)	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E036	E	bound member of local struct	c	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E037	E	bound member of local struct	c	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E038	E	bound member of local struct	c	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E039	E	bound member of local struct	c	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E040	E	bound member of local struct	cpp	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E041	E	bound member of local struct	cpp	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E042	E	bound member of local struct	cpp	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E043	E	bound member of local struct	cpp	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E044	E	bit-field width, local struct	c	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E045	E	bit-field width, local struct	c	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E046	E	bit-field width, local struct	c	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E047	E	bit-field width, local struct	c	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E048	E	bit-field width, local struct	cpp	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E049	E	bit-field width, local struct	cpp	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E050	E	bit-field width, local struct	cpp	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E051	E	bit-field width, local struct	cpp	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E052	E	enumerator, local	c	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E053	E	enumerator, local	c	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E054	E	enumerator, local	c	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E055	E	enumerator, local	c	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E056	E	enumerator, local	cpp	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E057	E	enumerator, local	cpp	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E058	E	enumerator, local	cpp	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E059	E	enumerator, local	cpp	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E060	E	enumerator, local struct	c	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E061	E	enumerator, local struct	c	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E062	E	enumerator, local struct	c	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E063	E	enumerator, local struct	c	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E064	E	enumerator, local struct	cpp	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E065	E	enumerator, local struct	cpp	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E066	E	enumerator, local struct	cpp	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E067	E	enumerator, local struct	cpp	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E068	E	case label	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	switch-case-entry.case_value (via constant.expr)
+E069	E	case label	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	switch-case-entry.case_value (via constant.expr)
+E070	E	case label	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	switch-case-entry.case_value (via constant.expr)
+E071	E	case label	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	switch-case-entry.case_value (via constant.expr)
+E072	E	case label	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	switch-case-entry.case_value (via constant.expr)
+E073	E	case label	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	switch-case-entry.case_value (via constant.expr)
+E074	E	case label	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	switch-case-entry.case_value (via constant.expr)
+E075	E	case label	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	switch-case-entry.case_value (via constant.expr)
+E076	E	initializer, static local	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E077	E	initializer, static local	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E078	E	initializer, static local	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E079	E	initializer, static local	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E080	E	initializer, static local	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E081	E	initializer, static local	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E082	E	initializer, static local	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E083	E	initializer, static local	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E084	E	initializer, static local aggregate	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E085	E	initializer, static local aggregate	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E086	E	initializer, static local aggregate	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E087	E	initializer, static local aggregate	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E088	E	initializer, static local aggregate	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E089	E	initializer, static local aggregate	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E090	E	initializer, static local aggregate	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E091	E	initializer, static local aggregate	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	local-static-variable-init.constant (via constant.expr)
+E092	E	initializer, auto variable	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E093	E	initializer, auto variable	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E094	E	initializer, auto variable	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E095	E	initializer, auto variable	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E096	E	initializer, auto variable	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E097	E	initializer, auto variable	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E098	E	initializer, auto variable	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E099	E	initializer, auto variable	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E100	E	initializer, local aggregate	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E101	E	initializer, local aggregate	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E102	E	initializer, local aggregate	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E103	E	initializer, local aggregate	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E104	E	initializer, local aggregate	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E105	E	initializer, local aggregate	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E106	E	initializer, local aggregate	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E107	E	initializer, local aggregate	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E108	E	initializer, constexpr local	c	G	sizeof	2	"/tmp/claude-1000/s/676674575445/scratchpad/t1/probes/E108.c", line 4: error:	0	[]	
+E109	E	initializer, constexpr local	c	G	alignof	2	"/tmp/claude-1000/s/676674575445/scratchpad/t1/probes/E109.c", line 4: error:	0	[]	
+E110	E	initializer, constexpr local	c	Q	sizeof	2	"/tmp/claude-1000/s/676674575445/scratchpad/t1/probes/E110.c", line 4: error:	0	[]	
+E111	E	initializer, constexpr local	c	Q	alignof	2	"/tmp/claude-1000/s/676674575445/scratchpad/t1/probes/E111.c", line 4: error:	0	[]	
+E112	E	initializer, constexpr local	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E113	E	initializer, constexpr local	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E114	E	initializer, constexpr local	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E115	E	initializer, constexpr local	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E116	E	auto variable (auto)	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E117	E	auto variable (auto)	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E118	E	auto variable (auto)	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E119	E	auto variable (auto)	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E120	E	auto variable (auto)	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E121	E	auto variable (auto)	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E122	E	auto variable (auto)	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E123	E	auto variable (auto)	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E124	E	auto variable (__auto_type)	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E125	E	auto variable (__auto_type)	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E126	E	auto variable (__auto_type)	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E127	E	auto variable (__auto_type)	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E128	E	expression statement	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E129	E	expression statement	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E130	E	expression statement	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E131	E	expression statement	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E132	E	expression statement	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E133	E	expression statement	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E134	E	expression statement	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E135	E	expression statement	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E136	E	call argument	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E137	E	call argument	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E138	E	call argument	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E139	E	call argument	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E140	E	call argument	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E141	E	call argument	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E142	E	call argument	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E143	E	call argument	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E144	E	malloc argument	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.expression (via constant.expr)
+E145	E	malloc argument	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.expression (via constant.expr)
+E146	E	malloc argument	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.expression (via constant.expr)
+E147	E	malloc argument	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.expression (via constant.expr)
+E148	E	malloc argument	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.expression (via constant.expr)
+E149	E	malloc argument	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.expression (via constant.expr)
+E150	E	malloc argument	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.expression (via constant.expr)
+E151	E	malloc argument	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.expression (via constant.expr)
+E152	E	static_assert, block	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E153	E	static_assert, block	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E154	E	static_assert, block	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E155	E	static_assert, block	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E156	E	static_assert, block	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E157	E	static_assert, block	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E158	E	static_assert, block	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E159	E	static_assert, block	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E160	E	static_assert, local struct	c	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E161	E	static_assert, local struct	c	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E162	E	static_assert, local struct	c	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E163	E	static_assert, local struct	c	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E164	E	static_assert, local struct	cpp	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E165	E	static_assert, local struct	cpp	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E166	E	static_assert, local struct	cpp	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E167	E	static_assert, local struct	cpp	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E168	E	constant expr in if condition	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E169	E	constant expr in if condition	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E170	E	constant expr in if condition	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E171	E	constant expr in if condition	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E172	E	constant expr in if condition	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E173	E	constant expr in if condition	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E174	E	constant expr in if condition	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E175	E	constant expr in if condition	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E176	E	statement-expression bound	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E177	E	statement-expression bound	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E178	E	statement-expression bound	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E179	E	statement-expression bound	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E180	E	statement-expression bound	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E181	E	statement-expression bound	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E182	E	statement-expression bound	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E183	E	statement-expression bound	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E184	E	compound literal bound	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E185	E	compound literal bound	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E186	E	compound literal bound	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E187	E	compound literal bound	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E188	E	loop annotation (invariant)	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E189	E	loop annotation (invariant)	c	G	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E190	E	loop annotation (invariant)	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E191	E	loop annotation (invariant)	c	Q	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E192	E	loop annotation (invariant)	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E193	E	loop annotation (invariant)	cpp	G	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E194	E	loop annotation (invariant)	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E195	E	loop annotation (invariant)	cpp	Q	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E196	E	check annotation	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E197	E	check annotation	c	G	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E198	E	check annotation	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E199	E	check annotation	c	Q	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E200	E	check annotation	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E201	E	check annotation	cpp	G	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E202	E	check annotation	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E203	E	check annotation	cpp	Q	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E204	E	decreases annotation	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E205	E	decreases annotation	c	G	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E206	E	decreases annotation	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E207	E	decreases annotation	c	Q	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E208	E	decreases annotation	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E209	E	decreases annotation	cpp	G	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E210	E	decreases annotation	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E211	E	decreases annotation	cpp	Q	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	scope-ref[scoped-expr referrer]
+E212	E	template argument, local	cpp	G	sizeof	0		0	[]	
+E213	E	template argument, local	cpp	G	alignof	0		0	[]	
+E214	E	template argument, local	cpp	Q	sizeof	0		0	[]	
+E215	E	template argument, local	cpp	Q	alignof	0		0	[]	
+E216	E	requires-expression / noexcept	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E217	E	requires-expression / noexcept	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E218	E	requires-expression / noexcept	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E219	E	requires-expression / noexcept	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E220	E	bound, local union member	c	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E221	E	bound, local union member	c	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E222	E	bound, local union member	c	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E223	E	bound, local union member	c	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E224	E	bound, local union member	cpp	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E225	E	bound, local union member	cpp	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E226	E	bound, local union member	cpp	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E227	E	bound, local union member	cpp	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E228	E	bound, nested local struct	c	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E229	E	bound, nested local struct	c	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E230	E	bound, nested local struct	c	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E231	E	bound, nested local struct	c	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E232	E	bound, nested local struct	cpp	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E233	E	bound, nested local struct	cpp	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E234	E	bound, nested local struct	cpp	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E235	E	bound, nested local struct	cpp	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E236	E	bound, anonymous struct in sizeof	c	G	sizeof	0		0	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE')]	
+E237	E	bound, anonymous struct in sizeof	c	G	alignof	0		0	[('enk_alignof', 'TRUE'), ('enk_sizeof', 'TRUE')]	
+E238	E	bound, anonymous struct in sizeof	c	Q	sizeof	0		0	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'TRUE')]	
+E239	E	bound, anonymous struct in sizeof	c	Q	alignof	0		0	[('enk_alignof', 'TRUE'), ('enk_sizeof', 'TRUE')]	
+E240	E	bound, struct in compound literal	c	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E241	E	bound, struct in compound literal	c	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E242	E	bound, struct in compound literal	c	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E243	E	bound, struct in compound literal	c	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E244	E	bound, parameter of local prototype	c	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E245	E	bound, parameter of local prototype	c	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E246	E	bound, parameter of local prototype	c	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E247	E	bound, parameter of local prototype	c	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E248	E	bound, parameter of local prototype	cpp	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E249	E	bound, parameter of local prototype	cpp	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E250	E	bound, parameter of local prototype	cpp	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E251	E	bound, parameter of local prototype	cpp	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E252	E	bound, parameter of local function-pointer type	c	G	sizeof	0		0	[]	
+E253	E	bound, parameter of local function-pointer type	c	G	alignof	0		0	[]	
+E254	E	bound, parameter of local function-pointer type	c	Q	sizeof	0		0	[]	
+E255	E	bound, parameter of local function-pointer type	c	Q	alignof	0		0	[]	
+E256	E	bound, parameter of local function-pointer type	cpp	G	sizeof	0		0	[]	
+E257	E	bound, parameter of local function-pointer type	cpp	G	alignof	0		0	[]	
+E258	E	bound, parameter of local function-pointer type	cpp	Q	sizeof	0		0	[]	
+E259	E	bound, parameter of local function-pointer type	cpp	Q	alignof	0		0	[]	
+E260	E	bound, pointer to array local	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E261	E	bound, pointer to array local	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E262	E	bound, pointer to array local	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E263	E	bound, pointer to array local	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E264	E	bound, pointer to array local	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E265	E	bound, pointer to array local	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E266	E	bound, pointer to array local	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E267	E	bound, pointer to array local	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E268	E	type operand sizeof(char[E]) in local enum	c	G	sizeof	0		1	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E269	E	type operand sizeof(char[E]) in local enum	c	G	alignof	0		1	[('enk_sizeof', 'TRUE'), ('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E270	E	type operand sizeof(char[E]) in local enum	c	Q	sizeof	0		1	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E271	E	type operand sizeof(char[E]) in local enum	c	Q	alignof	0		1	[('enk_sizeof', 'TRUE'), ('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E272	E	type operand sizeof(char[E]) in local enum	cpp	G	sizeof	0		1	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E273	E	type operand sizeof(char[E]) in local enum	cpp	G	alignof	0		1	[('enk_sizeof', 'TRUE'), ('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E274	E	type operand sizeof(char[E]) in local enum	cpp	Q	sizeof	0		1	[('enk_sizeof', 'TRUE'), ('enk_sizeof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E275	E	type operand sizeof(char[E]) in local enum	cpp	Q	alignof	0		1	[('enk_sizeof', 'TRUE'), ('enk_alignof', 'FALSE')]	scope-ref[array-bound referrer] || scope-ref[constant-expr referrer]
+E276	E	designator index, local array	c	G	sizeof	0		0	[]	
+E277	E	designator index, local array	c	G	alignof	0		0	[]	
+E278	E	designator index, local array	c	Q	sizeof	0		0	[]	
+E279	E	designator index, local array	c	Q	alignof	0		0	[]	
+E280	E	case range, local	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	switch-case-entry.range_end (via constant.expr)
+E281	E	case range, local	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	switch-case-entry.range_end (via constant.expr)
+E282	E	case range, local	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	switch-case-entry.range_end (via constant.expr)
+E283	E	case range, local	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	switch-case-entry.range_end (via constant.expr)
+E284	E	_Alignas on a local	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+E285	E	_Alignas on a local	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[constant-expr referrer]
+E286	E	_Alignas on a local	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+E287	E	_Alignas on a local	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[constant-expr referrer]
+E288	E	_Alignas on a local	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+E289	E	_Alignas on a local	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[constant-expr referrer]
+E290	E	_Alignas on a local	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+E291	E	_Alignas on a local	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[constant-expr referrer]
+E292	E	alignas on a member, local struct	c	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E293	E	alignas on a member, local struct	c	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E294	E	alignas on a member, local struct	c	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E295	E	alignas on a member, local struct	c	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E296	E	alignas on a member, local struct	cpp	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E297	E	alignas on a member, local struct	cpp	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E298	E	alignas on a member, local struct	cpp	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E299	E	alignas on a member, local struct	cpp	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E300	E	aligned attribute, local	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+E301	E	aligned attribute, local	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[constant-expr referrer]
+E302	E	aligned attribute, local	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+E303	E	aligned attribute, local	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[constant-expr referrer]
+E304	E	aligned attribute, local	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+E305	E	aligned attribute, local	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[constant-expr referrer]
+E306	E	aligned attribute, local	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	scope-ref[constant-expr referrer]
+E307	E	aligned attribute, local	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	scope-ref[constant-expr referrer]
+E308	E	default member initializer, local struct	cpp	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E309	E	default member initializer, local struct	cpp	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E310	E	default member initializer, local struct	cpp	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E311	E	default member initializer, local struct	cpp	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E312	E	default argument, local class member	cpp	G	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E313	E	default argument, local class member	cpp	G	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E314	E	default argument, local class member	cpp	Q	sizeof	0		0	[('enk_sizeof', 'TRUE')]	
+E315	E	default argument, local class member	cpp	Q	alignof	0		0	[('enk_alignof', 'TRUE')]	
+E316	E	body of local class member	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E317	E	body of local class member	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E318	E	body of local class member	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E319	E	body of local class member	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E320	E	if constexpr condition	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E321	E	if constexpr condition	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E322	E	if constexpr condition	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	statement.expr (via constant.expr)
+E323	E	if constexpr condition	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	statement.expr (via constant.expr)
+E324	E	statement-expression initializer	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E325	E	statement-expression initializer	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E326	E	statement-expression initializer	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E327	E	statement-expression initializer	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E328	E	statement-expression initializer	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E329	E	statement-expression initializer	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E330	E	statement-expression initializer	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E331	E	statement-expression initializer	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E332	E	bound global	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E333	E	bound global	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E334	E	bound global	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E335	E	bound global	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E336	E	bound global	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E337	E	bound global	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E338	E	bound global	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E339	E	bound global	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E340	E	bound static global	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E341	E	bound static global	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E342	E	bound static global	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E343	E	bound static global	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E344	E	bound static global	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E345	E	bound static global	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E346	E	bound static global	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E347	E	bound static global	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E348	E	bound member, file struct	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E349	E	bound member, file struct	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E350	E	bound member, file struct	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E351	E	bound member, file struct	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E352	E	bound member, file struct	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E353	E	bound member, file struct	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E354	E	bound member, file struct	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E355	E	bound member, file struct	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E356	E	bound parameter, declaration	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E357	E	bound parameter, declaration	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E358	E	bound parameter, declaration	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E359	E	bound parameter, declaration	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E360	E	bound parameter, declaration	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E361	E	bound parameter, declaration	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E362	E	bound parameter, declaration	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E363	E	bound parameter, declaration	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E364	E	bound parameter, definition	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E365	E	bound parameter, definition	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E366	E	bound parameter, definition	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E367	E	bound parameter, definition	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E368	E	bound parameter, definition	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E369	E	bound parameter, definition	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E370	E	bound parameter, definition	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E371	E	bound parameter, definition	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E372	E	bound typedef, file	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E373	E	bound typedef, file	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E374	E	bound typedef, file	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E375	E	bound typedef, file	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E376	E	bound typedef, file	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E377	E	bound typedef, file	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E378	E	bound typedef, file	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E379	E	bound typedef, file	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E380	E	bound in cast, file	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E381	E	bound in cast, file	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E382	E	bound in cast, file	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E383	E	bound in cast, file	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E384	E	bound in cast, file	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E385	E	bound in cast, file	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E386	E	bound in cast, file	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E387	E	bound in cast, file	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E388	E	bit-field width, file struct	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	field.bit_size_constant (via constant.expr)
+E389	E	bit-field width, file struct	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	field.bit_size_constant (via constant.expr)
+E390	E	bit-field width, file struct	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	field.bit_size_constant (via constant.expr)
+E391	E	bit-field width, file struct	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	field.bit_size_constant (via constant.expr)
+E392	E	bit-field width, file struct	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	field.bit_size_constant (via constant.expr)
+E393	E	bit-field width, file struct	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	field.bit_size_constant (via constant.expr)
+E394	E	bit-field width, file struct	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	field.bit_size_constant (via constant.expr)
+E395	E	bit-field width, file struct	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	field.bit_size_constant (via constant.expr)
+E396	E	enumerator, file	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	source-sequence-entry.entity (via constant.expr) || type(tk_integer).enum_info.constant_list (via constant.expr) || variable.constant (via constant.expr)
+E397	E	enumerator, file	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	source-sequence-entry.entity (via constant.expr) || type(tk_integer).enum_info.constant_list (via constant.expr) || variable.constant (via constant.expr)
+E398	E	enumerator, file	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	source-sequence-entry.entity (via constant.expr) || type(tk_integer).enum_info.constant_list (via constant.expr) || variable.constant (via constant.expr)
+E399	E	enumerator, file	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	source-sequence-entry.entity (via constant.expr) || type(tk_integer).enum_info.constant_list (via constant.expr) || variable.constant (via constant.expr)
+E400	E	enumerator, file	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	source-sequence-entry.entity (via constant.expr) || type(tk_integer).enum_info.constant_list (via constant.expr)
+E401	E	enumerator, file	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	source-sequence-entry.entity (via constant.expr) || type(tk_integer).enum_info.constant_list (via constant.expr)
+E402	E	enumerator, file	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	source-sequence-entry.entity (via constant.expr) || type(tk_integer).enum_info.constant_list (via constant.expr)
+E403	E	enumerator, file	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	source-sequence-entry.entity (via constant.expr) || type(tk_integer).enum_info.constant_list (via constant.expr)
+E404	E	enumerator, file, class member	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	source-sequence-entry.entity (via constant.expr) || type(tk_integer).enum_info.constant_list (via constant.expr)
+E405	E	enumerator, file, class member	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	source-sequence-entry.entity (via constant.expr) || type(tk_integer).enum_info.constant_list (via constant.expr)
+E406	E	enumerator, file, class member	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	source-sequence-entry.entity (via constant.expr) || type(tk_integer).enum_info.constant_list (via constant.expr)
+E407	E	enumerator, file, class member	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	source-sequence-entry.entity (via constant.expr) || type(tk_integer).enum_info.constant_list (via constant.expr)
+E408	E	initializer, global	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E409	E	initializer, global	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E410	E	initializer, global	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E411	E	initializer, global	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E412	E	initializer, global	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E413	E	initializer, global	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E414	E	initializer, global	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E415	E	initializer, global	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E416	E	initializer, static global	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E417	E	initializer, static global	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E418	E	initializer, static global	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E419	E	initializer, static global	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E420	E	initializer, static global	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E421	E	initializer, static global	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E422	E	initializer, static global	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E423	E	initializer, static global	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E424	E	initializer, global aggregate	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E425	E	initializer, global aggregate	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E426	E	initializer, global aggregate	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E427	E	initializer, global aggregate	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E428	E	initializer, global aggregate	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E429	E	initializer, global aggregate	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E430	E	initializer, global aggregate	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E431	E	initializer, global aggregate	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E432	E	initializer, constexpr global	c	G	sizeof	2	"/tmp/claude-1000/s/676674575445/scratchpad/t1/probes/E432.c", line 3: error:	0	[]	
+E433	E	initializer, constexpr global	c	G	alignof	2	"/tmp/claude-1000/s/676674575445/scratchpad/t1/probes/E433.c", line 3: error:	0	[]	
+E434	E	initializer, constexpr global	c	Q	sizeof	2	"/tmp/claude-1000/s/676674575445/scratchpad/t1/probes/E434.c", line 3: error:	0	[]	
+E435	E	initializer, constexpr global	c	Q	alignof	2	"/tmp/claude-1000/s/676674575445/scratchpad/t1/probes/E435.c", line 3: error:	0	[]	
+E436	E	initializer, constexpr global	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E437	E	initializer, constexpr global	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E438	E	initializer, constexpr global	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	variable.constant (via constant.expr)
+E439	E	initializer, constexpr global	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	variable.constant (via constant.expr)
+E440	E	static_assert, file	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E441	E	static_assert, file	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E442	E	static_assert, file	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E443	E	static_assert, file	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E444	E	static_assert, file	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E445	E	static_assert, file	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E446	E	static_assert, file	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E447	E	static_assert, file	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E448	E	static_assert, file struct	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E449	E	static_assert, file struct	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E450	E	static_assert, file struct	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E451	E	static_assert, file struct	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E452	E	static_assert, file struct	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E453	E	static_assert, file struct	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E454	E	static_assert, file struct	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E455	E	static_assert, file struct	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	static-assertion.condition (via constant.expr)
+E456	E	default argument	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	param-type.default_arg_expr (via constant.expr) || statement.expr (via constant.expr)
+E457	E	default argument	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	param-type.default_arg_expr (via constant.expr) || statement.expr (via constant.expr)
+E458	E	default argument	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	param-type.default_arg_expr (via constant.expr) || statement.expr (via constant.expr)
+E459	E	default argument	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	param-type.default_arg_expr (via constant.expr) || statement.expr (via constant.expr)
+E460	E	template argument, file	cpp	G	sizeof	0		0	[]	
+E461	E	template argument, file	cpp	G	alignof	0		0	[]	
+E462	E	template argument, file	cpp	Q	sizeof	0		0	[]	
+E463	E	template argument, file	cpp	Q	alignof	0		0	[]	
+E464	E	default template argument	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	class-type-supplement.constant (via constant.expr) || template-parameter.default_arg_constant (via constant.expr)
+E465	E	default template argument	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	class-type-supplement.constant (via constant.expr) || template-parameter.default_arg_constant (via constant.expr)
+E466	E	default template argument	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	class-type-supplement.constant (via constant.expr) || template-parameter.default_arg_constant (via constant.expr)
+E467	E	default template argument	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	class-type-supplement.constant (via constant.expr) || template-parameter.default_arg_constant (via constant.expr)
+E468	E	contract requires, declaration	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E469	E	contract requires, declaration	c	G	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E470	E	contract requires, declaration	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E471	E	contract requires, declaration	c	Q	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E472	E	contract requires, declaration	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E473	E	contract requires, declaration	cpp	G	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E474	E	contract requires, declaration	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E475	E	contract requires, declaration	cpp	Q	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E476	E	contract requires, definition	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E477	E	contract requires, definition	c	G	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E478	E	contract requires, definition	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E479	E	contract requires, definition	c	Q	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E480	E	contract requires, definition	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E481	E	contract requires, definition	cpp	G	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E482	E	contract requires, definition	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E483	E	contract requires, definition	cpp	Q	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E484	E	contract ensures, definition	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E485	E	contract ensures, definition	c	G	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E486	E	contract ensures, definition	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E487	E	contract ensures, definition	c	Q	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E488	E	contract ensures, definition	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E489	E	contract ensures, definition	cpp	G	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E490	E	contract ensures, definition	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E491	E	contract ensures, definition	cpp	Q	alignof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_alignof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE'), ('enk_sizeof', 'FALSE')]	attribute-arg.expr (via constant.expr)
+E492	E	bound, struct in file sizeof	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'TRUE')]	type(tk_array).bound_constant (via constant.expr)
+E493	E	bound, struct in file sizeof	c	G	alignof	0		1	[('enk_alignof', 'FALSE'), ('enk_sizeof', 'TRUE')]	type(tk_array).bound_constant (via constant.expr)
+E494	E	bound, struct in file sizeof	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'TRUE')]	type(tk_array).bound_constant (via constant.expr)
+E495	E	bound, struct in file sizeof	c	Q	alignof	0		1	[('enk_alignof', 'FALSE'), ('enk_sizeof', 'TRUE')]	type(tk_array).bound_constant (via constant.expr)
+E496	E	bound, parameter of file function-pointer type	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E497	E	bound, parameter of file function-pointer type	c	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E498	E	bound, parameter of file function-pointer type	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E499	E	bound, parameter of file function-pointer type	c	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E500	E	bound, parameter of file function-pointer type	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E501	E	bound, parameter of file function-pointer type	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E502	E	bound, parameter of file function-pointer type	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E503	E	bound, parameter of file function-pointer type	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	type(tk_array).bound_constant (via constant.expr)
+E504	E	type operand sizeof(char[E]) in file enum	c	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'TRUE')]	type(tk_array).bound_constant (via constant.expr)
+E505	E	type operand sizeof(char[E]) in file enum	c	G	alignof	0		1	[('enk_alignof', 'FALSE'), ('enk_sizeof', 'TRUE')]	type(tk_array).bound_constant (via constant.expr)
+E506	E	type operand sizeof(char[E]) in file enum	c	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'TRUE')]	type(tk_array).bound_constant (via constant.expr)
+E507	E	type operand sizeof(char[E]) in file enum	c	Q	alignof	0		1	[('enk_alignof', 'FALSE'), ('enk_sizeof', 'TRUE')]	type(tk_array).bound_constant (via constant.expr)
+E508	E	type operand sizeof(char[E]) in file enum	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'TRUE')]	type(tk_array).bound_constant (via constant.expr)
+E509	E	type operand sizeof(char[E]) in file enum	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE'), ('enk_sizeof', 'TRUE')]	type(tk_array).bound_constant (via constant.expr)
+E510	E	type operand sizeof(char[E]) in file enum	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE'), ('enk_sizeof', 'TRUE')]	type(tk_array).bound_constant (via constant.expr)
+E511	E	type operand sizeof(char[E]) in file enum	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE'), ('enk_sizeof', 'TRUE')]	type(tk_array).bound_constant (via constant.expr)
+E512	E	designator index, global array	c	G	sizeof	0		0	[]	
+E513	E	designator index, global array	c	G	alignof	0		0	[]	
+E514	E	designator index, global array	c	Q	sizeof	0		0	[]	
+E515	E	designator index, global array	c	Q	alignof	0		0	[]	
+E516	E	default member initializer, file struct	cpp	G	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E517	E	default member initializer, file struct	cpp	G	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E518	E	default member initializer, file struct	cpp	Q	sizeof	0		1	[('enk_sizeof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+E519	E	default member initializer, file struct	cpp	Q	alignof	0		1	[('enk_alignof', 'FALSE')]	dynamic-init.constant (via constant.expr)
+T520	T	declaration, local	c	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T521	T	declaration, local	c	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T522	T	declaration, local	cpp	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T523	T	declaration, local	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T524	T	declaration, static local	c	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T525	T	declaration, static local	c	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T526	T	declaration, static local	cpp	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T527	T	declaration, static local	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T528	T	typedef, local	c	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T529	T	typedef, local	c	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T530	T	typedef, local	cpp	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T531	T	typedef, local	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T532	T	cast, local	c	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T533	T	cast, local	c	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T534	T	cast, local	cpp	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T535	T	cast, local	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T536	T	pointer declarator, local	c	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T537	T	pointer declarator, local	c	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T538	T	pointer declarator, local	cpp	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T539	T	pointer declarator, local	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T540	T	array element, local	c	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T541	T	array element, local	c	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T542	T	array element, local	cpp	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T543	T	array element, local	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T544	T	sizeof(typeof) local bound	c	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T545	T	sizeof(typeof) local bound	c	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T546	T	sizeof(typeof) local bound	cpp	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T547	T	sizeof(typeof) local bound	cpp	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T548	T	sizeof(typeof) initializer	c	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T549	T	sizeof(typeof) initializer	c	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T550	T	sizeof(typeof) initializer	cpp	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T551	T	sizeof(typeof) initializer	cpp	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T552	T	sizeof(typeof) static init	c	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T553	T	sizeof(typeof) static init	c	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T554	T	sizeof(typeof) static init	cpp	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T555	T	sizeof(typeof) static init	cpp	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T556	T	member of local struct	c	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T557	T	member of local struct	c	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T558	T	member of local struct	cpp	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T559	T	member of local struct	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T560	T	malloc sizeof(typeof)	c	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T561	T	malloc sizeof(typeof)	c	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T562	T	malloc sizeof(typeof)	cpp	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T563	T	malloc sizeof(typeof)	cpp	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T564	T	decltype declaration, local	cpp	G	typeof	0		1	[]	scope-ref[constant-expr referrer]
+T565	T	decltype declaration, local	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T566	T	decltype typedef, local	cpp	G	typeof	0		1	[]	scope-ref[constant-expr referrer]
+T567	T	decltype typedef, local	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T568	T	decltype cast, local	cpp	G	typeof	0		1	[]	scope-ref[constant-expr referrer]
+T569	T	decltype cast, local	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T570	T	decltype sizeof, local bound	cpp	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[constant-expr referrer]
+T571	T	decltype sizeof, local bound	cpp	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T572	T	typeof (C23 keyword), local	c	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T573	T	typeof (C23 keyword), local	c	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T574	T	typeof_unqual, local	c	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T575	T	typeof_unqual, local	c	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T576	T	declaration, file	c	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T577	T	declaration, file	c	Q	typeof	0		1	[]	type(tk_typeref).expr
+T578	T	declaration, file	cpp	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T579	T	declaration, file	cpp	Q	typeof	0		1	[]	type(tk_typeref).expr
+T580	T	typedef, file	c	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T581	T	typedef, file	c	Q	typeof	0		1	[]	type(tk_typeref).expr
+T582	T	typedef, file	cpp	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T583	T	typedef, file	cpp	Q	typeof	0		1	[]	type(tk_typeref).expr
+T584	T	cast in file initializer	c	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T585	T	cast in file initializer	c	Q	typeof	0		1	[]	type(tk_typeref).expr
+T586	T	cast in file initializer	cpp	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T587	T	cast in file initializer	cpp	Q	typeof	0		1	[]	type(tk_typeref).expr
+T588	T	member of file struct	c	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T589	T	member of file struct	c	Q	typeof	0		1	[]	type(tk_typeref).expr
+T590	T	member of file struct	cpp	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T591	T	member of file struct	cpp	Q	typeof	0		1	[]	type(tk_typeref).expr
+T592	T	parameter type	c	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T593	T	parameter type	c	Q	typeof	0		1	[]	type(tk_typeref).expr
+T594	T	parameter type	cpp	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T595	T	parameter type	cpp	Q	typeof	0		1	[]	type(tk_typeref).expr
+T596	T	return type	c	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T597	T	return type	c	Q	typeof	0		1	[]	type(tk_typeref).expr
+T598	T	return type	cpp	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T599	T	return type	cpp	Q	typeof	0		1	[]	type(tk_typeref).expr
+T600	T	sizeof(typeof) global init	c	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	type(tk_typeref).expr (via constant.expr)
+T601	T	sizeof(typeof) global init	c	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	type(tk_typeref).expr
+T602	T	sizeof(typeof) global init	cpp	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	type(tk_typeref).expr (via constant.expr)
+T603	T	sizeof(typeof) global init	cpp	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	type(tk_typeref).expr
+T604	T	sizeof(typeof) file bound	c	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	type(tk_typeref).expr (via constant.expr)
+T605	T	sizeof(typeof) file bound	c	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	type(tk_typeref).expr
+T606	T	sizeof(typeof) file bound	cpp	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	type(tk_typeref).expr (via constant.expr)
+T607	T	sizeof(typeof) file bound	cpp	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	type(tk_typeref).expr
+T608	T	sizeof(typeof) static_assert	c	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	type(tk_typeref).expr (via constant.expr)
+T609	T	sizeof(typeof) static_assert	c	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	type(tk_typeref).expr
+T610	T	sizeof(typeof) static_assert	cpp	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	type(tk_typeref).expr (via constant.expr)
+T611	T	sizeof(typeof) static_assert	cpp	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	type(tk_typeref).expr
+T612	T	decltype declaration, file	cpp	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T613	T	decltype declaration, file	cpp	Q	typeof	0		1	[]	type(tk_typeref).expr
+T614	T	decltype return type	cpp	G	typeof	0		1	[]	type(tk_typeref).expr (via constant.expr)
+T615	T	decltype return type	cpp	Q	typeof	0		1	[]	type(tk_typeref).expr
+T616	T	in local enumerator via sizeof(typeof)	c	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T617	T	in local enumerator via sizeof(typeof)	c	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T618	T	in local enumerator via sizeof(typeof)	cpp	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T619	T	in local enumerator via sizeof(typeof)	cpp	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T620	T	in local struct bound via sizeof(typeof)	c	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T621	T	in local struct bound via sizeof(typeof)	c	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T622	T	in local struct bound via sizeof(typeof)	cpp	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T623	T	in local struct bound via sizeof(typeof)	cpp	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T624	T	in local bit-field via sizeof(typeof)	c	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T625	T	in local bit-field via sizeof(typeof)	c	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T626	T	in local bit-field via sizeof(typeof)	cpp	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T627	T	in local bit-field via sizeof(typeof)	cpp	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T628	T	in local struct static_assert via sizeof(typeof)	c	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T629	T	in local struct static_assert via sizeof(typeof)	c	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T630	T	in local struct static_assert via sizeof(typeof)	cpp	G	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T631	T	in local struct static_assert via sizeof(typeof)	cpp	Q	typeof	0		1	[('enk_sizeof', 'TRUE')]	scope-ref[decltype referrer]
+T632	T	parameter of local prototype	c	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T633	T	parameter of local prototype	c	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T634	T	parameter of local prototype	cpp	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T635	T	parameter of local prototype	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T636	T	fixed enum underlying type, local	c	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T637	T	fixed enum underlying type, local	c	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T638	T	fixed enum underlying type, local	cpp	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T639	T	fixed enum underlying type, local	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T640	T	_Alignas(typeof), local	c	G	typeof	0		1	[]	scope-ref[decltype referrer]
+T641	T	_Alignas(typeof), local	c	Q	typeof	0		1	[]	scope-ref[decltype referrer]
+T642	T	template argument decltype, local	cpp	G	typeof	0		1	[]	scope-ref[constant-expr referrer]
+T643	T	template argument decltype, local	cpp	Q	typeof	0		1	[]	scope-ref[decltype referrer]

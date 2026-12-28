@@ -1,0 +1,48 @@
+--- a/scripts/test_run_tests.py
++++ b/scripts/test_run_tests.py
+@@ -20082,8 +20082,11 @@
+                                  "sysfix_own_condition_character.h", "sysfix_own_condition_elif.h",
+                                  "sysfix_own_condition_if.h", "sysfix_own_condition_reached.h",
+                                  "sysfix_own_condition_steered.h", "sysfix_own_condition_use.h",
+-                                 "sysfix_pop_macro.h", "sysfix_pragma_bare.h", "sysfix_pragma_half_tail.h",
+-                                 "sysfix_pragma_macro_places.h", "sysfix_pragma_macro_tail.h",
++                                 "sysfix_pop_macro.h", "sysfix_pragma_bare.h", "sysfix_pragma_close.h", "sysfix_pragma_counter.h",
++                                 "sysfix_pragma_half_tail.h",
++                                 "sysfix_pragma_macro_open_paren.h", "sysfix_pragma_macro_places.h",
++                                 "sysfix_pragma_macro_rest.h", "sysfix_pragma_macro_tail.h",
++                                 "sysfix_pragma_macro_unclosed.h",
+                                  "sysfix_pragma_macro_whole.h", "sysfix_pragma_open_macro.h",
+                                  "sysfix_pragma_open_macro_push.h", "sysfix_pragma_open_macro_word.h",
+                                  "sysfix_pragma_open_tail.h", "sysfix_pragma_operand.h",
+@@ -20311,6 +20314,31 @@
+         self.assertEqual((line1 == written_line1, column1 == written_column1), (True, False), places)
+         self.assertEqual((line2 == written_line2, column2 == written_column2), (False, True), places)
+ 
++    def test_an_operand_position_in_the_programs_text_makes_the_event_the_programs_own(self):
++        # Record 0084 C5: the "(", the string and the ")" of a pragma operator stand in system files, each by itself.  In each
++        # program one of the three is written by the program, and the operator and its one macro are a system header's.  The
++        # driver's check of the annotated reading refuses the three programs too, so that only the event's class shows C5
++        # (tests/memory/negative/system_pragma_split_*.c).  The twin: the whole operator from one header is accepted.
++        frame = "#include <cerastes.h>\nint f(void)\n{\n%s\n  return 1;\n}\n"
++        cases = (
++            ("lparen", "#include <sysfix_pragma_macro_tail.h>\n  (\n#include <sysfix_pragma_macro_rest.h>", self.OWN),
++            ("string", '#include <sysfix_pragma_macro_open_paren.h>\n  "GCC diagnostic push"\n'
++                       "#include <sysfix_pragma_close.h>", self.OWN),
++            ("rparen", "#include <sysfix_pragma_macro_unclosed.h>\n  )", self.OWN),
++        )
++        for name, body, verdict in cases:
++            with self.subTest(name):
++                run = self.verify("p.c", frame % body, SYSTEM_FIXTURE_HOOK, self.LIST)
++                self.refused(run)
++                self.assertEqual(self.events(run), [("_Pragma", verdict, (("SF_OP", "system file"),))], run.stderr[-4000:])
++        with self.subTest("whole"):
++            # the twin: both operators of the header are accepted; the program's `__COUNTER__` is what refuses the run
++            run = self.verify("w.c", frame % "#include <sysfix_pragma_macro_whole.h>\n  (void)__COUNTER__;",
++                              SYSTEM_FIXTURE_HOOK, self.LIST)
++            self.refused(run)
++            whole = ("_Pragma", "accepted", (("SF_OP", "system file"),))
++            self.assertEqual(self.events(run), [whole, whole, ("__COUNTER__", self.OWN, ())], run.stderr[-4000:])
++
+     def test_a_system_headers_operator_outside_every_macro_has_an_empty_chain_and_is_refused(self):
+         # record 0074 item 18, rule 2: an accepted operator event has a chain that is not empty.  Both of the header's
+         # operators are refused and reported once, at the `#include` (tests/memory/negative/system_pragma_operator_bare.c)

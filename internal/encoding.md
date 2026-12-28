@@ -1223,19 +1223,27 @@ facts).
   an item of the call's rows that assigns a fresh temp; the base argument the call passes for that parameter is the bound local, `bound_args`, so the callee's quantifiers are
   instantiated at a variable and no row's base, bounds, count or amount reads the heap). The rows, in the built order: per atom the **shape row** first (`range_shape`: not null, `WF`,
   `0 <= n`, `offset_of(p) + n <= len(block_of(p))`, `permission`: "calls `f`, which needs to own `a[0..3)`, without owning it"; "... to read ..." for `reads_range`), then a
-  `reads_range`'s first-slot row (`!(n > 0 && (perm(F.v) == none || perm(F.d) == none))`), then the liveness row; no case split involves a range. **Separation** follows every atom's
+  `reads_range`'s first-slot row (`!(n > 0 && (perm(F.v) == none || perm(F.d) == none))`), then the liveness row; no case split involves a range. **Order D (record 0081 item 4):** for an `owns_range` atom whose element is a structure, a row or a matrix and that has a shape row (the element atom `owns(p[i])` included; not a whole global array, not an array part), its marked rows (value then flag per leaf, inside `if (g) { }` for a guarded atom) stand before the shape row, not after the amounts; an owned range of cells and `reads_range` are as before. Cases: `orderd_*` in `selftest_cases108.inc`, and the re-indexed rows in `selftest_cases36.inc`, `37`, `38` and `43`. **Separation** follows every atom's
   rows, only where one side owns and the two share a field: a range and a cell (`!(block_of(x) == block_of(p) && offset_of(p) <= offset_of(x) < offset_of(p) + n)`; audit round 3, S1: the row is also built against a global's cell and against every cell of a place reached through a load, from the same `recv` the cell rows read; `rngc_global_*` and `rngc_loaded_*`), two ranges
   (`range_disjoint`). **Amounts:** `owns_range` takes `perm(L)` (the liveness cell); `reads_range` takes `n > 0 ? min(min(perm(F.v), perm(F.d)), perm(L), <the caller's own ghost
   amounts of the field>) : perm(L)` with `F` the first slot; `amt = (g ? m : write) / (N + 1)` is bound to a `Perm` local (`perm` cannot stand under a quantifier) and the rows
-  after it name the local. **Per atom after the amounts:** the two marked rows (value then flag) inside `if (g) { }`, then the flags (`uninitialized`: "passes `a` to `f`, whose
+  after it name the local. **After a kept share the least over the range (record 0081 items 1 to 3).** In a function whose body calls a function, directly or through a
+  pointer's type, whose contract keeps a share (a `requires` atom over cells with no unguarded partner in the `ensures`; `keeps_share`, `fn_keeps`, `Fn::uneven`), each
+  read lend of a range (a `reads_range` not lent from a literal; an array part of a `reads` site) takes, per leaf and per field `v_T`, `d_T`, the least permission over
+  `[lo, lo + C)` of the block where it took the first slot's `perm`: `lm__<n>` and a witness `lw__<n>` (with `lwj__`, `lwl__` per inner binder) declared in place, and one
+  tagged `inhale` that bounds `lm` by every slot's `perm` and equates it with the witness's (`LStmt::Kind::Least`, printed by `least()` in `emit.cpp`, the only printer of
+  `inhale`), directly before the amount's binding (in a function that holds a literal, the dividend's). A witness always exists, so it excludes no execution (0081 item 1).
+  The first slot stays everywhere else: a dispatcher, a kept walk's loop (`Fn::in_walk`), a base that may be tied to a read-only block (`may_be_read_only`: a `const` array
+  of static storage, a string literal, or a pointer local that is no parameter in a function that holds such a block), a leaf with no inner binder of an element atom
+  `reads(p[i])`, and loops (item 6, not built). A structure copy's `rd` (`array_copy_stmt`) takes the least over `[0, N)` of the source member in the same way (item 5; the same builder `least_statement`; its own time rule `many_field_atoms`, which does not count the copy's own destination, question 1919). The first slot stays too, by the time rule (question 1917), in a function whose `requires` holds of the lent range's fields two or more read ranges (`reads_range`, an element atom `reads(p[i])`, a string atom, a `reads` atom with an array part, counted once) or two or more `reads` atoms with a cell, whatever range is lent: they may be one block, and Silicon's merge of their chunks then takes so long on a wrong program that its error comes late or not at all (pin: `range_least_two_ranges_pin.c`). Cases: `least_*` in `selftest_cases108.inc`. **Per atom after the amounts:** the two marked rows (value then flag) inside `if (g) { }`, then the flags (`uninitialized`: "passes `a` to `f`, whose
   parameter `p` needs every element of `p[0..n)` to have a value"), then the type's range under the flag. The liveness sums include range atoms, and a `reads` cell's sum gains
-  `(g_r && x in range r ? amt_r : none)`; **the marked rows of a `reads_range` at a call carry the sum** (audit round 3, B1; `call_atoms` step 4b): `acc(loc(B, k).f, amt_i + Σ_j (g_j && in_j(k) ? amt_j : none))` over the OTHER `reads_range` atoms `j` of the same field in the same call, `in_j(k)` being `block_of(q_j) == block_of(p_i) && offset_of(q_j) <= k < offset_of(q_j) + n_j` over the row's binder, exactly the form `range_returns` uses; with no other read range of the field in the call the rows are the plain ones. Item 8's earlier argument that no range sum row is needed fails once a callee keeps a fraction of a slot and gives the liveness cell back (question 238's shape): each amount is then within the slot's holding but the sum of two is not, and Silicon's own precondition check would fail (an exit 3); the sum form reports a `permission` error at the first such row instead, the limit question 238 lists (`rngc_reads_meet_kept`, `rngc_reads_meet_kept_local`). The sum is never smaller than one amount, so a caller that verified keeps verifying. A count argument that is exactly a bare parameter of the callee passes the bound count local too, like the base (N2). Messages name the range as the call wrote it (`range_call_text`:
+  `(g_r && x in range r ? amt_r : none)`; **the marked rows of a `reads_range` at a call carry the sum** (audit round 3, B1; `call_atoms` step 4b): `acc(loc(B, k).f, amt_i + Σ_j (g_j && in_j(k) ? amt_j : none))` over the OTHER `reads_range` atoms `j` of the same field in the same call, `in_j(k)` being `block_of(q_j) == block_of(p_i) && offset_of(q_j) <= k < offset_of(q_j) + n_j` over the row's binder, exactly the form `range_returns` uses; with no other read range of the field in the call the rows are the plain ones. Item 8's earlier argument that no range sum row is needed fails once a callee keeps a fraction of a slot and gives the liveness cell back (question 238's shape): each amount is then within the slot's holding but the sum of two is not, and Silicon's own precondition check would fail (an exit 3); the sum form reports a `permission` error at the first such row instead. With record 0081's least the amounts cannot exceed what a slot holds, so this now happens only where the first slot is still measured (`rngc_reads_meet_kept` verifies; `rngc_reads_meet_kept_local` reports `lifetime` at the closing brace, the share the callee kept). The sum is never smaller than one amount, so a caller that verified keeps verifying. A count argument that is exactly a bare parameter of the callee passes the bound count local too, like the base (N2). Messages name the range as the call wrote it (`range_call_text`:
   `a[0..3)` for `&a[0]` and a count that is a bare parameter or a constant, `a[i..i + n)` for numbers, `(base)[0..n)` otherwise; a generic phrase when an argument or a count
   has no spelling). *Item 10:* a range atom is a **memory call on its element field** (`memory_fields`), registered as an access atom with a count; the pair rows (`place_disjoint`:
   cell-cell, cell-range, range-range) cover access against call and call against call (`unsequenced`, 0039 item 4); a callee's `owns_range` reaches its field in `LoopWrites`
   (`writes_in`), and a loop in a function with no range contract that calls a range callee carries its array and has its values havoced. No program without a range atom
-  changes: a range call's Viper differs from a cell call's by its temps only. Cases: `rngc_*` in `selftest_cases30.inc` (59), each positive with a vacuity twin; the pin of
-  question 238's unequal fractions is covered end to end by `range_call_reads_unequal_pin.c`, not by a VIR case.
+  changes: a range call's Viper differs from a cell call's by its temps only. Cases: `rngc_*` in `selftest_cases30.inc` (59), each positive with a vacuity twin; question 238's
+  shapes are covered end to end by `range_call_reads_after_keep.c` and `range_call_reads_twice_after_keep.c` (both verify since record 0081).
 - **Loops over a parameter's range (Part D, record item 11; `loop`, `RangePlace`).** The staging gate (S2) is gone. A loop that carries places gets, for each `requires` range atom of a
   parameter, a **range place** (`range_places`): base `p`, bounds `offset_of(p)` and `offset_of(p) + n`, the count and the guard read from the FORMALS (the entry values: a loop that assigns the
   count or the pointer keeps the entry bounds; the pin `range_loop_pin_assigned_param.c`), the amount `write` for `owns_range` and the function's own ghost amount for `reads_range`
@@ -1280,7 +1288,8 @@ chapter M4.5e1c, with P80's IL facts). No Viper function is emitted for `f`: its
 
 - **The reader (encode.cpp, §8).** `f` is `f` or `&f`, a `pure` function (not a `predicate`) with a verified body that is exactly one `return E;` (an extra block is read
   through; C23 wraps the return in a generated `eok_bool_cast`), result `bool`, no contract, not a member, a template, a lambda or variadic; the bound variable has an integer
-  type other than `bool` and the enumerations; the other parameters are `bool`, integers, enumerations or pointers to them. In `E` the first parameter is `Bound(id, type)` and every
+  type other than `bool` and the enumerations; the other parameters are `bool`, integers, enumerations or pointers to them, or a pointer to a structure that
+  0064 item 2 accepts as a range's element (record 0082, below). In `E` the first parameter is `Bound(id, type)` and every
   other parameter `ForallArg(id, k)`, with the encoded arguments in `Forall::args`; each argument is **evaluated once, at the site, before the binder**: `forall_expr` lowers the
   `args` first, so an argument's own obligations (an overflow in `n + 1`, a division, a conversion) are rows of the site that exist whether or not `f` uses the parameter, and
   an argument reads no memory. `check.cpp` (`forall_node`, `forall_shape`) re-checks what the encoder refuses, so the backstop is never a user's message.
@@ -1329,7 +1338,37 @@ chapter M4.5e1c, with P80's IL facts). No Viper function is emitted for `f`: its
   of `||` (questions 249, 255); in a loop invariant or a `check`, a quantifier that is not a top-level `&&` conjunct (under `||`, in a `?:` arm: question 262). Left to M4.5e2: a body with no read indexed `i`, `i + c`, `i - c`, an index of another form or under a conversion; in a multi-class quantifier a guard that
   reads memory and arithmetic over two classes' reads (255); in a loop invariant or a `check`, arithmetic over the read of a class other than the first (261); `&a[1]`, `p + 1`, a loaded or address-taken pointer as the base; in a loop or a `check`, `*p` of an array argument and a pointer
   argument used as a value; in a `check`, a read the binder does not index and pointer elements (259); an argument that reads memory; `cerastes_old` in a loop invariant (cut 1, question 260)
-  and in a `check`; structure members and global arrays under the binder (M4.5e1e2, Part F). A `pure` function with a contract or a `predicate` named by `cerastes_forall` is e1d's and M4.5f1's.
+  and in a `check`; member arrays and global arrays under the binder (M8 and record 0082 items 6 and 7). A `pure` function with a contract or a `predicate` named by `cerastes_forall` is e1d's and M4.5f1's.
+- **Member reads of an element (record 0082 items 2 to 5, Part F1a: `requires` and `ensures` of a function that is no `pure` function and no predicate).** The accepted read is
+  `p[i ± c].m_1…m_k` (or `p[r].m`, `p->m`, `p` unindexed) ending at a leaf (`bool`, integer, enumeration, pointer), `cerastes_old` of it in an `ensures`. The encoder
+  (`read_forall_function`, `contract_element_address`, `forall_body_ok`'s member-chain rule, `member_reads_under_binder`) and `check.cpp` (`forall_member_read`) accept the
+  same set (a loop invariant and a `check`: Part F1b below); a whole element, an array member, a load behind a member and an address as a value are refused. A marked argument is refused by its
+  **root** for a member read (an offset argument included). **VIR** is unchanged: `Deref(MemberAddr*(ElemAddr(ForallArg, i±c)))`, and every walker reads it through
+  `vir::bound_read`, whose `path` is the leaf path. **Lowering:** the class is still (argument, `c`); its leaves are its leaf paths. A leaf's trigger term is its receiver
+  `leaf_slot(X, q<j>, path)` (the cell field's receiver over the slot; an empty path: the element's slot). The clause's trigger sets are the product of one term per class, one
+  per leaf (a row of one leaf read has that leaf's sets first and then, where its text reads other leaves of the class, theirs: Audit TL, B1); a clause with more than 8 sets is refused
+  (`unsupported_annotation`). Framing (item 4): a range atom over the structure type, or a cell of that leaf of such an
+  object (of a cell atom on a pointer to that structure, or of its `owns_block`), frames a leaf read on its **element slot** (`fq_leaf_site`, `fq_leaf_block`, `fq_leaf_cell`); a site of
+  another type or leaf frames nothing. Two kinds of site that item 4 names are **not built** in contracts (question 1979): an object that lies inside the atom's own (`owns(*o)`, the element's
+  structure a member of `*o`) and an array part of structures. They would frame only where the contract says that the argument points into the atom's object, which no contract can say (a
+  member's address, an array's decay and an element's address over anything but a pointer parameter are refused there; `p == &g` of a whole global is accepted, and that site is built),
+  so a read is unframed at most. **`f__wf`:** one
+  ghost per (root, leaf path, state), `hvq_<method>__<formal>_m<k>..._<pre|post>`, so two leaves never share one; facts (b) to (d) per leaf. **The method head line** of a
+  method that names a leaf carries `// cerastes:struct-leaves struct_<n>_<tag>=<path>:<suffix>,...` before the struct-types witness: the lint's table of each element
+  type's leaves; a method without such a read keeps its head line byte for byte.
+- **Member reads in loop invariants and `check`s (record 0082 items 2 and 4, Part F1b).** *Encoder:* `member_reads_under_binder` also holds in a `cerastes::check` and in a loop
+  invariant (never a `keeps` condition, a measure, a `pure` function or a predicate), and `element_base` then lets a structure element pass under a binder. The arguments are those of a
+  scalar element: a `check` takes every one of them; in an invariant `subscript_address` asks what the loop carries of the argument's **root**, so a named array passes and anything else
+  needs a parameter with an `owns_range` or `reads_range` over the structure (`struct_range_carried`); `p->m` and `(*p).m` pass `forall_deref_ok`. In a `check` the index must name the
+  bound variable below the member steps (`p[r].m` and `p->m` are refused, question 259, as a pointer leaf is); the limit of 8 trigger sets holds in every position. *Lowering:* a place
+  frames a leaf read only if its structure type and leaf are the read's (`elem_st` on the loop's places): the range place of a range atom (`owns(g)`, `reads(g)` too), the array place
+  of a local array of structures and of `main`'s global one, and the cell place of a contract's atom whose object is the element itself. No other kind frames one (question 1981: a
+  nested object, a held array part, a structure local, a heap object, an owner's block, an `owns_block`, an atom written in the invariant), which is narrower than the contract's sites and
+  fails closed. An invariant has per leaf read the framing `assert`s, the bound of a named array and the flag line (`inv_leaf_read`, `inv_framing_any`); a `check` has 0061 item 10's rows
+  per leaf read (`fq_check_rows`), whose reach keeps the conjuncts of the read's guard, and the negated sides of a negated disjunction, that read no memory; any other part that reads memory is left out whole (`reach_parts`). A member of an element of a
+  **named** array in an invariant has its flag line and its value behind the bound **and then the framing** (`fq_loop_read`): where the loop does not hold the array (a global without
+  `owns` or `reads`, or one held under a guard) the bound alone does not make them well-formed, and a leaf's trigger matches no term that would end the path after the framing `assert`
+  failed. Scalar reads keep their text.
 - **A negated quantifier in a read `pure` function's `ensures` (record 0075 item 14, question 597).** The clause is exactly `L || !cerastes_forall(f, ...)`: the WHOLE `ensures` clause is the `||` (`r || c || !F` is the `||` of `(r || c)` and `!F`), `L` holds no `cerastes_forall` call, the right operand is one `!` over the call (generated casts peeled, an explicit cast never). `mark_forall_positions` marks it at the clause root only (`depth == 0`, never through `&&`, a nested `||` or a `?:` arm) into `forall_negated_`, when `negated_forall_context()` holds: `cx_.pure_fn` is the routine (a read `pure` function that is no predicate and no lemma), `cx_.annot == Annot::ensures`, not the function's body (`pure_body`, read under `requires_`), a loop invariant, a `check`, the function of a quantifier, `old` or an `owning` count, and the function's `requires` holds no instance (a getter's `ensures` has its own rule). `forall_site_read` accepts a marked call only where the context test still holds. Nothing else changes: the clause is encoded by the ordinary `||` and `!` cases and the quantifier is the same `Forall`, so VIR holds `LOr(L, Not(Forall))`, and `check.cpp` re-identifies the same single position from the tree. Every other position keeps its message (the generic position text, the left-of-`||` text, the loop and `check` text); no text was added.
 
 **Pure functions (M4.5e1d, record 0062).** A `pure` function that an annotation applies, or that carries a `requires`, an `ensures` or a `decreases`, is **read** (record item 2) and
@@ -1409,7 +1448,7 @@ lowered to a Viper function with its contract and a definition check; an applica
   array member is the cell leaves' lines plus, per array leaf, four lines over `loc(member(X, k), j)`; `owns(p->a)` is that leaf alone (a plain atom whose place is a `Ptr(Array)`).
   Overlap is by slots: an array leaf is a range of N slots at its first slot, for every rule that pairs two sites, and a pair of array leaves of one structure type at one index is
   separated by the first-slot inequality `t1 != t2`, **never a bare block comparison** (`member(p, 0) != member(q, 0)` is not decided by Silicon from quantified permissions: the audit's
-  p10a). A `reads` site's amount at a call is the minimum over its cell leaves and, per array leaf, the first slot's (0060 item 6).
+  p10a). A `reads` site's amount at a call is the minimum over its cell leaves and, per array leaf, the first slot's (0060 item 6; in a function that may hold a range unevenly, the least over the leaf's slots, record 0081).
 - **`program_start`** (item 9). The row group of an array global, in this order, each row its own `ensures`: the two quantified permissions over `[0, N)`; the flags, every one true; the
   values (known: one conjunct per listed element and one quantifier for the zero rest; unknown: the element range, or `WF`, as one quantifier; none for a `bool`); the liveness cell. A
   structure global's array leaf has the same group over `member(<chain>, k)` rooted at `loc(GB_g(), 0)` (no liveness cell of its own), each (receiver, field) pair given once.
@@ -1417,7 +1456,7 @@ lowered to a Viper function with its contract and a definition check; an applica
   structure object in scope, and each array part of a held structure place. A store by name to an element of a global array reaches that array only; a store to a member's element
   through a pointer, or a call that owns a cell of the field, reaches every array place of the element field (0043 item 11; the listed false alarm N9).
 - **Zero fill and copy** (items 6 and 13). `ArrayZero` is `zero_arr_<t>(first_slot, N)` after binding; `ArrayCopy` emits the rows in S47 (g)'s order and then `copy_arr_<t>(d, s, N, rd)`:
-  `rd` is a `Perm` local, the source's first-slot amount (the least of value and flag permission), `none < rd` (`permission`: "copies `s`, whose `s.a` the function may not own or may only
+  `rd` is a `Perm` local, the source's first-slot amount (the least of value and flag permission; after a keeping call the least over the member: record 0081 item 5), `none < rd` (`permission`: "copies `s`, whose `s.a` the function may not own or may only
   partly own"), the source's marked rows (value, then flag) at `rd`, every source flag (`uninitialized`, "copies `s`, whose member `s.a` may hold an element without a value": question
   296), the destination's marked rows at `write`. Then the call: none when both roots are the same named object (`t = t`), unguarded between two named objects (`AddrOf` or `GlobalAddr`
   roots, which Silicon proves distinct; a guard `d != s` there would be undecided from quantified permissions and leave a branch that copies nothing), and under `if (d != s)` where
@@ -2628,9 +2667,21 @@ It amends record 0071 item 6 (the section "Part B" above), where a `switch`'s co
   A cell that was never written holds an arbitrary value, which the guard may read: the flag cell is not asked, the statement's own rows report it. A function that holds the node by atoms gets the block too, and its guard is false where it holds the
   node's link. The map entry is item 6's, `unfold.failed`, `internal`, over the chain's text.
 - *The depth* (`vir::open_nodes`): one more term, the number of distinct chains, (root variable, member path), of the INSERTED `unfold`s of the whole function. A chain that is not opened counts nothing.
-- *A listed limit* (question 1210). The guard stands before the whole statement and does not know a condition inside it. Where a chain is read under a condition that is false (`have && n->next->value > 0`) and its link has no usable value (never written, or
-  its node was freed), the arbitrary value may equal another list `o` that the function holds, and the guard then opens `o`. A hand-over closes it again; a written `CERASTES_UNFOLD` or `CERASTES_FOLD` that needs `o` closed is `permission`, and its text names
-  `o`, not the link. A correct program, accepted before S13; write the link when the node is made, or put the read into an `if` of its own. The condition in front of the guard: M8.
+- *The condition `C`* (question 1210 (b); record 0073 item 19, S18). The guard stands before the whole statement, so before S18 a chain read only under a condition that was false (`have && n->next->value > 0`, the link written only under `have`) could open
+  another list `o` through the link's arbitrary value, and a written `CERASTES_UNFOLD(o)` was then `permission` on a correct program. Now `C` stands as the first conjunct: `if (C && r != null && ...)`.
+  - *Where `C` stays* (question 1738): only in a function whose body holds a written `fold` or `unfold` of a list predicate; `Builder::settle_chain_conditions`, which `encode_body` calls once the body is built, clears it in every other function, whose text is item 18's.
+  - *The places.* `list_derefs` and `list_derefs_stmt` carry what each place stands under (`Under`, a conjunction of `Conjunct`s: an expression of the statement, or its negation): the right operand of `&&` under the left one, of `||` under its negation,
+    the arms of `?:` under its condition and its negation, the branches of an `If` that the reader made under its condition and its negation; every other operand passes it on. `split_condition` flattens as it goes (`X && Y`, a negated `X || Y`, `!!X`,
+    through `ReportAt` and C's `ToBool(BoolToInt(.))`). `note_chain` keeps one entry per place for each prefix.
+  - *The filter and the merge* (`chain_when`, when the range is known). A conjunct stays if `vir::chain_condition` admits it (by name; anything else is dropped, which only weakens `C` toward item 18's guard), no local of it is written or declared in the
+    range (`vir::stmt_writes`), and it says more than that the chain's own root is not null (`says_root_not_null`: the guard begins with `r != null`). A place with nothing left makes `C` absent. Else `C` is the disjunction of the places' conjunctions,
+    equal ones once (`same_condition`; `vir::same_pure_expr` compares no null constant), built from the statement's own nodes.
+  - *The range* (`WhenRange`) is the source statement behind the inserted steps: what `insert_unfolds` finds from its mark, the `Check` of a `cerastes::check`; for an `if` and a `switch` the controlling expression alone (the `switch` statement is built after its
+    body, so `switch_unfolds` asks an `ExprStmt` over the scrutinee that stands nowhere). The step is `Builder::chain_unfold_stmt`, with `when_extent` the statements behind it that belong to the same source statement, the other steps of the run included.
+  - *No condition* (item 18's text): the root variable's own `unfold`, a kept walk's head and step (`inserted_unfolds` without a range), the `unfold` before a hand-over, and a condition that reads memory or a local the statement writes
+    (`have = have && n->next->value > 0`).  A lemma keeps no inserted `unfold` at all (`lemma_unfolds`).
+  - *Checked twice.* `check.cpp` (`chain_condition_rules`): the shape, the range, no local of `C` written in it, a written step over a node in the function's body; `lower.cpp` (`unfold_condition`) writes `C` from Viper locals with no row, so it assumes nothing whatever its value.
+  - *What can newly fail,* in a function with such a written step: a later use of the node that opens nothing itself and found it open on every path, where `C` is false: `permission` (a written `CERASTES_FOLD`, an atom of a contract or an invariant over the node, a read through a form that item 18 does not open), `null-dereference` and `permission` (`&n->next->value`), `pointer-comparison` (`n->next == m`), `lifetime` (a pointer loaded before a written fold of the node above): a listed limit of the record.
 - *Who checks what.* The lint admits the block by positive identification (`chain_unfold_problem`): the head built from the path of the `unfold`'s argument, the body the one `unfold` over it, the chain one step shorter in front of it, each chain once,
   and inside a loop only behind the root variable's own `unfold` in the same run of inserted `unfold`s. The text does not say whether a root is a holder, so the first step's member under a holder is not checked from it. A plain block site beside a list
   is admitted only where no member of its structure is a pointer to a structure (tighter than Part F's rule above). Viper's own `unfold` (`unfold.failed`, `internal`) stands behind the guard, and the rows of the statement are unchanged.
@@ -3118,13 +3169,43 @@ method f_apply__1(p_f__0: Int, p_x__1: Int) ... { assert v_f__0 != 0; t__0 := fn
   integer array, an element read or a named constant for the length; for a variable or function of a type without linkage, a named type in the header; for a
   function, a declaration without `static` and one definition.
 
+### What a header's contract means in every file (record 0076 items 25 and 26, S18 Part H1: the driver's check, as built)
+
+No Viper changes: the rule only refuses. `verify_encode` (`encode.cpp`), past every gate and past the emitter, fills `VerifyOutput::includes` (`collect_include_facts`, `macro_channel.cpp`); the driver runs `check_includes_first` (`two_readings.cpp`) after every other gate, the closed list of pragmas included, and before Silicon (`verify_main.cpp`), over those facts, the annotated reading of the two readings (read before the listing runs remove its file) and the text of the primary file. Every refusal of another kind keeps its text; a run that opens no user header returns at once. Reports are `cerastes-unsupported_annotation` in the primary file, at most one for a line, in the order: a refused directive, the live text, the header's end, the primary file opened again, the builtins.
+
+*The facts.* Every file record of the IL's tree with its name, whether it is a user header (not a system, library or vlibc-source file, not `<cerastes.h>`, by canonical path) and the line of the primary file that brings it in (the line before its first sequence number). Only when a user header was opened: the macro invocation records' answers (the roots that start in the primary file or nowhere known, with where they end; the records rooted in a user header that end neither in the root's start file nor in their own; `__BASE_FILE__` records; per macro name one place where it is expanded outside the primary file or at an unknown one) and the lines on which the IL places a macro entry of the primary file.
+
+*The output.* `include_stream` follows the line markers as a stack (a marker with line 1 enters a file, a later line of a file below returns to it); "the last include" is the last return to the primary file from a subtree that entered a user header. There it judges N1 (no token of the primary file before it, `#` lines apart) and N3 (the brackets nest, digraphs included; the last token `;`, or `}` followed by an identifier or keyword that spells no operator, by `[[`, or by nothing). A `#` inside a line is where a crossing macro call put a marker: the markers are not followed past it, and the run is refused at the header. The files the output names and those of the records are one set, compared by identity (device and inode). For the report of N3 it keeps what ends open and the file and line of the output that shows it (the stray closer, else the innermost open bracket, else the last token).
+
+*The directive lines.* `pp_directives` (`pp_scan.cpp`): the reader of record 0074 item 18 records, at every `#` or `%:` that begins a logical line, in each of its four readings apart (the front end's first), the name, the words (a header name `<...>` one word) and the line of the `#`; skipped groups and macro arguments included. **Two ranges, never one (S18's Audit H, B1: a `/*` that a misread literal showed ran a directive on over a `DROP(`, `#include`, `)` below it, which the exemption of N2 (i) then covered).** `last_line` is the narrowest reading: the `#` line and the lines that a backslash right before the newline joins to it, read on the raw text, no literal and no comment (`narrow_directive_end`); only an `#if`, `#elif` or `#include` line exempts a macro call, and only inside it (`IncludesFirst::evaluated_by_directive`). `include_end_line` adds, for an include line with a `<...>` or `"..."` name, the comments behind the name (a header name has no escapes, so they read one way) and serves only to find the `#include` of a line the front end names; `name_line` is that of a macro's name, for the cross-check. An accepted pragma reads the same from the narrow lines alone (`line_words`). **One reading (re-read H-R: a reading that no compiler has made a false include entry that held the include's line, stood first, and `#define N 4` behind its beginning was not judged).** The four readings' entries that begin up to the cut are the same, field for field, else the first line that differs is refused (`IncludesFirst::one_reading`). **The cut is the front end's line**, never an entry's: the greatest `include_line` of the user headers, which is the last physical line of the directive, and the output's return marker, less one; "above" is every entry that begins up to it, the include itself apart, every macro call that starts up to it, and every macro record up to it. The words of a directive (`pragma_words`) read a raw string to its delimiter and continue a pp-number over `'` only before an ASCII letter, digit or `_`; no rule that exempts rests on them. Cross-checks, each an internal error: every macro entry of the IL up to the cut is a `#define` or `#undef` of the scan with that line, kind and name; the last include that the records give is the one the output returns from. An include line that the scan cannot place, or whose end by the scan is another line than the front end's (a comment before `include` on a computed one), is refused ("write it on one line"), never exit 3.
+
+*(i) and (ii).* The files are read only when there is a `#define` to judge, each once: a protected file by its raw runs of name characters (`pp_raw_scan`: comments and literals count), a user header by `pp_identifiers`, the command line's replacement lists by raw runs; (ii) is the records' answer.
+
+### What the primary file completes (record 0076 item 27, S18 Part H2: the walk, as built)
+
+No Viper changes: the rule only refuses. `CompletedByThisFile` (`encode.cpp`, beside item 8's walk) runs at the end of `reject_private_names_in_contracts`, only where no run reported anything. It is kept apart from item 8's walk, which keeps its outcomes and texts.
+
+*Where it looks.* Every contract of `private_name_contracts_` (item 8's kinds), with each declaration's clauses, `owning` markers on parameters and results; every specification function reached from them, its clauses, markers and body (a predicate or an instance getter in C too). Only what is written in a user header is judged: a node's position, and its parent's where it has none; a token of a protected file's macro at its `seq`.
+
+*What is completed.* A tagged type whose `decl_position` is in the primary file or unknown: a class, and an enumeration that is not scoped and has no written underlying type (`is_unfixed_enum`: its values are those of its enumerators, which record 0018 items 3 and 4 assume; `enum class e` and `enum e : int` are fixed and pass), and every class that holds one by value (member, base, template argument), arrays of them; a variable whose type has an array bound that no declaration outside the primary file gives while the primary file declares it (`variable_secondary_types`).
+
+*The reader.* Positive: by expression kind and operator. A value that is a completed object is a use; a pointer to one is accepted only as an operand of `==`, `!=`, a truth test, `?:`, a comma, `&`, a decay, a read of a pointer cell, a conversion that changes nothing but qualifiers, the `cerastes_old` idioms and an argument of a `pure` function or a quantifier. A predicate application, every one of cerastes's atoms, a member through a pointer, arithmetic, another cast and any unread kind or operator are refused. An atom of `<cerastes.h>` covers: the pointee (`owns_block`, ranges, strings), the object (`owns`, `reads`), through `owning` members and owning globals to any depth. `owns` and `reads` over a cell that holds a pointer and the two ranges over such cells are accepted (`covers_pointer_cells`, Audit H2, S1) where the cell is not declared `owning` (positive: `plain_cell`, `plain_base`). The cell's value carries the shape facts of its pointee (`len(member(v, k))`, record 0043 item 4), as every pointer value does, a parameter `struct s *p` among them.
+
+*Signatures* (Audit H2, B1; Re-reads H2-R, R1, and H2-R2, B1 and F2). No function type that a declaration of a user header holds passes or returns a completed class or enumeration by value, **with a contract or without** (`_Noreturn` is `ensures false`, which no annotation shows, and a plain function type has the empty contract, under which a call through a pointer is accepted). `signatures` reads a type behind pointers, elements, members, bases, parameters and results, with a list of types still to read, a completed class's members apart; a function type there whose parameter or result holds a completed type by value is refused at that type's definition. `header_declarations` gives it every entity that a user header declares, of every scope (`IlEntities::entities`: each IL entry with a source correspondence, so also an unused one and one in a function body), members first so that the report names the structure and the member, then in source order. By kind (`header_entity`): a function (its contract, composite and every declared type; one that the front end generates is left out, its signature being formed from its class and that class's members), a variable (composite and every declared type, a static data member and an `inline` one among them), a field, a typedef or alias, a named constant (a constant without a name is a value in an expression); a class is read through its members, an enumeration holds no function type, another type entry is no declaration; a label, a namespace, a file-scope `asm` and a macro have no type; a template of a verified file is refused before this walk (M5) and a protected file's is no header's; any other kind, and a type kind that `signatures` does not name, is an internal error. An entity stands in a user header by a `position.seq` of one of its declarations (`header_position`); **A parameter is read with its function's types and judged by that function's position** (an unnamed one has no position: it was refused at line 0 in a file without any header); another entry without a position is judged by the function or class that holds it (`holder_position`), and **one that none holds counts as a header's** (the front end's built-ins, which reach no type of the program). The types that a header's contract text reaches are read as well (`type_held`).
+
+*A second declaration* (Audit H2, B2; Re-read H2-R3, B2; rules (T) and (D)). `same_declarations`, for a function (in C: `same_signature`; in C++ a function with another parameter type is another function or the front end's error) and for a variable (both languages: `same_variable`) that a user header declares, whether or not the primary file declares it: **every declaration of a user header and every declaration of the primary file, and the composite type that the encoder reads** (`r->type`, `v->type`), so that a declaration no list has still shows, against the first user-header declaration in source order. A protected file's declaration is not compared (a call through one is checked by `conversion`). Two user headers that disagree are reported at the primary file's `#include` line that brings in the later one (`include_of`: the file record of the primary file's child whose sequence range holds the declaration; the line before its first one), naming both headers and both types; a declaration of the primary file is reported at its own place, against whichever header declaration differs (so also where one header declares it twice with two types and this file agrees with one of them). A type that the front end did not keep is skipped only where a second entry at the same position has it (the front end writes both for an entity that no file defines), else refused. The comparison is ours (`same_unqualified_type`), not `f_identical_types` on the whole type, which keeps a parameter's own qualifiers in C and sees only compatibility in no case we need: the result and the parameters one by one, after C's adjustment of an array and a function to a pointer (the declared routine type keeps both forms), a parameter's own qualifiers aside at every nesting of function types, typedefs seen through, below that every level with its qualifiers (`TQ_NULLABILITY` apart) and every array bound (a variable length is never the same), and what else makes a function type another one for the front end (prototype, ellipsis, the `this` fields, an exception specification's presence, calling convention, alignment; not an advisory attribute such as `warn_unused_result`); the leaves are `f_identical_types`'s (two enumerations are two types, an enumeration is not its integer type). A variable: the same but for the outermost bound of an array, which the array rule judges (`completed_array`). What the comparison does not see and others do: `noreturn` (the front end keeps it on the composite type only: the function itself is `added_noreturn`'s, a pointer to a function that does not return is refused where it is read), a contract type (the annotation comparisons of record 0046 and `fn_signature_type`, `variable_fn_type`), cerastes's marks (`annotation_mismatch`), an alignment attribute of a typedef (refused by record 0011 item 7). The report names what differs, both types as written and each header's line. Of a function for which it reports, the by-value walk over its types is left out (`differing_`): the other type is this file's, not the header's.
+
+*Noreturn* (record 0076 item 27; Re-read H2-R, R2). `added_noreturn`: for a function that a user header declares, with a contract or without, whose composite type does not return, some declaration outside the primary file and the protected ones says so (`noreturn_writings`: the element position `epk_noreturn` of `_Noreturn`, an `ak_noreturn` attribute), else the primary file's writing is refused (the definition's too); a form that leaves no trace on a declaration is refused at the primary file's declaration. A writing in a protected file alone is accepted (a file that opens other files: item 29). For this rule a position that is not known counts as the primary file's (record 0076, "Carriers"): the front end's built-ins that do not return have none.
+
+*Which text is the header's.* A function's annotation counts by the file of its `position.seq` (a header's macro that the primary file writes on its own function is the primary file's own contract); an atom's argument counts by either position (above), and where the text at fault is a header macro's and the invocation is the primary file's, the report names the macro (`header_macro`: the macro whose replacement range holds the `orig_seq` position, from the invocation records; only the message depends on it). The reports are `report_text_at`'s: the tag `unsupported_annotation` without its template.
+
 ### `const` objects (record 0078 items 1 and 2, S15 session 1: the encoder's side, as built; `encode.cpp`)
 
 A `const` or `constexpr` local, or a parameter's copy, that is a cell is **frozen** (`Var::frozen`, `Function::mark_frozen`): the lowering holds its cells at
 `write / 2` from the end of its initialization (`Stmt::freezes`, `Builder::with_freezes`).  The encoder's part is to mark every such cell and to name the
 statement; the permission rows are the lowering's (record 0078 item 2: an `exhale` for a scalar leaf, the method `fz_arr_T` for an array leaf).
 
-- **Which locals** (`declaration()`): a cell (address taken in code, a structure, an array) that `is_const_object` or `is_const_array_object` names.  An
+- **Which locals** (`declaration()`): a cell (address taken in code, a structure, an array) that `is_const_object` or `is_const_array_any_depth` names.  An
   address taken only in a contract or a `check` does not flag the variable (no cell), so such a `&k` stays refused as before.
 - **Which parameters** (the signature's reader, `function_of`): the copy of a parameter whose definition's own variable is `const`, when the copy is a cell
   (a by-value structure, or address-taken).  Not a `pure` function or a lemma, whose parameters are no cells.
@@ -3155,5 +3236,136 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   pointee's `const`; `volatile` and a row of `const` elements keep their refusals (`pointee_volatile_or_const_row`).  `ref_to_uninit` and `must_init` over
   `const` stay refused (`pointee_qualified`, `read_marker`).  Every write through such a pointer meets the store's `permission` row, which no `const` object
   passes.
-- **Not built** (M8 or a later part of S15): a `const` structure result, `const` compound literals, `const` rows and matrices, every `const` object of
-  static storage that would need a cell (the gates of record 0075 item 11 and 0041 item 2 stand).
+- **Not built** (M8 or a later part of S15): a `const` structure result, `const` compound literals, every `const` object of static storage that would need a
+  cell (the gates of record 0075 item 11 and 0041 item 2 stand).
+
+### `const` scalars and function pointers of static storage (record 0078 item 4, S15 session 2 Part G1: the encoder's side, as built; `encode.cpp`)
+
+- **A named constant keeps its folded uses.** Only where EDG sets `address_taken` (table T-A: an address in code or in a static initializer; not in
+  `requires`, `ensures`, `check`, a loop invariant, `sizeof`, `_Generic`, `decltype`; an unapplied `pure` body's `&K` does set it) may the constant also be a
+  read-only block of one cell.  The block is made **at the first `&K` a registered site reads** (`const_cell`, through `make_global`: its refusals of a
+  weak, a `thread_local`, a member and a system-declared object stand), not from the flag: a unit that names `&K` only where no block is read (an unapplied
+  specification function, `tests/memory/static_local_ext_pure_constant_local.cpp`) keeps its program.  `const_cells_` holds what a block would get (the
+  named constant's value and initializer, the owning function), `Global::init_kind` is `Value`; the block is in `const_blocks_`, never in `gmap_`, so
+  every reader that folds the constant is unchanged.  It is never made unknown.
+- **A `static const` scalar local** (`static_const_scalar_local`) is a named constant of its function (`add_local_const`: the initializer is checked as 0017
+  item 4 checks a local constant) and, with `address_taken`, a block owned by the function.  Read only for `tk_integer` (with `bool`, enumerations,
+  characters), a constant initializer (C: none is zero), no `volatile`/`_Atomic`, no name of a local, in an ordinary function; every other form keeps the
+  refusal of record 0041 item 2.
+- **A `const` function pointer of static storage** (`const_fn_object_listed`: a function pointer itself, const-qualified or `constexpr`, constant
+  initializer, not weak, `thread_local`, member or template) is a read-only block in `gmap_`, read with the other function-pointer globals.  The front end
+  folds some of its uses in C (`none == NULL`): a folded read yields the block's initial value (`global_read` under `const_depth`), no holder.
+- **The places of `&K`** (`register_ro_address` / `register_const_cell_address`, keyed as record 0075 item 11 (c)'s): a call argument of pointer type, the
+  initial or assigned value of a pointer local (not of a parameter's copy, an `owning` one, or one whose address is taken), a read through it (`*&K`) and a
+  null test (`&K == NULL`).  Every other place (`address_of`, `address_target`, a specification function's mention) refuses with the old words; `owns` of
+  the address in a callee's contract is `check_program`'s refusal of a lend to an owner.
+- **A specification function** that names `&K` of a constant that is a block is refused (`reject_mentions_in_spec_bodies`, after every body); where no
+  code reads the address there is no block, and it is accepted as before.
+- **Question 841** is unchanged for a named constant, address taken or not: a use by value is a literal of the header's own text and names no object,
+  so the exemption stands.  A use of the object in a contract (`&K`, `*&K`) never reaches that test: `address_of` registers no contract site and refuses
+  it first.
+- **Not built:** `K *const *` of static storage and a pointer to a `const` function pointer whose address is taken (`fn_type_of`, as before), `const` pointers
+  to objects (Part P), atoms on a block of one cell (M8).
+
+### `const` structures of static storage (record 0078 item 5, S15 session 2 Part G2: the encoder's side, as built; `encode.cpp`)
+
+- **The gate** (`const_struct_listed`, by positive identification): a plain `const` object (`plain_const_object`: const or `constexpr`, not weak,
+  `thread_local`, member or template) of a structure type, not `volatile`/`_Atomic`, with a braced constant initializer (no compound literal, no
+  parentheses) or none in C at internal linkage or in a `static` local (zeros), whose VIR structure holds no list and whose leaves are all built
+  (`const_static_struct_reason`: at least one member; `const_struct_reason`'s leaves less an array of function pointers).  Any other is refused at the
+  declaration with `const_struct_refusal`'s text (the member by name and shape, else the object or its initializer; `unsupported_declaration`, "M8,
+  decision 0078 item 5"; a `static` local of a specification function keeps the text of record 0041 item 2).  A `const` or `volatile` member is
+  refused by the structure's reader before.
+  A leaf's initial value that the initializer reader refuses (the address of a `const` object, a literal's) is now refused with that reader's text.
+- **The block** is a struct global (`make_global`, in `gmap_`) with `read_only` set once; `read_struct_global_init` reads the leaves, every value known
+  whatever the linkage.  Where another unit can name the object (C++ external linkage) the targets of its pointer leaves are unknown
+  (`exposed_read_only_`, seeded into `spread_unknown_globals`): a dynamic initializer elsewhere may write through them before `main`.
+- **The places of an address** (`ro_struct_of_address`: `&g`, `&g.x`, `&g.in.y`, `&g.a[i]`, the decay `g.a`): the sites of record 0075 item 11 (c) (call
+  argument, pointer local's value), a read through it (`*&g.x`, `(&g)->x`, `*g.a`) and a null test.  Every address built for another node is refused on
+  its result (`ro_struct_address_ok`: a chain of member and element steps over the block, `address_of` and `member_array_decay`); arithmetic is refused
+  (`pointer_offset`).  A read by name, a copy and a by-value argument or return build no address.
+- **Atoms** on the structure or a part of it, and `old` of any read of it, are refused by the encoder (`no_read_only_struct_atom`,
+  `no_old_read_only_struct`); a `pure` argument, a quantifier, a measure, a bodiless contract, `main`'s and a specification function by the existing
+  readers (`check_program`, `contract_names_no_read_only`, `spec_scan_expr`).
+- **Folded member reads** (the front end folds a read of a `const` structure's member, `g.x` and `g.a[1]`, where it can; C++ `constexpr`, and C inside
+  comparisons): the leaf's value (`folded_const_member`, `folded_const_member_element`, from `Global::leaves`), no memory read and no holder; refused
+  before the initializer is read (a structure that holds a function pointer: in a contract).  The front end folds the decay of a `const` member array to
+  an address constant: `ro_element_base` reads it as the decay.
+- **At namespace scope (C++)** the structures' initializers are read after every global exists (`resolve_global_inits`), so a constant expression there
+  (`static_assert(P.x == 3)`, `constexpr int n = P.x;`, an enumerator; a bound over a member is refused by the closed list of record 0020's amendment) reads the initializer of the structure it names first
+  (`read_struct_init_early`; `resolve_global_inits` skips it).  Not where the structure holds a function pointer (its names are functions, which do not
+  exist yet), nor where a pointer member names a variable that has no block yet: such a use stays refused "before its initializer is read".
+- **A function pointer member.** The front end folds `T.f` (a dot chain over a `const` structure of static storage; C++: of a `constexpr` one) to the
+  function's address or a null constant.  `fn_source` keeps the written read (`FnSource::member`), and code (not a contract, a `pure` function, a
+  quantifier, a `static_assert` or a `case` value) reads it from the block, as a `const` (not `constexpr`) structure's member is read in C++:
+  `expr_node`, `is_fn_untyped` (the read has its type) and, for an automatic object's initializer, `automatic_fn_initial`.  The conversion site is the
+  read's (record 0076 item 4: another function type is refused).  A global's or `static` object's initializer is not one of these and keeps its refusal.
+- **Question 841:** a member of integer type read by value (`read_member_name`: not `bool`, not an enumeration) is a use like an element of a `const`
+  array of integers: the same in every file unless the contract is not the primary file's and the constant is.
+- **Not built** (M8): a matrix member, an array member of structures, `bool`, enumerations, pointers or function pointers; an initializer by a string
+  for a `char` array member (decision 0063 item 6, as a mutable global's); `&g.x` in an expression the front end folded (`g.to == &cell`, as `&m.x !=
+  0` of a mutable global).  Listed limits, each refused: a `static_assert` at namespace scope over a member of a structure that holds a function
+  pointer; a namespace-scope constant expression over a structure whose pointer member names a variable defined below it; `1 ? T.f : inc` over a folded
+  member (C, and C++ `constexpr`); `struct T { int a[P.x]; };` at namespace scope; `if (T.f)` and `!T.f` over a `constexpr` structure (C++: a function pointer converted to `bool`, as a `constexpr`
+  function pointer is).
+
+### `const` arrays of every shape and `sizeof` of a string (record 0078 items 7 and 8, S15 session 3, Parts A and Z: the encoder's side, as built; `encode.cpp`)
+
+- **The any-depth predicate** (`is_const_array_any_depth`: `f_get_type_qualifiers(v->type, FALSE)` walks typerefs and every array level; or `constexpr`)
+  decides every place that may write: the mutable test of the globals' reader, `static_local_decl`'s `const_obj`, `frozen` of a local, `const_array_gate`.
+  `is_const_array_object` keeps its one-level test; `bound_constexpr_array` is its only caller (an array bound reads an element of a one-dimensional integer
+  array only: record 0020).
+- **The gate** (`const_array_accepted`, by positive identification, the three sites): `const_array_shape` (one dimension of `bool`, integers, characters,
+  enumerations or pointers, or of structures, or rows of such cells; three dimensions are `cube`, everything else `other`), no `volatile`/`_Atomic` level,
+  a pointer array's initializer only null constants and addresses of variables (`pointer_cells_only`: a string table keeps its refusal), and at static
+  storage an initializer, or none in C at internal linkage (zeros).  A file-scope array of an accepted shape with external linkage and no initializer (not
+  one dimension of integers, characters or function pointers, which keep their text) says that the initializer is missing.  Anything else: the refusal it had (`const_array_gate` where the one-level test sees
+  the `const`; else `array_vtype`, `const_ok` false, at the level that names it).  After the VIR type is read, `const_array_element_reason` holds an element
+  structure to item 5's leaves and one-dimensional array members (`const_element_struct_reason`: no array of structures, rows or function pointers).
+  `array_vtype`'s `const_ok` now passes down to the rows.  A type with no object behind it (`array_type_reason`: typedef, `typeof`, `sizeof`) accepts a
+  `const` array of an accepted shape; the object is decided at its declaration.
+- **Static storage** is the mutable reader's `Global` with `read_only` set (the same `elems`, `rest`, `leaves`): `array_values_read` ends every array
+  reader (values always known; an exposed block's pointer targets are unknown; `read_only_ready_`).  A block with a data pointer cell is read with the
+  other globals (`pending_globals_`), one with a function-pointer cell with the function-pointer globals.
+- **`const` structures** (locals, parameter copies, static storage): `const_struct_reason` adds `bool`, enumeration and pointer array members, rows of
+  cells (no function pointers) and arrays of element structures; an array member of function pointers stays refused at static storage (item 5).
+- **Addresses.** `ro_root_of_address` walks `&P` or a decay of a member or a row by dot and index steps to a read-only block; `ro_struct_of_address` is
+  its structure case, `ro_new_array_of_address` its case for an array of a new shape (`new_ro_shape`: not one dimension of integers, characters or function
+  pointers, whose readers are unchanged).  The sites are the closed list of item 5 (`register_ro_address`; `register_ro_read_through` for `*`, `->`);
+  a null test registers no element address.  Every built address is checked on its root (`ro_struct_address_ok`: member, element and row decays; a row
+  decay in `row_decay`).  `ro_element_base` reads a folded member or row decay as its written tree.
+- **Folded reads** (`folded_const_path`): an element, row cell or member chain over a new-shape array, or over a structure with a matrix, a member array of
+  structures or a `bool`/pointer array, at literal indexes: the value of the block's cell (`ro_leaf_value`), never the constant's; refused before the
+  initializer is read.  A folded callback from such a read is the cell too (`folded_fn_cell`).  Every cell was read by `read_array_element`, which calls
+  `kept_constant` first (record 0020).
+- **Question 841:** `array_of_integers` (the header exemption) is one dimension of integers or characters only: an element or member of any new shape is
+  a private name in a header's contract, as a static structure's array member is.
+- **A `const` row parameter** (`row_pointer_vtype`): the `const` of a row of cells is dropped, as a scalar pointee's is (`row_of_cells`);
+  `pointees_differ_only_in_const` compares two rows of one bound too, so `is_const_only_pointer_cast` takes a row cast; `conversion` reads such a cast in a
+  row argument as its operand (in C the front end makes a mutable matrix for a `const` row parameter an error, record 0032 item 3: the written cast).
+- **`sizeof` of a string literal** (`sizeof_literal_ok`): the literal stands directly under `sizeof` and passes `literal_is_program_text`, or it is
+  `(MSG)`, the parentheses around one object-like macro of the program (`parenthesized_macro_is_literal`: the invocation at the name's position, then
+  `macro_body_is_literals`).
+- **A pointer cell's constant is judged by how it was written** (question 2018).  A reader of a pointer cell takes the front end's constant (a folded 0 for
+  null; an address it picked), and `(int*)(sizeof(std::string) - 24)` or `sizeof(std::string) == 24 ? &g : &h` need not give another compiler's value.  For the
+  cells of an object that item 7 newly accepts (`has_new_pointer_cells`: a `const` array but a one-dimensional table of function pointers written with an
+  array declarator, and a `const` structure with a member that session 2 refused; the flag `new_pointer_cells_`, set for each object's own initializer,
+  static and automatic) a null is taken only when `null_as_written` accepts it (the literal `0` or `nullptr` through casts, `P()`, no expression, or a `const`
+  pointer object so written) and an address of a variable only when `address_as_written` does (`&v` or the decay of `v`, through casts, `v` the constant's own
+  variable) and the constant keeps an expression (`picked_address`: a written address keeps it; il-evidence part A).  Both functions are shared with record
+  0084 C1 (a).  A zero without an expression is judged by `kept_constant`, which every reader calls first.  A function pointer's value is judged by `fn_source`
+  as before (a name, `&f`, an element of a table), its null as above.  Integer, `bool` and enumeration cells need no rule: their readers encode the written
+  expression (`constant_initializer`).  An object the base accepted (a mutable array, a scalar leaf of a `const` structure, a table of function pointers) keeps
+  what it did.  Refused at the element, `unsupported_expression`.
+**Limits** (fail closed, M8), each with its text:
+
+- A comparison of a `const` pointer cell with an address that the C front end folds (`q[0] == &x`, a callback cell apart): "a comparison of a pointer cell of a
+  `const` object with an address ...: read the cell into a local first" (`comparison`, `const_pointer_cell_read`).
+- In C, an element with an array member copied into a new variable by a literal index in its initializer (`struct S c = T[1];`), which the front end folds to
+  a list without the array's braces: "declare the variable first and assign it" (`struct_initializer`).  The assignment `c = T[1];` is read.
+- A C++ constant expression at namespace scope over an array that holds a pointer (such an array is read after every global): "use the expression in a
+  function body" (`folded_const_path`).
+- `static_assert(sizeof("abc") == 4)`: "write the size, or take the `sizeof` in a function body or an array bound" (record 0024 item 6 keeps the static
+  assertion's own reader).
+- An element of an automatic `constexpr` array as an array bound, and a member of an element in a constant context there: today's refusals.
+- A local variable that is a pointer to a row (`const int (*p)[3] = C;`), as a mutable one: pass the row pointer to a parameter.

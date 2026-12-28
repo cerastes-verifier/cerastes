@@ -1,0 +1,192 @@
+34	not.wellformed	internal	unheld.c	20	6	internal check: well-formedness of the contract of `f`
+35	not.wellformed	internal	unheld.c	20	6	internal check: well-formedness of the contract of `f`
+36	not.wellformed	internal	unheld.c	20	6	internal check: well-formedness of the contract of `f`
+37	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+38	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+39	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+40	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+41	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+42	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+43	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+44	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+45	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+46	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+47	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+48	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+49	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+50	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+51	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+52	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+53	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+54	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+55	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+56	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+57	not.wellformed	internal	unheld.c	21	5	internal check: well-formedness of the contract of `f`
+66	assert.failed	null-dereference	unheld.c	24	9	adds to `p`, which may be null
+67	assert.failed	lifetime	unheld.c	24	9	uses `p` after the object it points to may have ended
+68	assert.failed	out-of-bounds	unheld.c	24	9	forms `p + 1` before the start or beyond one past the end of the object `p` points into
+69	assert.failed	lifetime	unheld.c	24	9	uses `p + 1` after the object it points to may have ended
+71	assert.failed	permission	unheld.c	25	57	in `used_ok`: this loop invariant reads `p[k].used`, which this loop does not hold	unheld.c:12:this is the operation in `used_ok`
+72	assert.failed	permission	unheld.c	25	57	in `used_ok`: this loop invariant reads `p[k].v`, which this loop does not hold	unheld.c:12:this is the operation in `used_ok`
+74	invariant.not.established	internal	unheld.c	27	3	internal check: automatic range invariant of `i`
+74	invariant.not.preserved	internal	unheld.c	27	3	internal check: automatic range invariant of `i`
+75	invariant.not.established	invariant-entry	unheld.c	25	3	this loop invariant may not hold on entry
+75	invariant.not.preserved	invariant-preserved	unheld.c	25	3	this loop invariant may not be preserved by an iteration
+76	invariant.not.established	uninitialized	unheld.c	25	57	in `used_ok`: this loop invariant reads `p[k].used` before it is given a value	unheld.c:12:this is the operation in `used_ok`
+76	invariant.not.preserved	uninitialized	unheld.c	25	57	in `used_ok`: this loop invariant reads `p[k].used` before it is given a value	unheld.c:12:this is the operation in `used_ok`
+77	invariant.not.established	uninitialized	unheld.c	25	57	in `used_ok`: this loop invariant reads `p[k].v` before it is given a value	unheld.c:12:this is the operation in `used_ok`
+77	invariant.not.preserved	uninitialized	unheld.c	25	57	in `used_ok`: this loop invariant reads `p[k].v` before it is given a value	unheld.c:12:this is the operation in `used_ok`
+78	invariant.not.established	invariant-entry	unheld.c	25	3	this loop invariant may not hold on entry
+78	invariant.not.preserved	invariant-preserved	unheld.c	25	3	this loop invariant may not be preserved by an iteration
+79	invariant.not.established	overflow	unheld.c	26	24	signed `int` subtraction may overflow
+79	invariant.not.preserved	overflow	unheld.c	26	24	signed `int` subtraction may overflow
+80	termination.failed	termination	unheld.c	26	3	the measure of this loop may not decrease, or may not be bounded below by zero
+82	assert.failed	overflow	unheld.c	28	11	signed `int` addition may overflow
+84	assert.failed	permission	unheld.c	25	57	in `used_ok`: this loop invariant reads `p[k].used`, which this loop does not hold	unheld.c:12:this is the operation in `used_ok`
+85	assert.failed	permission	unheld.c	25	57	in `used_ok`: this loop invariant reads `p[k].v`, which this loop does not hold	unheld.c:12:this is the operation in `used_ok`
+92	not.wellformed	internal	unheld.c	32	6	internal check: well-formedness of the contract of `g`
+93	not.wellformed	internal	unheld.c	32	6	internal check: well-formedness of the contract of `g`
+94	not.wellformed	internal	unheld.c	32	6	internal check: well-formedness of the contract of `g`
+95	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+96	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+97	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+98	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+99	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+100	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+101	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+102	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+103	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+104	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+105	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+106	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+107	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+108	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+109	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+110	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+111	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+112	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+113	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+114	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+115	not.wellformed	internal	unheld.c	33	5	internal check: well-formedness of the contract of `g`
+116	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+116	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+117	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+117	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+118	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+118	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+119	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+119	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+120	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+120	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+121	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+121	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+122	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+122	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+123	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+123	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+124	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+124	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+125	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+125	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+126	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+126	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+127	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+127	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+128	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+128	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+129	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+129	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+130	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+130	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+131	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+131	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+132	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+132	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+133	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+133	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+134	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+134	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+135	not.wellformed	internal	unheld.c	34	5	internal check: well-formedness of the contract of `g`
+135	postcondition.violated	internal	unheld.c	34	5	internal check: Silicon's own check of the postcondition of `g`
+147	assert.failed[insufficient.permission]	permission	unheld.c	39	3	this loop begins without the permission to the member `used` of every element of `p[0..n)`
+148	assert.failed[insufficient.permission]	permission	unheld.c	39	3	this loop begins without the permission to the member `used` of every element of `p[0..n)`
+149	assert.failed[insufficient.permission]	permission	unheld.c	39	3	this loop begins without the permission to the member `v` of every element of `p[0..n)`
+150	assert.failed[insufficient.permission]	permission	unheld.c	39	3	this loop begins without the permission to the member `v` of every element of `p[0..n)`
+151	assert.failed[insufficient.permission]	permission	unheld.c	39	3	this loop begins without the permission to the member `next` of every element of `p[0..n)`
+152	assert.failed[insufficient.permission]	permission	unheld.c	39	3	this loop begins without the permission to the member `next` of every element of `p[0..n)`
+153	assert.failed	permission	unheld.c	37	57	in `has_next`: this loop invariant reads `p[k].next`, which this loop does not hold	unheld.c:17:this is the operation in `has_next`
+156	invariant.not.established	internal	unheld.c	39	3	internal check: automatic range invariant of `i`
+156	invariant.not.preserved	internal	unheld.c	39	3	internal check: automatic range invariant of `i`
+157	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+169	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+169	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.established	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.preserved	internal	unheld.c	39	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.established	invariant-entry	unheld.c	37	3	this loop invariant may not hold on entry
+171	invariant.not.preserved	invariant-preserved	unheld.c	37	3	this loop invariant may not be preserved by an iteration
+172	invariant.not.established	uninitialized	unheld.c	37	57	in `has_next`: this loop invariant reads `p[k].next` before it is given a value	unheld.c:17:this is the operation in `has_next`
+172	invariant.not.preserved	uninitialized	unheld.c	37	57	in `has_next`: this loop invariant reads `p[k].next` before it is given a value	unheld.c:17:this is the operation in `has_next`
+173	invariant.not.established	invariant-entry	unheld.c	37	3	this loop invariant may not hold on entry
+173	invariant.not.preserved	invariant-preserved	unheld.c	37	3	this loop invariant may not be preserved by an iteration
+174	invariant.not.established	overflow	unheld.c	38	24	signed `int` subtraction may overflow
+174	invariant.not.preserved	overflow	unheld.c	38	24	signed `int` subtraction may overflow
+175	termination.failed	termination	unheld.c	38	3	the measure of this loop may not decrease, or may not be bounded below by zero
+177	assert.failed	null-dereference	unheld.c	40	15	dereferences `p`, which may be null
+178	assert.failed	lifetime	unheld.c	40	15	uses `p` after the object it points to may have ended
+179	assert.failed	out-of-bounds	unheld.c	40	15	writes `p[i]` outside the object `p` points into
+180	assert.failed	null-dereference	unheld.c	40	19	forms `&p[i]`, but `p` may be null
+181	assert.failed	lifetime	unheld.c	40	19	uses `p` after the object it points to may have ended
+182	assert.failed	out-of-bounds	unheld.c	40	22	forms `&p[i]`, whose index may be outside the object `p` points into
+184	assert.failed	permission	unheld.c	40	15	writes `p[i].next` without owning it: the object it points to may have ended
+187	assert.failed	overflow	unheld.c	41	11	signed `int` addition may overflow
+189	assert.failed	permission	unheld.c	42	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
+190	assert.failed[insufficient.permission]	permission	unheld.c	42	3	an iteration of this loop ends without the permission to the member `used` of every element of `p[0..n)` that it began with
+191	assert.failed[insufficient.permission]	permission	unheld.c	42	3	an iteration of this loop ends without the permission to the member `used` of every element of `p[0..n)` that it began with
+192	assert.failed[insufficient.permission]	permission	unheld.c	42	3	an iteration of this loop ends without the permission to the member `v` of every element of `p[0..n)` that it began with
+193	assert.failed[insufficient.permission]	permission	unheld.c	42	3	an iteration of this loop ends without the permission to the member `v` of every element of `p[0..n)` that it began with
+194	assert.failed[insufficient.permission]	permission	unheld.c	42	3	an iteration of this loop ends without the permission to the member `next` of every element of `p[0..n)` that it began with
+195	assert.failed[insufficient.permission]	permission	unheld.c	42	3	an iteration of this loop ends without the permission to the member `next` of every element of `p[0..n)` that it began with
+196	assert.failed	permission	unheld.c	37	57	in `has_next`: this loop invariant reads `p[k].next`, which this loop does not hold	unheld.c:17:this is the operation in `has_next`
+198	assert.failed[insufficient.permission]	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+199	assert.failed[insufficient.permission]	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+200	assert.failed[insufficient.permission]	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+201	assert.failed[insufficient.permission]	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+202	assert.failed[insufficient.permission]	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+203	assert.failed[insufficient.permission]	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+204	assert.failed	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+205	assert.failed	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+206	assert.failed	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+207	assert.failed	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+208	assert.failed	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+209	assert.failed	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+210	assert.failed	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+211	assert.failed	permission	unheld.c	43	1	returns without owning `p[0..n)`, which its contract promises	unheld.c:34:this is the postcondition
+217	not.wellformed	internal	unheld.c	20	6	internal check: well-formedness of the contract of `f (well-formedness)`
+218	not.wellformed	internal	unheld.c	20	6	internal check: well-formedness of the contract of `f (well-formedness)`
+219	not.wellformed	internal	unheld.c	20	6	internal check: well-formedness of the contract of `f (well-formedness)`
+227	not.wellformed	internal	unheld.c	32	6	internal check: well-formedness of the contract of `g (well-formedness)`
+228	not.wellformed	internal	unheld.c	32	6	internal check: well-formedness of the contract of `g (well-formedness)`
+229	not.wellformed	internal	unheld.c	32	6	internal check: well-formedness of the contract of `g (well-formedness)`

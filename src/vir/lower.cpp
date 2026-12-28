@@ -751,6 +751,8 @@ struct OblCore
     // ghost application that is its trigger.
     int fq_class {-1};
     E fq_trigger;
+    // Record 0082 item 3: in a loop invariant or a `check`, the leaf of that class whose read the obligation is (-1: a scalar element's, or no one leaf's)
+    int fq_leaf {-1};
 };
 template <class S>
 struct BasicObl : OblCore
@@ -1161,8 +1163,9 @@ private:
     {
         Type element;
         bool zero {false};
-        bool copy {false};   // `copy_arr_<t>`, the trusted copy of decision 0063 item 13
-        bool freeze {false}; // `fz_arr_<t>`, the freeze of record 0078 item 2: the one of these methods that has a body
+        bool copy {false}; // `copy_arr_<t>`, the trusted copy of decision 0063 item 13
+        // `fz_arr_<t>`, the freeze of record 0078 item 2, or `fz_sarr_<E>` for rows and structures: the ones of these methods that have a body
+        bool freeze {false};
     };
     // The trusted allocation of each cell type used (decision 0032 item 4; 0028 item 17), before every other method: a fresh one-slot block, its
     // cell uninitialized (full permission to the value and the flag, the flag false), and its liveness cell with `lvloc(b) == loc(b, -2)`.
@@ -1179,8 +1182,18 @@ private:
             }
             if (const auto aa {array_alloc_.find(suffix)}; aa != array_alloc_.end())
             {
-                methods.push_back(aa->second.freeze ? array_freeze_method(aa->second.element, at)
-                                                    : array_alloc_method(aa->second, at));
+                if (!aa->second.freeze)
+                {
+                    methods.push_back(array_alloc_method(aa->second, at));
+                }
+                else if (aa->second.element.is_struct() || aa->second.element.is_array())
+                {
+                    methods.push_back(agg_freeze_method(aa->second.element, at));
+                }
+                else
+                {
+                    methods.push_back(array_freeze_method(aa->second.element, at));
+                }
                 continue;
             }
             const Type& t {cell_type_of_.at(suffix)};
@@ -1675,6 +1688,110 @@ private:
         return m;
     }
 
+    // `fz_sarr_<E>(r, n)`, the freeze of an array of `n` ROWS of cells or of `n` STRUCTURES (record 0078 item 2): for every cell leaf of `E`, in the order in which `E`'s allocation lists them,
+    // the six clauses of `fz_arr_<t>` over the leaf's cells of every element (a row and an array member have a second binder): all `requires`, then the halves, then the values.  It HAS A BODY
+    // (empty), so nothing about it is trusted.  The leaf list here is the method's own; an exit of such an array names its leaves itself
+    low::LMethod agg_freeze_method(const Type& element, const SrcLoc& at)
+    {
+        using low::BinOp;
+        const E r {low::var("r")};
+        const E n {low::var("n")};
+        const E k {low::var("k")};
+        const E j {low::var("j")};
+        std::vector<ElemLeaf> leaves;
+        std::string sfx;
+        if (element.is_struct() && element.struct_type != nullptr)
+        {
+            sfx = struct_suffix(*element.struct_type);
+            for (const ElemEntry& en : elem_leaves_deep(element))
+            {
+                if (en.is_mat)
+                {
+                    internal_error(
+                        at,
+                        "the freeze of an array of structures with a matrix member reached lowering (record 0078 item 2)");
+                    continue;
+                }
+                leaves.push_back(en.leaf);
+            }
+        }
+        else
+        {
+            sfx = row_suffix(element);
+            leaves.push_back(row_leaf(element));
+        }
+        auto clause = [&](E expr, bool requires_line)
+        {
+            low::LClause c;
+            c.expr = std::move(expr);
+            for (const char* id : {"not.wellformed", "postcondition.violated"})
+            {
+                if (requires_line && std::string(id) != "not.wellformed")
+                {
+                    continue;
+                }
+                low::Meta m;
+                m.category = "internal";
+                m.loc = at;
+                m.message = std::string("internal check: ") +
+                            (std::string(id) == "not.wellformed" ? "well-formedness of" : "Silicon's own check of") +
+                            " the contract of the method that ends the initialization of a `const` array of `" +
+                            element.str() + "`";
+                c.checks.push_back(low::Check {id, std::move(m)});
+            }
+            return c;
+        };
+        const E in {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), k), low::bin(BinOp::Lt, k, n))};
+        auto over = [&](const ElemLeaf& l, const E& recv, E body)
+        {
+            if (l.count == 0U)
+            {
+                return low::forall_("k", {recv}, low::bin(BinOp::Implies, in, std::move(body)));
+            }
+            const E in_j {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), j),
+                                   low::bin(BinOp::Lt, j, low::int_lit(std::to_string(l.count))))};
+            return low::forall_({low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}}, {{recv}},
+                                low::bin(BinOp::Implies, low::bin(BinOp::And, in, in_j), std::move(body)));
+        };
+        low::LMethod m;
+        m.name = "fz_sarr_" + sfx;
+        m.formals.push_back(low::LVar {"r", low::LType::Ref});
+        m.formals.push_back(low::LVar {"n", low::LType::Int});
+        for (const ElemLeaf& l : leaves)
+        {
+            const E recv {leaf_cell(r, k, l, j)};
+            const std::string lsfx {use_cell_type(l.type)};
+            for (const char* f : {"v_", "d_"})
+            {
+                m.requires_.push_back(clause(over(l, recv, low::acc(recv, f + lsfx)), true));
+            }
+        }
+        for (const ElemLeaf& l : leaves)
+        {
+            const E recv {leaf_cell(r, k, l, j)};
+            const std::string lsfx {use_cell_type(l.type)};
+            for (const char* f : {"v_", "d_"})
+            {
+                m.ensures_.push_back(clause(over(l, recv, low::acc(recv, f + lsfx, const_share())), false));
+            }
+        }
+        for (const ElemLeaf& l : leaves)
+        {
+            const E recv {leaf_cell(r, k, l, j)};
+            const std::string lsfx {use_cell_type(l.type)};
+            for (const char* f : {"v_", "d_"})
+            {
+                m.ensures_.push_back(
+                    clause(over(l, recv,
+                                low::bin(BinOp::Eq, low::field(recv, f + lsfx), low::old_(low::field(recv, f + lsfx)))),
+                           false));
+            }
+        }
+        // a body with no statement, and an empty `decreases` (not assumed), so that a caller with a measure may call it
+        m.has_body = true;
+        return m;
+    }
+
     // The trusted allocation of an automatic array of `n` elements (decision 0059 item 3), and the trusted fill of its initializer.
     // `alloc_arr_<t>(n)`: a fresh block of `n` slots (`n >= 1`), the liveness cell at slot -2, and for every slot in `[0, n)`, each as its own quantifier over the absolute
     // slot with the trigger `loc(block_of(r), k)`, full permission to the value and the flag, the flag false.
@@ -2098,6 +2215,16 @@ private:
         {
             const E recv {global_ref(g.id)};
             const Type& t {g.type};
+            // Record 0075 item 11 (b), record 0078 item 6: the group of a read-only block of any shape, at `write / 2`, the one builder every holder uses.  Tested FIRST: the structure and
+            // scalar branches below hand out `write`.  A shape the builder does not know is an internal error
+            if (g.read_only)
+            {
+                for (E& row : read_only_group_rows(g))
+                {
+                    m.ensures_.push_back(clause(std::move(row), g.loc, "`" + g.c_name + "`"));
+                }
+                continue;
+            }
             // decision 0044 item 8: one row, a conjunct per leaf (each with its own initial value), then the one
             // liveness cell
             if (t.is_struct())
@@ -2154,15 +2281,6 @@ private:
                                           ArrLeaf {chain_ref(recv, ls[li].path), ls[li].element, ls[li].count,
                                                    ls[li].path, g.c_name + "." + ls[li].text, ls[li].text},
                                           gl, m, clause);
-                }
-                continue;
-            }
-            if (t.is_array() && g.read_only)
-            {
-                // record 0075 item 11 (b): the group of a read-only block, at `write / 2`, the one builder every holder uses
-                for (E& row : read_only_group_rows(g))
-                {
-                    m.ensures_.push_back(clause(std::move(row), g.loc, "`" + g.c_name + "`"));
                 }
                 continue;
             }
@@ -2331,7 +2449,8 @@ private:
     template <class Clause>
     void agg_array_start_rows(const E& blk, const Type& element, unsigned long long count,
                               const std::vector<GlobalLeaf>& elems, ArrayRest rest, const SrcLoc& gloc,
-                              const std::string& what, bool with_liveness, low::LMethod& m, const Clause& clause)
+                              const std::string& what, bool with_liveness, low::LMethod& m, const Clause& clause,
+                              const E& share = nullptr)
     {
         // decision 0064 item 9 (Part E, slice 3c-3): a leaf that is an array member of scalars (`count` cells) has its quantifiers over two bound variables, the cell
         // `loc(member(loc(<blk>, k), m), j)` as the trigger; the values of a listed element's listed cells are one conjunct each, its remaining cells one quantifier over `j`, and the
@@ -2363,8 +2482,8 @@ private:
         {
             const E recv {recv_in(l)};
             const std::string sfx {use_cell_type(l.type)};
-            m.ensures_.push_back(clause(quant(l, 0, low::acc(recv, "v_" + sfx)), gloc, what));
-            m.ensures_.push_back(clause(quant(l, 0, low::acc(recv, "d_" + sfx)), gloc, what));
+            m.ensures_.push_back(clause(quant(l, 0, acc_share(recv, "v_" + sfx, share)), gloc, what));
+            m.ensures_.push_back(clause(quant(l, 0, acc_share(recv, "d_" + sfx, share)), gloc, what));
             m.ensures_.push_back(clause(quant(l, 0, cell_flag(recv, l.type)), gloc, what));
         }
         if (rest == ArrayRest::Unknown)
@@ -2457,7 +2576,7 @@ private:
         }
         if (with_liveness)
         {
-            m.ensures_.push_back(clause(low::acc(low::dom("lvloc", {blk}), "lv"), gloc, what));
+            m.ensures_.push_back(clause(acc_share(low::dom("lvloc", {blk}), "lv", share), gloc, what));
         }
     }
     // The row group of a global or `static` MATRIX of scalars in `program_start` (decision 0064 item 9, Part E slice 3a), each row its own `ensures`, in this order: the two quantified
@@ -2468,7 +2587,8 @@ private:
     template <class Clause>
     void matrix_start_rows(const E& blk, const Type& row, unsigned long long count,
                            const std::vector<GlobalLeaf>& elems, ArrayRest rest, const SrcLoc& gloc,
-                           const std::string& what, bool with_liveness, low::LMethod& m, const Clause& clause)
+                           const std::string& what, bool with_liveness, low::LMethod& m, const Clause& clause,
+                           const E& share = nullptr)
     {
         using low::BinOp;
         const ElemLeaf leaf {row_leaf(row)};
@@ -2487,8 +2607,8 @@ private:
             return low::forall_({low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}}, {{cell}},
                                 low::implies(in, body));
         };
-        m.ensures_.push_back(clause(quant(0, low::acc(cell, "v_" + sfx)), gloc, what));
-        m.ensures_.push_back(clause(quant(0, low::acc(cell, "d_" + sfx)), gloc, what));
+        m.ensures_.push_back(clause(quant(0, acc_share(cell, "v_" + sfx, share)), gloc, what));
+        m.ensures_.push_back(clause(quant(0, acc_share(cell, "d_" + sfx, share)), gloc, what));
         m.ensures_.push_back(clause(quant(0, cell_flag(cell, et)), gloc, what));
         auto value_of = [&](const GlobalLeaf& c) -> E
         {
@@ -2549,7 +2669,7 @@ private:
         }
         if (with_liveness)
         {
-            m.ensures_.push_back(clause(low::acc(low::dom("lvloc", {blk}), "lv"), gloc, what));
+            m.ensures_.push_back(clause(acc_share(low::dom("lvloc", {blk}), "lv", share), gloc, what));
         }
     }
     template <class Clause>
@@ -2769,6 +2889,11 @@ private:
         int nbind_leaf {0};
         // record 0078 item 2: the locals `fz__<n>` the freeze of a structure binds its array members' first slots to (a counter of their own, for the same reason); each assigned once
         int nfreeze {0};
+        // record 0081: the least statements written so far (their locals `lm__<n>`, `lw__<n>` take a counter of their own); whether the function may hold a range unevenly (item 2: its body
+        // calls a function whose contract keeps a share); whether the statement being lowered is inside a kept walk's loop, where the first slot stays (item 3)
+        int nleast {0};
+        bool uneven {false};
+        bool in_walk {false};
         // record 0078 item 2: the slots that `alloc_arr_<t>` was asked for, by local array: a freeze's call names exactly as many
         std::map<const Var*, unsigned long long> alloc_slots;
         // Decision 0019: the locals declared without an initializer (by Var::id) each get a ghost flag `d_<name>`, true exactly
@@ -2853,6 +2978,9 @@ private:
         bool live {true};
         std::vector<int> mpath;
         std::vector<std::pair<Type, E>> slots;
+        // Record 0082 item 4: the structure `lroot` points to, where this place is the cell of an atom of a parameter or a global structure: `mpath` is then the leaf path of the element at `lroot`,
+        // and the place frames a read of that leaf under a quantifier's binder.  Null for every other place, which frames no such read
+        const StructType* elem_st {nullptr};
         // Decision 0047 item 10 (heap places): the object a pointer VARIABLE designates at the loop's entry, through its base `lroot` (the variable, or its entry ghost).
         // The first leaf (`live`) also carries the block's free token: the snapshot `kt` of its permission, guarded by `gt`, and `tptr` is the pointee type.
         bool heap {false};
@@ -2991,6 +3119,12 @@ private:
         // Record 0061 item 9: a read under a quantifier's binder.  `qvars`/`qsets`/`qante` quantify its framing (`guard` is then the quantifier's own, outside the binder); `fq_class` is the read class
         // it belongs to (else -1); `in_fn` names `f`, whose body the read is in (`loc` is then the quantifier's site and `note_loc` the read)
         int fq_class {-1};
+        // Record 0082 item 4: a read of a leaf of an element: the structure, the leaf path, the element's slot `loc(block_of(X), q)` that a place is tested on (`ptr` is the leaf's receiver at it) and
+        // the class's leaf number.  `leaf_st` null: not a leaf read
+        const StructType* leaf_st {nullptr};
+        std::vector<int> leaf;
+        E slot;
+        int fq_leaf {-1};
         std::vector<low::LVar> qvars;
         std::vector<std::vector<E>> qsets;
         E qante;
@@ -3272,7 +3406,8 @@ private:
     }
     // `forall k: Int, j: Int :: { R } (0 <= k && k < hi) && (0 <= j && j < count) ==> acc(R.<field>)` for the row cell `R` (the shape of the S48 (g), (m) and `zero_arr_row` fixtures: one quantifier
     // per field, the receiver as its own trigger)
-    E row_perm(const E& ref, long long lo, unsigned long long hi, unsigned long long count, const std::string& field)
+    E row_perm(const E& ref, long long lo, unsigned long long hi, unsigned long long count, const std::string& field,
+               const E& amount = nullptr)
     {
         const E k {low::var("k")};
         const E j {low::var("j")};
@@ -3283,7 +3418,7 @@ private:
                              low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit("0"), j),
                                       low::bin(low::BinOp::Lt, j, low::int_lit(std::to_string(count)))))};
         return low::forall_({low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}}, {{recv}},
-                            low::bin(low::BinOp::Implies, in, low::acc(recv, field)));
+                            low::bin(low::BinOp::Implies, in, acc_share(recv, field, amount)));
     }
     // The suffix of the trusted array methods of a ROW element: its cell type and every bound (`row_int_3`; a row of rows would spell each bound in order): two row types never share a method
     std::string row_suffix(const Type& row)
@@ -3517,21 +3652,22 @@ private:
     }
     // `forall k: Int :: { R } lo <= k && k < hi ==> acc(R.<field>)` for the leaf's receiver `R`: range_perm's text for a leaf with no member steps
     E leaf_perm(const E& ref, long long lo, unsigned long long hi, const std::vector<int>& path,
-                const std::string& field)
+                const std::string& field, const E& amount = nullptr)
     {
         const E k {low::var("k")};
         const E recv {leaf_slot(ref, k, path)};
         const E in {low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit(std::to_string(lo)), k),
                              low::bin(low::BinOp::Lt, k, low::int_lit(std::to_string(hi))))};
-        return low::forall_("k", {recv}, low::bin(low::BinOp::Implies, in, low::acc(recv, field)));
+        return low::forall_("k", {recv}, low::bin(low::BinOp::Implies, in, acc_share(recv, field, amount)));
     }
     // Decision 0064 item 6 (Part E, slice 3c): the permission quantifier of a leaf of an element structure that may be an array of `count` cells: leaf_perm's text for a cell leaf, row_perm's shape
     // (two bound variables, the cell as the trigger) for an array leaf
-    E elem_leaf_perm(const E& ref, long long lo, unsigned long long hi, const ElemLeaf& l, const std::string& field)
+    E elem_leaf_perm(const E& ref, long long lo, unsigned long long hi, const ElemLeaf& l, const std::string& field,
+                     const E& amount = nullptr)
     {
         if (l.count == 0U)
         {
-            return leaf_perm(ref, lo, hi, l.path, field);
+            return leaf_perm(ref, lo, hi, l.path, field, amount);
         }
         const E k {low::var("k")};
         const E j {low::var("j")};
@@ -3542,7 +3678,7 @@ private:
                              low::bin(low::BinOp::And, low::bin(low::BinOp::Le, low::int_lit("0"), j),
                                       low::bin(low::BinOp::Lt, j, low::int_lit(std::to_string(l.count)))))};
         return low::forall_({low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}}, {{recv}},
-                            low::bin(low::BinOp::Implies, in, low::acc(recv, field)));
+                            low::bin(low::BinOp::Implies, in, acc_share(recv, field, amount)));
     }
     // The suffix of the trusted array methods of `array`'s element: a structure's numbered suffix (`alloc_arr_struct_3_P`), a scalar's cell suffix
     std::string arr_suffix(const Type& array)
@@ -3752,6 +3888,7 @@ private:
         }
         o.seq = full.next_seq++;
         o.fq_class = fq_ != nullptr ? fq_->cur_class : -1;
+        o.fq_leaf = fq_ != nullptr ? fq_->cur_leaf : -1;
         full.obls.push_back(std::move(o));
     }
 
@@ -3959,10 +4096,38 @@ private:
             }
         }
     }
-    // `fz_arr_<t>` for the arrays of `element`s that some freeze gives up (record 0078 item 2; a key of alloc_at_ like the allocations, so that it stands with them); its rows are at its first freeze
+    // The name of the method that freezes an array of `element`s (record 0078 item 2): `fz_arr_<t>` for cells, `fz_sarr_<E>` for rows and structures, `E` as the allocation names it
+    std::string freeze_method_name(const Type& element)
+    {
+        if (element.is_struct() && element.struct_type != nullptr)
+        {
+            return "fz_sarr_" + struct_suffix(*element.struct_type);
+        }
+        return element.is_array() ? "fz_sarr_" + row_suffix(element) : "fz_arr_" + use_cell_type(element);
+    }
+    // The elements that a freeze takes, positively: a cell; a row of cells; a structure whose leaves are all cells or arrays of cells (no matrix member)
+    bool freezable_element(const Type& element)
+    {
+        if (element.is_struct())
+        {
+            if (element.struct_type == nullptr)
+            {
+                return false;
+            }
+            const std::vector<ElemEntry> entries {elem_leaves_deep(element)};
+            return std::none_of(entries.begin(), entries.end(),
+                                [](const ElemEntry& en)
+                                {
+                                    return en.is_mat;
+                                });
+        }
+        return !element.is_array() || is_row(element);
+    }
+    // The freeze method for the arrays of `element`s that some freeze gives up (record 0078 item 2; a key of alloc_at_ like the allocations, so that it stands with them); its rows are at its first
+    // freeze
     void array_freeze_site(const Type& element, const SrcLoc& at)
     {
-        const std::string key {"fz_arr_" + use_cell_type(element)};
+        const std::string key {freeze_method_name(element)};
         array_alloc_[key] = ArrayAlloc {element, false, false, true};
         const auto it {alloc_at_.find(key)};
         const bool earlier {it == alloc_at_.end() || (at.file == it->second.file &&
@@ -6212,9 +6377,10 @@ private:
         const E r {low::var(var_name(x))};
         const E share {const_share()};
         const std::string object {"the `const` object `" + x.name + "`"};
-        std::vector<E> halves;         // one `exhale` for each cell leaf, after every row
-        std::vector<low::LStmt> calls; // one call of `fz_arr_<t>` for each array leaf, after the `exhale`s
-        // the two marked rows over an array of `count` scalars at `block` (a local array, or a structure's array member by its first slot), and the call that gives its halves up
+        std::vector<E> halves; // one `exhale` for each cell leaf, after every row
+        std::vector<low::LStmt>
+            calls; // one call of `fz_arr_<t>` or `fz_sarr_<E>` for each array leaf, after the `exhale`s
+        // the marked rows over every cell of an array of `count` elements at `block` (a local array, or a structure's array member by its first slot), and the call that gives its halves up
         // `allocated`: the slots of the allocation.  A call over fewer would leave the last elements at `write`, which no row of an exit sees
         const auto array_rows = [&](const E& block, const Type& element, unsigned long long count,
                                     unsigned long long allocated, const std::string& of)
@@ -6226,19 +6392,49 @@ private:
                                           "reached lowering (record 0078 item 2)");
                 return;
             }
-            const std::string sfx {use_cell_type(element)};
-            for (const char* f : {"v_", "d_"})
+            const auto held_row = [&](E perm, const char* f)
             {
                 const std::string what {f[0] == 'v' ? "the values" : "the flags"};
-                emit_marked_row(out, range_perm(block, low::int_lit("0"), low::int_lit(std::to_string(count)), f + sfx),
+                emit_marked_row(out, std::move(perm),
                                 meta("internal", x.loc,
                                      "internal check: " + what + " of the elements of " + of +
                                          " are held whole where its initialization ends"));
+            };
+            if (element.is_struct() || element.is_array())
+            {
+                std::vector<ElemLeaf> leaves;
+                if (element.is_struct())
+                {
+                    for (const ElemEntry& en : elem_leaves_deep(element))
+                    {
+                        leaves.push_back(en.leaf);
+                    }
+                }
+                else
+                {
+                    leaves.push_back(row_leaf(element));
+                }
+                for (const ElemLeaf& l : leaves)
+                {
+                    const std::string lsfx {use_cell_type(l.type)};
+                    for (const char* f : {"v_", "d_"})
+                    {
+                        held_row(elem_leaf_perm(block, 0, count, l, f + lsfx), f);
+                    }
+                }
+            }
+            else
+            {
+                const std::string sfx {use_cell_type(element)};
+                for (const char* f : {"v_", "d_"})
+                {
+                    held_row(range_perm(block, low::int_lit("0"), low::int_lit(std::to_string(count)), f + sfx), f);
+                }
             }
             array_freeze_site(element, x.loc);
             low::LStmt c;
             c.kind = low::LStmt::Kind::Call;
-            c.name = "fz_arr_" + sfx;
+            c.name = freeze_method_name(element);
             c.args.push_back(block);
             c.args.push_back(low::int_lit(std::to_string(count)));
             // its `requires` cannot fail behind the two rows
@@ -6258,7 +6454,8 @@ private:
         };
         if (x.type.is_array())
         {
-            if (x.type.element == nullptr || x.type.element->is_struct() || x.type.element->is_array())
+            // record 0078 item 7: no freeze gives up an array of matrices, or of structures with a matrix member (positive: the elements a freeze takes)
+            if (x.type.element == nullptr || !freezable_element(*x.type.element))
             {
                 internal_error(x.loc,
                                "a freeze of '" + x.name +
@@ -6270,12 +6467,24 @@ private:
         }
         else if (x.type.is_struct())
         {
+            // record 0078 item 7: no freeze gives up a three-dimensional member (the guard stands in front of the walk of the leaves)
+            for (const StructLeaf& l : struct_object_leaves(*x.type.struct_type))
+            {
+                if (l.array && l.element.is_array() && !is_row(l.element))
+                {
+                    internal_error(
+                        x.loc,
+                        "a freeze of '" + x.name +
+                            "', which holds an array of structures or of arrays, reached lowering (record 0078 item 2)");
+                    return;
+                }
+            }
             // each array member's first slot is bound to a local first (the rows over an array are over a variable: decision 0063 item 15), before the run of rows
             const std::vector<ArrLeaf> members {leaf_arrays(r, *x.type.struct_type, x.name, false)};
             std::vector<E> firsts;
             for (const ArrLeaf& al : members)
             {
-                if (al.element.is_struct() || is_row(al.element))
+                if (!freezable_element(al.element))
                 {
                     internal_error(
                         x.loc,
@@ -6323,6 +6532,36 @@ private:
         const E first {low::dom("loc", {block_of(block), low::int_lit("0")})};
         emit_assert(
             out, low::bin(low::BinOp::Eq, low::perm_of(first, field), share),
+            meta("internal", at,
+                 "internal check: the elements of `" + name + "` are held at the const share where its lifetime ends"));
+    }
+
+    // Item 2, "What catches a freeze that covers too little": an exit of an array of rows or of structures states that EVERY cell of the leaf `l` (the exit's own leaf list, never the method's) is held
+    // at exactly the share, over all `count` elements
+    void exit_leaf_share_row(std::vector<low::LStmt>& out, const E& ref, unsigned long long count, const ElemLeaf& l,
+                             const std::string& field, const std::string& name, const SrcLoc& at)
+    {
+        using low::BinOp;
+        const E k {low::var("k")};
+        const E j {low::var("j")};
+        const E recv {leaf_cell(ref, k, l, j)};
+        E in {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), k),
+                       low::bin(BinOp::Lt, k, low::int_lit(std::to_string(count))))};
+        const E held {low::bin(BinOp::Eq, low::perm_of(recv, field), const_share())};
+        E row;
+        if (l.count == 0U)
+        {
+            row = low::forall_("k", {recv}, low::bin(BinOp::Implies, in, held));
+        }
+        else
+        {
+            const E in_j {low::bin(BinOp::And, low::bin(BinOp::Le, low::int_lit("0"), j),
+                                   low::bin(BinOp::Lt, j, low::int_lit(std::to_string(l.count))))};
+            row = low::forall_({low::LVar {"k", low::LType::Int}, low::LVar {"j", low::LType::Int}}, {{recv}},
+                               low::bin(BinOp::Implies, low::bin(BinOp::And, in, in_j), held));
+        }
+        emit_assert(
+            out, std::move(row),
             meta("internal", at,
                  "internal check: the elements of `" + name + "` are held at the const share where its lifetime ends"));
     }
@@ -6591,7 +6830,9 @@ private:
     void array_scope_exit(std::vector<low::LStmt>& out, const Var& x, const SrcLoc& at)
     {
         const E r {low::var(var_name(x))};
-        if (frozen_here(&x) && (x.type.element == nullptr || x.type.element->is_struct() || x.type.element->is_array()))
+        // record 0078 item 2: a frozen array's rows and `exhale`s at the const share (null: whole, the text of before)
+        const E share {frozen_here(&x) ? const_share() : nullptr};
+        if (share != nullptr && (x.type.element == nullptr || !freezable_element(*x.type.element)))
         {
             // record 0078 item 2: no freeze of such an array is lowered, so no exit states a share for one
             internal_error(at, "the exit of the frozen array '" + x.name +
@@ -6605,15 +6846,23 @@ private:
             const std::string message {"the address of an element of " + object_phrase(x, x.name) +
                                        " may still be in use when its lifetime ends"};
             std::vector<E> gone;
-            for (const ElemEntry& en : elem_leaves_deep(*x.type.element))
+            const std::vector<ElemEntry> entries {elem_leaves_deep(*x.type.element)};
+            for (const ElemEntry& en : entries)
             {
                 const std::string lsfx {use_cell_type(en.is_mat ? en.mat.mat.type : en.leaf.type)};
                 for (const char* f : {"v_", "d_"})
                 {
                     const E perm {en.is_mat ? elem_mat_perm(r, 0, x.type.count, en.mat, f + lsfx)
-                                            : elem_leaf_perm(r, 0, x.type.count, en.leaf, f + lsfx)};
+                                            : elem_leaf_perm(r, 0, x.type.count, en.leaf, f + lsfx, share)};
                     emit_marked_row(out, perm, meta("lifetime", at, message));
                     gone.push_back(perm);
+                }
+            }
+            if (share != nullptr)
+            {
+                for (const ElemEntry& en : entries)
+                {
+                    exit_leaf_share_row(out, r, x.type.count, en.leaf, "v_" + use_cell_type(en.leaf.type), x.name, at);
                 }
             }
             emit_assert(
@@ -6670,9 +6919,13 @@ private:
             std::vector<E> gone;
             for (const char* f : {"v_", "d_"})
             {
-                const E perm {row_perm(r, 0, x.type.count, leaf.count, f + lsfx)};
+                const E perm {row_perm(r, 0, x.type.count, leaf.count, f + lsfx, share)};
                 emit_marked_row(out, perm, meta("lifetime", at, rmessage));
                 gone.push_back(perm);
+            }
+            if (share != nullptr)
+            {
+                exit_leaf_share_row(out, r, x.type.count, leaf, "v_" + lsfx, x.name, at);
             }
             emit_assert(
                 out, low::bin(low::BinOp::Eq, live_perm(r), low::write_perm()),
@@ -6691,8 +6944,6 @@ private:
         const std::string sfx {element_suffix(x.type)};
         const std::string message {"the address of an element of " + object_phrase(x, x.name) +
                                    " may still be in use when its lifetime ends"};
-        // record 0078 item 2: a frozen array's rows and `exhale`s at the const share (null: whole, the text of before)
-        const E share {frozen_here(&x) ? const_share() : nullptr};
         const E lo {low::int_lit("0")};
         const E hi {low::int_lit(std::to_string(x.type.count))};
         const E value_perm_all {range_perm(r, lo, hi, "v_" + sfx, share)};
@@ -6751,7 +7002,7 @@ private:
                     const E tr {low::var(bt)};
                     const std::string amsg {"the address of an element of " + object_phrase(x, al.text) +
                                             " may still be in use when its lifetime ends"};
-                    if (share != nullptr && (al.element.is_struct() || is_row(al.element)))
+                    if (share != nullptr && !freezable_element(al.element))
                     {
                         internal_error(
                             at, "the exit of the frozen structure '" + x.name +
@@ -6766,9 +7017,13 @@ private:
                         const std::string lsfx {use_cell_type(rl.type)};
                         for (const char* f : {"v_", "d_"})
                         {
-                            const E perm {row_perm(tr, 0, al.count, rl.count, f + lsfx)};
+                            const E perm {row_perm(tr, 0, al.count, rl.count, f + lsfx, share)};
                             emit_marked_row(out, perm, meta("lifetime", at, amsg));
                             gone_arrays.push_back(perm);
+                        }
+                        if (share != nullptr)
+                        {
+                            exit_leaf_share_row(out, tr, al.count, rl, "v_" + lsfx, al.text, at);
                         }
                         continue;
                     }
@@ -6776,14 +7031,22 @@ private:
                     {
                         // decision 0064 items 6 and 10 (Part C2): a member that is an array of structures, per leaf of its element in the allocation's order, the value and the flag
                         // permission as marked rows over the bound local (`lifetime`), each joining the one list of `exhale`s
-                        for (const ElemLeaf& el : elem_leaves_ext(al.element))
+                        const std::vector<ElemLeaf> leaves {elem_leaves_ext(al.element)};
+                        for (const ElemLeaf& el : leaves)
                         {
                             const std::string lsfx {use_cell_type(el.type)};
                             for (const char* f : {"v_", "d_"})
                             {
-                                const E perm {elem_leaf_perm(tr, 0, al.count, el, f + lsfx)};
+                                const E perm {elem_leaf_perm(tr, 0, al.count, el, f + lsfx, share)};
                                 emit_marked_row(out, perm, meta("lifetime", at, amsg));
                                 gone_arrays.push_back(perm);
+                            }
+                        }
+                        if (share != nullptr)
+                        {
+                            for (const ElemLeaf& el : leaves)
+                            {
+                                exit_leaf_share_row(out, tr, al.count, el, "v_" + use_cell_type(el.type), al.text, at);
                             }
                         }
                         continue;
@@ -6968,6 +7231,20 @@ private:
             {}};
     }
 
+    // Record 0078 item 7: a place of a read-only block reached through an element of an array of structures or of rows (`T[i].x`, `T[i].a[j]`, `M[i][j]`, `s.m[i][j]`, `s.v[i].x`, `s.v[i].a[j]`):
+    // member and element steps over the block's own name, outwards from it.  `array` is the array type an element step indexes, `index` its index
+    struct RoStep
+    {
+        const Type* array {nullptr}; // null for a member step
+        const Expr* index {nullptr};
+        int member {0};
+    };
+    struct RoChain
+    {
+        const Global* block {nullptr};
+        std::vector<RoStep> steps;
+        size_t outer {0U}; // the first element step
+    };
     // `*q` in an invariant or a measure: the chain `(q == x_1 && kv_1 > none ? q.v : (q == x_2 && ... : dummy))` over the places of the field.
     // `a[e]` in an invariant or a measure (decision 0059 item 8): the loop carries the array whole (the loop's own `acc` conjuncts come before the user's), so the read needs no
     // framing chain, only the bound: `ite(in bounds, a[e], dummy)`, with `out-of-bounds` and the flag (`uninitialized`, 0038 item 6) as obligation clauses.
@@ -7036,6 +7313,23 @@ private:
                     mblock != nullptr
                         ? low::dom("loc", {mblock, i.e})
                         : low::dom("loc", {block_of(b.e), low::bin(BinOp::Add, low::dom("offset_of", {b.e}), i.e)})};
+                // Record 0078 item 5: an element of an array member of a read-only structure, by name, is carried by the loop's group, as an element of a read-only array is: the named read
+                if (std::vector<int> mpath; read_only_member(ea.a, mpath) != nullptr)
+                {
+                    const Global& k {*read_only_member(ea.a, mpath)};
+                    const std::vector<int>& held {held_globals(*fn_.f)};
+                    if (std::find(held.begin(), held.end(), k.id) == held.end())
+                    {
+                        internal_error(e.loc,
+                                       "a loop annotation reads a read-only block its function does not hold (record "
+                                       "0075 item 11)");
+                    }
+                    obl(full, guard, gdep, low::ite(in, cell_flag(mslot, e.type), low::bool_lit(false)), i.dep,
+                        meta("uninitialized", e.loc,
+                             "this loop " + inv_what_ + " reads " + quoted(place, "an element of the array") +
+                                 " before it is given a value"));
+                    return {low::ite(in, cell_value(mslot, e.type), inv_dummy(e.type)), join(b.dep, i.dep)};
+                }
                 return inv_read_at(e, LV {mslot, join(b.dep, i.dep)}, place,
                                    guard != nullptr ? low::and_(guard, in) : in, gdep, full);
             }
@@ -7309,8 +7603,96 @@ private:
         return {low::ite(in, cell_value(recv, e.type), inv_dummy(e.type)), join(b.dep, i.dep)};
     }
 
+    // Record 0078 item 7: `T[i].x`, `M[i][j]`, `T[i].a[j]` ... of a read-only block in a loop annotation: the loop's group holds the cell (never a place of the loop), so the read is the named one, with
+    // the bound of each index (`out-of-bounds`, each under the ones before it) and the cell's flag (`uninitialized`)
+    LV inv_ro_element(const Expr& e, const RoChain& c, const Env& env, const E& guard, const Deps& gdep, Full& full)
+    {
+        using low::BinOp;
+        const std::vector<int>& held {held_globals(*fn_.f)};
+        if (std::find(held.begin(), held.end(), c.block->id) == held.end() || e.type.is_struct() || e.type.is_array())
+        {
+            internal_error(e.loc, "a loop annotation reads a read-only block its function does not hold (record 0075 "
+                                  "item 11), or a value that is no cell");
+            return {inv_dummy(e.type), {}};
+        }
+        size_t indexes {0U};
+        for (const RoStep& s : c.steps)
+        {
+            indexes += s.array != nullptr ? 1U : 0U;
+        }
+        static const char* const kOrdinal[] {"first ", "second ", "third ", "fourth "};
+        const std::string place {e.c_text.empty() ? place_text(*e.a) : e.c_text};
+        std::vector<E> values;
+        Deps dep;
+        E in;
+        for (const RoStep& s : c.steps)
+        {
+            if (s.array == nullptr)
+            {
+                continue;
+            }
+            const LV i {lower(*s.index, env, guard, gdep, full)};
+            dep = join(dep, i.dep);
+            const E one {low::not_(low::bin(BinOp::Or, low::bin(BinOp::Lt, i.e, low::int_lit("0")),
+                                            low::bin(BinOp::Le, low::int_lit(std::to_string(s.array->count)), i.e)))};
+            const std::string nth {indexes > 1U && values.size() < 4U ? kOrdinal[values.size()] : ""};
+            obl(full, guard, gdep, in ? low::implies(in, one) : one, dep,
+                meta("out-of-bounds", e.loc,
+                     "this loop " + inv_what_ + " reads " + quoted(place, "an element of the array") + ", whose " +
+                         nth + "index may be outside `" + ro_chain_name(c) + "`"));
+            in = low::and_(in, one);
+            values.push_back(i.e);
+        }
+        size_t next {0U};
+        const E cell {ro_chain_term(
+            c,
+            [&](const Expr&)
+            {
+                return values[next++];
+            },
+            c.steps.size())};
+        obl(full, guard, gdep, low::ite(in, cell_flag(cell, e.type), low::bool_lit(false)), dep,
+            meta("uninitialized", e.loc,
+                 "this loop " + inv_what_ + " reads " + quoted(place, "an element of the array") +
+                     " before it is given a value"));
+        return {low::ite(in, cell_value(cell, e.type), inv_dummy(e.type)), dep};
+    }
+
     LV inv_deref(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
+        if (RoChain ro; ro_element_chain(e.a, ro))
+        {
+            return inv_ro_element(e, ro, env, guard, gdep, full);
+        }
+        // Record 0078 item 4: a read of a scalar read-only block at its own address is carried by the loop's group (held_group_rows, which stand before the user's invariants), never by a place: the
+        // named read, with nothing to frame
+        if (const Expr* b {past_reports(e.a)}; b != nullptr && b->kind == Expr::Kind::GlobalAddr &&
+                                               b->global != nullptr && b->global->read_only &&
+                                               !b->global->type.is_array() && !b->global->type.is_struct())
+        {
+            const std::vector<int>& held {held_globals(*fn_.f)};
+            if (std::find(held.begin(), held.end(), b->global->id) == held.end())
+            {
+                internal_error(e.loc, "a loop annotation reads a read-only block its function does not hold (record "
+                                      "0075 item 11)");
+                return {inv_dummy(e.type), {}};
+            }
+            return {cell_value(global_ref(b->global->id), e.type), {}};
+        }
+        // Record 0078 item 5: a member of a read-only structure by name (`K.x`, `K.in.y`), likewise
+        if (std::vector<int> mpath; read_only_member(e.a, mpath) != nullptr)
+        {
+            const Global& k {*read_only_member(e.a, mpath)};
+            const std::vector<int>& held {held_globals(*fn_.f)};
+            RoLeaf r;
+            if (std::find(held.begin(), held.end(), k.id) == held.end() || !read_only_leaf(k, mpath, false, r))
+            {
+                internal_error(e.loc, "a loop annotation reads a read-only block its function does not hold (record "
+                                      "0075 item 11)");
+                return {inv_dummy(e.type), {}};
+            }
+            return {cell_value(r.cell, e.type), {}};
+        }
         if (e.a != nullptr && e.a->kind == Expr::Kind::ElemAddr)
         {
             if (e.type.is_struct())
@@ -7590,6 +7972,103 @@ private:
         }
         return any ? any : low::bool_lit(false);
     }
+    // Record 0082 item 4 in a loop (M4.5e3 Part F1b): the loop's places that hold the leaf `leaf` (cell field `sfx`) of the element of the structure `st` at the slot `slot` = `loc(block_of(X), q)`, each as
+    // the two tests a read of it is written under: `value` (the framing assert and the value's chain) and `flag` (the flag's chain).  Only these kinds of place: a cell place whose object is the element
+    // itself (an atom of a parameter or a global structure), an array place of a local array of structures or of `main`'s global one, and a range over `st` (a parameter's atom, its offset included, or
+    // `owns(g)`, `reads(g)` of a global array of structures).  Every other kind frames nothing (at most a false alarm).  No test recovers a slot through `parent_of`
+    struct LeafHit
+    {
+        E value;
+        E flag;
+    };
+    std::vector<LeafHit> inv_leaf_hits(const E& slot, const StructType* st, const std::vector<int>& leaf,
+                                       const std::string& sfx)
+    {
+        using low::BinOp;
+        std::vector<LeafHit> out;
+        const E off {low::dom("offset_of", {slot})};
+        if (inv_places_ != nullptr)
+        {
+            for (const Place& pl : *inv_places_)
+            {
+                if (!pl.value || pl.elem_st != st || pl.suffix != sfx || pl.mpath != leaf)
+                {
+                    continue;
+                }
+                const E at {low::bin(BinOp::And, low::bin(BinOp::Eq, block_of(slot), block_of(pl.lroot)),
+                                     low::bin(BinOp::Eq, off, low::dom("offset_of", {pl.lroot})))};
+                const E flag_held {pl.kd.empty() ? low::bool_lit(true)
+                                                 : low::bin(BinOp::Gt, low::var(pl.kd), low::no_perm())};
+                out.push_back(LeafHit {low::and_(pl.wg, low::and_(at, inv_amount_positive(pl))),
+                                       low::and_(pl.wg, low::and_(at, flag_held))});
+            }
+        }
+        if (inv_arrays_ != nullptr)
+        {
+            for (const ArrayPlace& ap : *inv_arrays_)
+            {
+                if (ap.elem_st != st || ap.cells != 0U || ap.cells2 != 0U || ap.leaf != leaf ||
+                    elem_cell_suffix(ap.element) != sfx)
+                {
+                    continue;
+                }
+                const E in {low::and_(low::and_(low::bin(BinOp::Eq, block_of(slot), block_of(ap_ref(ap))),
+                                                low::bin(BinOp::Le, low::int_lit("0"), off)),
+                                      low::bin(BinOp::Lt, off, low::int_lit(std::to_string(ap.count))))};
+                out.push_back(LeafHit {in, in});
+            }
+        }
+        if (inv_ranges_ != nullptr)
+        {
+            for (const RangePlace& rp : *inv_ranges_)
+            {
+                if (rp.elem_st != st || rp.cells != 0U || rp.cells2 != 0U || rp.leaf != leaf || rp.cmp != sfx)
+                {
+                    continue;
+                }
+                // the interval as the place's own rows write it
+                const E in {
+                    low::and_(rp.guard, low::and_(low::and_(low::bin(BinOp::Eq, block_of(slot), block_of(rp.base)),
+                                                            low::bin(BinOp::Le, rp.lo, off)),
+                                                  low::bin(BinOp::Lt, off, rp.hi)))};
+                out.push_back(LeafHit {in, in});
+            }
+        }
+        return out;
+    }
+    // The value of a leaf read under a quantifier's binder in a loop invariant through `cell`, the leaf's receiver at the element slot `slot`: the chain over the places that hold it, the flag as an
+    // `uninitialized` obligation, the read recorded for its framing assert
+    LV inv_leaf_read(const Expr& e, const E& cell, const E& slot, const Deps& dep, const StructType* st,
+                     const std::vector<int>& leaf, const std::string& text, const E& guard, const Deps& gdep,
+                     Full& full)
+    {
+        const Type& t {e.type};
+        InvRead r;
+        r.ptr = cell;
+        r.slot = slot;
+        r.leaf_st = st;
+        r.leaf = leaf;
+        r.type = t;
+        r.loc = e.loc;
+        r.text = text;
+        r.guard = guard;
+        r.fq_class = fq_ != nullptr ? fq_->cur_class : -1;
+        r.fq_leaf = fq_ != nullptr ? fq_->cur_leaf : -1;
+        inv_reads_.push_back(std::move(r));
+        const std::vector<LeafHit> hits {inv_leaf_hits(slot, st, leaf, cell_suffix(t))};
+        E v {inv_dummy(t)};
+        E f {low::bool_lit(false)};
+        for (size_t i {hits.size()}; i-- > 0U;)
+        {
+            v = low::ite(hits[i].value, cell_value(cell, t), v);
+            f = low::ite(hits[i].flag, cell_flag(cell, t), f);
+        }
+        obl(full, guard, gdep, f, dep,
+            meta("uninitialized", e.loc,
+                 "this loop " + inv_what_ + " reads " + quoted(text, "an object") + " before it is given a value"));
+        return {v, dep};
+    }
+
     // The disjunction of the loop's places that frame the read `r`: what the framing assert requires
     E inv_framing_any(const InvRead& r)
     {
@@ -7602,6 +8081,15 @@ private:
         if (r.ivl)
         {
             return inv_interval_frame(r);
+        }
+        if (r.leaf_st != nullptr)
+        {
+            // record 0082 item 4: a leaf read is framed by the places of that leaf alone
+            for (const LeafHit& h : inv_leaf_hits(r.slot, r.leaf_st, r.leaf, cell_suffix(r.type)))
+            {
+                any = any ? low::bin(low::BinOp::Or, any, h.value) : h.value;
+            }
+            return any ? any : low::bool_lit(false);
         }
         if (r.cell != nullptr)
         {
@@ -8393,7 +8881,29 @@ private:
                                           : (s.expr->a != nullptr ? place_text(*s.expr->a) : std::string())};
         const std::string dst_text {place_text(*s.addr)};
         const std::string rd_name {new_temp(low::LType::Perm)};
-        assign(out, rd_name, min_perm(value_perm(st, *at.element), flag_perm(st, *at.element)));
+        // record 0081 item 5: after a keeping call the share may differ from element to element: the least of each field over the member's elements, not the first slot's.  The statements
+        // stand directly before `rd`'s binding
+        // the destination's own atom is left out of the count only where both places name an object each, and two different ones: the source's own atom counts
+        const int into {copy_object(s.addr)};
+        const int from {copy_object(s.expr)};
+        const int destination {into != kCopyLocal && from != kCopyUnknown && from != into ? into : kCopyUnknown};
+        if (fn_.uneven && !fn_.in_walk && !may_be_read_only_place(s.expr) &&
+            !many_field_atoms({cell_suffix(*at.element)}, destination))
+        {
+            auto least = [&](const std::string& field)
+            {
+                const E row {range_perm(st, low::int_lit("0"), low::int_lit(n_text), field)};
+                return least_statement(out, low::int_lit(n_text), row, field, false, false);
+            };
+            // one after the other: the statements are numbered and written in this order
+            const E v {least("v_" + sfx)};
+            const E d {least("d_" + sfx)};
+            assign(out, rd_name, min_perm(v, d));
+        }
+        else
+        {
+            assign(out, rd_name, min_perm(value_perm(st, *at.element), flag_perm(st, *at.element)));
+        }
         const E rd {low::var(rd_name)};
         const std::string held {"copies " + quoted(src_text, "an array member") +
                                 ", whose elements the function may not hold (a callee may have kept them)"};
@@ -9005,6 +9515,17 @@ private:
     E elem_ref(const Expr& addr, const Env& env)
     {
         Full scratch;
+        // record 0078 item 7: an element of a read-only block through structures or rows: its own chain
+        if (RoChain ro; ro_element_chain(&addr, ro))
+        {
+            return ro_chain_term(
+                ro,
+                [&](const Expr& x)
+                {
+                    return lower(x, env, nullptr, Deps {}, scratch).e;
+                },
+                ro.steps.size());
+        }
         if (contract_row(*addr.a))
         {
             // decision 0064 item 5 (Part E, slice 2b): the cell `a[i][j]` of a row parameter: the row's slot `loc(block_of(a), offset_of(a) + i)`, then the cell `loc(member(slot, 0), j)`
@@ -11945,6 +12466,215 @@ private:
         }
     }
 
+    // Record 0073 item 19 (S18): the condition `C` of an inserted `unfold` over a chain (`Stmt::when`, `vir::chain_condition`), read from the Viper variables of its locals, literals, `null` and the operators of item
+    // 19's list, with NO row and no check of any kind, and no read of the heap: the guard only decides whether the exchange happens, so its value assumes nothing.  Each arm writes the term `lower` writes for the same
+    // node, so that the guard and the statement's own rows name one condition; the one exception is a truth value wrapped as an integer (`BoolToInt`, C's operand form), which is read as the truth value itself,
+    // since the guard has no `?:` (the lint).  Positive identification: null for any other shape
+    E unfold_condition(const Expr& e)
+    {
+        // `ReportAt` is transparent, as it is for `lower`
+        const auto bare = [](const Expr& x) -> const Expr&
+        {
+            const Expr* y {&x};
+            while (y->kind == Expr::Kind::ReportAt && y->a != nullptr)
+            {
+                y = y->a;
+            }
+            return *y;
+        };
+        // the truth value under a `BoolToInt`, or null
+        const auto wrapped = [&bare](const Expr& x) -> const Expr*
+        {
+            const Expr& y {bare(x)};
+            return y.kind == Expr::Kind::BoolToInt && y.a != nullptr && y.a->type.is_bool() ? y.a : nullptr;
+        };
+        // the value of an integer constant, or of the negation of one; empty for anything else
+        const auto constant = [&bare](const Expr& x) -> std::string
+        {
+            const Expr& y {bare(x)};
+            if (y.kind == Expr::Kind::Const && y.type.is_int())
+            {
+                return y.value;
+            }
+            if (y.kind == Expr::Kind::Unary && y.uop == UnaryOp::Neg && y.a != nullptr)
+            {
+                const Expr& z {bare(*y.a)};
+                if (z.kind == Expr::Kind::Const && z.type.is_int())
+                {
+                    return dec::neg(z.value);
+                }
+            }
+            return {};
+        };
+        const auto pointer_local = [this, &bare](const Expr& x) -> E
+        {
+            const Expr& y {bare(x)};
+            if (y.kind != Expr::Kind::Local || y.var == nullptr || y.var->address_taken || !y.type.is_ptr())
+            {
+                return nullptr;
+            }
+            return low::var(var_name(*y.var));
+        };
+        switch (e.kind)
+        {
+            case Expr::Kind::ReportAt:
+                return e.a != nullptr ? unfold_condition(*e.a) : nullptr;
+            case Expr::Kind::Const:
+                if (e.type.is_bool())
+                {
+                    return low::bool_lit(e.value == "true");
+                }
+                return e.type.is_int() ? low::int_lit(e.value) : nullptr;
+            case Expr::Kind::Local:
+                if (e.var == nullptr || e.var->address_taken || !(e.type.is_bool() || e.type.is_int()))
+                {
+                    return nullptr;
+                }
+                return low::var(var_name(*e.var));
+            case Expr::Kind::Unary:
+            {
+                if (e.uop == UnaryOp::Not && e.a != nullptr)
+                {
+                    const E a {unfold_condition(*e.a)};
+                    return a != nullptr ? low::not_(a) : nullptr;
+                }
+                // a negated integer constant (`-1`) whose value is one of the node's type
+                const std::string value {constant(e)};
+                if (value.empty() || !e.type.is_int() || e.type.int_type == nullptr ||
+                    !dec::in_range(value, dec::range_of(*e.type.int_type)))
+                {
+                    return nullptr;
+                }
+                return low::neg(low::int_lit(bare(*e.a).value));
+            }
+            case Expr::Kind::Convert:
+            {
+                // between integer types, where no value can change: the source's range lies in the target's, or a constant does
+                if (e.a == nullptr || !e.a->type.is_int() || !e.type.is_int() || e.a->type.int_type == nullptr ||
+                    e.type.int_type == nullptr)
+                {
+                    return nullptr;
+                }
+                const IntType& t {*e.type.int_type};
+                const std::string value {constant(*e.a)};
+                if (!dec::value_preserving(t, *e.a->type.int_type) &&
+                    (value.empty() || !dec::in_range(value, dec::range_of(t))))
+                {
+                    return nullptr;
+                }
+                return unfold_condition(*e.a);
+            }
+            case Expr::Kind::ToBool:
+            {
+                if (e.a == nullptr)
+                {
+                    return nullptr;
+                }
+                if (const Expr* c {wrapped(*e.a)}; c != nullptr)
+                {
+                    return unfold_condition(*c);
+                }
+                if (e.a->type.is_ptr())
+                {
+                    const E p {pointer_local(*e.a)};
+                    return p != nullptr ? low::bin(low::BinOp::Ne, p, low::null_()) : nullptr;
+                }
+                const E a {e.a->type.is_int() ? unfold_condition(*e.a) : nullptr};
+                return a != nullptr ? low::bin(low::BinOp::Ne, a, low::int_lit("0")) : nullptr;
+            }
+            case Expr::Kind::Binary:
+            {
+                if (e.a == nullptr || e.b == nullptr)
+                {
+                    return nullptr;
+                }
+                low::BinOp op {};
+                bool logical {false};
+                bool equality {false};
+                if (e.bop == BinaryOp::LAnd)
+                {
+                    op = low::BinOp::And;
+                    logical = true;
+                }
+                else if (e.bop == BinaryOp::LOr)
+                {
+                    op = low::BinOp::Or;
+                    logical = true;
+                }
+                else if (e.bop == BinaryOp::Lt)
+                {
+                    op = low::BinOp::Lt;
+                }
+                else if (e.bop == BinaryOp::Le)
+                {
+                    op = low::BinOp::Le;
+                }
+                else if (e.bop == BinaryOp::Gt)
+                {
+                    op = low::BinOp::Gt;
+                }
+                else if (e.bop == BinaryOp::Ge)
+                {
+                    op = low::BinOp::Ge;
+                }
+                else if (e.bop == BinaryOp::Eq)
+                {
+                    op = low::BinOp::Eq;
+                    equality = true;
+                }
+                else if (e.bop == BinaryOp::Ne)
+                {
+                    op = low::BinOp::Ne;
+                    equality = true;
+                }
+                else
+                {
+                    return nullptr;
+                }
+                const Expr& left {bare(*e.a)};
+                const Expr& right {bare(*e.b)};
+                E a;
+                E b;
+                if (logical || (equality && left.type.is_bool() && right.type.is_bool()))
+                {
+                    a = unfold_condition(left);
+                    b = unfold_condition(right);
+                }
+                else if (left.type.is_ptr() || right.type.is_ptr())
+                {
+                    // a pointer local against `NULL`, on either side; no ordering and no other pointer
+                    const bool left_null {left.kind == Expr::Kind::Null};
+                    if (!equality || left_null == (right.kind == Expr::Kind::Null))
+                    {
+                        return nullptr;
+                    }
+                    a = left_null ? low::null_() : pointer_local(left);
+                    b = left_null ? pointer_local(right) : low::null_();
+                }
+                else if (equality && (left.kind == Expr::Kind::BoolToInt || right.kind == Expr::Kind::BoolToInt))
+                {
+                    // two wrapped truth values compared (`flag == true`): the truth values themselves
+                    const Expr* l {wrapped(left)};
+                    const Expr* r {wrapped(right)};
+                    if (l == nullptr || r == nullptr)
+                    {
+                        return nullptr;
+                    }
+                    a = unfold_condition(*l);
+                    b = unfold_condition(*r);
+                }
+                else if (left.type.is_int() && right.type.is_int())
+                {
+                    a = unfold_condition(left);
+                    b = unfold_condition(right);
+                }
+                return a != nullptr && b != nullptr ? low::bin(op, a, b) : nullptr;
+            }
+            default:
+                return nullptr;
+        }
+    }
+
     // Record 0071 item 6 (Part B): the INSERTED `unfold` of a list instance over the pointer variable `v`, before a statement that dereferences `v`: `if (v != null && perm(<the value cell of v's owning
     // member>) == none && perm(P(v)) >= write) { unfold acc(P(v), write) }`, with NO row (S58 (d): the cell-tested guard; the owning member's cell is held exactly when the node is open, in either
     // position of the member).  The guard decides only whether the exchange happens; every row of the statement and of the hand-overs stands unchanged, so a missing instance, an open node or
@@ -11955,6 +12685,9 @@ private:
     // has not shown held: `r != null && perm(V1) > none && V1 != null && perm(V2) > none && V2 != null && ... && perm(<first link cell of Vk>) == none && perm(Q(Vk)) >= write` (`perm(Vi)` is the permission
     // of the cell that holds `Vi`).  A null `r`, a holder that is not held and a null link stop at their conjunct; a cell that was never written holds an arbitrary value, which the guard may read: the
     // flag is not asked, the statement's own rows report it.  No row, and no read of the program
+    //
+    // Record 0073 item 19 (S18): where the statement reads the chain only under a condition `C` (`Stmt::when`), `C` stands in front: `C && r != null && ...` (`unfold_condition`), so that nothing is opened where
+    // the source reads nothing
     void inserted_unfold(const Stmt& s, std::vector<low::LStmt>& out)
     {
         const Expr* inst {s.expr};
@@ -11971,11 +12704,30 @@ private:
         }
         const Function& pred {*inst->callee};
         E a {low::var(var_name(variable ? *inst->a->var : *chain.root))};
-        // the guard's conjuncts before the node's own two: none for a variable, `r != null` and one pair per step of a chain
+        E when {};
+        if (s.when != nullptr)
+        {
+            if (variable || s.at_head)
+            {
+                internal_error(
+                    s.loc,
+                    "a condition on an inserted `unfold` of a variable, or before a loop's test, reached lowering (record 0073 item 19)");
+                return;
+            }
+            when = unfold_condition(*s.when);
+            if (when == nullptr)
+            {
+                internal_error(
+                    s.loc,
+                    "a condition of an inserted `unfold` that lowering does not read reached lowering (record 0073 item 19)");
+                return;
+            }
+        }
+        // the guard's conjuncts before the node's own two: none for a variable; `C` where the step has one, `r != null` and one pair per step of a chain
         E held {};
         if (!variable)
         {
-            held = low::bin(low::BinOp::Ne, a, low::null_());
+            held = low::and_(when, low::bin(low::BinOp::Ne, a, low::null_()));
             Type at {chain.root->type};
             for (const int m : chain.members)
             {
@@ -12033,6 +12785,13 @@ private:
         if (s.inserted)
         {
             inserted_unfold(s, out);
+            return;
+        }
+        if (s.when != nullptr)
+        {
+            internal_error(
+                s.loc,
+                "a condition on a written `fold` or `unfold` reached lowering (record 0073 item 19: only an inserted `unfold` of a chain carries one)");
             return;
         }
         const Expr& inst {*s.expr};
@@ -13060,6 +13819,249 @@ private:
     bool is_element_site(const AtomSite& site) const
     {
         return site_is_range(site) && !site_array(site) && range_atom_is_element(*site.atom);
+    }
+    // ---- record 0081 items 2 and 3: where the least share over a range is written ----
+
+    // Item 2: whether the contract of `c` keeps a share: an atom over cells in its `requires` has no unguarded partner in the `ensures` (the partner relation of `gives_back_reads`:
+    // `atom->amount == j`).  An `owns` atom with no partner keeps one only where a read atom of the `ensures` has no partner of its own (it gives the block back under `reads`).  A guarded pair
+    // counts as keeping: wider, which item 2 allows
+    bool keeps_share(const Function& c)
+    {
+        if (c.pure)
+        {
+            return false;
+        }
+        const FnAtoms& fa {atoms_of(c)};
+        const size_t nreq {static_cast<size_t>(fa.nreq)};
+        auto reads = [&](size_t i)
+        {
+            const AtomKind k {fa.sites[i].atom->atom};
+            return k == AtomKind::Reads || k == AtomKind::ReadsRange;
+        };
+        bool given_as_read {false};
+        for (size_t z {nreq}; z < fa.sites.size(); ++z)
+        {
+            given_as_read = given_as_read || (reads(z) && fa.sites[z].atom->amount >= fa.nreq);
+        }
+        for (size_t j {0U}; j < nreq; ++j)
+        {
+            const AtomKind k {fa.sites[j].atom->atom};
+            const bool owns {k == AtomKind::Owns || k == AtomKind::OwnsRange};
+            if (!reads(j) && !owns)
+            {
+                continue;
+            }
+            bool returned {false};
+            for (size_t z {nreq}; z < fa.sites.size(); ++z)
+            {
+                returned = returned || (fa.sites[z].atom->amount == static_cast<int>(j) && fa.sites[z].guards.empty() &&
+                                        fa.sites[j].guards.empty());
+            }
+            if (!returned && (!owns || given_as_read))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Item 2: whether the body of `f` holds a call of a function whose contract keeps a share (a call through a function pointer is a call of its type's dispatcher, whose contract is the
+    // type's).  A dispatcher never holds a range unevenly
+    bool fn_keeps(const Function& f)
+    {
+        if (f.body == nullptr || f.fn_dispatch != nullptr)
+        {
+            return false;
+        }
+        std::vector<const Function*> callees;
+        vir::calls_in_stmt(f.body, callees, false, true);
+        return std::any_of(callees.begin(), callees.end(),
+                           [&](const Function* c)
+                           {
+                               return keeps_share(*c);
+                           });
+    }
+    // Item 3 (the record's table T-A): whether the base of a lent range may be tied to a read-only block, where the first slot stays.  The argument, behind its conversions and its element or
+    // member steps, is a `const` array of static storage or a string literal, or a pointer local that is no parameter in a function that holds such a block.  Wider than the tie itself, and fail
+    // closed: nothing of the least statement's soundness rests on it
+    bool may_be_read_only(const AtomSite& site, const Expr& call) const
+    {
+        const Expr* a {nullptr};
+        if (site_is_global(site))
+        {
+            a = site.atom->a;
+        }
+        else if (const int k {site_key(site)}; k >= 0 && static_cast<size_t>(k) < call.args.size())
+        {
+            a = call.args[static_cast<size_t>(k)];
+        }
+        return may_be_read_only_place(a);
+    }
+    // The same for a place as written: a copy's source (item 5)
+    bool may_be_read_only_place(const Expr* a) const
+    {
+        while (a != nullptr && (a->kind == Expr::Kind::ReportAt || a->kind == Expr::Kind::Convert ||
+                                a->kind == Expr::Kind::ElemAddr || a->kind == Expr::Kind::MemberAddr))
+        {
+            a = a->a;
+        }
+        if (a == nullptr)
+        {
+            return false;
+        }
+        if (a->kind == Expr::Kind::LiteralAddr)
+        {
+            return true;
+        }
+        if (a->kind == Expr::Kind::GlobalAddr)
+        {
+            return a->global != nullptr && a->global->read_only;
+        }
+        return a->kind == Expr::Kind::Local && a->var != nullptr && !a->var->is_param_copy && a->var->type.is_ptr() &&
+               (!held_globals(*fn_.f).empty() || !held_literals(*fn_.f).empty());
+    }
+    // Item 3, question 1917's time rule: whether the caller's `requires` holds, of the cell fields `lent`, two or more read ranges or two or more `reads` atoms with a cell, whatever is lent:
+    // Silicon's merge of their chunks can take so long that the error of a wrong program does not come.  Counted by SITE: the read ranges (an array part of a `reads` site is one), and the
+    // `reads` sites with a cell
+    bool many_read_atoms(const std::set<std::string>& lent)
+    {
+        const auto of_lent = [&](const Type& t)
+        {
+            return lent.count(cell_suffix(t)) != 0U;
+        };
+        const FnAtoms& caller {atoms_of(*fn_.f)};
+        int ranges {0};
+        int cells {0};
+        for (int j {0}; j < caller.nreq; ++j)
+        {
+            const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+            bool range {false};
+            bool cell {false};
+            if (cs.atom->atom == AtomKind::ReadsRange)
+            {
+                for (const std::string& f : site_fields(cs))
+                {
+                    range = range || lent.count(f) != 0U;
+                }
+            }
+            else if (cs.atom->atom == AtomKind::Reads)
+            {
+                // the places' receivers are not used
+                for (const ArrLeaf& al : site_arrays(cs, low::null_()))
+                {
+                    for (const RLeaf& l : range_rleaves(al.element))
+                    {
+                        range = range || of_lent(l.type);
+                    }
+                }
+                for (const Cell& c : site_cells(cs, low::null_()))
+                {
+                    cell = cell || of_lent(c.type);
+                }
+            }
+            ranges += range ? 1 : 0;
+            cells += cell ? 1 : 0;
+        }
+        return ranges >= 2 || cells >= 2;
+    }
+    // Item 5 (question 1919): the object an array member of a copy is written on, as `site_key` names an atom's: the index of a pointer parameter that the function never assigns, for `*p`
+    // (`p[0]`, `p->m`, and their members); a global's key, for it or a member of it.  `kCopyLocal` for a local object, which no atom names; `kCopyUnknown` for anything else (a pointer local,
+    // a loaded pointer, an element other than `[0]`, an assigned parameter)
+    static constexpr int kCopyUnknown {-1};
+    static constexpr int kCopyLocal {-2};
+    int copy_object(const Expr* a) const
+    {
+        for (;;)
+        {
+            while (a != nullptr && a->kind == Expr::Kind::ReportAt)
+            {
+                a = a->a;
+            }
+            if (a == nullptr)
+            {
+                return kCopyUnknown;
+            }
+            const bool first_element {a->kind == Expr::Kind::ElemAddr && a->elem_form == ElemForm::Subscript &&
+                                      a->b != nullptr && a->b->kind == Expr::Kind::Const && a->b->value == "0"};
+            if (a->kind != Expr::Kind::MemberAddr && !first_element)
+            {
+                break;
+            }
+            a = a->a;
+        }
+        if (a->kind == Expr::Kind::GlobalAddr)
+        {
+            return a->global != nullptr ? kGlobalKeyBase + a->global->id : kCopyUnknown;
+        }
+        if (a->kind == Expr::Kind::AddrOf)
+        {
+            return a->var != nullptr ? kCopyLocal : kCopyUnknown;
+        }
+        int index {-1};
+        if (a->kind == Expr::Kind::Formal)
+        {
+            index = a->index;
+        }
+        else if (a->kind == Expr::Kind::Local && a->var != nullptr && a->var->is_param_copy && !a->var->address_taken)
+        {
+            index = a->var->param_index;
+        }
+        return index >= 0 && static_cast<size_t>(index) < fn_.f->params.size() && fn_.assigned_params.count(index) == 0U
+                   ? index
+                   : kCopyUnknown;
+    }
+    // Item 5, the time rule of a copy, wider than a call's (question 1919): whether the caller's `requires` holds two or more atoms of the cell fields `lent`, read or owned (`reads`, `owns`,
+    // `reads_range`, a string atom, an element atom), by cell or by array part, each atom counted once, the source's own included.  A wrong program with a second one may get no error in time.
+    // An `owns_range` is not counted, nor the atom on the copy's own destination, where `destination` is its key (`copy_object`; `kCopyUnknown`: every atom counts)
+    bool many_field_atoms(const std::set<std::string>& lent, int destination)
+    {
+        const FnAtoms& caller {atoms_of(*fn_.f)};
+        int atoms {0};
+        for (int j {0}; j < caller.nreq; ++j)
+        {
+            const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+            const AtomKind k {cs.atom->atom};
+            if ((k == AtomKind::Reads || k == AtomKind::Owns) && destination != kCopyUnknown && cs.via.empty() &&
+                cs.path.empty() && site_key(cs) == destination)
+            {
+                continue;
+            }
+            if (k == AtomKind::Reads || k == AtomKind::Owns || k == AtomKind::ReadsRange ||
+                (k == AtomKind::OwnsRange && (cs.atom->string_atom || range_atom_is_element(*cs.atom))))
+            {
+                const std::set<std::string> held {site_fields(cs)};
+                atoms += std::any_of(lent.begin(), lent.end(),
+                                     [&](const std::string& f)
+                                     {
+                                         return held.count(f) != 0U;
+                                     })
+                             ? 1
+                             : 0;
+            }
+        }
+        return atoms >= 2;
+    }
+    // Item 1: the least share of the field `field` over a range: a least statement put into `into`, whose local is the value.  `row` is the range's marked row, from that row's own builder:
+    // its receiver, which is also the trigger, and its bounds are the statement's.  `count` is the guard's; `inner` and `deep` say whether the row binds `j` and `l`
+    E least_statement(std::vector<low::LStmt>& into, const E& count, const E& row, const std::string& field, bool inner,
+                      bool deep)
+    {
+        const std::string n {std::to_string(fn_.nleast++)};
+        low::LStmt s;
+        s.kind = low::LStmt::Kind::Least;
+        s.name = "lm__" + n;
+        s.field = field;
+        s.targets.push_back("lw__" + n);
+        if (inner)
+        {
+            s.targets.push_back("lwj__" + n);
+        }
+        if (deep)
+        {
+            s.targets.push_back("lwl__" + n);
+        }
+        s.args = {count, row->args[0U], row->a->a};
+        into.push_back(std::move(s));
+        return low::var("lm__" + n);
     }
     // The text of a written operand: its spelling, else the value of a constant (`1` in `p + 1` may carry no spelling), else nothing
     static std::string spelled_const(const Expr& e)
@@ -14439,6 +15441,22 @@ private:
     {
         return low::dom("loc", {global_block(id), low::int_lit("0")});
     }
+    // Whether `r` is, as written, an address in a global's own block: `loc(GB_g(), i)`, through `member` steps.  The block functions are `unique`, so Silicon knows which cell it is
+    bool in_global_block(E r) const
+    {
+        while (r->kind == low::LExpr::Kind::Dom && (r->text == "loc" || r->text == "member") && !r->args.empty())
+        {
+            r = r->args.front();
+        }
+        for (const Global& g : prog_.globals())
+        {
+            if (same_expr(r, global_block(g.id)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
     // ---- string literals (record 0075 items 8 to 10; M4.6 Part C1) ----
     static std::string literal_name(int id)
     {
@@ -14608,17 +15626,59 @@ private:
     {
         return low::perm_div(low::write_perm(), 2);
     }
-    // The rows of a read-only global's group, the same text everywhere (program_start's ensures, a holder's requires and ensures, a loop's invariants): the rows of `array_start_rows` over the
-    // known array, the two permission rows and the liveness cell at `write / 2`, each its own clause.  One builder, so a holder's rows are program_start's byte for byte.
+    // A read-only block's group and its parts (record 0078 item 6): `rows`, the whole group in order, the block's ONE liveness row last; `perms`, the value and flag permission rows among them,
+    // leaf by leaf (an array and a scalar block are one leaf), which a `return` and a call of a holder assert
+    struct ReadOnlyGroup
+    {
+        std::vector<E> rows;
+        std::vector<E> perms;
+    };
+    // The one builder of a read-only global's group, so that a holder's rows are program_start's byte for byte (program_start's ensures, a holder's requires and ensures, a loop's invariants)
+    ReadOnlyGroup read_only_group(const Global& g)
+    {
+        if (g.read_only && g.type.is_struct())
+        {
+            return read_only_struct_group(g);
+        }
+        if (g.read_only && g.type.is_array())
+        {
+            return read_only_array_group(g);
+        }
+        ReadOnlyGroup group;
+        group.rows = read_only_cell_rows(g);
+        if (group.rows.size() >= 3U)
+        {
+            group.perms = {group.rows[0U], group.rows[1U]};
+        }
+        return group;
+    }
     std::vector<E> read_only_group_rows(const Global& g)
     {
-        if (!g.read_only || !g.type.is_array() || g.type.element == nullptr || g.rest != ArrayRest::Zero ||
-            !is_known_scalar_elems(g))
+        return read_only_group(g).rows;
+    }
+    // An array block (record 0075 item 11, record 0078 item 7): every element's rows at the read-only share, as program_start's for a mutable array of that type, then ONE liveness row for the block,
+    // last, whatever the element's shape (one for each leaf would hand out more than `write` of the one cell)
+    ReadOnlyGroup read_only_array_group(const Global& g)
+    {
+        ReadOnlyGroup group;
+        if (g.type.element == nullptr || g.owning || g.ref_to_uninit || g.target != nullptr || !g.leaves.empty() ||
+            !is_known_elements(*g.type.element, g.type.count, g.elems, g.rest, false))
         {
             internal_error(g.loc,
                            "a read-only global without known values reached program_start (record 0075 item 11)");
-            return {};
+            return group;
         }
+        read_only_element_rows(global_block(g.id), *g.type.element, g.type.count, g.elems, g.rest, g.loc, group);
+        group.rows.push_back(low::acc(low::dom("lvloc", {global_block(g.id)}), "lv", read_only_share()));
+        return group;
+    }
+    // The rows of the `count` elements in the block `blk` at the read-only share, appended to `group` with their permission rows: a whole array block's, or an array member's of a read-only
+    // structure.  No liveness row.  The functions are those of a mutable object's `program_start` rows, given the share: of a scalar element the value and flag quantifiers, then the flags and
+    // values; of a structure the same for each leaf; of a row (a matrix) for its cells
+    void read_only_element_rows(const E& blk, const Type& element, unsigned long long count,
+                                const std::vector<GlobalLeaf>& elems, ArrayRest rest, const SrcLoc& gloc,
+                                ReadOnlyGroup& group)
+    {
         low::LMethod scratch;
         auto keep = [&](E expr, const SrcLoc&, const std::string&)
         {
@@ -14626,30 +15686,436 @@ private:
             c.expr = std::move(expr);
             return c;
         };
-        array_start_rows(global_block(g.id), *g.type.element, g.type.count, g.elems, g.rest, g.loc, "", true, scratch,
-                         keep, read_only_share());
-        std::vector<E> rows;
+        // the permission rows of leaf `l` are the rows `stride * l` and `stride * l + 1` (of a structure element each leaf's two quantifiers and flags stand first, leaf by leaf)
+        size_t leaves {1U};
+        const size_t stride {3U};
+        if (element.is_struct())
+        {
+            leaves = elem_leaves_ext(element).size();
+            agg_array_start_rows(blk, element, count, elems, rest, gloc, "", false, scratch, keep, read_only_share());
+        }
+        else if (is_row(element))
+        {
+            matrix_start_rows(blk, element, count, elems, rest, gloc, "", false, scratch, keep, read_only_share());
+        }
+        else
+        {
+            array_start_rows(blk, element, count, elems, rest, gloc, "", false, scratch, keep, read_only_share());
+        }
+        if (leaves == 0U || scratch.ensures_.size() < stride * leaves)
+        {
+            internal_error(gloc, "a read-only array without the rows of its elements reached program_start (record "
+                                 "0078 item 7)");
+            return;
+        }
+        const size_t first {group.rows.size()};
         for (low::LClause& c : scratch.ensures_)
         {
-            rows.push_back(std::move(c.expr));
+            group.rows.push_back(std::move(c.expr));
         }
-        return rows;
+        for (size_t l {0U}; l < leaves; ++l)
+        {
+            group.perms.push_back(group.rows[first + stride * l]);
+            group.perms.push_back(group.rows[first + stride * l + 1U]);
+        }
     }
-    static bool is_known_scalar_elems(const Global& g)
+    // One leaf of a read-only STRUCTURE (record 0078 item 5): the leaf of the object view (struct_object_leaves' order: nested structures flattened, an array member one leaf), its value, and
+    // its cell (of an array member: element 0)
+    struct RoLeaf
     {
-        if (!g.type.element->is_int() || g.type.element->int_type == nullptr || g.type.element->int_type->is_enum ||
-            g.elems.size() > static_cast<size_t>(g.type.count))
+        StructLeaf leaf;
+        const GlobalLeaf* value {nullptr};
+        E cell;
+    };
+    // A cell leaf of a read-only structure: a `bool`, an integer, an enumeration or a pointer to a function with its value; a data pointer that is null, or holds the address of a global that is
+    // not itself read-only (record 0078 item 11 relaxes that)
+    static bool is_known_leaf(const Type& t, const GlobalLeaf& l)
+    {
+        if (!l.elems.empty() || !l.leaves.empty())
         {
             return false;
         }
-        for (const GlobalLeaf& l : g.elems)
+        if (t.is_ptr())
         {
-            if (l.kind != GlobalInit::Value)
+            return (l.kind == GlobalInit::Null && l.target == nullptr) ||
+                   (l.kind == GlobalInit::Addr && l.target != nullptr && !l.target->read_only);
+        }
+        return (t.is_bool() || (t.is_int() && t.int_type != nullptr)) && l.kind == GlobalInit::Value &&
+               l.target == nullptr;
+    }
+    // The type of a cell of a read-only block that is an array element, a cell of a row or of an array member (record 0078 item 7): a `bool`, an integer (a character, an enumeration), a data pointer,
+    // and, where `fn_ok`, a pointer to a function (record 0076 item 10's table and an element structure's cell leaf; never an array member's cells)
+    static bool is_ro_cell_type(const Type& t, bool fn_ok)
+    {
+        if (t.is_int())
+        {
+            return t.int_type != nullptr && (fn_ok || !t.int_type->is_fn);
+        }
+        return t.is_bool() || t.is_ptr();
+    }
+    // The elements of a read-only array, positively identified, every value known (record 0078 item 7): cells (`is_ro_cell_type`), rows of cells (a matrix), or structures whose object leaves are
+    // cells or one-dimensional arrays of cells.  `member`: the array is a member of a structure (its cells, and its rows' cells, are no pointers to functions).  The listed prefix is within `count`
+    // and the rest is zero.  False for anything else
+    bool is_known_elements(const Type& element, unsigned long long count, const std::vector<GlobalLeaf>& elems,
+                           ArrayRest rest, bool member)
+    {
+        if (count == 0U || rest != ArrayRest::Zero || elems.size() > static_cast<size_t>(count))
+        {
+            return false;
+        }
+        if (element.is_struct())
+        {
+            if (element.struct_type == nullptr)
+            {
+                return false;
+            }
+            const std::vector<StructLeaf> ls {object_leaves(*element.struct_type)};
+            if (ls.empty())
+            {
+                return false;
+            }
+            for (const StructLeaf& l : ls)
+            {
+                if (l.path.empty() || l.aggregate_element || l.owning || l.ref_to_uninit ||
+                    !(l.array ? l.count != 0U && is_ro_cell_type(l.element, false) : is_ro_cell_type(l.type, true)))
+                {
+                    return false;
+                }
+            }
+            for (const GlobalLeaf& e : elems)
+            {
+                if (e.kind != GlobalInit::Value || e.target != nullptr || !e.elems.empty() ||
+                    e.rest != ArrayRest::Zero || e.leaves.size() != ls.size())
+                {
+                    return false;
+                }
+                for (size_t i {0U}; i < ls.size(); ++i)
+                {
+                    if (!(ls[i].array ? is_known_array_leaf(ls[i], e.leaves[i])
+                                      : is_known_leaf(ls[i].type, e.leaves[i])))
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+        if (is_row(element))
+        {
+            const Type& cell {*element.element};
+            if (!is_ro_cell_type(cell, !member))
+            {
+                return false;
+            }
+            for (const GlobalLeaf& e : elems)
+            {
+                if (e.kind != GlobalInit::Value || e.target != nullptr || !e.leaves.empty() ||
+                    e.rest != ArrayRest::Zero || e.elems.size() > static_cast<size_t>(element.count))
+                {
+                    return false;
+                }
+                for (const GlobalLeaf& c : e.elems)
+                {
+                    if (!is_known_leaf(cell, c))
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+        if (!is_ro_cell_type(element, !member))
+        {
+            return false;
+        }
+        for (const GlobalLeaf& e : elems)
+        {
+            if (!is_known_leaf(element, e))
             {
                 return false;
             }
         }
         return true;
+    }
+    // An array leaf of a read-only structure (or of an element structure): its listed elements known, the rest zero.  An array member of structures or of rows (`aggregate_element`) is one level:
+    // an element structure's own array members are arrays of cells (`is_known_elements`)
+    bool is_known_array_leaf(const StructLeaf& s, const GlobalLeaf& l)
+    {
+        if (l.kind != GlobalInit::Value || l.target != nullptr || !l.leaves.empty() ||
+            s.element.is_struct() != (s.aggregate_element && !is_row(s.element)))
+        {
+            return false;
+        }
+        return is_known_elements(s.element, s.count, l.elems, l.rest, true);
+    }
+    // The leaves of a read-only structure, positively identified: one known value per leaf, no owner, no marker, no array of arrays or of structures.  False for anything else
+    bool read_only_leaves(const Global& g, std::vector<RoLeaf>& out)
+    {
+        const Type& t {g.type};
+        if (!g.read_only || !t.is_struct() || t.struct_type == nullptr || g.owning || g.ref_to_uninit ||
+            g.target != nullptr || !g.elems.empty() || g.rest != ArrayRest::Zero)
+        {
+            return false;
+        }
+        const std::vector<StructLeaf> ls {object_leaves(*t.struct_type)};
+        if (ls.empty() || ls.size() != g.leaves.size())
+        {
+            return false;
+        }
+        for (size_t i {0U}; i < ls.size(); ++i)
+        {
+            const StructLeaf& l {ls[i]};
+            const GlobalLeaf& gl {g.leaves[i]};
+            if (l.path.empty() || (l.aggregate_element && !l.array) || l.owning || l.ref_to_uninit ||
+                !(l.array ? is_known_array_leaf(l, gl) : is_known_leaf(l.type, gl)))
+            {
+                return false;
+            }
+            out.push_back(RoLeaf {l, &gl, chain_ref(global_ref(g.id), l.path)});
+        }
+        return true;
+    }
+    // The known value of a cell leaf of a read-only structure (`is_known_leaf`): a literal of its type, null, or a global's address
+    E read_only_value(const Type& t, const GlobalLeaf& l)
+    {
+        if (l.kind == GlobalInit::Value)
+        {
+            return literal_of(t, l.value);
+        }
+        return l.kind == GlobalInit::Addr ? global_ref(l.target->id) : low::null_();
+    }
+    // The rows of a read-only structure (record 0078 items 5 to 7): leaf by leaf, a cell's two permissions at `write / 2`, its flag and its value, an array member's rows at the same share
+    // (`read_only_element_rows`), each its own clause; then ONE liveness row for the block, last.  One per leaf would hand out more than `write` of the one cell
+    ReadOnlyGroup read_only_struct_group(const Global& g)
+    {
+        ReadOnlyGroup group;
+        std::vector<RoLeaf> ls;
+        if (!read_only_leaves(g, ls))
+        {
+            internal_error(g.loc, "a read-only structure of an unknown shape reached program_start (record 0078 "
+                                  "item 5)");
+            return group;
+        }
+        const E share {read_only_share()};
+        for (const RoLeaf& r : ls)
+        {
+            if (r.leaf.array)
+            {
+                const E blk {first_slot_block(r.cell)};
+                if (blk == nullptr)
+                {
+                    internal_error(g.loc, "an array member of a read-only structure whose first element is not in a "
+                                          "member block reached program_start");
+                    return ReadOnlyGroup {};
+                }
+                read_only_element_rows(blk, r.leaf.element, r.leaf.count, r.value->elems, r.value->rest, g.loc, group);
+                continue;
+            }
+            const size_t first {group.rows.size()};
+            const Type& t {r.leaf.type};
+            const std::string sfx {use_cell_type(t)};
+            group.rows.push_back(low::acc(r.cell, "v_" + sfx, share));
+            group.rows.push_back(low::acc(r.cell, "d_" + sfx, share));
+            group.rows.push_back(cell_flag(r.cell, t));
+            group.rows.push_back(low::bin(low::BinOp::Eq, cell_value(r.cell, t), read_only_value(t, *r.value)));
+            group.perms.push_back(group.rows[first]);
+            group.perms.push_back(group.rows[first + 1U]);
+        }
+        group.rows.push_back(low::acc(low::dom("lvloc", {global_block(g.id)}), "lv", share));
+        return group;
+    }
+    // The read-only structure that a chain of member addresses over its name stands in (`K.x`, `K.in.y`, `K.a`), with the member path; null for any other expression
+    static const Global* read_only_member(const Expr* a, std::vector<int>& path)
+    {
+        std::vector<int> rev;
+        a = past_reports(a);
+        while (a != nullptr && a->kind == Expr::Kind::MemberAddr)
+        {
+            rev.push_back(a->index);
+            a = past_reports(a->a);
+        }
+        if (rev.empty() || a == nullptr || a->kind != Expr::Kind::GlobalAddr || a->global == nullptr ||
+            !a->global->read_only || !a->global->type.is_struct())
+        {
+            return nullptr;
+        }
+        path.assign(rev.rbegin(), rev.rend());
+        return a->global;
+    }
+    // Positive identification: the chain ends at the name of a read-only global, every element step is an index into an array named by its pointer-to-array type, or into the decay of one
+    // (`ElemAddr(ElemAddr(A, 0), i)`), and at least one indexed array's element is a structure or a row.  Anything else is false
+    static bool ro_element_chain(const Expr* a, RoChain& out)
+    {
+        out = RoChain {};
+        bool aggregate {false};
+        for (int guard {0}; guard < 64; ++guard)
+        {
+            a = past_reports(a);
+            if (a == nullptr || !a->type.is_ptr() || a->type.pointee == nullptr)
+            {
+                return false;
+            }
+            if (a->kind == Expr::Kind::GlobalAddr)
+            {
+                break;
+            }
+            if (a->kind == Expr::Kind::MemberAddr)
+            {
+                out.steps.push_back(RoStep {nullptr, nullptr, a->index});
+                a = a->a;
+                continue;
+            }
+            if (a->kind != Expr::Kind::ElemAddr || a->elem_form == ElemForm::Sub || a->b == nullptr)
+            {
+                return false;
+            }
+            const Expr* base {past_reports(a->a)};
+            if (base == nullptr || !base->type.is_ptr() || base->type.pointee == nullptr)
+            {
+                return false;
+            }
+            if (!base->type.pointee->is_array())
+            {
+                // the decay of the array, then the index
+                if (base->kind != Expr::Kind::ElemAddr || base->elem_form != ElemForm::Subscript)
+                {
+                    return false;
+                }
+                const Expr* zero {past_reports(base->b)};
+                const Expr* array {past_reports(base->a)};
+                if (zero == nullptr || zero->kind != Expr::Kind::Const || zero->value != "0" || array == nullptr ||
+                    !array->type.is_ptr() || array->type.pointee == nullptr || !array->type.pointee->is_array())
+                {
+                    return false;
+                }
+                base = array;
+            }
+            const Type* at {base->type.pointee};
+            if (at->element == nullptr)
+            {
+                return false;
+            }
+            aggregate = aggregate || at->element->is_struct() || at->element->is_array();
+            out.steps.push_back(RoStep {at, a->b, 0});
+            a = base;
+        }
+        a = past_reports(a);
+        if (a == nullptr || a->kind != Expr::Kind::GlobalAddr || a->global == nullptr || !a->global->read_only ||
+            !aggregate)
+        {
+            return false;
+        }
+        out.block = a->global;
+        std::reverse(out.steps.begin(), out.steps.end());
+        while (out.outer < out.steps.size() && out.steps[out.outer].array == nullptr)
+        {
+            ++out.outer;
+        }
+        return out.outer < out.steps.size();
+    }
+    // The cell (or slot) the chain names, `index(e)` the value of an index: a member step is `loc(member(X, k), 0)`; an element of an array is its slot (of an array member `loc(member(X, k), i)`),
+    // and of a row `loc(member(<row slot>, 0), j)`.  `upto` steps only (the first element step's own base: its array's first slot)
+    E ro_chain_term(const RoChain& c, const std::function<E(const Expr&)>& index, size_t upto)
+    {
+        E t {global_ref(c.block->id)};
+        bool row {false};
+        for (size_t i {0U}; i < upto && i < c.steps.size(); ++i)
+        {
+            const RoStep& s {c.steps[i]};
+            if (s.array == nullptr)
+            {
+                t = member_ref(t, s.member);
+                row = false;
+                continue;
+            }
+            if (row)
+            {
+                t = member_ref(t, 0);
+            }
+            t = elem_slot(t, index(*s.index));
+            row = s.array->element->is_array();
+        }
+        return t;
+    }
+    // The condition that the cell `q` of the field `sfx` is a cell of the array of the chain's first element step (`range_covers_cell`, as for a range over it): null when its element holds none
+    E ro_chain_covers(const RoChain& c, const E& q, const std::string& sfx)
+    {
+        const Type& at {*c.steps[c.outer].array};
+        const E first {ro_chain_term(
+            c,
+            [](const Expr&)
+            {
+                return E();
+            },
+            c.outer)};
+        return range_covers_cell(q, sfx, *at.element, first, low::int_lit(std::to_string(at.count)), nullptr);
+    }
+    // What a message calls the chain's first array: `K`, or `K.a` for an array member
+    std::string ro_chain_name(const RoChain& c)
+    {
+        std::string name {c.block->c_name};
+        const Type* t {&c.block->type};
+        for (size_t i {0U}; i < c.outer; ++i)
+        {
+            const int k {c.steps[i].member};
+            if (t == nullptr || !t->is_struct() || t->struct_type == nullptr || k < 0 ||
+                static_cast<size_t>(k) >= t->struct_type->members.size())
+            {
+                break;
+            }
+            name += "." + t->struct_type->members[static_cast<size_t>(k)].name;
+            t = &t->struct_type->members[static_cast<size_t>(k)].type;
+        }
+        return name;
+    }
+    // The leaf of the read-only structure `g` at the member path `path` (a cell leaf, or with `array` an array member); false for none
+    bool read_only_leaf(const Global& g, const std::vector<int>& path, bool array, RoLeaf& out)
+    {
+        std::vector<RoLeaf> ls;
+        if (!read_only_leaves(g, ls))
+        {
+            return false;
+        }
+        for (RoLeaf& r : ls)
+        {
+            // (an array member of structures or of rows is no array of cells to a caller of this one: record 0078 item 7)
+            if (r.leaf.path == path && r.leaf.array == array && !r.leaf.aggregate_element)
+            {
+                out = std::move(r);
+                return true;
+            }
+        }
+        return false;
+    }
+    // A scalar read-only block (record 0078 item 4): a `bool`, an integer, an enumeration or a pointer to a function, with a known value and nothing else.  Any other shape (a data pointer, a
+    // structure) is not one: record 0078 items 5 and 11
+    static bool is_known_cell(const Global& g)
+    {
+        const Type& t {g.type};
+        return (t.is_bool() || (t.is_int() && t.int_type != nullptr)) && g.init_kind == Global::Init::Value &&
+               g.target == nullptr && g.leaves.empty() && g.elems.empty() && !g.owning && !g.ref_to_uninit;
+    }
+    // The rows of a scalar read-only block, each its own clause: the value and flag permissions at `write / 2`, the flag, the value, the liveness cell at `write / 2`
+    std::vector<E> read_only_cell_rows(const Global& g)
+    {
+        if (!is_known_cell(g))
+        {
+            internal_error(g.loc, "a read-only global that is no array and no scalar of a known value reached "
+                                  "program_start (record 0078 item 4)");
+            return {};
+        }
+        const Type& t {g.type};
+        const E recv {global_ref(g.id)};
+        const std::string sfx {use_cell_type(t)};
+        const E share {read_only_share()};
+        return {low::acc(recv, "v_" + sfx, share), low::acc(recv, "d_" + sfx, share), cell_flag(recv, t),
+                low::bin(low::BinOp::Eq, cell_value(recv, t), literal_of(t, g.value)),
+                low::acc(low::dom("lvloc", {global_block(g.id)}), "lv", share)};
+    }
+    // What a message calls a read-only global: "the read-only array `K`", or "the `const` object `K`" for a block that is no array
+    static std::string read_only_noun(const Global& g)
+    {
+        return (g.type.is_array() ? "the read-only array `" : "the `const` object `") + g.c_name + "`";
     }
     // The groups a function holds, as the rows of one method's `requires`, `ensures` or a loop's invariants: the read-only globals' (ascending ids), then the string literals' (program_start's
     // order).  A function that holds neither gets none.
@@ -14694,7 +16160,9 @@ private:
         return carry;
     }
     // One held group as the loop's snapshots see it (record 0075 item 9, "Amended in session 7"): its liveness cell `lv` at the fixed `share`, and its value and flag cells `loc(block, k).v_<sfx>` for
-    // `first <= k < first + count`.  In the order of `held_group_rows` (the read-only globals by id, then the literals by id)
+    // `first <= k < first + count`.  In the order of `held_group_rows` (the read-only globals by id, then the literals by id).  A read-only structure has one entry per leaf (each leaf is in a
+    // member block of its own), and an array of structures or of rows one per leaf of its element (`path`, `cells`; record 0078 item 7); a block's ONE liveness cell stands in its first entry only:
+    // `lv` is null in the others, so that no reader subtracts the share twice (record 0078 item 6)
     struct HeldGroup
     {
         E lv;
@@ -14703,20 +16171,66 @@ private:
         E first;
         size_t count {0U};
         std::string sfx;
+        // of a read-only block that is a `const` scalar's or a `const` structure's (record 0078 items 4 and 5), each of its leaves, or an array of structures or of rows (item 7), whose cells are
+        // in member blocks, where a member place of a parameter may be one of them in Silicon's model
+        bool const_object {false};
+        // an array of structures or of rows: the member steps from the element's slot `loc(block, k)` to the leaf (a row: {0}), and the number of cells of the leaf's array (0: one cell, the
+        // receiver itself); both empty / 0 where the cell is `loc(block, k)`
+        std::vector<int> path;
+        unsigned long long cells {0U};
     };
+    // Whether one of `held` is a group of a `const` scalar's or structure's block
+    static bool holds_const_object(const std::vector<HeldGroup>& held)
+    {
+        for (const HeldGroup& h : held)
+        {
+            if (h.const_object)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
     std::vector<HeldGroup> held_groups(const Function& f)
     {
         std::vector<HeldGroup> out;
         for (const int id : held_globals(f))
         {
             const Global& g {prog_.globals()[static_cast<size_t>(id)]};
+            if (g.type.is_struct())
+            {
+                held_struct_groups(g, out);
+                continue;
+            }
+            if (g.type.is_array() && g.type.element != nullptr &&
+                (g.type.element->is_struct() || is_row(*g.type.element)))
+            {
+                held_element_groups(global_block(id), *g.type.element, g.type.count,
+                                    low::dom("lvloc", {global_block(id)}), out);
+                continue;
+            }
             HeldGroup h;
             h.block = global_block(id);
             h.lv = low::dom("lvloc", {h.block});
             h.share = read_only_share();
             h.first = low::int_lit("0");
-            h.count = static_cast<size_t>(g.type.count);
-            h.sfx = cell_suffix(*g.type.element);
+            if (g.type.is_array() && g.type.element != nullptr)
+            {
+                h.count = static_cast<size_t>(g.type.count);
+                h.sfx = cell_suffix(*g.type.element);
+            }
+            else if (is_known_cell(g))
+            {
+                h.count = 1U; // record 0078 item 4: a scalar block is one cell, at its own address
+                h.sfx = cell_suffix(g.type);
+                h.const_object = true;
+            }
+            else
+            {
+                internal_error(g.loc,
+                               "a read-only global of an unknown shape reached a held group (record 0078 item 6)");
+                continue;
+            }
             out.push_back(std::move(h));
         }
         for (const int id : held_literals(f))
@@ -14733,6 +16247,75 @@ private:
         }
         return out;
     }
+    // The groups of an array of structures or of rows of `count` elements in the block `blk` (record 0078 item 7): one for each leaf of the element, the first with `lv` (null for an array member
+    // whose block's liveness stands in an earlier entry)
+    void held_element_groups(const E& blk, const Type& element, unsigned long long count, const E& lv,
+                             std::vector<HeldGroup>& out)
+    {
+        std::vector<ElemLeaf> leaves;
+        if (element.is_struct())
+        {
+            leaves = elem_leaves_ext(element);
+        }
+        else
+        {
+            leaves = {row_leaf(element)};
+        }
+        for (size_t i {0U}; i < leaves.size(); ++i)
+        {
+            const ElemLeaf& l {leaves[i]};
+            HeldGroup h;
+            h.block = blk;
+            if (i == 0U)
+            {
+                h.lv = lv;
+            }
+            h.share = read_only_share();
+            h.first = low::int_lit("0");
+            h.count = static_cast<size_t>(count);
+            h.sfx = cell_suffix(l.type);
+            h.const_object = true;
+            h.path = l.path;
+            h.cells = l.count;
+            out.push_back(std::move(h));
+        }
+    }
+    void held_struct_groups(const Global& g, std::vector<HeldGroup>& out)
+    {
+        std::vector<RoLeaf> ls;
+        if (!read_only_leaves(g, ls))
+        {
+            internal_error(g.loc, "a read-only global of an unknown shape reached a held group (record 0078 item 6)");
+            return;
+        }
+        for (size_t i {0U}; i < ls.size(); ++i)
+        {
+            const RoLeaf& r {ls[i]};
+            HeldGroup h;
+            h.block = first_slot_block(r.cell);
+            if (h.block == nullptr)
+            {
+                internal_error(g.loc, "a leaf of a read-only structure that is not in a member block reached a held "
+                                      "group (record 0078 item 6)");
+                return;
+            }
+            if (i == 0U)
+            {
+                h.lv = low::dom("lvloc", {global_block(g.id)});
+            }
+            if (r.leaf.aggregate_element)
+            {
+                held_element_groups(h.block, r.leaf.element, r.leaf.count, h.lv, out);
+                continue;
+            }
+            h.share = read_only_share();
+            h.first = low::int_lit("0");
+            h.count = r.leaf.array ? static_cast<size_t>(r.leaf.count) : 1U;
+            h.sfx = cell_suffix(r.leaf.array ? r.leaf.element : r.leaf.type);
+            h.const_object = true;
+            out.push_back(std::move(h));
+        }
+    }
     // Record 0075 item 9, "Amended in session 7" (question 657): the place's own amount of a liveness cell, `perm(..)` less the share of every carried group whose cell the place's may be (a parameter's
     // block is a term nothing separates from a literal's or a read-only global's: in the model where they are one block `perm` already counts the group's share, which the group's own invariant asks
     // for again).  `held` empty: the snapshot as it was.  `ptr` is the place's pointer (a loop's snapshot, or, from the amended item 9 of session 9, the pointer a call lends)
@@ -14741,6 +16324,10 @@ private:
         E amount {live_perm(ptr)};
         for (const HeldGroup& h : held)
         {
+            if (h.lv == nullptr)
+            {
+                continue; // a further leaf of a read-only structure: its block's liveness is subtracted once
+            }
             amount = low::bin(low::BinOp::Sub, amount,
                               low::ite(low::bin(low::BinOp::Eq, live_cell(ptr), h.lv), h.share, low::no_perm()));
         }
@@ -14802,6 +16389,14 @@ private:
         {
             if (h.sfx != suffix)
             {
+                continue;
+            }
+            if (!h.path.empty())
+            {
+                // record 0078 item 7: the cell is one of a leaf of an element: a range atom's membership test over the block's slots (`leaf_in_range`: by `parent_of`, never a bare block test)
+                const E in {leaf_in_range(recv, low::dom("loc", {h.block, h.first}),
+                                          low::int_lit(std::to_string(h.count)), nullptr, h.path, h.cells)};
+                amount = low::bin(low::BinOp::Sub, amount, low::ite(in, h.share, low::no_perm()));
                 continue;
             }
             const E off {off_of(recv)};
@@ -15427,14 +17022,21 @@ private:
 
     // ---- quantifiers (record 0061 items 3, 6 and 7; M4.5e1c part B: contracts) ----
 
+    // A leaf of a class's reads (record 0082 item 3): the member steps after the element, empty for a scalar element
+    struct FqLeaf
+    {
+        std::vector<int> path;
+        // `f__wf`: the ghost functions of the leaf's reads, one per state read (the first read's first): each is a trigger of the class's binder, one trigger set per state
+        std::vector<std::string> ghosts;
+    };
     // A read class is a pair (pointer argument, constant `c`) of the reads `base[i + c]` of the quantifier's body.  Binder `q<j>` is the absolute slot of class j.
     struct FqClass
     {
         int arg {0};
         long long c {0};
         std::string binder;
-        // `f__wf`: the ghost functions of the class's reads, one per state read (the first read's first): each is a trigger of its binder, one trigger set per state
-        std::vector<std::string> ghosts;
+        // in the order of their first reads
+        std::vector<FqLeaf> leaves;
         // record 0065 item 10 (Part C4): the constant offset of the class's pointer ARGUMENT (`p + 1`, `&p[1]`): the class's base is the argument's root and its slot is `offset_of(root) + ac + i + c`
         long long ac {0};
     };
@@ -15452,6 +17054,8 @@ private:
         SrcLoc loc;
         bool array {false};
         E guard; // the condition under which the read is evaluated, inside the body
+        // the member steps after the element that the read takes (empty: a scalar element)
+        std::vector<int> leaf;
     };
     struct Fq
     {
@@ -15465,14 +17069,36 @@ private:
         std::vector<FqClass> classes;
         int view {-1};
         int cur_class {-1};
+        // the leaf of `cur_class` whose read is being lowered in a loop invariant or a `check` (-1: none)
+        int cur_leaf {-1};
         std::vector<FqRead> reads;
+        // record 0082 item 4: the bases and reaches of the `check`'s null and liveness rows of leaf reads that are already written
+        std::vector<std::pair<E, E>> rooted;
     };
     Fq* fq_ {nullptr};
+    // Record 0082 item 11 (3): the structure types, by id, that a member read under a quantifier of the method being built names, for the leaf table on its head line
+    std::map<int, const StructType*> fq_leaf_types_;
+    // and the roots of those reads that are pointer locals (a `check`'s or a loop invariant's), each `<Viper name>:<structure>`, which the Viper lint cannot type from the method's own lines
+    std::set<std::string> fq_leaf_roots_;
     // the copies of the places of a body whose arguments are replaced by the site's (`fq_resolve`)
     std::deque<Expr> fq_arena_;
     std::map<std::pair<const Expr*, const Expr*>, const Expr*> fq_subst_;
-    // the ghost functions of the `__wf` method being built: (the base formal, post-state) -> the element type
-    std::map<std::pair<int, bool>, Type> wf_hvq_;
+    // The key of a ghost function of `f__wf` (record 0082 item 5): one family of locations in one state.  It is the only source of the ghost's name, its type and its facts.
+    struct HvqKey
+    {
+        // the root: a formal's number
+        int root {0};
+        // the member steps from the root to a member array (empty until such an argument is accepted), and the steps after the index to the leaf (empty for a scalar element), outermost first
+        std::vector<int> root_path;
+        std::vector<int> leaf_path;
+        bool post {false};
+        bool operator<(const HvqKey& o) const
+        {
+            return std::tie(root, root_path, leaf_path, post) < std::tie(o.root, o.root_path, o.leaf_path, o.post);
+        }
+    };
+    // the ghost functions of the `__wf` method being built: the key -> the type of its leaf
+    std::map<HvqKey, Type> wf_hvq_;
     // record 0075 item 14 (question 597): the quantifier of the one negated quantifier the lowering is writing now (`binary()`'s `||` rule sets it, `unary()` checks it); null otherwise
     const Expr* neg_site_ {nullptr};
     // the `ensures` clause of a `pure` function being lowered (set around exactly the two sites that lower one: its Viper function and its `__wf` method): `binary()` writes a negated quantifier
@@ -15633,59 +17259,57 @@ private:
         }
         return false;
     }
-    // `i`, `i + c` or `i - c`: the constant (check_program refuses every other index that names the bound variable)
-    static bool fq_index_form(const Expr* idx, int id, long long* c)
-    {
-        const auto is_bound = [&](const Expr* x)
-        {
-            return x != nullptr && x->kind == Expr::Kind::Bound && x->bound_id == id;
-        };
-        if (is_bound(idx))
-        {
-            *c = 0;
-            return true;
-        }
-        if (idx != nullptr && idx->kind == Expr::Kind::Binary &&
-            (idx->bop == BinaryOp::Add || idx->bop == BinaryOp::Sub) && is_bound(idx->a) && idx->b != nullptr &&
-            idx->b->kind == Expr::Kind::Const && vir::dec::valid(idx->b->value) && idx->b->value.size() < 17U)
-        {
-            const long long v {std::stoll(idx->b->value)};
-            *c = idx->bop == BinaryOp::Add ? v : -v;
-            return true;
-        }
-        return false;
-    }
+    // The classes of the body and their leaves, through the one matcher of a read under a binder (`vir::bound_read`, record 0082 item 3)
     void fq_collect(const Expr* e, Fq& q)
     {
         if (e == nullptr)
         {
             return;
         }
-        const int id {q.node->bound_id};
-        if (e->kind == Expr::Kind::Deref && e->a != nullptr && e->a->kind == Expr::Kind::ElemAddr &&
-            e->a->a != nullptr && e->a->a->kind == Expr::Kind::ForallArg && e->a->a->bound_id == id &&
-            fq_mentions(e->a->b, Expr::Kind::Bound, id))
+        const BoundRead read {bound_read(*e, q.node->bound_id)};
+        if (read.kind == BoundRead::Kind::BadIndex)
         {
-            long long c {0};
-            if (!fq_index_form(e->a->b, id, &c))
+            internal_error(e->loc,
+                           "an index that names a quantifier's bound variable in an unsupported form reached lowering");
+            return;
+        }
+        if (read.kind == BoundRead::Kind::Unmatched)
+        {
+            internal_error(e->loc,
+                           "fq_collect: a read under a quantifier whose address names the bound variable and is "
+                           "no class read reached lowering (record 0082 item 3)");
+            return;
+        }
+        if (read.kind == BoundRead::Kind::Class && read.path.empty() && e->type.is_struct())
+        {
+            internal_error(e->loc, "fq_collect: a read of a whole structure under a quantifier's binder reached "
+                                   "lowering (record 0082 item 2)");
+            return;
+        }
+        if (read.kind == BoundRead::Kind::Class)
+        {
+            const int arg {read.arg->arg_index};
+            size_t j {0U};
+            while (j < q.classes.size() && !(q.classes[j].arg == arg && q.classes[j].c == read.c))
             {
-                internal_error(
-                    e->loc,
-                    "an index that names a quantifier's bound variable in an unsupported form reached lowering");
-                return;
+                ++j;
             }
-            bool known {false};
-            for (const FqClass& k : q.classes)
+            if (j == q.classes.size())
             {
-                known = known || (k.arg == e->a->a->arg_index && k.c == c);
-            }
-            if (!known)
-            {
-                q.classes.push_back(FqClass {e->a->a->arg_index, c, "q" + std::to_string(q.classes.size()), {}, 0});
-                if (static_cast<size_t>(e->a->a->arg_index) < q.aoff.size())
+                q.classes.push_back(FqClass {arg, read.c, "q" + std::to_string(j), {}, 0});
+                if (static_cast<size_t>(arg) < q.aoff.size())
                 {
-                    q.classes.back().ac = q.aoff[static_cast<size_t>(e->a->a->arg_index)];
+                    q.classes.back().ac = q.aoff[static_cast<size_t>(arg)];
                 }
+            }
+            std::vector<FqLeaf>& leaves {q.classes[j].leaves};
+            if (std::none_of(leaves.begin(), leaves.end(),
+                             [&](const FqLeaf& l)
+                             {
+                                 return l.path == read.path;
+                             }))
+            {
+                leaves.push_back(FqLeaf {read.path, {}});
             }
         }
         for (const Expr* x : {e->a, e->b, e->c})
@@ -15697,28 +17321,96 @@ private:
             fq_collect(x, q);
         }
     }
-    // The class of the element address `addr` of the active quantifier's body when its index names the bound variable, else -1.
-    int fq_binder_class(const Expr& addr) const
+    // The class and the leaf of a class read of the active quantifier's body from its address (the operand of its `Deref`); `cls` -1 when it is none
+    struct FqAt
     {
-        if (fq_ == nullptr || addr.kind != Expr::Kind::ElemAddr || addr.a == nullptr ||
-            addr.a->kind != Expr::Kind::ForallArg || addr.a->bound_id != fq_->node->bound_id ||
-            !fq_mentions(addr.b, Expr::Kind::Bound, fq_->node->bound_id))
+        int cls {-1};
+        int leaf {-1};
+    };
+    FqAt fq_binder_class(const Expr& addr) const
+    {
+        if (fq_ == nullptr)
         {
-            return -1;
+            return {};
         }
-        long long c {0};
-        if (!fq_index_form(addr.b, fq_->node->bound_id, &c))
+        const BoundRead read {bound_read_at(addr, fq_->node->bound_id)};
+        if (read.kind != BoundRead::Kind::Class)
         {
-            return -1;
+            return {};
         }
         for (size_t j {0U}; j < fq_->classes.size(); ++j)
         {
-            if (fq_->classes[j].arg == addr.a->arg_index && fq_->classes[j].c == c)
+            const FqClass& k {fq_->classes[j]};
+            if (k.arg != read.arg->arg_index || k.c != read.c)
             {
-                return static_cast<int>(j);
+                continue;
+            }
+            for (size_t l {0U}; l < k.leaves.size(); ++l)
+            {
+                if (k.leaves[l].path == read.path)
+                {
+                    return {static_cast<int>(j), static_cast<int>(l)};
+                }
             }
         }
-        return -1;
+        return {};
+    }
+    // Whether the leaf a read found is one behind member steps: what a consumer that has no rows, triggers or places for a leaf yet refuses
+    bool fq_member_leaf(const FqAt& at) const
+    {
+        return at.cls >= 0 &&
+               !fq_->classes[static_cast<size_t>(at.cls)].leaves[static_cast<size_t>(at.leaf)].path.empty();
+    }
+    // The element address at the foot of a class read's address: `a` without its member steps (record 0082 item 3)
+    static const Expr* fq_element_address(const Expr* a)
+    {
+        while (a != nullptr && a->kind == Expr::Kind::MemberAddr)
+        {
+            a = a->a;
+        }
+        return a;
+    }
+    // The structure the pointer `root` points to, null when it points to none
+    static const StructType* fq_pointee_struct(const Expr& root)
+    {
+        return root.type.is_ptr() && root.type.pointee != nullptr && root.type.pointee->is_struct()
+                   ? root.type.pointee->struct_type
+                   : nullptr;
+    }
+    // The structure of the element that a read through the pointer root `root` takes: a pointer's pointee, or the element of an array named by itself (a local's or a global's); null when neither is one
+    static const StructType* fq_elem_struct(const Expr& root)
+    {
+        const Type* element {nullptr};
+        if (root.kind == Expr::Kind::AddrOf && root.var != nullptr && root.var->type.is_array())
+        {
+            element = root.var->type.element;
+        }
+        else if (root.kind == Expr::Kind::GlobalAddr && root.global != nullptr && root.global->type.is_array())
+        {
+            element = root.global->type.element;
+        }
+        else
+        {
+            return fq_pointee_struct(root);
+        }
+        return element != nullptr && element->is_struct() ? element->struct_type : nullptr;
+    }
+    // A member read under a quantifier through the pointer root `root` (lowered to `value`) of the structure `st`: the structure is in the leaf table of the method's head line, and a pointer local is named
+    // there with it (a parameter, its copy and a named array are typed by the method's own lines)
+    void fq_note_leaf_root(const Expr& root, const StructType& st)
+    {
+        fq_leaf_types_[st.id] = &st;
+        if (root.kind == Expr::Kind::Local && root.var != nullptr && !root.var->is_param_copy && root.type.is_ptr())
+        {
+            fq_leaf_roots_.insert(var_name(*root.var) + ":" + struct_suffix(st));
+        }
+    }
+    // Record 0082 item 3: whether the address `a` of a read under the active quantifier names the bound variable and is no class read (a second index, a load in the chain, a member chain under an
+    // index the binder does not take).  Such a read is never an unindexed one: its address moves with the binder, so no place of the site's own expressions is it
+    bool fq_binder_dependent(const Expr& a) const
+    {
+        const BoundRead::Kind kind {bound_read_at(a, fq_->node->bound_id).kind};
+        return kind != BoundRead::Kind::None && kind != BoundRead::Kind::Unindexed;
     }
     // A place of the body with every argument of the quantifier replaced by the site's own expression (item 4: an argument reads no memory, so a place over it is a
     // place over the formals): the element address of a read the binder does not index, or `*p` of a pointer argument.
@@ -15811,11 +17503,33 @@ private:
     // The ghost functions of two `__wf` methods are program-wide names in Viper (a duplicate across domains is an error), so they are method-qualified, `hvq_<method>__<formal>_<state>`
     // (owner's decision, 2026-11-23; the lint strips the `<method>__` prefix).  False would give the record's first spelling `hvq_<formal>_<state>`, which collides.
     static constexpr bool kHvqUniqueNames {true};
-    // the ghost function of the base formal `formal` in a state (record 0061 item 7: named after the Viper formal)
-    std::string hvq_name(const Function& f, int formal, bool post) const
+    // the ghost function of a key (record 0061 item 7, record 0082 item 5): `hvq_<m>__<root>{_r<k>}{_m<k>}_<pre|post>`, the root named after its Viper formal; with both paths empty, the name of a
+    // scalar element's ghost.  Injective: the root ends in `__` and a number, so the member steps are read off from the right without entering it
+    std::string hvq_name(const Function& f, const HvqKey& key) const
     {
-        return std::string("hvq_") + (kHvqUniqueNames ? method_name(f) + "__" : std::string()) +
-               formal_name(f, formal) + (post ? "_post" : "_pre");
+        std::string out {std::string("hvq_") + (kHvqUniqueNames ? method_name(f) + "__" : std::string()) +
+                         formal_name(f, key.root)};
+        for (const int k : key.root_path)
+        {
+            out += "_r" + std::to_string(k);
+        }
+        for (const int k : key.leaf_path)
+        {
+            out += "_m" + std::to_string(k);
+        }
+        return out + (key.post ? "_post" : "_pre");
+    }
+    // The root of a ghost function's key, from the ROOT NODE of a quantifier's argument or of a scalar read (record 0082 item 5): a formal of `f` whose number is within its parameters.  Anything else
+    // is an internal error and -1: `Expr::index` is a member's number on a member address and 0 on a global's address, so another formal's ghost
+    int hvq_formal_root(const Expr& root, const Function& f, const SrcLoc& loc)
+    {
+        if (root.kind != Expr::Kind::Formal || root.index < 0 || static_cast<size_t>(root.index) >= f.params.size())
+        {
+            internal_error(loc, "the root of a quantified read's ghost function of `" + f.c_name +
+                                    "` is not one of its parameters (record 0082 item 5)");
+            return -1;
+        }
+        return root.index;
     }
     // a failed obligation inside `f`'s body is reported at the quantifier's site, with a note at the operation (question 247)
     static low::Meta fq_site_meta(low::Meta m, const Expr& site)
@@ -15829,6 +17543,46 @@ private:
         }
         m.loc = site.loc;
         return m;
+    }
+
+    // The scalar leaves of `st` that member steps alone reach, in declaration order, as `<path>:<cell field>` joined by commas; `prefix` is the path to `st`
+    void fq_leaf_words(const StructType& st, const std::string& prefix, std::string& out)
+    {
+        for (size_t m {0U}; m < st.members.size(); ++m)
+        {
+            const Type& t {st.members[m].type};
+            const std::string path {prefix + (prefix.empty() ? "" : "_") + std::to_string(m)};
+            if (t.is_struct())
+            {
+                fq_leaf_words(*t.struct_type, path, out);
+            }
+            else if (!t.is_array())
+            {
+                out += (out.empty() ? "" : ",") + path + ":" + cell_suffix(t);
+            }
+        }
+    }
+    // Record 0082 item 11 (3): the leaf table of the method `m`, written on its head line before the type witness; nothing for a method with no member read under a quantifier, whose head line is
+    // unchanged
+    void fq_leaf_witness(low::LMethod& m)
+    {
+        std::string words;
+        for (const auto& [id, st] : fq_leaf_types_)
+        {
+            std::string leaves;
+            fq_leaf_words(*st, std::string(), leaves);
+            words += " " + struct_suffix(*st) + "=" + leaves;
+        }
+        for (const std::string& root : fq_leaf_roots_)
+        {
+            words += " " + root;
+        }
+        if (!words.empty())
+        {
+            m.head_comment = "cerastes:struct-leaves" + words + (m.head_comment.empty() ? "" : " ") + m.head_comment;
+        }
+        fq_leaf_types_.clear();
+        fq_leaf_roots_.clear();
     }
 
     // `forall(f, args...)` in a contract (record 0061 items 3, 6 and 7): the value is `forall q0, q1.. :: { loc(block_of(base_j), q_j).. } range(i) && q_j == offset_of(base_j) +
@@ -15881,6 +17635,17 @@ private:
                            "a quantifier without an element read indexed by its bound variable reached lowering");
             return {low::bool_lit(true), {}};
         }
+        for (const FqClass& k : q.classes)
+        {
+            if (!k.leaves.front().path.empty())
+            {
+                const Expr& root {*q.roots[static_cast<size_t>(k.arg)]};
+                if (const StructType* const st {fq_elem_struct(root)})
+                {
+                    fq_note_leaf_root(root, *st);
+                }
+            }
+        }
         struct Scope
         {
             Lowerer& l;
@@ -15901,13 +17666,33 @@ private:
         // the joint view: the value
         Full body_full;
         const LV v {lower(*e.a, env, nullptr, Deps {}, body_full)};
-        // the trigger term of class `j` (in `f__wf` its `g`-th ghost application)
-        const auto trigger_of = [&](size_t j, size_t g) -> E
+        // In `f__wf` a class's triggers are its leaves' ghost functions, filed by their reads.  A read that files none has recorded why (record 0082 item 5: the root is no parameter): end as the
+        // other internal errors here do, not in the exception `low::forall_` throws for a quantifier with no trigger set.  With nothing recorded, record it here
+        if (wf && std::any_of(q.classes.begin(), q.classes.end(),
+                              [](const FqClass& k)
+                              {
+                                  return std::any_of(k.leaves.begin(), k.leaves.end(),
+                                                     [](const FqLeaf& l)
+                                                     {
+                                                         return l.ghosts.empty();
+                                                     });
+                              }))
+        {
+            if (errors_.empty())
+            {
+                internal_error(e.loc, "forall_expr: a read class of a quantifier has no ghost function in `f__wf` "
+                                      "(record 0082 item 5)");
+            }
+            return {low::bool_lit(true), {}};
+        }
+        // Record 0082 item 3: the trigger term of leaf `l` of class `j`, its receiver over the class's binder (an empty path: the element's slot), in `f__wf` its `g`-th ghost application
+        const auto trigger_of = [&](size_t j, size_t l, size_t g) -> E
         {
             const FqClass& k {q.classes[j]};
+            const FqLeaf& leaf {k.leaves[l]};
             if (wf)
             {
-                return low::fn(k.ghosts[g], {low::var(k.binder)});
+                return low::fn(leaf.ghosts[g], {low::var(k.binder)});
             }
             const E base {q.args[static_cast<size_t>(k.arg)].e};
             if (base == nullptr || base->kind != low::LExpr::Kind::Var)
@@ -15916,26 +17701,40 @@ private:
                     e.loc, "the pointer a quantified read subscripts is not a variable (a call binds it to a local)");
                 return low::bool_lit(true);
             }
-            return low::dom("loc", {block_of(base), low::var(k.binder)});
+            return leaf_slot(base, low::var(k.binder), leaf.path);
         };
-        // the trigger sets of the clause (record 0061 item 6, S45 addendum): one set holding one term per class; in `f__wf` a class read in both states has one set per state
-        // (each a single application over the binder: no computed term, no matching loop), the sets being the products of the classes' states
-        const auto states_of = [&](size_t j) -> size_t
+        const auto states_of = [&](size_t j, size_t l) -> size_t
         {
-            return wf ? q.classes[j].ghosts.size() : 1U;
+            return wf ? q.classes[j].leaves[l].ghosts.size() : 1U;
         };
+        // every term of class `j`: per leaf, in the order of the leaves' first reads, and per state
+        const auto terms_of = [&](size_t j)
+        {
+            std::vector<E> out;
+            for (size_t l {0U}; l < q.classes[j].leaves.size(); ++l)
+            {
+                for (size_t g {0U}; g < states_of(j, l); ++g)
+                {
+                    out.push_back(trigger_of(j, l, g));
+                }
+            }
+            return out;
+        };
+        // the trigger sets of the clause (record 0061 item 6, S45 addendum; record 0082 item 3): one set holding one term per class, the sets being the products of the classes' terms, one per leaf and,
+        // in `f__wf`, per state the leaf is read in (each a single application or receiver over the binder: no computed term, no matching loop)
         std::vector<low::LVar> binders;
         std::vector<std::vector<E>> sets {{}};
         for (size_t j {0U}; j < q.classes.size(); ++j)
         {
             binders.push_back(low::LVar {q.classes[j].binder, low::LType::Int});
+            const std::vector<E> terms {terms_of(j)};
             std::vector<std::vector<E>> next;
             for (const std::vector<E>& so_far : sets)
             {
-                for (size_t g {0U}; g < states_of(j); ++g)
+                for (const E& term : terms)
                 {
                     next.push_back(so_far);
-                    next.back().push_back(trigger_of(j, g));
+                    next.back().push_back(term);
                 }
             }
             sets = std::move(next);
@@ -15979,6 +17778,87 @@ private:
                     }};
                 walk(x);
             };
+            // whether `x` reads leaf `l` of class `view` at the view's own binder (`f__wf`: a ghost application of the leaf over that binder; a loop invariant and a `check`: the leaf's receiver over it)
+            const auto reads_leaf = [&](const E& x, size_t view, size_t l)
+            {
+                const std::vector<std::string>& ghosts {q.classes[view].leaves[l].ghosts};
+                const E receiver {wf ? nullptr : trigger_of(view, l, 0U)};
+                std::function<bool(const E&)> walk {
+                    [&](const E& y)
+                    {
+                        if (y == nullptr)
+                        {
+                            return false;
+                        }
+                        if (receiver != nullptr && same_expr(y, receiver))
+                        {
+                            return true;
+                        }
+                        if (y->kind == low::LExpr::Kind::Fn && y->args.size() == 1U &&
+                            y->args[0U]->kind == low::LExpr::Kind::Var && y->args[0U]->text == q.classes[view].binder &&
+                            std::find(ghosts.begin(), ghosts.end(), y->text) != ghosts.end())
+                        {
+                            return true;
+                        }
+                        for (const E& z : {y->a, y->b, y->c})
+                        {
+                            if (walk(z))
+                            {
+                                return true;
+                            }
+                        }
+                        for (const E& z : y->args)
+                        {
+                            if (walk(z))
+                            {
+                                return true;
+                            }
+                        }
+                        return false;
+                    }};
+                return walk(x);
+            };
+            // record 0082 item 3: the trigger sets of a row of class `view` over leaves: where the row is one leaf read's (`own`), that leaf's term, one set per state it is read in, and then a set for each other
+            // leaf of the class that `read` says the row's own text reads; any other row (`own` no leaf: an obligation of the body over several leaves, a read the binder does not index) has a set for every
+            // leaf.  The row's own leaf is printed first (the Viper lint ties a framing row to its first set), then the others in the class's order
+            const auto sets_of = [&](size_t view, size_t own, const std::function<bool(size_t)>& read)
+            {
+                const std::vector<FqLeaf>& leaves {q.classes[view].leaves};
+                std::vector<std::vector<E>> out;
+                if (own >= leaves.size())
+                {
+                    for (const E& term : terms_of(view))
+                    {
+                        out.push_back({term});
+                    }
+                    return out;
+                }
+                std::vector<size_t> order {own};
+                for (size_t l {0U}; l < leaves.size(); ++l)
+                {
+                    if (l != own && read(l))
+                    {
+                        order.push_back(l);
+                    }
+                }
+                for (const size_t l : order)
+                {
+                    for (size_t g {0U}; g < states_of(view, l); ++g)
+                    {
+                        out.push_back({trigger_of(view, l, g)});
+                    }
+                }
+                return out;
+            };
+            // whether every leaf of class `view` is the element itself (a scalar element: today's rows)
+            const auto scalar_class = [&](size_t view)
+            {
+                return std::all_of(q.classes[view].leaves.begin(), q.classes[view].leaves.end(),
+                                   [](const FqLeaf& l)
+                                   {
+                                       return l.path.empty();
+                                   });
+            };
             const auto rows = [&](const Full& src, size_t view, bool single_class)
             {
                 for (const Obl& o : src.obls)
@@ -16015,18 +17895,44 @@ private:
                     }
                     q.view = static_cast<int>(view);
                     const E row_ante {low::and_(range_check(fq_ival(q, view), *e.bound_type), o.guard)};
-                    // the row's trigger: the read's own application, else the class's first; a class read in both states has one set per state
                     std::vector<std::vector<E>> row_sets;
-                    if (q.classes[view].ghosts.size() > 1U)
+                    const std::vector<FqLeaf>& leaves {q.classes[view].leaves};
+                    if (scalar_class(view))
                     {
-                        for (size_t g {0U}; g < q.classes[view].ghosts.size(); ++g)
+                        // the row's trigger: the read's own application, else the class's first; a class read in both states has one set per state
+                        if (leaves.front().ghosts.size() > 1U)
                         {
-                            row_sets.push_back({trigger_of(view, g)});
+                            for (size_t g {0U}; g < leaves.front().ghosts.size(); ++g)
+                            {
+                                row_sets.push_back({trigger_of(view, 0U, g)});
+                            }
+                        }
+                        else
+                        {
+                            row_sets.push_back({o.fq_trigger != nullptr ? o.fq_trigger : trigger_of(view, 0U, 0U)});
                         }
                     }
                     else
                     {
-                        row_sets.push_back({o.fq_trigger != nullptr ? o.fq_trigger : trigger_of(view, 0U)});
+                        // the row's own leaf: in `f__wf` the one of its ghost application, in a loop invariant and a `check` the one of the read that made it
+                        size_t own_leaf {leaves.size()};
+                        for (size_t l {0U}; o.fq_trigger != nullptr && l < leaves.size(); ++l)
+                        {
+                            const std::vector<std::string>& g {leaves[l].ghosts};
+                            if (std::find(g.begin(), g.end(), o.fq_trigger->text) != g.end())
+                            {
+                                own_leaf = l;
+                            }
+                        }
+                        if (!wf && o.fq_leaf >= 0)
+                        {
+                            own_leaf = static_cast<size_t>(o.fq_leaf);
+                        }
+                        row_sets = sets_of(view, own_leaf,
+                                           [&](size_t l)
+                                           {
+                                               return reads_leaf(o.guard, view, l) || reads_leaf(o.cond, view, l);
+                                           });
                     }
                     const E row {low::forall_({low::LVar {q.classes[view].binder, low::LType::Int}}, row_sets,
                                               low::implies(row_ante, o.cond))};
@@ -16045,7 +17951,20 @@ private:
                         continue;
                     }
                     r.qvars = {low::LVar {q.classes[view].binder, low::LType::Int}};
-                    r.qsets = {{trigger_of(view, 0U)}};
+                    if (scalar_class(view))
+                    {
+                        r.qsets = {{trigger_of(view, 0U, 0U)}};
+                    }
+                    else
+                    {
+                        // record 0082 item 3: the framing row of a leaf read, its own text the path to the read
+                        r.qsets = sets_of(
+                            view, r.fq_leaf >= 0 ? static_cast<size_t>(r.fq_leaf) : q.classes[view].leaves.size(),
+                            [&](size_t l)
+                            {
+                                return reads_leaf(r.guard, view, l);
+                            });
+                    }
                     r.qante = low::and_(range_check(fq_ival(q, view), *e.bound_type), r.guard);
                     r.guard = guard;
                     r.in_fn = e.forall_name;
@@ -16118,8 +18037,14 @@ private:
     {
         const Expr* read {e.a};
         const Expr* addr {read != nullptr && read->kind == Expr::Kind::Deref ? read->a : nullptr};
+        if (addr != nullptr && fq_member_leaf(fq_binder_class(*addr)))
+        {
+            internal_error(e.loc, "old_in_invariant: the entry value of a member under a quantifier's binder reached "
+                                  "lowering (record 0082 item 9)");
+            return {inv_dummy(e.type), {}};
+        }
         if (fq_ == nullptr || addr == nullptr || addr->kind != Expr::Kind::ElemAddr || addr->b == nullptr ||
-            addr->b->kind != Expr::Kind::Bound || fq_binder_class(*addr) < 0 || read->type.is_struct())
+            addr->b->kind != Expr::Kind::Bound || fq_binder_class(*addr).cls < 0 || read->type.is_struct())
         {
             internal_error(
                 e.loc,
@@ -16227,8 +18152,14 @@ private:
         // an entry read: taken here, so that nothing the read lowers inside sees the request
         const bool entry {fq_old_};
         fq_old_ = false;
-        const int cls {e.a != nullptr ? fq_binder_class(*e.a) : -1};
-        if (entry && (cls < 0 || cmode_ != CMode::Inv ||
+        const FqAt at {e.a != nullptr ? fq_binder_class(*e.a) : FqAt {}};
+        const int cls {at.cls};
+        // Record 0082 items 2 and 4: the member steps after the element that a class read takes (empty: a scalar element)
+        const std::vector<int> leaf {
+            fq_member_leaf(at) ? fq_->classes[static_cast<size_t>(cls)].leaves[static_cast<size_t>(at.leaf)].path
+                               : std::vector<int> {}};
+        // (an entry read of a member is stopped in `old_in_invariant`; here too, so that it is never taken for the entry read of a scalar)
+        if (entry && (cls < 0 || !leaf.empty() || cmode_ != CMode::Inv ||
                       is_named_array(*fq_->roots[static_cast<size_t>(fq_->classes[static_cast<size_t>(cls)].arg)])))
         {
             internal_error(
@@ -16238,6 +18169,13 @@ private:
         }
         if (cls < 0)
         {
+            if (e.a == nullptr || fq_binder_dependent(*e.a))
+            {
+                internal_error(
+                    e.loc, "fq_loop_read: a read under a quantifier whose address names the bound variable and is no "
+                           "class read reached lowering (record 0082 item 3)");
+                return {inv_dummy(e.type), {}};
+            }
             if (cmode_ == CMode::None)
             {
                 internal_error(
@@ -16247,6 +18185,16 @@ private:
             fq_arena_.push_back(e);
             Expr* copy {&fq_arena_.back()};
             copy->a = fq_resolve(e.a);
+            // a member read the binder does not index (`p[r].m`, `p->m`): its structure is in the method's leaf table too (record 0082 item 11 (3))
+            std::vector<int> mpath;
+            if (const Expr* const mroot {member_root(copy->a, &mpath)}; mroot != nullptr && !mpath.empty())
+            {
+                const Expr* const base {mroot->kind == Expr::Kind::ElemAddr ? mroot->a : mroot};
+                if (const StructType* const st {base != nullptr ? fq_elem_struct(*base) : nullptr})
+                {
+                    fq_note_leaf_root(*base, *st);
+                }
+            }
             const size_t reads_before {inv_reads_.size()};
             const size_t obls_before {full.obls.size()};
             LV r {inv_deref(*copy, env, guard, gdep, full)};
@@ -16259,6 +18207,7 @@ private:
             ~ClassReset()
             {
                 q->cur_class = -1;
+                q->cur_leaf = -1;
             }
         } class_reset {fq_};
         fq_->cur_class = cls;
@@ -16267,10 +18216,20 @@ private:
         const Expr& arg {*fq_->roots[static_cast<size_t>(cl.arg)]};
         const E bv {fq_->args[static_cast<size_t>(cl.arg)].e};
         const bool named {is_named_array(arg)};
+        const StructType* const st {leaf.empty() ? nullptr : fq_elem_struct(arg)};
+        if (!leaf.empty() && (st == nullptr || (cmode_ == CMode::None && e.type.is_ptr())))
+        {
+            internal_error(e.loc, "fq_loop_read: a read through members under a quantifier's binder of no structure's "
+                                  "element, or of a pointer in a `check`, reached lowering (record 0082 item 4)");
+            return {inv_dummy(e.type), {}};
+        }
         // the index's own obligation (`i + c` may overflow) is a row of this class; the value is the slot
-        const LV idx {lower(*e.a->b, env, guard, gdep, full)};
+        const LV idx {lower(*fq_element_address(e.a)->b, env, guard, gdep, full)};
         const E off {fq_slot(*fq_, static_cast<size_t>(cls))};
         const E slot {low::dom("loc", {block_of(bv), off})};
+        // what is read: the element's slot, or the receiver of its leaf; the obligations made from here on are the rows of that one leaf
+        const E cell {chain_ref(slot, leaf)};
+        fq_->cur_leaf = leaf.empty() ? -1 : at.leaf;
         const std::string text {e.c_text.empty() ? std::string() : e.c_text};
         const Type& t {e.type};
         if (cmode_ == CMode::None)
@@ -16286,9 +18245,10 @@ private:
                 r.loc = e.loc;
                 r.array = named;
                 r.guard = guard;
+                r.leaf = leaf;
                 fq_->reads.push_back(std::move(r));
             }
-            return {cell_value(slot, t), idx.dep};
+            return {cell_value(cell, t), idx.dep};
         }
         if (!named)
         {
@@ -16299,7 +18259,8 @@ private:
             }
             const size_t reads_before {inv_reads_.size()};
             const size_t obls_before {full.obls.size()};
-            LV r {inv_read_at(e, LV {slot, idx.dep}, text, guard, gdep, full)};
+            LV r {leaf.empty() ? inv_read_at(e, LV {slot, idx.dep}, text, guard, gdep, full)
+                               : inv_leaf_read(e, cell, slot, idx.dep, st, leaf, text, guard, gdep, full)};
             frame_flag_line(reads_before, obls_before, full);
             return r;
         }
@@ -16312,19 +18273,84 @@ private:
             meta("out-of-bounds", e.loc,
                  "this loop " + inv_what_ + " reads " + place + ", whose index may be outside `" +
                      named_array_name(arg) + "`"));
-        obl(full, low::and_(guard, in), gdep, cell_flag(slot, t), idx.dep,
+        obl(full, low::and_(guard, in), gdep, cell_flag(cell, t), idx.dep,
             meta("uninitialized", e.loc, "this loop " + inv_what_ + " reads " + place + " before it is given a value"));
         InvRead r;
-        r.ptr = slot;
+        r.ptr = cell;
         r.type = t;
         r.loc = e.loc;
         r.text = text;
         r.guard = guard;
         r.fq_class = cls;
+        if (!leaf.empty())
+        {
+            r.slot = slot;
+            r.leaf_st = st;
+            r.leaf = leaf;
+            r.fq_leaf = at.leaf;
+        }
         inv_reads_.push_back(std::move(r));
-        return {low::ite(in, cell_value(slot, t), inv_dummy(t)), idx.dep};
+        E read_where {in};
+        if (!leaf.empty() && full.obls.size() > 0U)
+        {
+            // record 0082 item 4: a member of an element of an array that the loop does not hold (a global one without `owns` or `reads`, or one held under a guard).  The bound alone does not make the
+            // flag line and the value well-formed there, and a leaf's trigger matches no term that would end the path after the framing assert failed; so both take the framing too, after the bound, as
+            // `frame_flag_line` does for a pointer root.  Where the array is held, the value is what it is
+            const E held {inv_framing_any(inv_reads_.back())};
+            Obl& flag {full.obls.back()};
+            flag.guard = low::and_(flag.guard, held);
+            read_where = low::and_(in, held);
+        }
+        return {low::ite(read_where, cell_value(cell, t), inv_dummy(t)), idx.dep};
     }
 
+    // `x` where `e` is C's round trip `(x ? 1 : 0) != 0` of a truth value, as often as it stands; else `e`
+    static const E& lowered_truth(const E& e)
+    {
+        const low::LExpr& n {*e};
+        const auto literal = [](const E& x, const char* text)
+        {
+            return x->kind == low::LExpr::Kind::IntLit && x->text == text;
+        };
+        if (n.kind == low::LExpr::Kind::Bin && n.bin == low::BinOp::Ne && literal(n.b, "0") &&
+            n.a->kind == low::LExpr::Kind::Ite && literal(n.a->b, "1") && literal(n.a->c, "0"))
+        {
+            return lowered_truth(n.a->a);
+        }
+        return e;
+    }
+    // Record 0082 item 4: adds to `plain` what `part`, a conjunct of a read's guard, says without reading memory.  The read is evaluated only where its whole guard holds, so every part of the guard holds
+    // there.  A conjunct that reads memory is taken apart where it is a conjunction or a negated disjunction (`!(a || b)` into `!a` and `!b`), through `!!`; a disjunction, a negated conjunction or an
+    // atom that reads memory is left out whole.
+    static void reach_parts(const E& part, E& plain)
+    {
+        if (!lreads_heap(part))
+        {
+            plain = low::and_(plain, part);
+            return;
+        }
+        const E& n {lowered_truth(part)};
+        if (n->kind == low::LExpr::Kind::Bin && n->bin == low::BinOp::And)
+        {
+            reach_parts(n->a, plain);
+            reach_parts(n->b, plain);
+            return;
+        }
+        if (n->kind != low::LExpr::Kind::Un || n->un != low::UnOp::Not)
+        {
+            return;
+        }
+        const E& m {lowered_truth(n->a)};
+        if (m->kind == low::LExpr::Kind::Un && m->un == low::UnOp::Not)
+        {
+            reach_parts(m->a, plain);
+        }
+        else if (m->kind == low::LExpr::Kind::Bin && m->bin == low::BinOp::Or)
+        {
+            reach_parts(low::not_(m->a), plain);
+            reach_parts(low::not_(m->b), plain);
+        }
+    }
     // The rows of the element reads of a `check`'s quantifier that belong to class `view` (record 0061 item 10), in order: for a pointer base the null row and the liveness row (`kq := perm(lvloc(...).lv)`
     // first: `perm` may not stand under a quantifier), the bound of a named array, the marked wildcard rows for the value field and the flag field, the flag row.  Each is one row over the class's binder, under
     // the site's `guard` and the read's own path, reported at the site with a note at the read (question 247).  A failed marked row ends its path.
@@ -16340,8 +18366,9 @@ private:
             {
                 continue;
             }
-            const E slot {low::dom("loc", {block_of(r.base), binder})};
-            // the conjuncts of a read's guard that read memory (the second `a[i]` of `-1000 <= a[i] && a[i] <= 1000`: its guard holds the first read) are left out: a stronger row, and the marked rows' reach
+            // what the rows are about: the element's slot, or the receiver of the leaf the read takes (record 0082 item 4)
+            const E slot {chain_ref(low::dom("loc", {block_of(r.base), binder}), r.leaf)};
+            // what of a read's guard reads memory (the second `a[i]` of `-1000 <= a[i] && a[i] <= 1000`: its guard holds the first read) is left out: a stronger row, and the marked rows' reach
             // reads no memory (the lint's shape, decision 0061 item 11)
             E plain_guard;
             {
@@ -16349,10 +18376,7 @@ private:
                 conjuncts(r.guard, parts);
                 for (const E& part : parts)
                 {
-                    if (!lreads_heap(part))
-                    {
-                        plain_guard = low::and_(plain_guard, part);
-                    }
+                    reach_parts(part, plain_guard);
                 }
             }
             const E ante {low::and_(range_check(fq_ival(q, view), *site.bound_type), plain_guard)};
@@ -16361,7 +18385,22 @@ private:
                 return low::forall_({low::LVar {cl.binder, low::LType::Int}}, {{slot}}, low::implies(reach, cond));
             };
             const std::string place {quoted(r.text, "an element")};
-            if (!r.array)
+            // record 0082 item 4: the null row and the liveness row of the reads of members stand once per root: a second one is left out only where both its base and its reach are those of a row
+            // already written (reads whose paths differ keep their own rows)
+            bool rooted {false};
+            if (!r.array && !r.leaf.empty())
+            {
+                rooted = std::any_of(q.rooted.begin(), q.rooted.end(),
+                                     [&](const std::pair<E, E>& done)
+                                     {
+                                         return same_expr(done.first, r.base) && same_expr(done.second, ante);
+                                     });
+                if (!rooted)
+                {
+                    q.rooted.emplace_back(r.base, ante);
+                }
+            }
+            if (!r.array && !rooted)
             {
                 obl(full, guard, gdep, row(ante, low::bin(BinOp::Ne, r.base, low::null_())), adep,
                     fq_site_meta(meta("null-dereference", r.loc,
@@ -16378,7 +18417,7 @@ private:
                                                   " after the object it points to may have ended"),
                                          site));
             }
-            else
+            else if (r.array)
             {
                 const E in {low::not_(low::bin(BinOp::Or, low::bin(BinOp::Lt, binder, low::int_lit("0")),
                                                low::bin(BinOp::Le, low::dom("len", {block_of(r.base)}), binder)))};
@@ -16427,6 +18466,89 @@ private:
         return "the contract of `" + cf_->c_name + "` reads " + quoted(read_text, fallback) + " without owning it";
     }
 
+    // Record 0082 item 4, one cell of an atom: where the atom's pointer `base` points to the read's own structure (`rst` is `st`) and the cell's whole member path `path` from it is the read's leaf
+    // path `leaf`, the test that the element's slot `slot` is that object (`B_site`, over its one slot); else null.  A cell inside another structure (a shorter member path leads to the object) gives
+    // no disjunct: no program states that alias (the address of a member is refused in a contract), so at most a false alarm
+    E fq_leaf_cell(const E& slot, const E& base, const StructType* rst, const std::vector<int>& path,
+                   const StructType* st, const std::vector<int>& leaf)
+    {
+        if (rst != st || path != leaf)
+        {
+            return nullptr;
+        }
+        return low::bin(low::BinOp::And, low::bin(low::BinOp::Eq, block_of(slot), block_of(base)),
+                        low::bin(low::BinOp::Eq, low::dom("offset_of", {slot}), low::dom("offset_of", {base})));
+    }
+    // Record 0082 item 4: the disjuncts that the atom site `s` gives the read, under a quantifier's binder, of the leaf `leaf` (cell field `sfx`) of the element of the structure `st` at the slot
+    // `slot` = `loc(block_of(X), q)`: a range over `st`, and each cell of a cell atom on a pointer to `st` that is that leaf.  A site of another type or leaf gives none, and so does an array part
+    // of structures of a cell atom (no program states that alias: at most a false alarm); no row recovers a slot through `parent_of`
+    void fq_leaf_site(const AtomSite& s, const Env& env, const E& slot, const StructType* st,
+                      const std::vector<int>& leaf, const std::string& sfx, std::vector<E>& ds)
+    {
+        if (site_is_range(s))
+        {
+            const Type& pt {site_pointee(s)};
+            if (!pt.is_struct() || pt.struct_type != st)
+            {
+                return;
+            }
+            Full scratch;
+            const LV n {lower(*s.atom->b, env, nullptr, Deps {}, scratch)};
+            const E off {range_offset_value(*s.atom, env, nullptr, Deps {}, scratch).e};
+            const E in {in_range(slot, site_ref(s, true, env), n.e, off)};
+            const E g {site_guard(s, env)};
+            ds.push_back(g ? low::and_(g, in) : in);
+            return;
+        }
+        const E g {site_guard(s, env)};
+        const E base {site_root(s, false /* not a range atom */, env)};
+        const E place {chain_ref(base, s.path)};
+        // the pointer the atom's member steps start from, and the structure it points to
+        const Expr* root {s.atom->a};
+        for (size_t i {0U}; root != nullptr && i < s.path.size(); ++i)
+        {
+            root = root->kind == Expr::Kind::MemberAddr ? root->a : nullptr;
+        }
+        const StructType* const rst {root != nullptr ? fq_pointee_struct(*root) : nullptr};
+        for (const Cell& c : site_cells(s, place))
+        {
+            if (cell_suffix(c.type) != sfx)
+            {
+                continue;
+            }
+            std::vector<int> path {s.path};
+            path.insert(path.end(), c.path.begin(), c.path.end());
+            if (const E in {fq_leaf_cell(slot, base, rst, path, st, leaf)})
+            {
+                ds.push_back(g ? low::and_(g, in) : in);
+            }
+        }
+    }
+    // The same for the `owns_block` site `s` under its guard `g`: the cells of its block that are the leaf `leaf`, where the block's pointer points to `st`.  An array part of structures in a
+    // block gives none, as in an atom above (and such a structure is refused as verified heap storage, question 348)
+    void fq_leaf_block(const AtomSite& s, const Env& env, const E& g, const E& slot, const StructType* st,
+                       const std::vector<int>& leaf, const std::string& sfx, std::vector<E>& ds)
+    {
+        const Type& pt {block_ptr_type(s)};
+        const StructType* const rst {pt.is_ptr() && pt.pointee->is_struct() ? pt.pointee->struct_type : nullptr};
+        if (rst == nullptr)
+        {
+            return;
+        }
+        const E base {block_ptr(s, env)};
+        for (const Cell& c : block_cells(s, base, true))
+        {
+            if (cell_suffix(c.type) != sfx)
+            {
+                continue;
+            }
+            if (const E in {fq_leaf_cell(slot, base, rst, c.path, st, leaf)})
+            {
+                ds.push_back(g ? low::and_(g, in) : in);
+            }
+        }
+    }
+
     LV contract_read(const Expr& e, const Env& env, const E& guard, const Deps& gdep, Full& full)
     {
         using low::BinOp;
@@ -16457,7 +18579,25 @@ private:
         std::vector<int> path; // decision 0043 item 9: a place is a root and a member path
         // Record 0061 item 6: under a quantifier's binder the read `p[i + c]` of a pointer argument is the cell at the absolute slot of its class's binder; any other
         // place of the body is a place over the site's own arguments (item 4).
-        const int fq_cls {fq_ != nullptr && e.a != nullptr ? fq_binder_class(*e.a) : -1};
+        const FqAt fq_at {fq_ != nullptr && e.a != nullptr ? fq_binder_class(*e.a) : FqAt {}};
+        const int fq_cls {fq_at.cls};
+        // Record 0082 item 3: the member steps after the element that a class read takes (empty: a scalar element), and the structure of that element
+        const std::vector<int> leaf {
+            fq_cls >= 0 ? fq_->classes[static_cast<size_t>(fq_cls)].leaves[static_cast<size_t>(fq_at.leaf)].path
+                        : std::vector<int> {}};
+        const StructType* leaf_st {nullptr};
+        if (!leaf.empty())
+        {
+            const Expr& arg_root {*fq_->roots[static_cast<size_t>(fq_->classes[static_cast<size_t>(fq_cls)].arg)]};
+            leaf_st = arg_root.kind == Expr::Kind::Formal ? fq_pointee_struct(arg_root) : nullptr;
+            if (leaf_st == nullptr)
+            {
+                internal_error(e.loc, "contract_read: a read through members under a quantifier's binder whose pointer "
+                                      "argument is no parameter that points to a structure reached lowering (record "
+                                      "0082 item 4)");
+                return {low::int_lit("0"), {}};
+            }
+        }
         struct ClassReset
         {
             Fq* q;
@@ -16469,21 +18609,62 @@ private:
                 }
             }
         } class_reset {fq_cls >= 0 ? fq_ : nullptr};
+        if (fq_ != nullptr && fq_cls < 0 && e.a != nullptr && fq_binder_dependent(*e.a))
+        {
+            internal_error(e.loc, "contract_read: a read under a quantifier whose address names the bound variable and "
+                                  "is no class read reached lowering (record 0082 item 3)");
+            return {low::int_lit("0"), {}};
+        }
         const Expr* ea {fq_ != nullptr && fq_cls < 0 ? fq_resolve(e.a) : e.a};
         const bool elem {ea != nullptr && ea->kind == Expr::Kind::ElemAddr};
         const Expr* root {ea == nullptr || elem || fq_cls >= 0 ? nullptr : member_root(ea, &path)};
         // Decision 0064 item 7 (Part C1): `p[e].x`, `p[e].t.y` of a pointer parameter to structures: the leaf `path` of the element's slot (`loc(member(loc(block_of(p), offset_of(p) + e), j), 0)`)
         const bool struct_elem {root != nullptr && root->kind == Expr::Kind::ElemAddr};
+        if (fq_ != nullptr && fq_cls < 0 && root != nullptr && !path.empty())
+        {
+            // a member read the binder does not index (`p[r].m`, `p->m`): its structure is in the method's leaf table too (record 0082 item 11 (3))
+            const Expr* const base {struct_elem ? root->a : root};
+            if (const StructType* const st {
+                    base != nullptr && base->kind == Expr::Kind::Formal ? fq_pointee_struct(*base) : nullptr})
+            {
+                fq_leaf_types_[st->id] = st;
+            }
+        }
         int k {kNoPlaceKey};
         E p;
+        // Record 0078 item 7: a cell of a read-only block through an element of a structure or a row is named by its own chain over the block's name; no atom takes it
+        RoChain ro_chain;
+        const bool ro_cells {fq_cls < 0 && ea != nullptr && ro_element_chain(ea, ro_chain)};
+        // a class read's element slot `loc(block_of(base), q)`: what the sites of a leaf are tested on (record 0082 item 4)
+        E elem_at;
         if (fq_cls >= 0)
         {
-            // the index's own obligation (`i + c` may overflow) is a row of this class; the value is the slot
+            // the index's own obligation (`i + c` may overflow) is a row of this class; the value is the slot, or the leaf's receiver over it
             fq_->cur_class = fq_cls;
-            lower(*e.a->b, env, guard, gdep, full);
+            lower(*fq_element_address(e.a)->b, env, guard, gdep, full);
             const FqClass& cl {fq_->classes[static_cast<size_t>(fq_cls)]};
             const E bv {fq_->args[static_cast<size_t>(cl.arg)].e};
-            p = low::dom("loc", {block_of(bv), fq_slot(*fq_, static_cast<size_t>(fq_cls))});
+            elem_at = low::dom("loc", {block_of(bv), fq_slot(*fq_, static_cast<size_t>(fq_cls))});
+            p = chain_ref(elem_at, leaf);
+        }
+        else if (ro_cells)
+        {
+            // (the key is the element's, as below: of `T[i].x` the element `T[i]`, the read's path its member steps)
+            const Expr* el {elem ? ea : root};
+            if (el == nullptr || el->kind != Expr::Kind::ElemAddr)
+            {
+                internal_error(e.loc, "a contract read of a read-only block in a form that is no element reached "
+                                      "lowering (record 0078 item 7)");
+                return {low::int_lit("0"), {}};
+            }
+            k = elem_key(*cf_, *el);
+            p = ro_chain_term(
+                ro_chain,
+                [&](const Expr& x)
+                {
+                    return lower(x, env, guard, gdep, full).e;
+                },
+                ro_chain.steps.size());
         }
         else if (elem)
         {
@@ -16536,7 +18717,9 @@ private:
             const bool base_ok {root->a != nullptr && pure_chain &&
                                 (root->a->kind == Expr::Kind::Formal || array_global_of(root->a) != nullptr ||
                                  member_array_elem_base(*root->a))};
-            if (fq_ != nullptr || !base_ok || root->b == nullptr || path.empty())
+            // under a quantifier only a read the binder does not index comes here, and only over a pointer parameter that is an argument (record 0082 item 2)
+            if (!base_ok || (fq_ != nullptr && root->a->kind != Expr::Kind::Formal) || root->b == nullptr ||
+                path.empty())
             {
                 internal_error(
                     e.loc,
@@ -16609,6 +18792,17 @@ private:
             {
                 continue;
             }
+            if (!leaf.empty())
+            {
+                // Record 0082 item 4: a leaf read under the binder is framed by the sites that hold its leaf alone, each by its test on the element's slot; a marked site frames no read of the
+                // pre-state, as below
+                if (const InitMarker mk {site_marker(*cf_, s)};
+                    mk == InitMarker::None || (post && mk == InitMarker::MustInit))
+                {
+                    fq_leaf_site(s, env, elem_at, leaf_st, leaf, sfx, ds);
+                }
+                continue;
+            }
             if (site_is_range(s))
             {
                 // a marked range never frames a read of the pre-state (record 0060 item 12), and frames one of the post-state only for `must_init`, as a marked cell atom does
@@ -16662,7 +18856,8 @@ private:
                 std::vector<int> full_path {s.path};
                 full_path.insert(full_path.end(), c.path.begin(), c.path.end());
                 E d {g};
-                if (!(site_key(s) == k && full_path == path))
+                // (a read under a binder is never the very place read, whatever its key and path: it is one of a family)
+                if (fq_cls >= 0 || !(site_key(s) == k && full_path == path))
                 {
                     d = low::and_(d, low::bin(BinOp::Eq, c.recv, p));
                 }
@@ -16726,6 +18921,11 @@ private:
                     continue;
                 }
                 const E g {site_guard(s, env)};
+                if (!leaf.empty())
+                {
+                    fq_leaf_block(s, env, g, elem_at, leaf_st, leaf, sfx, ds);
+                    continue;
+                }
                 for (const Cell& c : block_cells(s, block_ptr(s, env), true))
                 {
                     if (cell_suffix(c.type) != sfx)
@@ -16733,7 +18933,8 @@ private:
                         continue;
                     }
                     E d {g};
-                    if (!(site_key(s) == k && c.path == path))
+                    // (as at an `owns` atom's cells above: a class read is never the very place read)
+                    if (fq_cls >= 0 || !(site_key(s) == k && c.path == path))
                     {
                         d = low::and_(d, low::bin(BinOp::Eq, c.recv, p));
                     }
@@ -16754,7 +18955,7 @@ private:
         }
         // Record 0075 item 11 (b): a read `K[e]` of a read-only block the function holds is framed by the index being inside the block alone (the group the method holds supplies the permission; no
         // atom exists to frame it).  `ro_read` is the block when that disjunct is the read's only one: its `__wf` row is then an `out-of-bounds` row.  A read through anything else is unchanged.
-        const Global* ro_read {nullptr};
+        std::string ro_read;
         if (elem && ea != nullptr)
         {
             const Expr* base {ea->a};
@@ -16774,8 +18975,66 @@ private:
                         e.loc, "a contract reads a read-only block its function does not hold (record 0075 item 11)");
                 }
                 ds.push_back(leaf_meets(p, global_ref(g.id), low::int_lit(std::to_string(g.type.count)), E(), {}));
-                ro_read = ds.size() == 1U ? &g : nullptr;
+                ro_read = ds.size() == 1U ? g.c_name : std::string();
             }
+            // record 0078 item 5: the same for an element of an array member of a read-only structure (`K.a[e]`): inside the member
+            std::vector<int> mpath;
+            if (const Global* k {read_only_member(base, mpath)}; k != nullptr)
+            {
+                const std::vector<int>& held {held_globals(*cf_)};
+                RoLeaf r;
+                if (std::find(held.begin(), held.end(), k->id) == held.end() || !read_only_leaf(*k, mpath, true, r))
+                {
+                    internal_error(
+                        e.loc, "a contract reads a read-only block its function does not hold (record 0075 item 11)");
+                }
+                else if (use_cell_type(r.leaf.element) == sfx)
+                {
+                    ds.push_back(leaf_meets(p, r.cell, low::int_lit(std::to_string(r.leaf.count)), E(), {}));
+                    ro_read = ds.size() == 1U ? k->c_name + "." + r.leaf.text : std::string();
+                }
+            }
+        }
+        // Record 0078 item 5: the read of a member of a read-only structure the function holds, by name (`K.x`, `K.in.y`), is framed by the group
+        std::vector<int> ro_path;
+        if (const Global* k {elem || root == nullptr ? nullptr : read_only_member(ea, ro_path)}; k != nullptr)
+        {
+            const std::vector<int>& held {held_globals(*cf_)};
+            RoLeaf r;
+            if (std::find(held.begin(), held.end(), k->id) == held.end() || !read_only_leaf(*k, ro_path, false, r))
+            {
+                internal_error(e.loc,
+                               "a contract reads a read-only block its function does not hold (record 0075 item 11)");
+            }
+            ds.push_back(E()); // the null disjunct is `true`
+        }
+        // Record 0078 item 7: a cell through elements of a read-only block's structures or rows is framed by the group where it is a cell of the block's first array
+        if (ro_cells)
+        {
+            const std::vector<int>& held {held_globals(*cf_)};
+            if (std::find(held.begin(), held.end(), ro_chain.block->id) == held.end())
+            {
+                internal_error(e.loc,
+                               "a contract reads a read-only block its function does not hold (record 0075 item 11)");
+            }
+            else if (const E in {ro_chain_covers(ro_chain, p, sfx)})
+            {
+                ds.push_back(in);
+                ro_read = ds.size() == 1U ? ro_chain_name(ro_chain) : std::string();
+            }
+        }
+        // Record 0078 item 4: the read of a scalar read-only block the function holds, at the block's own address, is framed by the group (no atom exists, and no index to bound)
+        if (!elem && root != nullptr && root->kind == Expr::Kind::GlobalAddr && root->global != nullptr &&
+            root->global->read_only && !root->global->type.is_array() && !root->global->type.is_struct() &&
+            path.empty())
+        {
+            const std::vector<int>& held {held_globals(*cf_)};
+            if (std::find(held.begin(), held.end(), root->global->id) == held.end())
+            {
+                internal_error(e.loc,
+                               "a contract reads a read-only block its function does not hold (record 0075 item 11)");
+            }
+            ds.push_back(E()); // the null disjunct is `true`
         }
         bool trivial {false};
         for (const E& d : ds)
@@ -16796,13 +19055,24 @@ private:
             // Record 0061 item 7 (variant M): the read is the ghost function of its base parameter and state at the slot; the framing row (item 7) is one obligation
             // of the class, quantified by the quantifier's own rows
             // (the base formal of the class: the ROOT of its argument, `p` for `p + 1`: record 0065 item 10)
-            const int formal {fq_->roots[static_cast<size_t>(fq_->classes[static_cast<size_t>(fq_cls)].arg)]->index};
-            const std::string ghost {hvq_name(*cf_, formal, post)};
-            wf_hvq_[{formal, post}] = t;
-            FqClass& cl {fq_->classes[static_cast<size_t>(fq_cls)]};
-            if (std::find(cl.ghosts.begin(), cl.ghosts.end(), ghost) == cl.ghosts.end())
+            const Expr& arg_root {*fq_->roots[static_cast<size_t>(fq_->classes[static_cast<size_t>(fq_cls)].arg)]};
+            const int formal {hvq_formal_root(arg_root, *cf_, e.loc)};
+            if (formal < 0)
             {
-                cl.ghosts.push_back(ghost);
+                return {inv_dummy(t), {}};
+            }
+            FqClass& cl {fq_->classes[static_cast<size_t>(fq_cls)]};
+            FqLeaf& leaf {cl.leaves[static_cast<size_t>(fq_at.leaf)]};
+            const HvqKey key {formal, {}, leaf.path, post};
+            if (const auto [at, fresh] {wf_hvq_.emplace(key, t)}; !fresh && at->second != t)
+            {
+                internal_error(e.loc, "two reads give one ghost function of `f__wf` two types, " + at->second.str() +
+                                          " and " + t.str() + " (record 0082 item 5)");
+            }
+            const std::string ghost {hvq_name(*cf_, key)};
+            if (std::find(leaf.ghosts.begin(), leaf.ghosts.end(), ghost) == leaf.ghosts.end())
+            {
+                leaf.ghosts.push_back(ghost);
             }
             const E slot {fq_slot(*fq_, static_cast<size_t>(fq_cls))};
             if (!trivial)
@@ -16849,13 +19119,13 @@ private:
                                           ea->b->c_text + ")";
                 }
                 const char* what_read {elem || struct_elem ? "an element of a pointer" : "a pointer's object"};
-                if (ro_read != nullptr)
+                if (!ro_read.empty())
                 {
                     obl(full, guard, gdep, any, {},
                         meta("out-of-bounds", e.loc,
                              "the contract of `" + cf_->c_name + "` reads " +
                                  quoted(read_text, "an element of a read-only block") +
-                                 ", whose index may be outside `" + ro_read->c_name + "`"));
+                                 ", whose index may be outside `" + ro_read + "`"));
                 }
                 else
                 {
@@ -19449,20 +21719,22 @@ private:
                 continue;
             }
             const Global& g {prog_.globals()[static_cast<size_t>(id)]};
-            const std::vector<E> rows {read_only_group_rows(g)};
-            if (rows.size() < 3U)
+            const ReadOnlyGroup group {read_only_group(g)};
+            if (group.perms.empty())
             {
                 internal_error(g.loc, "a read-only global's group has fewer than three rows (record 0075 item 11)");
                 return;
             }
-            const std::string text {"the call of `" + callee.c_name + "` needs the share of the read-only array `" +
-                                    g.c_name + "` that `" + me.c_name +
+            const std::string text {"the call of `" + callee.c_name + "` needs the share of " + read_only_noun(g) +
+                                    " that `" + me.c_name +
                                     "` holds, but a callee may have kept part of it (record 0075 item 9)"};
             obl(full, nullptr, adep, low::bool_lit(true), {},
                 meta("internal", e.loc, "internal check: the rows of the group a call needs"), &pre.ex);
             std::vector<low::LStmt> stmts;
-            emit_marked_row(stmts, rows[0U], meta("permission", e.loc, text));
-            emit_marked_row(stmts, rows[1U], meta("permission", e.loc, text));
+            for (const E& row : group.perms)
+            {
+                emit_marked_row(stmts, row, meta("permission", e.loc, text));
+            }
             emit_assert(
                 stmts,
                 low::bin(low::BinOp::Ge, low::perm_of(low::dom("lvloc", {global_block(id)}), "lv"), read_only_share()),
@@ -19518,12 +21790,19 @@ private:
         };
         std::vector<S> ss;
         std::deque<Type> part_types;
+        // record 0081 item 3: the least statements whose locals the next binding names; `bind` puts them directly before it, in its item
+        std::vector<low::LStmt> lead;
         // Record 0060 item 8 (S44 F-b1, audit round 1 S4): a local, assigned in the place of an item of the call's rows (before the rows that name it).
         auto bind = [&](const E& v, low::LType t) -> E
         {
             const std::string name {new_temp(t)};
             obl(full, nullptr, adep, low::bool_lit(true), {},
                 meta("internal", e.loc, "internal check: an operand of a call's range rows bound to a local"), &pre.ex);
+            for (low::LStmt& s : lead)
+            {
+                full.obls.back().stmts.push_back(std::move(s));
+            }
+            lead.clear();
             assign(full.obls.back().stmts, name, v);
             return low::var(name);
         };
@@ -19826,6 +22105,7 @@ private:
                 }
                 std::string what;
                 std::string why;
+                bool address {false}; // the argument is the address of a scalar read-only block
                 if (root->kind == Expr::Kind::GlobalAddr && root->global != nullptr && root->global->read_only)
                 {
                     const std::vector<int>& held {held_globals(callee)};
@@ -19834,7 +22114,9 @@ private:
                         continue;
                     }
                     what = "`" + root->global->c_name + "`";
-                    why = "cerastes cannot lend and hold one read-only array in a call (record 0075 item 11: M8)";
+                    address = !root->global->type.is_array();
+                    why = std::string {"cerastes cannot lend and hold one "} +
+                          (address ? "`const` object" : "read-only array") + " in a call (record 0075 item 11: M8)";
                 }
                 else if (root->kind == Expr::Kind::LiteralAddr && root->literal != nullptr)
                 {
@@ -19852,8 +22134,9 @@ private:
                 }
                 obl(full, nullptr, adep, low::bool_lit(false), {},
                     meta("permission", e.loc,
-                         "passes " + what + " to `" + callee.c_name + "` as a range or a string, but `" +
-                             callee.c_name + "` (or a function it calls) " +
+                         "passes " + (address ? "the address of " + what : what) + " to `" + callee.c_name +
+                             (address ? "`, but `" : "` as a range or a string, but `") + callee.c_name +
+                             "` (or a function it calls) " +
                              (root->kind == Expr::Kind::LiteralAddr ? "names it" : "reads " + what) +
                              " itself: " + why),
                     &pre.ex);
@@ -19992,6 +22275,32 @@ private:
         {
             return chain_ref(low::dom("loc", {block_of(x.root), lo_raw(x.root, x.off)}), path);
         };
+        // record 0081 items 2 and 3: whether a read lend of the range of `x` takes the least share over the range, not the first slot's
+        auto least_here = [&](const S& x)
+        {
+            if (!fn_.uneven || fn_.in_walk || may_be_read_only(*x.site, e))
+            {
+                return false;
+            }
+            return !many_read_atoms(range_fields(x));
+        };
+        // record 0081 item 1: the least share of the field `field` of the leaf `l` over the range of `x`, its statement put into `lead`
+        auto least_share = [&](const S& x, const RLeaf& l, const std::string& field) -> E
+        {
+            const E lo {lo_raw(x.root, x.off)};
+            const E row {
+                range_perm(x.root, lo, low::bin(BinOp::Add, lo, x.count), l.path, field, nullptr, l.count, l.count2)};
+            return least_statement(lead, x.count, row, field, l.count != 0U, l.count2 != 0U);
+        };
+        // record 0081 item 3: a least statement that no binding took would come to stand before another atom's amount
+        auto no_lead = [&]()
+        {
+            if (!lead.empty())
+            {
+                internal_error(e.loc, "a least share of a lent range is named by no binding (record 0081 item 3)");
+                lead.clear();
+            }
+        };
         auto text_of = [&](const S& x)
         {
             const std::string pl {site_phrase(*x.site, quoted(x.place, x.range ? "the range the pointer points to"
@@ -20081,14 +22390,66 @@ private:
         };
         const E none {low::no_perm()};
         const E write {low::write_perm()};
+        // record 0060 item 8: the message of the marked rows of one leaf of a range: the member of every element, in source terms
+        auto leaf_text = [&](const S& x, const RLeaf& l, const std::string& m) -> std::string
+        {
+            // a range of cells: the plain text.  `agg_t` (a structure, a row or a matrix) is also what order D goes by (`owned_first` below)
+            if (!agg_t(*x.t))
+            {
+                return m;
+            }
+            return is_matrix(*x.t) ? m + " (every cell of every row of every matrix)"
+                   : is_row(*x.t)  ? m + " (every cell of every row)"
+                                   : m + " (the member `" + l.text + "` of " +
+                                         (is_element_site(*x.site) ? "the" : "every") + " element)";
+        };
+        // record 0060 item 8: the two marked rows of one leaf, value then flag, inside `if (g) { }` for a guarded atom; a failed one ends its path (S43 G2).  `amount` is null for `write`
+        auto leaf_marked_rows = [&](const S& x, const RLeaf& l, const E& amount, const std::string& message)
+        {
+            const std::string sfx {use_cell_type(l.type)};
+            const E lo {lo_raw(x.root, x.off)};
+            const E hi {low::bin(BinOp::Add, lo, x.count)};
+            obl(full, nullptr, adep, low::bool_lit(true), {},
+                meta("internal", e.loc, "internal check: the marked rows of a call's range atom"), &pre.ex);
+            low::LStmt ifs;
+            std::vector<low::LStmt> rows;
+            for (const char* field : {"v_", "d_"})
+            {
+                emit_marked_row(x.g ? ifs.then_body : rows,
+                                range_perm(x.root, lo, hi, l.path, std::string(field) + sfx, amount, l.count, l.count2),
+                                meta("permission", e.loc, message));
+            }
+            if (x.g)
+            {
+                ifs.kind = low::LStmt::Kind::If;
+                ifs.expr = x.g;
+                rows.push_back(std::move(ifs));
+            }
+            full.obls.back().stmts = std::move(rows);
+        };
+        // record 0081 item 4 (order D, question 1918): the marked rows of an `owns_range` atom over structures, rows or matrices that has a shape row (the element atom included; not a
+        // whole global array, not an array part) stand before it, so that a failed one ends the path before the rows whose failure would be a second error of one mistake.  Rows only
+        // move: no statement between the two places changes the state.  Every other range atom's marked rows follow the amounts ("4b."): over cells both orders print one text, and the
+        // old order keeps the later errors of the path
+        auto owned_first = [&](const S& x)
+        {
+            return x.range && owns_part(x) && !site_array(*x.site) && !x.synth && agg_t(*x.t);
+        };
         // 1. each part of each atom, under its guard: the root's facts, then each leaf cell, then the liveness cell
         for (const S& x : ss)
         {
             const std::string m {text_of(x)};
             if (x.range)
             {
-                // record 0060 item 8: the shape row first (a null pointer, a negative count and a range too long for its object end the path here, one error), then for a
-                // `reads_range` the first slot's two permissions, then the liveness row; the marked rows follow the amounts
+                if (owned_first(x))
+                {
+                    for (const RLeaf& l : leaves_of(x))
+                    {
+                        leaf_marked_rows(x, l, E(), leaf_text(x, l, m));
+                    }
+                }
+                // record 0060 item 8: the shape row (a null pointer, a negative count and a range too long for its object end the path here, one error), then for a
+                // `reads_range` the first slot's two permissions, then the liveness row; the marked rows of every atom that is not `owned_first` follow the amounts
                 if (!site_array(*x.site) && !x.synth)
                 {
                     add(x.g, range_shape(x.root, x.root_ptr, x.count, x.off), m);
@@ -20424,7 +22785,9 @@ private:
         // parameter that a call lends takes the place's OWN amount, `perm(..)` less one term per held group (`own_live_perm`, `own_cell_perm`: the terms of the loop's snapshots), because `perm` of a
         // cell sums every chunk that may be the same cell and in the model where the parameter's block is the group's it already counts the group's share, which the exhale of the callee's precondition
         // cannot draw.  `own_param` is the positive identification (the argument is, as written, an unassigned parameter's place, or a pointer local whose one initializer is such a place:
-        // formal_param_of_place); a plain `requires` site of the callee only (no derived place, no member path, no array part, no string argument).  Where it does not hold the text is as it was.
+        // formal_param_of_place); a plain `requires` site of the callee only (no derived place, no array part, no string argument, and no member path except beside a `const` scalar's or structure's
+        // block, record 0078 item 5: a member's cell may be one of that block's in Silicon's model, and no split alone frees a callee that holds the block too).  Where it does not hold the text is
+        // as it was.
         const std::vector<HeldGroup> held_now {held_groups(*fn_.f)};
         // Record 0075 item 9, "Amended in S16" (question 671): two lends of a `reads` cell keep the text from before question 668, and both only where the argument is a bare parameter or its pointer local
         // (`bare_param_var`), of a pointee that is no structure, whose place the function's own `ensures` gives back (there a callee that keeps the cell is wrong on every path that returns), where
@@ -20472,8 +22835,8 @@ private:
         };
         auto own_param = [&](const S& x) -> int
         {
-            if (held_now.empty() || x.synth || !x.site->via.empty() || !x.site->path.empty() ||
-                site_has_arrays(*x.site))
+            if (held_now.empty() || x.synth || !x.site->via.empty() ||
+                (!x.site->path.empty() && !holds_const_object(held_now)) || site_has_arrays(*x.site))
             {
                 return -1;
             }
@@ -20493,8 +22856,68 @@ private:
             const int k {formal_param_of_place(arg)};
             return k >= 0 && older_text(x, arg, k) ? -1 : k;
         };
+        // 3c. record 0078 items 4 and 5: an amount this call takes from plain `perm(..)` (no own amount) may, in Silicon's model, count the share of a `const` scalar's or a `const` structure's block
+        // the caller holds, where the lent cell may be one of it (or in its block), and Silicon takes a fraction from two chunks only when it knows which.  So a `reads` atom's cells are split
+        // against the held cells of their field (`held_cells` as at a result: a pointer from a call); a `live` atom, which never takes an own amount (record 0075 item 9's listed limit S3), and an
+        // `owns` atom without one (a `reads` atom's amount is bounded by its value cell) split the lent pointer's liveness cell against each held block's.  Branches only, no fact; a function that
+        // holds no such block gets no line, and neither does a lent address of a global's own block (`&K.x`: Silicon knows which it is)
+        {
+            std::vector<E> block_lvs;
+            for (const HeldGroup& h : held_now)
+            {
+                if (h.const_object && h.lv != nullptr)
+                {
+                    block_lvs.push_back(h.lv);
+                }
+            }
+            std::vector<std::pair<E, E>> done;
+            auto split_once = [&](const E& a, const E& b)
+            {
+                for (const auto& d : done)
+                {
+                    if (same_expr(d.first, a) && same_expr(d.second, b))
+                    {
+                        return;
+                    }
+                }
+                done.emplace_back(a, b);
+                split(low::bin(BinOp::Eq, a, b));
+            };
+            for (size_t xi {0U}; xi < n; ++xi)
+            {
+                const S& x {ss[xi]};
+                if (x.synth || x.range)
+                {
+                    continue;
+                }
+                const AtomKind kind {x.site->atom->atom};
+                if (kind == AtomKind::Reads && own_param(x) < 0)
+                {
+                    for (const Cell& c : x.cells)
+                    {
+                        if (in_global_block(c.recv))
+                        {
+                            continue;
+                        }
+                        for (const E& h : held_cells(c.type))
+                        {
+                            split_once(c.recv, h);
+                        }
+                    }
+                }
+                else if ((kind == AtomKind::Live || (kind == AtomKind::Owns && own_param(x) < 0)) &&
+                         !in_global_block(x.root))
+                {
+                    for (const E& lv : block_lvs)
+                    {
+                        split_once(live_cell(x.root), lv);
+                    }
+                }
+            }
+        }
         for (size_t xi {0U}; xi < n; ++xi)
         {
+            no_lead();
             const S& x {ss[xi]};
             const int own_formal {own_param(x)};
             if (x.range)
@@ -20529,11 +22952,16 @@ private:
                     // decision 0064 item 7, "Amounts": the least over the first slot of EVERY leaf path (its value and flag permission), the liveness cell and the caller's own read
                     // amounts of every field the range holds
                     E least;
+                    const bool whole {least_here(x)};
                     for (const RLeaf& l : leaves_of(x))
                     {
                         const E first {first_leaf(x, l.first)};
-                        least = least ? min_perm(min_perm(least, value_perm(first, l.type)), flag_perm(first, l.type))
-                                      : min_perm(min_perm(value_perm(first, l.type), flag_perm(first, l.type)), m);
+                        // record 0081 item 3: a leaf of an element atom that is one cell is its own least
+                        const bool over {whole && !(is_element_site(*x.site) && l.count == 0U)};
+                        // one after the other: the statements are numbered and written in this order
+                        const E v {over ? least_share(x, l, "v_" + use_cell_type(l.type)) : value_perm(first, l.type)};
+                        const E d {over ? least_share(x, l, "d_" + use_cell_type(l.type)) : flag_perm(first, l.type)};
+                        least = least ? min_perm(min_perm(least, v), d) : min_perm(min_perm(v, d), m);
                     }
                     const std::set<std::string> held {range_fields(x)};
                     const FnAtoms& caller {atoms_of(*fn_.f)};
@@ -20577,7 +23005,9 @@ private:
                             own_value_cells = own_value_cells || h.sfx == cell_suffix(c.type);
                         }
                     }
-                    own_live_cell = own_value_cells;
+                    // (a member site, `p->m`, is here only beside a `const` scalar's or structure's block, record 0078 item 5: its liveness cell takes its own amount too, which the caller's atom
+                    // below, a bare place, does not say of a caller that owns `p->m`)
+                    own_live_cell = own_value_cells || !x.site->path.empty();
                     if (!own_live_cell)
                     {
                         const FnAtoms& caller {atoms_of(*fn_.f)};
@@ -20614,11 +23044,15 @@ private:
                         continue;
                     }
                     // decision 0064 item 7 (Part C2): a member array of structures counts the first slot of EVERY leaf path of its element (the slot itself for an array of scalars)
+                    const bool whole {least_here(ss[zi])};
                     for (const RLeaf& pl : leaves_of(ss[zi]))
                     {
                         const E first {first_leaf(ss[zi], pl.first)};
-                        least = least ? min_perm(min_perm(least, value_perm(first, pl.type)), flag_perm(first, pl.type))
-                                      : min_perm(value_perm(first, pl.type), flag_perm(first, pl.type));
+                        const E v {whole ? least_share(ss[zi], pl, "v_" + use_cell_type(pl.type))
+                                         : value_perm(first, pl.type)};
+                        const E d {whole ? least_share(ss[zi], pl, "d_" + use_cell_type(pl.type))
+                                         : flag_perm(first, pl.type)};
+                        least = least ? min_perm(min_perm(least, v), d) : min_perm(v, d);
                         const FnAtoms& caller {atoms_of(*fn_.f)};
                         for (int j {0}; j < caller.nreq; ++j)
                         {
@@ -20643,6 +23077,7 @@ private:
             const E am {low::perm_div(x.g ? low::ite(x.g, m, write) : m, static_cast<int>(n) + 1)};
             amounts.push_back(site_has_arrays(*x.site) || ss.size() > n ? bind(am, low::LType::Perm) : am);
         }
+        no_lead();
         for (size_t i {0U}; i < n; ++i)
         {
             const std::string m {text_of(ss[i])};
@@ -20650,7 +23085,7 @@ private:
             add(nullptr, low::bin(BinOp::Lt, amounts[i], write), m);
         }
         // 4b. record 0060 item 8, per range atom after the amounts: the two marked rows (value then flag, at `write` or the atom's amount, inside `if (g) { }`; a failed one
-        // ends its path, S43 G2), the flags over the range (`uninitialized`), the type's range under the flag
+        // ends its path, S43 G2; not for an atom whose rows stand in "1.", record 0081 item 4), the flags over the range (`uninitialized`), the type's range under the flag
         for (size_t i {0U}; i < ss.size(); ++i)
         {
             const S& x {ss[i]};
@@ -20660,8 +23095,6 @@ private:
             }
             const std::string m {text_of(x)};
             const bool owns {owns_part(x)};
-            const E lo {lo_raw(x.root, x.off)};
-            const E hi {low::bin(BinOp::Add, lo, x.count)};
             const std::vector<RLeaf> leaves {leaves_of(x)};
             const bool aggregate {agg_t(*x.t)};
             if (is_matrix(*x.t))
@@ -20756,7 +23189,6 @@ private:
             }
             for (const RLeaf& l : leaves)
             {
-                const std::string sfx {use_cell_type(l.type)};
                 // Decision 0064 item 7 (Form P, the amounts): another read range of a DIFFERENT element type (a structure or a scalar) that holds the leaf's field adds its amount where its
                 // leaves cover this leaf's slot `k`, per leaf (the same element type's is the sum above: one path, the same slot)
                 E leaf_amount {marked_amount};
@@ -20780,31 +23212,10 @@ private:
                         }
                     }
                 }
-                // the messages of item 8: the member of every element, in source terms
-                const std::string lm {is_matrix(*x.t) ? m + " (every cell of every row of every matrix)"
-                                      : is_row(*x.t)  ? m + " (every cell of every row)"
-                                      : aggregate     ? m + " (the member `" + l.text + "` of " +
-                                                            (is_element_site(*x.site) ? "the" : "every") + " element)"
-                                                      : m};
-                obl(full, nullptr, adep, low::bool_lit(true), {},
-                    meta("internal", e.loc, "internal check: the marked rows of a call's range atom"), &pre.ex);
+                const std::string lm {leaf_text(x, l, m)};
+                if (!owned_first(x))
                 {
-                    low::LStmt ifs;
-                    std::vector<low::LStmt> rows;
-                    for (const char* field : {"v_", "d_"})
-                    {
-                        emit_marked_row(x.g ? ifs.then_body : rows,
-                                        range_perm(x.root, lo, hi, l.path, std::string(field) + sfx, leaf_amount,
-                                                   l.count, l.count2),
-                                        meta("permission", e.loc, lm));
-                    }
-                    if (x.g)
-                    {
-                        ifs.kind = low::LStmt::Kind::If;
-                        ifs.expr = x.g;
-                        rows.push_back(std::move(ifs));
-                    }
-                    full.obls.back().stmts = std::move(rows);
+                    leaf_marked_rows(x, l, leaf_amount, lm);
                 }
                 // a marked parameter's atom has no flags row and its range holds under the flag (record 0060 item 12, decision 0042 item 5)
                 const bool marked_range {site_marker(callee, *x.site) != InitMarker::None};
@@ -24498,8 +26909,14 @@ private:
                 break;
             }
             case Stmt::Kind::While:
+            {
+                // record 0081 item 3: a kept walk's loop keeps the first slot
+                const bool in_walk {fn_.in_walk};
+                fn_.in_walk = in_walk || walk_of(&s) != nullptr;
                 loop(s, out);
+                fn_.in_walk = in_walk;
                 break;
+            }
             case Stmt::Kind::Store:
                 store(s, out);
                 break;
@@ -25312,6 +27729,42 @@ private:
         }
     }
 
+    // The cells of the read-only blocks the function holds that a pointer to `target` may be (record 0078 items 4 and 5): a scalar block's one cell, a structure's cell leaves of the pointee's
+    // field, or its (nested) slots where the pointee is a structure; an array needs none (its chunks are quantified).  A held block is carried by its group and by no place, so Silicon finds its
+    // permission through a `Ref` only after a case split, as it does for a local's cell.  For the no-op splits only: no fact
+    std::vector<E> held_cells(const Type& target)
+    {
+        std::vector<E> out;
+        for (const int id : held_globals(*fn_.f))
+        {
+            const Global& g {prog_.globals()[static_cast<size_t>(id)]};
+            if (g.type.is_array())
+            {
+                continue;
+            }
+            if (!g.type.is_struct() || target.is_struct())
+            {
+                split_candidates(global_ref(g.id), g.type, target, out);
+                continue;
+            }
+            std::vector<RoLeaf> ls;
+            if (!read_only_leaves(g, ls))
+            {
+                internal_error(g.loc, "a read-only global of an unknown shape reached a case split (record 0078 "
+                                      "item 6)");
+                continue;
+            }
+            for (const RoLeaf& r : ls)
+            {
+                if (!r.leaf.array && cell_suffix(r.leaf.type) == cell_suffix(target))
+                {
+                    out.push_back(r.cell);
+                }
+            }
+        }
+        return out;
+    }
+
     // Decision 0052 item 2 (audit 2 B3, audit 3 B2): a callee that gives an atom (an `ensures` atom with no `requires`
     // partner: an output amount) gives chunks on the cells of
     // its place, which may be the same cells as a chunk the caller holds under another Ref (`q = same(p); peek(q);`):
@@ -25478,6 +27931,14 @@ private:
             std::vector<E> cands;
             split_candidates(l.ref, site_pointee(*l.site), target, cands);
             for (const E& c : cands)
+            {
+                split(c);
+            }
+        }
+        // Record 0078 items 4 and 5: a result may be a cell of a read-only block the function holds (`r == a || r == b` over `&k` and `&l`)
+        if (fn_.f != prog_.entry())
+        {
+            for (const E& c : held_cells(target))
             {
                 split(c);
             }
@@ -27481,16 +29942,18 @@ private:
         for (const int id : held_globals(f))
         {
             const Global& g {prog_.globals()[static_cast<size_t>(id)]};
-            const std::vector<E> rows {read_only_group_rows(g)};
-            if (rows.size() < 3U)
+            const ReadOnlyGroup group {read_only_group(g)};
+            if (group.perms.empty())
             {
                 internal_error(g.loc, "a read-only global's group has fewer than three rows (record 0075 item 11)");
                 return;
             }
-            const std::string text {"`" + f.c_name + "` does not give back the share of the read-only array `" +
-                                    g.c_name + "` it holds (record 0075 item 9)"};
-            emit_marked_row(out, rows[0U], meta("permission", at, text));
-            emit_marked_row(out, rows[1U], meta("permission", at, text));
+            const std::string text {"`" + f.c_name + "` does not give back the share of " + read_only_noun(g) +
+                                    " it holds (record 0075 item 9)"};
+            for (const E& row : group.perms)
+            {
+                emit_marked_row(out, row, meta("permission", at, text));
+            }
             emit_assert(
                 out,
                 low::bin(low::BinOp::Ge, low::perm_of(low::dom("lvloc", {global_block(id)}), "lv"), read_only_share()),
@@ -27875,6 +30338,9 @@ private:
         // decision 0064 item 13, "Three dimensions" (slice 1d): > 0 when the leaf is a MATRIX (`cells` rows of `cells2` cells: the element of a local array of matrices, `agg`, `leaf` {0}); the
         // place's cells are then `loc(member(loc(member(loc(block_of(r), k), 0), j), 0), l)` over three bound variables
         unsigned long long cells2 {0U};
+        // record 0082 item 4: the structure of the elements where this place frames a read of a leaf under a quantifier's binder (a local array of structures, a global one that `main` holds); null
+        // for every other place
+        const StructType* elem_st {nullptr};
     };
 
     // The cell of the place at slot `k` (and, for a place of rows, cell `j` of that slot's row): `loc(block_of(r), k)` for an array of scalars, the leaf's receiver
@@ -27898,13 +30364,21 @@ private:
         const E r {ap_ref(ap)};
         if (frozen_here(ap.var))
         {
-            // record 0078 item 2: the place of a frozen array, or of a scalar array member of a frozen structure, over its whole extent at the const share
-            if (ap.agg || ap.cells != 0U || ap.cells2 != 0U)
+            // record 0078 item 2: the place of a frozen array, or of an array member of a frozen structure, over its whole extent at the const share: of cells, of the rows of a matrix, or of one
+            // leaf of the elements (no freeze gives up a matrix leaf)
+            if (ap.cells2 != 0U)
             {
                 internal_error(SrcLoc {}, "a loop place over structures or arrays of the frozen local '" +
                                               ap.var->name + "' reached lowering (record 0078 item 2)");
             }
-            return range_perm(r, low::int_lit("0"), low::int_lit(std::to_string(ap.count)), field, const_share());
+            if (ap.cells != 0U)
+            {
+                return range_perm(r, low::int_lit("0"), low::int_lit(std::to_string(ap.count)), ap.leaf, field,
+                                  const_share(), ap.cells);
+            }
+            return ap.agg
+                       ? leaf_perm(r, 0, ap.count, ap.leaf, field, const_share())
+                       : range_perm(r, low::int_lit("0"), low::int_lit(std::to_string(ap.count)), field, const_share());
         }
         if (ap.cells2 != 0U)
         {
@@ -28009,6 +30483,9 @@ private:
         // decision 0064 item 13, "Three dimensions" (slice 2g): > 0 for a range over MATRICES (a matrix-row parameter's atom): the leaf {0} is a matrix of `cells` rows of `cells2` cells; the
         // place's cells are `loc(member(loc(member(loc(block_of(base), k), 0), j), 0), l)` over three bound variables
         unsigned long long cells2 {0U};
+        // record 0082 item 4: the structure of the elements of a range atom over structures, a parameter's or a global array's: what a read of a leaf under a quantifier's binder is framed by; null for
+        // every other place
+        const StructType* elem_st {nullptr};
     };
 
     // The cell of the range place at slot `k` (cell `j` of that slot's row for a range over rows): `loc(block_of(base), k)` for a range of scalars, the leaf's receiver for a leaf of a
@@ -28311,6 +30788,7 @@ private:
                 for (const ElemLeaf& l : elem_leaves_ext(site_pointee(site)))
                 {
                     RangePlace lp {rp};
+                    lp.elem_st = site_pointee(site).struct_type;
                     lp.element = l.type;
                     lp.sfx = use_cell_type(lp.element);
                     lp.cmp = elem_cell_suffix(lp.element);
@@ -28937,9 +31415,11 @@ private:
         {
             for (const Global& g : prog_.globals())
             {
-                if (g.type.is_array())
+                if (g.type.is_array() || g.read_only)
                 {
-                    continue; // an array place of the loop (decision 0063 item 10), not a cell
+                    // an array place of the loop (decision 0063 item 10), not a cell; a read-only block is carried by its group (held_group_rows): a cell place beside it would ask its share
+                    // twice (record 0078 item 6)
+                    continue;
                 }
                 atom_keys.insert(kGlobalKeyBase + g.id);
                 value_keys.insert(kGlobalKeyBase + g.id);
@@ -29094,6 +31574,8 @@ private:
             {
                 Cell c;
                 std::vector<int> full;
+                // the cell is a block site's alone
+                bool block {false};
             };
             std::vector<VCell> vcells;
             std::vector<std::pair<Type, E>> slots;
@@ -29170,7 +31652,7 @@ private:
                     }
                     if (!dup)
                     {
-                        vcells.push_back(VCell {std::move(c), std::move(full)});
+                        vcells.push_back(VCell {std::move(c), std::move(full), true});
                     }
                 }
             }
@@ -29213,6 +31695,12 @@ private:
                 pl.live = live;
                 pl.mpath = mpath;
                 pl.suffix = cell_suffix(pl.type);
+                // record 0082 item 4: the cells of an atom of a parameter or of a global structure, each a leaf of the structure `rootref` points to (the entry function's globals are held by no
+                // atom: they frame no leaf read)
+                if (const Type& kt {key_pointee(k)}; kt.is_struct() && !(global && fn_.f == prog_.entry()))
+                {
+                    pl.elem_st = kt.struct_type;
+                }
                 name(pl, key_tag(k) + join_path(mpath));
                 // A global's address is never null: no guard of its own (decision 0041 item 10); the guards below keep it apart from a parameter's place.
                 if (!global)
@@ -29296,6 +31784,12 @@ private:
                     pl.label = v.full.empty() ? label : v.c.text;
                     const bool first {places.size() == first_of_key};
                     add_place(std::move(pl), v.full, first);
+                    if (v.block)
+                    {
+                        // record 0082 item 4: the cells of an `owns_block` site frame no member read under a binder: such a read through a pointer needs a range over the structure, which is
+                        // not built beside the block (record 0064 item 7)
+                        places.back().elem_st = nullptr;
+                    }
                     if (first && token_site != nullptr)
                     {
                         // The block's free token (decision 0047 item 10): one per block, held where the pointer is not null, apart from every other token place's block.
@@ -31022,6 +33516,7 @@ private:
                                                      : en.leaf};
                         ArrayPlace ap;
                         ap.var = cell;
+                        ap.elem_st = cell->type.element->struct_type;
                         ap.element = l.type;
                         ap.count = cell->type.count;
                         ap.agg = true;
@@ -31213,6 +33708,7 @@ private:
                     {
                         ArrayPlace ap;
                         ap.global = &g;
+                        ap.elem_st = g.type.element->struct_type;
                         ap.element = l.type;
                         ap.count = g.type.count;
                         ap.agg = true;
@@ -32032,11 +34528,13 @@ private:
                 fn_.snapshots.push_back(low::LVar {pl.kd, low::LType::Perm});
                 fn_.snapshots.push_back(low::LVar {pl.vs, ltype(pl.type)});
                 fn_.snapshots.push_back(low::LVar {pl.ds, low::LType::Bool});
+                // Record 0075 item 9, "Amended in session 7", and record 0078 items 4 and 5: a member place (`p->m`) is a parameter's cell place too, but beside arrays and literals alone it keeps
+                // `perm(..)`: it takes its own amount, one term per carried group, where a carried group is a `const` scalar's or structure's block, whose cell it may be in Silicon's model
+                const bool member_own {pl.mpath.empty() || holds_const_object(beside)};
                 assign(entry, pl.kv,
-                       pl.mpath.empty() ? place_cell_snapshot(pl, beside, false) : value_perm(pl.recv, pl.type));
+                       member_own ? place_cell_snapshot(pl, beside, false) : value_perm(pl.recv, pl.type));
                 catch_all(pl, pl.kv);
-                assign(entry, pl.kd,
-                       pl.mpath.empty() ? place_cell_snapshot(pl, beside, true) : flag_perm(pl.recv, pl.type));
+                assign(entry, pl.kd, member_own ? place_cell_snapshot(pl, beside, true) : flag_perm(pl.recv, pl.type));
                 catch_all(pl, pl.kd);
                 assign(entry, pl.ds, low::bool_lit(false));
                 low::LStmt fl;
@@ -32751,6 +35249,24 @@ private:
                                         low::bin(low::BinOp::Eq, block_of(low::var(var_name(v))), block_of(pl.lroot)));
                     }
                 }
+            }
+        }
+
+        // Record 0078 items 4 and 5: the same splits against the read-only cells the function holds, which are no places of the loop
+        for (int id : assigned)
+        {
+            if (declared.count(id) != 0U)
+            {
+                continue;
+            }
+            const Var& v {*fn_.f->locals()[static_cast<size_t>(id)]};
+            if (!v.type.is_ptr() || v.type.pointee == nullptr || v.type.pointee->is_void())
+            {
+                continue;
+            }
+            for (const E& c : held_cells(*v.type.pointee))
+            {
+                case_split(splits, low::bin(low::BinOp::Eq, low::var(var_name(v)), c));
             }
         }
 
@@ -36691,6 +39207,8 @@ private:
         }
         fn_ = Fn {};
         list_exm_.clear();
+        fq_leaf_types_.clear();
+        fq_leaf_roots_.clear();
         fn_.f = &f;
         fn_.method = method_name(f);
         for (const auto& v : f.locals())
@@ -36699,7 +39217,8 @@ private:
         }
         if (f.body != nullptr)
         {
-            kept_setup(f); // record 0077
+            kept_setup(f);            // record 0077
+            fn_.uneven = fn_keeps(f); // record 0081 item 2
             find_flagged(*f.body, fn_.flagged);
             // decision 0054 item 5: every owning global and `static` local has its ghosts in every method with a body
             for (const Global& g : prog_.globals())
@@ -36933,6 +39452,7 @@ private:
                 }
             }
             m.decreases_assumed = true; // 0013 item 5
+            fq_leaf_witness(m);
             out_.methods.push_back(std::move(m));
             return;
         }
@@ -37262,6 +39782,7 @@ private:
                 "a lemma whose method would print `decreases _` reached the end of lowering (record 0074 item 18)");
             return;
         }
+        fq_leaf_witness(m);
         out_.methods.push_back(std::move(m));
     }
 
@@ -38768,6 +41289,8 @@ private:
     {
         fn_ = Fn {};
         list_exm_.clear();
+        fq_leaf_types_.clear();
+        fq_leaf_roots_.clear();
         fn_.f = &f;
         fn_.method = method_name(f);
         self_apps_.clear();
@@ -39314,6 +41837,8 @@ private:
     {
         fn_ = Fn {};
         list_exm_.clear();
+        fq_leaf_types_.clear();
+        fq_leaf_roots_.clear();
         fn_.f = &f;
         fn_.method = method_name(f);
         const FnAtoms& fa {atoms_of(f)};
@@ -39741,6 +42266,31 @@ private:
                         continue;
                     }
                     const E addr {wf_place(env, kr, path, false)};
+                    // Record 0078 item 7: a cell of a read-only block through elements of structures or rows is never written
+                    if (RoChain ro; ro_element_chain(elem_of(kr).addr, ro))
+                    {
+                        if (const E in {ro_chain_covers(ro, addr, cell_suffix(t))})
+                        {
+                            facts_.push_back(low::implies(in, low::bin(low::BinOp::Eq, low::var(ghost_name(key)),
+                                                                       low::var(ghost_name(kr, path, false)))));
+                        }
+                        continue;
+                    }
+                    // Record 0078 item 5: nor is an element of an array member of a read-only structure
+                    if (std::vector<int> mpath; path.empty())
+                    {
+                        if (const Global* k {read_only_member(elem_of(kr).addr->a, mpath)}; k != nullptr)
+                        {
+                            if (RoLeaf r; read_only_leaf(*k, mpath, true, r))
+                            {
+                                facts_.push_back(low::implies(
+                                    leaf_meets(addr, r.cell, low::int_lit(std::to_string(r.leaf.count)), E(), {}),
+                                    low::bin(low::BinOp::Eq, low::var(ghost_name(key)),
+                                             low::var(ghost_name(kr, path, false)))));
+                                continue;
+                            }
+                        }
+                    }
                     const int base {elem_base_key(*elem_of(kr).addr->a)};
                     if (base == kNoPlaceKey)
                     {
@@ -39869,9 +42419,35 @@ private:
                     }
                     continue;
                 }
+                // Record 0078 item 5: a cell leaf of a read-only structure the function holds has its one known value in each state the contract reads it in (so the two states agree).  It is the block's
+                // own value row, which the function's `requires` and `ensures` state; `__wf` states no group, so without it `x * K.n` in a clause is an `overflow`
+                if (key_is_global(kr) && !path.empty())
+                {
+                    const Global& g {prog_.globals()[static_cast<size_t>(kr - kGlobalKeyBase)]};
+                    const std::vector<int>& held {held_globals(f)};
+                    if (RoLeaf r; g.read_only && g.type.is_struct() &&
+                                  std::find(held.begin(), held.end(), g.id) != held.end() &&
+                                  read_only_leaf(g, path, false, r))
+                    {
+                        facts_.push_back(low::bin(low::BinOp::Eq, low::var(ghost_name(key)),
+                                                  read_only_value(r.leaf.type, *r.value)));
+                        continue;
+                    }
+                }
                 if (!std::get<2>(key) || ghosts_now.count(GKey {kr, path, false}) == 0U)
                 {
                     continue;
+                }
+                // Record 0078 item 4: a scalar read-only block is never written, so its two states agree
+                if (key_is_global(kr))
+                {
+                    const Global& g {prog_.globals()[static_cast<size_t>(kr - kGlobalKeyBase)]};
+                    if (g.read_only && !g.type.is_array())
+                    {
+                        facts_.push_back(low::bin(low::BinOp::Eq, low::var(ghost_name(kr, path, true)),
+                                                  low::var(ghost_name(kr, path, false))));
+                        continue;
+                    }
                 }
                 E gr;
                 E ge;
@@ -39897,23 +42473,63 @@ private:
         {
             CtxSave hvq_ctx(*this);
             cmode_ = CMode::Wf;
-            const auto app = [&](int formal, bool post, const E& s)
+            const auto app = [&](const HvqKey& key, const E& at)
             {
-                return low::fn(hvq_name(f, formal, post), {s});
+                return low::fn(hvq_name(f, key), {at});
             };
             const E s {low::var("s")};
-            const auto formal_var = [&](int formal)
+            const auto formal_var = [&](const HvqKey& key)
             {
-                return low::var(formal_name(f, formal));
+                return low::var(formal_name(f, key.root));
             };
             m.ghost_domain = "Hvq_" + fn_.method;
             // Facts (a), (b) and (c) are assumed only for a formal that has a place atom of the element's cell field in the contract (fail closed: a read through a formal
             // with no atom of its own, an alias `q == p`, loses its range fact and its ties, and keeps its framing row; the lint takes the field from the atoms)
-            const auto has_atom_field = [&](int formal, const Type& t)
+            // the structure a leaf key's numbers name members of: the one its root formal points to (null where it points to none)
+            const auto leaf_struct = [&](const HvqKey& key) -> const StructType*
+            {
+                const Type& pt {f.params[static_cast<size_t>(key.root)].type};
+                return pt.is_ptr() && pt.pointee->is_struct() ? pt.pointee->struct_type : nullptr;
+            };
+            // whether the atom holds the scalar of cell field `sfx` at the member path `leaf`, counted from an element of its range over structures of type `st` or from the object it names (record 0082
+            // item 5: the ghost of a leaf asks for the leaf and not for the field, which two `int` leaves share)
+            const auto site_holds_leaf =
+                [&](const AtomSite& site, const StructType* st, const std::vector<int>& leaf, const std::string& sfx)
+            {
+                if (site_is_range(site))
+                {
+                    if (!site.path.empty() || !site_pointee(site).is_struct() || site_pointee(site).struct_type != st)
+                    {
+                        return false;
+                    }
+                    for (const ElemLeaf& l : elem_leaves_ext(site_pointee(site)))
+                    {
+                        if (l.count == 0U && l.path == leaf && cell_suffix(l.type) == sfx)
+                        {
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+                // (the receivers are not used: only the paths and the types of the atom's cells)
+                for (const Cell& c : site_cells(site, low::var("s")))
+                {
+                    std::vector<int> full {site.path};
+                    full.insert(full.end(), c.path.begin(), c.path.end());
+                    if (full == leaf && cell_suffix(c.type) == sfx)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            };
+            const auto has_atom_field = [&](const HvqKey& key, const Type& t)
             {
                 for (const AtomSite& site : fa.sites)
                 {
-                    if (site_key(site) == formal && site_fields(site).count(cell_suffix(t)) != 0U)
+                    if (site_key(site) == key.root && site_fields(site).count(cell_suffix(t)) != 0U &&
+                        (key.leaf_path.empty() ||
+                         site_holds_leaf(site, leaf_struct(key), key.leaf_path, cell_suffix(t))))
                     {
                         return true;
                     }
@@ -39922,8 +42538,8 @@ private:
             };
             for (const auto& [key, t] : wf_hvq_)
             {
-                m.ghost_fns.push_back(low::LGhostFn {hvq_name(f, key.first, key.second), ltype(t)});
-                if (!has_atom_field(key.first, t))
+                m.ghost_fns.push_back(low::LGhostFn {hvq_name(f, key), ltype(t)});
+                if (!has_atom_field(key, t))
                 {
                     continue;
                 }
@@ -39931,81 +42547,121 @@ private:
                 E range;
                 if (t.is_ptr())
                 {
-                    range = wf_expr(app(key.first, key.second, s), &t);
+                    range = wf_expr(app(key, s), &t);
                 }
                 else if (!no_range(t))
                 {
-                    range = range_check(app(key.first, key.second, s), *t.int_type);
+                    range = range_check(app(key, s), *t.int_type);
                 }
                 if (range)
                 {
-                    hvq_facts.push_back(
-                        low::forall_({low::LVar {"s", low::LType::Int}}, {{app(key.first, key.second, s)}}, range));
+                    hvq_facts.push_back(low::forall_({low::LVar {"s", low::LType::Int}}, {{app(key, s)}}, range));
                 }
             }
             // (b) the scalar tie: a scalar ghost of a read of the same parameter, state and cell field is the application at its slot
             for (const auto& [gk, gt] : wf_ghosts_)
             {
                 const int kr {std::get<0>(gk)};
-                const bool post {std::get<2>(gk)};
-                int formal {-1};
+                const std::vector<int>& leaf {std::get<1>(gk)};
+                // Record 0082 item 5 (b): a member read is tied only where its address is exactly a pointer parameter, at most one index, then member steps to a leaf (`p[e].x`, `p->x`), and the
+                // ghost of its leaf exists
+                if (!leaf.empty())
+                {
+                    const Expr* base {nullptr};
+                    if (is_elem_key(kr))
+                    {
+                        base = elem_of(kr).addr->a;
+                    }
+                    const int r {is_elem_key(kr) ? (base->kind == Expr::Kind::Formal ? base->index : -1) : kr};
+                    if (r < 0 || static_cast<size_t>(r) >= f.params.size() ||
+                        !f.params[static_cast<size_t>(r)].type.is_ptr() ||
+                        wf_hvq_.count(HvqKey {r, {}, leaf, std::get<2>(gk)}) == 0U)
+                    {
+                        continue;
+                    }
+                }
+                // the ghost this scalar read can be tied to: the same root, leaf path and state, no root path
+                HvqKey key {0, {}, leaf, std::get<2>(gk)};
                 E slot;
                 if (is_elem_key(kr))
                 {
                     const Expr& addr {*elem_of(kr).addr};
-                    if (addr.a->kind == Expr::Kind::GlobalAddr || addr.a->kind == Expr::Kind::MemberAddr ||
-                        !std::get<1>(gk).empty())
+                    if (addr.a->kind == Expr::Kind::GlobalAddr || addr.a->kind == Expr::Kind::MemberAddr)
                     {
-                        continue; // a global array's or an array member's element has no ghost function (decision 0063 item 7: under a binder it is e1e2's); nor does a leaf of a structure's element (decision 0064 item 7: Part F)
+                        continue; // a global array's or an array member's element has no ghost function yet (decision 0063 item 7: under a binder it is e1e2's; record 0082 items 6 and 7)
                     }
                     if (!elem_base_kind_ok(*addr.a, "the ghost tie of f__wf") || contract_row(*addr.a))
                     {
                         continue; // decision 0064 item 4 (trap 2): `addr.a->index` of a row's base is no formal (a row's element has no ghost function: a listed false alarm, slice 2b)
                     }
-                    formal = addr.a->index;
+                    key.root = hvq_formal_root(*addr.a, f, addr.loc);
+                    if (key.root < 0)
+                    {
+                        continue;
+                    }
                     Full scratch;
                     slot = low::bin(addr.elem_form == ElemForm::Sub ? low::BinOp::Sub : low::BinOp::Add,
-                                    low::dom("offset_of", {formal_var(formal)}),
+                                    low::dom("offset_of", {formal_var(key)}),
                                     lower(*addr.b, env, nullptr, Deps {}, scratch).e);
                 }
-                else if (kr >= 0 && static_cast<size_t>(kr) < f.params.size() && std::get<1>(gk).empty())
+                else if (kr >= 0 && static_cast<size_t>(kr) < f.params.size())
                 {
-                    formal = kr;
-                    slot = low::bin(low::BinOp::Add, low::dom("offset_of", {formal_var(formal)}), low::int_lit("0"));
+                    key.root = kr;
+                    slot = low::bin(low::BinOp::Add, low::dom("offset_of", {formal_var(key)}), low::int_lit("0"));
                 }
-                const auto it {wf_hvq_.find({formal, post})};
-                if (formal < 0 || it == wf_hvq_.end() || cell_suffix(it->second) != cell_suffix(gt) ||
-                    !has_atom_field(formal, it->second))
+                else
                 {
                     continue;
                 }
-                hvq_facts.push_back(low::bin(low::BinOp::Eq, app(formal, post, slot), low::var(ghost_name(gk))));
+                const auto it {wf_hvq_.find(key)};
+                if (it == wf_hvq_.end() || cell_suffix(it->second) != cell_suffix(gt) ||
+                    !has_atom_field(key, it->second))
+                {
+                    continue;
+                }
+                hvq_facts.push_back(low::bin(low::BinOp::Eq, app(key, slot), low::var(ghost_name(gk))));
             }
-            // (c) two parameters on one block, per state, between pointees of one cell field: their functions are indexed by the absolute slot
+            // (c) two parameters on one block, per state, between pointees of one cell field: their functions are indexed by the absolute slot.  Record 0082 item 5 (c): only between two different
+            // formals, both with no root path (`p = &v[0]`, `q = &v[1]` are one block, and `p->a`, `q->a` two arrays), of equal leaf paths; leaves of one structure type only (a leaf's numbers
+            // name members of ITS structure)
+            const auto formal_root = [&](const HvqKey& key)
+            {
+                return key.root >= 0 && static_cast<size_t>(key.root) < f.params.size() && key.root_path.empty();
+            };
             for (auto a {wf_hvq_.begin()}; a != wf_hvq_.end(); ++a)
             {
                 for (auto b {std::next(a)}; b != wf_hvq_.end(); ++b)
                 {
-                    if (a->first.second != b->first.second || a->first.first == b->first.first ||
-                        cell_suffix(a->second) != cell_suffix(b->second) ||
-                        !has_atom_field(a->first.first, a->second) || !has_atom_field(b->first.first, b->second))
+                    const HvqKey& ka {a->first};
+                    const HvqKey& kb {b->first};
+                    if (ka.post != kb.post || ka.root == kb.root || !formal_root(ka) || !formal_root(kb) ||
+                        ka.leaf_path != kb.leaf_path || cell_suffix(a->second) != cell_suffix(b->second) ||
+                        !has_atom_field(ka, a->second) || !has_atom_field(kb, b->second))
                     {
                         continue;
                     }
-                    const bool post {a->first.second};
+                    if (!ka.leaf_path.empty() && (leaf_struct(ka) == nullptr || leaf_struct(ka) != leaf_struct(kb)))
+                    {
+                        continue;
+                    }
                     hvq_facts.push_back(
-                        low::implies(low::bin(low::BinOp::Eq, block_of(formal_var(a->first.first)),
-                                              block_of(formal_var(b->first.first))),
-                                     low::forall_({low::LVar {"s", low::LType::Int}},
-                                                  {{app(a->first.first, post, s)}, {app(b->first.first, post, s)}},
-                                                  low::bin(low::BinOp::Eq, app(a->first.first, post, s),
-                                                           app(b->first.first, post, s)))));
+                        low::implies(low::bin(low::BinOp::Eq, block_of(formal_var(ka)), block_of(formal_var(kb))),
+                                     low::forall_({low::LVar {"s", low::LType::Int}}, {{app(ka, s)}, {app(kb, s)}},
+                                                  low::bin(low::BinOp::Eq, app(ka, s), app(kb, s)))));
                 }
             }
             // (d) a `reads` place keeps its value, only where it is taken and returned: under both atoms' guards
             for (const auto& [key, t] : wf_hvq_)
             {
-                if (!key.second || wf_hvq_.count({key.first, false}) == 0U)
+                if (!key.root_path.empty())
+                {
+                    internal_error(f.loc, "fact (d) of `" + f.c_name +
+                                              "`'s ghost functions met a member root, whose keep fact is not built "
+                                              "(record 0082 item 5 (d))");
+                    continue;
+                }
+                const HvqKey pre {key.root, key.root_path, key.leaf_path, false};
+                if (!key.post || wf_hvq_.count(pre) == 0U)
                 {
                     continue;
                 }
@@ -40013,9 +42669,12 @@ private:
                 {
                     const AtomSite& rs {fa.sites[static_cast<size_t>(i)]};
                     const bool range {rs.atom->atom == AtomKind::ReadsRange};
-                    if ((!range && rs.atom->atom != AtomKind::Reads) || site_key(rs) != key.first || !rs.path.empty() ||
-                        !rs.via.empty() || !site_fields(rs).count(cell_suffix(t)) ||
-                        site_marker(f, rs) != InitMarker::None)
+                    // a scalar element's ghost: an atom on `*p` or a range on `p`.  A leaf's: an atom that holds the leaf, a cell atom only where its member path is a prefix of the key's steps
+                    // (record 0082 item 5 (d))
+                    if ((!range && rs.atom->atom != AtomKind::Reads) || site_key(rs) != key.root || !rs.via.empty() ||
+                        !site_fields(rs).count(cell_suffix(t)) || site_marker(f, rs) != InitMarker::None ||
+                        (key.leaf_path.empty() ? !rs.path.empty()
+                                               : !site_holds_leaf(rs, leaf_struct(key), key.leaf_path, cell_suffix(t))))
                     {
                         continue;
                     }
@@ -40026,7 +42685,7 @@ private:
                             continue;
                         }
                         const E guards {low::and_(site_guard(rs, env), site_guard(es, env))};
-                        const E p {formal_var(key.first)};
+                        const E p {formal_var(key)};
                         if (range)
                         {
                             Full scratch;
@@ -40035,19 +42694,18 @@ private:
                             const E k {range_offset_value(*rs.atom, env, nullptr, Deps {}, scratch).e};
                             const E lo {lo_raw(p, k)};
                             hvq_facts.push_back(low::implies(
-                                guards, low::forall_({low::LVar {"s", low::LType::Int}},
-                                                     {{app(key.first, true, s)}, {app(key.first, false, s)}},
-                                                     low::implies(low::and_(low::bin(low::BinOp::Le, lo, s),
-                                                                            low::bin(low::BinOp::Lt, s,
-                                                                                     low::bin(low::BinOp::Add, lo, n))),
-                                                                  low::bin(low::BinOp::Eq, app(key.first, true, s),
-                                                                           app(key.first, false, s))))));
+                                guards,
+                                low::forall_({low::LVar {"s", low::LType::Int}}, {{app(key, s)}, {app(pre, s)}},
+                                             low::implies(low::and_(low::bin(low::BinOp::Le, lo, s),
+                                                                    low::bin(low::BinOp::Lt, s,
+                                                                             low::bin(low::BinOp::Add, lo, n))),
+                                                          low::bin(low::BinOp::Eq, app(key, s), app(pre, s))))));
                         }
                         else
                         {
                             const E at {low::dom("offset_of", {p})};
-                            hvq_facts.push_back(low::implies(
-                                guards, low::bin(low::BinOp::Eq, app(key.first, true, at), app(key.first, false, at))));
+                            hvq_facts.push_back(
+                                low::implies(guards, low::bin(low::BinOp::Eq, app(key, at), app(pre, at))));
                         }
                     }
                 }
@@ -40216,6 +42874,7 @@ private:
                 m.requires_.push_back(clause_checks(c, f.loc, false, what));
             }
         }
+        fq_leaf_witness(m);
         out_.methods.push_back(std::move(m));
     }
 

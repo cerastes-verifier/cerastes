@@ -1,0 +1,6 @@
+#ifndef OWN_TEXT_REDECLARED_HEADERS_DISAGREE_VARIABLE_UNSIGNED_H
+#define OWN_TEXT_REDECLARED_HEADERS_DISAGREE_VARIABLE_UNSIGNED_H
+#include <cerastes.h>
+
+extern unsigned own_text_level;
+#endif

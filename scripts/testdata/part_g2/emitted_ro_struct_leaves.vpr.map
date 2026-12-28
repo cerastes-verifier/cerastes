@@ -1,0 +1,144 @@
+47	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	19	12	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+47	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	19	12	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+48	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	19	12	internal check: well-formedness of the trusted contract of program_start for `cell`
+48	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	19	12	internal check: Silicon's own check of the trusted contract of program_start for `cell`
+49	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+49	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+50	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+50	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+51	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+51	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+52	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+52	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+53	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+53	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+54	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+54	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+55	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+55	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+56	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+56	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+57	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+57	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+58	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+58	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+59	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+59	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+60	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+60	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+61	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+61	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+62	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+62	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+63	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+63	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+64	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+64	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+65	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+65	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+66	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+66	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+67	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+67	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+68	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+68	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+69	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+69	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+70	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+70	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+71	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+71	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+72	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+72	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+73	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+73	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+74	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+74	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+75	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+75	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+76	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+76	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+77	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+77	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+78	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+78	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+79	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+79	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+80	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+80	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+81	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+81	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+82	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+82	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+83	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+83	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+84	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+84	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+85	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: well-formedness of the trusted contract of program_start for `T`
+85	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	33	25	internal check: Silicon's own check of the trusted contract of program_start for `T`
+90	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	14	12	internal check: well-formedness of the contract of `inc`
+91	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	14	12	internal check: well-formedness of the contract of `inc`
+92	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	14	12	internal check: well-formedness of the contract of `inc`
+92	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	14	12	internal check: Silicon's own check of the postcondition of `inc`
+97	assert.failed	overflow	part_g2/const_stat_struct_leaves.c	33	30	negating the smallest value of `int` overflows
+98	assert.failed	internal	part_g2/const_stat_struct_leaves.c	33	30	internal check: the value of `T.n` as written differs from the front end's
+99	assert.failed	conversion	part_g2/const_stat_struct_leaves.c	33	48	the value may not fit in `char` (a conversion to a signed type must be exact)
+100	assert.failed	internal	part_g2/const_stat_struct_leaves.c	33	48	internal check: the value of `T.c` as written differs from the front end's
+101	assert.failed	conversion	part_g2/const_stat_struct_leaves.c	33	53	the value may not be one of the values of `enum color` (0 to 3)
+102	assert.failed	internal	part_g2/const_stat_struct_leaves.c	33	53	internal check: the value of `T.hue` as written differs from the front end's
+103	assert.failed	overflow	part_g2/const_stat_struct_leaves.c	16	26	signed `int` addition may overflow
+106	assert.failed	missing-return	part_g2/const_stat_struct_leaves.c	17	1	control may reach the end of `inc` without returning a value
+112	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	35	5	internal check: well-formedness of the contract of `main`
+112	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	35	5	internal check: Silicon's own check of the postcondition of `main`
+121	call.precondition	internal	part_g2/const_stat_struct_leaves.c	35	5	internal check: Silicon's own check of the call of program_start
+122	assert.failed	overflow	part_g2/const_stat_struct_leaves.c	33	30	negating the smallest value of `int` overflows
+123	assert.failed	internal	part_g2/const_stat_struct_leaves.c	33	30	internal check: the value of `T.n` as written differs from the front end's
+124	assert.failed	conversion	part_g2/const_stat_struct_leaves.c	33	48	the value may not fit in `char` (a conversion to a signed type must be exact)
+125	assert.failed	internal	part_g2/const_stat_struct_leaves.c	33	48	internal check: the value of `T.c` as written differs from the front end's
+126	assert.failed	conversion	part_g2/const_stat_struct_leaves.c	33	53	the value may not be one of the values of `enum color` (0 to 3)
+127	assert.failed	internal	part_g2/const_stat_struct_leaves.c	33	53	internal check: the value of `T.hue` as written differs from the front end's
+131	assert.failed	null-dereference	part_g2/const_stat_struct_leaves.c	40	13	dereferences `p`, which may be null
+132	assert.failed	permission	part_g2/const_stat_struct_leaves.c	40	13	reads `p->f` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+133	assert.failed	uninitialized	part_g2/const_stat_struct_leaves.c	40	13	`p->f` may be read here before it is given a value
+135	assert.failed	permission	part_g2/const_stat_struct_leaves.c	41	19	reads `T.n` without owning it: `main` needs `reads(T.n)` or `owns(T.n)` in its contract
+136	assert.failed	uninitialized	part_g2/const_stat_struct_leaves.c	41	19	`T.n` may be read here before it is given a value
+137	assert.failed	overflow	part_g2/const_stat_struct_leaves.c	41	25	negating the smallest value of `int` overflows
+138	assert.failed	permission	part_g2/const_stat_struct_leaves.c	41	32	reads `T.u` without owning it: `main` needs `reads(T.u)` or `owns(T.u)` in its contract
+139	assert.failed	uninitialized	part_g2/const_stat_struct_leaves.c	41	32	`T.u` may be read here before it is given a value
+140	assert.failed	permission	part_g2/const_stat_struct_leaves.c	41	45	reads `T.l` without owning it: `main` needs `reads(T.l)` or `owns(T.l)` in its contract
+141	assert.failed	uninitialized	part_g2/const_stat_struct_leaves.c	41	45	`T.l` may be read here before it is given a value
+142	assert.failed	check	part_g2/const_stat_struct_leaves.c	41	54	this `check` may not hold
+143	assert.failed	permission	part_g2/const_stat_struct_leaves.c	42	19	reads `T.on` without owning it: `main` needs `reads(T.on)` or `owns(T.on)` in its contract
+144	assert.failed	uninitialized	part_g2/const_stat_struct_leaves.c	42	19	`T.on` may be read here before it is given a value
+145	assert.failed	permission	part_g2/const_stat_struct_leaves.c	42	27	reads `T.c` without owning it: `main` needs `reads(T.c)` or `owns(T.c)` in its contract
+146	assert.failed	uninitialized	part_g2/const_stat_struct_leaves.c	42	27	`T.c` may be read here before it is given a value
+147	assert.failed	permission	part_g2/const_stat_struct_leaves.c	42	41	reads `T.hue` without owning it: `main` needs `reads(T.hue)` or `owns(T.hue)` in its contract
+148	assert.failed	uninitialized	part_g2/const_stat_struct_leaves.c	42	41	`T.hue` may be read here before it is given a value
+149	assert.failed	check	part_g2/const_stat_struct_leaves.c	42	54	this `check` may not hold
+150	assert.failed	lifetime	part_g2/const_stat_struct_leaves.c	43	18	uses `none` after the object it points to may have ended
+151	assert.failed	lifetime	part_g2/const_stat_struct_leaves.c	43	34	uses `to` after the object it points to may have ended
+152	assert.failed	pointer-comparison	part_g2/const_stat_struct_leaves.c	43	37	compares `to` and `&cell`, which may point into different objects, one of them one past its end
+153	assert.failed	check	part_g2/const_stat_struct_leaves.c	43	58	this `check` may not hold
+154	assert.failed	null-dereference	part_g2/const_stat_struct_leaves.c	44	12	calls `f`, which may be null	part_g2/const_stat_struct_leaves.c:44:a call through a function pointer needs it to be non-null
+155	call.precondition	internal	part_g2/const_stat_struct_leaves.c	44	12	internal check: Silicon's own check of the precondition of `int (int)`
+157	assert.failed	overflow	part_g2/const_stat_struct_leaves.c	45	13	signed `int` subtraction may overflow
+158	assert.failed	null-dereference	part_g2/const_stat_struct_leaves.c	45	21	dereferences `to`, which may be null
+159	assert.failed	permission	part_g2/const_stat_struct_leaves.c	45	21	reads `*to` without owning it: the object it points to may have ended, or `to` may be one past the end of its object
+160	assert.failed	uninitialized	part_g2/const_stat_struct_leaves.c	45	21	`*to` may be read here before it is given a value
+161	assert.failed	overflow	part_g2/const_stat_struct_leaves.c	45	25	signed `int` subtraction may overflow
+162	assert.failed	overflow	part_g2/const_stat_struct_leaves.c	45	18	signed `int` addition may overflow
+163	assert.failed	lifetime	part_g2/const_stat_struct_leaves.c	45	33	uses `none` after the object it points to may have ended
+164	assert.failed	overflow	part_g2/const_stat_struct_leaves.c	45	30	signed `int` addition may overflow
+167	assert.failed	missing-return	part_g2/const_stat_struct_leaves.c	46	1	control may reach the end of `main` without returning a value
+174	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	30	8	internal check: well-formedness of the contract of `int (int)`
+175	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	30	8	internal check: well-formedness of the contract of `int (int)`
+176	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	30	8	internal check: well-formedness of the contract of `int (int)`
+176	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	30	8	internal check: Silicon's own check of the postcondition of `int (int)`
+181	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	30	8	internal check: well-formedness of the contract of `int (int)`
+182	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	30	8	internal check: well-formedness of the contract of `int (int)`
+183	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	30	8	internal check: well-formedness of the contract of `int (int)`
+184	not.wellformed	internal	part_g2/const_stat_struct_leaves.c	30	8	internal check: well-formedness of the contract of `int (int)`
+184	postcondition.violated	internal	part_g2/const_stat_struct_leaves.c	30	8	internal check: Silicon's own check of the postcondition of `int (int)`
+194	call.precondition	internal	part_g2/const_stat_struct_leaves.c	33	72	internal check: Silicon's own check of the precondition of `inc`
+198	call.precondition	internal	part_g2/const_stat_struct_leaves.c	30	8	internal check: Silicon's own check of the precondition of `int (int)`
+201	assert.failed	internal	part_g2/const_stat_struct_leaves.c	30	8	control may reach the end of `int (int)` without returning a value

@@ -679,7 +679,7 @@ class WalkTests(unittest.TestCase):
             self.assertEqual(vm.row_targets(case, frozenset(vm.CLASSES), "all"), ([], None))
             self.assertEqual(vm.load_case(test, vpr, frozenset({"assert-dropped"})), "expect: verified")
             kept.write_text(SMALL)
-            self.assertEqual(vm.load_case(test, vpr), "expect: verified, and its Viper holds no kept walk and no freeze")
+            self.assertEqual(vm.load_case(test, vpr), "expect: verified, and its Viper holds no kept walk, no freeze and no chain condition")
 
     def test_the_summary_names_every_surviving_walk_mutant(self):
         rs = [vm.Result("a.c", "c23", "walk-giveback-dropped", 7, "line 7: x", "same", 1.0, 1.0),
@@ -785,7 +785,7 @@ class FreezeTests(unittest.TestCase):
             kept.write_text(FREEZE)
             Path(str(kept) + ".map").write_text("")
             self.assertIsInstance(vm.load_case(test, vpr), vm.Case)
-            self.assertEqual(vm.load_case(test, vpr, frozenset(vm.WALK_CLASSES)), "expect: verified, and its Viper holds no kept walk and no freeze")
+            self.assertEqual(vm.load_case(test, vpr, frozenset(vm.WALK_CLASSES)), "expect: verified, and its Viper holds no kept walk, no freeze and no chain condition")
 
     def test_the_summary_names_every_surviving_freeze_mutant(self):
         rs = [vm.Result("a.c", "c23", "freeze-dropped", 7, "line 7: x", "same", 1.0, 1.0),
@@ -793,6 +793,74 @@ class FreezeTests(unittest.TestCase):
         text = vm.summarize(rs)
         self.assertIn("freeze survivor: a.c (c23) freeze-dropped, line 7: x", text)
         self.assertNotIn("b.c", text)
+
+
+class ChainConditionTests(unittest.TestCase):
+    """The classes of the condition of a chain's `unfold` (record 0073 item 19), over the lint's fixture (real output of the build)."""
+
+    FIXTURE = (Path(__file__).resolve().parent / "testdata/predicates/chain_cond.vpr").read_text()
+    lines = FIXTURE.split("\n")
+
+    def merged(self) -> tuple[int, str]:
+        """The fixture's one head whose condition merges two places."""
+        found = [(n, c) for n, c, _b in vm.chain_conditions(self.lines) if " || " in c]
+        self.assertEqual(found, [(found[0][0], "((v_have__1 != 0) || v_flag__2)")])
+        return found[0]
+
+    def test_every_condition_gives_one_mutant_of_each_class(self):
+        conds = vm.chain_conditions(self.lines)
+        self.assertEqual([c for _n, c, _b in conds][:2], ["(v_have__1 != 0)", "(!v_flag__2)"])
+        muts = vm.chain_condition_mutants(self.lines, frozenset(vm.CHAIN_COND_CLASSES))
+        by = {c: [m for m in muts if m.cls == c] for c in vm.CHAIN_COND_CLASSES}
+        for c in ("chain-cond-false", "chain-cond-dropped", "chain-cond-negated"):
+            self.assertEqual([m.line for m in by[c]], [n for n, _c, _b in conds])
+        self.assertEqual([m.line for m in by["chain-cond-side"]], [self.merged()[0]] * 2)
+        self.assertTrue(set(vm.CHAIN_COND_CLASSES) <= set(vm.CLASSES))
+        self.assertEqual(vm.generate(self.lines, [], frozenset(vm.CHAIN_COND_CLASSES)), muts)
+
+    def test_each_class_changes_the_condition_alone(self):
+        n, cond, bare = vm.chain_conditions(self.lines)[0]
+        by = {m.cls: m.edits[n] for m in vm.chain_condition_mutants(self.lines, frozenset(vm.CLASSES)) if m.line == n}
+        head = self.lines[n - 1]
+        self.assertEqual(by["chain-cond-false"], head.replace(cond, "false", 1))
+        self.assertEqual(by["chain-cond-negated"], head.replace(cond, f"(!{cond})", 1))
+        self.assertEqual(by["chain-cond-dropped"], bare)
+        self.assertNotIn(cond, bare)
+        self.assertIn("(v_n__0 != null)", bare)
+
+    def test_each_side_of_a_merged_condition_is_dropped_alone(self):
+        n, cond = self.merged()
+        head = self.lines[n - 1]
+        got = [m.edits[n] for m in vm.chain_condition_mutants(self.lines, frozenset({"chain-cond-side"})) if m.line == n]
+        self.assertEqual(got, [head.replace(cond, "v_flag__2", 1), head.replace(cond, "(v_have__1 != 0)", 1)])
+
+    def test_the_sides_of_a_condition(self):
+        self.assertEqual(vm.merged_sides("(((v_a__1 != 0) || v_b__2) || (!v_c__3))"), ["(v_a__1 != 0)", "v_b__2", "(!v_c__3)"])
+        self.assertEqual(vm.without_side(["p", "q", "r"], 1), "(p || r)")
+        # a `||` under another operator is no side of a merge
+        for one in ("(v_have__1 != 0)", "(!(v_a__1 || v_b__2))", "((v_a__1 || v_b__2) && v_c__3)", "v_flag__2"):
+            self.assertEqual(vm.merged_sides(one), [one])
+
+    def test_a_block_without_a_condition_has_none(self):
+        lines = list(self.lines)
+        for n, _c, bare in vm.chain_conditions(self.lines):
+            lines[n - 1] = bare
+        self.assertEqual(vm.chain_conditions(lines), [])
+        self.assertEqual(vm.chain_condition_mutants(lines, frozenset(vm.CLASSES)), [])
+
+    def test_a_verified_test_with_a_condition_is_a_case(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            test = Path(tmp) / "t.c"
+            test.write_text("// expect: verified\nint x;\n")
+            vpr = Path(tmp) / "vpr"
+            kept = vpr / f"{rt.rel(test)}.c23.vpr"
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            kept.write_text(self.FIXTURE)
+            Path(str(kept) + ".map").write_text("")
+            self.assertIsInstance(vm.load_case(test, vpr, frozenset(vm.CHAIN_COND_CLASSES)), vm.Case)
+            kept.write_text("\n".join(l for l in self.lines if "v_have__1" not in l and "unfold" not in l))
+            self.assertEqual(vm.load_case(test, vpr, frozenset(vm.CHAIN_COND_CLASSES)),
+                             "expect: verified, and its Viper holds no kept walk, no freeze and no chain condition")
 
 
 class MeasureTests(unittest.TestCase):

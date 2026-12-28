@@ -1,0 +1,15 @@
+m_clz.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  7.1 s  m_clz.c
+---
+m_pop.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  37.2 s  m_pop.c
+---
+m_bswap.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  12.1 s  m_bswap.c
+---
+                                                                                                                            ^
+
+1 error detected in the compilation of "m_store.c".
+exit 2  0.2 s  m_store.c
+---
+DONE

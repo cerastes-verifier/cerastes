@@ -1,0 +1,10 @@
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p2.c", line 2: warning:
+          attribute namespace "foo" is unrecognized
+  u64 f1(u64 a) { u64 r; [[foo::bar(r == a)]] __asm__("" : "=r"(r) : "0"(a)); return r; }
+                           ^
+
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p2.c", line 3: warning:
+          attribute "unused" does not apply here
+  u64 f2(u64 a) { u64 r; __attribute__((unused)) __asm__("" : "=r"(r) : "0"(a)); return r; }
+                                        ^
+

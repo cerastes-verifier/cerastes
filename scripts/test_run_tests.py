@@ -4310,12 +4310,13 @@ EVASIONS = ("||", "; true", ";true", "set +e", "continue-on-error", "if:")
 
 
 # The fewest cases the VIR self-test may be pinned to in check.sh (it generated 141 when the
-# pin was added, 1493 with M4.5c2b's selftest_cases16.inc, 2448 with M4.5e1e1's); the pin only goes up.
-VIR_CASES_FLOOR = 2448
+# pin was added, 1493 with M4.5c2b's selftest_cases16.inc, 2448 with M4.5e1e1's, 5815 with S15's
+# selftest_cases107.inc); the pin only goes up.
+VIR_CASES_FLOOR = 5815
 
-# The fewest rejection cases VIR_REJECTIONS_MIN may be pinned to (1571 when the pin was added);
-# the pin only goes up.
-VIR_REJECTIONS_FLOOR = 1571
+# The fewest rejection cases VIR_REJECTIONS_MIN may be pinned to (1571 when the pin was added,
+# 1826 with S15's session 3); the pin only goes up.
+VIR_REJECTIONS_FLOOR = 1826
 
 # Decision 0016 item 14: check.sh reads its tier from CERASTES_CHECK_BASE once, into pr_base, and
 # these are the only active lines (stripped) that may name either; the final lines print "all
@@ -4909,8 +4910,8 @@ fi
 step "viper lint"
 python3 scripts/lint_viper.py
 step "vir self-test"
-VIR_CASES_MIN=2448
-VIR_REJECTIONS_MIN=1571
+VIR_CASES_MIN=5815
+VIR_REJECTIONS_MIN=1826
 rm -rf build/vir-selftest
 mkdir -p build/vir-selftest
 vir_out="$(build/cerastes-vir-selftest build/vir-selftest)"
@@ -5258,7 +5259,7 @@ jobs:
         out["vir run before its generation"] = self.SH.replace(vrun, "").replace(gen, vrun + gen)
         out["vir rm after its generation"] = self.SH.replace(rm, "").replace(gen, gen + rm)
         out["vir mkdir before the rm"] = self.SH.replace(mkdir, "").replace(rm, mkdir + rm)
-        block = self.SH[self.SH.index("VIR_CASES_MIN=2448\n"):self.SH.index(vlint) + len(vlint)]
+        block = self.SH[self.SH.index("VIR_CASES_MIN=5815\n"):self.SH.index(vlint) + len(vlint)]
         self.assertIn(rm + mkdir + gen, block)
         out["vir steps before the tests"] = self.SH.replace(block, "").replace(tests, block + tests)
         out["vir steps after the oracle"] = self.SH.replace(block, "").replace(oracle, oracle + block)
@@ -5279,13 +5280,13 @@ jobs:
     def vir_count_pin_mutations(self):
         """Ways to weaken the pin of the VIR self-test's case count: a smaller set of cases
         (a lower floor, no floor check, a check that cannot fail) or a count nobody compares."""
-        floor = "VIR_CASES_MIN=2448\n"
+        floor = "VIR_CASES_MIN=5815\n"
         printed = 'printf \'%s\\n\' "$vir_out"\n'
         count = next(l + "\n" for l in self.SH.split("\n") if l.startswith("vir_cases="))
         check = 'if [[ ! "$vir_cases" =~ ^[0-9]+$ ]] || (( vir_cases < VIR_CASES_MIN )); then\n'
         body = '  echo "check.sh: the VIR self-test stated too few cases" >&2\n  exit 1\nfi\n'
         out = {
-            "floor lowered": self.SH.replace(floor, "VIR_CASES_MIN=140\n"),
+            "floor lowered": self.SH.replace(floor, "VIR_CASES_MIN=5814\n"),
             "floor zero": self.SH.replace(floor, "VIR_CASES_MIN=0\n"),
             "floor removed": self.SH.replace(floor, ""),
             "floor commented out": self.SH.replace(floor, "# " + floor),
@@ -5315,14 +5316,14 @@ jobs:
 
     def vir_rejection_pin_mutations(self):
         """Ways to weaken the pin of the VIR self-test's rejection count, which no file of the tool's carries."""
-        floor = "VIR_REJECTIONS_MIN=1571\n"
+        floor = "VIR_REJECTIONS_MIN=1826\n"
         count = next(l + "\n" for l in self.SH.split("\n") if l.startswith("vir_rejections="))
         check = 'if [[ ! "$vir_rejections" =~ ^[0-9]+$ ]] || (( vir_rejections < VIR_REJECTIONS_MIN )); then\n'
         body = '  echo "check.sh: the VIR self-test stated too few rejection cases" >&2\n  exit 1\nfi\n'
         run = 'python3 scripts/run_tests.py --pr-base="$pr_base" --expect-passed "$vir_cases" build/vir-selftest\n'
         first = next(l + "\n" for l in self.SH.split("\n") if l.startswith("vir_cases="))
         return {
-            "rejection floor lowered": self.SH.replace(floor, "VIR_REJECTIONS_MIN=1570\n"),
+            "rejection floor lowered": self.SH.replace(floor, "VIR_REJECTIONS_MIN=1825\n"),
             "rejection floor zero": self.SH.replace(floor, "VIR_REJECTIONS_MIN=0\n"),
             "rejection floor removed": self.SH.replace(floor, ""),
             "rejection floor commented out": self.SH.replace(floor, "# " + floor),
@@ -20048,7 +20049,8 @@ class SystemFixtureTests(unittest.TestCase):
     so that tests/memory and tests/scalar hold system headers of the shapes the rule refuses or keeps.  The directory holds
     exactly the listed headers, and each is included by a test of its area: tests/scalar for `sysfix_own_condition*.h`,
     `sysfix_stdint_*.h`, `sysfix_nonascii_*.h` and `sysfix_raw_*.h` (record 0011 item 4, rules (c), (d), (f) and (i), are
-    scalar rules), tests/memory for the others.  Each case has a twin
+    scalar rules) and for `sysfix_computed.h`, `sysfix_generic.h` and `sysfix_pop_macro.h` (record 0084 C1 and C6,
+    question 2014), tests/memory for the others.  Each case has a twin
     that differs in one thing: the same program without the option, or a program whose file query the program does or does not steer."""
 
     HOOK = SYSTEM_FIXTURE_HOOK
@@ -20074,24 +20076,31 @@ class SystemFixtureTests(unittest.TestCase):
 
     def test_the_fixture_headers_exist_and_each_is_used_by_a_test(self):
         names = sorted(p.name for p in SYSTEM_FIXTURE_DIR.glob("*.h"))
-        self.assertEqual(names, ["sysfix_diag_pragma.h", "sysfix_has_alias.h", "sysfix_has_args.h", "sysfix_has_cfg.h", "sysfix_has_operand.h",
+        self.assertEqual(names, ["sysfix_computed.h", "sysfix_diag_pragma.h", "sysfix_generic.h", "sysfix_has_alias.h", "sysfix_has_args.h", "sysfix_has_cfg.h", "sysfix_has_operand.h",
                                  "sysfix_has_own.h", "sysfix_has_param.h", "sysfix_has_tail.h", "sysfix_has_wrapper.h", "sysfix_mode_query.h",
                                  "sysfix_nonascii_function.h", "sysfix_nonascii_object.h", "sysfix_nonascii_parameter.h",
                                  "sysfix_nonascii_ucn.h", "sysfix_nonascii_unused.h", "sysfix_own_condition.h",
                                  "sysfix_own_condition_character.h", "sysfix_own_condition_elif.h",
                                  "sysfix_own_condition_if.h", "sysfix_own_condition_reached.h",
                                  "sysfix_own_condition_steered.h", "sysfix_own_condition_use.h",
-                                 "sysfix_pragma_bare.h", "sysfix_pragma_half_tail.h", "sysfix_pragma_macro_tail.h",
-                                 "sysfix_pragma_macro_whole.h", "sysfix_pragma_open_tail.h", "sysfix_pragma_operand.h",
+                                 "sysfix_pop_macro.h", "sysfix_pragma_bare.h", "sysfix_pragma_half_tail.h",
+                                 "sysfix_pragma_macro_places.h", "sysfix_pragma_macro_tail.h",
+                                 "sysfix_pragma_macro_whole.h", "sysfix_pragma_open_macro.h",
+                                 "sysfix_pragma_open_macro_push.h", "sysfix_pragma_open_macro_word.h",
+                                 "sysfix_pragma_open_tail.h", "sysfix_pragma_operand.h",
+                                 "sysfix_pragma_outside_empty.h", "sysfix_pragma_outside_paren.h",
+                                 "sysfix_pragma_outside_stringized.h",
                                  "sysfix_pragma_pack.h", "sysfix_pragma_tail.h", "sysfix_raw_brackets.h",
                                  "sysfix_raw_comment_in_false.h", "sysfix_raw_has_include_slashes.h",
                                  "sysfix_raw_has_include_star.h", "sysfix_raw_hidden_define.h",
                                  "sysfix_raw_null_condition.h", "sysfix_raw_null_define.h", "sysfix_raw_raw_string.h",
                                  "sysfix_stdint_shapes.h"])
         self.assertEqual(sorted(p.name for p in SYSTEM_FIXTURE_DIR.iterdir()), names)
-        # record 0011 item 4 (c), (d), (f) and (i) are scalar rules: their fixture headers are used in tests/scalar
+        # record 0011 item 4 (c), (d), (f) and (i) are scalar rules, and so are the tests of record 0084 and question 2014: their
+        # fixture headers are used in tests/scalar
         for name in names:
-            scalar = name.startswith(("sysfix_own_condition", "sysfix_stdint_", "sysfix_nonascii_", "sysfix_raw_", "sysfix_mode_"))
+            scalar = name.startswith(("sysfix_own_condition", "sysfix_stdint_", "sysfix_nonascii_", "sysfix_raw_", "sysfix_mode_",
+                                      "sysfix_computed", "sysfix_generic", "sysfix_pop_macro"))
             area = "scalar" if scalar else "memory"
             tests = "".join(p.read_text() for pattern in ("*.c", "*.cpp") for p in (REAL_ROOT / "tests" / area).rglob(pattern))
             with self.subTest(name):
@@ -20249,20 +20258,59 @@ class EventsReaderTests(unittest.TestCase):
         self.assertTrue(library, "no operator event of the library: nothing shows that the reader accepts one")
         self.assertTrue(all(c == "system file" for _, _, chain in library for _, c in chain), library[:5])
 
-    def test_a_system_pragma_operators_operand_is_in_no_chain(self):
-        # Record 0074, "What the chain does not cover": the KNOWN LIMIT, pinned as it is.  The program's `ignored` is
-        # expanded in the operand of the header's operator, and the reader still classes the event as accepted, with a chain
-        # of the header's macro only.  What refuses the program is record 0011 item 4's gate
-        # (program_macro_in_system_file): it stands before the events' gate and must stay there.  When the fork collects
-        # the chain after the operand, this expectation changes.  The test of the refusal:
-        # tests/memory/negative/pragma_operator_system_operand_program_macro.c
+    def test_a_system_pragma_operators_operand_is_in_its_chain(self):
+        # Record 0084 F: the event of a pragma operator carries the macros that its operand's tokens came through.  The
+        # program's `ignored` is expanded in the operand of the header's operator, so the reader classes the event as the
+        # program's own.  Record 0011 item 4's gate (program_macro_in_system_file) still reports, ahead of the events' gate.
+        # The test of the refusal: tests/memory/negative/pragma_operator_system_operand_program_macro.c
         run = self.verify("p.c", "#include <cerastes.h>\n#define ignored once\n#include <sysfix_pragma_operand.h>\n"
                                  "int f(void)\n{\n  return 1;\n}\n", SYSTEM_FIXTURE_HOOK, self.LIST)
         self.refused(run)
-        self.assertEqual(self.events(run), [("_Pragma", "accepted", (("SF_IGNORED", "system file"),))],
+        self.assertEqual(self.events(run), [("_Pragma", self.OWN, (("SF_IGNORED", "system file"), ("SF_STR", "system file"),
+                                                                  ("ignored", "verified file"), ("SF_STR2", "system file")))],
                          run.stderr[-4000:])
         self.assertIn('error #cerastes-program_macro_in_system_file: the macro "ignored" ', run.stderr)
         self.assertEqual(run.stderr.count("error #"), 1, run.stderr[-4000:])
+
+    def test_an_operator_outside_every_macro_is_refused_whatever_its_chain_holds(self):
+        # Record 0084 C5 as amended (audit C, B1): since the events' version 2 the chain of an operator that stands outside
+        # every macro holds the macros of its operand.  The chain is not empty, every macro in it is the header's, and the
+        # operator is refused all the same, with the words of the empty-chain case.  The tests of the refusals:
+        # tests/memory/negative/system_pragma_outside_macro_*.c and system_pragma_open_macro_*.c
+        quote = ("SF_QUOTE", "system file")
+        cases = (
+            ("sysfix_pragma_outside_stringized.h", "", (quote,)),
+            ("sysfix_pragma_outside_paren.h", "", (("SF_PARENTHESIZED", "system file"), quote)),
+            ("sysfix_pragma_outside_empty.h", '  ("GCC ivdep")\n', (("SF_EMPTY", "system file"),)),
+            ("sysfix_pragma_open_macro_word.h", " ivdep))\n", (quote,)),
+        )
+        for header, after, chain in cases:
+            with self.subTest(header):
+                run = self.verify("p.c", f"#include <cerastes.h>\nint f(void)\n{{\n#include <{header}>\n{after}"
+                                         "  return 1;\n}\n", SYSTEM_FIXTURE_HOOK, self.LIST)
+                self.refused(run)
+                self.assertEqual(self.events(run), [("_Pragma", self.OWN, chain)], run.stderr[-4000:])
+                errors = [line for line in run.stderr.splitlines() if "error #" in line]
+                self.assertEqual(len(errors), 1, run.stderr[-4000:])
+                self.assertIn('p.c", line 4: error #cerastes-preprocessor_state_change: "_Pragma" outside every macro in a '
+                              'system header can take its operand from the program, ', errors[0])
+
+    def test_an_operator_inside_a_macro_is_accepted_though_one_coordinate_is_the_invocations(self):
+        # The twin of the case above: the operator stands outside every macro only when line AND column of its two places are
+        # equal.  The header's first operator is written on the invocation's line (the column differs), its second at the
+        # invocation's column (the line differs).  Both are accepted; the program's `__COUNTER__` is what refuses the run.
+        run = self.verify("p.c", "#include <cerastes.h>\n#include <sysfix_pragma_macro_places.h>\nint f(void)\n{\n"
+                                 "  return __COUNTER__;\n}\n", SYSTEM_FIXTURE_HOOK, self.LIST)
+        self.refused(run)
+        self.assertEqual(self.events(run), [("_Pragma", "accepted", (("SF_SAME", "system file"),)),
+                                            ("_Pragma", "accepted", (("SF_POP", "system file"),)),
+                                            ("__COUNTER__", self.OWN, ())], run.stderr[-4000:])
+        places = re.findall(r"^cerastes-event \d+: _Pragma at [^:]*:(\d+):(\d+) [^:]*, written at [^:]*:(\d+):(\d+) ",
+                            run.stderr, re.MULTILINE)
+        self.assertEqual(len(places), 2, run.stderr[-4000:])
+        (line1, column1, written_line1, written_column1), (line2, column2, written_line2, written_column2) = places
+        self.assertEqual((line1 == written_line1, column1 == written_column1), (True, False), places)
+        self.assertEqual((line2 == written_line2, column2 == written_column2), (False, True), places)
 
     def test_a_system_headers_operator_outside_every_macro_has_an_empty_chain_and_is_refused(self):
         # record 0074 item 18, rule 2: an accepted operator event has a chain that is not empty.  Both of the header's

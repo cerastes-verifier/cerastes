@@ -1,0 +1,49 @@
+31	not.wellformed	internal	z5_global_arr_noatom.c	2	10	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+31	postcondition.violated	internal	z5_global_arr_noatom.c	2	10	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+32	not.wellformed	internal	z5_global_arr_noatom.c	2	10	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+32	postcondition.violated	internal	z5_global_arr_noatom.c	2	10	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+33	not.wellformed	internal	z5_global_arr_noatom.c	2	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+33	postcondition.violated	internal	z5_global_arr_noatom.c	2	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+34	not.wellformed	internal	z5_global_arr_noatom.c	2	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+34	postcondition.violated	internal	z5_global_arr_noatom.c	2	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+35	not.wellformed	internal	z5_global_arr_noatom.c	2	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+35	postcondition.violated	internal	z5_global_arr_noatom.c	2	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+36	not.wellformed	internal	z5_global_arr_noatom.c	2	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+36	postcondition.violated	internal	z5_global_arr_noatom.c	2	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+37	not.wellformed	internal	z5_global_arr_noatom.c	2	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+37	postcondition.violated	internal	z5_global_arr_noatom.c	2	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+38	not.wellformed	internal	z5_global_arr_noatom.c	2	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+38	postcondition.violated	internal	z5_global_arr_noatom.c	2	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+39	not.wellformed	internal	z5_global_arr_noatom.c	2	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+39	postcondition.violated	internal	z5_global_arr_noatom.c	2	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+40	not.wellformed	internal	z5_global_arr_noatom.c	2	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+40	postcondition.violated	internal	z5_global_arr_noatom.c	2	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+41	not.wellformed	internal	z5_global_arr_noatom.c	2	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+41	postcondition.violated	internal	z5_global_arr_noatom.c	2	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+46	not.wellformed	internal	z5_global_arr_noatom.c	3	5	internal check: well-formedness of the contract of `g`
+47	not.wellformed	internal	z5_global_arr_noatom.c	3	5	internal check: well-formedness of the contract of `g`
+48	not.wellformed	internal	z5_global_arr_noatom.c	3	5	internal check: well-formedness of the contract of `g`
+48	postcondition.violated	internal	z5_global_arr_noatom.c	3	5	internal check: Silicon's own check of the postcondition of `g`
+49	not.wellformed	internal	z5_global_arr_noatom.c	3	13	internal check: well-formedness of the contract of `g`
+49	postcondition.violated	internal	z5_global_arr_noatom.c	3	13	internal check: Silicon's own check of the postcondition of `g`
+56	assert.failed	permission	z5_global_arr_noatom.c	5	57	in `x_small`: this loop invariant reads `p[k].x`, which this loop does not hold	h.h:7:this is the operation in `x_small`
+58	invariant.not.established	internal	z5_global_arr_noatom.c	7	3	internal check: automatic range invariant of `i`
+58	invariant.not.preserved	internal	z5_global_arr_noatom.c	7	3	internal check: automatic range invariant of `i`
+59	invariant.not.established	invariant-entry	z5_global_arr_noatom.c	5	3	this loop invariant may not hold on entry
+59	invariant.not.preserved	invariant-preserved	z5_global_arr_noatom.c	5	3	this loop invariant may not be preserved by an iteration
+60	invariant.not.established	out-of-bounds	z5_global_arr_noatom.c	5	57	in `x_small`: this loop invariant reads `p[k].x`, whose index may be outside `ga`	h.h:7:this is the operation in `x_small`
+60	invariant.not.preserved	out-of-bounds	z5_global_arr_noatom.c	5	57	in `x_small`: this loop invariant reads `p[k].x`, whose index may be outside `ga`	h.h:7:this is the operation in `x_small`
+61	invariant.not.established	uninitialized	z5_global_arr_noatom.c	5	57	in `x_small`: this loop invariant reads `p[k].x` before it is given a value	h.h:7:this is the operation in `x_small`
+61	invariant.not.preserved	uninitialized	z5_global_arr_noatom.c	5	57	in `x_small`: this loop invariant reads `p[k].x` before it is given a value	h.h:7:this is the operation in `x_small`
+62	invariant.not.established	invariant-entry	z5_global_arr_noatom.c	5	3	this loop invariant may not hold on entry
+62	invariant.not.preserved	invariant-preserved	z5_global_arr_noatom.c	5	3	this loop invariant may not be preserved by an iteration
+63	invariant.not.established	overflow	z5_global_arr_noatom.c	6	24	signed `int` subtraction may overflow
+63	invariant.not.preserved	overflow	z5_global_arr_noatom.c	6	24	signed `int` subtraction may overflow
+64	termination.failed	termination	z5_global_arr_noatom.c	6	3	the measure of this loop may not decrease, or may not be bounded below by zero
+66	assert.failed	overflow	z5_global_arr_noatom.c	7	25	signed `int` addition may overflow
+68	assert.failed	permission	z5_global_arr_noatom.c	5	57	in `x_small`: this loop invariant reads `p[k].x`, which this loop does not hold	h.h:7:this is the operation in `x_small`
+71	assert.failed	postcondition	z5_global_arr_noatom.c	8	3	the postcondition of `g` may not hold	z5_global_arr_noatom.c:3:this is the postcondition
+73	assert.failed	missing-return	z5_global_arr_noatom.c	8	13	control may reach the end of `g` without returning a value
+79	not.wellformed	internal	z5_global_arr_noatom.c	3	5	internal check: well-formedness of the contract of `g (well-formedness)`
+80	not.wellformed	internal	z5_global_arr_noatom.c	3	5	internal check: well-formedness of the contract of `g (well-formedness)`
+81	not.wellformed	internal	z5_global_arr_noatom.c	3	5	internal check: well-formedness of the contract of `g (well-formedness)`

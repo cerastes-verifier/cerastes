@@ -1,0 +1,3 @@
+/tmp/claude-1000/s/328428318149/scratchpad/spikes/p2/root_freed.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+3.59s
+exit=0

@@ -51,10 +51,19 @@ extern a_function_pointer function_pointers[]; // EDG's table of handler functio
 // clang-format on
 #endif
 
-// Without the events the reader of record 0074's amendment to item 18 (pp_events.cpp) has nothing to read.
-#if !EDG_PREPROCESSING_EVENTS
+// Without the events the reader of record 0074's amendment to item 18 (pp_events.cpp) has nothing to read.  Version 2: the
+// event of a pragma operator covers its operand (record 0084, E).
+#if EDG_PREPROCESSING_EVENTS < 2
 // clang-format off
-#error "cerastes M5b needs the EDG fork's preprocessing events (EDG_PREPROCESSING_EVENTS): pin the fork series (decision 0074 item 18)"
+#error "cerastes M5b needs the EDG fork's preprocessing events, version 2 (EDG_PREPROCESSING_EVENTS): pin the fork series (decisions 0074 item 18, 0084)"
+// clang-format on
+#endif
+
+// A constant says where its value comes from (`a_constant::origin`, record 0084, M1 to M9).  A front end without the field
+// cannot tell a literal from a value that it computed and whose expression it dropped.
+#if !EDG_CONSTANT_ORIGIN
+// clang-format off
+#error "cerastes M5b needs the EDG fork's constant origins (EDG_CONSTANT_ORIGIN): pin the fork series (decision 0084)"
 // clang-format on
 #endif
 

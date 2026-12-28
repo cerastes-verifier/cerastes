@@ -1,0 +1,106 @@
+// expect: errors 2
+// S50 (c): the same with the member array bound to a local t (t == loc(member(v_s, 1), 0)), trigger loc(block_of(t), q0); the loop carries the binding as an invariant
+// (hand-built spike fixture of M4.5e3's planning; not emitted by the tool, not linted; no inhale or assume)
+field v_int: Int
+field d_int: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  unique function GB_g__0(): Block
+  unique function GB_gp__1(): Block
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+method alloc_arr_P(n: Int) returns (r: Ref)
+  requires 1 <= n
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == n)
+  ensures forall k: Int :: { loc(block_of(r), k) } (((0 <= k) && (k < n))) ==> ((len(member(loc(block_of(r), k), 0)) == 1) && (len(member(loc(block_of(r), k), 1)) == 1))
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } (((0 <= k) && (k < n))) ==> acc(loc(member(loc(block_of(r), k), 0), 0).v_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } (((0 <= k) && (k < n))) ==> acc(loc(member(loc(block_of(r), k), 0), 0).d_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } (((0 <= k) && (k < n))) ==> (!loc(member(loc(block_of(r), k), 0), 0).d_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 1), 0) } (((0 <= k) && (k < n))) ==> acc(loc(member(loc(block_of(r), k), 1), 0).v_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 1), 0) } (((0 <= k) && (k < n))) ==> acc(loc(member(loc(block_of(r), k), 1), 0).d_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 1), 0) } (((0 <= k) && (k < n))) ==> (!loc(member(loc(block_of(r), k), 1), 0).d_int)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  decreases _
+
+method alloc_struct_0_SA() returns (r: Ref)
+  ensures ((r != null) && (r == loc(block_of(r), 0))) && (len(block_of(r)) == 1)
+  ensures (((len(member(r, 0)) == 1) && acc(loc(member(r, 0), 0).v_int)) && acc(loc(member(r, 0), 0).d_int)) && (!loc(member(r, 0), 0).d_int)
+  ensures len(member(r, 1)) == 4
+  ensures forall j: Int :: { loc(member(r, 1), j) } ((0 <= j) && (j < 4)) ==> acc(loc(member(r, 1), j).v_int)
+  ensures forall j: Int :: { loc(member(r, 1), j) } ((0 <= j) && (j < 4)) ==> acc(loc(member(r, 1), j).d_int)
+  ensures forall j: Int :: { loc(member(r, 1), j) } ((0 <= j) && (j < 4)) ==> (!loc(member(r, 1), j).d_int)
+  ensures (lvloc(block_of(r)) == loc(block_of(r), (-2))) && acc(lvloc(block_of(r)).lv)
+  decreases _
+
+method f_s()
+{
+  var v_s: Ref
+  var t: Ref
+  var tw: Ref
+  var v_i: Int
+  var kl_0: Perm
+  v_s := alloc_struct_0_SA()
+  tw := loc(member(v_s, 0), 0)
+  tw.v_int := 4
+  tw.d_int := true
+  tw := loc(member(v_s, 1), 0)
+  tw.v_int := 1
+  tw.d_int := true
+  tw := loc(member(v_s, 1), 1)
+  tw.v_int := 2
+  tw.d_int := true
+  tw := loc(member(v_s, 1), 2)
+  tw.v_int := 3
+  tw.d_int := true
+  tw := loc(member(v_s, 1), 3)
+  tw.v_int := 4
+  tw.d_int := true
+  t := loc(member(v_s, 1), 0)
+  assert forall q0: Int :: { loc(block_of(t), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && ((0 <= q0) && (q0 < 4))) ==> ((0 <= q0) && (q0 < 4)) //BOUND
+  assert forall q0: Int :: { loc(block_of(t), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && ((0 <= q0) && (q0 < 4))) ==> acc(loc(block_of(t), q0).v_int, wildcard) //MARKED v
+  assert forall q0: Int :: { loc(block_of(t), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && ((0 <= q0) && (q0 < 4))) ==> acc(loc(block_of(t), q0).d_int, wildcard) //MARKED d
+  assert forall q0: Int :: { loc(block_of(t), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && ((0 <= q0) && (q0 < 4))) ==> loc(block_of(t), q0).d_int //FLAG
+  assert forall q0: Int :: { loc(block_of(t), q0) } (((-2147483648) <= q0) && (q0 <= 2147483647)) ==> (!((0 <= q0) && (q0 < 4)) || (loc(block_of(t), q0).v_int > 0)) //CHECK
+  v_i := 0
+  kl_0 := perm(lvloc(block_of(v_s)).lv)
+  assert forall q0: Int :: { loc(block_of(t), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && ((0 <= q0) && (q0 < 4))) ==> ((0 <= q0) && (q0 < 4)) //FRAME
+  label lh_0
+  while (v_i < 3)
+    invariant acc(lvloc(block_of(v_s)).lv, kl_0)
+    invariant acc(loc(member(v_s, 0), 0).v_int) && acc(loc(member(v_s, 0), 0).d_int)
+    invariant forall j: Int :: { loc(member(v_s, 1), j) } ((0 <= j) && (j < 4)) ==> acc(loc(member(v_s, 1), j).v_int)
+    invariant forall j: Int :: { loc(member(v_s, 1), j) } ((0 <= j) && (j < 4)) ==> acc(loc(member(v_s, 1), j).d_int)
+    invariant forall j: Int :: { loc(member(v_s, 1), j) } ((0 <= j) && (j < 4)) ==> (loc(member(v_s, 1), j).v_int == old[lh_0](loc(member(v_s, 1), j).v_int))
+    invariant forall j: Int :: { loc(member(v_s, 1), j) } ((0 <= j) && (j < 4)) ==> (old[lh_0](loc(member(v_s, 1), j).d_int) ==> loc(member(v_s, 1), j).d_int)
+    invariant t == loc(member(v_s, 1), 0)
+    invariant (0 <= v_i) && (v_i <= 3)
+    invariant forall q0: Int :: { loc(block_of(t), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && ((0 <= q0) && (q0 < 4))) ==> ((0 <= q0) && (q0 < 4)) //BOUND line
+    invariant forall q0: Int :: { loc(block_of(t), q0) } (((((-2147483648) <= q0) && (q0 <= 2147483647)) && ((0 <= q0) && (q0 < 4))) && ((0 <= q0) && (q0 < 4))) ==> loc(block_of(t), q0).d_int //FLAG line
+    invariant forall q0: Int :: { loc(block_of(t), q0) } (((-2147483648) <= q0) && (q0 <= 2147483647)) ==> (!((0 <= q0) && (q0 < 4)) || ((((0 <= q0) && (q0 < 4)) ? loc(block_of(t), q0).v_int : 0) > 0))
+  {
+    v_i := v_i + 1
+    assert forall q0: Int :: { loc(block_of(t), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && ((0 <= q0) && (q0 < 4))) ==> ((0 <= q0) && (q0 < 4)) //FRAME
+    assert false //VAC
+  }
+  tw := loc(member(v_s, 1), 2)
+  assert tw.v_int > 0 //USE after the loop
+  assert false //VAC
+}

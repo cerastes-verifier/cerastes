@@ -935,6 +935,13 @@ struct Stmt
     bool inserted {false};
     // Unfold with `inserted` only (record 0077 item 10): one of the first statements of the body Block of a kept walk, lowered at the top of each iteration BEFORE the loop's test (after `w_p := v`)
     bool at_head {false};
+    // Unfold with `inserted` over a CHAIN of links only (record 0073 item 19): the condition `C` under which the source statement behind it uses the chain.  The lowering writes it, without rows, as the
+    // first conjunct of item 18's guard.  Null: none, item 18's guard byte for byte.  An `Expr` of the shapes of `chain_condition`, over locals that the statements of the range below do not write.
+    const Expr* when {nullptr};
+    // with `when`: how many sibling statements right behind this one, in the same statement list, belong to the same source statement (the other inserted `unfold`s of the run behind it count too)
+    int when_extent {0};
+    // with `when`: the last of these statements (an `If`, a `Switch`) counts by its controlling expression only
+    bool when_head_only {false};
     // If only, record 0076 item 5: a branch of a dispatcher (`fp == f` for the implementer `fn_impl`).  While `then_body` is lowered every map entry but an `internal` one gets
     // the category `function-type`, the position `fn_site` (the implementer's first conversion to the type) and a message that names `fn_impl` and the type.
     const Function* fn_impl {nullptr};
@@ -1110,9 +1117,12 @@ struct Global
     bool ref_to_uninit {false};
     // Record 0075 item 11 (b) (M4.6 Part C2): a `const` array of integers or characters with an initializer, global or `static` local, is a READ-ONLY BLOCK: a `GB_` block like any array global's (unique,
     // its facts the global facts), whose cells, flags and liveness `program_start` hands the program at `write / 2` (never more), and which every function that names it, in its body or its annotations, or
-    // calls one that does, holds as an implicit read GROUP (the rows of program_start, no ghost amount, no atom).  The encoder sets it exactly once, after the gate; plain data.  check_program (K1 to
-    // K13) refuses anything that is not a one-dimensional array of integer or character cells, or of pointers to functions (record 0076 item 10), with known values, and every use that could write it
-    // or let its address leave the positions of K2 (a table of pointers to functions is only read).
+    // calls one that does, holds as an implicit read GROUP (the rows of program_start, no ghost amount, no atom).  The encoder sets it exactly once, after the gate; plain data.  Record 0078 item 4: a
+    // `const` SCALAR of static storage whose address is taken (a bool, an integer, an enumeration or a pointer to a function) is such a block of one cell, with the scalar fields above (`init_kind`
+    // Value, `value`, `init`).  Record 0078 item 5: a `const` STRUCTURE of static storage is such a block, with `leaves` (one per struct_object_leaves leaf, every value known).  Record 0078 item 7: an
+    // array is such a block when its element is a cell (a bool, an integer, an enumeration, a pointer), a row of cells or an element structure (cells and one-dimensional arrays of cells, no array of
+    // pointers to functions), and a structure's array member may be any of the three (no pointers to functions); a pointer cell is null or the address of a global that is not read-only.  check_program
+    // (K1 to K13) refuses everything else, an array of three or more dimensions included, and every use that could write the block or let its address leave the positions of K2.
     bool read_only {false};
 
     bool is_static_local() const
@@ -1722,6 +1732,25 @@ struct LinkChain
     bool holder {false}; // `root` points to a structure that is no node
 };
 bool link_chain(const Expr& e, LinkChain& out);
+
+// ---- the condition in front of a chain's inserted `unfold` (record 0073 item 19) -------------------------------------------------------------------------------
+// Whether `e` (a `Bool`) is a condition, or a conjunct of one, that item 19 admits, by its shape, its types and the flags of its locals; positive identification, any other expression is none.  It is
+// total and reads no memory, so that the lowering writes it without rows.  The shapes: the constants `true` and `false`, a plain local of type `Bool`, `!`, `&&`, `||`; `==` and `!=` of two `Bool`
+// conditions, of two `BoolToInt` of conditions, of two integer terms of one type and of a plain pointer local and `Null`; `<`, `<=`, `>`, `>=` of two integer terms of one type; `ToBool` of an
+// integer term, of a `BoolToInt` of a condition or of a plain pointer local.  An INTEGER TERM is a plain integer local; an integer constant in the range of its type; the negation of one whose
+// result is in the range; a `Convert` of an integer term whose target holds every value of the source (`dec::value_preserving`: no `conversion` row is written for it either); a `Convert` of an
+// integer constant (negated or not) whose value the target holds.  `ReportAt` is transparent.  A PLAIN local is a `Local` of a scalar variable that is not address-taken, not `owning`, not
+// `ref_to_uninit`, no compound literal, not frozen and not zero-filled (a ghost local is a Viper local like any other).  Whether a local is WRITTEN in the range is not its question.
+bool chain_condition(const Expr& e);
+// Whether the statement `s`, or one inside it, writes or declares the local `v`: a `Decl`, an `Assign`, a `GhostDecl`, a `GhostAssign` or an `AssignE` anywhere.  `head_only` (an `If` or a `Switch`):
+// the controlling expression alone; for any other statement it is ignored.
+bool stmt_writes(const Stmt& s, const Var* v, bool head_only);
+// The locals that the condition `e` reads, appended to `out`, each once.
+void condition_locals(const Expr& e, std::vector<const Var*>& out);
+// Item 19 (question 1738): whether `body` holds, anywhere in it (branches, loop bodies and steps, blocks, `switch` bodies), a WRITTEN (not `inserted`) `fold` or `unfold` of a node predicate
+// (`is_list_predicate`: `cerastes_owns_block`).  Only in such a function does a chain's step carry a condition: every other use of a list instance folds on demand, so a wrong opening can
+// meet only a written step.  A user's predicate counts as none (it nests no node predicate, record 0073 item 2).  THE one definition that the encoder's pass and check_program share.
+bool holds_written_fold(const Stmt* body);
 // Record 0073 items 1 and 2 (Part P): a PAYLOAD is an owning member of a node that is no link (its pointee is no node: an integer type, or a structure that is no node); `node_payloads(st)` lists them in declaration
 // order.  A holder has none.  check_program requires a node predicate's `PredicateBody::payloads` to be exactly these (`list_predicate_rules`)
 bool is_node_payload(const StructType& st, const StructMember& m);
@@ -1972,6 +2001,44 @@ QuantifiedCalleeOffset quantified_callee_offset(const Function& g, const std::ve
 // Whether `a` is the DECAY of a matrix row used as a pointer value (`m[i]` of `m[i][j]`, `c[1][0]` of a three-dimensional array, a global's, a member's or a row parameter's row): an `ElemAddr` in the
 // Subscript form, with the constant index `0`, over a row (`row_base`'s predicate: a pointer-to-array `ElemAddr` whose chain ends in an array local, a global matrix, a matrix member or a row parameter)
 bool matrix_row_decay(const Expr* a);
+// Record 0082 item 3 (M4.5e3, Part K): the ONE matcher of a read under a quantifier's binder.  Every walker of the read class, in check.cpp, in lower.cpp and in
+// encode.cpp (over the VIR the encoder built), reads a class read through it and keeps no copy of the pattern.  A trigger, a ghost or a row is built from a `Class`
+// answer alone: two walkers that disagree about what is one would merge two families of locations under one ghost, which lets a wrong contract verify.
+struct BoundRead
+{
+    enum class Kind
+    {
+        // no read through an argument of this quantifier, and the address does not name the bound variable (a node that is no `Deref` included)
+        None,
+        // a class read: `arg[i].m1...mk`, `arg[i + c]...`, `arg[i - c]...` (the element address in the Subscript or the Add form), then member steps only.  With member
+        // steps the value is a leaf (a bool, an integer, an enumeration or a pointer); without them it has whatever type the element has
+        Class,
+        // a read through an argument whose address does not name the bound variable: `*a`, `a[r]`, `a[r].m`, `a->m` (of any type: the caller's own rules stand)
+        Unindexed,
+        // `arg[e].m1...mk` with an `e` that names the bound variable in another form than `i`, `i + c`, `i - c`, or through an element address of the `p - i` form:
+        // no class read and never an unindexed one
+        BadIndex,
+        // every other address that names the bound variable: a second index (`p[i].a[j]`, `m[i][j]`), a load in the chain (`p[i].q->x`, `a[i].q[0]`), a base that
+        // is no argument (`g[i]`), a member chain whose value is no leaf (a structure or an array).  No class read and never an unindexed one
+        Unmatched
+    };
+    Kind kind {Kind::None};
+    // the `ForallArg` of this quantifier the address is read through, its number in `arg->arg_index` (`Class`, `Unindexed`, `BadIndex`; else null)
+    const Expr* arg {nullptr};
+    // the `ElemAddr` over `arg`, whose `b` is the index (`Class`, `BadIndex`, and an `Unindexed` read of an element; null for `*a`, `a->m` and otherwise)
+    const Expr* elem {nullptr};
+    // the constant of the index form (`Class` only)
+    long long c {0};
+    // the leaf path: the member steps after the element, the step applied to the element first; empty for a scalar element (`Class`, `Unindexed`, `BadIndex`)
+    std::vector<int> path;
+};
+// `deref` is the read (a `Deref` node; any other node answers `None`); `bound_id` is the enclosing `Forall`'s.  Only the node itself is looked at: a walker still walks
+// its operands (the inner `p[i].q` of `p[i].q->x` is a class read of its own).
+BoundRead bound_read(const Expr& deref, int bound_id);
+// The same for the address a read dereferences (the operand of the `Deref`).
+BoundRead bound_read_at(const Expr& address, int bound_id);
+// The index forms of a class read (record 0061 item 6): `i`, `i + c`, `i - c` of the quantifier `bound_id`; `*c` is the constant.
+bool bound_index_form(const Expr* index, int bound_id, long long* c);
 // The formals of the enclosing function that the trailing arguments of each `Forall` in `e` mention (record 0062 item 7)
 void collect_quantified_formals(const Expr* e, std::set<int>& out);
 // The `OwnsBlock` atoms of `f`'s contract (decision 0047 item 4), the `requires` first and then the `ensures`, in evaluation order, with the same guards
@@ -2449,6 +2516,12 @@ public:
     // `inserted`: record 0071 item 6, the statement is cerastes's (the reader's `unfold` before a dereference), not the user's.
     const Stmt* fold_stmt(const Expr* instance, SrcLoc loc, bool inserted = false);
     const Stmt* unfold_stmt(const Expr* instance, SrcLoc loc, bool inserted = false);
+    // The reader's inserted `unfold` of a chain with its condition (record 0073 item 19; Stmt::when, when_extent, when_head_only).  `when` may be null: item 18's statement, `extent` and
+    // `head_only` are then dropped.
+    const Stmt* chain_unfold_stmt(const Expr* instance, SrcLoc loc, const Expr* when, int extent, bool head_only);
+    // Item 19, once the body of `f` is built: unless `holds_written_fold(f->body)`, `when`, `when_extent` and `when_head_only` are taken off every inserted `Unfold` of it, so that `f` is item
+    // 18's, byte for byte.  With such a step nothing changes.  A null `f` or a function without a body is left alone.
+    void settle_chain_conditions(const Function* f);
     // A ghost local's declaration and assignment (record 0074 items 13 (b) and 15; Stmt::Kind::GhostDecl, GhostAssign): `v` is a Var from Function::new_ghost_local, the expression an annotation expression of its type.
     const Stmt* ghost_decl(const Var* v, const Expr* init, SrcLoc loc);
     const Stmt* ghost_assign(const Var* v, const Expr* value, SrcLoc loc);

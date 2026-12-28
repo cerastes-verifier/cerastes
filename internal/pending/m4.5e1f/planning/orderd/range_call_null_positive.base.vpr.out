@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 11.37s:
+  [0] Assert might fail. Assertion t__4 != null might not hold. (range_call_null_positive.base.vpr@254.10--254.240)
+

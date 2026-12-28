@@ -1,0 +1,123 @@
+40	not.wellformed	internal	t.cpp	6	16	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+40	postcondition.violated	internal	t.cpp	6	16	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+41	not.wellformed	internal	t.cpp	6	16	internal check: well-formedness of the trusted contract of program_start for `A`
+41	postcondition.violated	internal	t.cpp	6	16	internal check: Silicon's own check of the trusted contract of program_start for `A`
+42	not.wellformed	internal	t.cpp	6	16	internal check: well-formedness of the trusted contract of program_start for `A`
+42	postcondition.violated	internal	t.cpp	6	16	internal check: Silicon's own check of the trusted contract of program_start for `A`
+43	not.wellformed	internal	t.cpp	6	16	internal check: well-formedness of the trusted contract of program_start for `A`
+43	postcondition.violated	internal	t.cpp	6	16	internal check: Silicon's own check of the trusted contract of program_start for `A`
+44	not.wellformed	internal	t.cpp	6	16	internal check: well-formedness of the trusted contract of program_start for `A`
+44	postcondition.violated	internal	t.cpp	6	16	internal check: Silicon's own check of the trusted contract of program_start for `A`
+45	not.wellformed	internal	t.cpp	6	16	internal check: well-formedness of the trusted contract of program_start for `A`
+45	postcondition.violated	internal	t.cpp	6	16	internal check: Silicon's own check of the trusted contract of program_start for `A`
+46	not.wellformed	internal	t.cpp	6	16	internal check: well-formedness of the trusted contract of program_start for `A`
+46	postcondition.violated	internal	t.cpp	6	16	internal check: Silicon's own check of the trusted contract of program_start for `A`
+47	not.wellformed	internal	t.cpp	7	19	internal check: well-formedness of the trusted contract of program_start for `C`
+47	postcondition.violated	internal	t.cpp	7	19	internal check: Silicon's own check of the trusted contract of program_start for `C`
+48	not.wellformed	internal	t.cpp	7	19	internal check: well-formedness of the trusted contract of program_start for `C`
+48	postcondition.violated	internal	t.cpp	7	19	internal check: Silicon's own check of the trusted contract of program_start for `C`
+49	not.wellformed	internal	t.cpp	7	19	internal check: well-formedness of the trusted contract of program_start for `C`
+49	postcondition.violated	internal	t.cpp	7	19	internal check: Silicon's own check of the trusted contract of program_start for `C`
+50	not.wellformed	internal	t.cpp	7	19	internal check: well-formedness of the trusted contract of program_start for `C`
+50	postcondition.violated	internal	t.cpp	7	19	internal check: Silicon's own check of the trusted contract of program_start for `C`
+51	not.wellformed	internal	t.cpp	7	19	internal check: well-formedness of the trusted contract of program_start for `C`
+51	postcondition.violated	internal	t.cpp	7	19	internal check: Silicon's own check of the trusted contract of program_start for `C`
+52	not.wellformed	internal	t.cpp	7	19	internal check: well-formedness of the trusted contract of program_start for `C`
+52	postcondition.violated	internal	t.cpp	7	19	internal check: Silicon's own check of the trusted contract of program_start for `C`
+53	not.wellformed	internal	t.cpp	8	16	internal check: well-formedness of the trusted contract of program_start for `D`
+53	postcondition.violated	internal	t.cpp	8	16	internal check: Silicon's own check of the trusted contract of program_start for `D`
+54	not.wellformed	internal	t.cpp	8	16	internal check: well-formedness of the trusted contract of program_start for `D`
+54	postcondition.violated	internal	t.cpp	8	16	internal check: Silicon's own check of the trusted contract of program_start for `D`
+55	not.wellformed	internal	t.cpp	8	16	internal check: well-formedness of the trusted contract of program_start for `D`
+55	postcondition.violated	internal	t.cpp	8	16	internal check: Silicon's own check of the trusted contract of program_start for `D`
+56	not.wellformed	internal	t.cpp	8	16	internal check: well-formedness of the trusted contract of program_start for `D`
+56	postcondition.violated	internal	t.cpp	8	16	internal check: Silicon's own check of the trusted contract of program_start for `D`
+57	not.wellformed	internal	t.cpp	8	16	internal check: well-formedness of the trusted contract of program_start for `D`
+57	postcondition.violated	internal	t.cpp	8	16	internal check: Silicon's own check of the trusted contract of program_start for `D`
+58	not.wellformed	internal	t.cpp	8	16	internal check: well-formedness of the trusted contract of program_start for `D`
+58	postcondition.violated	internal	t.cpp	8	16	internal check: Silicon's own check of the trusted contract of program_start for `D`
+63	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+64	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+65	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+66	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+67	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+68	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+69	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+70	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+71	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+72	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+73	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+74	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+75	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	t.cpp	9	14	internal check: well-formedness of the contract of `f`
+84	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+84	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+85	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+85	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+86	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+86	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+87	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+87	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+88	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+88	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+89	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+89	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+90	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+90	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+91	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+91	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+92	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+92	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+93	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+93	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+94	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+94	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+95	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+95	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+96	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+96	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+97	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+97	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+98	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+98	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+99	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+99	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+100	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+100	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+101	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+101	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+102	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f`
+102	postcondition.violated	internal	t.cpp	9	5	internal check: Silicon's own check of the postcondition of `f`
+103	not.wellformed	internal	t.cpp	9	49	internal check: well-formedness of the contract of `f`
+103	postcondition.violated	internal	t.cpp	9	49	internal check: Silicon's own check of the postcondition of `f`
+114	assert.failed	overflow	t.cpp	4	15	negating the smallest value of `int` overflows
+115	assert.failed	internal	t.cpp	4	10	internal check: the value of `M3` as written differs from the front end's
+117	assert.failed[insufficient.permission]	permission	t.cpp	9	108	`f` does not give back the share of the read-only array `A` it holds (record 0075 item 9)
+118	assert.failed[insufficient.permission]	permission	t.cpp	9	108	`f` does not give back the share of the read-only array `A` it holds (record 0075 item 9)
+119	assert.failed	permission	t.cpp	9	108	`f` does not give back the share of the read-only array `A` it holds (record 0075 item 9)
+120	assert.failed[insufficient.permission]	permission	t.cpp	9	108	`f` does not give back the share of the read-only array `C` it holds (record 0075 item 9)
+121	assert.failed[insufficient.permission]	permission	t.cpp	9	108	`f` does not give back the share of the read-only array `C` it holds (record 0075 item 9)
+122	assert.failed	permission	t.cpp	9	108	`f` does not give back the share of the read-only array `C` it holds (record 0075 item 9)
+123	assert.failed[insufficient.permission]	permission	t.cpp	9	108	`f` does not give back the share of the read-only array `D` it holds (record 0075 item 9)
+124	assert.failed[insufficient.permission]	permission	t.cpp	9	108	`f` does not give back the share of the read-only array `D` it holds (record 0075 item 9)
+125	assert.failed	permission	t.cpp	9	108	`f` does not give back the share of the read-only array `D` it holds (record 0075 item 9)
+126	assert.failed	postcondition	t.cpp	9	108	the postcondition of `f` may not hold	t.cpp:9:this is the postcondition
+128	assert.failed	missing-return	t.cpp	9	118	control may reach the end of `f` without returning a value
+134	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f (well-formedness)`
+135	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f (well-formedness)`
+136	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f (well-formedness)`
+137	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f (well-formedness)`
+138	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f (well-formedness)`
+139	not.wellformed	internal	t.cpp	9	5	internal check: well-formedness of the contract of `f (well-formedness)`
+142	assert.failed	overflow	t.cpp	4	15	negating the smallest value of `int` overflows
+143	assert.failed	internal	t.cpp	4	10	internal check: the value of `M3` as written differs from the front end's
+144	assert.failed	out-of-bounds	t.cpp	9	70	the contract of `f` reads `A[i]`, whose index may be outside `A`
+145	assert.failed	out-of-bounds	t.cpp	9	83	the contract of `f` reads `C[i]`, whose index may be outside `C`
+146	assert.failed	out-of-bounds	t.cpp	9	95	the contract of `f` reads `D[i]`, whose index may be outside `D`

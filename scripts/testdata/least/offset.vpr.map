@@ -1,0 +1,136 @@
+30	not.wellformed	internal	least/offset.c	4	5	internal check: well-formedness of the contract of `peek`
+31	not.wellformed	internal	least/offset.c	4	5	internal check: well-formedness of the contract of `peek`
+32	not.wellformed	internal	least/offset.c	4	5	internal check: well-formedness of the contract of `peek`
+33	not.wellformed	internal	least/offset.c	5	5	internal check: well-formedness of the contract of `peek`
+34	not.wellformed	internal	least/offset.c	5	5	internal check: well-formedness of the contract of `peek`
+35	not.wellformed	internal	least/offset.c	5	5	internal check: well-formedness of the contract of `peek`
+36	not.wellformed	internal	least/offset.c	5	5	internal check: well-formedness of the contract of `peek`
+37	not.wellformed	internal	least/offset.c	5	5	internal check: well-formedness of the contract of `peek`
+38	not.wellformed	internal	least/offset.c	5	5	internal check: well-formedness of the contract of `peek`
+39	not.wellformed	internal	least/offset.c	5	5	internal check: well-formedness of the contract of `peek`
+40	not.wellformed	internal	least/offset.c	5	5	internal check: well-formedness of the contract of `peek`
+41	not.wellformed	internal	least/offset.c	5	5	internal check: well-formedness of the contract of `peek`
+42	not.wellformed	internal	least/offset.c	5	5	internal check: well-formedness of the contract of `peek`
+43	not.wellformed	internal	least/offset.c	4	5	internal check: well-formedness of the contract of `peek`
+43	postcondition.violated	internal	least/offset.c	4	5	internal check: Silicon's own check of the postcondition of `peek`
+44	not.wellformed	internal	least/offset.c	6	5	internal check: well-formedness of the contract of `peek`
+44	postcondition.violated	internal	least/offset.c	6	5	internal check: Silicon's own check of the postcondition of `peek`
+45	not.wellformed	internal	least/offset.c	6	5	internal check: well-formedness of the contract of `peek`
+45	postcondition.violated	internal	least/offset.c	6	5	internal check: Silicon's own check of the postcondition of `peek`
+46	not.wellformed	internal	least/offset.c	6	5	internal check: well-formedness of the contract of `peek`
+46	postcondition.violated	internal	least/offset.c	6	5	internal check: Silicon's own check of the postcondition of `peek`
+47	not.wellformed	internal	least/offset.c	6	5	internal check: well-formedness of the contract of `peek`
+47	postcondition.violated	internal	least/offset.c	6	5	internal check: Silicon's own check of the postcondition of `peek`
+48	not.wellformed	internal	least/offset.c	6	5	internal check: well-formedness of the contract of `peek`
+48	postcondition.violated	internal	least/offset.c	6	5	internal check: Silicon's own check of the postcondition of `peek`
+49	not.wellformed	internal	least/offset.c	6	5	internal check: well-formedness of the contract of `peek`
+49	postcondition.violated	internal	least/offset.c	6	5	internal check: Silicon's own check of the postcondition of `peek`
+50	not.wellformed	internal	least/offset.c	6	5	internal check: well-formedness of the contract of `peek`
+50	postcondition.violated	internal	least/offset.c	6	5	internal check: Silicon's own check of the postcondition of `peek`
+51	not.wellformed	internal	least/offset.c	6	5	internal check: well-formedness of the contract of `peek`
+51	postcondition.violated	internal	least/offset.c	6	5	internal check: Silicon's own check of the postcondition of `peek`
+52	not.wellformed	internal	least/offset.c	6	5	internal check: well-formedness of the contract of `peek`
+52	postcondition.violated	internal	least/offset.c	6	5	internal check: Silicon's own check of the postcondition of `peek`
+53	not.wellformed	internal	least/offset.c	6	5	internal check: well-formedness of the contract of `peek`
+53	postcondition.violated	internal	least/offset.c	6	5	internal check: Silicon's own check of the postcondition of `peek`
+60	assert.failed	null-dereference	least/offset.c	9	11	dereferences `p`, which may be null
+61	assert.failed	lifetime	least/offset.c	9	11	uses `p` after the object it points to may have ended
+62	assert.failed	out-of-bounds	least/offset.c	9	11	reads `p[0]` outside the object `p` points into
+63	assert.failed	permission	least/offset.c	9	11	reads `p[0]` without owning it: the object it points to may have ended
+64	assert.failed	uninitialized	least/offset.c	9	11	`p[0]` may be read here before it is given a value
+66	assert.failed[insufficient.permission]	permission	least/offset.c	9	3	returns without the permission to read `p[0..n)` it borrowed	least/offset.c:6:this is the postcondition
+67	assert.failed[insufficient.permission]	permission	least/offset.c	9	3	returns without the permission to read `p[0..n)` it borrowed	least/offset.c:6:this is the postcondition
+68	assert.failed	permission	least/offset.c	9	3	returns without the permission to read `p[0..n)` it borrowed	least/offset.c:6:this is the postcondition
+69	assert.failed	permission	least/offset.c	9	3	returns without the permission to read `p[0..n)` it borrowed	least/offset.c:6:this is the postcondition
+70	assert.failed	permission	least/offset.c	9	3	returns without the permission to read `p[0..n)` it borrowed	least/offset.c:6:this is the postcondition
+71	assert.failed	permission	least/offset.c	9	3	returns without the permission to read `p[0..n)` it borrowed	least/offset.c:6:this is the postcondition
+72	assert.failed	postcondition	least/offset.c	9	3	the postcondition of `peek` may not hold	least/offset.c:6:this is the postcondition
+74	assert.failed	missing-return	least/offset.c	10	1	control may reach the end of `peek` without returning a value
+80	not.wellformed	internal	least/offset.c	12	6	internal check: well-formedness of the contract of `keep_slot`
+81	not.wellformed	internal	least/offset.c	12	6	internal check: well-formedness of the contract of `keep_slot`
+82	not.wellformed	internal	least/offset.c	13	5	internal check: well-formedness of the contract of `keep_slot`
+83	not.wellformed	internal	least/offset.c	12	6	internal check: well-formedness of the contract of `keep_slot`
+83	postcondition.violated	internal	least/offset.c	12	6	internal check: Silicon's own check of the postcondition of `keep_slot`
+84	not.wellformed	internal	least/offset.c	14	5	internal check: well-formedness of the contract of `keep_slot`
+84	postcondition.violated	internal	least/offset.c	14	5	internal check: Silicon's own check of the postcondition of `keep_slot`
+89	assert.failed	lifetime	least/offset.c	16	9	uses `x` after the object it points to may have ended
+92	assert.failed	permission	least/offset.c	17	1	returns `x` pointing to an object without holding its liveness	least/offset.c:14:this is the postcondition
+94	assert.failed	internal	least/offset.c	17	1	internal check: WF of a pointer parameter
+95	assert.failed	permission	least/offset.c	17	1	returns without `x` pointing to a live object, which its contract promises	least/offset.c:14:this is the postcondition
+101	not.wellformed	internal	least/offset.c	19	6	internal check: well-formedness of the contract of `f`
+102	not.wellformed	internal	least/offset.c	19	6	internal check: well-formedness of the contract of `f`
+103	not.wellformed	internal	least/offset.c	19	6	internal check: well-formedness of the contract of `f`
+104	not.wellformed	internal	least/offset.c	20	5	internal check: well-formedness of the contract of `f`
+105	not.wellformed	internal	least/offset.c	20	5	internal check: well-formedness of the contract of `f`
+106	not.wellformed	internal	least/offset.c	20	5	internal check: well-formedness of the contract of `f`
+107	not.wellformed	internal	least/offset.c	20	5	internal check: well-formedness of the contract of `f`
+108	not.wellformed	internal	least/offset.c	20	5	internal check: well-formedness of the contract of `f`
+109	not.wellformed	internal	least/offset.c	20	5	internal check: well-formedness of the contract of `f`
+110	not.wellformed	internal	least/offset.c	20	5	internal check: well-formedness of the contract of `f`
+111	not.wellformed	internal	least/offset.c	20	5	internal check: well-formedness of the contract of `f`
+112	not.wellformed	internal	least/offset.c	20	5	internal check: well-formedness of the contract of `f`
+113	not.wellformed	internal	least/offset.c	20	5	internal check: well-formedness of the contract of `f`
+126	assert.failed	null-dereference	least/offset.c	22	15	forms `&p[2]`, but `p` may be null
+127	assert.failed	lifetime	least/offset.c	22	15	uses `p` after the object it points to may have ended
+128	assert.failed	out-of-bounds	least/offset.c	22	15	forms `&p[2]` beyond one past the end of the object `p` points into
+129	assert.failed	permission	least/offset.c	22	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+130	assert.failed	permission	least/offset.c	22	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+131	assert.failed	permission	least/offset.c	22	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+132	assert.failed	permission	least/offset.c	22	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+133	assert.failed	permission	least/offset.c	22	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+134	assert.failed	uninitialized	least/offset.c	22	12	passes `&p[2]` to `keep_slot`, whose parameter `x` needs `*x` to have a value; it may not have one here
+135	assert.failed	permission	least/offset.c	22	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+136	assert.failed	permission	least/offset.c	22	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+137	assert.failed	permission	least/offset.c	22	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+138	assert.failed	permission	least/offset.c	22	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+139	assert.failed	permission	least/offset.c	22	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+140	assert.failed	permission	least/offset.c	22	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+141	assert.failed	permission	least/offset.c	22	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+142	assert.failed	lifetime	least/offset.c	22	15	uses `&p[2]` after the object it points to may have ended
+143	call.precondition	internal	least/offset.c	22	12	internal check: Silicon's own check of the precondition of `keep_slot`
+146	assert.failed	null-dereference	least/offset.c	23	15	forms `&p[2]`, but `p` may be null
+147	assert.failed	lifetime	least/offset.c	23	15	uses `p` after the object it points to may have ended
+148	assert.failed	out-of-bounds	least/offset.c	23	15	forms `&p[2]` beyond one past the end of the object `p` points into
+149	assert.failed	permission	least/offset.c	23	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+150	assert.failed	permission	least/offset.c	23	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+151	assert.failed	permission	least/offset.c	23	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+152	assert.failed	permission	least/offset.c	23	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+153	assert.failed	permission	least/offset.c	23	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+154	assert.failed	uninitialized	least/offset.c	23	12	passes `&p[2]` to `keep_slot`, whose parameter `x` needs `*x` to have a value; it may not have one here
+155	assert.failed	permission	least/offset.c	23	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+156	assert.failed	permission	least/offset.c	23	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+157	assert.failed	permission	least/offset.c	23	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+158	assert.failed	permission	least/offset.c	23	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+159	assert.failed	permission	least/offset.c	23	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+160	assert.failed	permission	least/offset.c	23	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+161	assert.failed	permission	least/offset.c	23	12	calls `keep_slot`, which needs to read `p[2]`, without the permission to read it
+162	assert.failed	lifetime	least/offset.c	23	15	uses `&p[2]` after the object it points to may have ended
+163	call.precondition	internal	least/offset.c	23	12	internal check: Silicon's own check of the precondition of `keep_slot`
+166	assert.failed	null-dereference	least/offset.c	24	10	forms `&p[1]`, but `p` may be null
+167	assert.failed	lifetime	least/offset.c	24	10	uses `p` after the object it points to may have ended
+168	assert.failed	out-of-bounds	least/offset.c	24	10	forms `&p[1]` beyond one past the end of the object `p` points into
+169	assert.failed	overflow	least/offset.c	24	17	signed `int` subtraction may overflow
+172	assert.failed	permission	least/offset.c	24	7	calls `peek`, which needs to read `(&p[1])[0..n - 1)`, without the permission to read it
+173	assert.failed	permission	least/offset.c	24	7	calls `peek`, which needs to read `(&p[1])[0..n - 1)`, without the permission to read it
+174	assert.failed	permission	least/offset.c	24	7	calls `peek`, which needs to read `(&p[1])[0..n - 1)`, without the permission to read it
+182	assert.failed	permission	least/offset.c	24	7	calls `peek`, which needs to read `(&p[1])[0..n - 1)`, without the permission to read it
+183	assert.failed	permission	least/offset.c	24	7	calls `peek`, which needs to read `(&p[1])[0..n - 1)`, without the permission to read it
+184	assert.failed[insufficient.permission]	permission	least/offset.c	24	7	calls `peek`, which needs to read `(&p[1])[0..n - 1)`, without the permission to read it
+185	assert.failed[insufficient.permission]	permission	least/offset.c	24	7	calls `peek`, which needs to read `(&p[1])[0..n - 1)`, without the permission to read it
+186	assert.failed	uninitialized	least/offset.c	24	7	passes `&p[1]` to `peek`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+187	assert.failed	permission	least/offset.c	24	7	calls `peek`, which needs to read `(&p[1])[0..n - 1)`, without the permission to read it
+188	assert.failed	permission	least/offset.c	24	7	calls `peek`, which needs to read `(&p[1])[0..n - 1)`, without the permission to read it
+189	assert.failed	lifetime	least/offset.c	24	10	uses `&p[1]` after the object it points to may have ended
+190	assert.failed	precondition	least/offset.c	24	7	the precondition of `peek` may not hold	least/offset.c:5:this is the requirement of `peek`
+191	call.precondition	internal	least/offset.c	24	7	internal check: Silicon's own check of the precondition of `peek`
+197	not.wellformed	internal	least/offset.c	4	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+198	not.wellformed	internal	least/offset.c	4	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+199	not.wellformed	internal	least/offset.c	4	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+200	not.wellformed	internal	least/offset.c	4	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+201	not.wellformed	internal	least/offset.c	4	5	internal check: well-formedness of the contract of `peek (well-formedness)`
+204	assert.failed	permission	least/offset.c	6	61	the contract of `peek` reads `p[0]` without owning it
+209	not.wellformed	internal	least/offset.c	12	6	internal check: well-formedness of the contract of `keep_slot (well-formedness)`
+210	not.wellformed	internal	least/offset.c	12	6	internal check: well-formedness of the contract of `keep_slot (well-formedness)`
+218	not.wellformed	internal	least/offset.c	19	6	internal check: well-formedness of the contract of `f (well-formedness)`
+219	not.wellformed	internal	least/offset.c	19	6	internal check: well-formedness of the contract of `f (well-formedness)`
+220	not.wellformed	internal	least/offset.c	19	6	internal check: well-formedness of the contract of `f (well-formedness)`

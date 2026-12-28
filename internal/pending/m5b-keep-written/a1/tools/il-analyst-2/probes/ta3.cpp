@@ -1,0 +1,13 @@
+constexpr int arr[2] = {0, 0};
+struct S { int m; }; constexpr S cs{0};
+constexpr const int& cr = arr[0];
+constexpr int zero = 0;
+constexpr const int* pz = &zero;
+template<int V> struct X1{int m;}; X1<*arr> x1;
+template<int V> struct X2{int m;}; X2<arr[1]> x2;
+template<int V> struct X3{int m;}; X3<cs.m> x3;
+template<int V> struct X4{int m;}; X4<cr> x4;
+template<int V> struct X5{int m;}; X5<*pz> x5;
+template<int V> struct X6{int m;}; X6<*&zero> x6;
+template<int V> struct X7{int m;}; X7<(&cs)->m> x7;
+template<int V> struct X8{int m;}; X8<zero> x8;

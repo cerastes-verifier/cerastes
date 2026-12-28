@@ -467,3 +467,71 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **A claim about CI's history is read from every job's annotation, not from the run's conclusion:** "cancelled" covered both jobs that no runner took (44 of them, all macOS) and one job that ran into the six hours; the plan said none of the second kind existed.
 - **When an audit of a rule finds an older hole beside the change, ask the owner at once and size the session again:** Part F grew from one accepted form to a rule over system headers through four answers (1707, 1708, 1714, 1716), `counsel`'s read and four audit rounds (F, F2, F3 and its re-read); each round's fix was broken by the next reader until the rule was stated as one sentence ("a condition reaches a paste only as a checked `n ## S`") instead of a list of forms.
 - **A long test's limit is measured on the machine the full check runs on, before the check.** S14's seven long walk tests had limits from this workstation (112 to 474 s); clang4 needed 343 to 1,828 s for them at four at a time, and its times moved by a third between two runs an hour apart. The combined check lost 12 runs to those limits, which cost a second measuring run, two commits of limits and a check that ends not green. A session that adds a test to `tests/long` runs it on clang4 first (`CERASTES_TIME_SCALE=4 python3 scripts/run_tests.py --long -j 4 <files>` prints the ten slowest runs' seconds, and its results are compared with the `expect:` lines), then sets the limit by record 0057 item 5.
+
+## From S15 session 2 (2026-12-26)
+
+- **Look at a running suite's output before a decision that rests on it.** The orchestrator had decided to commit "with the lint as it is" while two `F` stood among the dots of the suite that was running on it; counsel read the log.
+- **A rule for one kind of file is tried on the other kind too:** a lint rule for files with a read-only tag also read `program_start` in files without one, and refused a real fixture. No corpus of regenerated tests had such a file; run every test class that lints a real fixture before a whole suite.
+- **The next commit in a worktree of its own** (a detached worktree of the first commit's snapshot with a live build) while the first is audited saved about two hours, and nothing of it leaked into the first commit; synchronize tests, documents and scripts once, with `rsync`, when the first lands.
+- **Counsel before each commit reads the pages and the message against the code,** not the reports: both times it found false sentences that the author could not see.
+- **Two rows that meet at a merge:** each lists the readers (or writers) of what the other guards, before the merge. The pin move's check of front-end-computed constants had to stand in front of S15's new readers; eleven probe programs verified wrongly on S15's branch alone. The text merge had no conflict there and would not have said so.
+- **Compare against a finished state:** 240 differing Viper files turned out to be a comparison with another agent's half-written file; name the binary and its time in every comparison.
+- **Shard the lint suites** (12 shards: 5 minutes instead of 35), but look at the sum of the tests.
+- **A holiday box:** 40 jobs with the long tier in 210 GB peaked at 172 GiB in the tests stage's first minutes (measured 2026-12-27, 01:4xZ; the JVM's starting heap grows with the container's limit, so a higher limit makes every process bigger); by the same arithmetic 48 would have had almost no margin (about 197 to 205 GB; not measured). The pin move's session gave the warning: ask a neighbour to read the start command.
+
+## From S15 session 3 (2026-12-27)
+
+- **When a declaration becomes legal, list the helpers that only its refusal kept narrow.** `bound_constexpr_array` (C++ bounds) and `array_of_integers` (question 841) both accepted more kinds than anybody had decided; nobody saw it while the declarations were refused.
+- **A soundness finding that another session sends is tried on the working tree at once.** Question 2018 (a null pointer the front end computed) had six new places in this session's tree and none in `main`; it was closed before the audit and never committed.
+- **Try a proposed net against the fault it is for, before the rule is written:** a freeze one element, one column, one leaf or a middle element short verified with the exit rows as first proposed; the row over every cell costs nothing and sees all four.
+- **Read an agent's "exact text" off the build** before a second agent builds on it: a state file held two unrelated lines as the text of a new row.
+- **A comparison that finds nothing to compare must fail:** one printed "0 differ" over 0 files. And a frozen build is compared with the headers of its OWN checkout: 230 differences were a wrong include path.
+- **Predict an outcome only after running the file:** 7 of the 21 outcomes put to the owner in question 1532 were wrong, and he had to be asked twice.
+- **Rehearse the merge with a live row while your audit runs** (`git merge-tree`, a build, the programs that use both rows): an hour that nobody waits for.
+
+## From M4.5e1f session 1 (2026-12-26 and 27)
+
+- **Compare a green log's START with the time of the file's last edit.** A whole lint run of 33 minutes was green and had loaded the lint five minutes before its last change; counsel found it. A script that takes checksums before and after the run settles it (`tools/lintfinal2.sh`).
+- **A time rule is measured with wrong programs and a hard false check.** Right programs and easy twins (`d->n == 0`) were fast in every spike; four audits each found a wrong program that answers late or never. Two atoms of one field are the first thing to try.
+- **Say in a question which program a number belongs to.** 1919 gave the owner a slow time for `*d = *s` that came from a program with a third structure; the plain form was fast, and the default built on it was too strict.
+- **An agent at work cannot send a message, and one that waits on its own background run is sent back:** read its state file; watch a long run from the main session and resume the agent when it has ended.
+- **A check that prints "same" because a directory is missing is no check:** `diff -rq A B || echo same` succeeds on an error too. Compare against a git ref with `git diff --quiet`.
+- **Parts can be built ahead in side worktrees from a named snapshot** (`tools/mkdev.sh`: a worktree with its own build): Parts D and C were written while the part before was audited, and each commit was cut from W after a comparison with its proved snapshot.
+- **An inverse tool per rule makes the merge cheap:** `unleast` and `unorderd`, composed, prove the merged tree against `main`'s own regeneration.
+- **Ask the auditor for the time as well as for soundness** when a session adds a quantified fact.
+
+## From M4.5e3 session 1 (2026-12-27)
+
+- **A list of limits is a claim, and it is wrong until someone plants each fault.** The record's list of what the lint cannot see was completed five times (the advisor, the battery, counsel, the audit, its re-read). What helped: the rule "a limit without a test that turns red blocks the commit", and running each plant: a test that counsel named for a dropped `old` by reading does not see it.
+- **"Sound because `P` is asserted" needs "in which state".** A rule that lets one line stand because another line covers it asks what may stand between the two (an assignment, a jump).
+- **Ask the auditor about the point you doubt, by name.** The orchestrator's own reading of the diff gave the audit its first blocking finding.
+- **A baseline whose text-only stage is slow runs detached and is waited for by its READY file;** the surveys, the record and the drafts went on beside it.
+- **One full regeneration at a time (18 minutes at 4 jobs), and only on a snapshot:** the implementers prove each step by the self-test's files (30 seconds); the snapshot's proof covers all of them at once.
+- **Build the join with the other branch in a scratch tree while the last audit runs:** the real merge was then the proved tree plus one test, and the joint check started about a minute after it.
+- **`git diff <snapshot>` shows an untracked file as deleted, and `format.sh --check` does not see one:** `git add -N` for every new file as soon as it exists.
+- **Two sessions, one check:** the second one runs it, in the container that the first one has bootstrapped; a deadline in the agreement keeps the first one's fallback alive until the check has started.
+- **"Lost to load" is a guess until the lost test has run alone on a quiet server,** several times, the number fixed before the first run and every result reported. The check's own rerun is not quiet (others' jobs: load 107 when it began). Here the third of three runs reached the limit with the server at a load of 17 on 172 cores: the test is unstable, and accepting "load" twice had hidden it.
+
+## From S18 session 1 (2026-12-27)
+
+- **A rule that starts from an annotation misses the contracts that show none:** a `_Noreturn` (`ensures false`) and a plain function type (the empty contract) each let a wrong program through, one audit round each. Ask of a rule about contracts: "what gives a declaration a meaning for the other file although nothing is written?" The third round closed it by going over every kind of declaration, with an internal error for an unknown one: do that in the first.
+- **A point that an implementer calls "not a hole today" goes to the next re-read as a question of its own.** It was one (Re-read H2-R2); the reason given ("M8 refuses it") held for one of three forms.
+- **When two findings have one cause, close the cause with independent nets, and ask counsel for a table of every use** ("if this entry is wrong, is the program refused?"). Two holes came from trusting one of several readings of an odd literal; the third audit, with a fuzzer that finds the old bug by itself, found none.
+- **What exempts takes the narrowest reading, what refuses the widest.** One range used for both was the first hole.
+- **A plan written on an older base meets tests that came after it:** T-H1's survey found two tests of the pin move that pinned the very form the plan refuses, before any code: one question to the owner, answered in a minute, instead of a red run at the end.
+- **Try the way out that a question names before the question is asked:** `-D_GNU_SOURCE`, offered with 1721, is refused by an older rule.
+- **The harness's own header check, not a private one, before the drafts are called done:** 34 tests lacked a `twin:` line.
+- **Audit on a frozen snapshot while the next part is built in a tree of its own** (as S15 did): Part H2 was built during Audit H and lost no time.
+- **A script that checks and then lands stops at the first failed check** (`set -e`, or `&&`): the first landing of Commit 1 went ahead over a red docs check.
+- **A run whose output nobody kept is a run to repeat:** counsel asked for one log that the state log only named.
+
+## From M4.5e3 session 2 (2026-12-27)
+
+- **A script that times runs records the exit status and the answer.** A watchdog killed z3 replays of another agent; the script wrote them as finished, and "1 of 448" stood in a commit message that had reached `main` before it was seen. The watchdog's rule was "z3 whose parent is not Silicon"; it kills only processes orphaned to the init system now (`internal/pending/m4.5e3/s2/tools/watchdog.sh`). Tell the agents that a watchdog runs and what it takes for an orphan.
+- **Recount a number from the raw files before it goes into a commit message;** the second series was, and stood.
+- **Run every new test again after the last change of the lowering,** also one that "only reorders": counsel found that ten files and 19 self-test cases had last run before it.
+- **Cut the source's snapshot as soon as the source is final,** though the lint still changes: the byte-identity proof (about 35 minutes beside three other sessions) and the re-read then run beside the lint's fixes.
+- **The lint's writer attacks what the lowering writes; the auditor attacked the rule's own choice** (which trigger set it looks at). Try each rule on rows of two members, in both orders, and with a row that has nothing before its quantifier.
+- **Every limit of the lint gets the search for a test that turns red on the fault:** each search of this session ended in an existing test, a new one, or the finding that the lint refuses the text anyway. Read the emitted text of a must-fail before you believe its header: two pins failed for another reason than the header's (`keep_head`, the 9-sets row).
+- **An environment made for an auditor is tried before the auditor gets it** (one file with annotations through the frozen binary): its `env.sh` named another include path.
+- **A figure in a message to another session is checked like one to the owner:** one was made up in passing and had to be taken back.

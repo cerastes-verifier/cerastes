@@ -1,0 +1,8 @@
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m7.c: verified (3 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+exit 0  6.6 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m7.c
+---
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m7w.c:14: error: postcondition: the postcondition of `f` may not hold
+/tmp/claude-1000/s/747497266211/scratchpad/a2/models/m7w.c:9: note: this is the postcondition
+exit 1  3.7 s  /tmp/claude-1000/s/747497266211/scratchpad/a2/models/m7w.c
+---
+DONE

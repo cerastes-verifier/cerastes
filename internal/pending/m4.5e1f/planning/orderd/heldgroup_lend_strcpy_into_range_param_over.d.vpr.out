@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 12.19s:
+  [0] Assert might fail. There might be insufficient permission to access loc(block_of(t__3), k).v_schar (heldgroup_lend_strcpy_into_range_param_over.d.vpr@263.10--263.152)
+

@@ -1,0 +1,8 @@
+#!/bin/bash
+# on the old computer as ~/cerastes-lanes/keep-written/shim/docker: names our container and limits its memory
+# (--init and --rm are edg-exec's own)
+if [ "${1:-}" = run ] && [ -n "${CERASTES_EDG_JOB:-}" ]; then
+  shift
+  exec /usr/bin/docker run --name "cerastes-edg-$CERASTES_EDG_JOB-$$" --memory 27g --memory-swap 29g "$@"
+fi
+exec /usr/bin/docker "$@"

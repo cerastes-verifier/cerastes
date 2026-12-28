@@ -1,0 +1,390 @@
+accepted		'XS(a b)'	gcc 4	clang 4
+accepted		'XS(a   b)'	gcc 4	clang 4
+accepted		'XS(  a  )'	gcc 2	clang 2
+accepted		'XS(a\tb)'	gcc 4	clang 4
+accepted		'XS(a/**/b)'	gcc 4	clang 4
+accepted		'XS(a /* c */ b)'	gcc 4	clang 4
+accepted		'XS(a/* c */ /* d */b)'	gcc 4	clang 4
+accepted		'XS(a \\\nb)'	gcc 4	clang 4
+accepted		'XS(a\\\nb)'	gcc 3	clang 3
+accepted		'XS(a //c\n b)'	gcc 4	clang 4
+accepted		'XS(\na\n\nb\n)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(a EMPTY b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(a EMPTY EMPTY b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(EMPTY a)'	gcc 2	clang 2
+refused	unsupported_expression	'XS(a EMPTY)'	gcc 2	clang 2
+refused	unsupported_expression	'XS(EMPTY)'	gcc 1	clang 1
+refused	unsupported_expression	'XS(EMPTY EMPTY)'	gcc 1	clang 1
+refused	unsupported_expression	'XS(a EMPTY2 b)'	gcc 4	clang 4
+accepted		'XS(aEMPTY)'	gcc 7	clang 7
+refused	unsupported_expression	'XS((EMPTY))'	gcc 3	clang 3
+refused	unsupported_expression	'XS(( EMPTY ))'	gcc 4	clang 4
+refused	unsupported_expression	'XS((a EMPTY))'	gcc 5	clang 5
+refused	unsupported_expression	'XS((EMPTY a))'	gcc 5	clang 5
+refused	unsupported_expression	'XS(-EMPTY-)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(- EMPTY-)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(+EMPTY +)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(a(EMPTY)b)'	gcc 5	clang 5
+refused	unsupported_expression	'XS(a EMPTY(b))'	gcc 6	clang 6
+refused	unsupported_expression	'XS((a,EMPTY))'	gcc 5	clang 5
+refused	unsupported_expression	'XS([EMPTY])'	gcc 3	clang 3
+refused	unsupported_expression	'XS({ EMPTY })'	gcc 4	clang 4
+refused	unsupported_expression	'XS(F( a )b)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(F( a ) b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(F(a)b)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(F(a)F(b))'	gcc 3	clang 3
+refused	unsupported_expression	'XS(F(a) F(b))'	gcc 4	clang 4
+refused	unsupported_expression	'XS(a F() b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(a F( ) b)'	gcc 4	clang 4
+accepted		'XS(aF())'	gcc 5	clang 5
+refused	unsupported_expression	'XS(F()b)'	gcc 2	clang 2
+refused	unsupported_expression	'XS(F())'	gcc 1	clang 1
+refused	unsupported_expression	'XS(F()F())'	gcc 1	clang 1
+refused	unsupported_expression	'XS(F(F(a))b)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(G(a)b)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(G( G( a ) ))'	gcc 2	clang 2
+refused	unsupported_expression	'XS(F(G(a)) b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(H( a )b)'	gcc 5	clang 5
+refused	unsupported_expression	'XS(H())'	gcc 3	clang 3
+refused	unsupported_expression	'XS(H( EMPTY ))'	gcc 3	clang 3
+refused	unsupported_expression	'XS(H(EMPTY a EMPTY))'	gcc 6	clang 4
+refused	unsupported_expression	'XS(SP(a))'	gcc 4	clang 4
+refused	unsupported_expression	'XS(SP( ))'	gcc 1	clang 1
+refused	unsupported_expression	'XS((SP( )))'	gcc 4	clang 4
+refused	unsupported_expression	'XS(LS(q))'	gcc 4	clang 4
+refused	unsupported_expression	'XS((LS()))'	gcc 5	clang 4
+refused	unsupported_expression	'XS(ID())'	gcc 1	clang 1
+refused	unsupported_expression	'XS(a ID() b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(OB)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(OB2)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(OB OB)'	gcc 6	clang 6
+accepted		'XS(OB2OB2)'	gcc 7	clang 7
+refused	unsupported_expression	'XS(OB2 c)'	gcc 6	clang 6
+accepted		'XS(cOB2)'	gcc 5	clang 5
+refused	unsupported_expression	'XS((OB2))'	gcc 6	clang 6
+refused	unsupported_expression	'XS(CAT(a,b)c)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(CAT(a, b) c)'	gcc 5	clang 5
+refused	config_macro_read	'XS(CAT( , ) d)'	gcc 2	clang 2
+refused	unsupported_expression	'XS(a CAT(,) b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(CAT(a,) b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(a CAT(,b))'	gcc 4	clang 4
+refused	preprocessor_state_change	'XS(CAT3(a,,c))'	gcc 3	clang 3
+refused	preprocessor_state_change	'XS(CAT3(,,))'	gcc 1	clang 1
+refused	preprocessor_state_change	'XS(a CAT3(,,) b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(NOTHING(q) a)'	gcc 2	clang 2
+refused	unsupported_expression	'XS(a NOTHING(q) b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(a NOTHING( ) NOTHING( ) b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(-PLUS)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(+PLUS)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(PLUS PLUS)'	gcc 4	clang 4
+accepted		'XS(PLUSPLUS)'	gcc 9	clang 9
+refused	unsupported_expression	'XS(PLUS+)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(x MINUS>)'	gcc 5	clang 5
+refused	unsupported_expression	'XS(1 ONE.ONE)'	gcc 6	clang 6
+refused	unsupported_expression	'XS(ONE DOT ONE)'	gcc 6	clang 6
+refused	unsupported_expression	'XS(DOT DOT DOT)'	gcc 6	clang 6
+refused	unsupported_expression	'XS(SELF)'	gcc 7	clang 7
+refused	unsupported_expression	'XS(a SELF b)'	gcc 11	clang 11
+refused	unsupported_expression	'XS(V(a))'	gcc 2	clang 2
+refused	unsupported_expression	'XS(V(a,))'	gcc 2	clang 2
+refused	unsupported_expression	'XS(VO())'	gcc 4	clang 4
+refused	unsupported_expression	'XS(VO( a  b ))'	gcc 8	clang 8
+refused	unsupported_expression	'XS(VO(EMPTY))'	gcc 4	clang 4
+refused	unsupported_expression	'XS(VOS())'	gcc 2	clang 2
+refused	unsupported_expression	'XS(VOS(q))'	gcc 4	clang 4
+refused	unsupported_expression	'XS(VOS(EMPTY))'	gcc 2	clang 2
+refused	unsupported_expression	'XS(GV(a))'	gcc 2	clang 2
+refused	unsupported_expression	'XS(TWO(a,))'	gcc 2	clang 2
+refused	unsupported_expression	'XS(TWO(,b))'	gcc 2	clang 2
+refused	unsupported_expression	'XS(TWO(,))'	gcc 1	clang 1
+refused	unsupported_expression	'XS(a TWO(,) b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(TWOT(,))'	gcc 2	clang 2
+refused	unsupported_expression	'XS(TWOT(a,))'	gcc 4	clang 4
+refused	unsupported_expression	'XS(LEAD())'	gcc 4	clang 4
+refused	unsupported_expression	'XS(a LEAD() b)'	gcc 8	clang 8
+refused	unsupported_expression	'XS(TRAIL())'	gcc 5	clang 5
+refused	unsupported_expression	'XS(a TRAIL() b)'	gcc 9	clang 9
+refused	unsupported_expression	'XS(PAR a RPAR)'	gcc 6	clang 6
+refused	unsupported_expression	'XS(a SEMI b)'	gcc 6	clang 6
+refused	unsupported_expression	'XS(OP(a)b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(OP(a) b)'	gcc 5	clang 5
+refused	unsupported_expression	'XS(OP())'	gcc 2	clang 2
+refused	unsupported_expression	'XS(OP()OP())'	gcc 3	clang 3
+refused	unsupported_expression	'XS(FL (1))'	gcc 4	clang 4
+accepted		'XS(FL)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(FL EMPTY (1))'	gcc 7	clang 7
+refused	unsupported_expression	'XS(F EMPTY (a))'	gcc 6	clang 6
+refused	unsupported_expression	'XS(F (a))'	gcc 2	clang 2
+refused	unsupported_expression	'XS(F\n(a))'	gcc 2	clang 2
+refused	unsupported_expression	'XS(F\n(\na\n)\nb)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(PASTE_EMPTY(x))'	gcc 7	clang 7
+refused	unsupported_expression	'XS(PASTE_EMPTY())'	gcc 1	clang 1
+refused	unsupported_expression	'XS(PM(a EMPTY, b))'	gcc 9	clang 9
+refused	unsupported_expression	'XS(EL(a)b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(LE(a)b)'	gcc 3	clang 3
+refused	unsupported_expression	'XS((EL()))'	gcc 4	clang 3
+refused	unsupported_expression	'XS((LE()))'	gcc 4	clang 4
+refused	unsupported_expression	'XS(EL(EL(a)))'	gcc 2	clang 2
+refused	unsupported_expression	'XS(a EL() b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(a LE() b)'	gcc 4	clang 4
+accepted		'XS("a  b"  \'c\')'	gcc 11	clang 11
+accepted		'XS("\\"" x)'	gcc 7	clang 7
+accepted		"XS('\\'' y)"	gcc 7	clang 7
+accepted		'XS(1.5e+10  x)'	gcc 10	clang 10
+accepted		'XS(0x1p-2)'	gcc 7	clang 7
+accepted		'XS(<: :>)'	gcc 6	clang 6
+accepted		'XS(%: %:%:)'	gcc 8	clang 8
+accepted		'XS(a->*b)'	gcc 6	clang 6
+accepted		'XS(a . b)'	gcc 6	clang 6
+accepted		'XS(a.b)'	gcc 4	clang 4
+accepted		'XS(::x)'	gcc 4	clang 4
+accepted		'XS(< :: >)'	gcc 7	clang 7
+accepted		'XS(a ## b)'	gcc 7	clang 7
+accepted		'XS(#)'	gcc 2	clang 2
+accepted		'XS(@)'	gcc 2	clang 2
+accepted		'XS($ a)'	gcc 4	clang 4
+accepted		'XS(` x)'	gcc 4	clang 4
+refused	ambiguous_source_text	'XS(\\u00e9 x)'	gcc 5	clang 5
+accepted		'XS(é  é)'	gcc 6	clang 6
+refused	unsupported_expression	'XS(x = F( 1 ) + G( 2 ) ;)'	gcc 12	clang 12
+refused	unsupported_expression	'XS(F(a b)F(c d))'	gcc 7	clang 7
+refused	unsupported_expression	'XS(F(  a  )  F(  b  ))'	gcc 4	clang 4
+refused	unsupported_expression	'XS(H(F( a ))H(b))'	gcc 7	clang 7
+refused	unsupported_expression	'XS(F(EMPTY))'	gcc 1	clang 1
+refused	unsupported_expression	'XS(a F(EMPTY) b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(a F(EMPTY EMPTY) b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(F(a EMPTY)b)'	gcc 4	clang 3
+refused	unsupported_expression	'XS(F(EMPTY a)b)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(a G(EMPTY) b)'	gcc 4	clang 4
+refused	unsupported_expression	'XS(F(/**/a/**/)b)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(F( a /* c */ )b)'	gcc 3	clang 3
+refused	unsupported_expression	'XS(a/**/EMPTY/**/b)'	gcc 4	clang 4
+accepted		'XS("\\u00e9")'	gcc 9	clang 9
+accepted		"XS('\\u00e9')"	gcc 9	clang 9
+accepted		'XS("é")'	gcc 5	clang 5
+refused	ambiguous_source_text	'XS(\\u00e9)'	gcc 3	clang 3
+accepted		'XS(L"a" u\'b\' U"c" u8"d")'	gcc 21	clang 21
+accepted		'XS("a\\\nb")'	gcc 5	clang 5
+accepted		'XS(a\\\n\\\nb)'	gcc 3	clang 3
+refused	preprocessor_state_change	'XS(_Pragma("once") a)'	gcc 18	clang 18
+refused	preprocessor_state_change	'XS(a _Pragma("once"))'	gcc 18	clang 18
+accepted		'XS(defined(x))'	gcc 11	clang 11
+accepted		"XS(1'000'000)"	gcc 10	clang 10
+accepted		'XS(a??=b)'	gcc 6	clang 6
+accepted		'XS("??=")'	gcc 6	clang 6
+accepted		'XS("\\x41\\101")'	gcc 11	clang 11
+accepted		'XS("\\n\\t")'	gcc 7	clang 7
+accepted		"XS(' ')"	gcc 4	clang 4
+accepted		'XS("  a  b  ")'	gcc 11	clang 11
+accepted		'S_(a b)'	gcc 4	clang 4
+accepted		'S_(a   b)'	gcc 4	clang 4
+accepted		'S_(  a  )'	gcc 2	clang 2
+accepted		'S_(a\tb)'	gcc 4	clang 4
+accepted		'S_(a/**/b)'	gcc 4	clang 4
+accepted		'S_(a /* c */ b)'	gcc 4	clang 4
+accepted		'S_(a/* c */ /* d */b)'	gcc 4	clang 4
+accepted		'S_(a \\\nb)'	gcc 4	clang 4
+accepted		'S_(a\\\nb)'	gcc 3	clang 3
+accepted		'S_(a //c\n b)'	gcc 4	clang 4
+accepted		'S_(\na\n\nb\n)'	gcc 4	clang 4
+accepted		'S_(a EMPTY b)'	gcc 10	clang 10
+accepted		'S_(a EMPTY EMPTY b)'	gcc 16	clang 16
+accepted		'S_(EMPTY a)'	gcc 8	clang 8
+accepted		'S_(a EMPTY)'	gcc 8	clang 8
+accepted		'S_(EMPTY)'	gcc 6	clang 6
+accepted		'S_(EMPTY EMPTY)'	gcc 12	clang 12
+accepted		'S_(a EMPTY2 b)'	gcc 11	clang 11
+accepted		'S_(aEMPTY)'	gcc 7	clang 7
+accepted		'S_((EMPTY))'	gcc 8	clang 8
+accepted		'S_(( EMPTY ))'	gcc 10	clang 10
+accepted		'S_((a EMPTY))'	gcc 10	clang 10
+accepted		'S_((EMPTY a))'	gcc 10	clang 10
+accepted		'S_(-EMPTY-)'	gcc 8	clang 8
+accepted		'S_(- EMPTY-)'	gcc 9	clang 9
+accepted		'S_(+EMPTY +)'	gcc 9	clang 9
+accepted		'S_(a(EMPTY)b)'	gcc 10	clang 10
+accepted		'S_(a EMPTY(b))'	gcc 11	clang 11
+accepted		'S_((a,EMPTY))'	gcc 10	clang 10
+accepted		'S_([EMPTY])'	gcc 8	clang 8
+accepted		'S_({ EMPTY })'	gcc 10	clang 10
+accepted		'S_(F( a )b)'	gcc 8	clang 8
+accepted		'S_(F( a ) b)'	gcc 9	clang 9
+accepted		'S_(F(a)b)'	gcc 6	clang 6
+accepted		'S_(F(a)F(b))'	gcc 9	clang 9
+accepted		'S_(F(a) F(b))'	gcc 10	clang 10
+accepted		'S_(a F() b)'	gcc 8	clang 8
+accepted		'S_(a F( ) b)'	gcc 9	clang 9
+accepted		'S_(aF())'	gcc 5	clang 5
+accepted		'S_(F()b)'	gcc 5	clang 5
+accepted		'S_(F())'	gcc 4	clang 4
+accepted		'S_(F()F())'	gcc 7	clang 7
+accepted		'S_(F(F(a))b)'	gcc 9	clang 9
+accepted		'S_(G(a)b)'	gcc 6	clang 6
+accepted		'S_(G( G( a ) ))'	gcc 12	clang 12
+accepted		'S_(F(G(a)) b)'	gcc 10	clang 10
+accepted		'S_(H( a )b)'	gcc 8	clang 8
+accepted		'S_(H())'	gcc 4	clang 4
+accepted		'S_(H( EMPTY ))'	gcc 11	clang 11
+accepted		'S_(H(EMPTY a EMPTY))'	gcc 17	clang 17
+accepted		'S_(SP(a))'	gcc 6	clang 6
+accepted		'S_(SP( ))'	gcc 6	clang 6
+accepted		'S_((SP( )))'	gcc 8	clang 8
+accepted		'S_(LS(q))'	gcc 6	clang 6
+accepted		'S_((LS()))'	gcc 7	clang 7
+accepted		'S_(ID())'	gcc 5	clang 5
+accepted		'S_(a ID() b)'	gcc 9	clang 9
+accepted		'S_(OB)'	gcc 3	clang 3
+accepted		'S_(OB2)'	gcc 4	clang 4
+accepted		'S_(OB OB)'	gcc 6	clang 6
+accepted		'S_(OB2OB2)'	gcc 7	clang 7
+accepted		'S_(OB2 c)'	gcc 6	clang 6
+accepted		'S_(cOB2)'	gcc 5	clang 5
+accepted		'S_((OB2))'	gcc 6	clang 6
+accepted		'S_(CAT(a,b)c)'	gcc 10	clang 10
+accepted		'S_(CAT(a, b) c)'	gcc 12	clang 12
+refused	config_macro_read	'S_(CAT( , ) d)'	gcc 11	clang 11
+accepted		'S_(a CAT(,) b)'	gcc 11	clang 11
+accepted		'S_(CAT(a,) b)'	gcc 10	clang 10
+accepted		'S_(a CAT(,b))'	gcc 10	clang 10
+refused	preprocessor_state_change	'S_(CAT3(a,,c))'	gcc 11	clang 11
+refused	preprocessor_state_change	'S_(CAT3(,,))'	gcc 9	clang 9
+refused	preprocessor_state_change	'S_(a CAT3(,,) b)'	gcc 13	clang 13
+accepted		'S_(NOTHING(q) a)'	gcc 13	clang 13
+accepted		'S_(a NOTHING(q) b)'	gcc 15	clang 15
+accepted		'S_(a NOTHING( ) NOTHING( ) b)'	gcc 26	clang 26
+accepted		'S_(-PLUS)'	gcc 6	clang 6
+accepted		'S_(+PLUS)'	gcc 6	clang 6
+accepted		'S_(PLUS PLUS)'	gcc 10	clang 10
+accepted		'S_(PLUSPLUS)'	gcc 9	clang 9
+accepted		'S_(PLUS+)'	gcc 6	clang 6
+accepted		'S_(x MINUS>)'	gcc 9	clang 9
+accepted		'S_(1 ONE.ONE)'	gcc 10	clang 10
+accepted		'S_(ONE DOT ONE)'	gcc 12	clang 12
+accepted		'S_(DOT DOT DOT)'	gcc 12	clang 12
+accepted		'S_(SELF)'	gcc 5	clang 5
+accepted		'S_(a SELF b)'	gcc 9	clang 9
+accepted		'S_(V(a))'	gcc 5	clang 5
+accepted		'S_(V(a,))'	gcc 6	clang 6
+accepted		'S_(VO())'	gcc 5	clang 5
+accepted		'S_(VO( a  b ))'	gcc 10	clang 10
+accepted		'S_(VO(EMPTY))'	gcc 10	clang 10
+accepted		'S_(VOS())'	gcc 6	clang 6
+accepted		'S_(VOS(q))'	gcc 7	clang 7
+accepted		'S_(VOS(EMPTY))'	gcc 11	clang 11
+accepted		'S_(GV(a))'	gcc 6	clang 6
+accepted		'S_(TWO(a,))'	gcc 8	clang 8
+accepted		'S_(TWO(,b))'	gcc 8	clang 8
+accepted		'S_(TWO(,))'	gcc 7	clang 7
+accepted		'S_(a TWO(,) b)'	gcc 11	clang 11
+accepted		'S_(TWOT(,))'	gcc 8	clang 8
+accepted		'S_(TWOT(a,))'	gcc 9	clang 9
+accepted		'S_(LEAD())'	gcc 7	clang 7
+accepted		'S_(a LEAD() b)'	gcc 11	clang 11
+accepted		'S_(TRAIL())'	gcc 8	clang 8
+accepted		'S_(a TRAIL() b)'	gcc 12	clang 12
+accepted		'S_(PAR a RPAR)'	gcc 11	clang 11
+accepted		'S_(a SEMI b)'	gcc 9	clang 9
+accepted		'S_(OP(a)b)'	gcc 7	clang 7
+accepted		'S_(OP(a) b)'	gcc 8	clang 8
+accepted		'S_(OP())'	gcc 5	clang 5
+accepted		'S_(OP()OP())'	gcc 9	clang 9
+accepted		'S_(FL (1))'	gcc 7	clang 7
+accepted		'S_(FL)'	gcc 3	clang 3
+accepted		'S_(FL EMPTY (1))'	gcc 13	clang 13
+accepted		'S_(F EMPTY (a))'	gcc 12	clang 12
+accepted		'S_(F (a))'	gcc 6	clang 6
+accepted		'S_(F\n(a))'	gcc 6	clang 6
+accepted		'S_(F\n(\na\n)\nb)'	gcc 10	clang 10
+accepted		'S_(PASTE_EMPTY(x))'	gcc 15	clang 15
+accepted		'S_(PASTE_EMPTY())'	gcc 14	clang 14
+accepted		'S_(PM(a EMPTY, b))'	gcc 15	clang 15
+accepted		'S_(EL(a)b)'	gcc 7	clang 7
+accepted		'S_(LE(a)b)'	gcc 7	clang 7
+accepted		'S_((EL()))'	gcc 7	clang 7
+accepted		'S_((LE()))'	gcc 7	clang 7
+accepted		'S_(EL(EL(a)))'	gcc 10	clang 10
+accepted		'S_(a EL() b)'	gcc 9	clang 9
+accepted		'S_(a LE() b)'	gcc 9	clang 9
+accepted		'S_("a  b"  \'c\')'	gcc 11	clang 11
+accepted		'S_("\\"" x)'	gcc 7	clang 7
+accepted		"S_('\\'' y)"	gcc 7	clang 7
+accepted		'S_(1.5e+10  x)'	gcc 10	clang 10
+accepted		'S_(0x1p-2)'	gcc 7	clang 7
+accepted		'S_(<: :>)'	gcc 6	clang 6
+accepted		'S_(%: %:%:)'	gcc 8	clang 8
+accepted		'S_(a->*b)'	gcc 6	clang 6
+accepted		'S_(a . b)'	gcc 6	clang 6
+accepted		'S_(a.b)'	gcc 4	clang 4
+accepted		'S_(::x)'	gcc 4	clang 4
+accepted		'S_(< :: >)'	gcc 7	clang 7
+accepted		'S_(a ## b)'	gcc 7	clang 7
+accepted		'S_(#)'	gcc 2	clang 2
+accepted		'S_(@)'	gcc 2	clang 2
+accepted		'S_($ a)'	gcc 4	clang 4
+accepted		'S_(` x)'	gcc 4	clang 4
+refused	ambiguous_source_text	'S_(\\u00e9 x)'	gcc 5	clang 5
+accepted		'S_(é  é)'	gcc 6	clang 6
+accepted		'S_(x = F( 1 ) + G( 2 ) ;)'	gcc 22	clang 22
+accepted		'S_(F(a b)F(c d))'	gcc 13	clang 13
+accepted		'S_(F(  a  )  F(  b  ))'	gcc 14	clang 14
+accepted		'S_(H(F( a ))H(b))'	gcc 14	clang 14
+accepted		'S_(F(EMPTY))'	gcc 9	clang 9
+accepted		'S_(a F(EMPTY) b)'	gcc 13	clang 13
+accepted		'S_(a F(EMPTY EMPTY) b)'	gcc 19	clang 19
+accepted		'S_(F(a EMPTY)b)'	gcc 12	clang 12
+accepted		'S_(F(EMPTY a)b)'	gcc 12	clang 12
+accepted		'S_(a G(EMPTY) b)'	gcc 13	clang 13
+accepted		'S_(F(/**/a/**/)b)'	gcc 8	clang 8
+accepted		'S_(F( a /* c */ )b)'	gcc 8	clang 8
+accepted		'S_(a/**/EMPTY/**/b)'	gcc 10	clang 10
+accepted		'S_("\\u00e9")'	gcc 9	clang 9
+accepted		"S_('\\u00e9')"	gcc 9	clang 9
+accepted		'S_("é")'	gcc 5	clang 5
+refused	ambiguous_source_text	'S_(\\u00e9)'	gcc 3	clang 3
+accepted		'S_(L"a" u\'b\' U"c" u8"d")'	gcc 21	clang 21
+accepted		'S_("a\\\nb")'	gcc 5	clang 5
+accepted		'S_(a\\\n\\\nb)'	gcc 3	clang 3
+refused	preprocessor_state_change	'S_(_Pragma("once") a)'	gcc 18	clang 18
+refused	preprocessor_state_change	'S_(a _Pragma("once"))'	gcc 18	clang 18
+accepted		'S_(defined(x))'	gcc 11	clang 11
+accepted		"S_(1'000'000)"	gcc 10	clang 10
+accepted		'S_(a??=b)'	gcc 6	clang 6
+accepted		'S_("??=")'	gcc 6	clang 6
+accepted		'S_("\\x41\\101")'	gcc 11	clang 11
+accepted		'S_("\\n\\t")'	gcc 7	clang 7
+accepted		"S_(' ')"	gcc 4	clang 4
+accepted		'S_("  a  b  ")'	gcc 11	clang 11
+refused	unsupported_expression	'XV(a ID( b , c ) d)'	gcc 10	clang 10
+refused	unsupported_expression	'SV_(a ID( b , c ) d)'	gcc 16	clang 16
+refused	unsupported_expression	'XV(ID(a,  b))'	gcc 5	clang 5
+refused	unsupported_expression	'SV_(ID(a,  b))'	gcc 9	clang 9
+refused	unsupported_expression	'XV(V(a, b))'	gcc 6	clang 6
+refused	unsupported_expression	'SV_(V(a, b))'	gcc 8	clang 8
+refused	unsupported_expression	'XV(V( a , b , c ))'	gcc 10	clang 10
+refused	unsupported_expression	'SV_(V( a , b , c ))'	gcc 15	clang 15
+refused	unsupported_expression	'XV(GV(a, b))'	gcc 5	clang 5
+refused	unsupported_expression	'SV_(GV(a, b))'	gcc 9	clang 9
+refused	unsupported_expression	'XV(GV( a , b ))'	gcc 5	clang 5
+refused	unsupported_expression	'SV_(GV( a , b ))'	gcc 12	clang 12
+refused	unsupported_expression	'XV(a COMMA b)'	gcc 6	clang 6
+refused	unsupported_expression	'SV_(a COMMA b)'	gcc 10	clang 10
+refused	unsupported_expression	'XV(a ,b)'	gcc 5	clang 5
+refused	unsupported_expression	'SV_(a ,b)'	gcc 5	clang 5
+refused	unsupported_expression	'XV(a , b , c)'	gcc 10	clang 10
+refused	unsupported_expression	'SV_(a , b , c)'	gcc 10	clang 10
+refused	unsupported_expression	'XV(EMPTY, EMPTY)'	gcc 2	clang 2
+refused	unsupported_expression	'SV_(EMPTY, EMPTY)'	gcc 13	clang 13
+refused	unsupported_expression	'XV(a,EMPTY,b)'	gcc 5	clang 5
+refused	unsupported_expression	'SV_(a,EMPTY,b)'	gcc 10	clang 10
+refused	unsupported_expression	'XV(F( a ),F(b))'	gcc 4	clang 4
+refused	unsupported_expression	'SV_(F( a ),F(b))'	gcc 12	clang 12
+refused	unsupported_expression	'XV( , )'	gcc 2	clang 2
+refused	unsupported_expression	'SV_( , )'	gcc 2	clang 2
+refused	unsupported_expression	'XV(a,)'	gcc 3	clang 3
+refused	unsupported_expression	'SV_(a,)'	gcc 3	clang 3
+refused	unsupported_expression	'XV(,a)'	gcc 3	clang 3
+refused	unsupported_expression	'SV_(,a)'	gcc 3	clang 3
+refused	unsupported_expression	'XV(ID( a , b ) , c)'	gcc 10	clang 10
+refused	unsupported_expression	'SV_(ID( a , b ) , c)'	gcc 16	clang 16
+refused	unsupported_expression	'XV(V( a , b ), c)'	gcc 9	clang 9
+refused	unsupported_expression	'SV_(V( a , b ), c)'	gcc 14	clang 14

@@ -1,0 +1,6 @@
+"/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p3.c", line 3: error:
+          attribute "cerastes::ensures" does not apply here
+  u64 f1(u64 a) { u64 r; CERASTES_ENSURES(r == a) __asm__("" : "=r"(r) : "0"(a)); return r; }
+                         ^
+
+1 error detected in the compilation of "/tmp/claude-1000/s/747497266211/scratchpad/a2/probes/p3.c".

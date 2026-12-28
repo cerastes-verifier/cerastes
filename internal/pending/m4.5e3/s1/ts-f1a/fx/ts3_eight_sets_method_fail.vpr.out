@@ -1,0 +1,4 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 1 error in 4.17s:
+  [0] Postcondition of f_cross might not hold. Assertion 0 <= res might not hold. (ts3_eight_sets_method_fail.vpr@78.11--78.19)
+

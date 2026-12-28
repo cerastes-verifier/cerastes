@@ -1,0 +1,333 @@
+32	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3]`
+33	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3]`
+33	postcondition.violated	internal	t.c	28	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[3]`
+34	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3]`
+34	postcondition.violated	internal	t.c	28	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[3]`
+35	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3]`
+35	postcondition.violated	internal	t.c	28	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[3]`
+36	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3]`
+36	postcondition.violated	internal	t.c	28	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[3]`
+37	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3]`
+37	postcondition.violated	internal	t.c	28	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[3]`
+38	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the trusted contract of the allocation of an array of `int[3]`
+38	postcondition.violated	internal	t.c	28	13	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int[3]`
+42	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int[3]`
+43	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int[3]`
+44	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int[3]`
+44	postcondition.violated	internal	t.c	28	13	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int[3]`
+45	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int[3]`
+45	postcondition.violated	internal	t.c	28	13	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int[3]`
+46	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int[3]`
+46	postcondition.violated	internal	t.c	28	13	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int[3]`
+47	not.wellformed	internal	t.c	28	13	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int[3]`
+47	postcondition.violated	internal	t.c	28	13	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int[3]`
+55	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+55	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+56	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+56	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+57	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+57	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+58	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for `C`
+58	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for `C`
+59	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for `C`
+59	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for `C`
+60	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for `C`
+60	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for `C`
+61	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for `C`
+61	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for `C`
+62	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for `C`
+62	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for `C`
+63	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for `C`
+63	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for `C`
+64	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for `C`
+64	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for `C`
+65	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for `C`
+65	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for `C`
+66	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for `C`
+66	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for `C`
+67	not.wellformed	internal	t.c	23	18	internal check: well-formedness of the trusted contract of program_start for `C`
+67	postcondition.violated	internal	t.c	23	18	internal check: Silicon's own check of the trusted contract of program_start for `C`
+68	not.wellformed	internal	t.c	24	12	internal check: well-formedness of the trusted contract of program_start for `U`
+68	postcondition.violated	internal	t.c	24	12	internal check: Silicon's own check of the trusted contract of program_start for `U`
+69	not.wellformed	internal	t.c	24	12	internal check: well-formedness of the trusted contract of program_start for `U`
+69	postcondition.violated	internal	t.c	24	12	internal check: Silicon's own check of the trusted contract of program_start for `U`
+70	not.wellformed	internal	t.c	24	12	internal check: well-formedness of the trusted contract of program_start for `U`
+70	postcondition.violated	internal	t.c	24	12	internal check: Silicon's own check of the trusted contract of program_start for `U`
+71	not.wellformed	internal	t.c	24	24	internal check: well-formedness of the trusted contract of program_start for `U`
+71	postcondition.violated	internal	t.c	24	24	internal check: Silicon's own check of the trusted contract of program_start for `U`
+72	not.wellformed	internal	t.c	24	27	internal check: well-formedness of the trusted contract of program_start for `U`
+72	postcondition.violated	internal	t.c	24	27	internal check: Silicon's own check of the trusted contract of program_start for `U`
+73	not.wellformed	internal	t.c	24	30	internal check: well-formedness of the trusted contract of program_start for `U`
+73	postcondition.violated	internal	t.c	24	30	internal check: Silicon's own check of the trusted contract of program_start for `U`
+74	not.wellformed	internal	t.c	24	35	internal check: well-formedness of the trusted contract of program_start for `U`
+74	postcondition.violated	internal	t.c	24	35	internal check: Silicon's own check of the trusted contract of program_start for `U`
+75	not.wellformed	internal	t.c	24	38	internal check: well-formedness of the trusted contract of program_start for `U`
+75	postcondition.violated	internal	t.c	24	38	internal check: Silicon's own check of the trusted contract of program_start for `U`
+76	not.wellformed	internal	t.c	24	41	internal check: well-formedness of the trusted contract of program_start for `U`
+76	postcondition.violated	internal	t.c	24	41	internal check: Silicon's own check of the trusted contract of program_start for `U`
+77	not.wellformed	internal	t.c	24	12	internal check: well-formedness of the trusted contract of program_start for `U`
+77	postcondition.violated	internal	t.c	24	12	internal check: Silicon's own check of the trusted contract of program_start for `U`
+82	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq`
+83	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq`
+84	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq`
+85	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq`
+86	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq`
+87	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq`
+88	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq`
+89	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+90	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+91	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+92	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+93	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+94	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+95	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+96	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+97	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+98	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+99	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+100	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+101	not.wellformed	internal	t.c	10	5	internal check: well-formedness of the contract of `sq`
+102	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq`
+102	postcondition.violated	internal	t.c	9	12	internal check: Silicon's own check of the postcondition of `sq`
+103	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `sq`
+103	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `sq`
+104	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `sq`
+104	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `sq`
+105	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `sq`
+105	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `sq`
+106	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `sq`
+106	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `sq`
+107	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `sq`
+107	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `sq`
+108	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `sq`
+108	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `sq`
+109	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `sq`
+109	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `sq`
+110	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `sq`
+110	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `sq`
+111	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `sq`
+111	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `sq`
+112	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `sq`
+112	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `sq`
+113	not.wellformed	internal	t.c	11	5	internal check: well-formedness of the contract of `sq`
+113	postcondition.violated	internal	t.c	11	5	internal check: Silicon's own check of the postcondition of `sq`
+126	assert.failed	overflow	t.c	13	14	signed `int` subtraction may overflow
+127	assert.failed	null-dereference	t.c	13	18	dereferences `m`, which may be null
+128	assert.failed	lifetime	t.c	13	18	uses `m` after the object it points to may have ended
+129	assert.failed	out-of-bounds	t.c	13	18	reads `m[n - 1][j]`, whose first index may be outside the object `m` points into
+130	assert.failed	out-of-bounds	t.c	13	18	reads `m[n - 1][j]`, whose second index may be outside `m[n - 1]`
+131	assert.failed	permission	t.c	13	18	reads `m[n - 1][j]` without owning it: the object it points to may have ended
+132	assert.failed	uninitialized	t.c	13	18	`m[n - 1][j]` may be read here before it is given a value
+134	assert.failed[insufficient.permission]	permission	t.c	13	3	returns without the permission to read `m[0..n)` it borrowed	t.c:11:this is the postcondition
+135	assert.failed[insufficient.permission]	permission	t.c	13	3	returns without the permission to read `m[0..n)` it borrowed	t.c:11:this is the postcondition
+136	assert.failed	permission	t.c	13	3	returns without the permission to read `m[0..n)` it borrowed	t.c:11:this is the postcondition
+137	assert.failed	permission	t.c	13	3	returns without the permission to read `m[0..n)` it borrowed	t.c:11:this is the postcondition
+138	assert.failed	permission	t.c	13	3	returns without the permission to read `m[0..n)` it borrowed	t.c:11:this is the postcondition
+139	assert.failed	permission	t.c	13	3	returns without the permission to read `m[0..n)` it borrowed	t.c:11:this is the postcondition
+140	assert.failed	permission	t.c	13	3	returns without the permission to read `m[0..n)` it borrowed	t.c:11:this is the postcondition
+141	assert.failed	postcondition	t.c	13	3	the postcondition of `sq` may not hold	t.c:11:this is the postcondition
+143	assert.failed	missing-return	t.c	14	1	control may reach the end of `sq` without returning a value
+149	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr`
+150	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr`
+151	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr`
+152	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr`
+153	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr`
+154	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr`
+155	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `ptr`
+156	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `ptr`
+157	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `ptr`
+158	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `ptr`
+159	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `ptr`
+160	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `ptr`
+161	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `ptr`
+162	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `ptr`
+163	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `ptr`
+164	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `ptr`
+165	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `ptr`
+166	not.wellformed	internal	t.c	17	5	internal check: well-formedness of the contract of `ptr`
+167	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr`
+167	postcondition.violated	internal	t.c	16	12	internal check: Silicon's own check of the postcondition of `ptr`
+168	not.wellformed	internal	t.c	18	5	internal check: well-formedness of the contract of `ptr`
+168	postcondition.violated	internal	t.c	18	5	internal check: Silicon's own check of the postcondition of `ptr`
+169	not.wellformed	internal	t.c	18	5	internal check: well-formedness of the contract of `ptr`
+169	postcondition.violated	internal	t.c	18	5	internal check: Silicon's own check of the postcondition of `ptr`
+170	not.wellformed	internal	t.c	18	5	internal check: well-formedness of the contract of `ptr`
+170	postcondition.violated	internal	t.c	18	5	internal check: Silicon's own check of the postcondition of `ptr`
+171	not.wellformed	internal	t.c	18	5	internal check: well-formedness of the contract of `ptr`
+171	postcondition.violated	internal	t.c	18	5	internal check: Silicon's own check of the postcondition of `ptr`
+172	not.wellformed	internal	t.c	18	5	internal check: well-formedness of the contract of `ptr`
+172	postcondition.violated	internal	t.c	18	5	internal check: Silicon's own check of the postcondition of `ptr`
+173	not.wellformed	internal	t.c	18	5	internal check: well-formedness of the contract of `ptr`
+173	postcondition.violated	internal	t.c	18	5	internal check: Silicon's own check of the postcondition of `ptr`
+174	not.wellformed	internal	t.c	18	5	internal check: well-formedness of the contract of `ptr`
+174	postcondition.violated	internal	t.c	18	5	internal check: Silicon's own check of the postcondition of `ptr`
+175	not.wellformed	internal	t.c	18	5	internal check: well-formedness of the contract of `ptr`
+175	postcondition.violated	internal	t.c	18	5	internal check: Silicon's own check of the postcondition of `ptr`
+176	not.wellformed	internal	t.c	18	5	internal check: well-formedness of the contract of `ptr`
+176	postcondition.violated	internal	t.c	18	5	internal check: Silicon's own check of the postcondition of `ptr`
+177	not.wellformed	internal	t.c	18	5	internal check: well-formedness of the contract of `ptr`
+177	postcondition.violated	internal	t.c	18	5	internal check: Silicon's own check of the postcondition of `ptr`
+178	not.wellformed	internal	t.c	18	5	internal check: well-formedness of the contract of `ptr`
+178	postcondition.violated	internal	t.c	18	5	internal check: Silicon's own check of the postcondition of `ptr`
+189	assert.failed	null-dereference	t.c	20	14	dereferences `m`, which may be null
+190	assert.failed	lifetime	t.c	20	14	uses `m` after the object it points to may have ended
+191	assert.failed	out-of-bounds	t.c	20	14	reads `m[0][j]`, whose first index may be outside the object `m` points into
+192	assert.failed	out-of-bounds	t.c	20	14	reads `m[0][j]`, whose second index may be outside `m[0]`
+193	assert.failed	permission	t.c	20	14	reads `m[0][j]` without owning it: the object it points to may have ended
+194	assert.failed	uninitialized	t.c	20	14	`m[0][j]` may be read here before it is given a value
+196	assert.failed[insufficient.permission]	permission	t.c	20	3	returns without the permission to read `m[0..2)` it borrowed	t.c:18:this is the postcondition
+197	assert.failed[insufficient.permission]	permission	t.c	20	3	returns without the permission to read `m[0..2)` it borrowed	t.c:18:this is the postcondition
+198	assert.failed	permission	t.c	20	3	returns without the permission to read `m[0..2)` it borrowed	t.c:18:this is the postcondition
+199	assert.failed	permission	t.c	20	3	returns without the permission to read `m[0..2)` it borrowed	t.c:18:this is the postcondition
+200	assert.failed	permission	t.c	20	3	returns without the permission to read `m[0..2)` it borrowed	t.c:18:this is the postcondition
+201	assert.failed	permission	t.c	20	3	returns without the permission to read `m[0..2)` it borrowed	t.c:18:this is the postcondition
+202	assert.failed	permission	t.c	20	3	returns without the permission to read `m[0..2)` it borrowed	t.c:18:this is the postcondition
+203	assert.failed	postcondition	t.c	20	3	the postcondition of `ptr` may not hold	t.c:18:this is the postcondition
+205	assert.failed	missing-return	t.c	21	1	control may reach the end of `ptr` without returning a value
+211	not.wellformed	internal	t.c	26	5	internal check: well-formedness of the contract of `main`
+211	postcondition.violated	internal	t.c	26	5	internal check: Silicon's own check of the postcondition of `main`
+250	call.precondition	internal	t.c	26	5	internal check: Silicon's own check of the call of program_start
+253	call.precondition	internal	t.c	28	13	internal check: Silicon's own check of the allocation of `L`
+254	assert.failed	out-of-bounds	t.c	28	25	writes `L[0][0]`, whose first index may be outside `L`
+255	assert.failed	out-of-bounds	t.c	28	25	writes `L[0][0]`, whose second index may be outside `L[0]`
+257	assert.failed	permission	t.c	28	25	writes `L[0][0]` without owning it: a callee may have kept its object
+260	assert.failed	out-of-bounds	t.c	28	28	writes `L[0][1]`, whose first index may be outside `L`
+261	assert.failed	out-of-bounds	t.c	28	28	writes `L[0][1]`, whose second index may be outside `L[0]`
+263	assert.failed	permission	t.c	28	28	writes `L[0][1]` without owning it: a callee may have kept its object
+266	assert.failed	out-of-bounds	t.c	28	31	writes `L[0][2]`, whose first index may be outside `L`
+267	assert.failed	out-of-bounds	t.c	28	31	writes `L[0][2]`, whose second index may be outside `L[0]`
+269	assert.failed	permission	t.c	28	31	writes `L[0][2]` without owning it: a callee may have kept its object
+272	assert.failed	out-of-bounds	t.c	28	36	writes `L[1][0]`, whose first index may be outside `L`
+273	assert.failed	out-of-bounds	t.c	28	36	writes `L[1][0]`, whose second index may be outside `L[1]`
+275	assert.failed	permission	t.c	28	36	writes `L[1][0]` without owning it: a callee may have kept its object
+278	assert.failed	out-of-bounds	t.c	28	39	writes `L[1][1]`, whose first index may be outside `L`
+279	assert.failed	out-of-bounds	t.c	28	39	writes `L[1][1]`, whose second index may be outside `L[1]`
+281	assert.failed	permission	t.c	28	39	writes `L[1][1]` without owning it: a callee may have kept its object
+284	assert.failed	out-of-bounds	t.c	28	42	writes `L[1][2]`, whose first index may be outside `L`
+285	assert.failed	out-of-bounds	t.c	28	42	writes `L[1][2]`, whose second index may be outside `L[1]`
+287	assert.failed	permission	t.c	28	42	writes `L[1][2]` without owning it: a callee may have kept its object
+290	assert.failed[insufficient.permission]	internal	t.c	28	13	internal check: the values of the elements of the `const` object `L` are held whole where its initialization ends
+291	assert.failed[insufficient.permission]	internal	t.c	28	13	internal check: the flags of the elements of the `const` object `L` are held whole where its initialization ends
+292	call.precondition	internal	t.c	28	13	internal check: Silicon's own check of where the initialization of the `const` object `L` ends
+293	assert.failed	out-of-bounds	t.c	29	14	forms `&C[0]` beyond one past the end of `C`
+296	assert.failed	permission	t.c	29	13	calls `sq`, which needs to read `C[0..2)`, without the permission to read it
+297	assert.failed	permission	t.c	29	13	calls `sq`, which needs to read `C[0..2)`, without the permission to read it
+298	assert.failed	permission	t.c	29	13	calls `sq`, which needs to read `C[0..2)`, without the permission to read it
+300	assert.failed	permission	t.c	29	13	calls `sq`, which needs to read `C[0..2)`, without the permission to read it
+301	assert.failed	permission	t.c	29	13	calls `sq`, which needs to read `C[0..2)`, without the permission to read it
+302	assert.failed	permission	t.c	29	13	calls `sq`, which needs to read `C[0..2)`, without the permission to read it
+303	assert.failed[insufficient.permission]	permission	t.c	29	13	calls `sq`, which needs to read `C[0..2)`, without the permission to read it (every cell of every row)
+304	assert.failed[insufficient.permission]	permission	t.c	29	13	calls `sq`, which needs to read `C[0..2)`, without the permission to read it (every cell of every row)
+305	assert.failed	uninitialized	t.c	29	13	passes `C` to `sq`, whose parameter `m` needs every cell of every row of `m[0..n)` to have a value; it may not have one here
+306	assert.failed	permission	t.c	29	13	calls `sq`, which needs to read `C[0..2)`, without the permission to read it (every cell of every row)
+307	assert.failed	permission	t.c	29	13	calls `sq`, which needs to read `C[0..2)`, without the permission to read it
+308	assert.failed	precondition	t.c	29	13	the precondition of `sq` may not hold	t.c:10:this is the requirement of `sq`
+309	assert.failed	out-of-bounds	t.c	29	29	forms `&C[0]` beyond one past the end of `C`
+312	assert.failed	permission	t.c	29	28	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+313	assert.failed	permission	t.c	29	28	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+314	assert.failed	permission	t.c	29	28	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+316	assert.failed	permission	t.c	29	28	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+317	assert.failed	permission	t.c	29	28	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+318	assert.failed	permission	t.c	29	28	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+319	assert.failed[insufficient.permission]	permission	t.c	29	28	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it (every cell of every row)
+320	assert.failed[insufficient.permission]	permission	t.c	29	28	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it (every cell of every row)
+321	assert.failed	uninitialized	t.c	29	28	passes `C` to `ptr`, whose parameter `m` needs every cell of every row of `m[0..2)` to have a value; it may not have one here
+322	assert.failed	permission	t.c	29	28	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it (every cell of every row)
+323	assert.failed	permission	t.c	29	28	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+324	assert.failed	precondition	t.c	29	28	the precondition of `ptr` may not hold	t.c:17:this is the requirement of `ptr`
+325	call.precondition	internal	t.c	29	13	internal check: Silicon's own check of the precondition of `sq`
+326	call.precondition	internal	t.c	29	28	internal check: Silicon's own check of the precondition of `ptr`
+327	assert.failed	overflow	t.c	29	23	signed `int` addition may overflow
+329	assert.failed	out-of-bounds	t.c	30	14	forms `&L[0]` beyond one past the end of `L`
+332	assert.failed	permission	t.c	30	13	calls `sq`, which needs to read `L[0..2)`, without the permission to read it
+333	assert.failed	permission	t.c	30	13	calls `sq`, which needs to read `L[0..2)`, without the permission to read it
+334	assert.failed	permission	t.c	30	13	calls `sq`, which needs to read `L[0..2)`, without the permission to read it
+336	assert.failed	permission	t.c	30	13	calls `sq`, which needs to read `L[0..2)`, without the permission to read it
+337	assert.failed	permission	t.c	30	13	calls `sq`, which needs to read `L[0..2)`, without the permission to read it
+338	assert.failed	permission	t.c	30	13	calls `sq`, which needs to read `L[0..2)`, without the permission to read it
+339	assert.failed[insufficient.permission]	permission	t.c	30	13	calls `sq`, which needs to read `L[0..2)`, without the permission to read it (every cell of every row)
+340	assert.failed[insufficient.permission]	permission	t.c	30	13	calls `sq`, which needs to read `L[0..2)`, without the permission to read it (every cell of every row)
+341	assert.failed	uninitialized	t.c	30	13	passes `L` to `sq`, whose parameter `m` needs every cell of every row of `m[0..n)` to have a value; it may not have one here
+342	assert.failed	permission	t.c	30	13	calls `sq`, which needs to read `L[0..2)`, without the permission to read it (every cell of every row)
+343	assert.failed	permission	t.c	30	13	calls `sq`, which needs to read `L[0..2)`, without the permission to read it
+344	assert.failed	precondition	t.c	30	13	the precondition of `sq` may not hold	t.c:10:this is the requirement of `sq`
+345	assert.failed	out-of-bounds	t.c	30	29	forms `&L[0]` beyond one past the end of `L`
+348	assert.failed	permission	t.c	30	28	calls `ptr`, which needs to read `L[0..2)`, without the permission to read it
+349	assert.failed	permission	t.c	30	28	calls `ptr`, which needs to read `L[0..2)`, without the permission to read it
+350	assert.failed	permission	t.c	30	28	calls `ptr`, which needs to read `L[0..2)`, without the permission to read it
+352	assert.failed	permission	t.c	30	28	calls `ptr`, which needs to read `L[0..2)`, without the permission to read it
+353	assert.failed	permission	t.c	30	28	calls `ptr`, which needs to read `L[0..2)`, without the permission to read it
+354	assert.failed	permission	t.c	30	28	calls `ptr`, which needs to read `L[0..2)`, without the permission to read it
+355	assert.failed[insufficient.permission]	permission	t.c	30	28	calls `ptr`, which needs to read `L[0..2)`, without the permission to read it (every cell of every row)
+356	assert.failed[insufficient.permission]	permission	t.c	30	28	calls `ptr`, which needs to read `L[0..2)`, without the permission to read it (every cell of every row)
+357	assert.failed	uninitialized	t.c	30	28	passes `L` to `ptr`, whose parameter `m` needs every cell of every row of `m[0..2)` to have a value; it may not have one here
+358	assert.failed	permission	t.c	30	28	calls `ptr`, which needs to read `L[0..2)`, without the permission to read it (every cell of every row)
+359	assert.failed	permission	t.c	30	28	calls `ptr`, which needs to read `L[0..2)`, without the permission to read it
+360	assert.failed	precondition	t.c	30	28	the precondition of `ptr` may not hold	t.c:17:this is the requirement of `ptr`
+361	call.precondition	internal	t.c	30	13	internal check: Silicon's own check of the precondition of `sq`
+362	call.precondition	internal	t.c	30	28	internal check: Silicon's own check of the precondition of `ptr`
+363	assert.failed	overflow	t.c	30	23	signed `int` addition may overflow
+365	assert.failed	out-of-bounds	t.c	31	32	forms `&U[0]` beyond one past the end of `U`
+368	assert.failed	permission	t.c	31	13	calls `sq`, which needs to read `U[0..2)`, without the permission to read it
+369	assert.failed	permission	t.c	31	13	calls `sq`, which needs to read `U[0..2)`, without the permission to read it
+370	assert.failed	permission	t.c	31	13	calls `sq`, which needs to read `U[0..2)`, without the permission to read it
+372	assert.failed	permission	t.c	31	13	calls `sq`, which needs to read `U[0..2)`, without the permission to read it
+373	assert.failed	permission	t.c	31	13	calls `sq`, which needs to read `U[0..2)`, without the permission to read it
+374	assert.failed	permission	t.c	31	13	calls `sq`, which needs to read `U[0..2)`, without the permission to read it
+375	assert.failed[insufficient.permission]	permission	t.c	31	13	calls `sq`, which needs to read `U[0..2)`, without the permission to read it (every cell of every row)
+376	assert.failed[insufficient.permission]	permission	t.c	31	13	calls `sq`, which needs to read `U[0..2)`, without the permission to read it (every cell of every row)
+377	assert.failed	uninitialized	t.c	31	13	passes `U` to `sq`, whose parameter `m` needs every cell of every row of `m[0..n)` to have a value; it may not have one here
+378	assert.failed	permission	t.c	31	13	calls `sq`, which needs to read `U[0..2)`, without the permission to read it (every cell of every row)
+379	assert.failed	permission	t.c	31	13	calls `sq`, which needs to read `U[0..2)`, without the permission to read it
+380	assert.failed	precondition	t.c	31	13	the precondition of `sq` may not hold	t.c:10:this is the requirement of `sq`
+381	assert.failed	out-of-bounds	t.c	31	47	forms `&C[0]` beyond one past the end of `C`
+384	assert.failed	permission	t.c	31	46	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+385	assert.failed	permission	t.c	31	46	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+386	assert.failed	permission	t.c	31	46	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+388	assert.failed	permission	t.c	31	46	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+389	assert.failed	permission	t.c	31	46	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+390	assert.failed	permission	t.c	31	46	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+391	assert.failed[insufficient.permission]	permission	t.c	31	46	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it (every cell of every row)
+392	assert.failed[insufficient.permission]	permission	t.c	31	46	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it (every cell of every row)
+393	assert.failed	uninitialized	t.c	31	46	passes `C` to `ptr`, whose parameter `m` needs every cell of every row of `m[0..2)` to have a value; it may not have one here
+394	assert.failed	permission	t.c	31	46	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it (every cell of every row)
+395	assert.failed	permission	t.c	31	46	calls `ptr`, which needs to read `C[0..2)`, without the permission to read it
+396	assert.failed	precondition	t.c	31	46	the precondition of `ptr` may not hold	t.c:17:this is the requirement of `ptr`
+397	call.precondition	internal	t.c	31	13	internal check: Silicon's own check of the precondition of `sq`
+398	call.precondition	internal	t.c	31	46	internal check: Silicon's own check of the precondition of `ptr`
+399	assert.failed	overflow	t.c	31	41	signed `int` addition may overflow
+401	assert.failed	check	t.c	32	46	this `check` may not hold
+402	assert.failed	overflow	t.c	33	13	signed `int` subtraction may overflow
+403	assert.failed	overflow	t.c	33	23	signed `int` subtraction may overflow
+404	assert.failed	overflow	t.c	33	18	signed `int` addition may overflow
+405	assert.failed	overflow	t.c	33	34	signed `int` subtraction may overflow
+406	assert.failed	overflow	t.c	33	29	signed `int` addition may overflow
+408	assert.failed[insufficient.permission]	lifetime	t.c	33	3	the address of an element of `L` may still be in use when its lifetime ends
+409	assert.failed[insufficient.permission]	lifetime	t.c	33	3	the address of an element of `L` may still be in use when its lifetime ends
+410	assert.failed	internal	t.c	33	3	internal check: the elements of `L` are held at the const share where its lifetime ends
+411	assert.failed	lifetime	t.c	33	3	the address of `L` may still be in use when its lifetime ends
+416	assert.failed[insufficient.permission]	lifetime	t.c	34	1	the address of an element of `L` may still be in use when its lifetime ends
+417	assert.failed[insufficient.permission]	lifetime	t.c	34	1	the address of an element of `L` may still be in use when its lifetime ends
+418	assert.failed	internal	t.c	34	1	internal check: the elements of `L` are held at the const share where its lifetime ends
+419	assert.failed	lifetime	t.c	34	1	the address of `L` may still be in use when its lifetime ends
+423	assert.failed	missing-return	t.c	34	1	control may reach the end of `main` without returning a value
+429	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq (well-formedness)`
+430	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq (well-formedness)`
+431	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq (well-formedness)`
+432	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq (well-formedness)`
+433	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq (well-formedness)`
+434	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq (well-formedness)`
+435	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq (well-formedness)`
+436	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq (well-formedness)`
+437	not.wellformed	internal	t.c	9	12	internal check: well-formedness of the contract of `sq (well-formedness)`
+440	assert.failed	overflow	t.c	11	64	signed `int` subtraction may overflow
+441	assert.failed	permission	t.c	11	68	the contract of `sq` reads `m[n - 1][j]` without owning it
+446	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr (well-formedness)`
+447	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr (well-formedness)`
+448	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr (well-formedness)`
+449	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr (well-formedness)`
+450	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr (well-formedness)`
+451	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr (well-formedness)`
+452	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr (well-formedness)`
+453	not.wellformed	internal	t.c	16	12	internal check: well-formedness of the contract of `ptr (well-formedness)`
+456	assert.failed	permission	t.c	18	64	the contract of `ptr` reads `m[0][j]` without owning it

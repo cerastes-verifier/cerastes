@@ -1,0 +1,19 @@
+M4.5e3 session 1 tools (from the session before's, re-pointed at worktree m4.5e3, $S = build/m4.5e3/s1, refs
+refs/tmp/e3-*, slice cerastes-e3.slice; and the planning's internal/pending/m4.5e3/planning/tools/).
+
+memrun <cmd...>          every verifier run goes through it: slice cerastes-e3.slice (16 GB session, no swap), 10 GB a run (MEM_ONE); a whole runner MEM_ONE=16G
+watchdog.sh [seconds]    orphaned z3/Silicon of this worktree only; logs watchdog.log, memory.log
+mkwt.sh <dir> <rev> <name>        detached worktree $S/<dir> of <rev>, frozen binaries $S/frozen/<name> (README last)
+mklive.sh <dir> <rev> <name>      the same with a live build (nothing frozen)
+baseline.sh <name> <rev> <regen jobs> [verifier jobs=2]   mkwt, self-test files, regeneration, rejections and raw texts -> $S/<name>
+proof.sh <name> <checkout> <frozen name> <jobs>    the same over a checkout's tests with a frozen binary (REJ=0 leaves rejections out)
+proof-mg.sh, vlrej.py             the session before's merged-tree variants (their names, frozen/mg, g2b, are that session's: edit before use)
+snap.sh <name>           snapshot commit of the working tree on HEAD through a temporary index, ref refs/tmp/e3-<name> (edg-backend only)
+log.sh <text>            the orchestrator's state log
+static-stages.sh         check.sh's stages that need no Silicon and no self-test
+cmpreg.py a b  cmprej.sh <base> <new>  cmptexts.py a/rej-out b/rej-out  rejtexts.py <outdir> <bin-dir> [-j N]  bothsides.py
+boxcheck.sh              the JOINT full check with M4.5e1f on the box (their lane ~/cerastes-e1f/base and container e1f-check, 24 jobs, long tier); changing steps need E1F_IS_OURS=1
+boxcheck-alone.sh        this session's check in a lane of its own (~/cerastes-e3, e3-check); its `rest` step no longer matches check.sh
+gen.py <outdir> (not here: internal/pending/m4.5e3/planning/tools/), sil.sh <file.vpr>, errs.py <files>, vac.py <src> <out>   the planning's spike tools (S50); sil.sh goes through memrun at the caller
+flake.sh                 the lost test of question 1978 alone, three runs one after another (run from the root of a built tree, here or in the container)
+remove-auditor-k2.sh     for the owner: deletes the one scratch directory whose deletion was refused to an agent

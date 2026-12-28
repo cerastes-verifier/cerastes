@@ -1,0 +1,10 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 4 errors in 3.73s:
+  [0] Assert might fail. Assertion false might not hold. (c2_member_count_from_memory_vac.vpr@78.10--78.15)
+
+  [1] Assert might fail. Assertion false might not hold. (c2_member_count_from_memory_vac.vpr@110.10--110.15)
+
+  [2] Assert might fail. Assertion false might not hold. (c2_member_count_from_memory_vac.vpr@132.10--132.15)
+
+  [3] Assert might fail. Assertion false might not hold. (c2_member_count_from_memory_vac.vpr@146.10--146.15)
+

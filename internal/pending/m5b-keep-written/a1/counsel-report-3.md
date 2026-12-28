@@ -1,0 +1,37 @@
+# Counsel report 3 (Opus): the checkpoint before the close of half A
+**Proceed after the changes** (B1 to B3, then S1 to S8). Questions: 1 and 2 settled, 3a and 3 and 4 answered, none sent to the owner by me. 2014 not answered. P = W/internal/pending/m5b-keep-written/a1.
+
+**1. The two recordings.** No soundness content. **Settled: (a)**, to log as 2015: "Two old recordings of the fork's suites (`gnats-26294-fn-disp`, `gnats-27216`) change because M6, approved in the plan's §2, no longer shares constants written differently; taken, for the owner's review." I read both diffs: 26294 gains two constant entries and renumbers the rest; 27216 changes the echoed source line of a diagnostic. Final tip [lane, runs/six-fin/cmp.txt, commit 59dcfb6e98]: 6 and 5 differences, the base's own.
+Name a third: `GH-pp-events-attributes` gains a warning by 0039, not by the event (line 53; in cp 51, 53, 55). (c) would add a second sharing rule for a cosmetic gain.
+**2. The other configurations.** No soundness content. **Settled: (a)**, state it. The status draft says "four other" and leaves out `legacy`; it is five and their `_cp`, ten. The note for upstream is not written yet: put it in m5b.md beside `internal/notes/m5.md` 141 (the fork's `GH-*` tests have no 32-bit expectations either).
+**3a. M5 and C1 (e).** Fails closed, and true of the code: `forget_constant_origin` (il.c 6332) clears the top only; the deep form has one caller (exprutil.c 18208). Not complete: B1, S1, S2.
+
+## Blocking
+- **B1. C1 (e) judges one container, not all of them.** In `__builtin_choose_expr(c, (struct R){{8, 9}, 1}, (struct R){{10, 11}, 1})` only the outer list is cleared; the inner `{8, 9}` keeps "a literal" [inferred from il.c 6332]. A reader of `r.p.a` finds the member and "the container" both marked, and accepts the front end's choice. Write: "and **every container around it, out to the constant that the reader started from,** was judged". Add the nested form to the record's must-fail list and to the handoff's C1 (e) item.
+- **B2. The hole of 2013 is stated too narrowly** (handoff §5 and §8, status, bug 0044's impact): "over a bit-field". The pin drops the `_Generic` whenever an *enumerator* is selected, whatever the operand: `orch/f3/h2.c` (a type built with `sizeof(__FILE__)`) has the same IL (tw.md, second pass), and so have array bounds and bit-field widths, in C and C++ (record 0084, D). Say: any `_Generic` that selects an enumerator, where the compilers may see another type; confirmed by a run for a bit-field only. Tell the owner with 2014: his (a) or (b) rests on it.
+- **B3. T-V on the final tip is still open** (il-analyst-5). tv3.md and ti.md are of 5c4f87e028, without 0036 to 0039, 0045 and the last mark. `@SWEEP@` and `@FINALSWEEP@` must name both commits. No close before it is empty.
+
+## Should fix
+- **S1. Record 0084 elsewhere:** Table O's row "the elements of a list that the front end folded: 0 ... read alone: refused" is untrue of a picked list (its members hold 1); "Why sound" still says (e) "asks the container's own field"; M5's sentence should say M9 too.
+- **S2. The fork's own text has the old error:** ext_intf.rst 6089 says that the elements of an aggregate that such a construct copies have nothing recorded. That misleads in the unsound direction. Text only: a commit before half B's pin, named in the handoff; the tip need not move now.
+- **S3. Untrue in 0084's "As built", tv-final.txt and the status:** the 17,344 runs do not include the 62 wrong programs (tv.list has none; they were a pass of their own on kw-snap-3, il-analyst-3/wrong.tsv).
+- **S4. 0084 "As built" on 0045** says it restores "the macro's position"; it restores the definition too, which is 2014.
+- **S5. "Each bug branch: its suite equals upstream's" is not shown for 0035.** Its last `changes` run is of 8a9b3c6d0b; fe443d74f1 changed `src/il.c` after it and was run only inside F. Run `changes` and `regressions` on the branch (the plan's budget has it; the lane was idle at 02:32) or say so.
+- **S6. `internal/notes/m8.md` 1037 is out of date:** the string of a literal operator template is marked at the final tip.
+- **S7. Evidence that the cleanup would delete:** `runs/six-fin/cmp.txt` and `commit.txt` are only in the lane, the base's only under `build/`. Copy both to P, and `edg-backend-A2/tc-diff.txt`, `tc-writes-diff.txt`: m5b.md calls P's lists "today's fork", but they are the pin's; the difference was made at 789b19d6a7, before the last amend.
+- **S8. An `expect:` candidate that nobody lists:** `tests/scalar/negative/attr_dropped_using_enum_linkage.cpp`. 0039 makes Clang mode warn at an attribute before `using enum` at namespace scope; cerastes runs in that mode (`verify_main.cpp` 513), and the test expects no warning at L20 or L22 [inferred]. il-analyst-5 should compare the front end's messages on it, pin against tip, for `@FLIPS@`.
+
+## Acceptance of half A, word by word
+Tables: there (but S7). T-V empty: on 5c4f87e028, final tip open (B3). T-W: every row has a rule, by reading; rows 21 to 23 without 0036. 0084 filed after the advisor's read: yes, 365e4e492e; what came later (C3's template arguments, C6, D, M6's strings, C1 (e)) no Fable call has read, so say it and point Audit E there. Commits with tests and recordings: yes. Suites: yes, but S5. Audits M (with M2, M3), X, P: passed. Bug files and branches: seven, each one commit on 6c9d69db9f; no trailer.
+2014: bug file 0045, its README row, questions.md, handoff §5 and §8 and the status state it rightly. One change: §5's "a warning is printed" holds for the program shown; do not promise it for a redefinition in a system header. Nothing on disk shows the runs of 2014 or that clang is silent after a push; the state log is the only trace.
+
+## 4. What half B needs and the handoff lacks
+- **Order of the reader:** `is_enumerator(c)` is asked before a constant's expression is read (encode.cpp 51333, about 18349), so C1 (a) must come first or it rests on 0044 alone (tw.md, end).
+- **Must-fail tests after 0036:** at the tip the front end no longer gives the pin's value in 30 of the 33 programs accepted today (il-analyst-5/fev.tip.txt, unfinished). Such a test bites only by its category `unsupported_expression`; a contract with the old value fails by itself and would hide a missing refusal. Write the contract with the new value.
+- **Marks on aggregates that no list was written for** (Audit M, N4, N5; ext_intf.rst 6057): a member of class type left out, whose class has default member initializers, and one that a class cast hands on. M1 does not say it. Safe while each member meets C1.
+- **An internal error with no home** (Audit P, N4): "assoc_source_line_modif: bad address" on malformed pragma operators, at the pin too; fails closed; a line in m8.md.
+- M3's N1: "written at" can be wrong after `#undef F` and a pop inside F's own arguments; C5 refuses by the chain, so the chain's test must stay.
+
+**Checked:** the plan §3 to §7, 0084 whole with its diff, the drafts, the reports of M, M2, M3, X, P, A to A4, il-analyst-4, test-mutator-A3 and A4; F's log, branches and recordings; the lane's logs (read over ssh). No file under src, tests, scripts, doc or include differs from bb6ded467d. **From the brief, unverified:** the runs of 2011, 2013 and 2014, and what gcc and clang print.
+**Needs:** il-analyst-5's report; S5's run or its sentence; S8's comparison.
+**Cleanup still to do:** `kw-snap-1` to `-4` in the EDG clone, the lane (after S7).

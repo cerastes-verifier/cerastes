@@ -1,0 +1,131 @@
+30	not.wellformed	internal	least/guarded.c	4	5	internal check: well-formedness of the contract of `peek_g`
+31	not.wellformed	internal	least/guarded.c	4	5	internal check: well-formedness of the contract of `peek_g`
+32	not.wellformed	internal	least/guarded.c	4	5	internal check: well-formedness of the contract of `peek_g`
+33	not.wellformed	internal	least/guarded.c	5	5	internal check: well-formedness of the contract of `peek_g`
+34	not.wellformed	internal	least/guarded.c	5	5	internal check: well-formedness of the contract of `peek_g`
+35	not.wellformed	internal	least/guarded.c	5	5	internal check: well-formedness of the contract of `peek_g`
+36	not.wellformed	internal	least/guarded.c	5	5	internal check: well-formedness of the contract of `peek_g`
+37	not.wellformed	internal	least/guarded.c	5	5	internal check: well-formedness of the contract of `peek_g`
+38	not.wellformed	internal	least/guarded.c	5	5	internal check: well-formedness of the contract of `peek_g`
+39	not.wellformed	internal	least/guarded.c	5	5	internal check: well-formedness of the contract of `peek_g`
+40	not.wellformed	internal	least/guarded.c	5	5	internal check: well-formedness of the contract of `peek_g`
+41	not.wellformed	internal	least/guarded.c	5	5	internal check: well-formedness of the contract of `peek_g`
+42	not.wellformed	internal	least/guarded.c	4	5	internal check: well-formedness of the contract of `peek_g`
+42	postcondition.violated	internal	least/guarded.c	4	5	internal check: Silicon's own check of the postcondition of `peek_g`
+43	not.wellformed	internal	least/guarded.c	6	5	internal check: well-formedness of the contract of `peek_g`
+43	postcondition.violated	internal	least/guarded.c	6	5	internal check: Silicon's own check of the postcondition of `peek_g`
+44	not.wellformed	internal	least/guarded.c	6	5	internal check: well-formedness of the contract of `peek_g`
+44	postcondition.violated	internal	least/guarded.c	6	5	internal check: Silicon's own check of the postcondition of `peek_g`
+45	not.wellformed	internal	least/guarded.c	6	5	internal check: well-formedness of the contract of `peek_g`
+45	postcondition.violated	internal	least/guarded.c	6	5	internal check: Silicon's own check of the postcondition of `peek_g`
+46	not.wellformed	internal	least/guarded.c	6	5	internal check: well-formedness of the contract of `peek_g`
+46	postcondition.violated	internal	least/guarded.c	6	5	internal check: Silicon's own check of the postcondition of `peek_g`
+47	not.wellformed	internal	least/guarded.c	6	5	internal check: well-formedness of the contract of `peek_g`
+47	postcondition.violated	internal	least/guarded.c	6	5	internal check: Silicon's own check of the postcondition of `peek_g`
+48	not.wellformed	internal	least/guarded.c	6	5	internal check: well-formedness of the contract of `peek_g`
+48	postcondition.violated	internal	least/guarded.c	6	5	internal check: Silicon's own check of the postcondition of `peek_g`
+49	not.wellformed	internal	least/guarded.c	6	5	internal check: well-formedness of the contract of `peek_g`
+49	postcondition.violated	internal	least/guarded.c	6	5	internal check: Silicon's own check of the postcondition of `peek_g`
+50	not.wellformed	internal	least/guarded.c	6	5	internal check: well-formedness of the contract of `peek_g`
+50	postcondition.violated	internal	least/guarded.c	6	5	internal check: Silicon's own check of the postcondition of `peek_g`
+51	not.wellformed	internal	least/guarded.c	6	5	internal check: well-formedness of the contract of `peek_g`
+51	postcondition.violated	internal	least/guarded.c	6	5	internal check: Silicon's own check of the postcondition of `peek_g`
+59	assert.failed	null-dereference	least/guarded.c	9	13	dereferences `p`, which may be null
+60	assert.failed	lifetime	least/guarded.c	9	13	uses `p` after the object it points to may have ended
+61	assert.failed	out-of-bounds	least/guarded.c	9	13	reads `p[0]` outside the object `p` points into
+62	assert.failed	permission	least/guarded.c	9	13	reads `p[0]` without owning it: the object it points to may have ended
+63	assert.failed	uninitialized	least/guarded.c	9	13	`p[0]` may be read here before it is given a value
+66	assert.failed[insufficient.permission]	permission	least/guarded.c	9	5	returns without the permission to read `p[0..n)` it borrowed	least/guarded.c:6:this is the postcondition
+67	assert.failed[insufficient.permission]	permission	least/guarded.c	9	5	returns without the permission to read `p[0..n)` it borrowed	least/guarded.c:6:this is the postcondition
+69	assert.failed	permission	least/guarded.c	9	5	returns without the permission to read `p[0..n)` it borrowed	least/guarded.c:6:this is the postcondition
+70	assert.failed	permission	least/guarded.c	9	5	returns without the permission to read `p[0..n)` it borrowed	least/guarded.c:6:this is the postcondition
+71	assert.failed	permission	least/guarded.c	9	5	returns without the permission to read `p[0..n)` it borrowed	least/guarded.c:6:this is the postcondition
+72	assert.failed	permission	least/guarded.c	9	5	returns without the permission to read `p[0..n)` it borrowed	least/guarded.c:6:this is the postcondition
+77	assert.failed[insufficient.permission]	permission	least/guarded.c	11	3	returns without the permission to read `p[0..n)` it borrowed	least/guarded.c:6:this is the postcondition
+78	assert.failed[insufficient.permission]	permission	least/guarded.c	11	3	returns without the permission to read `p[0..n)` it borrowed	least/guarded.c:6:this is the postcondition
+80	assert.failed	permission	least/guarded.c	11	3	returns without the permission to read `p[0..n)` it borrowed	least/guarded.c:6:this is the postcondition
+81	assert.failed	permission	least/guarded.c	11	3	returns without the permission to read `p[0..n)` it borrowed	least/guarded.c:6:this is the postcondition
+82	assert.failed	permission	least/guarded.c	11	3	returns without the permission to read `p[0..n)` it borrowed	least/guarded.c:6:this is the postcondition
+83	assert.failed	permission	least/guarded.c	11	3	returns without the permission to read `p[0..n)` it borrowed	least/guarded.c:6:this is the postcondition
+85	assert.failed	missing-return	least/guarded.c	12	1	control may reach the end of `peek_g` without returning a value
+91	not.wellformed	internal	least/guarded.c	14	6	internal check: well-formedness of the contract of `keep_slot`
+92	not.wellformed	internal	least/guarded.c	14	6	internal check: well-formedness of the contract of `keep_slot`
+93	not.wellformed	internal	least/guarded.c	15	5	internal check: well-formedness of the contract of `keep_slot`
+94	not.wellformed	internal	least/guarded.c	14	6	internal check: well-formedness of the contract of `keep_slot`
+94	postcondition.violated	internal	least/guarded.c	14	6	internal check: Silicon's own check of the postcondition of `keep_slot`
+95	not.wellformed	internal	least/guarded.c	16	5	internal check: well-formedness of the contract of `keep_slot`
+95	postcondition.violated	internal	least/guarded.c	16	5	internal check: Silicon's own check of the postcondition of `keep_slot`
+100	assert.failed	lifetime	least/guarded.c	18	9	uses `x` after the object it points to may have ended
+103	assert.failed	permission	least/guarded.c	19	1	returns `x` pointing to an object without holding its liveness	least/guarded.c:16:this is the postcondition
+105	assert.failed	internal	least/guarded.c	19	1	internal check: WF of a pointer parameter
+106	assert.failed	permission	least/guarded.c	19	1	returns without `x` pointing to a live object, which its contract promises	least/guarded.c:16:this is the postcondition
+112	not.wellformed	internal	least/guarded.c	21	6	internal check: well-formedness of the contract of `f`
+113	not.wellformed	internal	least/guarded.c	21	6	internal check: well-formedness of the contract of `f`
+114	not.wellformed	internal	least/guarded.c	21	6	internal check: well-formedness of the contract of `f`
+115	not.wellformed	internal	least/guarded.c	22	5	internal check: well-formedness of the contract of `f`
+116	not.wellformed	internal	least/guarded.c	22	5	internal check: well-formedness of the contract of `f`
+117	not.wellformed	internal	least/guarded.c	22	5	internal check: well-formedness of the contract of `f`
+118	not.wellformed	internal	least/guarded.c	22	5	internal check: well-formedness of the contract of `f`
+119	not.wellformed	internal	least/guarded.c	22	5	internal check: well-formedness of the contract of `f`
+120	not.wellformed	internal	least/guarded.c	22	5	internal check: well-formedness of the contract of `f`
+121	not.wellformed	internal	least/guarded.c	22	5	internal check: well-formedness of the contract of `f`
+122	not.wellformed	internal	least/guarded.c	22	5	internal check: well-formedness of the contract of `f`
+123	not.wellformed	internal	least/guarded.c	22	5	internal check: well-formedness of the contract of `f`
+124	not.wellformed	internal	least/guarded.c	22	5	internal check: well-formedness of the contract of `f`
+137	assert.failed	null-dereference	least/guarded.c	24	15	forms `&p[1]`, but `p` may be null
+138	assert.failed	lifetime	least/guarded.c	24	15	uses `p` after the object it points to may have ended
+139	assert.failed	out-of-bounds	least/guarded.c	24	15	forms `&p[1]` beyond one past the end of the object `p` points into
+140	assert.failed	permission	least/guarded.c	24	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+141	assert.failed	permission	least/guarded.c	24	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+142	assert.failed	permission	least/guarded.c	24	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+143	assert.failed	permission	least/guarded.c	24	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+144	assert.failed	permission	least/guarded.c	24	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+145	assert.failed	uninitialized	least/guarded.c	24	12	passes `&p[1]` to `keep_slot`, whose parameter `x` needs `*x` to have a value; it may not have one here
+146	assert.failed	permission	least/guarded.c	24	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+147	assert.failed	permission	least/guarded.c	24	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+148	assert.failed	permission	least/guarded.c	24	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+149	assert.failed	permission	least/guarded.c	24	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+150	assert.failed	permission	least/guarded.c	24	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+151	assert.failed	permission	least/guarded.c	24	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+152	assert.failed	permission	least/guarded.c	24	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+153	assert.failed	lifetime	least/guarded.c	24	15	uses `&p[1]` after the object it points to may have ended
+154	call.precondition	internal	least/guarded.c	24	12	internal check: Silicon's own check of the precondition of `keep_slot`
+157	assert.failed	null-dereference	least/guarded.c	25	15	forms `&p[1]`, but `p` may be null
+158	assert.failed	lifetime	least/guarded.c	25	15	uses `p` after the object it points to may have ended
+159	assert.failed	out-of-bounds	least/guarded.c	25	15	forms `&p[1]` beyond one past the end of the object `p` points into
+160	assert.failed	permission	least/guarded.c	25	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+161	assert.failed	permission	least/guarded.c	25	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+162	assert.failed	permission	least/guarded.c	25	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+163	assert.failed	permission	least/guarded.c	25	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+164	assert.failed	permission	least/guarded.c	25	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+165	assert.failed	uninitialized	least/guarded.c	25	12	passes `&p[1]` to `keep_slot`, whose parameter `x` needs `*x` to have a value; it may not have one here
+166	assert.failed	permission	least/guarded.c	25	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+167	assert.failed	permission	least/guarded.c	25	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+168	assert.failed	permission	least/guarded.c	25	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+169	assert.failed	permission	least/guarded.c	25	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+170	assert.failed	permission	least/guarded.c	25	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+171	assert.failed	permission	least/guarded.c	25	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+172	assert.failed	permission	least/guarded.c	25	12	calls `keep_slot`, which needs to read `p[1]`, without the permission to read it
+173	assert.failed	lifetime	least/guarded.c	25	15	uses `&p[1]` after the object it points to may have ended
+174	call.precondition	internal	least/guarded.c	25	12	internal check: Silicon's own check of the precondition of `keep_slot`
+179	assert.failed	permission	least/guarded.c	26	9	calls `peek_g`, which needs to read `p[0..n)`, without the permission to read it
+180	assert.failed	permission	least/guarded.c	26	9	calls `peek_g`, which needs to read `p[0..n)`, without the permission to read it
+181	assert.failed	permission	least/guarded.c	26	9	calls `peek_g`, which needs to read `p[0..n)`, without the permission to read it
+189	assert.failed	permission	least/guarded.c	26	9	calls `peek_g`, which needs to read `p[0..n)`, without the permission to read it
+190	assert.failed	permission	least/guarded.c	26	9	calls `peek_g`, which needs to read `p[0..n)`, without the permission to read it
+192	assert.failed[insufficient.permission]	permission	least/guarded.c	26	9	calls `peek_g`, which needs to read `p[0..n)`, without the permission to read it
+193	assert.failed[insufficient.permission]	permission	least/guarded.c	26	9	calls `peek_g`, which needs to read `p[0..n)`, without the permission to read it
+195	assert.failed	uninitialized	least/guarded.c	26	9	passes `p` to `peek_g`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+196	assert.failed	permission	least/guarded.c	26	9	calls `peek_g`, which needs to read `p[0..n)`, without the permission to read it
+197	assert.failed	permission	least/guarded.c	26	9	calls `peek_g`, which needs to read `p[0..n)`, without the permission to read it
+198	assert.failed	lifetime	least/guarded.c	26	10	uses `p` after the object it points to may have ended
+199	call.precondition	internal	least/guarded.c	26	9	internal check: Silicon's own check of the precondition of `peek_g`
+205	not.wellformed	internal	least/guarded.c	4	5	internal check: well-formedness of the contract of `peek_g (well-formedness)`
+206	not.wellformed	internal	least/guarded.c	4	5	internal check: well-formedness of the contract of `peek_g (well-formedness)`
+207	not.wellformed	internal	least/guarded.c	4	5	internal check: well-formedness of the contract of `peek_g (well-formedness)`
+208	not.wellformed	internal	least/guarded.c	4	5	internal check: well-formedness of the contract of `peek_g (well-formedness)`
+216	not.wellformed	internal	least/guarded.c	14	6	internal check: well-formedness of the contract of `keep_slot (well-formedness)`
+217	not.wellformed	internal	least/guarded.c	14	6	internal check: well-formedness of the contract of `keep_slot (well-formedness)`
+225	not.wellformed	internal	least/guarded.c	21	6	internal check: well-formedness of the contract of `f (well-formedness)`
+226	not.wellformed	internal	least/guarded.c	21	6	internal check: well-formedness of the contract of `f (well-formedness)`
+227	not.wellformed	internal	least/guarded.c	21	6	internal check: well-formedness of the contract of `f (well-formedness)`

@@ -1,0 +1,6 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 2 errors in 6.35s:
+  [0] Assert might fail. Assertion false might not hold. (loop_after_keep.smoke.vpr@136.12--136.17)
+
+  [1] Assert might fail. Assertion false might not hold. (loop_after_keep.smoke.vpr@142.10--142.15)
+

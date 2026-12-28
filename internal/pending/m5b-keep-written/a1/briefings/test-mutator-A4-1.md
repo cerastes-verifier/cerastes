@@ -1,0 +1,10 @@
+# test-mutator-A4 (fresh instance), part 6: the recordings of the fork's final tip that nobody has read
+
+Read: `S/briefings/common.md`; record `W/internal/decisions/0084-*.md` (M1 to M9, D, Tables O and C, the event in C5); `S/test-mutator-A3-report-1.md` (what was read already: the recordings of 789b19d6a7) and `S/briefings/test-mutator-A3-1.md` (how); `S/edg-backend-A4-state.md`. F = `/home/matt/Documents/cerastes/cerastes/.claude/worktrees/keep-written-fork`, final tip **59dcfb6e98**. You change nothing in F: a wrong expectation is reported.
+Read line by line, against the test's own source:
+1. `git -C F diff 789b19d6a7 a8fafbf1ee -- tests` : the recordings that changed or came after the first reading (`GH-constant-origin-{generic,literal-operator,sinks,sinks-c}`, and changes in the older ones). **An `origin: cno_literal` on a constant whose text is more than one token (beyond parentheses, braces, joined strings), a `cno_empty_initializer` whose text writes a value, a `cno_enumerator` whose text is not that enumerator's name is a stop: report it at once.**
+2. `git -C F show 8f77e97627 -- tests` : the event's recordings `GH-pp-events*`: each position (`lparen`, `operand`, `operand end`, `rparen`) names the right column of the right line, in every configuration recorded; the chain's order and members.
+3. `GH-enumerator-kept-expression*` (merge 65975fd99e), `GH-using-enum-attribute-registered` and `GH-pp-events-attributes` (merge 3f2897e5ce: one more warning at line 53 expected, nothing else), `GH-pop-macro-restore` and `GH-pp-events-pop-macro-c` (merge 59dcfb6e98).
+4. The ten 74-line recordings `SemaCXX/.constexpr-string.rto/default.N.1.txt` that 0036's merge 6c15c3f392 deletes: what they said and that the test now has no message because its assertions hold (the test's source).
+5. For three regexes of your choice in the tests of 1 to 3: would the test fail with a wrong value (on the recording's text)?
+Report `S/test-mutator-A4-report-1.md`, at most 25 lines back. 60 minutes.

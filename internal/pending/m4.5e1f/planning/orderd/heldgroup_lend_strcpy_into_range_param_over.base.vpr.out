@@ -1,0 +1,8 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 3 errors in 12.58s:
+  [0] Assert might fail. Assertion offset_of(t__3) + t__4 <= len(block_of(t__3)) might not hold. (heldgroup_lend_strcpy_into_range_param_over.base.vpr@263.10--263.240)
+
+  [1] Assert might fail. Assertion !(block_of(t__1) == block_of(t__3) && 0 < t__2 && 0 < t__4 && offset_of(t__1) < offset_of(t__3) + t__4 && offset_of(t__3) < offset_of(t__1) + t__2) might not hold. (heldgroup_lend_strcpy_into_range_param_over.base.vpr@265.10--265.177)
+
+  [2] Assert might fail. There might be insufficient permission to access loc(block_of(t__3), k).v_schar (heldgroup_lend_strcpy_into_range_param_over.base.vpr@277.10--277.152)
+

@@ -5706,30 +5706,97 @@ private:
         return t.is_bool() || t.is_int() || t.is_ptr();
     }
 
-    // The shapes whose every cell the lowering gives up: a scalar, a one-dimensional array of scalars, a structure of such leaves.  A structure with an `owning` or `ref_to_uninit`
-    // member at any depth is none of them: its leaf has an owner's ghost or a marker's closure that no freeze rule covers (record 0078 item 3 keeps such a `const` structure refused).
-    static bool frozen_type(const Type& t)
+    // The shapes whose every cell the lowering gives up (record 0078 items 2 and 7): a scalar; a one-dimensional array of scalars, of rows of scalars or of element structures; a structure of scalar
+    // members and of such arrays.  An element structure has scalar members and one-dimensional arrays of scalars without pointers to functions.  A structure with an `owning` or `ref_to_uninit`
+    // member at any depth is none of them: its leaf has an owner's ghost or a marker's closure that no freeze rule covers (record 0078 item 3 keeps such a `const` structure refused).  Empty when `t`
+    // is such a shape, else what the message says about it
+    static std::string frozen_type_problem(const Type& t)
     {
+        const std::string other {"has a type whose const share is not given up"};
         if (frozen_scalar_type(t))
         {
-            return true;
+            return {};
         }
         if (t.is_array())
         {
-            return t.element != nullptr && t.count != 0U && frozen_scalar_type(*t.element);
+            return t.element != nullptr && t.count != 0U ? frozen_element_problem(*t.element) : other;
         }
         if (!t.is_struct() || t.struct_type == nullptr)
         {
-            return false;
+            return other;
         }
         for (const StructLeaf& leaf : struct_object_leaves(*t.struct_type))
         {
-            if (leaf.owning || leaf.ref_to_uninit || !frozen_scalar_type(leaf.array ? leaf.element : leaf.type))
+            if (leaf.owning || leaf.ref_to_uninit)
             {
-                return false;
+                return other;
+            }
+            if (!leaf.array)
+            {
+                if (!frozen_scalar_type(leaf.type))
+                {
+                    return other;
+                }
+                continue;
+            }
+            // a matrix member of pointers to functions is an array member of them (record 0078 item 7)
+            if (leaf.element.is_array() && leaf.element.element != nullptr && fn_int(*leaf.element.element))
+            {
+                return other;
+            }
+            if (std::string why {frozen_element_problem(leaf.element)}; !why.empty())
+            {
+                return why;
             }
         }
-        return true;
+        return {};
+    }
+
+    // the element of a frozen array: a scalar, a row of scalars or an element structure
+    static std::string frozen_element_problem(const Type& e)
+    {
+        const std::string other {"has a type whose const share is not given up"};
+        const std::string deep {"is an array of three or more dimensions (record 0078 item 7: M8)"};
+        if (frozen_scalar_type(e))
+        {
+            return {};
+        }
+        if (e.is_array())
+        {
+            if (e.element != nullptr && e.element->is_array())
+            {
+                return deep;
+            }
+            return e.element != nullptr && e.count != 0U && frozen_scalar_type(*e.element) ? std::string {} : other;
+        }
+        if (!e.is_struct() || e.struct_type == nullptr || struct_object_leaves(*e.struct_type).empty())
+        {
+            return other;
+        }
+        for (const StructLeaf& leaf : struct_object_leaves(*e.struct_type))
+        {
+            if (leaf.owning || leaf.ref_to_uninit)
+            {
+                return other;
+            }
+            if (!leaf.array)
+            {
+                if (!frozen_scalar_type(leaf.type))
+                {
+                    return other;
+                }
+                continue;
+            }
+            if (leaf.element.is_array())
+            {
+                return "is an array of structures with a matrix member (record 0078 item 7: M8)";
+            }
+            if (leaf.aggregate_element || !frozen_scalar_type(leaf.element) || fn_int(leaf.element))
+            {
+                return other;
+            }
+        }
+        return {};
     }
 
     // Whether a node of `e` is `v` by name: a read, its address or a write of it.
@@ -5851,10 +5918,9 @@ private:
             {
                 err(v.loc, "internal: the frozen local '" + v.name + "' is a ghost or a compound literal" + item);
             }
-            if (!frozen_type(v.type))
+            if (const std::string why {frozen_type_problem(v.type)}; !why.empty())
             {
-                err(v.loc,
-                    "internal: the frozen local '" + v.name + "' has a type whose const share is not given up" + item);
+                err(v.loc, "internal: the frozen local '" + v.name + "' " + why + item);
             }
         }
         std::map<const Var*, FreezePlace> declared;
@@ -6028,6 +6094,7 @@ private:
         read_places_.clear();
         member_steps_.clear();
         contract_struct_elem_ok_.clear();
+        forall_member_steps_.clear();
         loop_struct_elem_ok_.clear();
         struct_pos_.clear();
         field_base_.clear();
@@ -6387,6 +6454,7 @@ private:
                         (p.kind == GotoProblem::Kind::skips_declaration ? " (past '" + p.variable + "')" : "") +
                         " (decision 0015 item 2)");
             }
+            written_fold_ = holds_written_fold(f.body);
             stmt(*f.body);
             give_back_rules(f);
             address_argument_rules();
@@ -7528,14 +7596,20 @@ private:
         }
         if (e->kind == Expr::Kind::Deref && fq != nullptr)
         {
-            const Expr* base {e->a != nullptr && e->a->kind == Expr::Kind::ElemAddr ? e->a->a : e->a};
+            // record 0082 item 4 (question 1963): a read with member steps (`p[i].x`, `p->x`) is marked by the argument's root, an offset argument included; a read without
+            // them keeps its path, a bare parameter as the argument
+            std::vector<int> member_path;
+            const Expr* const at {member_root(e->a, &member_path)};
+            const Expr* base {at != nullptr && at->kind == Expr::Kind::ElemAddr ? at->a : at};
             if (base != nullptr && base->kind == Expr::Kind::ForallArg && base->arg_index >= 0 &&
-                static_cast<size_t>(base->arg_index) < fq->args.size() &&
-                fq->args[static_cast<size_t>(base->arg_index)] != nullptr &&
-                fq->args[static_cast<size_t>(base->arg_index)]->kind == Expr::Kind::Formal &&
-                fq->args[static_cast<size_t>(base->arg_index)]->index == k)
+                static_cast<size_t>(base->arg_index) < fq->args.size())
             {
-                out.push_back({e, in_old});
+                const Expr* const arg {fq->args[static_cast<size_t>(base->arg_index)]};
+                const Expr* const root {member_path.empty() ? arg : forall_arg_root(arg)};
+                if (root != nullptr && root->kind == Expr::Kind::Formal && root->index == k)
+                {
+                    out.push_back({e, in_old});
+                }
             }
         }
         else if (e->kind == Expr::Kind::Deref)
@@ -7948,32 +8022,6 @@ private:
         }
         return false;
     }
-    static bool mentions_bound(const Expr* e, int id)
-    {
-        if (e == nullptr)
-        {
-            return false;
-        }
-        if (e->kind == Expr::Kind::Bound && e->bound_id == id)
-        {
-            return true;
-        }
-        for (const Expr* x : {e->a, e->b, e->c})
-        {
-            if (mentions_bound(x, id))
-            {
-                return true;
-            }
-        }
-        for (const Expr* x : e->args)
-        {
-            if (mentions_bound(x, id))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
     static bool mentions_old(const Expr* e)
     {
         if (e == nullptr)
@@ -8061,29 +8109,6 @@ private:
                 return;
         }
     }
-    // `i`, `i + c`, `i - c` of the quantifier `id` (item 6): the constant c of the form, or false.
-    static bool forall_index_form(const Expr* idx, int id, long long* c)
-    {
-        const auto is_bound = [&](const Expr* x)
-        {
-            return x != nullptr && x->kind == Expr::Kind::Bound && x->bound_id == id;
-        };
-        if (is_bound(idx))
-        {
-            *c = 0;
-            return true;
-        }
-        if (idx != nullptr && idx->kind == Expr::Kind::Binary &&
-            (idx->bop == BinaryOp::Add || idx->bop == BinaryOp::Sub) && is_bound(idx->a) && idx->b != nullptr &&
-            idx->b->kind == Expr::Kind::Const && idx->b->type.is_int() && dec::valid(idx->b->value) &&
-            idx->b->value.size() < 17U)
-        {
-            const long long v {std::stoll(idx->b->value)};
-            *c = idx->bop == BinaryOp::Add ? v : -v;
-            return true;
-        }
-        return false;
-    }
     // A `T *` parameter given the decay of a named array of `T`: the argument `AddrOf(a)` has type `Ptr(Array(T, N))` (record 0061 item 3, Part C).
     static bool array_decay_of(const Type& param, const Expr& arg)
     {
@@ -8130,11 +8155,11 @@ private:
                    : x;
     }
     // Record 0065 item 10's rule on a quantifier body whose pointer argument is at an offset (`p + c`, `&p[c]`): a read of the argument that the bound variable does not index
-    // (`*a`, `a[0]`) is refused.  `addr` is the address the read dereferences; the rule of a written quantifier (`forall_shape`).  A callee's quantified clause at
-    // a `pure` application is not walked: an application at an offset of a function whose contract holds one is refused whole (`apply`, question 543).
-    static bool read_not_indexed_by_bound(const Expr* addr, int bound_id)
+    // (`*a`, `a[0]`) is refused.  `read` is the matcher's answer for the read (`bound_read`); the rule of a written quantifier (`forall_shape`).  A callee's quantified
+    // clause at a `pure` application is not walked: an application at an offset of a function whose contract holds one is refused whole (`apply`, question 543).
+    static bool read_not_indexed_by_bound(const BoundRead& read)
     {
-        return !(addr->kind == Expr::Kind::ElemAddr && mentions_bound(addr->b, bound_id));
+        return read.kind == BoundRead::Kind::Unindexed;
     }
     // Whether a node of an argument reads a cell by name (an address-taken local's value is a read of memory: an argument reads none, question 248).
     static bool reads_cell(const Expr* e)
@@ -8162,6 +8187,89 @@ private:
             }
         }
         return false;
+    }
+    // Record 0082 items 1 and 2: whether `e`, a `Deref` under a quantifier's binder that is no `p[e]` and no `*p`, reads a member of an element of a pointer argument (`p[i].x`,
+    // `p[i - 1].t.x`, `p[r].x`, `p->x`), where this is built: the `requires` and `ensures`, a loop invariant and a `check` of a function that is no `pure` function and no predicate.  Positive identification:
+    // a class read or an unindexed read of the matcher behind member steps; the argument a pointer to a structure that decision 0064 item 2 accepts as a range's element
+    // (array members of scalars standing directly in it, no `owning` or `ref_to_uninit` member); each step but the last a structure nested by value, the last a leaf (a bool,
+    // an integer, an enumeration or a pointer) of the read's own type.  The pointer argument itself is `forall_shape`'s.
+    bool forall_member_read(const Expr& e, Ctx ctx) const
+    {
+        // a loop invariant (not a `CERASTES_KEEPS` condition, which is checked as one) or a `check`
+        const bool loop_or_check {ctx == Ctx::Annot && ((in_invariant_ && !in_keeps_) || in_check_)};
+        if ((ctx != Ctx::Requires && ctx != Ctx::Ensures && !loop_or_check) || fn_ == nullptr || fn_->pure ||
+            fn_->predicate)
+        {
+            return false;
+        }
+        const BoundRead read {bound_read(e, cur_forall_->bound_id)};
+        if ((read.kind != BoundRead::Kind::Class && read.kind != BoundRead::Kind::Unindexed) || read.path.empty())
+        {
+            return false;
+        }
+        const Type& pointer {read.arg->type};
+        if (!pointer.is_ptr() || pointer.pointee == nullptr || !pointer.pointee->is_struct())
+        {
+            return false;
+        }
+        const StructType* st {pointer.pointee->struct_type};
+        if (st == nullptr || structs_.count(st) == 0U || !element_arrays_direct_scalars(*st) || struct_has_marked(*st))
+        {
+            return false;
+        }
+        const Type* member {nullptr};
+        for (const int step : read.path)
+        {
+            if (member != nullptr)
+            {
+                st = member->is_struct() ? member->struct_type : nullptr;
+            }
+            if (st == nullptr || step < 0 || static_cast<size_t>(step) >= st->members.size())
+            {
+                return false;
+            }
+            member = &st->members[static_cast<size_t>(step)].type;
+        }
+        return (member->is_bool() || member->is_int() || member->is_ptr()) && *member == e.type;
+    }
+    // The leaf paths the class reads of a subtree hold, by read class (record 0082 item 3; an element read of a scalar has the empty path).
+    void forall_leaves_in(const Expr& q, const Expr* e,
+                          std::map<std::pair<int, long long>, std::set<std::vector<int>>>& out) const
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (const BoundRead read {bound_read(*e, q.bound_id)}; read.kind == BoundRead::Kind::Class)
+        {
+            out[{read.arg->arg_index, read.c}].insert(read.path);
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            forall_leaves_in(q, x, out);
+        }
+        for (const Expr* x : e->args)
+        {
+            forall_leaves_in(q, x, out);
+        }
+    }
+    // Record 0082 item 3 (question 1970): a clause carries one trigger set for each choice of one leaf for each binder, at most 8 (the states are not counted).  The encoder
+    // reports it first (`unsupported_annotation`); this is the backstop.
+    void forall_trigger_sets(const Expr& q)
+    {
+        std::map<std::pair<int, long long>, std::set<std::vector<int>>> leaves;
+        forall_leaves_in(q, q.a, leaves);
+        size_t sets {1U};
+        for (const auto& cls : leaves)
+        {
+            sets *= cls.second.size();
+            if (sets > 8U)
+            {
+                err(q.loc,
+                    "a quantifier whose clause needs more than 8 trigger sets, one for each choice of a member read for each of its read classes (record 0082 item 3; M8)");
+                return;
+            }
+        }
     }
     // The shape rules of items 3 and 6 on the body of `q` (the read classes), after `expr` checked every node.  `loop_site`: a loop invariant or a `check`, whose bases are variables.
     void forall_shape(const Expr& q, const Expr* e, std::set<std::pair<int, long long>>& classes, bool loop_site)
@@ -8193,28 +8301,30 @@ private:
         if (loop_site && e->kind == Expr::Kind::Deref && e->type.is_ptr() && in_check_)
         {
             err(e->loc,
-                "a quantifier in a `check` over pointer elements (record 0061 item 10: the check's rows read integers and booleans; M8)");
+                e->a != nullptr && e->a->kind == Expr::Kind::MemberAddr
+                    ? "a pointer member (`p[i].next`) read under a quantifier in a `check` (record 0082 item 2: the check's rows read integers and booleans; M8)"
+                    : "a quantifier in a `check` over pointer elements (record 0061 item 10: the check's rows read integers and booleans; M8)");
             return;
         }
         if (e->kind == Expr::Kind::Deref && e->a != nullptr)
         {
-            const Expr* addr {e->a};
-            const Expr* base {addr->kind == Expr::Kind::ElemAddr ? addr->a : addr};
-            if (base != nullptr && base->kind == Expr::Kind::ForallArg && base->bound_id == q.bound_id)
+            // record 0082 item 3: what the read is comes from the one matcher; `read.arg` is set for a read through a pointer argument of `q` (`Class`, `Unindexed`,
+            // `BadIndex`).  An address that names the bound variable and is none of those is refused where `expr` meets the read.
+            const BoundRead read {bound_read(*e, q.bound_id)};
+            if (read.arg != nullptr)
             {
-                const size_t k {static_cast<size_t>(base->arg_index)};
+                const size_t k {static_cast<size_t>(read.arg->arg_index)};
                 // record 0065 item 10 (Part C4): the argument may be `&p[c]` or `p + c` over a base the position accepts; the base is its ROOT (`forall_arg_root`)
                 const Expr* const root {k < q.args.size() ? forall_arg_root(q.args[k]) : nullptr};
                 const bool bad_base {k >= q.args.size() || q.args[k] == nullptr ||
                                      (loop_site ? !forall_loop_base(root) : root->kind != Expr::Kind::Formal)};
                 const bool at_offset {!bad_base && root != q.args[k]};
-                if (at_offset && read_not_indexed_by_bound(addr, q.bound_id))
+                if (at_offset && read_not_indexed_by_bound(read))
                 {
                     err(e->loc,
                         "a read the bound variable does not index (`*a` or `a[c]`), under a quantifier whose pointer argument is at an offset (`p + c`, `&p[c]`: record 0065 item 10 builds the reads the bound variable indexes; M8)");
                 }
-                else if (loop_site && addr->kind != Expr::Kind::ElemAddr && !bad_base &&
-                         root->kind != Expr::Kind::Local)
+                else if (loop_site && read.elem == nullptr && !bad_base && root->kind != Expr::Kind::Local)
                 {
                     err(e->loc,
                         "`*p` in the body of a quantifier of an array argument (record 0061 item 3: write `p[0]`; M8, record 0065 item 1)");
@@ -8226,37 +8336,49 @@ private:
                             ? "an element read under a quantifier whose pointer argument is not a pointer variable or a named local array, or `&a[c]` or `a + c` over one (record 0061 item 3, record 0065 item 10; a loaded pointer, a global or `static` array, a member is M8's, item 1)"
                             : "an element read under a quantifier whose pointer argument is not a pointer parameter, or `&p[c]` or `p + c` over one (record 0061 item 1, record 0065 item 10; any other base that is not a pointer parameter is M8's, item 1)");
                 }
-                else if (loop_site && in_check_ &&
-                         !(addr->kind == Expr::Kind::ElemAddr && mentions_bound(addr->b, q.bound_id)))
+                // record 0082 item 1: in a loop invariant an element of a pointer VARIABLE is framed by the places of a range over structures that the function holds, so the
+                // variable is a parameter's copy with such a range in `requires` (the predicate of the unquantified `p[e].x`, decision 0064 item 10).  A heap array of
+                // structures, and a local alias of a parameter, are not framed.  A `check` asks Silicon for the permission itself and takes every pointer a scalar element does.
+                else if (in_invariant_ && !read.path.empty() && read.elem != nullptr &&
+                         root->kind == Expr::Kind::Local &&
+                         !(root->var->is_param_copy && fn_ != nullptr &&
+                           holds_struct_range_on(*fn_, root->var->param_index)))
+                {
+                    err(e->loc,
+                        "a member read under a quantifier in a loop invariant through a pointer that is no parameter with a range over structures in the function's `requires` (record 0082 item 1: a heap array of structures is not framed in a loop; M8)");
+                }
+                else if (loop_site && in_check_ && read.kind == BoundRead::Kind::Unindexed)
                 {
                     err(e->loc,
                         "a read the bound variable does not index, in a quantifier of a `check` (record 0061 item 10: the rows are per read class; M8)");
                 }
-                else if (addr->kind == Expr::Kind::ElemAddr && mentions_bound(addr->b, q.bound_id))
+                else if (read.kind == BoundRead::Kind::BadIndex)
                 {
-                    long long c {0};
-                    if (!forall_index_form(addr->b, q.bound_id, &c))
-                    {
-                        err(addr->b->loc,
-                            "an index that names the bound variable in another form than `i`, `i + c` or `i - c` (record 0061 item 6; M8)");
-                    }
-                    else
-                    {
-                        classes.insert({base->arg_index, c});
-                    }
+                    err(read.elem->b->loc,
+                        "an index that names the bound variable in another form than `i`, `i + c` or `i - c` (record 0061 item 6; M8)");
                 }
-            }
-            if (addr->kind == Expr::Kind::ElemAddr)
-            {
-                // the element address is this read's own: walk its parts, not the node
-                if (addr->a == nullptr || addr->a->kind != Expr::Kind::ForallArg)
+                else if (read.kind == BoundRead::Kind::Class)
                 {
-                    forall_shape(q, addr->a, classes, loop_site);
+                    classes.insert({read.arg->arg_index, read.c});
                 }
-                forall_shape(q, addr->b, classes, loop_site);
+                // the element address is this read's own, and so are the member steps over it: walk the index, not the nodes
+                if (read.elem != nullptr)
+                {
+                    forall_shape(q, read.elem->b, classes, loop_site);
+                }
                 return;
             }
-            if (base != nullptr && base->kind == Expr::Kind::ForallArg)
+            if (e->a->kind == Expr::Kind::ElemAddr)
+            {
+                // the element address is this read's own: walk its parts, not the node
+                if (e->a->a == nullptr || e->a->a->kind != Expr::Kind::ForallArg)
+                {
+                    forall_shape(q, e->a->a, classes, loop_site);
+                }
+                forall_shape(q, e->a->b, classes, loop_site);
+                return;
+            }
+            if (e->a->kind == Expr::Kind::ForallArg)
             {
                 return; // `*p` of a pointer argument: its base is this read's own
             }
@@ -8270,21 +8392,17 @@ private:
             forall_shape(q, x, classes, loop_site);
         }
     }
-    // The read classes a subtree mentions (record 0061 item 6): the (pointer argument, constant) of every read the bound variable indexes.
+    // The read classes a subtree mentions (record 0061 item 6): the (pointer argument, constant) of every read the bound variable indexes.  A class is a SLOT class
+    // (record 0082 item 3): the leaf path of a read is no part of the key, so two leaves of one element are one class.
     void forall_classes_in(const Expr& q, const Expr* e, std::set<std::pair<int, long long>>& out) const
     {
         if (e == nullptr)
         {
             return;
         }
-        if (e->kind == Expr::Kind::Deref && e->a != nullptr && e->a->kind == Expr::Kind::ElemAddr &&
-            e->a->a != nullptr && e->a->a->kind == Expr::Kind::ForallArg && mentions_bound(e->a->b, q.bound_id))
+        if (const BoundRead read {bound_read(*e, q.bound_id)}; read.kind == BoundRead::Kind::Class)
         {
-            long long c {0};
-            if (forall_index_form(e->a->b, q.bound_id, &c))
-            {
-                out.insert({e->a->a->arg_index, c});
-            }
+            out.insert({read.arg->arg_index, read.c});
         }
         for (const Expr* x : {e->a, e->b, e->c})
         {
@@ -8304,16 +8422,11 @@ private:
         {
             return;
         }
-        if (e->kind == Expr::Kind::Deref && e->a != nullptr && e->a->kind == Expr::Kind::ElemAddr &&
-            e->a->a != nullptr && e->a->a->kind == Expr::Kind::ForallArg && mentions_bound(e->a->b, q.bound_id))
+        if (const BoundRead read {bound_read(*e, q.bound_id)}; read.kind == BoundRead::Kind::Class)
         {
-            long long c {0};
-            if (forall_index_form(e->a->b, q.bound_id, &c))
-            {
-                out = {e->a->a->arg_index, c};
-                found = true;
-                return;
-            }
+            out = {read.arg->arg_index, read.c};
+            found = true;
+            return;
         }
         for (const Expr* x : {e->a, e->b, e->c})
         {
@@ -8335,11 +8448,7 @@ private:
         {
             return false;
         }
-        const Expr& r {*e.a};
-        long long c {0};
-        return r.kind == Expr::Kind::Deref && r.a != nullptr && r.a->kind == Expr::Kind::ElemAddr &&
-               r.a->a != nullptr && r.a->a->kind == Expr::Kind::ForallArg && mentions_bound(r.a->b, q.bound_id) &&
-               forall_index_form(r.a->b, q.bound_id, &c);
+        return bound_read(*e.a, q.bound_id).kind == BoundRead::Kind::Class;
     }
     // `loop_site` (a loop invariant or a `check`, question 261): the obligations of arithmetic are rows of the first class's binder, so arithmetic over the read of any other class
     // is refused there (contracts route each obligation to its class by its ghost applications); a value-preserving conversion of a plain read is not arithmetic (`forall_widened_read`).
@@ -8523,6 +8632,7 @@ private:
         {
             forall_multi_class(e, e.a, loop_site);
         }
+        forall_trigger_sets(e);
     }
 
     // One component of a termination measure: an Int expression (decision 0013 item 1), evaluated like a contract
@@ -9005,6 +9115,80 @@ private:
         }
     }
 
+    // Record 0073 item 19: the condition in front of a chain's inserted `unfold` (`Stmt::when`) of the statement `u` of the block `s`, checked where `u` stands (its locals are the ones in scope there)
+    void chain_condition_rules(const Stmt& s, const Stmt& u)
+    {
+        when_seen_.insert(&u);
+        LinkChain chain;
+        if (u.kind != Stmt::Kind::Unfold || !u.inserted || u.at_head || u.expr == nullptr || u.expr->a == nullptr ||
+            u.expr->a->kind == Expr::Kind::Local || !link_chain(*u.expr->a, chain))
+        {
+            err(u.loc,
+                "a condition on a statement that is no inserted `unfold` over a chain of links (record 0073 item 19)");
+            return;
+        }
+        if (!written_fold_)
+        {
+            err(u.loc,
+                "a condition in front of an inserted `unfold` in a function whose body holds no written `fold` or `unfold` of a node predicate (record 0073 item 19)");
+            return;
+        }
+        if (!u.when->type.is_bool() || !chain_condition(*u.when))
+        {
+            err(u.loc,
+                "the condition of an inserted `unfold` is not one that reads plain locals and constants only, by `!`, `&&`, `||` and comparisons (record 0073 item 19)");
+            return;
+        }
+        const size_t at {static_cast<size_t>(std::find(s.stmts.begin(), s.stmts.end(), &u) - s.stmts.begin())};
+        if (u.when_extent < 1 || static_cast<size_t>(u.when_extent) >= s.stmts.size() - at)
+        {
+            err(u.loc, "the range of an inserted `unfold`'s condition does not lie in its block (record 0073 item 19)");
+            return;
+        }
+        const size_t last {at + static_cast<size_t>(u.when_extent)};
+        for (size_t k {at + 1U}; k <= last; ++k)
+        {
+            if (s.stmts[k] == nullptr)
+            {
+                err(u.loc,
+                    "the range of an inserted `unfold`'s condition holds a null statement (record 0073 item 19)");
+                return;
+            }
+        }
+        const Stmt& end {*s.stmts[last]};
+        if (end.kind == Stmt::Kind::Unfold && end.inserted)
+        {
+            err(u.loc, "the range of an inserted `unfold`'s condition ends before its statement (record 0073 item 19)");
+            return;
+        }
+        if (u.when_head_only && end.kind != Stmt::Kind::If && end.kind != Stmt::Kind::Switch)
+        {
+            err(u.loc,
+                "the range of an inserted `unfold`'s condition counts a controlling expression, and its last statement is no `if` and no `switch` (record 0073 item 19)");
+            return;
+        }
+        std::vector<const Var*> locals;
+        condition_locals(*u.when, locals);
+        for (const Var* v : locals)
+        {
+            if (!owned(*v) || !visible(*v))
+            {
+                err(u.loc, "the condition of an inserted `unfold` reads '" + v->name +
+                               "', which is not declared where it stands (record 0073 item 19)");
+                continue;
+            }
+            for (size_t k {at + 1U}; k <= last; ++k)
+            {
+                if (stmt_writes(*s.stmts[k], v, u.when_head_only && k == last))
+                {
+                    err(u.loc, "the condition of an inserted `unfold` reads '" + v->name +
+                                   "', which the statement behind it writes or declares (record 0073 item 19)");
+                    break;
+                }
+            }
+        }
+    }
+
     void stmt(const Stmt& s)
     {
         if (s.fn_impl != nullptr && (fn_ == nullptr || fn_->fn_dispatch == nullptr))
@@ -9025,6 +9209,14 @@ private:
         {
             err(s.loc,
                 "a statement marked as standing before a loop's test that is no first statement of a kept walk's body (record 0077 item 10)");
+        }
+        if (s.when == nullptr && (s.when_extent != 0 || s.when_head_only))
+        {
+            err(s.loc, "a range of a condition on a statement that has no condition (record 0073 item 19)");
+        }
+        if (s.when != nullptr && when_seen_.count(&s) == 0U)
+        {
+            err(s.loc, "a condition on a statement that is no direct statement of a block (record 0073 item 19)");
         }
         // record 0069 item 4: the statements whose whole value may be a call of an instance-holding function
         if (s.kind == Stmt::Kind::ExprStmt || s.kind == Stmt::Kind::Return ||
@@ -9397,6 +9589,11 @@ private:
                         err(s.body->loc, "a null statement in a block");
                         continue;
                     }
+                    // record 0073 item 19: the body of a switch is a block too: its statements are judged where they stand, as a Block's are
+                    if (c->when != nullptr)
+                    {
+                        chain_condition_rules(*s.body, *c);
+                    }
                     if (c->kind == Stmt::Kind::Case)
                     {
                         seen_case = true;
@@ -9567,6 +9764,10 @@ private:
                     {
                         err(s.loc, "a null statement in a block");
                         continue;
+                    }
+                    if (c->when != nullptr)
+                    {
+                        chain_condition_rules(s, *c);
                     }
                     child(*c);
                 }
@@ -9772,6 +9973,13 @@ private:
                 case Expr::Kind::Null:
                 case Expr::Kind::Forall: // refused as nested by `forall_node`
                     break;
+                case Expr::Kind::MemberAddr:
+                    // record 0082 item 2: a member step of a read the `Deref` rule admitted; `&p[i].x` and `&p->x` as values are refused with the default's text
+                    if (forall_member_steps_.count(&e) != 0U)
+                    {
+                        break;
+                    }
+                    [[fallthrough]];
                 default:
                     err(e.loc,
                         "a construct in the body of a quantifier that the quantifier does not admit (record 0061 item 4: no atom, call, write, global, local, comma, or the address of a parameter of the function)");
@@ -10145,14 +10353,35 @@ private:
                         "a read through `p + i` or `p - i` in an annotation is not accepted yet (record 0065 items 3 and 7: the element read `*(p + i)`, `*(p - i)` is built in a `requires` and an `ensures` over a pointer parameter; a member of the element, a loop invariant and a quantifier's body are not)");
                     break;
                 }
-                if (cur_forall_ != nullptr &&
-                    (e.a == nullptr || (e.a->kind != Expr::Kind::ElemAddr && e.a->kind != Expr::Kind::ForallArg) ||
-                     (e.a->kind == Expr::Kind::ElemAddr &&
-                      (e.a->a == nullptr || e.a->a->kind != Expr::Kind::ForallArg))))
+                if (cur_forall_ != nullptr)
                 {
-                    err(e.loc,
-                        "a read in the body of a quantifier that is not `p[e]` or `*p` of a pointer argument (record 0061 item 4: members and globals under a binder are M4.5e1e2's, Part F, and 0041 item 12's)");
-                    break;
+                    const bool element {e.a != nullptr && (e.a->kind == Expr::Kind::ForallArg ||
+                                                           (e.a->kind == Expr::Kind::ElemAddr && e.a->a != nullptr &&
+                                                            e.a->a->kind == Expr::Kind::ForallArg))};
+                    // `p[i]`, `p[r]` and `*p` over structures: the matcher answers `Class` or `Unindexed` with an empty path, so no rule by the path refuses them
+                    if (element && e.type.is_struct())
+                    {
+                        err(e.loc,
+                            "a whole structure read as a value in the body of a quantifier (record 0082 item 2: only a member of the element, `p[i].x`, is read there; M8)");
+                        break;
+                    }
+                    if (!element && !forall_member_read(e, ctx))
+                    {
+                        err(e.loc,
+                            "a read in the body of a quantifier that is not `p[e]` or `*p` of a pointer argument (record 0061 item 4: members and globals under a binder are M4.5e1e2's, Part F, and 0041 item 12's)");
+                        break;
+                    }
+                    for (const Expr* step {e.a}; !element && step->kind == Expr::Kind::MemberAddr; step = step->a)
+                    {
+                        forall_member_steps_.insert(step);
+                    }
+                    // record 0082 items 1 and 4: in a loop invariant the element address of an admitted read is a place of that read (the leaf's place frames it); which
+                    // pointers it may stand on is `forall_shape`'s
+                    if (const Expr* el {!element && in_invariant_ ? member_chain_root(e.a) : nullptr};
+                        el != nullptr && el->kind == Expr::Kind::ElemAddr)
+                    {
+                        loop_struct_elem_ok_.insert(el);
+                    }
                 }
                 if (ctx == Ctx::Requires || ctx == Ctx::Ensures)
                 {
@@ -10633,7 +10862,9 @@ private:
                                           ? contract_struct_root(sel)
                                           : place_root(&e)};
                     if (root->kind != Expr::Kind::Formal && root->kind != Expr::Kind::GlobalAddr &&
-                        !(ctx == Ctx::Ensures && root->kind == Expr::Kind::Result))
+                        !(ctx == Ctx::Ensures && root->kind == Expr::Kind::Result) &&
+                        // record 0082 item 2: a member step of an admitted read is rooted at the quantifier's pointer argument
+                        !(root->kind == Expr::Kind::ForallArg && forall_member_steps_.count(&e) != 0U))
                     {
                         err(e.loc,
                             "a member address in a contract that is not rooted at a pointer parameter, a global or, in an `ensures`, the result, or reached from one through loads "
@@ -11284,9 +11515,11 @@ private:
         }
         const Expr* r {member_chain_root(a)};
         // decision 0064 item 7 (Part C2): the base of the element may also be a global array of structures (`g[e].x`) or an array member of structures (`p->v[e].x`, `r->v[e].x`; its
-        // chain must be pure members over a parameter, a global or the result: the ElemAddr case checks it where it stands)
+        // chain must be pure members over a parameter, a global or the result: the ElemAddr case checks it where it stands).  Record 0082 item 2: or the pointer argument
+        // of a quantifier, in a read the `Deref` rule admitted (it stops at every other)
         return r != nullptr && r->kind == Expr::Kind::ElemAddr && r->a != nullptr &&
-                       (r->a->kind == Expr::Kind::Formal || global_array_base(r->a) || member_array_base(r->a))
+                       (r->a->kind == Expr::Kind::Formal || r->a->kind == Expr::Kind::ForallArg ||
+                        global_array_base(r->a) || member_array_base(r->a))
                    ? r
                    : nullptr;
     }
@@ -11818,6 +12051,11 @@ private:
         }
         for (const Stmt* u : found)
         {
+            if (u->when != nullptr)
+            {
+                err(u->loc,
+                    "a condition on an `unfold` before a kept walk's test or in its step (record 0073 item 19: the walk's `unfold`s have none)");
+            }
             const Var* root {nullptr};
             if (u->kind == Stmt::Kind::Unfold && u->inserted && u->expr != nullptr && u->expr->a != nullptr)
             {
@@ -12955,16 +13193,21 @@ private:
         }
     }
 
-    // ---- Record 0075 item 11 (b) (M4.6 Part C2): the read-only blocks, K1 to K13 (design part-c2-vir.md section 1.2) ----
-    // K1 is a rule over each read-only global; K2 to K9 and K12 are one positive walk of every expression of the program (`ro_walk`): the address of a read-only block stands only where K2 lists it
-    // (a read `K[e]`, a call argument or a string argument's root, a pointer local's value), every other node over it is refused with the rule's text.
+    // ---- Record 0075 item 11 (b) (M4.6 Part C2) and record 0078 item 4: the read-only blocks, K1 to K13 (design part-c2-vir.md section 1.2) ----
+    // K1 is a rule over each read-only global; K2 to K9 and K12 are one positive walk of every expression of the program (`ro_walk`): the address of a read-only block stands only where K2 lists it,
+    // every other node over it is refused with the rule's text.  A block is an ARRAY (a read `K[e]`, a call argument or a string argument's root, a pointer local's value), a SCALAR, one cell
+    // named by the bare `GlobalAddr` (a read through it, a call argument, a pointer local's value, a null test in code), or (record 0078 item 5) a STRUCTURE.  What a use names inside a block (record 0078
+    // items 5 and 7) is a PLACE, `ro_place`: the block's address, a member of a structure place, or an element of an array place (the block itself, an array member, a row).  Where a place may stand is
+    // decided by what it points to: a scalar is read, any place is a call argument or a pointer local's value, and a null test and the source of a whole-array copy are members only.
 
     enum class RoAllow
     {
         No,   // no position
-        Read, // the operand of a Deref: `ElemAddr(K, e)` (Subscript or Add form) only
-        Arg,  // a call argument, a pointer local's initial or assigned value: `ElemAddr(K, e)` only
-        Root  // the root of a string argument: the bare `GlobalAddr(K)` only
+        Read, // the operand of a Deref: a place of a bool, an integer or a data pointer (a structure or a row is never read whole), or a scalar's bare `GlobalAddr(K)`
+        Arg, // a call argument, a pointer local's initial or assigned value: any place but the bare `GlobalAddr` of an array block
+        Root, // the root of a string argument: the bare `GlobalAddr(K)` of a one-dimensional array of characters only
+        NullCmp, // an operand of `==` or `!=` whose other is the null constant, outside a `requires` and an `ensures`: a scalar's or a structure's bare `GlobalAddr(K)`, or `M(K)`
+        CopySrc // the source of a whole-array copy (`Stmt::ArrayCopy`): a member place of a one-dimensional array of scalars
     };
 
     struct RoCx
@@ -12990,6 +13233,157 @@ private:
     {
         x = ro_peel(x);
         return x != nullptr && x->kind == Expr::Kind::GlobalAddr && x->global != nullptr && x->global->read_only;
+    }
+
+    // a read-only block that is an array (record 0075 item 11), and one that is a single cell, a bool, an integer or a pointer to a function (record 0078 item 4); `x`: the block's address
+    static bool ro_array(const Expr* x)
+    {
+        return ro_global(x) && ro_peel(x)->global->type.is_array();
+    }
+    static bool ro_scalar(const Expr* x)
+    {
+        return ro_global(x) && (ro_peel(x)->global->type.is_bool() || ro_peel(x)->global->type.is_int());
+    }
+    static bool ro_struct(const Expr* x)
+    {
+        return ro_global(x) && ro_peel(x)->global->type.is_struct();
+    }
+    // whether `x` is the address of a read-only block that is a one-dimensional array of characters: the one block a string argument's root names
+    static bool ro_character_array(const Expr* x)
+    {
+        if (!ro_array(x))
+        {
+            return false;
+        }
+        const Type* e {ro_peel(x)->global->type.element};
+        return e != nullptr && e->is_int() && e->int_type != nullptr && !e->int_type->is_enum && !e->int_type->is_fn &&
+               e->int_type->bits == 8;
+    }
+
+    // whether `x` is the constant index 0
+    static bool ro_zero(const Expr* x)
+    {
+        x = ro_peel(x);
+        return x != nullptr && x->kind == Expr::Kind::Const && x->value == "0";
+    }
+
+    // The PLACE `x` of a read-only block (record 0078 items 5 and 7): the block's address; a member of a structure place (`MemberAddr`); an element of an array place, `ElemAddr(A, e)` in its
+    // Subscript or Add form where `A` points to an array (the block itself, an array member, a row); or the decay then the index, `ElemAddr(ElemAddr(A, 0), e)`, both by subscript.  The block's
+    // `GlobalAddr` when `x` is one, with the index expressions in `indexes`; null for everything else.  No load stands in a place.
+    static const Expr* ro_place(const Expr* x, std::vector<const Expr*>& indexes)
+    {
+        x = ro_peel(x);
+        if (x == nullptr)
+        {
+            return nullptr;
+        }
+        if (x->kind == Expr::Kind::GlobalAddr)
+        {
+            return ro_global(x) ? x : nullptr;
+        }
+        if (x->kind != Expr::Kind::MemberAddr && x->kind != Expr::Kind::ElemAddr)
+        {
+            return nullptr;
+        }
+        const Expr* base {ro_peel(x->a)};
+        if (base == nullptr || !base->type.is_ptr() || base->type.pointee == nullptr)
+        {
+            return nullptr;
+        }
+        if (x->kind == Expr::Kind::MemberAddr)
+        {
+            return base->type.pointee->is_struct() ? ro_place(base, indexes) : nullptr;
+        }
+        if (x->elem_form != ElemForm::Subscript && x->elem_form != ElemForm::Add)
+        {
+            return nullptr;
+        }
+        if (base->type.pointee->is_array())
+        {
+            indexes.push_back(x->b);
+            return ro_place(base, indexes);
+        }
+        // the decay then the index: `base` is element 0 of an array place
+        if (x->elem_form != ElemForm::Subscript || base->kind != Expr::Kind::ElemAddr ||
+            base->elem_form != ElemForm::Subscript || !ro_zero(base->b))
+        {
+            return nullptr;
+        }
+        const Expr* array {ro_peel(base->a)};
+        if (array == nullptr || !array->type.is_ptr() || array->type.pointee == nullptr ||
+            !array->type.pointee->is_array())
+        {
+            return nullptr;
+        }
+        indexes.push_back(x->b);
+        return ro_place(array, indexes);
+    }
+
+    // `M(K)` (record 0078 item 5): the block's address under one or more `MemberAddr` and nothing else but `ReportAt`, when `x` is that and `K` is a structure; null otherwise
+    static const Expr* ro_member_of(const Expr* x)
+    {
+        x = ro_peel(x);
+        if (x == nullptr || x->kind != Expr::Kind::MemberAddr)
+        {
+            return nullptr;
+        }
+        do
+        {
+            x = ro_peel(x->a);
+        } while (x != nullptr && x->kind == Expr::Kind::MemberAddr);
+        return ro_struct(x) ? x : nullptr;
+    }
+
+    // whether the place `x`, a `MemberAddr` or an `ElemAddr` of a block, may stand in the position `allow`: what it points to decides
+    static bool ro_place_ok(const Expr* x, RoAllow allow)
+    {
+        x = ro_peel(x);
+        if (x == nullptr || !x->type.is_ptr() || x->type.pointee == nullptr)
+        {
+            return false;
+        }
+        const Type& to {*x->type.pointee};
+        if (allow == RoAllow::Read)
+        {
+            return to.is_bool() || to.is_int() || to.is_ptr();
+        }
+        if (allow == RoAllow::NullCmp)
+        {
+            // a member of a structure block; never an element's address
+            return ro_member_of(x) != nullptr;
+        }
+        if (allow == RoAllow::CopySrc)
+        {
+            return x->kind == Expr::Kind::MemberAddr && to.is_array() && to.element != nullptr &&
+                   (to.element->is_bool() || to.element->is_int() || to.element->is_ptr());
+        }
+        return allow == RoAllow::Arg;
+    }
+
+    // whether the bare `GlobalAddr(K)` may stand in the position `allow`
+    static bool ro_bare_ok(const Expr* x, RoAllow allow)
+    {
+        if (ro_array(x))
+        {
+            return allow == RoAllow::Root && ro_character_array(x);
+        }
+        if (ro_struct(x))
+        {
+            return allow == RoAllow::Arg || allow == RoAllow::NullCmp;
+        }
+        return ro_scalar(x) && (allow == RoAllow::Read || allow == RoAllow::Arg || allow == RoAllow::NullCmp);
+    }
+
+    // K2's text: an array's positions, a structure's, and (every other block) the positions of a scalar
+    static std::string ro_position_text(const Expr* x)
+    {
+        if (ro_struct(x))
+        {
+            return "the address of a read-only block outside a read of a member or an element, a call argument, a pointer local's value, a null test or a copy of an array member (record 0078 item 5: M8)";
+        }
+        return ro_array(x)
+                   ? "the address of a read-only block outside a read, a call argument or a pointer local's value (record 0075 item 11: M8)"
+                   : "the address of a read-only block outside a read, a call argument, a pointer local's value or a null test (record 0078 item 4: M8)";
     }
 
     // the node a place or an address is rooted at, peeling `ReportAt`, `ElemAddr` and `MemberAddr`, when it is a read-only block's address; null otherwise
@@ -13019,22 +13413,32 @@ private:
             return;
         }
         const std::string name {"the read-only block '" + g.c_name + "'"};
+        if (g.type.is_struct())
+        {
+            ro_k1_struct(g, name);
+            return;
+        }
+        if (!g.type.is_array())
+        {
+            ro_k1_scalar(g, name);
+            return;
+        }
         auto bad = [&](const std::string& why)
         {
             err(g.loc,
                 name + " is " + why +
-                    ": a read-only block that is not a one-dimensional array of integers or characters with known values (record 0075 item 11)");
+                    ": a read-only block that is not a one-dimensional array of scalars, rows or structures with known values (record 0075 item 11, record 0078 item 7)");
         };
-        if (!g.type.is_array() || g.type.element == nullptr || g.type.count < 1U)
+        if (g.type.element == nullptr || g.type.count < 1U)
         {
             bad("not an array with at least one element");
             return;
         }
+        // the element's TYPE first: an array of zeros lists no element, so the values below would not see it
         const Type& el {*g.type.element};
-        // record 0076 item 10: or a pointer to a function, whose value `FnRules::fn_initial` has checked (a function converted to the type or null; no range)
-        if (!el.is_int() || el.int_type == nullptr || el.int_type->is_enum)
+        if (const std::string why {ro_element_type_problem(el)}; !why.empty())
         {
-            bad("an array whose element is not an integer or character type (a `bool`, an enumeration, a pointer, a structure or a row)");
+            bad(why);
             return;
         }
         if (g.elems.size() > static_cast<size_t>(g.type.count))
@@ -13050,21 +13454,395 @@ private:
         }
         for (size_t i {0U}; i < g.elems.size(); ++i)
         {
-            const GlobalLeaf& l {g.elems[i]};
-            // `l.init` is the literal of the leaf's own value (every array global's, mutable or not: the prologue checks it, decision 0041 item 5); the value rows read `l.value`
-            if (l.kind != GlobalInit::Value || l.target != nullptr || !l.elems.empty() || !l.leaves.empty() ||
-                l.rest != ArrayRest::Zero)
+            // a leaf's `init` is the literal of the leaf's own value (every array global's, mutable or not: the prologue checks it, decision 0041 item 5); the value rows read `value`
+            const std::string why {ro_element_problem(el, g.elems[i])};
+            if (!why.empty())
             {
-                bad("an array whose element " + std::to_string(i) + " has no known value");
-                return;
-            }
-            if (!dec::valid(l.value) || (!el.int_type->is_fn && !dec::in_range(l.value, dec::range_of(*el.int_type))))
-            {
-                bad("an array whose element " + std::to_string(i) + " has the value '" + l.value +
-                    "', outside the element type");
+                bad("an array whose element " + std::to_string(i) + " " + why);
                 return;
             }
         }
+    }
+
+    // ---- what a read-only block holds (record 0078 items 5 and 7).  A CELL is a bool, an integer (an enumeration and a pointer to a function included) or a data pointer; a ROW is a one-dimensional
+    // array of cells; an ELEMENT STRUCTURE has cells and one-dimensional arrays of cells without pointers to functions.  The `_type_problem` functions say what is wrong with a type, the others what is
+    // wrong with the initial value of a type that passed; empty: nothing.
+
+    static bool ro_cell_type(const Type& t)
+    {
+        return t.is_bool() || (t.is_int() && t.int_type != nullptr) || t.is_ptr();
+    }
+
+    // the element of a read-only array: a cell, a row or a structure
+    std::string ro_element_type_problem(const Type& el) const
+    {
+        if (el.is_array())
+        {
+            if (el.element != nullptr && el.element->is_array())
+            {
+                return "an array of three or more dimensions (record 0078 item 7: M8)";
+            }
+            return el.element != nullptr && el.count >= 1U && ro_cell_type(*el.element)
+                       ? std::string {}
+                       : "an array of rows whose cells are not scalars";
+        }
+        if (el.is_struct())
+        {
+            const std::string why {ro_element_struct_problem(el)};
+            return why.empty() ? why : "an array of structures " + why;
+        }
+        return ro_cell_type(el) ? std::string {} : "an array whose element is not a scalar, a row or a structure";
+    }
+
+    // an element structure (of a read-only array, or of an array member of a read-only structure); the text continues "an array of structures "
+    std::string ro_element_struct_problem(const Type& t) const
+    {
+        if (t.struct_type == nullptr || structs_.count(t.struct_type) == 0U)
+        {
+            return "that are not in the program";
+        }
+        const std::vector<StructLeaf> leaves {struct_object_leaves(*t.struct_type)};
+        if (leaves.empty())
+        {
+            return "without a member";
+        }
+        for (const StructLeaf& m : leaves)
+        {
+            const std::string member {"whose member '" + m.text + "' "};
+            if (m.owning || m.ref_to_uninit)
+            {
+                return member + "carries `owning` or `ref_to_uninit`";
+            }
+            if (!m.array)
+            {
+                if (!ro_cell_type(m.type))
+                {
+                    return member + "has the type " + m.type.str();
+                }
+                continue;
+            }
+            const Type& e {m.element};
+            if (e.is_array())
+            {
+                return member + "is a matrix inside an element structure (record 0078 item 7: M8)";
+            }
+            if (e.is_struct())
+            {
+                return member + "is an array of structures inside an element structure (record 0078 item 7: M8)";
+            }
+            if (fn_int(e))
+            {
+                return member + "is an array of pointers to functions";
+            }
+            if (!ro_cell_type(e) || m.aggregate_element)
+            {
+                return member + "is an array of an element type that is not a scalar";
+            }
+        }
+        return {};
+    }
+
+    // an array member of a read-only structure that is no element: cells (no pointer to a function: record 0078 item 5), a matrix, or an array of element structures; the text continues "a structure
+    // whose member 'm' "
+    std::string ro_member_array_type_problem(const StructLeaf& m) const
+    {
+        const Type& el {m.element};
+        if (el.is_array())
+        {
+            if (el.element != nullptr && el.element->is_array())
+            {
+                return "is an array of three or more dimensions (record 0078 item 7: M8)";
+            }
+            if (el.element == nullptr || el.count < 1U || !ro_cell_type(*el.element))
+            {
+                return "is a matrix whose cells are not scalars";
+            }
+            return fn_int(*el.element) ? "is an array of pointers to functions" : std::string {};
+        }
+        if (el.is_struct())
+        {
+            const std::string why {ro_element_struct_problem(el)};
+            return why.empty() ? why : "is an array of structures " + why;
+        }
+        if (fn_int(el))
+        {
+            return "is an array of pointers to functions";
+        }
+        return ro_cell_type(el) && !m.aggregate_element ? std::string {}
+                                                        : "is an array of an element type that is not a scalar";
+    }
+
+    enum class RoValue
+    {
+        Good,
+        Unknown,
+        OutOfRange,
+        NoPointer
+    };
+
+    // the initial value of one cell of the type `t`: KNOWN, in range (a pointer to a function has none), a data pointer null or a global's address (K12 refuses one of a read-only block)
+    static RoValue ro_cell_value(const Type& t, const GlobalLeaf& l)
+    {
+        if (l.kind == GlobalInit::Unknown || !l.elems.empty() || !l.leaves.empty() || l.rest != ArrayRest::Zero)
+        {
+            return RoValue::Unknown;
+        }
+        if (t.is_ptr())
+        {
+            const bool null {l.kind == GlobalInit::Null && l.target == nullptr};
+            const bool address {l.kind == GlobalInit::Addr && l.target != nullptr};
+            return (null || address) && l.init == nullptr ? RoValue::Good : RoValue::NoPointer;
+        }
+        if (l.kind != GlobalInit::Value || l.target != nullptr)
+        {
+            return RoValue::Unknown;
+        }
+        return dec::valid(l.value) && (fn_int(t) || front_end_value_fits(l.value, t)) ? RoValue::Good
+                                                                                      : RoValue::OutOfRange;
+    }
+
+    // the element `l` of an array whose element type `el` passed; the text continues "an array whose element i "
+    std::string ro_element_problem(const Type& el, const GlobalLeaf& l) const
+    {
+        if (el.is_array())
+        {
+            return ro_row_problem(el, l);
+        }
+        if (el.is_struct())
+        {
+            return ro_element_value_problem(el, l);
+        }
+        switch (ro_cell_value(el, l))
+        {
+            case RoValue::Good:
+                return {};
+            case RoValue::OutOfRange:
+                return "has the value '" + l.value + "', outside the element type";
+            case RoValue::NoPointer:
+                return "is a pointer that is neither null nor the address of a global";
+            case RoValue::Unknown:
+                break;
+        }
+        return "has no known value";
+    }
+
+    // a row of the type `row`: no value of its own, the listed prefix of its cells known, the rest zero
+    static std::string ro_row_problem(const Type& row, const GlobalLeaf& l)
+    {
+        if (l.kind != GlobalInit::Value || l.init != nullptr || l.target != nullptr || !l.leaves.empty() ||
+            l.rest != ArrayRest::Zero)
+        {
+            return "has no known value";
+        }
+        if (l.elems.size() > static_cast<size_t>(row.count))
+        {
+            return "lists more values than it has cells";
+        }
+        for (size_t j {0U}; j < l.elems.size(); ++j)
+        {
+            const std::string cell {"has a cell " + std::to_string(j) + " "};
+            switch (ro_cell_value(*row.element, l.elems[j]))
+            {
+                case RoValue::Good:
+                    break;
+                case RoValue::OutOfRange:
+                    return cell + "with the value '" + l.elems[j].value + "', outside the element type";
+                case RoValue::NoPointer:
+                    return cell + "with a pointer that is neither null nor the address of a global";
+                case RoValue::Unknown:
+                    return cell + "without a known value";
+            }
+        }
+        return {};
+    }
+
+    // one element structure's initial values: one entry per leaf of the structure, in struct_object_leaves order
+    std::string ro_element_value_problem(const Type& t, const GlobalLeaf& l) const
+    {
+        if (l.kind != GlobalInit::Value || l.init != nullptr || l.target != nullptr || !l.elems.empty() ||
+            l.rest != ArrayRest::Zero)
+        {
+            return "has no known value";
+        }
+        const std::vector<StructLeaf> leaves {struct_object_leaves(*t.struct_type)};
+        if (l.leaves.size() != leaves.size())
+        {
+            return "has not exactly one initial value for each member";
+        }
+        for (size_t k {0U}; k < leaves.size(); ++k)
+        {
+            const std::string why {ro_leaf_problem(leaves[k], l.leaves[k])};
+            if (!why.empty())
+            {
+                return "has a member '" + leaves[k].text + "' which " + why;
+            }
+        }
+        return {};
+    }
+
+    // the initial value of the leaf `m` of a structure whose type passed
+    std::string ro_leaf_problem(const StructLeaf& m, const GlobalLeaf& l) const
+    {
+        if (l.kind == GlobalInit::Unknown || l.rest != ArrayRest::Zero)
+        {
+            return "has no known value";
+        }
+        if (!l.leaves.empty())
+        {
+            return "carries the initial values of a structure element's members";
+        }
+        if (m.array)
+        {
+            return ro_array_member_problem(m, l);
+        }
+        if (!l.elems.empty())
+        {
+            return "carries array initial values";
+        }
+        switch (ro_cell_value(m.type, l))
+        {
+            case RoValue::Good:
+                return {};
+            case RoValue::OutOfRange:
+                return "has the value '" + l.value + "', outside its type";
+            case RoValue::NoPointer:
+                return "is a pointer that is neither null nor the address of a global";
+            case RoValue::Unknown:
+                break;
+        }
+        return "has no known value";
+    }
+
+    // K1 of a scalar (record 0078 item 4): one cell, a bool, an integer (an enumeration included) or a pointer to a function, with a KNOWN value.  `init` and its value are `global_value`'s and
+    // `FnRules::fn_initial`'s to check (a null `init` only beside the value 0).  A data pointer is no such block (record 0078 item 11).
+    void ro_k1_scalar(const Global& g, const std::string& name)
+    {
+        auto bad = [&](const std::string& why)
+        {
+            err(g.loc,
+                name + " is " + why +
+                    ": a read-only block that is not a bool, an integer or a pointer to a function with a known value (record 0078 item 4)");
+        };
+        if (!(g.type.is_bool() || (g.type.is_int() && g.type.int_type != nullptr)))
+        {
+            bad("of the type " + g.type.str());
+            return;
+        }
+        if (g.init_kind != GlobalInit::Value)
+        {
+            bad("a scalar without a known value");
+            return;
+        }
+        if (g.target != nullptr || !g.leaves.empty() || !g.elems.empty() || g.rest != ArrayRest::Zero || g.owning ||
+            g.ref_to_uninit)
+        {
+            bad("a scalar that carries a target, a member's or an element's initial value or an ownership marker");
+            return;
+        }
+        if (!dec::valid(g.value) || (!fn_int(g.type) && !front_end_value_fits(g.value, g.type)))
+        {
+            bad("a scalar with the value '" + g.value + "', outside its type");
+        }
+    }
+
+    // K1 of a structure (record 0078 item 5): one GlobalLeaf per leaf of struct_object_leaves (nested structures flattened, an array member one leaf), every value KNOWN.  A leaf is a bool, an
+    // integer (an enumeration included), a pointer to a function, a data pointer (null or a global's address: K12 refuses one of a read-only block), or an array member of integers or characters.
+    // What the values and the initializers as written are is `global`'s, `global_value`'s and `FnRules::fn_initial`'s to check.
+    void ro_k1_struct(const Global& g, const std::string& name)
+    {
+        auto bad = [&](const std::string& why)
+        {
+            err(g.loc,
+                name + " is " + why +
+                    ": a read-only block that is not a structure of accepted members with known values (record 0078 item 5)");
+        };
+        if (g.type.struct_type == nullptr || structs_.count(g.type.struct_type) == 0U)
+        {
+            bad("a structure that is not in the program");
+            return;
+        }
+        if (g.init_kind != GlobalInit::Value || g.value != "0" || g.init != nullptr || g.target != nullptr ||
+            !g.elems.empty() || g.rest != ArrayRest::Zero || g.owning || g.ref_to_uninit)
+        {
+            bad("a structure that carries a scalar's or an element's initial value, a target or an ownership marker");
+            return;
+        }
+        const std::vector<StructLeaf> leaves {struct_object_leaves(*g.type.struct_type)};
+        if (leaves.empty() || g.leaves.size() != leaves.size())
+        {
+            bad("a structure without a member, or without exactly one initial value for each");
+            return;
+        }
+        for (size_t k {0U}; k < leaves.size(); ++k)
+        {
+            const StructLeaf& m {leaves[k]};
+            const GlobalLeaf& l {g.leaves[k]};
+            const std::string member {"a structure whose member '" + m.text + "' "};
+            if (m.owning || m.ref_to_uninit)
+            {
+                bad(member + "carries `owning` or `ref_to_uninit`");
+                return;
+            }
+            // the member's TYPE first: an array member of zeros lists no element
+            if (m.array)
+            {
+                if (const std::string why {ro_member_array_type_problem(m)}; !why.empty())
+                {
+                    bad(member + why);
+                    return;
+                }
+            }
+            else if (!ro_cell_type(m.type))
+            {
+                bad(member + "has the type " + m.type.str());
+                return;
+            }
+            if (const std::string why {ro_leaf_problem(m, l)}; !why.empty())
+            {
+                bad(member + why);
+                return;
+            }
+        }
+    }
+
+    // what is wrong with the initial values of the array member `m`, whose type passed: the listed prefix known and the rest zero
+    std::string ro_array_member_problem(const StructLeaf& m, const GlobalLeaf& l) const
+    {
+        const Type& el {m.element};
+        if (l.kind != GlobalInit::Value || l.init != nullptr || l.target != nullptr)
+        {
+            return "carries a scalar's initial value or a target beside its elements'";
+        }
+        if (l.elems.size() > static_cast<size_t>(m.count))
+        {
+            return "lists more values than it has elements";
+        }
+        for (size_t i {0U}; i < l.elems.size(); ++i)
+        {
+            const GlobalLeaf& x {l.elems[i]};
+            const std::string element {"has an element " + std::to_string(i) + " "};
+            if (el.is_array() || el.is_struct())
+            {
+                const std::string why {ro_element_problem(el, x)};
+                if (!why.empty())
+                {
+                    return element + "which " + why;
+                }
+                continue;
+            }
+            switch (ro_cell_value(el, x))
+            {
+                case RoValue::Good:
+                    break;
+                case RoValue::OutOfRange:
+                    return element + "with the value '" + x.value + "', outside the element type";
+                case RoValue::NoPointer:
+                    return element + "with a pointer that is neither null nor the address of a global";
+                case RoValue::Unknown:
+                    return element + "without a known value";
+            }
+        }
+        return {};
     }
 
     // Report a use of a read-only block's address that its function or its clause cannot hold (K6 to K9, K7): false when reported
@@ -13109,7 +13887,12 @@ private:
         if (x->kind == Expr::Kind::Atom &&
             (x->atom == AtomKind::Owns || x->atom == AtomKind::OwnsRange || x->atom == AtomKind::OwnsBlock))
         {
+            // the atom's subject, through member and element addresses down to the formal (`owns(*p)`, `owns(p->x)`); a load stops it (`owns(*p->next)` is another object)
             const Expr* a {ro_peel(x->a)};
+            while (a != nullptr && (a->kind == Expr::Kind::MemberAddr || a->kind == Expr::Kind::ElemAddr))
+            {
+                a = ro_peel(a->a);
+            }
             if (a != nullptr && a->kind == Expr::Kind::Formal && a->index == j)
             {
                 return true;
@@ -13144,31 +13927,44 @@ private:
                 ro_walk(e->a, allow, cx);
                 return;
             case Expr::Kind::GlobalAddr:
-                if (ro_global(e) && ro_use_ok(*e, cx) && allow != RoAllow::Root)
+                if (ro_global(e) && ro_use_ok(*e, cx) && !ro_bare_ok(e, allow))
                 {
-                    err(e->loc,
-                        "the address of a read-only block outside a read, a call argument or a pointer local's value (record 0075 item 11: M8)");
+                    err(e->loc, ro_position_text(e));
                 }
                 return;
             case Expr::Kind::ElemAddr:
-                if (ro_global(e->a))
+            case Expr::Kind::MemberAddr:
+            {
+                std::vector<const Expr*> indexes;
+                if (const Expr* block {ro_place(e, indexes)}; block != nullptr)
                 {
-                    if (ro_use_ok(*e, cx) && !((allow == RoAllow::Read || allow == RoAllow::Arg) &&
-                                               (e->elem_form == ElemForm::Subscript || e->elem_form == ElemForm::Add)))
+                    if (ro_use_ok(*e, cx) && !ro_place_ok(e, allow))
                     {
-                        err(e->loc,
-                            "the address of a read-only block outside a read, a call argument or a pointer local's value (record 0075 item 11: M8)");
+                        err(e->loc, ro_position_text(block));
                     }
+                    for (const Expr* x : indexes)
+                    {
+                        ro_walk(x, RoAllow::No, cx);
+                    }
+                    return;
                 }
-                else
-                {
-                    ro_walk(e->a, RoAllow::No, cx);
-                }
-                ro_walk(e->b, RoAllow::No, cx);
-                return;
+                // no place of a block: whatever address of one stands below is in no position (the walk below)
+                break;
+            }
             case Expr::Kind::Deref:
                 ro_walk(e->a, RoAllow::Read, cx);
                 return;
+            case Expr::Kind::Binary:
+            {
+                // the null test (record 0078 item 4): `==` or `!=` with the null constant, in code; every other binary operand is no position
+                const Expr* l {ro_peel(e->a)};
+                const Expr* r {ro_peel(e->b)};
+                const bool test {!cx.contract && (e->bop == BinaryOp::Eq || e->bop == BinaryOp::Ne) && l != nullptr &&
+                                 r != nullptr};
+                ro_walk(e->a, test && r->kind == Expr::Kind::Null ? RoAllow::NullCmp : RoAllow::No, cx);
+                ro_walk(e->b, test && l->kind == Expr::Kind::Null ? RoAllow::NullCmp : RoAllow::No, cx);
+                return;
+            }
             case Expr::Kind::Old:
                 cx.old = true;
                 ro_walk(e->a, RoAllow::No, cx);
@@ -13310,7 +14106,8 @@ private:
                 {
                     ro_walk(s->addr, RoAllow::No, cx);
                 }
-                ro_walk(s->expr, RoAllow::No, cx);
+                // record 0078 item 5: an array member of a read-only structure as the source of a whole-array copy
+                ro_walk(s->expr, s->kind == Stmt::Kind::ArrayCopy ? RoAllow::CopySrc : RoAllow::No, cx);
                 break;
             default:
                 ro_walk(s->expr, RoAllow::No, cx);
@@ -13352,6 +14149,20 @@ private:
         }
     }
 
+    // the initializers as written of a global's leaf, at every depth (a row's cells, an element structure's members)
+    void ro_initializers(const GlobalLeaf& l, const RoCx& cx)
+    {
+        ro_walk(l.init, RoAllow::No, cx);
+        for (const GlobalLeaf& x : l.elems)
+        {
+            ro_initializers(x, cx);
+        }
+        for (const GlobalLeaf& x : l.leaves)
+        {
+            ro_initializers(x, cx);
+        }
+    }
+
     void read_only_rules()
     {
         if (!prog_.has_read_only())
@@ -13378,11 +14189,11 @@ private:
             ro_walk(g.init, RoAllow::No, cx);
             for (const GlobalLeaf& l : g.elems)
             {
-                ro_walk(l.init, RoAllow::No, cx);
+                ro_initializers(l, cx);
             }
             for (const GlobalLeaf& l : g.leaves)
             {
-                ro_walk(l.init, RoAllow::No, cx);
+                ro_initializers(l, cx);
             }
         }
         for (const NamedConst& c : prog_.named_consts())
@@ -13999,8 +14810,11 @@ private:
                 const Expr* const root {a->kind == Expr::Kind::ElemAddr && a->type.is_ptr() && a->a != nullptr ? a->a
                                                                                                                : a};
                 // record 0069 item 8: the argument of a getter's instance may be the result in an `ensures` (`ensures cell(r) && cell_value(r) == 0`), never under `cerastes_old_value`
-                const bool result_ok {getter && root->kind == Expr::Kind::Result && ctx == Ctx::Ensures &&
-                                      !in_old_value_ && a == root};
+                const bool result_arg {getter && root->kind == Expr::Kind::Result && ctx == Ctx::Ensures &&
+                                       !in_old_value_ && a == root};
+                // record 0082 item 5 (M4.5e3 Part K): and only for a parameter that no quantified clause of the callee names: that clause is lowered over the argument, and a
+                // quantifier's ghost has a formal or a global for its root, never the result
+                const bool result_ok {result_arg && quantified.count(static_cast<int>(k)) == 0U};
                 const bool link_arg {nested && is_nested_link_read(*a, *unfolded_inst_)};
                 // record 0076 item 13: a getter applied to `*n` where the list of the application holds the instance over `*n` (the `requires` under `cerastes_old_value` and in a measure)
                 const bool place_arg {getter && a == root && place_param(*root) >= 0 && fn_ != nullptr &&
@@ -14034,7 +14848,13 @@ private:
                                          : ((root->kind == Expr::Kind::Local && root->var != nullptr &&
                                              (!root->var->address_taken || cell_arg)) ||
                                             cell_place || array_of_named(root) != nullptr)};
-                if (!ok)
+                if (result_arg && !result_ok)
+                {
+                    err(a->loc, "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
+                                    "' is the result, and is a trailing argument of a quantified clause of the callee "
+                                    "(record 0082 item 5: M8)");
+                }
+                else if (!ok)
                 {
                     err(a->loc,
                         "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
@@ -14786,6 +15606,10 @@ private:
     std::set<const Expr*> chain_instances_;
     // record 0077 item 10: the statements marked `at_head` that stand where one may (the first statements of a kept walk's body Block)
     std::set<const Stmt*> head_ok_;
+    // record 0073 item 19: the statements with a condition that the walk of their block has judged
+    std::set<const Stmt*> when_seen_;
+    // record 0073 item 19: `holds_written_fold` of the body being walked
+    bool written_fold_ {false};
     // Record 0070 item 8: the instance the `unfolding` being checked opens (an application in its value may stand on the nested instance)
     const Expr* unfolded_inst_ {nullptr};
     // Record 0069 item 1 (audit A1, should-fix 1): the predicates some Instance names; a predicate Function that none names is refused (an unread predicate is as before: the encoder
@@ -14815,6 +15639,8 @@ private:
     std::set<const Expr*> member_steps_;
     // the ElemAddr nodes of a pointer parameter to structures that stand under member steps in the place of a read in a contract (`p[e].x`, decision 0064 item 7)
     std::set<const Expr*> contract_struct_elem_ok_;
+    // record 0082 item 2: the MemberAddr nodes of the reads of an element's member that the `Deref` rule admitted under a quantifier's binder
+    std::set<const Expr*> forall_member_steps_;
     // the same in a loop invariant or measure: the ElemAddr nodes of a local pointer to structures under member steps (`p[e].x`, decision 0064 item 10)
     std::set<const Expr*> loop_struct_elem_ok_;
     std::unordered_set<const StructType*> structs_; // the program's struct types
