@@ -726,3 +726,31 @@ Every other event, one without a name among them, is refused at its position, `u
 ## Amendment (2026-12-27, S18): the primary file's own text above a user header (item 4)
 
 **Item 4** gains a pointer, no rule of its own: what the primary file writes above its last include of a file that is neither protected nor itself is judged by record 0076, items 25 and 26 ("Amended by S18", question 842), a last step of the driver behind every gate of this record, over the annotated reading's output, the front end's invocation records and a scan of the directive lines. Those items lean on this one for a paste into `defined`, for `_Pragma`, for names outside ASCII and for linemarkers: a session that loosens one of these here reads them first. A feature-test macro keeps its exemption toward system headers (a file that includes no header of the program is untouched); above a header of the program it is refused there (question 1721).
+
+## Amendment (2026-12-28, the C++ library row, session 1): a user's header that the front end passed by (item 2; question 2129)
+
+**Why.** The driver gives the front end the user's `-I` directories after every system directory (0046 item 2: vlibc's shim has to
+stand before the platform's `<stdlib.h>`, and `<cerastes.h>` must be cerastes's own). Every compiler searches them first. With
+`-I include` and a file `include/limits.h`, `#include <limits.h>` and `#include "limits.h"` read the platform's file here and the
+user's in the build, and a program whose binary reads behind an array verified (gcc 16, clang 21, g++ 16;
+`internal/pending/cxx-library/s1/advisor-probes/confirm/c4_user_dir_shadow.c`). `/usr/include` alone holds some hundreds of names.
+
+**Rule.** *A unit is refused (exit status 2, tag `user_header_passed_by`) when it read a file `F` that the front end found under a
+directory `D` of the driver's own search list, and a user `-I` directory `I` holds a file of the same relative name `N`
+(`F` = `D/N`) with other bytes.* In detail:
+- `D` runs over the whole list that the driver passes: vlibc's two directories, the platform's (the C++ library's among them) and
+  cerastes's include directory. Where several `D` are prefixes of `F`, each gives a name `N` and each is looked at.
+- `F` runs over every file record of the unit, whoever included it: a compiler searches `-I` first for the includes of system headers
+  too. A record that is not a placed file (a `#line`, a linemarker) is refused elsewhere.
+- `I/N` counts when it can be opened as a regular file, through symbolic links. It is harmless when it is the same physical file or
+  has the same bytes as `F` (a second checkout of vlibc or cerastes on the user's path): the text read is the same, and what it includes
+  has records of its own. If `F` or `I/N` cannot be read for the comparison, the unit is refused.
+- The report stands at the program's own `#include` line that reached `F`, as `program_file_read_as_system`'s does, and names both files.
+  That older check runs first and alone; so no program gets two errors for one cause.
+- An include by quotes finds a file beside the including file first, here and in the compilers: no record under `D` exists then.
+- `__has_include` and `__has_embed` are refused in a verified file already (0075 item 10).
+
+**Not chosen:** the user's directories first, as the compilers have them. It is the lasting answer (home: M8), and needs a design: a
+user's `stdlib.h` or `cerastes.h` would stand before the shim's and cerastes's own.
+**Fails closed:** a program that has such a file and does not differ by it is refused too; the message says to rename the file or to
+verify without that directory.
