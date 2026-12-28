@@ -162,3 +162,20 @@ Fable: at most 2 calls (handoff §3: "two calls are free"). Cap: about 10 h from
 - 22:24Z **RE-READ Z5 (Opus): NOTHING BLOCKING** (S/auditor-report-z5.md); its open question run: 8 forms refused (S/orch/z5). 412 runs, static stages green. **COMMIT 2 (C7) LANDED: b4663038b0** (SPLIT POINT).
 - 22:27Z C7's hash sent to S15 and cxx-library. **COMMIT 3 (literals and words) LANDED: 710b8cd676** (SPLIT POINT): 368 runs, 10 self-tests, static stages green.
 - 22:28Z cxx-library joins b4663038b0; library_class_in (namespace std only; __gnu_cxx under libstdc++): left as it is, no wrong program; noted for its row. Commit 4 assembled, built (2008 = asm8), tests run.
+- 22:30Z **COMMIT 4 (bounds, pragma operators, overloads) LANDED: 98e16868c9** (SPLIT POINT; last code commit): 434 runs, 32 self-tests, static stages green. As built + evidence: 5a4d6e5099.
+- 22:31Z tip 5a4d6e5099 sent to cxx-library and S15. run_selftests.py started on it (8 jobs).
+- 22:33Z CLEANUP: 6 worktrees of cerastes, 4 of the clone (with keep-written-fork, plan line 357), 3 snapshot branches, the suite image, 106 GB of scratch removed; watchdog stopped; zombies 4 before and after (desktop's).
+- 22:35Z **ALERT from cxx-library (joined tree, 523 C++ runs with {}): C7 misses under --stdlib=libstdc++ a later contract that names a library type** (redecl_contract_later_judged.cpp L13; r13.cpp); older, closed for libc++ alone. Three more of my tests differ (fail closed). S15 waits until 00:15Z, answer by 23:45Z.
+- 22:39Z Cause: EDG's intrinsic members (is_intrinsic_member, libstdc++ only, six traits). Bodies closed (21 programs). Y (second task) mends the later contract: every flagged typeref is the library's; target 23:20Z. Symlink in internal/pending removed (S15's find).
+- 22:39Z run_selftests.py stopped by me (a queued fix replaces the build): 435 suites ok, none failed until then.
+- 22:39Z test-mutator-I spawned (three ties to libc++, two new pairs for libstdc++).
+- 22:48Z Y2 built and proved (intrinsic.diff; 5 places); read by me; auditor Y (Opus, 10 min) and I's runs start.
+- 22:51Z I done (report 1): 16 pass; 4 files tied to libc++, 3 new for libstdc++ (rows 1 to 6 accepted before the fix, refused after).
+- 22:53Z **RE-READ Y (Opus) back** (S/auditor-report-y.md): the fix holds; ONE BLOCKING beside it, older, both libraries: unjudged_type_in_later_contract does not look into function types (S/orch/fntype/a.cpp accepted, confirmed). Y mends (10 min), I adds rows. Ties of 2 more files done.
+- 22:57Z Y's closed form built 22:57Z: fntype, r13 refused with both; redecl_written_same.c (must verify) refused L24, L27: told Y.
+- 23:02Z cxx-library's later2.cpp (array bound) and later1.cpp: accepted at the tip, closed by Y's conditions: MY INSTRUCTION to take them back was wrong, withdrawn; Y walks bound and typeof operand by the later rule.
+- 23:05Z Y's walk built 23:02Z (bound, typeof operand judged by the later rule): 14 programs refused with both, 6 repeats pass; read by me (nesting of holds_node is safe). Auditor Y resumed on intrinsic2.diff; I runs its rows.
+- 23:07Z I: 11 files + tests/annotations/contracts: 123 pass.
+- 23:10Z **RE-READ Y2 (Opus) back** (S/auditor-report-y2.md): nothing against the fix; ONE SEPARATE, older, both libraries: cerastes::old<T>(n) with the argument written out (S/orch/oldarg/w6.cpp, confirmed): question 2043. **COMMIT 5 LANDED: a9f3546302**: 123 + 1,288 (hook) runs, static stages green.
+- 23:10Z a9f3546302 sent to both; **QUESTION 2043 asked** (unsound, older: explicit template argument on cerastes::old; recommended (a): next session, stated until then).
+- 23:16Z cxx-library's table on a9f3546302: 3 of 599 left (add_const as a function pointer's parameter; later3.cpp): NOT tonight, joined with 2043; page states both; J1 is cut with a9f3546302.

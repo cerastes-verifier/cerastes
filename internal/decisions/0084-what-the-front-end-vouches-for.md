@@ -474,7 +474,7 @@ position, which C5's chain reads).
 ## As built (half B, session b2, 2026-12-28)
 
 Commits: the pin `404ac20508` (EDG `9613577df0`; the walker's listing `1d45ccd40d`), C7 `b4663038b0`, literals and words `710b8cd676` (records 0011 and 0074's side:
-`src/driver/two_readings.cpp`), C4, C5, C8 and what came back `98e16868c9`. Audits in the order they read: `internal/pending/m5b-keep-written/b2/auditor-report-*.md`.
+`src/driver/two_readings.cpp`), C4, C5, C8 and what came back `98e16868c9`; C7's later contracts to the end of their types, under libstdc++ too: `a9f3546302`. Audits in the order they read: `internal/pending/m5b-keep-written/b2/auditor-report-*.md`.
 
 - **C7** stands in the last gate (`encode.cpp`): `gate_node` and `gate_type` ask `agreed_type` for the operand of every `sizeof`, `alignof`, typeof, `decltype` and deduced type that they reach, a closed list
   (`agreed_operation`, `agreed_conditional`, `agreed_call`, `agreed_constant`, `agreed_initialization`, `agreed_statement_expression`); what is not on it is refused. The front end's `sizeof_info.is_written_type` says that a
@@ -489,7 +489,7 @@ Commits: the pin `404ac20508` (EDG `9613577df0`; the walker's listing `1d45ccd40
   four ways round it before the beginning of a template's arguments was made certain without any table. **The lasting form is a mark by the fork on the value of an empty list, as `is_written_type` is for `sizeof`** (`m8.md`).
 - **C8** counts declarations by scope (`reaches_several`, `using_brings`); 1,471 generated layouts on which g++ 16 and clang++ 21 differ are refused (re-read Z2).
 - **Measured:** every Viper file and position map of the verified and `error` tests (37,672) is main's, byte for byte; of 7,110 refusals five change their outcome, on the owner's word; 9,580 C++ runs pass the gates.
-- **Not closed here** (unsound, on the page): questions 1617, 2040, 2041, 2042, all the C++ library row's.
+- **Not closed here** (unsound, on the page): questions 1617, 2040, 2041, 2042, all the C++ library row's; 2043 (a type argument written out on a template of `<cerastes.h>`; three spellings of a trait in a function pointer's parameter in a contract written twice).
 
 ## Consequences
 
