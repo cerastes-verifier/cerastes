@@ -1254,6 +1254,43 @@ const Expr* Builder::str_len(const Expr* formal, Type size_t_type, SrcLoc loc)
     return e;
 }
 
+const Expr* Builder::str_result(const Expr* result, const Expr* formal, SrcLoc loc)
+{
+    if (result == nullptr || result->kind != Expr::Kind::Result || formal == nullptr ||
+        formal->kind != Expr::Kind::Formal || !result->type.is_ptr() || !(result->type == formal->type))
+    {
+        throw std::logic_error("Builder::str_result: the operands are a Result and a Formal of one pointer type "
+                               "(record 0078 item 12)");
+    }
+    Expr* e {fresh(p_, Expr::Kind::StrResult, Type::bool_type(), std::move(loc))};
+    e->a = result;
+    e->b = formal;
+    if (!result->c_text.empty())
+    {
+        e->c_text = "cerastes_string(" + result->c_text + ")";
+    }
+    return e;
+}
+
+const Expr* Builder::str_rest(const Expr* result, const Expr* formal, Type size_t_type, SrcLoc loc)
+{
+    if (result == nullptr || result->kind != Expr::Kind::Result || formal == nullptr ||
+        formal->kind != Expr::Kind::Formal || !result->type.is_ptr() || !(result->type == formal->type) ||
+        !size_t_type.is_int())
+    {
+        throw std::logic_error("Builder::str_rest: the operands are a Result and a Formal of one pointer type and "
+                               "the type an integer type (record 0078 item 12)");
+    }
+    Expr* e {fresh(p_, Expr::Kind::StrRest, size_t_type, std::move(loc))};
+    e->a = result;
+    e->b = formal;
+    if (!result->c_text.empty())
+    {
+        e->c_text = "cerastes_strlen(" + result->c_text + ")";
+    }
+    return e;
+}
+
 const Expr* Builder::string_atom(AtomKind kind, const Expr* formal, Type size_t_type, int amount, SrcLoc loc)
 {
     if (!is_range_atom(kind))
@@ -2553,6 +2590,11 @@ bool same_pure_expr(const Expr& a, const Expr& b)
         case Expr::Kind::StrLen:
             return a.a != nullptr && b.a != nullptr && a.a->kind == Expr::Kind::Formal &&
                    b.a->kind == Expr::Kind::Formal && a.a->index == b.a->index;
+        // record 0078 item 12: the result is one value of the clause; the parameter says which string
+        case Expr::Kind::StrResult:
+        case Expr::Kind::StrRest:
+            return a.b != nullptr && b.b != nullptr && a.b->kind == Expr::Kind::Formal &&
+                   b.b->kind == Expr::Kind::Formal && a.b->index == b.b->index;
         case Expr::Kind::Unary:
             return a.uop == b.uop && same_pure_operand(a.a, b.a);
         case Expr::Kind::Binary:

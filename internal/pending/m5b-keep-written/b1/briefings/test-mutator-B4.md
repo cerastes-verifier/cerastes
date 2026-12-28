@@ -1,0 +1,12 @@
+# test-mutator-B4, briefing 1: the nine existing tests' new lines, for Commit 1 (half B of M5b "keep what was written", session b1)
+
+You take over from test-mutator-B3: `S/test-mutator-B3-state.md`, `S/test-mutator-B3-report-2.md`, `S/flips-final.md`. W = /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-keep-written; S = W/build/m5b-keep-written/b1. You own `tests/` in W; edg-backend-B2 is running run_selftests there: look at `S/edg-backend-B2-state.md` and at `ps` first, and write into W's tests/ only when no test run of W is in progress.
+**The owner's word** (question 2024 in `internal/questions.md`, "A") allows exactly the changes listed there, nothing else. An `expect:` line outside that list is not yours to touch: tell me.
+**Do, for Commit 1:**
+1. `memory/negative/const_stat_reject_constant_dropped.cpp` goes; its two replacements (`S/drafts/replacements/`, 8 and 5 lines, the 13 units with `== 1`) come, their twins and names checked by `--check-headers`. Move the file (`git mv` is not needed; leave the staging to me).
+2. The other eight files under `scalar/negative/`: the lines as in the question's list, equal to the column "Commit 1 (c1)" of flips-final.md. `reject_constant_dropped_bound_wrong.cpp` gets its one line, `subscript_out_of_range` at L36 (as the harness names it); its replacement for the six units lands with Commit 2.
+   The "Pins:" lines of these files say what they now pin.
+3. New files for the units that stop being reported beside others: L239 of `reject_constant_dropped_converted_wrong.cpp`; L69 and L73 of `reject_mode_query_names.cpp`; L54 or L55 if L56 does not cover the same query (look at it). Each refused at its line on `S/frozen/c1`, and on edg-backend-C2's `S/frozen/dev16`: say if the two differ.
+4. Other files that name the changed ones (twins, `tests/README.md`, `scripts/`, `internal/notes/`, record texts): `grep` for the retired name; correct what is under tests/, list the rest for me.
+5. Run the changed and new files through `run_tests.py` against Commit 1's build (B2's: W/build when its self-tests are done, else the frozen c1 as B3 did), and `--check-headers`.
+Rules, machine limits and counsel (three calls) as in `S/briefings/test-mutator-B2.md`. State `S/test-mutator-B4-state.md`; report `S/test-mutator-B4-report-1.md`; hand back at most 20 lines: the files changed, added, removed; the runs; anything that differed from the list.

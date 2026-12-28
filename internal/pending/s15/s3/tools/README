@@ -1,0 +1,19 @@
+S15 session 3 tools (as used; from session 2's, `internal/pending/s15/s2/tools/`; paths point at the worktree s15, $S = build/s15/s3, refs refs/tmp/s15-s3-*, the slice cerastes-s15.slice).
+
+memrun <cmd...>          every verifier run goes through it: slice cerastes-s15.slice (24 GB session, no swap), 10 GB a run (MEM_ONE); a whole runner MEM_ONE=16G
+watchdog.sh [seconds]    orphaned z3/Silicon of this worktree only; log watchdog.log, memory.log
+baseline.sh <name> <rev> <regen jobs> [verifier jobs=2]   frozen worktree+build of <rev> (mkwt.sh), self-test files, regeneration, rejections and raw texts -> $S/<name>
+proof.sh <name> <checkout> <frozen name> <jobs>    the same over a checkout's tests with a frozen binary (REJ=0 leaves the rejections out)
+mkwt.sh <dir> <rev> <name>, mklive.sh (a live build, nothing frozen), snap.sh (ref refs/tmp/s15-s3-<name>), log.sh (the orchestrator's state log), static-stages.sh
+cmpreg.py a b            cmprej.sh <base> <new>  cmptexts.py a/rej-out b/rej-out  rejtexts.py
+vlrej.py <S> <new frozen name> <new checkout>   the vlibc fixture refusals of a frozen build whose checkout is another tree (session 2's, generalized)
+boxcheck.sh              the orchestrator's full check on the box (clang4), lane ~/cerastes-s15, container s15-check
+bothsides.py <files>     resolves conflicts of append-only documents by keeping both sides (theirs first)
+Not copied: proof-mg.sh (session 2's merge; proof.sh with REJ=0 does it).
+A run of scripts/test_lint_viper.py in shards: internal/pending/s15/s2/lint-owner-d-report-1.md (12 shards, 5 minutes instead of 35).
+boxcheck-joint.sh look|update <ref>|run <ref> <jobs>|status|fetch|clean   the joint full check on clang4 as run on 2026-12-27 (lane ~/cerastes-e3, container e3-check: change both names)
+watchcheck.sh <known fails> <seconds>   waits for that check: ends at its end, at a new FAIL line, when the container is gone
+rej.sh, refe.py          a frozen build's refusals: rej.sh writes a wrapper that takes the headers of ITS checkout (W/include would give false differences)
+vl.sh, vlcmp.py          the 25 vlibc fixture programs, which regen_vpr.py takes with --only from the checkout alone; vlcmp.py fails when it compares nothing
+cmpraw.py                raw refusal texts of two runs
+merge/                   the proof of a merge: proof.sh (regeneration of the merged tree), cmp.py, cmp2.py (each side), rej.sh, rejcmp.py (refusals), gap.sh (files that only one side has), lintall.sh, tokens.sh, suites.sh (the two lint suites in 48 and 24 shards, 22 minutes at 8 jobs)

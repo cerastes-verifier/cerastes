@@ -360,6 +360,9 @@ two binders, over a leaf of an element, or over a `bool`, enumeration or pointer
   ro-arr-ghost-value         a definition check assuming a value of an element's ghost
   ro-arr-tie-changed         a definition check's tie of two ghosts of an element between two other ghosts, or under another condition
   ro-arr-tie-index           the condition `(A == B)` of such a tie: B's address the first ghost's (a wrong index), its index spelled again as arithmetic, `!=`, or `true` (Audit AL S1)
+  ro-arr-keep-condition      a definition check's keep row `(C) ==> (h_post == h_pre)` moved onto another element's ghost, its pointer's range widened, or its guard negated (Audit AL2 F1)
+  ro-arr-hvq-tie             a definition check's tie `hvq_..(i) == h` of a quantified ghost to another element's ghost, or at another index (Audit AL2 F2)
+  ro-arr-ghost-exchange      two tied element ghosts, one kept or with a quantified ghost, exchanged in every `requires` row of a definition check (Audit L1 S1)
   ro-arr-lend-term           the bound of a term a lend or a snapshot subtracts for a held element
   ro-arr-body-member         a body naming a cell of an element by another member index
 (A clause that reads `L.v_T` is a user's `*&K` as much as the lowering's.  `ro-clause-value-added` covers a scalar block and a structure's leaf in a holder's `requires` only, where the lint refuses a value
@@ -531,7 +534,8 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "ro-st-clause-permission", "ro-st-clause-flag", "ro-st-clause-null", "ro-st-facts-atom", "ro-st-wf-value", "ro-st-wf-equate", "ro-st-wf-pointer-count",
            "ro-st-facts-length-swap", "ro-st-facts-entry-lost",
            "ro-arr-share", "ro-arr-row-dropped", "ro-arr-row-doubled", "ro-arr-value-type", "ro-arr-length-changed", "ro-arr-lens-dropped", "ro-arr-lens-doubled", "ro-arr-length-widened", "ro-arr-witness-lost",
-           "ro-arr-frame-changed", "ro-arr-unframed", "ro-arr-ghost-value", "ro-arr-tie-changed", "ro-arr-tie-index", "ro-arr-lend-term", "ro-arr-body-member", "ro-arr-copy-flags",
+           "ro-arr-frame-changed", "ro-arr-unframed", "ro-arr-ghost-value", "ro-arr-tie-changed", "ro-arr-tie-index", "ro-arr-lend-term", "ro-arr-body-member", "ro-arr-copy-flags", "ro-arr-keep-condition", "ro-arr-hvq-tie",
+           "ro-arr-ghost-exchange",
            "freeze-dropped", "freeze-doubled", "freeze-quarter", "freeze-whole", "freeze-none", "freeze-field-dropped", "freeze-exit-whole",
            "freeze-exit-liveness-half", "freeze-exit-half-early", "freeze-loop-row-amount",
            "freeze-edge-dropped", "freeze-edge-late", "freeze-exact-row-dropped",
@@ -2310,17 +2314,78 @@ def ro_arr_tie_index_mutants(name: str, n: int, text: str) -> list[Mutant]:
     return out
 
 
+def ro_arr_keep_mutants(name: str, n: int, lines: list[str], head: str) -> list[Mutant]:
+    """`ro-arr-keep-condition` and `ro-arr-hvq-tie`: the keep row `requires (C) ==> (h_post == h_pre)` and the tie `requires hvq_..(i) == h` of a definition check (header `head`), one change."""
+    text = lines[n - 1]
+    ghosts = sorted(set(re.findall(r"(?<![\w$'])(hv_e[\w$']*)_(?:pre|post):", head)))
+    out: list[Mutant] = []
+
+    def mutant(cls: str, what: str, new: str) -> None:
+        if new != text and new not in lines:
+            out.append(Mutant(cls, n, f"{name}: {what}", edits={n: new}))
+
+    if (m := re.match(r"^(?P<ind>\s*)requires (?P<c>\(.+\)) ==> \((?P<g>hv_e[\w$']*)_post == (?P=g)_pre\)$", text)) is not None:
+        cond, ghost = m.group("c"), m.group("g")
+        for other in ghosts:
+            row = f"{m.group('ind')}requires {cond} ==> ({other}_post == {other}_pre)"
+            if other != ghost and row not in lines:
+                mutant("ro-arr-keep-condition", "a keep row moved onto another element's ghost", row)
+                break
+        if "GB_" not in cond:
+            mutant("ro-arr-keep-condition", "a pointer's range in a keep row widened",
+                   f"{m.group('ind')}requires {re.sub(r'< [(]offset_of[(](p_[\w$' + chr(39) + r']+)[)] [+] ([\w$' + chr(39) + r']+)[)]', r'< (offset_of(\1) + (\2 + 1))', cond)} ==> ({ghost}_post == {ghost}_pre)")
+            mutant("ro-arr-keep-condition", "a keep row's guard changed", f"{m.group('ind')}requires {re.sub(r' == ([0-9]+)[)] [?] 1 : 0[)] != 0[)]', lambda x: f' == {int(x.group(1)) + 1}) ? 1 : 0) != 0)', cond)} ==> ({ghost}_post == {ghost}_pre)")
+    elif (m := re.match(r"^(?P<ind>\s*)requires (?P<f>hvq_[\w$']+)[(](?P<i>.+)[)] == (?P<g>hv_e[\w$']*)_(?P<s>pre|post)$", text)) is not None:
+        front = f"{m.group('ind')}requires {m.group('f')}("
+        for other in ghosts:
+            if other != m.group("g") and f"{other}_{m.group('s')}:" in head:
+                mutant("ro-arr-hvq-tie", "a quantified ghost tied to another element's ghost", f"{front}{m.group('i')}) == {other}_{m.group('s')}")
+                break
+        mutant("ro-arr-hvq-tie", "a quantified ghost tied at another index", f"{front}{m.group('i')} + 1) == {m.group('g')}_{m.group('s')}")
+    return out
+
+
+def ro_arr_exchange_mutants(name: str, rows: list[int], lines: list[str], head: str) -> list[Mutant]:
+    """`ro-arr-ghost-exchange`: two tied element ghosts of one sort, one of them kept or with a quantified ghost, have each other's names in every `requires` row of a definition check (Audit L1 S1)."""
+    sorts = {m.group("g"): m.group("s") for m in re.finditer(r"(?<![\w$'])(?P<g>hv_e[\w$']*)_(?:pre|post): (?P<s>\w+)", head)}
+    # a tie of two ghosts of one state (a keep row holds one ghost in two states)
+    tied = {g for n in rows if (m := re.search(r"==> \((hv_e[\w$']*)_(pre|post) == (hv_e[\w$']*)_\2\)$", lines[n - 1])) for g in (m.group(1), m.group(3))}
+    held = {m.group("g") for n in rows if (m := re.search(r"(?:==> \((?P<g>hv_e[\w$']*)_post == (?P=g)_pre\)|^\s*requires hvq_.* == hv_e[\w$']*_(?:pre|post))$", lines[n - 1])) and m.group("g")}
+    held |= {m.group("g") for n in rows if (m := re.match(r"^\s*requires hvq_[\w$']+\(.+\) == (?P<g>hv_e[\w$']*)_(?:pre|post)$", lines[n - 1]))}
+    out: list[Mutant] = []
+    for a in sorted(held & tied):
+        for b in sorted(tied):
+            if b == a or sorts.get(a) != sorts.get(b) or (b in held and b < a):
+                continue
+            swap = lambda m, a=a, b=b: (b if m.group(1) == a else a) + m.group(2)
+            edits = {n: new for n in rows if (new := re.sub(rf"(?<![\w$'])({re.escape(a)}|{re.escape(b)})(_(?:pre|post))(?![\w$'])", swap, lines[n - 1])) != lines[n - 1]}
+            if edits and sorted(edits.get(n, lines[n - 1]) for n in rows) != sorted(lines[n - 1] for n in rows):
+                out.append(Mutant("ro-arr-ghost-exchange", min(edits), f"{name}: the ghosts `{a}` and `{b}` exchanged in every `requires` row", edits=edits))
+    return out
+
+
 def ro_arr_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
     """The classes of `RO_ARR_CLASSES` (the docstring's "Record 0078 item 7")."""
+    keeps: list[Mutant] = []
+    if any(RO_TAG.match(text) for text in lines):
+        # any `const` array's element ghost, a unit's or not
+        heads_at = sorted(m.line for m in meths)
+        for meth in meths:
+            if meth.name.endswith("__wf"):
+                span = range(meth.line, next((x for x in heads_at if x > meth.line), len(lines) + 1))
+                for n in span:
+                    keeps += [x for x in ro_arr_keep_mutants(meth.name, n, lines, lines[meth.line - 1]) if x.cls in classes]
+                rows = [n for n in span if lines[n - 1].startswith("  requires ")]
+                keeps += [x for x in ro_arr_exchange_mutants(meth.name, rows, lines, lines[meth.line - 1]) if x.cls in classes]
     blocks = ro_arr_blocks(lines)
     if not blocks:
-        return []
+        return keeps
     heads = sorted((m.line, m) for m in meths)
     owner: dict[int, Method] = {}
     for idx, (ln, m) in enumerate(heads):
         for n in range(ln, (heads[idx + 1][0] if idx + 1 < len(heads) else len(lines) + 1)):
             owner[n] = m
-    out: list[Mutant] = []
+    out: list[Mutant] = list(keeps)
 
     def add(cls: str, n: int, desc: str, **change) -> None:
         if cls in classes:

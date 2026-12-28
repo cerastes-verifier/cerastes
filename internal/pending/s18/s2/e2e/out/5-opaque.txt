@@ -1,0 +1,2 @@
+$ cerastes verify tests/memory/own_text_structure_opaque.c --std=c23   (frozen/join2, 67c4f6525e)
+tests/memory/own_text_structure_opaque.c: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

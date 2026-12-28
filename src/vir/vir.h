@@ -707,7 +707,17 @@ struct Expr
         // array: a subscript, `&"abc"[i]` and `"abc" + i` are `ElemAddr` over it, with the pointer's own rows).  A leaf: no children, reads no memory, no obligation, never null.
         // In CODE only (a statement's expression, a loop condition, C's `assert`); check_program refuses it in a contract, a loop clause, a `check`, ghost code, under `Old`, in a `pure`
         // function, a predicate, a lemma or a quantifier.  c_text: the encoder's (messages only).
-        LiteralAddr
+        LiteralAddr,
+        // ---- the string of a result (record 0078 item 12, S15 Part S) ----
+        // `cerastes_string(r)`: the string of the result `a` is the rest of the string of the parameter `b`.  A Bool that claims nothing of its own and is no permission: the ordering
+        // `s <= r && r <= s + cerastes_strlen(s)` in the same chain places `r`, and `s`'s atom says where the first zero stands, so the lowering writes `true`.  `a` the `Result`, `b` a
+        // `Formal` of the same character pointer type.  Set by the encoder's atom reader for a result binder; check_program (`result_string_rules`) accepts it only in the positions item 12
+        // names, in an `ensures`.
+        StrResult,
+        // `cerastes_strlen(r)` of the result `a`, `ghost(b) - (offset_of(a) - offset_of(b))`: what is left of the string of `b` from `a` on (never C's `a - b`, which has rows).  Type: size_t's.
+        // `a` the `Result`, `b` a `Formal`, as StrResult's.  A node of its own, because every reader of `StrLen` takes `a->index` of a `Formal`.  Set by the encoder's `cerastes_strlen`
+        // reader for a result binder; check_program accepts it only in an `ensures`, in the chain of a `StrResult` over the same `b` and behind it.
+        StrRest
     };
     Kind kind {Kind::Const};
     Type type; // the type of the value (Void only for a Call of a void function)
@@ -2389,6 +2399,11 @@ public:
     void give_entry_args(Function& entry, SrcLoc loc);
     // Record 0075 item 4: `cerastes_strlen(p)`: `formal` is a `Formal` of a pointer parameter, `size_t_type` the integer type of size_t.  Kind StrLen, type `size_t_type`; the encoder sets c_text.
     const Expr* str_len(const Expr* formal, Type size_t_type, SrcLoc loc);
+    // Record 0078 item 12: `cerastes_string(r)` on a result (Kind StrResult, Bool) and `cerastes_strlen(r)` behind it (Kind StrRest, type `size_t_type`): `result` is a `Result`,
+    // `formal` a `Formal`, both of one pointer type (std::logic_error otherwise).  c_text "cerastes_string(r)" / "cerastes_strlen(r)" when `result` has a spelling (give the result
+    // its binder name with `text` first).
+    const Expr* str_result(const Expr* result, const Expr* formal, SrcLoc loc);
+    const Expr* str_rest(const Expr* result, const Expr* formal, Type size_t_type, SrcLoc loc);
     // Record 0075 item 3: the string atom `cerastes_owns_string(p)` (kind OwnsRange) or `cerastes_string(p)` (ReadsRange) on the pointer `Formal` `formal`: a range atom with `string_atom` set,
     // `b` = `Binary(Add, StrLen(formal), Const "1")` of `size_t_type`, `c` null; `amount` numbered as range_atom() (the requires atoms 0, 1, ..., an ensures atom the number of the requires
     // atom it returns).  c_text "cerastes_string(p)" / "cerastes_owns_string(p)" when `formal` has a spelling.

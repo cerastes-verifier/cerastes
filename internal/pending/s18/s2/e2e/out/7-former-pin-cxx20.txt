@@ -1,0 +1,2 @@
+$ cerastes verify tests/memory/own_via_limit_unset_link_written_unfold.c --std=c++20   (frozen/join2, 67c4f6525e)
+tests/memory/own_via_limit_unset_link_written_unfold.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)

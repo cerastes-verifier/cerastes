@@ -6362,6 +6362,7 @@ private:
                 }
             }
         }
+        result_string_rules(f);
         // record 0062 item 4: an application stands in the `requires` and `ensures` of any function (M4.5e1d part C; a measure: never)
         apply_ok_ = true;
         for (const Clause& c : f.requires_)
@@ -10314,6 +10315,16 @@ private:
             case Expr::Kind::LiteralAddr:
                 literal_addr_rules(e, ctx);
                 break;
+            case Expr::Kind::StrResult:
+            case Expr::Kind::StrRest:
+                // record 0078 item 12: `result_string_rules` has read every one of a contract
+                if (result_string_seen_.count(&e) == 0U)
+                {
+                    err(e.loc, "a result's string outside a contract (record 0078 item 12)");
+                }
+                sub(e.a);
+                sub(e.b);
+                break;
             case Expr::Kind::GlobalAddr:
             {
                 const Global* g {e.global};
@@ -13131,6 +13142,326 @@ private:
         }
     }
 
+    // ---- the string of a result (record 0078 item 12, S15 Part S): the backstop of the encoder's refusals ----
+
+    // `x` without what changes no value of it: a `ReportAt` (where a message points) and the round trip C's `int` puts over a `bool`, `ToBool(BoolToInt(y))`
+    static const Expr* past_report_at(const Expr* x)
+    {
+        while (x != nullptr && x->kind == Expr::Kind::ReportAt)
+        {
+            x = x->a;
+        }
+        return x;
+    }
+    static const Expr* plain_part(const Expr* x)
+    {
+        for (x = past_report_at(x); x != nullptr && x->kind == Expr::Kind::ToBool; x = past_report_at(x))
+        {
+            const Expr* b {past_report_at(x->a)};
+            if (b == nullptr || b->kind != Expr::Kind::BoolToInt)
+            {
+                return x;
+            }
+            const Expr* y {past_report_at(b->a)};
+            if (y == nullptr || !y->type.is_bool())
+            {
+                return x;
+            }
+            x = y;
+        }
+        return x;
+    }
+
+    // The conjuncts of one `&&` chain, left to right (the whole expression when it is no `&&`)
+    static void conjuncts_of(const Expr* e, std::vector<const Expr*>& out)
+    {
+        e = plain_part(e);
+        if (e != nullptr && e->kind == Expr::Kind::Binary && e->bop == BinaryOp::LAnd)
+        {
+            conjuncts_of(e->a, out);
+            conjuncts_of(e->b, out);
+            return;
+        }
+        out.push_back(e);
+    }
+
+    // The right side of `result == NULL || X` (the two operands of `==` in either order), else null
+    static const Expr* right_of_null_test(const Expr* e)
+    {
+        if (e == nullptr || e->kind != Expr::Kind::Binary || e->bop != BinaryOp::LOr)
+        {
+            return nullptr;
+        }
+        const Expr* c {plain_part(e->a)};
+        if (c == nullptr || c->kind != Expr::Kind::Binary || c->bop != BinaryOp::Eq)
+        {
+            return nullptr;
+        }
+        const Expr* x {plain_part(c->a)};
+        const Expr* y {plain_part(c->b)};
+        const bool null_test {x != nullptr && y != nullptr &&
+                              ((x->kind == Expr::Kind::Result && y->kind == Expr::Kind::Null) ||
+                               (x->kind == Expr::Kind::Null && y->kind == Expr::Kind::Result))};
+        return null_test ? e->b : nullptr;
+    }
+
+    // `Formal(j)`, the pointer parameter `j`
+    static bool is_formal(const Expr* x, int j)
+    {
+        x = plain_part(x);
+        return x != nullptr && x->kind == Expr::Kind::Formal && x->index == j;
+    }
+
+    // `s + cerastes_strlen(s)` as the encoder builds it: the element address of the form `Add` over `Formal(j)` at `StrLen(Formal(j))`
+    static bool is_string_end(const Expr* x, int j)
+    {
+        x = plain_part(x);
+        if (x == nullptr || x->kind != Expr::Kind::ElemAddr || x->elem_form != ElemForm::Add || !is_formal(x->a, j))
+        {
+            return false;
+        }
+        const Expr* len {plain_part(x->b)};
+        return len != nullptr && len->kind == Expr::Kind::StrLen && is_formal(len->a, j);
+    }
+
+    // Whether the conjuncts before `end` hold both orderings that place the result in parameter `j`'s string: `s <= r` and `r <= s + cerastes_strlen(s)` (`<` too, and `>=` and `>` with the sides exchanged)
+    static bool string_ordered(const std::vector<const Expr*>& chain, size_t end, int j)
+    {
+        bool low {false};
+        bool high {false};
+        for (size_t k {0U}; k < end; ++k)
+        {
+            const Expr* c {chain[k]};
+            if (c == nullptr || c->kind != Expr::Kind::Binary || c->a == nullptr || c->b == nullptr)
+            {
+                continue;
+            }
+            const bool up {c->bop == BinaryOp::Le || c->bop == BinaryOp::Lt};
+            const bool down {c->bop == BinaryOp::Ge || c->bop == BinaryOp::Gt};
+            if (!up && !down)
+            {
+                continue;
+            }
+            const Expr* x {plain_part(up ? c->a : c->b)};
+            const Expr* y {plain_part(up ? c->b : c->a)};
+            if (x == nullptr || y == nullptr)
+            {
+                continue;
+            }
+            low = low || (is_formal(x, j) && y->kind == Expr::Kind::Result);
+            high = high || (x->kind == Expr::Kind::Result && is_string_end(y, j));
+        }
+        return low && high;
+    }
+
+    // The character string rows of the two nodes: `a` is the `Result`, `b` a `Formal` of the same type, a pointer to an 8-bit type that is no enumeration, and `b` a parameter of `f`.  The parameter's number, or -1
+    int result_string_param(const Function& f, const Expr& e)
+    {
+        if (e.a == nullptr || e.a->kind != Expr::Kind::Result || e.b == nullptr || e.b->kind != Expr::Kind::Formal ||
+            e.b->index < 0 || static_cast<size_t>(e.b->index) >= f.params.size())
+        {
+            err(e.loc, "a result's string over something other than the result and a parameter (record 0078 item 12)");
+            return -1;
+        }
+        const Type& t {f.params[static_cast<size_t>(e.b->index)].type};
+        if (e.b->type != t || e.a->type != f.ret || f.ret != t || !t.is_ptr() || t.pointee == nullptr ||
+            !t.pointee->is_int() || t.pointee->int_type == nullptr || t.pointee->int_type->bits != 8 ||
+            t.pointee->int_type->is_enum)
+        {
+            err(e.loc,
+                "a result's string whose result and parameter are not pointers to one character type (record 0078 item 12)");
+            return -1;
+        }
+        return e.b->index;
+    }
+
+    // The atom `cerastes_string(r)`: an ordinary function, the two orderings before it in its chain for this parameter and for no other that holds a string, and the parameter's string atom in the `requires` and, unguarded, in the `ensures`
+    int result_string_atom(const Function& f, const Expr& e, const std::vector<const Expr*>& chain, size_t at)
+    {
+        if (f.pure || f.predicate || f.lemma || &f == prog_.entry() || f.fn_dispatch != nullptr || f.fn_ext != nullptr)
+        {
+            err(e.loc,
+                "a result's string in a `pure` function, a predicate, a lemma, the entry function or a function-pointer type's contract (record 0078 item 12)");
+            return -1;
+        }
+        const int j {result_string_param(f, e)};
+        if (j < 0)
+        {
+            return -1;
+        }
+        if (!e.type.is_bool())
+        {
+            err(e.loc, "a result's string that is not a bool (record 0078 item 12)");
+            return -1;
+        }
+        if (!string_ordered(chain, at, j))
+        {
+            err(e.loc,
+                "a result's string without `s <= r` and `r <= s + cerastes_strlen(s)` before it in the same chain (record 0078 item 12)");
+            return -1;
+        }
+        for (const int k : string_params(f))
+        {
+            if (k != j && string_ordered(chain, at, k))
+            {
+                err(e.loc, "a result's string with the result ordered into two strings (record 0078 item 12)");
+                return -1;
+            }
+        }
+        bool partner {false};
+        for (const AtomSite& s : contract_atoms(f))
+        {
+            partner = partner ||
+                      (s.in_ensures && s.guards.empty() && is_string_atom(*s.atom) && atom_place(*s.atom).root == j);
+        }
+        if (string_atom_of(f, j) == nullptr || !partner)
+        {
+            err(e.loc,
+                "a result's string over a parameter whose string atom does not stand in the `requires` and, unguarded, in the `ensures` (record 0078 item 12)");
+            return -1;
+        }
+        return j;
+    }
+
+    // `cerastes_strlen(r)` behind the atom over parameter `j`, in a conjunct `x` of its chain: an operand of a comparison or of arithmetic (integer conversions between), never a count, an argument or under `old`
+    void result_rest_nodes(const Function& f, const Expr* x, int j, bool operand)
+    {
+        if (x == nullptr)
+        {
+            return;
+        }
+        if (x->kind == Expr::Kind::StrRest)
+        {
+            if (!operand)
+            {
+                return; // refused by result_string_rules as a node no chain accepted
+            }
+            result_string_seen_.insert(x);
+            const int p {result_string_param(f, *x)};
+            const Expr* atom {p >= 0 ? string_atom_of(f, p) : nullptr};
+            if (p >= 0 && (p != j || atom == nullptr || atom->b == nullptr || atom->b->type != x->type))
+            {
+                err(x->loc,
+                    "`cerastes_strlen` of the result over another parameter than the result's string, or of another type than its count (record 0078 item 12)");
+            }
+            return;
+        }
+        if (x->kind == Expr::Kind::Binary)
+        {
+            const bool logical {x->bop == BinaryOp::LAnd || x->bop == BinaryOp::LOr};
+            result_rest_nodes(f, x->a, j, !logical);
+            result_rest_nodes(f, x->b, j, !logical);
+        }
+        else if (x->kind == Expr::Kind::Unary)
+        {
+            result_rest_nodes(f, x->a, j, x->uop != UnaryOp::Not);
+        }
+        else if (x->kind == Expr::Kind::Convert)
+        {
+            result_rest_nodes(f, x->a, j, operand);
+        }
+        else if (x->kind == Expr::Kind::ReportAt)
+        {
+            result_rest_nodes(f, x->a, j, operand);
+        }
+        else if (x->kind == Expr::Kind::ToBool || x->kind == Expr::Kind::BoolToInt)
+        {
+            result_rest_nodes(f, x->a, j, false);
+        }
+        else if (x->kind == Expr::Kind::Cond)
+        {
+            result_rest_nodes(f, x->a, j, false);
+            result_rest_nodes(f, x->b, j, false);
+            result_rest_nodes(f, x->c, j, false);
+        }
+        // every other node: nothing under it is accepted
+    }
+
+    // One `&&` chain of an `ensures`: the atom, then what stands behind it.  `atoms` counts the function's atoms
+    void result_string_chain(const Function& f, const std::vector<const Expr*>& chain, int& atoms)
+    {
+        int j {-1};
+        for (size_t k {0U}; k < chain.size(); ++k)
+        {
+            const Expr* c {chain[k]};
+            if (c != nullptr && c->kind == Expr::Kind::StrResult)
+            {
+                result_string_seen_.insert(c);
+                if (++atoms > 1)
+                {
+                    err(c->loc, "a second result's string in one contract (record 0078 item 12)");
+                }
+                j = result_string_atom(f, *c, chain, k);
+            }
+            else if (j >= 0)
+            {
+                result_rest_nodes(f, c, j, false);
+            }
+        }
+    }
+
+    static void result_string_nodes(const Expr* e, std::vector<const Expr*>& out)
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (e->kind == Expr::Kind::StrResult || e->kind == Expr::Kind::StrRest)
+        {
+            out.push_back(e);
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            result_string_nodes(x, out);
+        }
+        for (const Expr* x : e->args)
+        {
+            result_string_nodes(x, out);
+        }
+    }
+
+    // Record 0078 item 12, "Where the atom stands": the two nodes are accepted in one chain of an `ensures`, or in the chain right of `r == NULL ||` that is a conjunct of one; every other node of the two kinds in the contract is refused.  `expr` refuses one that no contract holds
+    void result_string_rules(const Function& f)
+    {
+        result_string_seen_.clear();
+        std::vector<const Expr*> all;
+        for (const std::vector<Clause>* list : {&f.requires_, &f.ensures_, &f.decreases_})
+        {
+            for (const Clause& c : *list)
+            {
+                result_string_nodes(c.expr, all);
+            }
+        }
+        if (all.empty())
+        {
+            return;
+        }
+        int atoms {0};
+        for (const Clause& c : f.ensures_)
+        {
+            std::vector<const Expr*> chain;
+            conjuncts_of(c.expr, chain);
+            result_string_chain(f, chain, atoms);
+            for (const Expr* x : chain)
+            {
+                if (const Expr* rest {right_of_null_test(x)}; rest != nullptr)
+                {
+                    std::vector<const Expr*> inner;
+                    conjuncts_of(rest, inner);
+                    result_string_chain(f, inner, atoms);
+                }
+            }
+        }
+        for (const Expr* x : all)
+        {
+            if (result_string_seen_.insert(x).second)
+            {
+                err(x->loc,
+                    "a result's string outside the positions of record 0078 item 12 (the atom in a chain of an `ensures`, `cerastes_strlen` of the result behind it in an operand)");
+            }
+        }
+    }
+
     // ---- string literals (record 0075 items 8 to 10, "Amended before C1's code"; M4.6 Part C1; rules L1 to L5) ----
 
     // L1: the table.  Ids are 1 .. L consecutive; each byte 0 .. 255; the element is exactly the 8-bit signed `char` Int type (not an enumeration, not unsigned: C1 builds only the `schar` cell);
@@ -15577,6 +15908,8 @@ private:
     bool in_count_ {false};
     // record 0075 item 4: the parameters whose string atom the `requires` has already walked (`cerastes_strlen` stands after its atom)
     std::set<int> str_seen_;
+    // record 0078 item 12: the nodes of a result's string that `result_string_rules` has judged, for the current function
+    std::set<const Expr*> result_string_seen_;
     // the invariant of a `do ... while (0)` loop is asserted once like a `check`: an application there takes the check form (owner, question 284)
     bool in_once_invariant_ {false};
     bool in_check_ {false}; // a `check` statement's expression (not C's `assert`): a quantifier may stand there
@@ -16190,6 +16523,9 @@ private:
             case Expr::Kind::StrLen: // record 0075 item 4: an annotation's term (a leaf)
             case Expr::Kind::Result:
             case Expr::Kind::Atom:
+            // record 0078 item 12: an annotation's terms over the result and a parameter's ghost length, leaves of this walk
+            case Expr::Kind::StrResult:
+            case Expr::Kind::StrRest:
                 break; // an atom is contract-only
             case Expr::Kind::Null:
             case Expr::Kind::AddrOf:

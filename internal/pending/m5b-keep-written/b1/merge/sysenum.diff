@@ -1,0 +1,68 @@
+--- a/src/backend/encode.cpp
++++ b/src/backend/encode.cpp
+@@ -3962,6 +3962,7 @@
+         {
+             return refuse("whose index is not a literal constant");
+         }
++        kept_constant(in->variant.constant.ptr, e->position); // record 0084 C2
+         const std::string idx {decimal_value(in->variant.constant.ptr)};
+         if (idx.empty() || vir::dec::negative(idx) || idx.size() > 9U)
+         {
+@@ -4205,6 +4206,7 @@
+             in->variant.constant.ptr->kind == ck_integer && !is_pointer_type(in->variant.constant.ptr->type) &&
+             in->variant.constant.ptr->expr == nullptr && !in->variant.constant.ptr->local_expr_ref)
+         {
++            kept_constant(in->variant.constant.ptr, e->position); // record 0084 C2
+             idx = decimal_value(in->variant.constant.ptr);
+         }
+         const bool literal_index {!idx.empty() && !vir::dec::negative(idx) && idx.size() <= 9U};
+@@ -46991,6 +46993,7 @@
+         {
+             return refuse("whose index is not a literal constant");
+         }
++        kept_constant(in->variant.constant.ptr, n->position); // record 0084 C2
+         const std::string idx {decimal_value(in->variant.constant.ptr)};
+         if (idx.empty() || vir::dec::negative(idx) || idx.size() > 9U)
+         {
+@@ -55221,8 +55224,24 @@
+         }
+         return yes;
+     }
++    // Record 0018 item 2: an enumerator (its definition, or the copy that its name gives) of an enumeration that no verified file declares.  Its number is the
++    // library's that the front end read (`std::regex_constants::error_collate` is 1 in libc++ and 0 in libstdc++), so no reader takes it.
++    static bool library_enumerator(a_constant_ptr c)
++    {
++        if (c->kind != ck_integer || !(c->origin == cno_enumerator || c->is_named_constant_definition))
++        {
++            return false;
++        }
++        const a_type_ptr et {enumeration_of_type(c->type)};
++        return et != nullptr &&
++               (et->source_corresp.decl_position.seq == 0U || !in_verified_file(et->source_corresp.decl_position));
++    }
+     static bool c1_by_clause(a_constant_ptr c)
+     {
++        if (library_enumerator(c))
++        {
++            return false;
++        }
+         // (a): an expression stands behind it, which is then what is judged
+         if (written_expr(c) != nullptr)
+         {
+@@ -55932,16 +55951,6 @@
+     // returns true here.
+     static bool written_zero(a_constant_ptr k)
+     {
+-        if (k->origin == cno_enumerator)
+-        {
+-            // record 0018 item 2: an enumerator of a system file is used only through contracts
+-            const a_type_ptr et {enumeration_of_type(k->type)};
+-            if (et == nullptr || et->source_corresp.decl_position.seq == 0U ||
+-                !in_verified_file(et->source_corresp.decl_position))
+-            {
+-                return false;
+-            }
+-        }
+         return (k->origin == cno_literal || k->origin == cno_empty_initializer || k->origin == cno_enumerator) &&
+                meets_c1(k);
+     }

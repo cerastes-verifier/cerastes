@@ -535,3 +535,14 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **Every limit of the lint gets the search for a test that turns red on the fault:** each search of this session ended in an existing test, a new one, or the finding that the lint refuses the text anyway. Read the emitted text of a must-fail before you believe its header: two pins failed for another reason than the header's (`keep_head`, the 9-sets row).
 - **An environment made for an auditor is tried before the auditor gets it** (one file with annotations through the frozen binary): its `env.sh` named another include path.
 - **A figure in a message to another session is checked like one to the owner:** one was made up in passing and had to be taken back.
+
+## From S18 session 2 (2026-12-27/28)
+
+- **Ask the audit what a repair costs, not only whether it is sound.** Part U had no soundness content, so a lazy audit would have passed it. Audit U ran correct programs on both builds and found that ordinary functions stopped verifying; the cure (only where a hand-written step stands) was one sentence that the question to the owner already held: "Without a hand-written step nothing is reported."
+- **Try the repair with its condition set to `false` before the tests are written.** All three programs that the plan named passed with a condition that never holds; the test-mutator's extra line in a table showed it, and most new tests were written for the shape where the step must fire.
+- **A checker rule that asks for a place ("a direct statement of a block") needs a search for every walk of a statement list.** The `switch` arm has its own; two audits found it independently.
+- **Read the way out against the code, sentence by sentence.** "Write no `fold`" was wrong for a function that keeps an `unfold`, and "copy the flag into a local" for a flag that is a local already: counsel found both before the commit.
+- **Three branches, one check: prove each join by ownership.** Every file of the joined output must be the file of the one side that changed it (`internal/pending/s18/s2/tools/cmpjoin.py`): two joins of 37,000 Viper files and 7,000 refusals took an hour, and a conflict of rules cannot hide in it. Say "copied" only after the last comparison that needs a side: the first join, once proved, stood in for the two sides it was made of.
+- **An agent's tool can undo another's limit:** `memrun` set the slice's memory at every call; the check needed a larger one in the same slice. One slice a purpose.
+- **Take the time from the clock,** not from the head: the first entries of the state log were ten minutes in the future.
+
