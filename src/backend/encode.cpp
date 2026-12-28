@@ -20,6 +20,7 @@
 #include <cctype>
 #include <cstring>
 #include <deque>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <initializer_list>
@@ -1481,6 +1482,9 @@ private:
         bool was;
     };
     bool reading_bound_ {false};
+    // the number of functions and function templates of each name (record 0084 C4), made at the first question
+    std::unordered_map<std::string_view, unsigned> name_counts_ {};
+    bool name_counts_made_ {false};
     // A string literal, under parentheses, that no predefined macro (`__FILE__`, `__DATE__`) made: such a one is refused where the bound is read, as a `sizeof` of a
     // string is elsewhere.  Whether the rest of its text was written in the program (a macro of the command line was not) is the last gate's question (C3 (ii)),
     // which a report of another rule comes ahead of.
@@ -22445,6 +22449,7 @@ private:
             }
             if (scan.skip)
             {
+                unread_assertions_.insert(sa);
                 return SaResult::skipped;
             }
         }
@@ -27398,6 +27403,17 @@ private:
     static constexpr const char* kLibraryNoexcept {
         "`noexcept` of a call or a name of a function of the C++ library: its answer depends on the library that your "
         "build links"};
+    static constexpr const char* kOperandType {
+        "the type of the operand of `sizeof`, `alignof` or `__datasizeof`, which GCC and Clang may compute otherwise than "
+        "the front end (record 0084 C7)"};
+    static constexpr const char* kLaterContract {
+        "a contract written again on a later declaration holds an expression that cerastes does not judge there: write the "
+        "contract once, on the first declaration"};
+    static constexpr const char* kBracesTypeNotKept {
+        "the type in front of an empty braced list, of which the front end keeps no name: write `T(0)` (record 0084 C7)"};
+    static constexpr const char* kTyperefType {
+        "a type that GCC and Clang may compute otherwise than the front end: that of the operand of `__typeof__` or "
+        "`decltype`, of a deduced `auto`, or of a type operator (record 0084 C7)"};
 
     struct ConstantGate
     {
@@ -27411,6 +27427,8 @@ private:
         };
         std::unordered_set<const void*> seen;
         std::unordered_set<const void*> passed;
+        // the typerefs behind a name that a system file declares (C7: typerefs by a list of kinds)
+        std::unordered_set<const void*> behind_library_name;
         // the string nodes that are decayed, the arguments of calls, and the function-name variables' nodes that are a decayed argument
         std::unordered_set<const void*> decayed;
         std::unordered_set<const void*> arguments;
@@ -27422,6 +27440,9 @@ private:
         a_source_position root {};
         a_source_position here {};
         a_routine_ptr routine {nullptr};
+        // the conditions that cerastes does not read, walked behind everything else, where C7's two findings are not noted
+        std::vector<std::pair<a_static_assertion_ptr, a_routine_ptr>> unread;
+        bool in_unread {false};
     };
     static Encoder*& gate_encoder()
     {
@@ -28129,6 +28150,1272 @@ private:
         return false;
     }
 
+    // ---- C7 (record 0084, question 2026): the type of an operand that nobody evaluates ----------------------------------
+    // `sizeof`, `_Alignof`, `__typeof__` and `decltype` take the front end's *type* of an expression that no reader judges, and
+    // GCC or Clang can see another type.  `agreed_type` answers whether all three see the same: positive, by node kind; a kind
+    // that is not named here is refused.  The tree is read as written: a constant is followed to its expression, and a
+    // conversion that the front end made is walked through.
+    enum class Operand
+    {
+        of_sizeof, // the whole operand of `sizeof` or `__datasizeof`
+        of_typeof, // the whole operand of `__typeof__` or `decltype`
+        inner
+    };
+    static constexpr int agreed_depth {200};
+
+    // "Never": the type of a node is none of `void`, a function, a vector, `_BitInt`, `_Complex`, an imaginary type, a floating
+    // type outside the three standard ones, `_Atomic`, or a type with a run-time size.
+    static bool agreed_node_type(a_type_ptr t)
+    {
+        if (t == nullptr || is_variably_modified_type(t))
+        {
+            return false;
+        }
+        for (int depth {0}; depth < 64; ++depth)
+        {
+            if ((f_get_type_qualifiers(t, TRUE) & TQ_C11_ATOMIC) != 0U)
+            {
+                return false;
+            }
+            t = skip_typerefs(t);
+            switch (t->kind)
+            {
+                case tk_integer:
+                    return t->variant.integer.int_kind != ik_bit_precise &&
+                           t->variant.integer.int_kind != ik_unsigned_bit_precise;
+                case tk_float:
+                    return t->variant.float_kind == fk_float || t->variant.float_kind == fk_double ||
+                           t->variant.float_kind == fk_long_double;
+                case tk_pointer:
+                case tk_nullptr:
+                case tk_class:
+                case tk_struct:
+                case tk_union:
+                    return true;
+                case tk_array:
+                    t = t->variant.array.element_type;
+                    break;
+                default:
+                    return false;
+            }
+        }
+        return false;
+    }
+    // The system directories that are the C++ library's own: those that hold its `vector`.  Where none does, every system
+    // file counts as the library's (fail closed).
+    static const std::vector<std::string>& cxx_library_directories()
+    {
+        static const std::vector<std::string> out = []
+        {
+            std::vector<std::string> dirs {};
+            for (const std::string& d : verify_config().system_dirs)
+            {
+                std::error_code ec {};
+                if (std::filesystem::is_regular_file(d + "/vector", ec))
+                {
+                    dirs.push_back(d);
+                }
+            }
+            return dirs;
+        }();
+        return out;
+    }
+    // An object or a member of the C++ library: in namespace `std` or inside it, or in a file of the library's own directory.
+    // What a C header declares (`stdin`, the members of `struct tm` and of `struct sockaddr_in`) is not.  In C nothing is.
+    static bool of_cxx_library(const a_source_correspondence* s)
+    {
+        if (il_header.source_language == sl_C)
+        {
+            return false;
+        }
+        if (in_std_namespace(s->parent_scope))
+        {
+            return true;
+        }
+        if (!declared_in_system(s->decl_position))
+        {
+            return false;
+        }
+        const std::vector<std::string>& dirs {cxx_library_directories()};
+        const std::string path {s->decl_position.seq != 0U ? physical_path(s->decl_position) : std::string()};
+        return dirs.empty() || path.empty() ||
+               std::any_of(dirs.begin(), dirs.end(),
+                           [&](const std::string& d)
+                           {
+                               return path_is_under(path, d);
+                           });
+    }
+    // The number of functions and function templates of each name in the program (record 0084 C4), made at the first question.
+    const std::unordered_map<std::string_view, unsigned>& function_names()
+    {
+        if (!name_counts_made_)
+        {
+            name_counts_made_ = true;
+            std::unordered_set<const void*> seen {};
+            auto count = [&](const a_source_correspondence& sc, const void* entity)
+            {
+                if (sc.name != nullptr && seen.insert(entity).second)
+                {
+                    ++name_counts_[sc.name];
+                }
+            };
+            for (a_routine_ptr f : ents_->routines)
+            {
+                count(f->source_corresp, f);
+            }
+            for (a_template_ptr t : ents_->templates)
+            {
+                if (t->kind == templk_function || t->kind == templk_member_function)
+                {
+                    count(t->source_corresp, t);
+                }
+            }
+        }
+        return name_counts_;
+    }
+    // Whether the name of the function `r` has one declaration in the whole program: no second function or function template
+    // of that name in any scope or header, a member's included, and not `overloadable`.  Where it has more, the arguments
+    // pick one, and compilers can pick another (record 0084 C4, and C7 for a call in C).
+    static bool one_declaration(a_routine_ptr r, const std::unordered_map<std::string_view, unsigned>& names)
+    {
+        if (r->source_corresp.name == nullptr)
+        {
+            return false;
+        }
+        for (an_attribute_ptr a {r->source_corresp.attributes}; a != nullptr; a = a->next)
+        {
+            if (a->kind == ak_overloadable)
+            {
+                return false;
+            }
+        }
+        const auto it {names.find(r->source_corresp.name)};
+        return it != names.end() && it->second == 1U;
+    }
+    // In C++ no name of the C++ library stands in an operand (C6's test).
+    static bool never_a_type_operand(a_type_ptr t)
+    {
+        for (int depth {0}; t != nullptr && depth < 64; ++depth)
+        {
+            // (Clang pads and aligns an `_Atomic` structure of three bytes to four, GCC does neither)
+            if ((f_get_type_qualifiers(t, TRUE) & TQ_C11_ATOMIC) != 0U)
+            {
+                return true;
+            }
+            t = skip_typerefs(t);
+            if (t->kind != tk_array)
+            {
+                return t->kind == tk_routine || t->kind == tk_void;
+            }
+            t = t->variant.array.element_type;
+        }
+        return true;
+    }
+    static bool library_name(const a_source_correspondence* s)
+    {
+        return il_header.source_language != sl_C &&
+               (declared_in_system(s->decl_position) || in_std_namespace(s->parent_scope));
+    }
+    // Declared in <cerastes.h>.
+    static bool declared_in_cerastes_header(const a_source_position& p)
+    {
+        const std::string& h {verify_config().cerastes_header};
+        return p.seq != 0U && !h.empty() && physical_path(p) == h;
+    }
+
+    // (iii): in C, under `__typeof__` and in a deduced type, the front end keeps the enumeration through an operator where both
+    // compilers have its integer type (size and sign are the same, so `sizeof` takes it): no operator and no `?:` whose own
+    // type is an enumeration, and no enumerator of an enumeration with a fixed underlying type.
+    bool enumeration_counts_ {false};
+    static bool fixed_enumerator(a_constant_ptr c)
+    {
+        if (c == nullptr || !(is_enumerator(c) || c->origin == cno_enumerator))
+        {
+            return false;
+        }
+        const a_type_ptr et {enumeration_of_type(c->type)};
+        return et == nullptr || et->variant.integer.has_explicit_enum_base;
+    }
+    static bool keeps_enumeration(an_expr_node_ptr e)
+    {
+        if (e->kind != enk_operation)
+        {
+            return false;
+        }
+        switch (e->variant.operation.kind)
+        {
+            case eok_unary_plus:
+            case eok_negate:
+            case eok_complement:
+            case eok_not:
+            case eok_add:
+            case eok_subtract:
+            case eok_multiply:
+            case eok_divide:
+            case eok_remainder:
+            case eok_shiftl:
+            case eok_shiftr:
+            case eok_and:
+            case eok_or:
+            case eok_xor:
+            case eok_eq:
+            case eok_ne:
+            case eok_gt:
+            case eok_lt:
+            case eok_ge:
+            case eok_le:
+            case eok_land:
+            case eok_lor:
+            case eok_padd:
+            case eok_psubtract:
+            case eok_pdiff:
+            case eok_question:
+            {
+                const a_type_ptr t {e->type != nullptr ? skip_typerefs(e->type) : nullptr};
+                return t != nullptr && t->kind == tk_integer && t->variant.integer.enum_type;
+            }
+            default:
+                return false;
+        }
+    }
+
+    static bool plain_char_elements(a_type_ptr t)
+    {
+        t = t != nullptr ? skip_typerefs(t) : nullptr;
+        if (t == nullptr || t->kind != tk_array)
+        {
+            return true;
+        }
+        const a_type_ptr element {skip_typerefs(t->variant.array.element_type)};
+        return element->kind != tk_integer || element->variant.integer.int_kind == ik_char;
+    }
+
+    bool agreed_type(an_expr_node_ptr e, Operand place, int depth)
+    {
+        if (e == nullptr || depth > agreed_depth)
+        {
+            return false;
+        }
+        if (e->kind == enk_routine)
+        {
+            // (vii): a function's name as the whole operand of `__typeof__` or `decltype`, or decayed to its address anywhere
+            // (under `&`: agreed_operation)
+            const a_type_ptr t {e->type != nullptr ? skip_typerefs(e->type) : nullptr};
+            return (place == Operand::of_typeof || (t != nullptr && t->kind == tk_pointer)) &&
+                   e->variant.routine.ptr != nullptr && !library_name(&e->variant.routine.ptr->source_corresp);
+        }
+        if (!agreed_node_type(e->type) || (il_header.source_language != sl_C && library_class_in(e->type) != nullptr) ||
+            (enumeration_counts_ && (keeps_enumeration(e) || (place == Operand::of_typeof && e->kind == enk_constant &&
+                                                              fixed_enumerator(e->variant.constant.ptr)))))
+        {
+            return false;
+        }
+        switch (e->kind)
+        {
+            case enk_constant:
+            {
+                a_constant_ptr c {e->variant.constant.ptr};
+                // (i): in C the elements of a `u8` string are `char` for the front end and `unsigned char` for both compilers, and the
+                // front end keeps no kind for it: anywhere but as the whole operand of `sizeof` the string is one that the program
+                // wrote with no prefix (literal_is_program_text takes ordinary literals only).
+                // (only a string of plain `char` may be a `u8` one that the front end does not tell apart)
+                if (c != nullptr && c->kind == ck_string && il_header.source_language == sl_C &&
+                    place != Operand::of_sizeof && plain_char_elements(c->type) &&
+                    !literal_is_program_text(e->expr_range.start, e->expr_range.end, c))
+                {
+                    return false;
+                }
+                return agreed_constant(c, place, depth + 1);
+            }
+            case enk_variable:
+            {
+                a_variable_ptr v {e->variant.variable.ptr};
+                return v != nullptr && !is_function_name_variable(v) && !of_cxx_library(&v->source_corresp);
+            }
+            case enk_param_ref:
+                return true;
+            case enk_sizeof:
+            case enk_alignof:
+            case enk_datasizeof:
+                // `size_t`; what stands in it is judged where the walk of the gate meets it
+                return true;
+            case enk_statement:
+                return place == Operand::of_sizeof && agreed_statement_expression(e, depth + 1);
+            case enk_temp_init:
+                return agreed_initialization(e, depth + 1);
+            case enk_object_lifetime:
+                return agreed_type(e->variant.object_lifetime.expr, place, depth + 1);
+            case enk_operation:
+                return agreed_operation(e, place, depth + 1);
+            default:
+                return false;
+        }
+    }
+    bool agreed_constant(a_constant_ptr c, Operand place, int depth)
+    {
+        if (c == nullptr || depth > agreed_depth)
+        {
+            return false;
+        }
+        // an enumerator of an enumeration of a verified file (record 0018), before its initializer is taken for an expression
+        if (is_enumerator(c) || c->origin == cno_enumerator)
+        {
+            const a_type_ptr et {enumeration_of_type(c->type)};
+            return et != nullptr && et->source_corresp.decl_position.seq != 0U &&
+                   in_verified_file(et->source_corresp.decl_position) && meets_c1(c);
+        }
+        if (an_expr_node_ptr x {written_expr(c)}; x != nullptr)
+        {
+            return agreed_type(x, place, depth + 1);
+        }
+        if (c->expr != nullptr || c->local_expr_ref || !meets_c1(c))
+        {
+            return false;
+        }
+        const bool written {c->origin == cno_literal || c->origin == cno_empty_initializer};
+        switch (c->kind)
+        {
+            case ck_integer:
+            case ck_float:
+            case ck_aggregate:
+                return written;
+            case ck_string:
+                return true;
+            default:
+                return false;
+        }
+    }
+    bool agreed_initialization(an_expr_node_ptr e, int depth)
+    {
+        a_dynamic_init_ptr d {e->variant.init.dynamic_init};
+        if (d == nullptr || d->kind == dik_lambda)
+        {
+            return false;
+        }
+        // (v): what writes its type ends the walk (`auto(x)` writes none)
+        if ((d->is_explicit_cast || d->is_compound_literal) && !d->is_auto_cast)
+        {
+            return true;
+        }
+        switch (d->kind)
+        {
+            case dik_constant:
+                return agreed_constant(d->variant.constant.ptr, Operand::inner, depth + 1);
+            case dik_expression:
+            case dik_class_result_via_ctor:
+                return agreed_type(d->variant.expression, Operand::inner, depth + 1);
+            case dik_constructor:
+                for (an_expr_node_ptr a {d->variant.constructor.args}; a != nullptr; a = a->next)
+                {
+                    if (!agreed_type(a, Operand::inner, depth + 1))
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            default:
+                return false;
+        }
+    }
+    // (ix): in C a statement expression whose last statement is an expression on the list with an arithmetic type that is no
+    // enumeration (question 1611 kept it).
+    // What a block of a statement expression under `sizeof` may hold: expressions, and declarations of variables written with an
+    // integer or floating type (no `auto`, no pointer, structure, enumeration or `_Atomic`, no other declaration and no statement
+    // that has a block of its own): nothing is evaluated there, so no reader judges what a declaration deduces.
+    static bool plain_declarations(a_statement_ptr block)
+    {
+        for (a_statement_ptr s {block->variant.block.statements}; s != nullptr; s = s->next)
+        {
+            if (s->kind != stmk_expr && s->kind != stmk_decl && s->kind != stmk_init && s->kind != stmk_empty &&
+                s->kind != stmk_stmt_expr_result)
+            {
+                return false;
+            }
+        }
+        a_block_ptr extra {block->variant.block.extra_info};
+        a_scope_ptr scope {extra != nullptr ? extra->assoc_scope : nullptr};
+        if (scope == nullptr)
+        {
+            return true;
+        }
+        if (scope->types != nullptr)
+        {
+            return false;
+        }
+        for (a_variable_ptr list : {scope->variables, scope->nonstatic_variables})
+        {
+            for (a_variable_ptr v {list}; v != nullptr; v = v->next)
+            {
+                const a_type_ptr t {v->type != nullptr ? skip_typerefs(v->type) : nullptr};
+                if (v->declared_with_auto_type_specifier || v->declared_with_decltype_auto || t == nullptr ||
+                    (f_get_type_qualifiers(v->type, TRUE) & TQ_C11_ATOMIC) != 0U ||
+                    (t->kind != tk_float && (t->kind != tk_integer || t->variant.integer.enum_type)))
+                {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+    bool agreed_statement_expression(an_expr_node_ptr e, int depth)
+    {
+        a_statement_ptr s {e->variant.statement};
+        if (il_header.source_language != sl_C || s == nullptr || s->kind != stmk_block)
+        {
+            return false;
+        }
+        if (!plain_declarations(s))
+        {
+            return false;
+        }
+        a_statement_ptr last {s->variant.block.statements};
+        while (last != nullptr && last->next != nullptr)
+        {
+            last = last->next;
+        }
+        // (the value of the block is its last statement, stmk_stmt_expr_result)
+        if (last == nullptr || last->kind != stmk_stmt_expr_result || last->expr == nullptr ||
+            last->expr->type == nullptr || holds_enumeration(last->expr, depth + 1))
+        {
+            return false;
+        }
+        const a_type_ptr t {skip_typerefs(last->expr->type)};
+        return (t->kind == tk_integer || t->kind == tk_float) && agreed_type(last->expr, Operand::inner, depth + 1);
+    }
+    bool agreed_operation(an_expr_node_ptr e, Operand place, int depth)
+    {
+        const an_expr_operator_kind k {e->variant.operation.kind};
+        an_expr_node_ptr first {e->variant.operation.operands};
+        auto all = [this, first, depth]()
+        {
+            for (an_expr_node_ptr o {first}; o != nullptr; o = o->next)
+            {
+                if (!agreed_type(o, Operand::inner, depth + 1))
+                {
+                    return false;
+                }
+            }
+            return first != nullptr;
+        };
+        switch (k)
+        {
+            case eok_cast:
+            case eok_bool_cast:
+            case eok_lvalue_cast:
+            case eok_ref_cast:
+            case eok_base_class_cast:
+            case eok_derived_class_cast:
+            case eok_dynamic_cast:
+            case eok_ref_dynamic_cast:
+                // (v): a cast that the program wrote says its type; a conversion of the front end's is walked through
+                return (!e->compiler_generated && !e->is_auto_cast) || all();
+            case eok_parens:
+            case eok_lvalue_adjust:
+            case eok_class_rvalue_adjust:
+            case eok_array_to_pointer:
+            case eok_indirect:
+            case eok_ref_indirect:
+            case eok_reference_to:
+            case eok_subscript:
+            case eok_dot_static:
+            case eok_points_to_static:
+                return all();
+            case eok_address_of:
+                // (vii): `&f`
+                if (first != nullptr && first->kind == enk_routine)
+                {
+                    return first->variant.routine.ptr != nullptr &&
+                           !library_name(&first->variant.routine.ptr->source_corresp);
+                }
+                return all();
+            case eok_dot_field:
+            case eok_points_to_field:
+            {
+                // (ii): no bit-field: GCC keeps its width through operators, Clang promotes otherwise
+                an_expr_node_ptr f {first != nullptr ? first->next : nullptr};
+                return f != nullptr && f->kind == enk_field && f->variant.field.ptr != nullptr &&
+                       !f->variant.field.ptr->is_bit_field && !of_cxx_library(&f->variant.field.ptr->source_corresp) &&
+                       agreed_type(first, Operand::inner, depth + 1);
+            }
+            case eok_unary_plus:
+            case eok_negate:
+            case eok_complement:
+            case eok_not:
+            case eok_add:
+            case eok_subtract:
+            case eok_multiply:
+            case eok_divide:
+            case eok_remainder:
+            case eok_shiftl:
+            case eok_shiftr:
+            case eok_and:
+            case eok_or:
+            case eok_xor:
+            case eok_eq:
+            case eok_ne:
+            case eok_gt:
+            case eok_lt:
+            case eok_ge:
+            case eok_le:
+            case eok_land:
+            case eok_lor:
+            case eok_padd:
+            case eok_psubtract:
+            case eok_pdiff:
+                for (an_expr_node_ptr o {first}; o != nullptr; o = o->next)
+                {
+                    // (a function pointer only where its value is compared or tested)
+                    if (!(k == eok_eq || k == eok_ne || k == eok_not || k == eok_land || k == eok_lor
+                              ? arithmetic_or_pointer(o->type)
+                              : arithmetic_or_object_pointer(o->type)))
+                    {
+                        return false;
+                    }
+                }
+                return all();
+            case eok_post_incr:
+            case eok_post_decr:
+            case eok_pre_incr:
+            case eok_pre_decr:
+            case eok_assign:
+            case eok_add_assign:
+            case eok_subtract_assign:
+            case eok_multiply_assign:
+            case eok_divide_assign:
+            case eok_remainder_assign:
+            case eok_shiftl_assign:
+            case eok_shiftr_assign:
+            case eok_and_assign:
+            case eok_or_assign:
+            case eok_xor_assign:
+            case eok_padd_assign:
+            case eok_psubtract_assign:
+                return all();
+            case eok_question:
+                return agreed_conditional(e, depth + 1);
+            case eok_comma:
+            {
+                // (viii): `cerastes_unfolding(P, e)` is `(cerastes_unfolding_(P), (e))`
+                a_routine_ptr r {first != nullptr ? direct_callee(first) : nullptr};
+                return stands_in_specification(e, /*in_copy=*/true) && r != nullptr &&
+                       r->source_corresp.name != nullptr &&
+                       std::strcmp(r->source_corresp.name, "cerastes_unfolding_") == 0 &&
+                       declared_in_cerastes_header(r->source_corresp.decl_position) && first->next != nullptr &&
+                       agreed_type(first->next, place, depth + 1);
+            }
+            case eok_call:
+            case eok_dot_member_call:
+            case eok_points_to_member_call:
+                return agreed_call(e, depth + 1);
+            default:
+                return false;
+        }
+    }
+    static bool arithmetic_or_pointer(a_type_ptr t)
+    {
+        t = t != nullptr ? skip_typerefs(t) : nullptr;
+        return t != nullptr &&
+               (t->kind == tk_pointer || t->kind == tk_integer || t->kind == tk_float || t->kind == tk_nullptr);
+    }
+    static bool arithmetic_or_object_pointer(a_type_ptr t)
+    {
+        t = t != nullptr ? skip_typerefs(t) : nullptr;
+        if (t == nullptr)
+        {
+            return false;
+        }
+        if (t->kind == tk_pointer)
+        {
+            a_type_ptr p {t->variant.pointer.type};
+            return p != nullptr && skip_typerefs(p)->kind != tk_routine;
+        }
+        return t->kind == tk_integer || t->kind == tk_float || t->kind == tk_nullptr;
+    }
+    // The operand as it stands under the conversions that the front end added: the node that was written.
+    static an_expr_node_ptr written_operand(an_expr_node_ptr e)
+    {
+        for (int guard {0}; e != nullptr && guard < 64; ++guard)
+        {
+            if (e->kind == enk_constant && e->variant.constant.ptr != nullptr &&
+                !is_enumerator(e->variant.constant.ptr))
+            {
+                an_expr_node_ptr x {written_expr(e->variant.constant.ptr)};
+                if (x == nullptr || x == e)
+                {
+                    break;
+                }
+                e = x;
+            }
+            else if (e->kind == enk_operation && e->variant.operation.operands != nullptr &&
+                     (e->variant.operation.kind == eok_parens ||
+                      (e->compiler_generated &&
+                       (e->variant.operation.kind == eok_cast || e->variant.operation.kind == eok_bool_cast))))
+            {
+                e = e->variant.operation.operands;
+            }
+            else
+            {
+                break;
+            }
+        }
+        return e;
+    }
+    // Whether the operand, as written, has an enumeration's type: an object of one, or (C) an enumerator, whose type is `int`
+    // and whose enumeration the front end keeps.
+    static bool holds_enumeration(an_expr_node_ptr e, int depth)
+    {
+        an_expr_node_ptr w {written_operand(e)};
+        if (w == nullptr || w->type == nullptr || depth > agreed_depth)
+        {
+            return true;
+        }
+        if (w->kind == enk_constant && is_enumerator(w->variant.constant.ptr))
+        {
+            return true;
+        }
+        a_type_ptr t {skip_typerefs(w->type)};
+        return t->kind == tk_integer && t->variant.integer.enum_type;
+    }
+    // (iv): a null pointer as written: the literal `0`, `nullptr`, `__null`, or in C `(void *)` over that literal; under
+    // parentheses only.
+    static bool written_null_literal(an_expr_node_ptr e)
+    {
+        if (e == nullptr || e->kind != enk_constant || e->variant.constant.ptr == nullptr)
+        {
+            return false;
+        }
+        a_constant_ptr c {e->variant.constant.ptr};
+        if (c->expr != nullptr || c->local_expr_ref || c->origin != cno_literal || c->kind != ck_integer ||
+            integer_text(c) != "0" || !meets_c1(c))
+        {
+            return false;
+        }
+        a_type_ptr t {c->type != nullptr ? skip_typerefs(c->type) : nullptr};
+        return t != nullptr && (t->kind == tk_nullptr || c->null_keyword ||
+                                (t->kind == tk_integer && !t->variant.integer.enum_type &&
+                                 !t->variant.integer.bool_type && t->variant.integer.int_kind == ik_int));
+    }
+    // The arm `e` of a `?:`, under the conversions that the front end added, is a null pointer as written.
+    static bool written_null_arm(an_expr_node_ptr e)
+    {
+        an_expr_node_ptr w {written_operand(e)};
+        if (w != nullptr && il_header.source_language == sl_C && w->kind == enk_operation &&
+            w->variant.operation.kind == eok_cast && !w->compiler_generated)
+        {
+            a_type_ptr t {w->type != nullptr ? skip_typerefs(w->type) : nullptr};
+            a_type_ptr p {t != nullptr && t->kind == tk_pointer ? t->variant.pointer.type : nullptr};
+            if (p == nullptr || skip_typerefs(p)->kind != tk_void ||
+                f_get_type_qualifiers(p, TRUE) != static_cast<a_type_qualifier_set>(0))
+            {
+                return false;
+            }
+            w = w->variant.operation.operands;
+            while (w != nullptr && w->kind == enk_operation && w->variant.operation.kind == eok_parens)
+            {
+                w = w->variant.operation.operands;
+            }
+        }
+        return written_null_literal(w);
+    }
+    // (iv): the arms are compared as written, before the front end's own conversions; the condition has no say in the type.
+    bool agreed_conditional(an_expr_node_ptr e, int depth)
+    {
+        an_expr_node_ptr c {e->variant.operation.operands};
+        an_expr_node_ptr a {c != nullptr ? c->next : nullptr};
+        an_expr_node_ptr b {a != nullptr ? a->next : nullptr};
+        if (b == nullptr || b->next != nullptr || !agreed_type(a, Operand::inner, depth + 1) ||
+            !agreed_type(b, Operand::inner, depth + 1))
+        {
+            return false;
+        }
+        an_expr_node_ptr x {written_operand(a)};
+        an_expr_node_ptr y {written_operand(b)};
+        if (x == nullptr || y == nullptr || x->type == nullptr || y->type == nullptr)
+        {
+            return false;
+        }
+        a_type_ptr s {skip_typerefs(x->type)};
+        a_type_ptr t {skip_typerefs(y->type)};
+        const bool null_a {written_null_arm(a)};
+        const bool null_b {written_null_arm(b)};
+        if ((null_a && t->kind == tk_pointer) || (null_b && s->kind == tk_pointer))
+        {
+            return true;
+        }
+        auto arithmetic = [](a_type_ptr u)
+        {
+            return u->kind == tk_integer || u->kind == tk_float;
+        };
+        if (arithmetic(s) && arithmetic(t))
+        {
+            return true;
+        }
+        if ((s->kind == tk_class || s->kind == tk_struct || s->kind == tk_union) && s == t)
+        {
+            return true;
+        }
+        if (s->kind != tk_pointer || t->kind != tk_pointer || s->variant.pointer.type == nullptr ||
+            t->variant.pointer.type == nullptr)
+        {
+            return false;
+        }
+        // the pointee's outermost qualifiers do not count, but a pointer to an array is the same type or another
+        a_type_ptr u {s->variant.pointer.type};
+        a_type_ptr v {t->variant.pointer.type};
+        const bool arrays {skip_typerefs(u)->kind == tk_array || skip_typerefs(v)->kind == tk_array};
+        return f_identical_types(u, v, arrays ? ITF_NO_FLAGS : ITF_IGNORE_TOP_LEVEL_QUALIFIERS) != 0;
+    }
+    // (vi): a call of a function that is named directly and declared in a file (no builtin): in C any, and its arguments are not
+    // asked; in C++ one of a verified file or of <cerastes.h>, its arguments on the list too, because they pick the overload.
+    // (viii): a call through an operand of a sequence type (`cerastes_seq_at`) has the element's.  Its type is the declared one.
+    bool agreed_call(an_expr_node_ptr e, int depth)
+    {
+        an_expr_node_ptr callee {e->variant.operation.operands};
+        if (callee == nullptr)
+        {
+            return false;
+        }
+        if (a_routine_ptr r {direct_callee(e)}; r != nullptr)
+        {
+            const a_source_position& at {r->source_corresp.decl_position};
+            if (at.seq == 0U || (r->special_kind == sfk_none && r->variant.builtin_function_kind != bfk_none))
+            {
+                return false;
+            }
+            // (in C++ the program's own file, or <cerastes.h>: a shim of a library header that vlibc verifies declares the
+            // library's functions, `::abs` behind `std::abs` among them)
+            if (il_header.source_language != sl_C && !declared_in_cerastes_header(at) &&
+                (!literal_file_ok(at.seq) || library_name(&r->source_corresp)))
+            {
+                return false;
+            }
+        }
+        else if (callee->type == nullptr || !is_seq_typed(callee->type) ||
+                 !agreed_type(callee, Operand::inner, depth + 1))
+        {
+            return false;
+        }
+        // (in C the arguments are not asked, so the name must pick the function: `<tgmath.h>` is made of overloadable ones)
+        if (il_header.source_language == sl_C)
+        {
+            const a_routine_ptr r {direct_callee(e)};
+            return r == nullptr || one_declaration(r, function_names());
+        }
+        for (an_expr_node_ptr o {callee->next}; o != nullptr; o = o->next)
+        {
+            if (!agreed_type(o, Operand::inner, depth + 1))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // Whether a node of the tree of `e`, through the expressions behind its constants and the initializations and statements it
+    // holds, is one that `wanted` asks for.
+    struct NodeSearch
+    {
+        bool (*wanted)(an_expr_node_ptr);
+        bool found {false};
+        int depth {0};
+    };
+    static NodeSearch*& node_search()
+    {
+        static NodeSearch* out {nullptr};
+        return out;
+    }
+    static void search_node(an_expr_node_ptr e, an_expr_or_stmt_traversal_block_ptr)
+    {
+        node_search()->found = node_search()->found || node_search()->wanted(e);
+    }
+    static void search_constant(a_constant_ptr c, an_expr_or_stmt_traversal_block_ptr)
+    {
+        NodeSearch& s {*node_search()};
+        an_expr_node_ptr x {c != nullptr && !is_enumerator(c) ? written_expr(c) : nullptr};
+        if (x != nullptr && s.depth < 64)
+        {
+            ++s.depth;
+            search_tree(x);
+            --s.depth;
+        }
+    }
+    static void search_tree(an_expr_node_ptr e)
+    {
+        an_expr_or_stmt_traversal_block tb;
+        clear_expr_or_stmt_traversal_block(&tb);
+        tb.process_expr = search_node;
+        tb.process_constant = search_constant;
+        tb.process_non_dynamic_constants = TRUE;
+        traverse_expr(e, &tb);
+    }
+    static bool holds_node(an_expr_node_ptr e, bool (*wanted)(an_expr_node_ptr))
+    {
+        NodeSearch s {wanted};
+        NodeSearch* outer {node_search()};
+        node_search() = &s;
+        search_tree(e);
+        node_search() = outer;
+        return s.found;
+    }
+    // For g++ and clang++ `__extension__ x` is no name any more, so that `decltype(__extension__ x)` is a reference; the front
+    // end drops the word, and the node says that it stood there.
+    static bool marked_extension(an_expr_node_ptr e)
+    {
+        return e->marked_as_gnu_extension;
+    }
+    // A member path through an anonymous structure or union that is itself qualified: GCC gives the member the qualifier, the
+    // node of the front end does not hold it.
+    static bool qualified_anonymous_member(an_expr_node_ptr e)
+    {
+        if (e->kind != enk_operation ||
+            (e->variant.operation.kind != eok_dot_field && e->variant.operation.kind != eok_points_to_field))
+        {
+            return false;
+        }
+        an_expr_node_ptr o {e->variant.operation.operands};
+        an_expr_node_ptr f {o != nullptr ? o->next : nullptr};
+        return f != nullptr && f->kind == enk_field && f->variant.field.ptr != nullptr &&
+               f->variant.field.ptr->source_corresp.name == nullptr &&
+               f_get_type_qualifiers(f->variant.field.ptr->type, TRUE) != static_cast<a_type_qualifier_set>(0);
+    }
+    // The operand of `__typeof__ (expression)` or `decltype`: on the typeref, or on the reference of the scope of the function
+    // that wrote it (il_def.h: a_typeref_type_supplement::expr, lerk_decltype).
+    struct TyperefOperand
+    {
+        an_expr_node_ptr operand {nullptr};
+        bool in_annotation {false};
+    };
+    static TyperefOperand typeref_operand(a_type_ptr t)
+    {
+        static const std::unordered_map<const void*, TyperefOperand> refs {collect_typeref_references()};
+        const auto it {refs.find(t)};
+        TyperefOperand out {it != refs.end() ? it->second : TyperefOperand {}};
+        if (t->variant.typeref.extra_info != nullptr && t->variant.typeref.extra_info->expr != nullptr)
+        {
+            out.operand = t->variant.typeref.extra_info->expr;
+        }
+        return out;
+    }
+    static std::unordered_map<const void*, TyperefOperand> collect_typeref_references()
+    {
+        std::unordered_map<const void*, TyperefOperand> out;
+        for (a_memory_region_number region {FILE_SCOPE_REGION_NUMBER + 1}; region <= highest_used_region_number;
+             ++region)
+        {
+            if (mem_region_table[region] == nullptr)
+            {
+                continue;
+            }
+            a_scope_ptr top {il_header.region_scope_entry[region]};
+            const bool annotation {top != nullptr && top->kind == sck_function &&
+                                   is_annotation_routine(top->variant.routine.ptr)};
+            for (a_scope_ptr s {top}; s != nullptr; s = s->next)
+            {
+                for (a_local_expr_node_ref_ptr r {s->expr_node_refs}; r != nullptr; r = r->next)
+                {
+                    if (r->kind == lerk_decltype)
+                    {
+                        out.emplace(r->referrer.ptr, TyperefOperand {r->expr, annotation});
+                    }
+                }
+            }
+        }
+        return out;
+    }
+    // A typeref that no system file wrote: a name that a verified file declares, or an operand that stands in one.
+    static bool programs_typeref(a_type_ptr u)
+    {
+        if (u->source_corresp.name != nullptr && !declared_in_system(u->source_corresp.decl_position))
+        {
+            return true;
+        }
+        const an_expr_node_ptr x {typeref_operand(u).operand};
+        return x != nullptr && in_a_verified_place(x->position);
+    }
+    // Typerefs by a list of kinds (C7); any other with a position in a verified file is refused.
+    void gate_typeref(a_type_ptr t)
+    {
+        ConstantGate& g {*gate_};
+        // what stands behind a name that a system file declares is the library's way to write it
+        if (t->source_corresp.name != nullptr && declared_in_system(t->source_corresp.decl_position))
+        {
+            for (a_type_ptr u {t->variant.typeref.type}; u != nullptr && u->kind == tk_typeref && !programs_typeref(u);
+                 u = u->variant.typeref.type)
+            {
+                g.behind_library_name.insert(u);
+            }
+        }
+        // a type that depends on a template parameter stands in no verified code; its instances are judged
+        if (t->variant.typeref.is_dependent_type_operator)
+        {
+            return;
+        }
+        switch (t->variant.typeref.kind)
+        {
+            case trk_none:
+            case trk_is_alias:
+            case trk_is_template_alias:
+            case trk_for_type_attributes:
+            case trk_is_typeof_with_type_operand:
+            case trk_is_deduced_auto:
+            case trk_is_deduced_decltype_auto:
+            // the written form of a name
+            case trk_template_arg_list:
+            case trk_name_qualifier:
+            case trk_collapsed_lvalue_reference:
+            case trk_collapsed_rvalue_reference:
+            case trk_reference_cast_type:
+                return;
+            case trk_is_decltype:
+            case trk_is_typeof_with_expression:
+                break;
+            case trk_is_underlying_type:
+            {
+                // the underlying type of the library's enumeration is its library's (`std::memory_order`: `unsigned` in libc++,
+                // `int` in libstdc++), however it is reached
+                a_type_ptr e {t->variant.typeref.extra_info != nullptr
+                                  ? t->variant.typeref.extra_info->operator_type_arg
+                                  : nullptr};
+                e = e != nullptr ? skip_typerefs(e) : nullptr;
+                if (e == nullptr || e->kind != tk_integer || !e->variant.integer.enum_type ||
+                    !in_a_verified_place(e->source_corresp.decl_position) || library_name(&e->source_corresp))
+                {
+                    gate_finding(nullptr, g.here, kTyperefType);
+                }
+                return;
+            }
+            default:
+                // (these have no position of their own)
+                if (g.behind_library_name.count(t) == 0U)
+                {
+                    gate_finding(nullptr, g.here, kTyperefType);
+                }
+                return;
+        }
+        const TyperefOperand x {typeref_operand(t)};
+        const a_source_position at {
+            x.operand != nullptr && in_a_verified_place(x.operand->position) ? x.operand->position : g.here};
+        const bool c_mode {il_header.source_language == sl_C};
+        enumeration_counts_ = c_mode;
+        const bool agreed {x.operand != nullptr && agreed_type(x.operand, Operand::of_typeof, 0)};
+        enumeration_counts_ = false;
+        if (!agreed ||
+            (!c_mode && t->variant.typeref.kind == trk_is_decltype && holds_node(x.operand, marked_extension)))
+        {
+            gate_finding(nullptr, at, kTyperefType);
+            return;
+        }
+        // In C both compilers keep the qualifiers of the operand under `__typeof__`, and the front end drops them unless the
+        // operand is a plain name.  An annotation makes no object (`cerastes_old(*p)` is written with it): the finding is kept
+        // under the typeref, which the walk passes over where it meets the cast that `cerastes_old` and its kin write.
+        if (c_mode && !x.in_annotation && t->variant.typeref.kind == trk_is_typeof_with_expression &&
+            x.operand->type != nullptr && t->variant.typeref.type != nullptr)
+        {
+            const a_type_qualifier_set kept {TQ_CONST | TQ_VOLATILE | TQ_RESTRICT | TQ_C11_ATOMIC};
+            const a_type_qualifier_set of_operand {
+                static_cast<a_type_qualifier_set>(f_get_type_qualifiers(x.operand->type, TRUE) & kept)};
+            if ((of_operand & ~f_get_type_qualifiers(t->variant.typeref.type, TRUE)) != 0U ||
+                holds_node(x.operand, qualified_anonymous_member))
+            {
+                gate_finding(t, at, kTyperefType);
+            }
+        }
+    }
+    // `cerastes_old(e)`, `cerastes_old_value(e)` and `cerastes_whole(e)` of <cerastes.h> are `*(__typeof__(e)*)cerastes_..._(...)`
+    // (of `&(e)` for the first): no object of that type is made, in a contract or in a `pure` function's body, so the qualifiers
+    // that the typeref lacks do not count.  Only there, not in the operand of another typeref, and only where the cast's type
+    // is the macro's own unnamed pointer: no name of the program reaches the typeref then.  One typeref is passed: that cast's own `__typeof__` of an expression whose operand is
+    // the very argument of the call, as the macro writes them: one text of the program, expanded twice.  A cast written by hand
+    // has two texts.  Nothing below that typeref is passed (`__typeof__(x)` of an object of the program's own `__typeof__`).
+    // (the position of a node's own token as written: a name, or an operator; the range of a name in an expansion may be the
+    // macro's own parentheses, so it is not compared)
+    static bool same_written_text(an_expr_node_ptr a, an_expr_node_ptr b)
+    {
+        return a->position.orig_seq != 0U && a->position.orig_seq == b->position.orig_seq &&
+               a->position.orig_column == b->position.orig_column;
+    }
+    void pass_specification_typeof(an_expr_node_ptr e)
+    {
+        an_expr_node_ptr o {e->variant.operation.operands};
+        an_expr_node_ptr call {o != nullptr ? written_operand(o) : nullptr};
+        a_routine_ptr r {call != nullptr ? direct_callee(call) : nullptr};
+        const a_type_ptr p {e->type};
+        if (r == nullptr || r->source_corresp.name == nullptr || p == nullptr || p->kind != tk_pointer ||
+            !declared_in_cerastes_header(r->source_corresp.decl_position) ||
+            !stands_in_specification(e, /*in_copy=*/false))
+        {
+            return;
+        }
+        const std::string name {r->source_corresp.name};
+        const bool by_address {name == "cerastes_old_"};
+        if (!by_address && name != "cerastes_old_value_" && name != "cerastes_whole_")
+        {
+            return;
+        }
+        a_type_ptr t {p->variant.pointer.type};
+        if (t == nullptr || t->kind != tk_typeref || t->variant.typeref.kind != trk_is_typeof_with_expression)
+        {
+            return;
+        }
+        an_expr_node_ptr x {typeref_operand(t).operand};
+        an_expr_node_ptr a {call->variant.operation.operands->next};
+        a = a != nullptr && a->next == nullptr ? written_operand(a) : nullptr;
+        if (by_address)
+        {
+            // the front end writes `&*p` as `p`: then the operand of the `__typeof__` is `*p` and the two texts are those of `p`
+            if (a != nullptr && a->kind == enk_operation && a->variant.operation.kind == eok_address_of)
+            {
+                a = a->variant.operation.operands;
+            }
+            else
+            {
+                x = x != nullptr && x->kind == enk_operation && x->variant.operation.kind == eok_indirect
+                        ? x->variant.operation.operands
+                        : nullptr;
+            }
+        }
+        if (x != nullptr && a != nullptr && same_written_text(x, a) && x->type != nullptr && a->type != nullptr &&
+            f_identical_types(x->type, a->type, ITF_NO_FLAGS) != 0)
+        {
+            gate_->passed.insert(t);
+        }
+    }
+    // A variable of a deduced type (`auto`, `__auto_type`, `decltype(auto)`) has its initializer's type.  A local's initializer is
+    // code that the encoder judges; a static one is read by no reader, so it is on the list.
+    void gate_deduced(a_variable_ptr v)
+    {
+        if (!v->declared_with_auto_type_specifier && !v->declared_with_decltype_auto)
+        {
+            return;
+        }
+        const bool own_storage {v->source_corresp.enclosing_routine == nullptr || v->storage_class == sc_static};
+        a_constant_ptr c {nullptr};
+        an_expr_node_ptr x {nullptr};
+        if (v->init_kind == initk_static)
+        {
+            c = v->initializer.constant;
+        }
+        else if (v->init_kind == initk_dynamic && v->initializer.dynamic != nullptr)
+        {
+            a_dynamic_init_ptr d {v->initializer.dynamic};
+            if (d->kind == dik_constant)
+            {
+                c = d->variant.constant.ptr;
+            }
+            else if (d->kind == dik_expression)
+            {
+                x = d->variant.expression;
+            }
+        }
+        const bool c_mode {il_header.source_language == sl_C};
+        if (c_mode && fixed_enumerator(c))
+        {
+            gate_finding(nullptr, gate_->here, kTyperefType);
+            return;
+        }
+        if (own_storage)
+        {
+            enumeration_counts_ = c_mode;
+            const bool agreed {(c == nullptr || agreed_constant(c, Operand::inner, 0)) &&
+                               (x == nullptr || agreed_type(x, Operand::inner, 0))};
+            enumeration_counts_ = false;
+            if (!agreed)
+            {
+                gate_finding(nullptr, gate_->here, kTyperefType);
+            }
+            return;
+        }
+        if (c != nullptr)
+        {
+            x = written_expr(c);
+        }
+        if (x == nullptr)
+        {
+            return;
+        }
+        an_expr_node_ptr whole {written_operand(x)};
+        if (c_mode ? holds_node(x, keeps_enumeration) || (whole != nullptr && whole->kind == enk_constant &&
+                                                          fixed_enumerator(whole->variant.constant.ptr))
+                   : v->declared_with_decltype_auto && holds_node(x, marked_extension))
+        {
+            gate_finding(nullptr, gate_->here, kTyperefType);
+        }
+    }
+    // A function whose return type is `decltype(auto)` deduces it from its `return`s.
+    void gate_returned(a_statement_ptr s)
+    {
+        a_routine_ptr r {gate_->routine};
+        a_type_ptr f {r != nullptr && r->type != nullptr ? skip_typerefs(r->type) : nullptr};
+        if (il_header.source_language == sl_C || s->kind != stmk_return || f == nullptr || f->kind != tk_routine)
+        {
+            return;
+        }
+        bool deduced {false};
+        for (a_type_ptr t {f->variant.routine.return_type}; t != nullptr && t->kind == tk_typeref;
+             t = t->variant.typeref.type)
+        {
+            deduced = deduced || t->variant.typeref.kind == trk_is_deduced_decltype_auto;
+        }
+        if (deduced && s->expr != nullptr && holds_node(s->expr, marked_extension))
+        {
+            gate_finding(nullptr, gate_->here, kTyperefType);
+        }
+    }
+    // ---- Record 0084 C7, question 2039: a contract written again on a later declaration --------------------------------------
+    // The front end attaches none that equals the routine's and keeps it beside, as written.  Nobody encodes it, so the
+    // encoder's refusals are not met there; what stays is what the front end reads as the compilers do.  Positive by the kind of
+    // the node.
+    static bool later_contract_entity(const a_source_correspondence* s)
+    {
+        if (declared_in_cerastes_header(s->decl_position))
+        {
+            return true;
+        }
+        if (of_cxx_library(s))
+        {
+            return false;
+        }
+        // a member of an instance of a template
+        const a_scope_ptr p {s->parent_scope};
+        return p == nullptr || (p->kind != sck_class_struct_union && p->kind != sck_class_reactivation) ||
+               !p->variant.assoc_type->variant.class_struct_union.is_template_class;
+    }
+    // A type written there that is the library's or comes from a template instance: what stood in its arguments is not kept
+    // (every naming of an instance is one type).
+    static bool unjudged_type_in_later_contract(a_type_ptr t)
+    {
+        for (int depth {0}; t != nullptr && depth < 64; ++depth)
+        {
+            if (t->source_corresp.name != nullptr && !later_contract_entity(&t->source_corresp))
+            {
+                return true;
+            }
+            switch (t->kind)
+            {
+                case tk_typeref:
+                    if (t->variant.typeref.extra_info != nullptr &&
+                        t->variant.typeref.extra_info->template_arg_list != nullptr &&
+                        !declared_in_cerastes_header(t->source_corresp.decl_position))
+                    {
+                        return true;
+                    }
+                    t = t->variant.typeref.type;
+                    break;
+                case tk_pointer:
+                    t = t->variant.pointer.type;
+                    break;
+                case tk_array:
+                    t = t->variant.array.element_type;
+                    break;
+                case tk_class:
+                case tk_struct:
+                case tk_union:
+                    return t->variant.class_struct_union.is_template_class &&
+                           !declared_in_cerastes_header(t->source_corresp.decl_position);
+                default:
+                    return false;
+            }
+        }
+        return t != nullptr; // nested past reading
+    }
+    static bool unjudged_in_later_contract(an_expr_node_ptr e)
+    {
+        if (unjudged_type_in_later_contract(e->type))
+        {
+            return true;
+        }
+        if ((e->kind == enk_sizeof || e->kind == enk_alignof || e->kind == enk_datasizeof) &&
+            e->variant.sizeof_info.is_type && unjudged_type_in_later_contract(e->variant.sizeof_info.variant.type))
+        {
+            return true;
+        }
+        if (e->kind == enk_type_operand && unjudged_type_in_later_contract(e->variant.type_operand.type))
+        {
+            return true;
+        }
+        switch (e->kind)
+        {
+            case enk_constant:
+            {
+                const a_constant_ptr c {e->variant.constant.ptr};
+                if (c == nullptr || c->kind == ck_template_param ||
+                    (c->kind == ck_string && c->character_kind == chk_char8_t))
+                {
+                    return true;
+                }
+                return is_enumerator(c) && !later_contract_entity(&c->source_corresp);
+            }
+            case enk_variable:
+                return !later_contract_entity(&e->variant.variable.ptr->source_corresp);
+            case enk_routine:
+                return !later_contract_entity(&e->variant.routine.ptr->source_corresp);
+            case enk_field:
+                return !later_contract_entity(&e->variant.field.ptr->source_corresp);
+            case enk_operation:
+            {
+                const an_expr_operator_kind k {e->variant.operation.kind};
+                if (is_assignment_kind(k) || is_incdec_kind(k))
+                {
+                    return true;
+                }
+                if (k != eok_comma)
+                {
+                    return false;
+                }
+                // the comma of `cerastes_unfolding(P, e)` alone
+                const an_expr_node_ptr left {e->variant.operation.operands};
+                if (left == nullptr || left->kind != enk_operation || !is_call_kind(left->variant.operation.kind))
+                {
+                    return true;
+                }
+                const a_routine_ptr r {direct_callee(left)};
+                return r == nullptr || r->source_corresp.name == nullptr ||
+                       std::strcmp(r->source_corresp.name, "cerastes_unfolding_") != 0 ||
+                       !declared_in_cerastes_header(r->source_corresp.decl_position);
+            }
+            case enk_temp_init:
+                return e->variant.init.dynamic_init == nullptr || e->variant.init.dynamic_init->kind == dik_lambda;
+            case enk_param_ref:
+            case enk_sizeof:
+            case enk_alignof:
+            case enk_datasizeof:
+            case enk_type_operand:
+            case enk_object_lifetime:
+                return false;
+            default:
+                return true;
+        }
+    }
+    // (two routines can share one list, GNU inline replacement: each entry once)
+    // The function type that a name for a type declares, itself or behind a pointer; null for another type.
+    static a_type_ptr declared_function_type(a_type_ptr t)
+    {
+        t = t != nullptr ? skip_typerefs(t) : nullptr;
+        if (t != nullptr && t->kind == tk_pointer)
+        {
+            t = skip_typerefs(t->variant.pointer.type);
+        }
+        return t != nullptr && t->kind == tk_routine ? t : nullptr;
+    }
+    void judge_later_contract(an_attribute_ptr a, a_routine_ptr r)
+    {
+        if (classify(a) == Annot::none || !judged_later_.insert(a).second)
+        {
+            return;
+        }
+        gate_->routine = r;
+        gate_->root = a->position;
+        gate_->here = a->position;
+        for (const AnnotArg& x : arguments_of(a))
+        {
+            if (x.kind == AnnotArg::Kind::expression &&
+                (x.expr == nullptr || holds_node(x.expr, unjudged_in_later_contract)))
+            {
+                gate_finding(nullptr, a->position, kLaterContract);
+            }
+        }
+    }
+
     static bool in_a_verified_place(const a_source_position& p)
     {
         return p.seq != 0U && in_verified_file(p);
@@ -28136,6 +29423,10 @@ private:
     void gate_finding(const void* constant, const a_source_position& at, const char* why)
     {
         ConstantGate& g {*gate_};
+        if (g.in_unread && (why == kOperandType || why == kTyperefType))
+        {
+            return;
+        }
         g.found.push_back({constant, in_a_verified_place(at) ? at : g.here, g.routine, g.root, why});
     }
     // A type that the program names where no expression says how it was made: an array without a written bound anywhere in it is refused.
@@ -28163,7 +29454,9 @@ private:
                 return true;
             }
         }
-        if (!g.seen.insert(entry).second)
+        // a name for a type is judged at each use of it, so that every line that names a refused one is reported
+        const bool a_type_name {kind == iek_type && reinterpret_cast<a_type_ptr>(entry)->kind == tk_typeref};
+        if (!a_type_name && !g.seen.insert(entry).second)
         {
             return true;
         }
@@ -28188,6 +29481,7 @@ private:
                     g.passed.insert(v->initializer.constant); // (g): the string, and its array type here alone
                     return false;
                 }
+                gate_deduced(v);
                 if (unwritten_array(v->type) != nullptr)
                 {
                     if (!counted_by_initializer(v) && !counted_by_program(v->declared_type))
@@ -28225,6 +29519,7 @@ private:
                 {
                     pass_range_end(s);
                 }
+                gate_returned(s);
                 return false;
             }
             case iek_attribute:
@@ -28255,6 +29550,12 @@ private:
                 if (calls_library_function(x))
                 {
                     g.passed.insert(c);
+                    return true;
+                }
+                // Record 0084 C7: a condition that cerastes does not read is not asked about its operands' types
+                if (unread_assertions_.count(sa) != 0U && c != nullptr)
+                {
+                    g.unread.emplace_back(sa, g.routine);
                     return true;
                 }
                 return false;
@@ -28332,6 +29633,10 @@ private:
                 if (e->variant.constant.ptr != nullptr)
                 {
                     g.places.emplace(e->variant.constant.ptr, g.here);
+                    if (!node_names_no_other_type(e))
+                    {
+                        gate_finding(nullptr, g.here, kBracesTypeNotKept);
+                    }
                 }
                 break;
             case enk_sizeof:
@@ -28339,7 +29644,25 @@ private:
             case enk_datasizeof:
                 if (e->variant.sizeof_info.is_type)
                 {
+                    // C7: the positive sign that a type was written (il_def.h, sizeof_info.is_written_type); without it the front end
+                    // may hold the type of an operand that it dropped
+                    if (!e->variant.sizeof_info.is_written_type)
+                    {
+                        gate_finding(nullptr, g.here, kOperandType);
+                    }
+                    // (`__alignof__` of a function type is 1 for the front end and GCC and 4 for Clang; a function type, `void` and an
+                    // `_Atomic` type are never on the list, C7)
+                    else if (never_a_type_operand(e->variant.sizeof_info.variant.type))
+                    {
+                        gate_finding(nullptr, g.here, kOperandType);
+                    }
                     gate_named_type(e->variant.sizeof_info.variant.type);
+                }
+                // C7: `_Alignof` of an expression is refused whatever it holds (a name's own object's alignment)
+                else if (e->kind == enk_alignof ||
+                         !agreed_type(e->variant.sizeof_info.variant.expr, Operand::of_sizeof, 0))
+                {
+                    gate_finding(nullptr, g.here, kOperandType);
                 }
                 break;
             case enk_type_operand:
@@ -28355,6 +29678,10 @@ private:
             case enk_operation:
             {
                 an_expr_node_ptr first {e->variant.operation.operands};
+                if (e->variant.operation.kind == eok_cast)
+                {
+                    pass_specification_typeof(e);
+                }
                 if (e->variant.operation.kind == eok_array_to_pointer && first != nullptr)
                 {
                     g.decayed.insert(first);
@@ -28423,6 +29750,7 @@ private:
                 gate_named_type(t->variant.array.element_type);
                 return false;
             case tk_typeref:
+                gate_typeref(t);
                 if (t->variant.typeref.extra_info != nullptr &&
                     arguments_not_kept(t->variant.typeref.extra_info->template_arg_list))
                 {
@@ -28514,24 +29842,42 @@ private:
         for (a_routine_ptr r : ents.routines)
         {
             const a_source_position decl {r->source_corresp.decl_position};
-            if (in_a_verified_place(decl))
+            const bool own {in_a_verified_place(decl)};
+            if (own)
             {
-                for (an_attribute_ptr a {r->source_corresp.attributes}; a != nullptr; a = a->next)
-                {
-                    walk_for_constants(a, iek_attribute, r, decl);
-                }
                 walk_for_constants(r->type, iek_type, r, decl);
                 walk_for_constants(r->declared_type, iek_type, r, decl);
-                if (const auto sd {ents.secondary_decls.find(r)}; sd != ents.secondary_decls.end())
+            }
+            // each declaration at its own position: a contract may stand on a function that a system header declared first
+            for (an_attribute_ptr a {r->source_corresp.attributes}; a != nullptr; a = a->next)
+            {
+                if (own || in_a_verified_place(a->position))
                 {
-                    for (const IlEntities::SecondaryDecl& q : sd->second)
+                    walk_for_constants(a, iek_attribute, r, own ? decl : a->position);
+                }
+            }
+            if (const auto sd {ents.secondary_decls.find(r)}; sd != ents.secondary_decls.end())
+            {
+                for (const IlEntities::SecondaryDecl& q : sd->second)
+                {
+                    if (!own && !in_a_verified_place(q.position))
                     {
-                        walk_for_constants(q.declared_type, iek_type, r, decl);
-                        for (an_attribute_ptr a {q.attributes}; a != nullptr; a = a->next)
-                        {
-                            walk_for_constants(a, iek_attribute, r, decl);
-                        }
+                        continue;
                     }
+                    const a_source_position& at {own ? decl : q.position};
+                    walk_for_constants(q.declared_type, iek_type, r, at);
+                    for (an_attribute_ptr a {q.attributes}; a != nullptr; a = a->next)
+                    {
+                        walk_for_constants(a, iek_attribute, r, at);
+                    }
+                }
+            }
+            for (an_attribute_ptr a {r->unattached_contract_attributes}; a != nullptr; a = a->next)
+            {
+                if (in_a_verified_place(a->position))
+                {
+                    walk_for_constants(a, iek_attribute, r, a->position);
+                    judge_later_contract(a, r);
                 }
             }
             if (verified_body(r) != nullptr && !r->is_prototype_instantiation)
@@ -28545,12 +29891,44 @@ private:
             {
                 walk_for_constants(v, iek_variable, nullptr, v->source_corresp.decl_position);
             }
+            const auto types {ents.variable_secondary_types.find(v)};
+            const auto places {ents.variable_secondary_decls.find(v)};
+            if (types != ents.variable_secondary_types.end() && places != ents.variable_secondary_decls.end())
+            {
+                for (std::size_t i {0U}; i < types->second.size() && i < places->second.size(); ++i)
+                {
+                    if (in_a_verified_place(places->second[i]))
+                    {
+                        walk_for_constants(types->second[i], iek_type, nullptr, places->second[i]);
+                    }
+                }
+            }
         }
         for (a_type_ptr t : ents.types)
         {
             if (in_a_verified_place(t->source_corresp.decl_position))
             {
                 walk_for_constants(t, iek_type, nullptr, t->source_corresp.decl_position);
+            }
+            // a typedef of a function type declared again keeps the later contract on that declaration's type
+            const auto again {ents.type_redeclarations.find(t)};
+            if (again == ents.type_redeclarations.end())
+            {
+                continue;
+            }
+            for (const IlEntities::SecondaryDecl& q : again->second)
+            {
+                const a_type_ptr f {declared_function_type(q.declared_type)};
+                if (!in_a_verified_place(q.position) || f == nullptr || f == declared_function_type(t))
+                {
+                    continue;
+                }
+                walk_for_constants(f, iek_type, nullptr, q.position);
+                for (an_attribute_ptr a {f->source_corresp.attributes}; a != nullptr; a = a->next)
+                {
+                    walk_for_constants(a, iek_attribute, nullptr, a->position);
+                    judge_later_contract(a, nullptr);
+                }
             }
         }
         for (const std::vector<a_static_assertion_ptr>* list : {&ents.static_assertions, &ents.other_static_assertions})
@@ -28563,6 +29941,14 @@ private:
                 }
             }
         }
+        // last, so that what a condition shares with code is judged there first
+        g.in_unread = true;
+        for (std::size_t i {0U}; i < g.unread.size(); ++i)
+        {
+            const a_static_assertion_ptr sa {g.unread[i].first};
+            walk_for_constants(sa->condition, iek_constant, g.unread[i].second, sa->position);
+        }
+        g.in_unread = false;
         for (const ConstantGate::Finding& f : g.found)
         {
             if (f.constant != nullptr && g.passed.count(f.constant) != 0U)
@@ -28579,6 +29965,9 @@ private:
         gate_encoder() = nullptr;
     }
     ConstantGate* gate_ {nullptr};
+    std::unordered_set<const void*> judged_later_ {};
+    // the static assertions whose condition is the front end's alone (record 0024 item 3)
+    std::unordered_set<a_static_assertion_ptr> unread_assertions_ {};
 
     void reject_mentions_in_spec_bodies()
     {
@@ -58337,7 +59726,8 @@ private:
         // (c): the zero of an initialization that writes no value
         if (c->origin == cno_empty_initializer)
         {
-            return zero_of_its_kind(c);
+            return zero_of_its_kind(c) &&
+                   (il_header.source_language == sl_C || c->kind == ck_aggregate || empty_braces_name_no_other_type(c));
         }
         // (d): an enumerator for which nothing was written
         if (c->is_named_constant_definition)
@@ -58351,6 +59741,438 @@ private:
         }
         // (e): a container
         return vouched_container(c);
+    }
+    // Record 0084 C7 (v): of `T{}` with an empty list over a scalar type the front end keeps the resulting type alone, no name,
+    // no alias, no template argument, so that `std::conditional_t<c, int, long>{}` is an `int{}` for every reader.  In C++ the
+    // program's text at the constant's place shows no type in front of the braces, a fundamental type's own words, or the name of
+    // the enumeration that is its type.  A constant without a position is that of an initialization that writes no type.
+    static bool empty_braces_name_no_other_type(a_constant_ptr c)
+    {
+        const a_source_position& p {c->source_corresp.decl_position};
+        const a_source_position& q {c->end_position};
+        if (p.seq == 0U)
+        {
+            return true;
+        }
+        std::string text;
+        if (p.macro_context != NO_PARENT_MACRO_INVOCATION || q.macro_context != NO_PARENT_MACRO_INVOCATION ||
+            p.orig_seq == 0U || q.orig_seq == 0U ||
+            !source_span_text(p.orig_seq, p.orig_column, q.orig_seq, q.orig_column, &text))
+        {
+            return false;
+        }
+        std::string type {};
+        switch (braces_form(text, &type))
+        {
+            case Braces::parentheses: // `T()` keeps the name, and is judged with the node
+            case Braces::holding:     // a container's, whose own type is written where it is declared
+                return true;
+            case Braces::empty:
+                return known_type_before_braces(type, c->type);
+            default:
+                return false;
+        }
+    }
+    enum class Braces
+    {
+        parentheses,
+        holding,
+        empty,
+        other
+    };
+    static std::string without_blanks_around(const std::string& s)
+    {
+        const size_t first {s.find_first_not_of(" \t\r\n\f\v")};
+        const size_t last {s.find_last_not_of(" \t\r\n\f\v")};
+        return first == std::string::npos ? std::string {} : s.substr(first, last - first + 1U);
+    }
+    // What the text of an expression ends with; for `empty` braces also what stands in front of them.
+    static Braces braces_form(const std::string& written, std::string* before)
+    {
+        const std::string text {without_blanks_around(written)};
+        if (!text.empty() && text.back() == ')')
+        {
+            return Braces::parentheses;
+        }
+        const size_t open {text.rfind('{')};
+        if (text.empty() || text.back() != '}' || open == std::string::npos)
+        {
+            return Braces::other;
+        }
+        if (!without_blanks_around(text.substr(open + 1U, text.size() - open - 2U)).empty())
+        {
+            return Braces::holding;
+        }
+        *before = without_blanks_around(text.substr(0U, open));
+        return Braces::empty;
+    }
+    // Whether `type`, the text in front of an empty braced list that makes a value of the type `made`, is none, a fundamental
+    // type's own words, or the name of the enumeration that `made` is.
+    static bool known_type_before_braces(const std::string& type, a_type_ptr made)
+    {
+        static const std::set<std::string_view> fundamental {"bool",    "char",     "signed",  "unsigned", "short",
+                                                             "int",     "long",     "float",   "double",   "wchar_t",
+                                                             "char8_t", "char16_t", "char32_t"};
+        if (type.empty() || fundamental.count(type) != 0U)
+        {
+            return true;
+        }
+        const a_type_ptr et {made != nullptr ? skip_typerefs(made) : nullptr};
+        return et != nullptr &&
+               ((et->kind == tk_integer && et->variant.integer.enum_type && names_enumeration(type, et)) ||
+                plain_aliases_of_a_fundamental_type(type, et));
+    }
+    // Whether the last part of `written` names aliases alone, at least one, each type of that name in the whole program, in any
+    // scope and file: a plain alias (no template argument, `decltype` or member of a class along its chain) declared in a
+    // verified file, ending in the fundamental type `made` or in a pointer to one.  Every compiler then reads the same target.
+    static bool plain_aliases_of_a_fundamental_type(std::string_view written, a_type_ptr made)
+    {
+        const size_t colons {written.rfind("::")};
+        std::string_view last {colons == std::string_view::npos ? written : written.substr(colons + 2U)};
+        while (!last.empty() && (last.front() == ' ' || last.front() == '\t' || last.front() == '\n'))
+        {
+            last.remove_prefix(1U);
+        }
+        const IlEntities* all {vouched_entities()};
+        if (all == nullptr)
+        {
+            return false;
+        }
+        bool found {false};
+        for (a_type_ptr alias : all->types)
+        {
+            // (a template parameter of <cerastes.h>, or of a template that the front end declares of its own, without a
+            // position, is seen inside its template alone)
+            if (alias->source_corresp.name == nullptr || last != alias->source_corresp.name ||
+                (alias->kind == tk_template_param &&
+                 (alias->source_corresp.decl_position.seq == 0U ||
+                  declared_in_cerastes_header(alias->source_corresp.decl_position))))
+            {
+                continue;
+            }
+            const a_type_ptr t {plain_alias_target(alias)};
+            if (alias->kind != tk_typeref || t == nullptr || !is_fundamental_or_pointer_to_one(t) ||
+                !same_target(t, made))
+            {
+                return false;
+            }
+            found = true;
+        }
+        return found;
+    }
+    // The end of the chain of `alias`, nothing where a step of it is no plain alias of a verified file: one with a template
+    // argument, `decltype` or an attribute, a member of a class, or one that another file declares.
+    static a_type_ptr plain_alias_target(a_type_ptr alias)
+    {
+        a_type_ptr t {alias};
+        for (int depth {0}; t->kind == tk_typeref; t = t->variant.typeref.type, ++depth)
+        {
+            const auto k {t->variant.typeref.kind};
+            const a_scope_ptr in {t->source_corresp.parent_scope};
+            if (depth > 16 || (k != trk_none && k != trk_is_alias) ||
+                (t->variant.typeref.extra_info != nullptr &&
+                 t->variant.typeref.extra_info->template_arg_list != nullptr) ||
+                (t->source_corresp.name != nullptr &&
+                 (!in_a_verified_place(t->source_corresp.decl_position) ||
+                  (in != nullptr && (in->kind == sck_class_struct_union || in->kind == sck_class_reactivation)))))
+            {
+                return nullptr;
+            }
+        }
+        return t;
+    }
+    // Whether the plain alias `alias`, which ends in `end`, may stand in front of empty braces for it: a class of a verified
+    // file, or the enumeration of the alias's own name (that of an unnamed one's `typedef`).  No instance of a class template
+    // and nothing nested in one: the name of its arguments, which may be computed, is not the value's.
+    static bool class_or_own_enumeration(a_type_ptr end, const char* alias)
+    {
+        if (end->kind == tk_class || end->kind == tk_struct || end->kind == tk_union)
+        {
+            const auto& cs {end->variant.class_struct_union};
+            return !cs.is_template_class && !cs.is_prototype_instantiation && !cs.is_nonreal_class &&
+                   in_a_verified_place(end->source_corresp.decl_position);
+        }
+        if (end->kind != tk_integer || !end->variant.integer.enum_type || end->source_corresp.name == nullptr ||
+            std::string_view {end->source_corresp.name} != alias)
+        {
+            return false;
+        }
+        const a_scope_ptr in {end->source_corresp.parent_scope};
+        return in == nullptr || (in->kind != sck_class_struct_union && in->kind != sck_class_reactivation) ||
+               !in->variant.assoc_type->variant.class_struct_union.is_template_class;
+    }
+    // The same as `is_fundamental_or_pointer_to_one`, with the names on the way to a pointee asked too.
+    static bool plainly_fundamental_or_pointer(a_type_ptr end)
+    {
+        a_type_ptr t {end};
+        for (int depth {0}; depth < 16; ++depth)
+        {
+            t = plain_alias_target(t);
+            if (t == nullptr || t->kind != tk_pointer || t->variant.pointer.is_reference)
+            {
+                break;
+            }
+            t = t->variant.pointer.type;
+        }
+        return t != nullptr &&
+               ((t->kind == tk_integer && !t->variant.integer.enum_type) || t->kind == tk_float || t->kind == tk_void);
+    }
+    // Whether the routine `r` is a function that an expression can name in front of a `<`: no constructor, destructor,
+    // conversion or operator function and no deduction guide, which carry their class's or their own special name.
+    static bool named_in_expressions(a_routine_ptr r)
+    {
+        return r->special_kind == sfk_none;
+    }
+    // The `braced_name` bits of the type `t` under its own name.
+    static unsigned braced_type(a_type_ptr t)
+    {
+        switch (t->kind)
+        {
+            case tk_class:
+            case tk_struct:
+            case tk_union:
+                return braced_name::kClass;
+            case tk_integer:
+                return t->variant.integer.enum_type ? braced_name::kPlainType : braced_name::kOtherType;
+            case tk_template_param:
+                // (a template parameter of <cerastes.h>, or of a template that the front end declares of its own, without a
+                // position, is seen inside its template alone)
+                return t->source_corresp.decl_position.seq == 0U ||
+                               declared_in_cerastes_header(t->source_corresp.decl_position)
+                           ? 0U
+                           : braced_name::kOtherType;
+            case tk_typeref:
+            {
+                const a_type_ptr end {plain_alias_target(t)};
+                if (end == nullptr)
+                {
+                    return braced_name::kOtherType;
+                }
+                return plainly_fundamental_or_pointer(end) || class_or_own_enumeration(end, t->source_corresp.name)
+                           ? braced_name::kPlainType
+                           : braced_name::kOtherType;
+            }
+            default:
+                return braced_name::kOtherType;
+        }
+    }
+    static unsigned braced_template(a_template_ptr t)
+    {
+        // (a template template parameter of <cerastes.h>, or of a template that the front end declares of its own, without a
+        // position, is seen inside its template alone, as their type parameters are)
+        if (t->kind == templk_template_template_param &&
+            (t->source_corresp.decl_position.seq == 0U || declared_in_cerastes_header(t->source_corresp.decl_position)))
+        {
+            return 0U;
+        }
+        switch (t->kind)
+        {
+            case templk_class:
+            {
+                // (an alias template's prototype is a typeref; an entry without one is taken for an alias template)
+                const a_template_ptr first {t->canonical_template != nullptr ? t->canonical_template : t};
+                a_type_ptr made {first->prototype_instantiation.type};
+                if (made == nullptr && first->definition_template != nullptr)
+                {
+                    made = first->definition_template->prototype_instantiation.type;
+                }
+                return made != nullptr && (made->kind == tk_class || made->kind == tk_struct || made->kind == tk_union)
+                           ? braced_name::kClassTemplate
+                           : braced_name::kOtherType;
+            }
+            case templk_member_class:
+                return braced_name::kClass;
+            case templk_function:
+            case templk_member_function:
+            {
+                const a_template_ptr first {t->canonical_template != nullptr ? t->canonical_template : t};
+                a_routine_ptr made {first->prototype_instantiation.routine};
+                if (made == nullptr && first->definition_template != nullptr)
+                {
+                    made = first->definition_template->prototype_instantiation.routine;
+                }
+                return made == nullptr || named_in_expressions(made) ? braced_name::kFunction : 0U;
+            }
+            case templk_variable:
+            case templk_static_data_member:
+                return braced_name::kValue;
+            case templk_member_enum:
+            case templk_concept:
+                return 0U;
+            default:
+                return braced_name::kOtherType;
+        }
+    }
+    // Record 0084 C7 (v): what each name of the program is (verify_config.h).
+    static void record_braced_names(const IlEntities& ents)
+    {
+        VerifyOutput& out {verify_config().out};
+        auto add = [&out](const char* name, unsigned what)
+        {
+            if (name != nullptr && what != 0U)
+            {
+                out.braced_names[name] |= what;
+            }
+        };
+        for (a_type_ptr t : ents.types)
+        {
+            if (t->source_corresp.name != nullptr)
+            {
+                add(t->source_corresp.name, braced_type(t));
+            }
+        }
+        for (a_template_ptr t : ents.templates)
+        {
+            add(t->source_corresp.name, braced_template(t));
+        }
+        for (const auto& [entry, kind] : ents.entities)
+        {
+            if (kind == iek_routine && !named_in_expressions(reinterpret_cast<a_routine_ptr>(entry)))
+            {
+                continue;
+            }
+            if (kind == iek_variable || kind == iek_field || kind == iek_constant || kind == iek_routine)
+            {
+                add(source_corresp_for_il_entry(entry, kind)->name,
+                    kind == iek_routine ? braced_name::kFunction : braced_name::kValue);
+            }
+        }
+        out.braced_names_known = true;
+    }
+    static bool is_fundamental_or_pointer_to_one(a_type_ptr t)
+    {
+        for (int depth {0}; t != nullptr && depth < 16; ++depth)
+        {
+            t = skip_typerefs(t);
+            if (t->kind == tk_pointer && !t->variant.pointer.is_reference)
+            {
+                t = t->variant.pointer.type;
+                continue;
+            }
+            return (t->kind == tk_integer && !t->variant.integer.enum_type) || t->kind == tk_float ||
+                   t->kind == tk_void;
+        }
+        return false;
+    }
+    static bool same_target(a_type_ptr a, a_type_ptr b)
+    {
+        for (int depth {0}; a != nullptr && b != nullptr && depth < 16; ++depth)
+        {
+            a = skip_typerefs(a);
+            b = skip_typerefs(b);
+            if (a->kind != b->kind)
+            {
+                return false;
+            }
+            if (a->kind == tk_pointer)
+            {
+                a = a->variant.pointer.type;
+                b = b->variant.pointer.type;
+                continue;
+            }
+            return a == b || (a->kind == tk_integer && a->variant.integer.int_kind == b->variant.integer.int_kind) ||
+                   (a->kind == tk_float && a->variant.float_kind == b->variant.float_kind) || a->kind == tk_void;
+        }
+        return false;
+    }
+    // The same at the node, since the front end shares one constant between a literal `0` and many a `T{}` of its type.
+    static bool node_names_no_other_type(an_expr_node_ptr e)
+    {
+        const a_constant_ptr c {e->variant.constant.ptr};
+        if (il_header.source_language == sl_C || written_expr(c) != nullptr || c->expr != nullptr ||
+            c->local_expr_ref || (c->kind != ck_integer && c->kind != ck_float) || !zero_of_its_kind(c))
+        {
+            return true;
+        }
+        const a_source_position& p {e->expr_range.start};
+        const a_source_position& q {e->expr_range.end};
+        std::string text {};
+        std::string type {};
+        if (p.orig_seq == 0U || q.orig_seq == 0U ||
+            !source_span_text(p.orig_seq, p.orig_column, q.orig_seq, q.orig_column, &text) ||
+            braces_form(text, &type) != Braces::empty || type.empty())
+        {
+            return true;
+        }
+        return p.macro_context == NO_PARENT_MACRO_INVOCATION && q.macro_context == NO_PARENT_MACRO_INVOCATION &&
+               known_type_before_braces(type, e->type);
+    }
+    static a_scope_ptr outer_scope(a_scope_ptr s)
+    {
+        if (s->kind == sck_namespace || s->kind == sck_namespace_extension || s->kind == sck_namespace_reactivation)
+        {
+            return s->variant.assoc_namespace->source_corresp.parent_scope;
+        }
+        if (s->kind == sck_class_struct_union || s->kind == sck_class_reactivation)
+        {
+            return s->variant.assoc_type->source_corresp.parent_scope;
+        }
+        return nullptr;
+    }
+    // Whether `written` is the name of the enumeration `et`, behind no other qualifiers than its own scopes' names, and the program
+    // has no typedef or alias of that name (which could be the one that is written, with a target that another compiler computes otherwise).
+    static bool names_enumeration(std::string_view written, a_type_ptr et)
+    {
+        std::vector<std::string> parts {};
+        bool from_the_top {false};
+        for (size_t i {0U}; i <= written.size();)
+        {
+            const size_t end {std::min(written.find("::", i), written.size())};
+            std::string part {written.substr(i, end - i)};
+            const size_t first {part.find_first_not_of(" \t\r\n")};
+            const size_t last {part.find_last_not_of(" \t\r\n")};
+            part = first == std::string::npos ? std::string {} : part.substr(first, last - first + 1U);
+            if (part.empty() && i == 0U && end == 0U)
+            {
+                from_the_top = true;
+            }
+            else
+            {
+                parts.push_back(part);
+            }
+            i = end + 2U;
+        }
+        const char* name {et->source_corresp.name};
+        if (name == nullptr || parts.empty() || parts.back() != name)
+        {
+            return false;
+        }
+        std::vector<std::string_view> scopes {};
+        for (a_scope_ptr s {et->source_corresp.parent_scope};
+             s != nullptr && s->kind != sck_file && scopes.size() < 64U; s = outer_scope(s))
+        {
+            const char* n {s->kind == sck_class_struct_union || s->kind == sck_class_reactivation
+                               ? s->variant.assoc_type->source_corresp.name
+                               : (s->kind == sck_namespace || s->kind == sck_namespace_extension ||
+                                          s->kind == sck_namespace_reactivation
+                                      ? s->variant.assoc_namespace->source_corresp.name
+                                      : nullptr)};
+            scopes.push_back(n != nullptr ? n : "");
+        }
+        if (parts.size() - 1U > scopes.size() || (from_the_top && parts.size() - 1U != scopes.size()))
+        {
+            return false;
+        }
+        for (size_t k {0U}; k + 1U < parts.size(); ++k)
+        {
+            if (parts[parts.size() - 2U - k] != scopes[k])
+            {
+                return false;
+            }
+        }
+        // no typedef or alias of that name: only such a name has a target that is computed
+        const IlEntities* all {vouched_entities()};
+        return all != nullptr && std::none_of(all->types.begin(), all->types.end(),
+                                              [&](a_type_ptr t)
+                                              {
+                                                  return t->kind == tk_typeref && t->source_corresp.name != nullptr &&
+                                                         parts.back() == t->source_corresp.name;
+                                              });
+    }
+    static const IlEntities*& vouched_entities()
+    {
+        static const IlEntities* out {nullptr};
+        return out;
     }
     static bool is_il_integer_type(a_type_ptr t)
     {
@@ -60727,6 +62549,8 @@ void Encoder::run(const IlEntities& ents)
     initializer_entities_ = &ents;
     prog_.set_c_int_bits(static_cast<int>(targ_sizeof_int) * static_cast<int>(targ_char_bit));
     ents_ = &ents;
+    vouched_entities() = &ents;
+    record_braced_names(ents);       // record 0084 C7 (v), for the driver's scan behind the macro expansion
     collect_contract_types(ents);    // record 0076 item 1: before any signature is read
     reject_merged_fn_typedefs(ents); // item 12, question 735
     declaration_level_checks(ents);

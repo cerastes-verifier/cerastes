@@ -12,6 +12,7 @@
 
 #include <chrono>
 #include <functional>
+#include <map>
 #include <optional>
 #include <set>
 #include <string>
@@ -20,6 +21,8 @@
 namespace cerastes {
 
 struct IncludeFacts;
+// Every name of the program with its `braced_name` bits (verify_config.h)
+using BracedNames = std::map<std::string, unsigned, std::less<>>;
 
 // The hidden command: `cerastes --cerastes_preprocess annotated|erased <EDG arguments>`; it adds --separate_pp_tokens.
 constexpr const char kPreprocessCommand[] {"--cerastes_preprocess"};
@@ -35,6 +38,8 @@ struct ReadingDifference
     std::string what;        // a clause for the diagnostic
     // the two tokens that differ are both string literals: `__DATE__` and `__TIME__` differ by the clock of the two runs
     bool literals {false};
+    // the column of the caret, where the token alone does not say it
+    size_t column {std::string::npos};
 };
 
 // Compares two outputs of the preprocess-only mode: the annotated reading with what <cerastes.h>'s macros add taken away (the
@@ -60,6 +65,14 @@ std::optional<ReadingDifference> split_pragma_operator(const std::string& annota
 // `what` is the whole clause of the diagnostic.  A text that cannot be split is reported too.
 std::vector<ReadingDifference> evaluation_mode_findings(const std::string& annotated, bool cplusplus,
                                                         const std::function<bool(const std::string&)>& system_file);
+
+// Record 0084 C7 (v): of a value made by an empty braced list the front end keeps the resulting type alone, no name of what
+// stands in front of the braces.  In the annotated reading of a C++ program, every `{` directly followed by `}` in a file
+// that is no system file: what stands in front is nothing that names a type, a class, enumeration or namespace head, a
+// declarator, or a name that `names` (the back end's, verify_config.h) shows to be harmless.  Everything else is reported, one
+// report a line, at the name.  A text that cannot be split is reported too.
+std::vector<ReadingDifference> empty_braces_findings(const std::string& annotated, const BracedNames& names,
+                                                     const std::function<bool(const std::string&)>& system_file);
 
 // What a file of an output is to record 0076 items 25 and 26 (S18): the primary file, a user header, or a protected file (0011 item 4)
 enum class IncludeKind
@@ -165,6 +178,11 @@ public:
 
     // After finish() has accepted: evaluation_mode_findings over the annotated reading, its refusals rendered.
     ReadingsResult check_evaluation_modes(const std::function<bool(const std::string&)>& system_file) const;
+
+    // After finish() has accepted: empty_braces_findings over the annotated reading, its refusals rendered (C++ only).
+    // `names` is null where the back end did not gather them: a tool failure, for nothing can be judged then.
+    ReadingsResult check_empty_braces(const std::function<bool(const std::string&)>& system_file,
+                                      const BracedNames* names) const;
 
     // Both readings again, each also writing the front end's raw listing of every line it reads (`--list`), for the lines
     // that it skips (pragma_gate.h).  `fail_one`: the second run is given a listing it cannot open (a self-test hook).

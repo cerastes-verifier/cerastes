@@ -3333,6 +3333,306 @@ void test_evaluation_modes(Checks& c)
     }
 }
 
+// Record 0084 C7 (v) (empty_braces_findings): what stands in front of a pair of empty braces.  `s.h` is the system file.
+void test_empty_braces(Checks& c)
+{
+    using namespace braced_name;
+    const BracedNames names {{"Bad", kOtherType},
+                             {"Mixed", kPlainType | kOtherType},
+                             {"Cls", kClass},
+                             {"Tmpl", kClassTemplate | kClass},
+                             {"TmplToo", kClassTemplate | kValue},
+                             {"Plain", kPlainType},
+                             {"member", kValue},
+                             {"fn", kFunction},
+                             {"other", kValue},
+                             {"final", kOtherType},
+                             {"Alias", kPlainType},
+                             {"Own", kClass | kPlainType},
+                             {"Ctor", kClassTemplate | kClass},
+                             {"plus", kClassTemplate | kClass | kFunction},
+                             {"pair", kClassTemplate | kClass | kFunction},
+                             {"integral_constant", kClassTemplate | kClass},
+                             {"tuple", kClassTemplate | kClass},
+                             {"conditional_t", kOtherType},
+                             {"tuple_element_t", kOtherType},
+                             {"make", kFunction},
+                             {"limit", kValue},
+                             {"Shared", kClass | kOtherType}};
+    auto system_file = [](const std::string& name)
+    {
+        return name == "s.h";
+    };
+    const std::string head {"# 1 \"p.c\"\n"};
+    auto accepted = [&](const std::string& text, const std::string& what)
+    {
+        const std::vector<ReadingDifference> d {empty_braces_findings(head + text, names, system_file)};
+        c.expect(d.empty(), "empty braces, accepted: " + what + ": " + text +
+                                (d.empty() ? std::string() : " (" + d.front().what + ")"));
+    };
+    // one finding, at the token `at`
+    auto refused = [&](const std::string& text, const std::string& at, const std::string& what)
+    {
+        const std::vector<ReadingDifference> d {empty_braces_findings(head + text, names, system_file)};
+        c.expect(d.size() == 1U && d.front().token == at,
+                 "empty braces, refused: " + what + ": " + text +
+                     (d.empty() ? std::string(" (nothing)") : " (" + d.front().token + ")"));
+    };
+    // nothing that names a type
+    for (const std::string text : {"x = { } ;",
+                                   "f ( { } ) ;",
+                                   "f ( a , { } ) ;",
+                                   "return { } ;",
+                                   "{ } ;",
+                                   "; { }",
+                                   "else { }",
+                                   "do { }",
+                                   "try { }",
+                                   "int a [ 1 ] = { { } } ;",
+                                   "x = ( { } ) ;",
+                                   "extern \"C\" { }",
+                                   "L : { }",
+                                   "a = int { } ;",
+                                   "a = unsigned { } ;",
+                                   "p = new int { } ;",
+                                   "p = new int * { } ;",
+                                   "f ( ) const & { }",
+                                   "f ( ) && { }",
+                                   "f ( ) noexcept { }",
+                                   "f ( ) override { }",
+                                   "f ( ) const override { }",
+                                   "f ( ) mutable { }"})
+    {
+        accepted(text, "no name");
+    }
+    // the `)` and `]` of a function, a condition, a lambda or an attribute, and trailing return types that are harmless
+    for (const std::string text :
+         {"f ( ) { }", "f ( Cls a ) { }", "if ( a ) { }", "while ( a ) { }", "for ( ; ; ) { }", "switch ( a ) { }",
+          "catch ( ... ) { }", "if constexpr ( a ) { }", "[ ] { }", "[ ] ( int ) { }", "x __attribute__ ( ( y ) ) { }",
+          "operator ( ) ( ) { }", "operator + ( Cls a ) { }", "f ( ) throw ( ) { }", "auto f ( ) -> int { }",
+          "auto f ( ) -> Cls { }", "auto f ( ) -> const Plain & { }", "auto f ( ) -> N :: Tmpl < 1 > { }",
+          "auto f ( ) -> decltype ( x ) { }"})
+    {
+        accepted(text, "behind a parenthesis or a return type");
+    }
+    // class, enumeration and namespace heads, and the harmless last name of a base clause
+    for (const std::string text :
+         {"struct Bad { }", "class Bad final { }", "enum class Bad { }", "enum class Bad : unsigned char { }",
+          "struct S : public Cls { }", "struct S : A < Bad > , virtual Cls { }", "struct S : Tmpl < int > { }",
+          "struct Tmpl < Bad > { }", "namespace Bad { }", "namespace A :: Bad { }", "struct alignas ( 8 ) Bad { }",
+          "struct [ [ x ] ] Bad { }", "union { } u ;", "enum : int { }"})
+    {
+        accepted(text, "a head");
+    }
+    // behind a head's template arguments the name is judged as one with arguments, so a specialization, which has
+    // `template <` in front, is refused, and so is `final` behind the arguments
+    refused("template < > struct Tmpl < Bad > { } ;", ">", "a specialization's empty body, the price");
+    refused("struct Tmpl < Bad > final { } ;", "final", "`final` behind a head's template arguments");
+    // declarators, also of a variable that has a bad type's name
+    for (const std::string text : {"Cls n { } ;",
+                                   "Bad n { } ;",
+                                   "int Bad { } ;",
+                                   "auto Bad { } ;",
+                                   "int const Bad { } ;",
+                                   "const Cls Bad { } ;",
+                                   "static int Bad { } ;",
+                                   "int * Bad { } ;",
+                                   "int * * Bad { } ;",
+                                   "const char * Bad { } ;",
+                                   "int * const Bad { } ;",
+                                   "unsigned & Bad { } ;",
+                                   "int && Bad { } ;",
+                                   "int * other { } ;",
+                                   "Cls & other { } ;",
+                                   "Tmpl < int > other { } ;",
+                                   "Cls a { } , member { } ;",
+                                   "S ( ) : member { } { }",
+                                   "x = { . member { } } ;",
+                                   "int fn { } ;"})
+    {
+        accepted(text, "a declarator or a variable");
+    }
+    // what only looks like one: the name is judged first
+    for (const std::string text :
+         {"int N :: Bad { } ;", "Cls * Bad { } ;", "Cls & Bad { } ;", "Tmpl < int > Bad { } ;", "Cls a { } , Bad { } ;",
+          "x = { . Bad { } } ;", "S ( ) : Bad { } { }", "auto f ( ) -> Bad { }", "auto f ( ) -> const Bad & { }",
+          "struct S : public Bad { }", "struct S : Cls , Bad { }", "for ( struct E e : Bad { } ) ;",
+          "enum E x : Bad { } + 1 ;", "x = c ? new const struct S : Bad { } ;", "x = c ? new struct S : Bad { } ;",
+          "x = y * Bad { } ;", "x = ( int * ) Bad { } ;", "x = sizeof ( int ) * Bad { } ;"})
+    {
+        refused(text, "Bad", "the name first");
+    }
+    // names that are harmless
+    for (const std::string text : {"x = Cls { } ;", "x = Plain { } ;", "x = N :: Plain { } ;", "x = Tmpl < int > { } ;",
+                                   "x = N :: Tmpl < Tmpl < int > > { } ;", "x = Tmpl < ( a > b ) > { } ;",
+                                   "p = new Plain * { } ;", "x = m > :: Plain { } ;", "x = m > :: Tmpl < int > { } ;"})
+    {
+        accepted(text, "a harmless name");
+    }
+    for (const std::string before : {"x = ",
+                                     "return ",
+                                     "g ( ",
+                                     "g ( 1 , ",
+                                     "a + ",
+                                     "a * ",
+                                     "a & ",
+                                     "a && ",
+                                     "a > ",
+                                     "( int ) ",
+                                     "sizeof ",
+                                     "else ",
+                                     "case ",
+                                     "throw ",
+                                     "new ",
+                                     "new const ",
+                                     "new ( p ) const ",
+                                     "new const volatile ",
+                                     "__datasizeof ",
+                                     "co_return ",
+                                     "__extension__ ",
+                                     "if ( a ) ",
+                                     "x = ! "})
+    {
+        refused(before + "Bad { } ;", "Bad", "a name behind " + before);
+    }
+    for (const std::string text :
+         {"x = Bad { } ;", "x = N :: Bad { } ;", "x = :: Bad { } ;", "x = typename T :: Bad { } ;", "x = Bad <% %> ;",
+          "x = sizeof ( ( Bad { } ) ) ;", "x = g ( { Bad { } } ) ;", "p = new Bad * { } ;",
+          "x = c ? new struct S : Bad { } ;"})
+    {
+        refused(text, "Bad", "a bad name");
+    }
+    refused("x = Mixed { } ;", "Mixed", "a name that is also a computed alias");
+    // what a plain alias of a class is (the encoder's `kPlainType`), alone and beside a class of its name or a computed one
+    accepted("x = Alias { } ;", "a plain alias of a class");
+    accepted("x = N :: Alias { } ;", "a qualified plain alias of a class");
+    accepted("x = Own { } ;", "a class and the plain alias of its own name");
+    refused("x = Shared { } ;", "Shared", "a class whose name is a computed alias too");
+    refused("x = Unknown { } ;", "Unknown", "a name that nothing explains");
+    refused("x = \\u00e9 { } ;", "\\u00e9", "a universal character name");
+    refused("x = final { } ;", "final", "a type named final");
+    accepted("x = N :: Ctor < int > { } ;", "a class template that has constructors and instances of its name");
+    refused("x = Bad < int > { } ;", "Bad", "an alias template");
+    refused("x = Plain < int > { } ;", "Plain", "arguments behind a name that is no class template");
+    accepted("x = TmplToo < int > { } ;", "a class template whose name a variable has too");
+    refused("x = Bad < a . Tmpl < 1 > { } ;", ">", "a member behind a less-than");
+    refused("x = Bad < other [ 0 ] < 1 > { } ;", ">", "a less-than behind a subscript");
+    refused("x = Bad < p -> member < 1 > { } ;", ">", "a member behind a less-than and `->`");
+    refused("x = Bad < Tmpl < other < 1 > > { } ;", ">", "a less-than inside an inner list");
+    refused("x = [ ] < class T > { } ;", ">", "a lambda's template parameters");
+    refused("auto f ( ) -> Bad < int > { }", "Bad", "a trailing return type with arguments");
+    // re-read Z2, B-1: a less-than behind a subscript in front of `typename`
+    for (const std::string text :
+         {"x = g ( ( Bad < other [ 0 ] < typename M < int > :: type ( s ) , long , int > { } ) ) ;",
+          "x = g ( Bad < other [ 0 ] < typename M < int > :: type ( s ) , long , int > { } ) ;",
+          "x = Bad < \"\\x19\" [ 0 ] < typename M < int > :: type ( s ) , long , int > { } ;",
+          "x = sizeof ( Bad < other [ 0 ] < typename M < int > :: type ( s ) , long , int > { } ) ;",
+          "const auto y = Bad < other [ 0 ] < typename M < int > :: type ( s ) , long , int > <% %> ;"})
+    {
+        const std::vector<ReadingDifference> d {empty_braces_findings(head + text, names, system_file)};
+        c.expect(d.size() == 1U, "empty braces, refused: a less-than in front of `typename`: " + text);
+    }
+    // re-read Z2, B-2: `> ::` behind an earlier `<`, whatever stands in front of it
+    for (const std::string before : {"id ( x ) < 5 && ", "v [ x ] < 5 && ", "( m + x ) < 5 && ",
+                                     "( int ) sizeof ( int ) < 5 && ", "sizeof ( x ) < 5 && ", "p -> member < b && ",
+                                     "p -> member < b ? 1 : ", "two ( id ( x ) < 5 , ", "f ( p -> member < b , "})
+    {
+        refused("x = " + before + "m > :: Bad { } ;", "Bad", "a comparison behind " + before);
+        refused("x = " + before + "m > :: std :: Bad { } ;", "Bad", "a comparison behind " + before);
+        refused("x = " + before + "m > :: std :: Bad <% %> ;", "Bad", "a comparison, digraphs, behind " + before);
+        const std::string list {"x = " + before + "m > :: Bad < ( s == 24 ) , int , unsigned > { } ;"};
+        c.expect(empty_braces_findings(head + list, names, system_file).size() == 1U,
+                 "empty braces, refused: a comparison and arguments behind " + before + list);
+    }
+    // re-read Z3: a `<` behind a function's name may be a less-than, and then no list's beginning is known
+    refused(
+        "x = sizeof ( conditional_t < ( s == 24 ) , int , integral_constant < bool , n :: make < n :: make >> { } ) ;",
+        ">>", "a function\'s name in front of a less-than");
+    refused(
+        "x = g ( ( tuple_element_t < ( s == 24 ) , tuple < long , int , integral_constant < bool , n :: make < n :: "
+        "make >>> { } ) ) ;",
+        ">", "the same behind a list of a class template");
+    refused("x = conditional_t < n :: plus < n :: plus || ( s == 24 ) , int , long > { } ;", ">",
+            "a function that shares a class template's name");
+    refused("x = sizeof ( conditional_t < n :: pair < n :: pair || ( s == 24 ) , int , long > { } ) ;", ">",
+            "another function that shares a class template's name");
+    refused("x = struct_of < 1 > { } ;", "struct_of", "arguments behind a name that nothing has");
+    accepted("x = plus < int > { } ;", "a class template whose name a function has too");
+    accepted("x = Tmpl < limit < int > > { } ;", "a variable in front of a `<` inside a list");
+    accepted("x = Tmpl < make < int > ( ) > { } ;", "a function template inside a list");
+    accepted("x = Tmpl < static_cast < int > ( y ) > { } ;", "a cast inside a list");
+    accepted("x = Tmpl < Tmpl < int >> { } ;", "nested lists that end together");
+    accepted("x = Tmpl < ( a < b ) > { } ;", "a comparison in parentheses");
+    accepted("x = Ctor < int > { } ;", "a class template with constructors alone");
+    // re-read Z4: a label or a parameter is in no table, so the `<` is found by the tokens alone, and one more `<` further
+    // left in the statement refuses
+    refused("x = sizeof ( conditional_t < ( s == 24 ) , int , integral_constant < bool , sizeof && Tmpl < 5 >> { } ) ;",
+            ">>", "a label in front of a less-than, inside a nested list");
+    refused("x = sizeof ( conditional_t < sizeof && Tmpl < 5 , int , long > { } ) ;", ">",
+            "a label in front of a less-than, in the outer list's first argument");
+    refused("x = sizeof ( conditional_t < ( s == 24 ) , int , integral_constant < bool , Tmpl < 5 >> { } ) ;", ">>",
+            "a parameter's name in front of a less-than");
+    refused("x = a < b && Tmpl < int > { } ;", ">", "a comparison in front of a list, the price");
+    accepted("x = a > b && Tmpl < int > { } ;", "a `>` comparison in front of a list");
+    accepted("x = a < b ; y = Tmpl < int > { } ;", "a less-than in the statement before");
+    accepted("x = f ( y , Tmpl < int , Tmpl < int >> { } ) ;", "nested lists as a later argument");
+    accepted("x = a < b && f ( Tmpl < int > { } ) ;", "a less-than outside the list's bracket");
+    // the `>` of `operator>` closes no list
+    refused("x = sizeof && Tmpl < Bad < & S :: operator > > { } ;", ">", "`operator>` between the lists' ends");
+    refused("x = sizeof && Tmpl < Bad < & S :: operator >> > { } ;", ">", "`operator>>` between the lists' ends");
+    refused("x = g ( & S :: operator == , Tmpl < int > { } ) ;", ">", "`operator` in front of the list, the price");
+    refused("[ [ x ] ] ( Bad ) { } ;", "Bad", "a compound literal behind an attribute");
+    refused("delete [ ] ( Bad * ) { } ;", "Bad", "a compound literal behind `delete[]`");
+    accepted("x = [ ] ( int a ) { } ;", "a lambda with a parameter");
+    accepted("x = [ ] ( Cls c , int * p ) { } ;", "a lambda with parameters");
+    refused("x = [ ] ( Bad ) { } ;", "Bad", "a lambda's unnamed parameter of a computed type");
+    refused("x = typeof Bad { } ;", "Bad", "`typeof` without parentheses");
+    refused("x = n * final { } ;", "final", "a type named final behind `*`");
+    refused("f ( ) const final { }", "final", "a type named final behind `const`");
+    refused("x = decltype ( y ) { } ;", "decltype", "decltype");
+    refused("x = __typeof__ ( y ) { } ;", "__typeof__", "typeof");
+    refused("x = __underlying_type ( E ) { } ;", "__underlying_type", "a builtin with its operand");
+    // compound literals
+    refused("x = ( Bad ) { } ;", "Bad", "a compound literal");
+    refused("return ( Bad * ) { } ;", "Bad", "a compound literal of a pointer");
+    refused("if ( a ) ( Bad ) { } ;", "Bad", "a compound literal behind a condition");
+    refused("x = ( int ) ( Bad ) { } ;", "Bad", "a compound literal behind a cast");
+    refused("throw ( Bad ) { } ;", "Bad", "a compound literal that is thrown");
+    accepted("x = ( int ) { } ;", "a compound literal of a fundamental type");
+    accepted("x = ( Plain ) { } ;", "a compound literal of a harmless name");
+    // every other word of the expression keywords, and the alternative spellings of the operators, stands in front of an
+    // operand: the name behind it is no declared one, with braces or as the type of a compound literal
+    for (const std::string word :
+         {"delete ",  "co_await ", "co_yield ",  "typeid ",      "typename ", "do ",      "alignof ",  "not ",
+          "compl ",   "a or ",     "a xor ",     "a and ",       "a bitand ", "a bitor ", "a not_eq ", "a and_eq ",
+          "a or_eq ", "a xor_eq ", "__alignof ", "__alignof__ ", "__real__ ", "__real ",  "__imag__ ", "__imag "})
+    {
+        refused("x = " + word + "Bad { } ;", "Bad", "a name behind " + word);
+    }
+    for (const std::string word : {"delete ", "co_await ", "co_yield ", "co_return ", "typeid ", "sizeof ", "alignof ",
+                                   "else ", "do ", "case ", "not ", "compl ", "a or ", "a xor ", "a and ", "a bitor "})
+    {
+        refused("x = " + word + "( Bad ) { } ;", "Bad", "a compound literal behind " + word);
+    }
+    // the name and its braces in different files, one of them a system file: judged all the same
+    refused("x = Bad\n# 1 \"s.h\"\n{ } ;\n", "Bad", "braces of a system header behind the program's name");
+    refused("x =\n# 1 \"s.h\"\nBad\n# 3 \"p.c\"\n{ } ;\n", "Bad", "the program's braces behind a system header's name");
+    refused("x = Bad {\n# 1 \"s.h\"\n} ;\n", "Bad", "a closing brace of a system header");
+    // without the encoder's names nothing is judged: a tool failure; so is a reading that is not there
+    {
+        const TwoReadings none;
+        c.expect(none.check_empty_braces(system_file, nullptr).exit_code == 3,
+                 "empty braces, a tool failure: the names are missing");
+        c.expect(none.check_empty_braces(system_file, &names).exit_code == 3,
+                 "empty braces, a tool failure: the reading is missing");
+    }
+    // files: a system header's own braces are not judged, and a pair of which one token is the program's is
+    accepted("# 1 \"s.h\"\nx = Bad { } ;\n# 3 \"p.c\"\ny ;\n", "in a system header");
+    refused("x = Bad\n#pragma GCC diagnostic ignored \"-Wall\"\n{ } ;\n", "Bad", "a directive line between");
+    c.expect(empty_braces_findings(head + "int a = '1;\n", names, system_file).size() == 1U,
+             "empty braces, refused: a text that cannot be split");
+}
+
 // The front end's output shows every token boundary that a macro expansion makes (--separate_pp_tokens), and tokenize takes it
 // there: each pair of spellings, both from expansions (`ID(T1)ID(T2)`) and one followed by source text (`ID(T1)y`), comes out
 // of the front end as the two tokens.
@@ -3817,6 +4117,7 @@ int run_selftest(const SiliconTools& tools)
     test_user_first(c);
     test_pragma_operators(c);
     test_evaluation_modes(c);
+    test_empty_braces(c);
     test_pp_directives(c);
     test_include_stream(c);
     test_includes_first(c);

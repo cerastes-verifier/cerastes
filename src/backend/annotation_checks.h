@@ -22,6 +22,10 @@ namespace cerastes {
 // every run; the caller prints the diagnostics with flush_diagnostics().
 void check_annotations();
 
+// Whether `e` stands in the arguments of a cerastes annotation, in a ghost value or in the body of a `pure` function or a predicate.
+// `in_copy`: or in the `typeof` copy of its own operand that a macro of <cerastes.h> writes in one of those; no other type of code.
+bool stands_in_specification(an_expr_node_ptr e, bool in_copy);
+
 // Whether `closure` is the class of a lambda written in a contract or an invariant, as check_annotations' scan of the annotations met it: those keep their own rules
 // (record 0020, question 1608).
 bool is_annotation_lambda(a_type_ptr closure);

@@ -956,6 +956,23 @@ int verify_command(int argc, char** argv)
         std::fflush(stderr);
         return r.exit_code;
     }
+    // Record 0084 C7 (v): in C++, what stands in front of every pair of empty braces of a verified file, behind the macro
+    // expansion.  Before the constants below, whose report does not name the braces.
+    if (a.std_mode != "c23")
+    {
+        if (const cerastes::ReadingsResult r {readings.check_empty_braces(
+                [](const std::string& name)
+                {
+                    return cerastes::is_system_file(name);
+                },
+                cfg.out.braced_names_known ? &cfg.out.braced_names : nullptr)};
+            r.exit_code != 0)
+        {
+            std::fputs(r.err.c_str(), stderr);
+            std::fflush(stderr);
+            return r.exit_code;
+        }
+    }
     // Record 0020, question 1610: a constant of a verified file that the front end computed and kept nothing of.
     if (!cfg.out.constants_not_kept.empty())
     {

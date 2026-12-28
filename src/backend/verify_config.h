@@ -73,6 +73,17 @@ struct IncludeFacts
     std::vector<IncludeMacroLine> primary_macros;
 };
 
+// Record 0084 C7 (v): what the entities of one name of the program are, for the driver's scan of the empty braces behind the
+// macro expansion (two_readings.h): only the IL knows which names are types, and of which kind.
+namespace braced_name {
+constexpr unsigned kClass {1U};         // a class
+constexpr unsigned kClassTemplate {2U}; // a class template
+constexpr unsigned kPlainType {4U};     // an enumeration, or a plain alias of a verified file
+constexpr unsigned kOtherType {8U};     // any other type, alias template or template template parameter
+constexpr unsigned kValue {16U};        // a variable, a member or an enumerator
+constexpr unsigned kFunction {32U};
+} // namespace braced_name
+
 // What the encoder produced (set by verify_encode(), read by the driver after edg_main returns).
 struct VerifyOutput
 {
@@ -89,6 +100,10 @@ struct VerifyOutput
     // driver refuses the program with them behind its comparisons of the readings, whose gates say more.
     std::string constants_not_kept;
     int constants_not_kept_count {0};
+    // Record 0084 C7 (v): every name of the program's IL with its `braced_name` bits; `braced_names_known` says that they
+    // were gathered (without them the driver's scan cannot judge, and the run is a tool failure).
+    std::map<std::string, unsigned, std::less<>> braced_names;
+    bool braced_names_known {false};
     // The `#pragma` lines of verified files that record 0017's closed list does not have (its amendment), live or not: the
     // scan of the files' text finds them.  The driver refuses the ones that the front end did not skip, last of all.
     std::vector<UnlistedPragma> unlisted_pragmas;
