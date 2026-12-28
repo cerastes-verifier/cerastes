@@ -1,0 +1,48 @@
+F1 a4/curs.c             gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    rc=2 "curs.c", line 9: error #cerastes-user_header_passed_by: a compiler reads "inc/ncurses.h" here, which cerastes does not read: a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your header, or keep it beside the f
+F1 a4/dots.c             gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    rc=2 "dots.c", line 9: error #cerastes-user_header_passed_by: a compiler reads "inc/regex.h" here, which cerastes does not read: a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your header, or keep it beside the fil
+F1 a4/only.c             gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    rc=2 "only.c", line 1: error #cerastes-user_header_passed_by: cerastes reads "/usr/include/ncurses.h" where a compiler reads "inc/ncurses.h": a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your header, or keep it b
+F1 a4/rev.c              gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    rc=2 "rev.c", line 9: error #cerastes-user_header_passed_by: cerastes reads "/usr/include/ncurses.h" where a compiler reads "inc/ncurses.h": a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your header, or keep it be
+F1 a4/two.c              gcc: no build; clang-21: no build
+    rc=2 "two.c", line 1: error #cerastes-program_file_read_as_system: "inc/limits.h" is a file of the program, which cerastes verifies, but the front end read it as a system file, because it was found through a system include directory, is included by a system file, or is marked as one by "#pragma GCC system_header" (the run ends at thi
+F1 al/a.c                gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    rc=2 "a.c", line 9: error #cerastes-user_header_passed_by: a compiler reads "inc/regex.h" here, which cerastes does not read: a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your header, or keep it beside the file t
+F1 al/b.c                gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    rc=2 "b.c", line 9: error #cerastes-user_header_passed_by: a compiler reads "inc/regex.h" here, which cerastes does not read: a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your header, or keep it beside the file t
+F1 al/c.c                gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    rc=2 "c.c", line 9: error #cerastes-user_header_passed_by: a compiler reads "inc/regex.h" here, which cerastes does not read: a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your header, or keep it beside the file t
+F2 b/drm                 gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    rc=2 "p.c", line 8: error #cerastes-user_header_passed_by: cerastes reads "/usr/include/drm/drm.h" where a compiler reads "I/drm.h": a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your header, or keep it beside the
+F2 b/lnk                 gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    rc=2 "p.c", line 8: error #cerastes-user_header_passed_by: cerastes reads "/usr/include/drm/drm.h" where a compiler reads "I/drm.h": a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your header, or keep it beside the
+F2 b/inp                 gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    rc=2 "p.c", line 8: error #cerastes-user_header_passed_by: cerastes reads "/usr/include/linux/input-event-codes.h" where a compiler reads "I/input-event-codes.h": a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your
+F3 cx/offsetof           g++: OUT-OF-BOUNDS; clang++-21: OUT-OF-BOUNDS
+    rc=2 "I1/cstdlib", line 83: error #cerastes-user_header_passed_by: cerastes reads "/usr/include/stdlib.h" where a compiler reads "I2/stdlib.h": a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your header, or keep it
+F3 cx/VLIBC_STDLIB_H     g++: OUT-OF-BOUNDS; clang++-21: OUT-OF-BOUNDS
+    rc=2 "I1/cstdlib", line 83: error #cerastes-user_header_passed_by: cerastes reads "/usr/include/stdlib.h" where a compiler reads "I2/stdlib.h": a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your header, or keep it
+F4 abs/p.c               gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    accepted
+F4 vb/abs.c (no -I)      gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    accepted
+F5 hmap/p.c              gcc: clean; clang-21: OUT-OF-BOUNDS
+    rc=2 cerastes: error: -Im.hmap is not a directory: clang reads a header map from such a path, which cerastes does not (decision 0011, amendment of 2026-12-28)
+F6 gch/p.c (stated)      gcc: OUT-OF-BOUNDS; clang-21: clean
+    accepted
+F8 dbg default           g++: OUT-OF-BOUNDS; clang++-21: OUT-OF-BOUNDS
+    accepted
+F8 dbg libstdc++         g++: OUT-OF-BOUNDS; clang++-21: OUT-OF-BOUNDS
+    rc=2 "p.cpp", line 8: error #cerastes-user_header_passed_by: cerastes reads "/usr/include/c++/16/debug/debug.h" where a compiler reads "inc/debug/debug.h": a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is built is not the program that cerastes read; rename your header
+F9 sfx/foo               gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    accepted
+F9 sfx/foo.c inc         gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    accepted
+F9 sfx/curses.c          gcc: OUT-OF-BOUNDS; clang-21: OUT-OF-BOUNDS
+    accepted
+F9 sfx/ncurses.c         gcc: no build; clang-21: no build
+    rc=2 "ncurses.c", line 1: catastrophic error #1696: cannot open source file "ncurses"
+F10 -I=dir               gcc: clean; clang-21: clean
+    rc=2 cerastes: error: -I=inc is not supported: gcc takes a directory name that starts with `=` from its sysroot (decision 0011, amendment of 2026-12-28)

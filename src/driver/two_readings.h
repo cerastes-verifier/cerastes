@@ -91,6 +91,43 @@ struct IncludeStream
 std::optional<IncludeStream> include_stream(const std::string& annotated, bool cplusplus,
                                             const std::function<std::optional<IncludeKind>(const std::string&)>& kind);
 
+// Decision 0011, amendment of 2026-12-28, "a user's header that the front end passed by" (questions 2129 and 2140): where the
+// command line has a user `-I`, the program is read a third time, erased (as a compiler reads it), with the user's directories
+// first, as compilers have them.  The chain: the run is the annotated reading; compare_readings compares it with the erased one;
+// compare_user_first compares that with the erased one in the compilers' order (run = annotated ~ erased = erased with the user's
+// directories first), and refuses a file that only the third reading opens.
+//
+// The words of the third reading.  `driver` is the run's command line before the user's `-I` and macro options.  Each directory of
+// `user_dirs`, in order, stands before the driver's first include option; one that is a directory of `platform_dirs` (by device
+// and inode, as the compilers compare them) is left out, as gcc and clang drop it.  A driver option for a directory that the user names is taken out: the front end
+// drops an `-I` that repeats a system directory, so the user's would not stand first.  A directory whose name the front end would
+// shorten to another one (`link/..`) is written canonical.
+std::vector<std::string> user_directories_first(const std::vector<std::string>& driver,
+                                                const std::vector<std::string>& user_dirs,
+                                                const std::vector<std::string>& platform_dirs);
+
+// Why the driver does not take `-I<dir>`, or nothing: a path that exists and is no directory (a header map to clang), `=<dir>`
+// (the sysroot to gcc), and a name with a byte that is not printable ASCII (the front end writes such a byte in a line marker as
+// three digits without a backslash, so that the name cannot be told from another).  The names meant are those that a command
+// line hands to the front end: the user's, and the canonical one where user_directories_first writes it (`link/..`); the user's
+// spelling cannot be kept there, since the front end would shorten it textually.  A directory that does not exist is taken, and ignored by the front end.
+std::optional<std::string> include_directory_refusal(const std::string& dir);
+
+// Why the driver does not take a directory of `user_dirs`, or nothing: `driver` (the run's command line before the user's
+// options) does not name it and it holds a stdarg.h (a compiler's private directory, which that compiler drops from `-I`) or a
+// stdc-predef.h (gcc reads it through `-I` before the program's first line, which no reading of the front end does).
+std::optional<std::string> private_directory_refusal(const std::vector<std::string>& driver,
+                                                     const std::vector<std::string>& user_dirs);
+
+// Where the erased reading (`erased`) and the erased reading with the user's directories first (`user_first`) part, over the
+// whole token sequences, nothing taken away; where they do not part, the first file that `user_first` opens and the run
+// (`annotated`) did not, by name, by canonical path or by its bytes; nothing: neither.  `own_file` says which files of an output
+// are the program's own text: the report stands there, at the token or at the `#include` line that reached the file, and names
+// the files where a header is the cause.
+std::optional<ReadingDifference> compare_user_first(const std::string& annotated, const std::string& erased,
+                                                    const std::string& user_first, bool cplusplus,
+                                                    const std::function<bool(const std::string&)>& own_file);
+
 // The preprocessing tokens of such an output as compare_readings splits it, a `#` line that is no line marker as one; nothing
 // when it cannot be split.  For the self-test.
 std::optional<std::vector<std::string>> reading_tokens(const std::string& text, bool cplusplus);
@@ -109,14 +146,19 @@ public:
     TwoReadings& operator=(const TwoReadings&) = delete;
     ~TwoReadings();
 
-    // Starts both readings of the program.  `edg` is the command line of the verify run, the source file last; `primary` is
-    // the source file as the user named it, `header` the <cerastes.h> of this build.  False (with `why`) when they cannot be
-    // started.
-    bool start(const std::vector<std::string>& edg, const std::string& primary, bool cplusplus,
-               const std::string& header, std::string& why);
+    // Starts the readings of the program.  `edg` is the command line of the verify run, the source file last; `user_first` is
+    // that of the third reading (user_directories_first), empty when the run has no user `-I`; `primary` is the source file as the
+    // user named it, `header` the <cerastes.h> of this build.  False (with `why`) when they cannot be started.
+    bool start(const std::vector<std::string>& edg, const std::vector<std::string>& user_first,
+               const std::string& primary, bool cplusplus, const std::string& header, std::string& why);
 
-    // Waits for both and compares them.
-    ReadingsResult finish();
+    // Waits for all of them and compares the annotated and the erased reading.  What compare_user_first finds is kept for
+    // check_user_directories_first, and takes `own_file` (see there).
+    ReadingsResult finish(const std::function<bool(const std::string&)>& own_file);
+
+    // After finish() has accepted: the refusal of the third reading (`user_header_passed_by`), rendered; accepts when the run has
+    // no third reading.  A third reading that was not compared is a tool failure.
+    ReadingsResult check_user_directories_first() const;
 
     // After finish() has accepted: split_pragma_operator over the annotated reading, its refusal rendered.
     ReadingsResult check_pragma_operators(const std::function<bool(const std::string&)>& system_file) const;
@@ -151,14 +193,22 @@ private:
     bool spawn(std::string& why);
     bool wait(std::string& why);
 
+    // How many of m_children run: annotated, erased and, with a user `-I`, user-first
+    int count() const
+    {
+        return m_user_first.empty() ? 2 : 3;
+    }
+
     std::vector<std::string> m_edg;
+    std::vector<std::string> m_user_first; // empty: no third reading
+    std::optional<ReadingsResult> m_third; // what finish() found in it
     std::string m_primary;
     std::string m_header;
     std::string m_dir;
     bool m_cplusplus {false};
     bool m_listing {false};
     bool m_fail_listing {false};
-    Child m_children[2];
+    Child m_children[3];
 };
 
 // Record 0076 items 25 and 26: above its last include of a user header the primary file holds only what cannot reach a header, and

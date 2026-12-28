@@ -733,24 +733,58 @@ Every other event, one without a name among them, is refused at its position, `u
 stand before the platform's `<stdlib.h>`, and `<cerastes.h>` must be cerastes's own). Every compiler searches them first. With
 `-I include` and a file `include/limits.h`, `#include <limits.h>` and `#include "limits.h"` read the platform's file here and the
 user's in the build, and a program whose binary reads behind an array verified (gcc 16, clang 21, g++ 16;
-`internal/pending/cxx-library/s1/advisor-probes/confirm/c4_user_dir_shadow.c`). `/usr/include` alone holds some hundreds of names.
+`internal/pending/cxx-library/s1/advisor-probes/confirm/c4_user_dir_shadow.c`). `/usr/include` alone holds 133 headers at its top level on this workstation.
 
-**Rule.** *A unit is refused (exit status 2, tag `user_header_passed_by`) when it read a file `F` that the front end found under a
-directory `D` of the driver's own search list, and a user `-I` directory `I` holds a file of the same relative name `N`
-(`F` = `D/N`) with other bytes.* In detail:
-- `D` runs over the whole list that the driver passes: vlibc's two directories, the platform's (the C++ library's among them) and
-  cerastes's include directory. Where several `D` are prefixes of `F`, each gives a name `N` and each is looked at.
-- `F` runs over every file record of the unit, whoever included it: a compiler searches `-I` first for the includes of system headers
-  too. A record that is not a placed file (a `#line`, a linemarker) is refused elsewhere.
-- `I/N` counts when it can be opened as a regular file, through symbolic links. It is harmless when it is the same physical file or
-  has the same bytes as `F` (a second checkout of vlibc or cerastes on the user's path): the text read is the same, and what it includes
-  has records of its own. If `F` or `I/N` cannot be read for the comparison, the unit is refused.
-- The report stands at the program's own `#include` line that reached `F`, as `program_file_read_as_system`'s does, and names both files.
-  That older check runs first and alone; so no program gets two errors for one cause.
-- An include by quotes finds a file beside the including file first, here and in the compilers: no record under `D` exists then.
-- `__has_include` and `__has_embed` are refused in a verified file already (0075 item 10).
+**Rule** *(question 2140; the first text of this amendment, a comparison of file names, is withdrawn, see below)*. *Where the command
+line has a user `-I`, the program is preprocessed once more with the user's directories first, as every compiler has them, and is
+refused (exit status 2, tag `user_header_passed_by`) unless that reading has the same tokens as the erased one and opens no file that
+the run did not open.* In detail:
+- **The third reading** is the **erased** reading of item 4 (`two_readings.h`: the one without cerastes's attributes, which is the
+  compiler's) with one change: the `-I` directories stand, in their order, before every other directory of the driver's list; the rest of the list keeps its order behind them. A `-I` directory that
+  is one of the platform's directories (by canonical path) is left out, as gcc and clang drop it. A user's directory that the driver's
+  list names too (this checkout's vlibc) stands once, at the user's place: the front end would drop the repeated one and keep the later
+  place, a compiler reads it where the user put it.
+- **The comparison** is of the whole preprocessing-token sequences of the two erased readings, those of the system headers
+  included, with no exception; pragmas are tokens of it. The chain is then: the run is the annotated reading; item 4 compares it with
+  the erased one; this rule compares that with the erased one in the compilers' order. *(As first built the third reading was the
+  annotated one, and a header of the user's that tests a macro of `<cerastes.h>`'s for another compiler passed: Audit Q2, F1.)*
+- **No file that only the third reading opens:** a file that it opens and the run did not (by canonical path, or by the same bytes) is a
+  refusal, also where the tokens agree. No check of cerastes has read its text, and a text can hide from every reading of the front
+  end what gcc or clang make of it (`#if defined(__GNUC__) && !defined(__clang__)`; Audit Q2, F2). So a header of the user's that only
+  adds a macro nobody uses is refused too, a byte-equal copy is not.
+- **What it rests on:** the front end's own search and preprocessing in the compilers' order (its include history, its `#include_next`,
+  quoted includes, include guards), and record 0083 item 4: vlibc's shim, which stays in the list behind the user's directories, adds
+  nothing but contracts. The documented way to give an ordinary compiler the shim (`-I <vlibc>/include/vlibc`) reads the same tokens
+  for this checkout, and for another one since that item's (b).
+- **The report** stands in the program's own text: at the `#include` line that reached the first file in which the readings part, or at
+  the token itself where that is the program's own. It names the two files where a header is the cause.
+- A `-I` that exists and is no directory is refused (clang reads a header map from a file), and so is `-I =<dir>` (the sysroot, to gcc),
+  and a directory that holds `stdarg.h` and is not one of the driver's own: it is a compiler's private directory, which that compiler
+  does not search where the user put it (Audit Q2, F3). So is one that holds `stdc-predef.h`: gcc reads that header before the program's
+  first line, by its name and through `-I`, and no reading of the front end shows it. A `-I` whose name, as the front end
+  is given it, holds a byte that is not printable ASCII is refused too (a relative one in a project below such a directory is not): the front end's line markers spell such a name ambiguously, and a file could be taken for another (Audit Q3, N1).
+- Directories and files are compared by device and inode, as the compilers compare them.
+- It runs after everything else has accepted the program, like the comparison of the two readings; a third reading that cannot be
+  made or compared is a refusal or a tool failure by the same rules, never an acceptance.
 
-**Not chosen:** the user's directories first, as the compilers have them. It is the lasting answer (home: M8), and needs a design: a
-user's `stdlib.h` or `cerastes.h` would stand before the shim's and cerastes's own.
-**Fails closed:** a program that has such a file and does not differ by it is refused too; the message says to rename the file or to
-verify without that directory.
+**Withdrawn:** *refuse when a file read under a system directory has a file of the same relative name with other bytes in a `-I`
+directory.* Built, and refuted by its audit (`auditor-report-q1.md`): an include that the front end skips by its include history leaves
+no record; a file with the same bytes includes others by quotes or `#include_next` from another place; the exemption that vlibc's shim
+needs is itself a list. Each miss was a wrong program that verified. A list of dangerous shapes grew in every round, which is the sign
+that two results should be compared instead (`internal/notes/process.md`; question 1020).
+
+**Not chosen:** to *verify* the reading with the user's directories first. It is the lasting answer (home: M8): a user's `stdlib.h` or
+`cerastes.h` would stand before the shim's and cerastes's own, and the trust rules decide by the place of a file.
+**The front end's own suffix list:** it tried `<name>.stdh` behind `<name>`, which no compiler does. Every reading and the run itself get
+`--incl_suffixes=::` (only the name as written); no header of the installed directories has the suffix.
+**Not closed, stated:** `-I` of clang's own header directory given to g++, which searches it first where clang drops it and cerastes leaves
+it out; a precompiled header that gcc finds as `<name>.gch` in a searched directory; what record 0083 item 7 states: the
+comparison sees the C++ library that cerastes reads, not another that the build has; `-I $SYSROOT/...`, which a gcc built with a sysroot
+replaces like `=`; a file of the user's with the name of a header that a system header includes only in another
+configuration of the build: under optimization (`__OPTIMIZE__`) glibc's `<libintl.h>` includes `<locale.h>` and `<string.h>` includes
+`<bits/string_fortified.h>`, and for gcc `<error.h>` includes `<bits/error.h>` (Audit Q3, N3: of 302 C headers and 242 of the two C++
+libraries `locale.h` is the only public name). The front end has no such reading. A pipe with a header's name in a `-I` directory holds the reading until its time limit, then exit status 3.
+**The front end's, open (question 2143):** a header that is a character device (a link to `/dev/null`): the compilers read it as empty, the front end
+passes it by in every reading.
+**Not this rule's, open (question 2142):** `#include_next` in a file of the program that was not found through a searched directory (beside the
+program, or by quotes beside another header): gcc and the front end begin the search at its start, clang 21 goes on from the includer's place.

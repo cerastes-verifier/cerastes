@@ -2852,6 +2852,328 @@ void test_two_readings(Checks& c)
     }
 }
 
+// Decision 0011, amendment of 2026-12-28 (question 2129): the third reading, the user's directories first.  The comparison, the
+// words of the run, the refused `-I` forms, and runs of the front end (one whose third reading fails among them).
+void test_user_first(Checks& c)
+{
+    // the system files of the outputs below are those under `s/`
+    auto own_file = [](const std::string& name)
+    {
+        return name.rfind("s/", 0U) != 0U;
+    };
+    auto marker = [](unsigned long line, const std::string& file)
+    {
+        return "# " + std::to_string(line) + " \"" + file + "\"\n";
+    };
+    const std::string head {marker(1UL, "p.c")};
+    // the result as `file:line what`, or "same"
+    auto compared = [&](const std::string& a, const std::string& b)
+    {
+        const std::optional<ReadingDifference> d {compare_user_first(head + a, head + a, head + b, true, own_file)};
+        return d ? d->file + ":" + std::to_string(d->line) + " " + d->what : std::string("same");
+    };
+    auto reads = [](const std::string& a, const std::string& b)
+    {
+        return "cerastes reads " + a + " here and a compiler reads " + b;
+    };
+    c.eq(compared("int a;\n", "int a;\n"), std::string("same"), "user first: the same tokens");
+    c.eq(compared("int a;\n", "int\na ;\n"), std::string("same"), "user first: the same tokens on other lines");
+    c.eq(compared("int a;\n", marker(9UL, "p.c") + "int a;\n"), std::string("same"), "user first: other line markers");
+    c.eq(compared("int a;\n", "int a; ;\n"), "p.c:1 " + reads("the end of the program", "\";\""),
+         "user first: one token more");
+    c.eq(compared("int a; ;\n", "int a;\n"), "p.c:1 " + reads("\";\"", "the end of the program"),
+         "user first: one token less");
+    c.eq(compared("int a;\n", "int b;\n"), "p.c:1 " + reads("\"a ;\"", "\"b ;\""), "user first: another token");
+    c.eq(compared("int a;\n", "#pragma pack(1)\nint a;\n"), "p.c:1 " + reads("\"int a ;\"", "\"#pragma pack(1)\""),
+         "user first: only a pragma");
+    c.eq(compared("f(\"x\");\n", "f(\"y\");\n"), "p.c:1 " + reads("\"\"x\" ) ;\"", "\"\"y\" ) ;\""),
+         "user first: only a string");
+    const std::optional<ReadingDifference> clock {compare_user_first(
+        head + "f(\"10:00:00\");\n", head + "f(\"10:00:00\");\n", head + "f(\"10:00:01\");\n", true, own_file)};
+    c.expect(clock && clock->literals, "user first: two string literals are marked, for the clock");
+    const std::optional<ReadingDifference> unsplit {
+        compare_user_first(head + "int a;\n", head + "int a;\n", head + "\"abc\n", true, own_file)};
+    c.expect(unsplit && unsplit->what ==
+                            "the reading with the -I directories first of the program cannot be split into "
+                            "tokens here",
+             "user first: an output that cannot be split");
+    // the tokens compared are those of the two erased readings; the annotated one is asked for its files only (F1)
+    c.expect(
+        !compare_user_first(head + "int a; [[cerastes::x]] ;\n", head + "int a;\n", head + "int a;\n", true, own_file),
+        "user first: what cerastes reads beyond the erased reading is not compared here");
+    c.expect(
+        compare_user_first(head + "int a;\n", head + "int b;\n", head + "int a;\n", true, own_file).has_value(),
+        "user first: the reading in the compilers' order is compared with the erased one, not with the annotated one");
+
+    // the name of a line marker, as the front end writes it: a newline as `\n`, a quote and a backslash behind a backslash
+    auto name_of = [&](const std::string& written)
+    {
+        const std::string at {"# 1 \"" + written + "\"\n"};
+        const std::optional<ReadingDifference> d {
+            compare_user_first(at + "int a;\n", at + "int a;\n", at + "int b;\n", true, own_file)};
+        return d ? d->file : std::string("same");
+    };
+    c.eq(name_of("a\\nb.c"), std::string("a\nb.c"), "user first: a newline in a marker's name");
+    c.eq(name_of("q\\\"d.c"), std::string("q\"d.c"), "user first: a quote in a marker's name");
+    c.eq(name_of("b\\\\d.c"), std::string("b\\d.c"), "user first: a backslash in a marker's name");
+    c.eq(name_of("b\\\\nd.c"), std::string("b\\nd.c"), "user first: a backslash before `n` in a marker's name");
+    c.eq(name_of("\\303\\251.c"), std::string("\xc3\xa9.c"), "user first: octal escapes in a marker's name");
+
+    // headers: `a` at the first place, `b` with the user's directories first, then the program's own `tail`
+    auto included = [&](unsigned long line, const std::string& header, const std::string& text)
+    {
+        std::string out;
+        for (unsigned long i {1UL}; i < line; ++i)
+        {
+            out += "\n";
+        }
+        return out + marker(1UL, header) + text + marker(line + 1UL, "p.c");
+    };
+    const std::string tail {"int t;\n"};
+    c.eq(compared(included(3UL, "s/h.h", "int a;\n") + tail, included(3UL, "u/h.h", "int b;\n") + tail),
+         std::string("p.c:3 cerastes reads \"s/h.h\" where a compiler reads \"u/h.h\""), "user first: another header");
+    c.eq(compared(included(3UL, "s/h.h", "int a;\n") + tail, included(3UL, "u/h.h", "int a;\n") + tail),
+         std::string("p.c:3 a compiler reads \"u/h.h\", whose text cerastes has not checked"),
+         "user first: another file of the same tokens, whose text no check has read");
+    c.eq(compared(tail, included(2UL, "u/h.h", "") + tail),
+         std::string("p.c:2 a compiler reads \"u/h.h\", whose text cerastes has not checked"),
+         "user first: a file of no token that only a compiler reads");
+    c.eq(compared(included(2UL, "s/h.h", "") + tail, tail), std::string("same"),
+         "user first: a file of no token that only cerastes reads");
+    c.eq(compared(included(2UL, "s/h.h", "") + tail, included(2UL, "u/h.h", "") + "int u;\n"),
+         std::string("p.c:3 cerastes reads \"s/h.h\" where a compiler reads \"u/h.h\""),
+         "user first: the tokens part in the program's own text: at the token, the headers named");
+    c.eq(compared(tail, included(2UL, "u/h.h", "int b;\n") + tail),
+         std::string("p.c:2 a compiler reads \"u/h.h\", which cerastes does not read"),
+         "user first: a header that only a compiler reads");
+    c.eq(compared(included(2UL, "s/h.h", "int a;\n") + tail, tail),
+         std::string("p.c:2 cerastes reads \"s/h.h\", which a compiler does not read"),
+         "user first: a header that only cerastes reads");
+    // through a user header, `u.h`, whose line 4 includes the header
+    auto through = [&](const std::string& header, const std::string& text)
+    {
+        return marker(1UL, "u.h") + "\n\n\n" + marker(1UL, header) + text + marker(5UL, "u.h") + marker(2UL, "p.c") +
+               tail;
+    };
+    c.eq(compared(through("s/h.h", "int a;\n"), through("u/h.h", "int b;\n")),
+         std::string("u.h:4 cerastes reads \"s/h.h\" where a compiler reads \"u/h.h\""),
+         "user first: reported in the user header that includes it");
+    // through two system headers
+    auto below = [&](const std::string& header, const std::string& text)
+    {
+        return std::string("\n") + marker(1UL, "s/o.h") + "\n\n" + marker(1UL, header) + text + marker(4UL, "s/o.h") +
+               marker(3UL, "p.c") + tail;
+    };
+    c.eq(compared(below("s/h.h", "int a;\n"), below("u/h.h", "int b;\n")),
+         std::string("p.c:2 cerastes reads \"s/h.h\" where a compiler reads \"u/h.h\""),
+         "user first: reported at the program's include of the system header that reached it");
+    c.eq(compared(below("s/h.h", "int a;\n"), below("u/h.h", "int a;\n")),
+         std::string("p.c:2 a compiler reads \"u/h.h\", whose text cerastes has not checked"),
+         "user first: a file not checked, reported at the program's include that reached it");
+
+    // the words of the third reading
+    char dir[] {"/tmp/cerastes-selftest-XXXXXX"};
+    if (::mkdtemp(dir) == nullptr)
+    {
+        c.expect(false, "user first: no temporary directory");
+        return;
+    }
+    const std::string root {canonical_path(dir)};
+    for (const char* name : {"sys", "mine", "other", "shim", "far/target", "private"})
+    {
+        std::filesystem::create_directories(root + "/" + name);
+    }
+    std::ofstream(root + "/file") << "x\n";
+    std::filesystem::create_symlink("sys", root + "/sys_link");
+    std::filesystem::create_symlink("far/target", root + "/link");
+    std::filesystem::create_symlink("file", root + "/file_link");
+    std::filesystem::create_symlink("mine", root + "/mine_link");
+    const std::vector<std::string> platform {root + "/sys", root + "/none"};
+    const std::vector<std::string> driver {
+        "cerastes", "-DX", "--sys_include=" + root + "/shim", "-I" + root + "/local", "--sys_include=" + root + "/sys",
+        "--c23"};
+    auto words = [&](const std::vector<std::string>& users)
+    {
+        const std::vector<std::string> got {user_directories_first(driver, users, platform)};
+        std::string out;
+        for (const std::string& w : got)
+        {
+            std::string shown {w};
+            for (std::size_t at {shown.find(root)}; at != std::string::npos; at = shown.find(root))
+            {
+                shown.erase(at, root.size() + 1U);
+            }
+            out += (out.empty() ? "" : " ") + shown;
+        }
+        return out;
+    };
+    const std::string behind {"--sys_include=shim -Ilocal --sys_include=sys --c23"};
+    c.eq(words({root + "/mine", root + "/other"}), "cerastes -DX -Imine -Iother " + behind,
+         "user first: the order of several -I, before the driver's first directory");
+    c.eq(words({root + "/other", root + "/mine"}), "cerastes -DX -Iother -Imine " + behind,
+         "user first: the order of several -I, the other one");
+    c.eq(words({root + "/sys", root + "/mine"}), "cerastes -DX -Imine " + behind,
+         "user first: a platform directory is left out");
+    c.eq(words({root + "/sys_link"}), "cerastes -DX " + behind,
+         "user first: a link to a platform directory is left out");
+    // one directory is told by its device and inode, however it is reached
+    c.eq(words({root + "//sys/./", root + "/sys_link/.", root + "/mine/../sys", root + "/mine"}),
+         "cerastes -DX -Imine " + behind, "user first: a platform directory reached four ways is left out");
+    c.eq(words({root + "/shim"}), std::string("cerastes -DX -Ishim -Ilocal --sys_include=sys --c23"),
+         "user first: a directory of the driver's own that the user names stands where the user puts it");
+    c.eq(words({root + "/mine", root + "/shim/"}),
+         std::string("cerastes -DX -Imine -Ishim/ -Ilocal --sys_include=sys --c23"),
+         "user first: the driver's own directory behind another of the user's");
+    c.eq(words({root + "/none", root + "/nowhere"}), "cerastes -DX -Inone -Inowhere " + behind,
+         "user first: a directory that does not exist");
+    c.eq(words({root + "/mine_link"}), "cerastes -DX -Imine_link " + behind,
+         "user first: a link keeps the name that the user gave");
+    c.eq(words({root + "/link/.."}), "cerastes -DX -Ifar " + behind,
+         "user first: `..` behind a link is written as the place that it is");
+    c.eq(words({root + "/mine/../other"}), "cerastes -DX -Imine/../other " + behind,
+         "user first: `..` behind a directory keeps the name");
+
+    auto refused = [&](const std::string& d, const std::string& piece)
+    {
+        const std::optional<std::string> why {include_directory_refusal(d)};
+        c.expect(why && why->find(piece) != std::string::npos, "user first: -I refused: " + d);
+    };
+    auto taken = [&](const std::string& d)
+    {
+        c.expect(!include_directory_refusal(d), "user first: -I taken: " + d);
+    };
+    refused(root + "/file", "is not a directory");
+    refused(root + "/file_link", "is not a directory");
+    refused("=" + root + "/mine", "sysroot");
+    refused("=", "sysroot");
+    // a byte that is not printable ASCII, in a name that a command line hands to the front end
+    std::filesystem::create_directories(root + "/\xc3\xa9/inc");
+    std::filesystem::create_directories(root + "/\xc3\xa9/far/target");
+    std::filesystem::create_symlink("\xc3\xa9", root + "/ascii_link");
+    std::filesystem::create_symlink("far/target", root + "/\xc3\xa9/link");
+    refused(root + "/\xc3\xa9", "not printable ASCII");
+    refused(root + "/\xc3\xa9/inc", "not printable ASCII");
+    // the canonical name is not handed over
+    taken(root + "/ascii_link");
+    taken(root + "/ascii_link/inc");
+    refused(root + "/no\xc3\xa9where", "not printable ASCII");
+    refused(root + "/a\nb", "not printable ASCII");
+    refused(root + "/a\tb", "not printable ASCII");
+    refused(root + "/a\x7f", "not printable ASCII");
+    taken(root + "/a b \"c\" \\d ~");
+    // relative names, in a directory whose own name is not ASCII: the user's spelling is what the front end gets, but for
+    // `link/..`, where it has to be the canonical one
+    {
+        std::error_code cwd_ec;
+        const std::filesystem::path cwd {std::filesystem::current_path(cwd_ec)};
+        std::filesystem::current_path(root + "/\xc3\xa9", cwd_ec);
+        c.expect(!cwd_ec, "user first: the directory with a name that is not ASCII is entered");
+        taken("inc");
+        taken("inc/../inc");
+        taken(".");
+        refused("link/..", "`..` behind a symbolic link");
+        std::filesystem::current_path(cwd, cwd_ec);
+        c.expect(!cwd_ec, "user first: the working directory is back");
+    }
+    // `link/..` whose canonical name is ASCII
+    taken(root + "/link/..");
+    taken(root + "/mine");
+    taken(root + "/mine_link");
+    taken(root + "/nowhere");
+    taken(root + "/file/below");
+
+    // a compiler's private directory (F3): it holds a stdarg.h and is not the driver's; and a stdc-predef.h, which gcc
+    // reads before the program
+    std::ofstream(root + "/private/stdarg.h") << "\n";
+    std::ofstream(root + "/sys/stdarg.h") << "\n";
+    std::ofstream(root + "/sys/stdc-predef.h") << "\n";
+    std::filesystem::create_directories(root + "/predef");
+    std::ofstream(root + "/predef/stdc-predef.h") << "\n";
+    std::filesystem::create_symlink("private", root + "/private_link");
+    auto private_refused = [&](const std::vector<std::string>& users, const std::string& name = "stdarg.h")
+    {
+        const std::optional<std::string> why {private_directory_refusal(driver, users)};
+        return why && why->find("holds a " + name) != std::string::npos;
+    };
+    c.expect(private_refused({root + "/private"}), "user first: -I of a private directory is refused");
+    c.expect(private_refused({root + "/mine", root + "/private_link"}),
+             "user first: -I of a private directory through a link, behind another one, is refused");
+    c.expect(private_refused({root + "/mine", root + "/predef"}, "stdc-predef.h"),
+             "user first: -I of a directory with a stdc-predef.h is refused, with its own reason");
+    c.expect(!private_directory_refusal(driver, {root + "/sys"}),
+             "user first: a directory of the driver's own with both names is taken");
+    c.expect(!private_directory_refusal(driver, {root + "/sys_link"}),
+             "user first: a link to the driver's own with both names is taken");
+    c.expect(!private_directory_refusal(driver, {root + "//sys/./", root + "/mine/../sys"}),
+             "user first: the driver's own directory reached another way is taken");
+    c.expect(!private_directory_refusal({"cerastes", "--sys_include=/usr/include"}, {"/usr/include"}),
+             "user first: -I/usr/include is taken");
+    c.expect(!private_directory_refusal(driver, {root + "/mine", root + "/nowhere", root + "/file"}),
+             "user first: directories without these names are taken");
+
+    // the files that only the third reading opens (F2): by another name, by the same bytes, or not at all
+    std::filesystem::create_directories(root + "/x");
+    std::filesystem::create_directories(root + "/y");
+    std::ofstream(root + "/x/h.h") << "int q;\n";
+    std::ofstream(root + "/y/copy.h") << "int q;\n";
+    std::ofstream(root + "/y/more.h") << "int q;\n#define MORE 1\n";
+    std::filesystem::create_symlink("../x/h.h", root + "/y/link.h");
+    auto files = [&](const std::string& third)
+    {
+        const std::string one {head + marker(1UL, root + "/x/h.h") + "int q;\n" + marker(2UL, "p.c")};
+        const std::string two {head + marker(1UL, third) + "int q;\n" + marker(2UL, "p.c")};
+        return !compare_user_first(one, one, two, true, own_file);
+    };
+    c.expect(files(root + "/x/h.h"), "user first: the run's own file");
+    c.expect(files(root + "/x/./h.h"), "user first: the run's file under another name");
+    c.expect(files(root + "/y/link.h"), "user first: a link to the run's file");
+    c.expect(files(root + "/y/copy.h"), "user first: a file of the same bytes");
+    c.expect(!files(root + "/y/more.h"), "user first: a file of other bytes and the same tokens");
+    c.expect(!files(root + "/y/none.h"), "user first: a file that cannot be read");
+
+    // runs of the front end: `a` is the directory of the run, `b` that of the third reading
+    const std::string primary {root + "/p.c"};
+    std::ofstream(primary) << "#include \"h.h\"\nint f(void);\n";
+    std::filesystem::create_directories(root + "/a");
+    std::filesystem::create_directories(root + "/b");
+    std::ofstream(root + "/a/h.h") << "int x;\n";
+    auto run = [&](const std::string& third, int exit_code, const std::string& piece, const std::string& what)
+    {
+        std::ofstream(root + "/b/h.h", std::ios::trunc) << third;
+        const std::vector<std::string> common {"cerastes",
+                                               std::string("--clang_version=") + CERASTES_TOOL_CLANG_VERSION, "--c23"};
+        std::vector<std::string> edg {common};
+        edg.insert(edg.end(), {"-I" + root + "/a", primary});
+        std::vector<std::string> first {common};
+        first.insert(first.end(), {"-I" + root + "/b", primary});
+        TwoReadings readings;
+        std::string why;
+        if (!readings.start(edg, first, primary, false, "", why))
+        {
+            c.expect(false, "user first, " + what + ": " + why);
+            return;
+        }
+        c.eq(readings.check_user_directories_first().exit_code, 3, "user first, " + what + ": not yet compared");
+        const ReadingsResult two {readings.finish(own_file)};
+        c.eq(two.exit_code, 0, "user first, " + what + ": the two readings are the same " + two.err);
+        const ReadingsResult r {readings.check_user_directories_first()};
+        c.expect(r.exit_code == exit_code && r.err.find(piece) != std::string::npos,
+                 "user first, " + what + ": " + std::to_string(r.exit_code) + " " + r.err);
+    };
+    run("int x;\n", 0, "", "the same tokens");
+    // the third reading is an erased one (F1): as annotated, it would read `int x;`
+    run("#if __has_c_attribute(cerastes::requires)\nint x;\n#else\nint y;\n#endif\n", 2, "cerastes reads \"",
+        "a header that asks for cerastes's attributes");
+    // the same tokens from a text that no check has read (F2)
+    run("int x;\n#define UNUSED 1\n", 2, "whose text cerastes has not checked", "a macro that nobody uses");
+    run("int y;\n", 2,
+        "error #cerastes-user_header_passed_by: cerastes reads \"" + root + "/a/h.h\" where a compiler reads \"",
+        "other tokens");
+    run("#error no\n", 2, "the reading of the program fails", "a third reading that fails");
+    std::error_code ec;
+    std::filesystem::remove_all(dir, ec);
+}
+
 // Record 0074, item 18: a `_Pragma` and the three tokens of its operand stand in one system file (split_pragma_operator).
 // `s.h` and `t.h` are the system files here; `p.c` is the program.
 void test_pragma_operators(Checks& c)
@@ -3066,8 +3388,13 @@ void test_reading_tokens(Checks& c, bool cplusplus)
         std::string why;
         const std::vector<std::string> edg {"cerastes", std::string("--clang_version=") + CERASTES_TOOL_CLANG_VERSION,
                                             cplusplus ? "--c++20" : "--c23", file};
-        const bool started {readings.start(edg, file, cplusplus, "", why)};
-        const ReadingsResult r {started ? readings.finish() : ReadingsResult {3, why}};
+        const bool started {readings.start(edg, {}, file, cplusplus, "", why)};
+        const ReadingsResult r {started ? readings.finish(
+                                              [](const std::string&)
+                                              {
+                                                  return true;
+                                              })
+                                        : ReadingsResult {3, why}};
         const std::optional<std::string> output {readings.output(/*erased=*/true)};
         std::optional<std::vector<std::string>> tokens {output ? reading_tokens(*output, cplusplus) : std::nullopt};
         // the front end writes a name that stands in a replacement list with universal character names: one spelling for both
@@ -3487,6 +3814,7 @@ int run_selftest(const SiliconTools& tools)
     test_pragma_list(c);
     test_pragma_listing(c);
     test_two_readings(c);
+    test_user_first(c);
     test_pragma_operators(c);
     test_evaluation_modes(c);
     test_pp_directives(c);

@@ -48,7 +48,9 @@ dialect that was changed behind its back.
 | Option | Meaning
 
 | `-I<dir>`, `-I <dir>`
-| Add `<dir>` to the user include path.
+| Add `<dir>` to the user include path. cerastes searches it after its own and the
+  system's directories, a compiler before them: a program that
+  <<user-header-passed-by,reads differently in the two orders>> is refused.
 
 | `-D<name>[=<value>]`
 | Define a macro. `-U` is refused: undefining a predefined macro such as
@@ -168,6 +170,32 @@ With the header included by quotes the program verifies:
 ----
 include::example$verifying/system_route_fixed.c[tag=source]
 ----
+
+[[user-header-passed-by]]
+A header of yours in a directory given with `-I` should not have the name of a system
+header. A compiler searches your `-I` directories first; cerastes searches them after
+the system's directories, because its own `<cerastes.h>` and the
+<<vlibc,contracts of the C library>> have to be found first. With `-I include` and a file
+`include/limits.h`, both `#include <limits.h>` and `#include "limits.h"` read your file in
+the build and the system's here, so another program would be verified than the one you
+run. So when you give a `-I`, cerastes also preprocesses the program with your
+directories first, as a compiler does, and refuses it (`user_header_passed_by`) if the
+two readings are not the same tokens, or if only the second one opens a file of yours. A header of yours
+with exactly the system header's text does no harm and is accepted.
+On Linux `/usr/include` alone holds more than a hundred such names; `limits.h`, `search.h`, `regex.h` and
+`utime.h` are among them.
+To repair the program, rename your header, or keep it beside the file that includes it
+and include it with quotes: that directory comes first for cerastes and the compilers
+alike. A library that you keep in your project and that is also installed on the system
+in another version (`zlib.h`) is refused for the same reason: verify on a machine
+without the installed one.
+
+Some headers of the system include others only in an optimized build: with `-O2`, `<libintl.h>`
+includes `<locale.h>`. cerastes does not see that, so do not name a header of yours `locale.h`, or like one of the
+system's internal headers (`bits/...`).
+
+cerastes does not look at precompiled headers. GCC reads a file `limits.h.gch` in a
+directory that it searches in place of the header; keep none that does not match its header.
 
 A third kind of file is a *library file*: a header of the
 <<vlibc,C library contracts>> that cerastes is built with. It is used like

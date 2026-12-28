@@ -63,3 +63,41 @@ from session 2 on; libc++ and libstdc++ disagree on 79 of 598 probed values (`pl
 - The scratch method of the planning: one tree, the driver configured again with other
   `-DCERASTES_CXX_SYS_INCLUDES=` (only the driver's files rebuild), a no-prover differential with the
   `silicon_timeout` hook, the prover only on what differs. About 0.7 s a pair for a C test read as C++.
+
+## What session 1 found that the plan does not say (2026-12-28; read this before session 2)
+
+**The start.** Session 1 began from a `main` with half B's Commits 1 and 2 only (question 2125). The rest of half B (2026 and 2030 with one
+more EDG change, 2029, Commit 3) comes later: after its pin move repeat the header sweep, the value probe and the fingerprint
+(`internal/pending/cxx-library/s1/step0/`, `scripts/shim_fingerprint.py --all`). **Session 3 waits for all of half B.**
+
+**Session 2 (part W), beside the plan's list:**
+- *Ties:* the plan's §1 is out of date; the table is `internal/pending/cxx-library/s1/step0/outcome.tsv`. 13 tests more need the tie and
+  `reject_library_class_sizeof_wrong.cpp` until session 3 (question 2128, the owner's); two ties of the plan are not needed.
+- *Item 10* (question 2127, widened): every read of a name of `<cerastes.h>` or of a guard of vlibc's in a file that has not included
+  the header itself. First must-verify: `#include <stdlib.h>` and then `#include <cerastes.h>` (the second leaves no file record).
+- *Question 2137:* `__cpp_modules`, `__cpp_lib_modules` and the two names of g++ alone on 0011's closed list. *Question 2142:*
+  `#include_next` in the program's own files refused, on his word.
+- *Item 5* (2134): a file of another row read by its path. libstdc++ 15's files lie under `/usr/include`, so the rule compares with the rows'
+  own directories, never with "a system file" (audit T1, F3).
+- *Item 8* (2135): the comparison of public macros over one library becomes a check; 2032 is not closed before it stands. The tool that
+  measured: `step0/macros/`.
+- *The harness:* `walker_oracle.py` and `check_doc_examples.py` read `<test>.golden` only; `regen_vpr.py`, `rejections.py` and `mutate.py` do not skip
+  a tie whose library is missing (`run_tests.unavailable_library`); `ci_profile.part_names` does not name the part `libcxx`: **without it Linux CI
+  loses libc++ at the switch and nothing turns red;** `tests/long/vlibc/string_cxx_strcmp.cpp` is left out of the second pass without `--long`.
+- *What flips with the default:* the self-test row "the default row is libc++" (`selftest.cpp`) and two asserts of `ci-linux.sh` with their pinned copies.
+- *No libstdc++ row on Linux* (clang selects a GCC that is not measured, or one without headers): bootstrap stops; it never falls back to libc++ in silence.
+- *CI:* one more assert, that the row `libstdc++-M` names `/c++/M` (audit T1, F4); `bootstrap.sh` needs `tomllib` (Python 3.11) on macOS (F5).
+
+**Session 3 (part S):** `library_class_in` stays (0084 C6 reads it); only `reject_library_size` and its calls go. The value check must list the 34
+wide-string rows of libc++ (EDG bug 0043) as known, by their text; the ways tried to bring such a value into code are in `step0/wide-tried/`.
+**Session 4:** `--compiler=` accepts a row of the table only (2132); six more ABI switches of libc++ change a size (2136).
+
+**How the shim was got right** (record 0083 item 4: seven texts): each wrong one was found by an attack and shown by a run. What helped: probe with the
+driver up to the encoder, not with the front end alone (a rule for verified files refused a line that every probe had passed); `#undef` as well as
+`#define` before the include; pairs of them; ask "was the platform's header really read?" and test that, not a name that the program can supply.
+**How the `-I` rule was got right** (record 0011, the last amendment): a list of dangerous shapes failed in its first audit; comparing two readings held, once the
+compared one was the compiler's own (without cerastes's attributes) and the files were compared too.
+
+**macOS, never run:** the fingerprint check; the guards `_STDLIB_H_`, `_STRING_H_` (from the repository, not from an SDK); by counsel's reading the SDK's
+`<string.h>` makes `memcpy`, `memset`, `strcpy` macros in the build and not in verify (0075 item 14): `#ifdef memcpy`, older, unsound if so; `<strings.h>` may
+include `<string.h>` by name.

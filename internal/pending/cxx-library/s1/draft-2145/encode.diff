@@ -1,0 +1,121 @@
+diff --git a/src/backend/encode.cpp b/src/backend/encode.cpp
+index 82852d1609..1bf747ca63 100644
+--- a/src/backend/encode.cpp
++++ b/src/backend/encode.cpp
+@@ -44225,6 +44225,108 @@ private:
+         return any;
+     }
+ 
++    // Question 2145 (audit P, F2): no entity of the program has one of vlibc's own names.  Behind a bare <stdlib.h> or <string.h> cerastes sees vlibc's
++    // `vlibc_` functions where the program's build does not: an overload, a class or any other entity of the program under such a name could be taken for
++    // vlibc's (`int vlibc_abs(long)` called as `vlibc_abs(1)` verified with vlibc's `vlibc_abs(int)`).  The names are the generated list's `vlibc_` names
++    // and those a library file of this unit declares (`vlibc_realloc`, which has no contract, is not listed).
++    // Refused at the program's first declaration, whatever its kind, linkage or namespace.  A member and a block's own local and parameter stay: unqualified
++    // lookup finds vlibc's name only where no inner scope declares it, in cerastes as in the build.  A declaration in a vlibc source file is vlibc's.
++    void check_vlibc_own_declarations(const IlEntities& ents)
++    {
++        auto prefixed = [](const char* n) { return n != nullptr && std::strncmp(n, "vlibc_", 6U) == 0; };
++        std::set<std::string> declared_by_vlibc;
++        for (const auto& [entry, kind] : ents.entities)
++        {
++            const a_source_correspondence* sc {source_corresp_for_il_entry(entry, kind)};
++            if (prefixed(sc->name) && in_library_file(sc->decl_position))
++            {
++                declared_by_vlibc.insert(sc->name);
++            }
++        }
++        for (const auto& [entry, kind] : ents.entities)
++        {
++            if (kind != iek_routine && kind != iek_variable && kind != iek_type && kind != iek_constant &&
++                kind != iek_template && kind != iek_namespace)
++            {
++                continue;
++            }
++            const a_source_correspondence* sc {source_corresp_for_il_entry(entry, kind)};
++            if (!prefixed(sc->name) || (!vlibc_own_name(sc->name) && declared_by_vlibc.count(sc->name) == 0U))
++            {
++                continue;
++            }
++            // a member, or a block's own name (a variable, a type, an enumerator): an unqualified call reaches the names of namespace scopes
++            const a_source_correspondence* owner {sc};
++            if (kind == iek_constant)
++            {
++                // an enumerator stands where its enumeration does (a block's own enumeration's has no enclosing routine of its own)
++                const a_type_ptr et {reinterpret_cast<a_constant_ptr>(entry)->type};
++                owner = et != nullptr ? &skip_typerefs(et)->source_corresp : sc;
++            }
++            const a_scope_ptr ps {owner->parent_scope};
++            if (sc->is_class_member || owner->is_class_member || sc->enclosing_routine != nullptr ||
++                owner->enclosing_routine != nullptr ||
++                (ps != nullptr && ps->kind != sck_file && ps->kind != sck_namespace &&
++                 ps->kind != sck_namespace_extension && ps->kind != sck_namespace_reactivation))
++            {
++                continue;
++            }
++            std::vector<a_source_position> declared {sc->decl_position};
++            if (kind == iek_routine)
++            {
++                a_routine_ptr r {reinterpret_cast<a_routine_ptr>(entry)};
++                if (reserved_rejected_.count(r) != 0U)
++                {
++                    continue; // reported for its reserved name already
++                }
++                if (auto sd {ents.secondary_decls.find(r)}; sd != ents.secondary_decls.end())
++                {
++                    for (const IlEntities::SecondaryDecl& q : sd->second)
++                    {
++                        declared.push_back(q.position);
++                    }
++                }
++            }
++            else if (kind == iek_variable)
++            {
++                a_variable_ptr v {reinterpret_cast<a_variable_ptr>(entry)};
++                if (auto sd {ents.variable_secondary_decls.find(v)}; sd != ents.variable_secondary_decls.end())
++                {
++                    declared.insert(declared.end(), sd->second.begin(), sd->second.end());
++                }
++            }
++            else if (kind == iek_type)
++            {
++                a_type_ptr t {reinterpret_cast<a_type_ptr>(entry)};
++                if (auto sd {ents.type_secondary_decls.find(t)}; sd != ents.type_secondary_decls.end())
++                {
++                    declared.insert(declared.end(), sd->second.begin(), sd->second.end());
++                }
++            }
++            // the program's first declaration: one that it wrote (written_by_program leaves out vlibc's headers), not in a vlibc source file
++            a_source_position at {};
++            for (const a_source_position& p : declared)
++            {
++                if (written_by_program(p) && !in_vlibc_source_file(p) &&
++                    (at.seq == 0U || p.seq < at.seq || (p.seq == at.seq && p.column < at.column)))
++                {
++                    at = p;
++                }
++            }
++            if (at.seq == 0U)
++            {
++                continue;
++            }
++            cx_ = Ctx();
++            cx_.stmt_pos = at;
++            reject(Diag::annotation_reserved_library, at,
++                   "`" + std::string(sc->name) +
++                       "` is a name of vlibc's own, which cerastes can see where the program's build does not (behind a bare "
++                       "<stdlib.h> or <string.h>), so an entity of the program under it could be taken for vlibc's (rename it; "
++                       "decision 0048 item 5)");
++        }
++    }
++
+     // Item 7: every attribute entry of a routine's merged list, of each declaration's parameters and of its parameter variables, whether the routine
+     // is declared here or not and called or not, is held to the allow-list unless it is written in a system file (check_attributes skips those).
+     void check_routine_attributes(a_routine_ptr r)
+@@ -60450,6 +60552,7 @@ void Encoder::run(const IlEntities& ents)
+     settle_keeps_loops(); // record 0077 item 1: after the atoms of `static` locals, which a callee's contract holds
+     check_block_static_assertions(ents);
+     check_dropped_clauses();
++    check_vlibc_own_declarations(ents); // question 2145: behind the routine loop, whose reports of a reserved name stand
+     // record 0074 item 18: every spec-only variable and marked statement that stands where this reader reads it is one it read or refused
+     sweep_unread_ghost_code(ghost_vars_read_, ghost_stmts_read_, ghost_routines_read_, /*encoded=*/true);
+     reject_mentions_in_spec_bodies();    // near the end: see there

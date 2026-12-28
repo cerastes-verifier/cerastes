@@ -37,6 +37,7 @@ import re
 import shlex
 import shutil
 import signal
+import struct
 import subprocess
 import sys
 import tempfile
@@ -22085,6 +22086,8 @@ STDIN_ONLY_TAGS = {
     "source_scan_incomplete": "reached when the primary source is read from standard input "
                               "(`cerastes-fe.sh -`), which a test file cannot be; "
                               "SourceFromStdinTests runs it and its twin",
+    "user_header_passed_by": "reached by a file in a `-I` directory, which no test file can give "
+                             "(`// verify-options:` takes no `-I`); UserHeaderPassedByTests runs it and its twins",
 }
 # Tags reached only through a hook of `cerastes verify` (`--cerastes_verify_selftest=<hook>`), never by a program.
 VERIFY_HOOK_ONLY_TAGS = {
@@ -24617,6 +24620,882 @@ class SystemIncludeRouteTests(unittest.TestCase):
                 self.assertRegex(run.stderr, r'program\.c", line 1: error #cerastes-program_file_read_as_system: "[^"\n]*vadefs\.h"')
                 # twin: the same option and a program that never reads the shadow file (it includes <stddef.h>): accepted
                 self.assert_accepted(self.run_driver(self.PROGRAM, mode, f"-I{shadow}"))
+
+
+@e2e_gate(_real_verifier_available(), "CERASTES_VERIFY missing; run scripts/bootstrap.sh")
+class UserHeaderPassedByTests(unittest.TestCase):
+    """Decision 0011, amendment of 2026-12-28 (questions 2129 and 2140), which no test file can carry (`VERIFY_OPTIONS_ALLOWED`
+    takes no `-I`): every compiler searches the `-I` directories first and the driver searches them last, so with a `-I` the
+    program is preprocessed once more, as a compiler has them and without cerastes's attributes, and is refused
+    (`user_header_passed_by`) unless that reading has the tokens of the erased one and opens no file that the run did not open.
+    So a user's header on `-I` is accepted only with the bytes of a file that the run reads: the twin of a wrong program is the
+    copy of the platform's file, a header beside the program by quotes, a name that the platform does not have, or no `-I`.
+    Most cases stop before Silicon (the regeneration hook, as in SystemIncludeRouteTests); the few that need a verdict run it.
+    The headers of the platform are found in the directories of the driver's own command line, so no platform's path is written
+    here.  The cases that read vlibc's shim from another place expect what holds with the shim of record 0083 item 4, which adds
+    nothing but contracts.
+
+    Question 2143 is open and no case here pins its verdict: a header that is a link to /dev/null (in a `-I` directory, or beside
+    the program) is passed by by the front end, which takes a regular file only, and read as empty by gcc and clang."""
+
+    REGEN = "--cerastes_verify_selftest=silicon_timeout"
+    TAG = "error #cerastes-user_header_passed_by"
+    OLDER_TAG = "error #cerastes-program_file_read_as_system"
+    FAILS = r"with the -I directories first, as a compiler has them, the reading of the program fails \([^\n]*\)"
+    # the runs that stop before Silicon take seconds
+    DRIVER_TIMEOUT_S = 120
+
+    # The two arms of this program read behind `a`, or do not, by a macro that only the program's own header defines.  `<shim>`
+    # reads EXIT_SUCCESS in the platform's <stdlib.h>: a reading that skips that header (question 2138) takes the other arm.
+    PLATFORM_ARM = ("#include <stdlib.h>\n\nint f(void)\n{\n  int a[1] = {0};\n#ifdef EXIT_SUCCESS\n  return a[0];\n#else\n"
+                    "  return a[1];\n#endif\n}\n")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    @staticmethod
+    def program(*headers):
+        return "".join(f"#include {h}\n" for h in headers) + "\nint f(int x)\n{\n  return x;\n}\n"
+
+    @staticmethod
+    def uses(*headers, macro="MINE"):
+        """A program that reads behind `a` where `macro` is defined."""
+        return ("".join(f"#include {h}\n" for h in headers) + "\nint f(void)\n{\n  int a[1] = {0};\n"
+                f"#ifdef {macro}\n  return a[1];\n#else\n  return a[0];\n#endif\n}}\n")
+
+    @staticmethod
+    def line_of(text, what):
+        return next(n for n, line in enumerate(text.splitlines(), 1) if line.strip() == what)
+
+    def fresh(self):
+        return Path(tempfile.mkdtemp(dir=self.tmp))
+
+    @staticmethod
+    def put(path, data):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data.encode() if isinstance(data, str) else data)
+        return path
+
+    def run_driver(self, directory, text, mode, *options, prove=False):
+        """`cerastes verify` on `text` as `directory`/program.c, run from `directory` (a relative `-I` is read from there);
+        with `prove` the run reaches Silicon."""
+        self.put(directory / "program.c", text)
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", str(directory / "program.c"), rt.VERIFY_STD_OPTIONS[mode],
+                               *([] if prove else [self.REGEN]), *options],
+                              cwd=directory, capture_output=True, text=True, env=self.env,
+                              timeout=rt.VERIFY_TIMEOUT_S if prove else self.DRIVER_TIMEOUT_S)
+
+    def driver_words(self, mode):
+        run = subprocess.run([self.env["CERASTES_VERIFY"], "--cerastes_print_edg_command", mode], capture_output=True, text=True,
+                             env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        return run.stdout.split()
+
+    def search_dirs(self, mode):
+        """The driver's own include directories, in its order."""
+        return [Path(w[2:] if w.startswith("-I") else w[len("--sys_include="):]) for w in self.driver_words(mode)
+                if w.startswith("-I") or w.startswith("--sys_include=")]
+
+    def vlibc_dirs(self, mode):
+        """vlibc's two directories in the driver's list: the shim's, then `include/`."""
+        shim, include = [Path(w[2:]) for w in self.driver_words(mode) if w.startswith("-I")][:2]
+        self.assertTrue((shim / "stdlib.h").is_file() and (include / "vlibc" / "stdlib.h").is_file(), (shim, include))
+        return shim, include
+
+    def holders(self, mode, header):
+        """The files `header` of the driver's directories, in its order."""
+        return [d / header for d in self.search_dirs(mode) if (d / header).is_file()]
+
+    def holder(self, mode, header):
+        """The file `header` in the first of the driver's directories that holds it."""
+        found = self.holders(mode, header)
+        if not found:
+            self.skipTest(f"no include directory of the driver holds {header} ({mode})")
+        return found[0]
+
+    def cxx_libraries(self):
+        """The `--stdlib=` option lists to run: the default, then each of the two unversioned libraries that has a row."""
+        have = self.env.get("CERASTES_CXX_LIBRARIES", "").split()
+        return [[]] + [[f"--stdlib={lib}"] for lib in ("libc++", "libstdc++") if lib in have]
+
+    def libstdcxx_dir(self):
+        """The directory of libstdc++'s own headers."""
+        if ["--stdlib=libstdc++"] not in self.cxx_libraries():
+            self.skipTest("no libstdc++ installed")
+        return Path(self.env["CERASTES_CXX_LIBRARY_LIBSTDCXX_INCLUDES"].split(":")[0])
+
+    def assert_accepted(self, run):
+        # the regeneration hook stops the run at Silicon (exit status 3): every check before it has passed
+        out = run.stdout + run.stderr
+        self.assertEqual(run.returncode, 3, out)
+        self.assertIn("Silicon did not finish within 0 seconds", out)
+        self.assertNotIn("error #", out)
+
+    def assert_verified(self, run):
+        out = run.stdout + run.stderr
+        self.assertEqual(run.returncode, 0, out)
+        self.assertIn(": verified", run.stdout, out)
+
+    def assert_reads_behind_the_array(self, run, text):
+        out = run.stdout + run.stderr
+        self.assertEqual(run.returncode, 1, out)
+        self.assertRegex(out, rf'program\.c:{self.line_of(text, "return a[1];")}: error: out-of-bounds: ')
+
+    def assert_refused(self, run, clause, line=1, at="program.c"):
+        out = run.stdout + run.stderr
+        self.assertEqual(run.returncode, 2, out)
+        self.assertEqual(run.stdout, "", out)
+        self.assertEqual(self.errors(run), 1, out)
+        self.assertRegex(run.stderr, rf'{re.escape(at)}", line {line}: {self.TAG}: {clause}: a compiler searches the directories '
+                                     r'given with -I first')
+
+    @staticmethod
+    def errors(run):
+        """The diagnostics of a run (a failed third reading quotes another one inside its own)."""
+        return len(re.findall(r'", line \d+: (?:catastrophic )?error #', run.stderr))
+
+    def at_use(self, mode, text, line=1):
+        """Where the two readings part, when the user's header defines a macro that `text` uses and replaces a header of the
+        platform that has no token of its own in C: at the use in C; in C++ at the program's include (`line`), where the
+        platform's header has tokens."""
+        return self.line_of(text, "return a[0];") if mode == "c23" else line
+
+    @staticmethod
+    def names(user_file):
+        """The message names `user_file` (the two ways the readings part, or a file that only the third reading opens)."""
+        return rf'[^\n]*"{re.escape(user_file)}"[^\n]*'
+
+    def copy_of(self, mode, header, target):
+        """The platform's `header`, byte for byte, as `target`."""
+        return self.put(target, self.holder(mode, header).read_bytes())
+
+    @staticmethod
+    def reads_instead(user_file):
+        """Both read a file at the point where they part, and the compiler's is `user_file`."""
+        return rf'cerastes reads "[^"\n]*" where a compiler reads "{re.escape(user_file)}"'
+
+    @staticmethod
+    def reads_besides(user_file):
+        """Only the compiler reads a file where they part: the front end skipped the include."""
+        return rf'a compiler reads "{re.escape(user_file)}", which cerastes does not read'
+
+    # An include that the front end skips by its include history (audit Q1, F1): no record of the file is left
+
+    def test_a_header_that_the_front_end_skips_by_its_include_history(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                regex = self.holder(mode, "regex.h")
+                self.holder(mode, "linux/limits.h")
+                nested = [d for d in self.search_dirs(mode) if d.parent == regex.parent and d.is_dir()]
+                curses, ncurses = self.holders(mode, "curses.h"), self.holders(mode, "ncurses.h")
+                alias = bool(curses and ncurses and os.path.samefile(curses[0], ncurses[0]))
+                # the includes, the user's file, the clause, and whether the program without the use is the same tokens too
+                cases = [("linux/..", ("<linux/../regex.h>", "<regex.h>"), "regex.h", self.reads_besides),
+                         ("the absolute path", (f'"{regex}"', "<regex.h>"), "regex.h", self.reads_besides),
+                         ("a link beside the program", ('"r2.h"', "<regex.h>"), "regex.h", self.reads_besides)]
+                if nested:
+                    cases.append(("a directory below", (f"<{nested[0]}/../regex.h>", "<regex.h>"), "regex.h", self.reads_besides))
+                if alias:
+                    cases += [("curses.h then ncurses.h", ("<curses.h>", "<ncurses.h>"), "ncurses.h", self.reads_besides),
+                              ("ncurses.h then curses.h", ("<ncurses.h>", "<curses.h>"), "ncurses.h", self.reads_instead),
+                              ("ncurses.h alone", ("<ncurses.h>",), "ncurses.h", self.reads_instead)]
+                for name, includes, user_file, clause in cases:
+                    with self.subTest(case=name):
+                        d = self.fresh()
+                        self.put(d / "inc" / user_file, "#define MINE 1\n")
+                        os.symlink(regex, d / "r2.h")
+                        text = self.uses(*includes)
+                        line = 1 if name == "ncurses.h alone" else self.line_of(text, "return a[0];")
+                        self.assert_refused(self.run_driver(d, text, mode, "-Iinc"), clause(f"inc/{user_file}"), line=line)
+                        # twins: no `-I`; the user's file has a name that the platform does not; it is the platform's own file
+                        self.assert_accepted(self.run_driver(d, text, mode))
+                        self.put(d / "renamed" / ("my_" + user_file), "#define MINE 1\n")
+                        self.assert_accepted(self.run_driver(d, text, mode, "-Irenamed"))
+                        self.copy_of(mode, user_file, d / "inc" / user_file)
+                        self.assert_accepted(self.run_driver(d, text, mode, "-Iinc"))
+
+    # A file with the same bytes as the platform's reads another file by a quoted include (audit Q1, F2)
+
+    def test_a_copy_of_a_header_whose_quoted_include_finds_the_users_file(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                drm = self.holder(mode, "drm/radeon_drm.h")
+                real_drm = self.holder(mode, "drm/drm.h")
+                header = self.holder(mode, "linux/input.h")
+                codes = self.holder(mode, "linux/input-event-codes.h")
+                drm_mode = self.holder(mode, "drm/drm_mode.h")
+                # the includes that each copy's quoted includes find beside the copy's directory, with the platform's file for each
+                cases = [("a copy of drm/radeon_drm.h", "drm/radeon_drm.h", drm, False, "drm.h", [("drm.h", real_drm),
+                                                                                                  ("drm_mode.h", drm_mode)]),
+                         ("a link to drm/radeon_drm.h", "drm/radeon_drm.h", drm, True, "drm.h", [("drm.h", real_drm),
+                                                                                                 ("drm_mode.h", drm_mode)]),
+                         ("a copy of linux/input.h", "linux/input.h", header, False, "input-event-codes.h",
+                          [("input-event-codes.h", codes)])]
+                for name, angle, real, link, quoted, targets in cases:
+                    with self.subTest(case=name):
+                        d = self.fresh()
+                        if link:
+                            (d / "I" / angle).parent.mkdir(parents=True)
+                            os.symlink(real, d / "I" / angle)
+                        else:
+                            self.put(d / "I" / angle, real.read_bytes())
+                        self.put(d / "I" / quoted, f"#include <{targets[0][1]}>\n#define MINE 1\n")
+                        text = self.uses(f"<{angle}>")
+                        self.assert_refused(self.run_driver(d, text, mode, "-II"), self.names(f"I/{quoted}"),
+                                            line=self.line_of(text, "return a[0];"))
+                        # twin: the files that the quoted includes find are the platform's own
+                        for other, target in targets:
+                            self.put(d / "I" / other, target.read_bytes())
+                        self.assert_accepted(self.run_driver(d, text, mode, "-II"))
+
+    # A compiler's `#include_next` from a copy of the library's <cstdlib> lands on a copy of the shim (audit Q1, F3)
+
+    def test_a_copy_of_the_librarys_cstdlib_before_a_copy_of_the_shim_is_refused(self):
+        cstdlib = self.libstdcxx_dir() / "cstdlib"
+        shim, _ = self.vlibc_dirs("c++20")
+        d = self.fresh()
+        self.put(d / "I1" / "cstdlib", cstdlib.read_bytes())
+        shutil.copytree(shim, d / "I2")
+        for macro in ("offsetof", "VLIBC_STDLIB_H"):
+            with self.subTest(macro=macro):
+                text = self.uses("<cstdlib>", macro=macro)
+                run = self.run_driver(d, text, "c++20", "--stdlib=libstdc++", "-II1", "-II2")
+                self.assert_refused(run, self.reads_instead("I1/cstdlib"))
+                # twin: without the copy of <cstdlib>
+                self.assert_accepted(self.run_driver(d, text, "c++20", "--stdlib=libstdc++", "-II2"))
+
+    # A header map, which clang reads from a `-I` that is a file (audit Q1, F5), and `-I=<dir>`, the sysroot to gcc (F10)
+
+    @staticmethod
+    def header_map(key, prefix, suffix):
+        """The bytes of a clang header map with one entry (the file format that clang's HeaderMap reads)."""
+        offsets, strings = {}, b"\0"
+        for text in (key, prefix, suffix):
+            offsets[text] = len(strings)
+            strings += text.encode() + b"\0"
+        buckets = [(0, 0, 0)] * 8
+        buckets[sum(ord(c.lower()) * 13 for c in key) & 7] = (offsets[key], offsets[prefix], offsets[suffix])
+        table = b"".join(struct.pack("<III", *entry) for entry in buckets)
+        head = struct.pack("<IHHIIII", 0x686D6170, 1, 0, 24 + len(table), 1, len(buckets), len(prefix + suffix))
+        return head + table + strings
+
+    def test_a_dash_I_that_is_no_directory_is_refused(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                self.put(d / "real" / "l.h", "#define MINE 1\n")
+                self.put(d / "m.hmap", self.header_map("regex.h", f"{d}/real/", "l.h"))
+                self.put(d / "none" / "other.h", "int other;\n")
+                text = self.uses("<regex.h>")
+                for option, shown in ((["-Im.hmap"], "-Im.hmap"), (["-Inone/other.h"], "-Inone/other.h")):
+                    with self.subTest(option=option):
+                        run = self.run_driver(d, text, mode, *option)
+                        out = run.stdout + run.stderr
+                        self.assertEqual((run.returncode, run.stdout), (2, ""), out)
+                        self.assertIn(f"{shown} is not a directory", run.stderr, out)
+                # twins: a `-I` that does not exist; a directory of that name
+                self.assert_accepted(self.run_driver(d, text, mode, "-Inowhere"))
+                (d / "m.hmap").unlink()
+                (d / "m.hmap").mkdir()
+                self.assert_accepted(self.run_driver(d, text, mode, "-Im.hmap"))
+
+    def test_a_dash_I_that_starts_with_the_sysroot_sign_is_refused(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                self.put(d / "=inc" / "other.h", "int other;\n")
+                text = self.uses("<regex.h>")
+                for options in (["-I=inc"], ["-I", "=inc"]):
+                    with self.subTest(options=options):
+                        run = self.run_driver(d, text, mode, *options)
+                        out = run.stdout + run.stderr
+                        self.assertEqual((run.returncode, run.stdout), (2, ""), out)
+                        self.assertIn("-I=inc is not supported", run.stderr, out)
+                        self.assertIn("sysroot", run.stderr, out)
+                # twins: the directory written so that no compiler takes the sign for the sysroot, read as any other
+                self.assert_accepted(self.run_driver(d, text, mode, "-I./=inc"))
+                self.put(d / "=inc" / "regex.h", "#define MINE 1\n")
+                run = self.run_driver(d, text, mode, "-I./=inc")
+                self.assert_refused(run, self.reads_instead("./=inc/regex.h"))
+
+    # The front end's own suffix list tried `<name>.stdh` behind `<name>`, which no compiler does (audit Q1, F9)
+
+    def test_a_header_without_a_suffix_is_that_file_only(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                self.put(d / "i1" / "foo.stdh", "#define OK 1\n")
+                self.put(d / "i2" / "foo", "#define MINE 1\n")
+                text = self.uses("<foo>")
+                self.assert_reads_behind_the_array(self.run_driver(d, text, mode, "-Ii1", "-Ii2", prove=True), text)
+                self.put(d / "i2" / "foo", "#define OK 1\n")
+                self.assert_verified(self.run_driver(d, text, mode, "-Ii1", "-Ii2", prove=True))
+
+    # vlibc's headers read from another place (record 0083 item 4: they add nothing but contracts)
+
+    def test_vlibcs_shim_on_dash_I_is_harmless_as_the_documented_flags_give_it(self):
+        # `-I <vlibc>/include/vlibc`, then `-I <vlibc>/include`, with this checkout or with a byte-equal second one
+        # (doc/modules/ROOT/pages/ordinary-compilers.adoc); the shim's directory alone; a directory given again changes nothing
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                shim, include = self.vlibc_dirs(mode)
+                d = self.fresh()
+                shutil.copytree(include, d / "second" / "include")
+                os.symlink(shim, d / "alias")
+                second = d / "second" / "include"
+                text = self.program("<stdlib.h>", "<string.h>")
+                libraries = self.cxx_libraries() if mode == "c++20" else [[]]
+                for options in ([f"-I{shim}", f"-I{include}"], [f"-I{second / 'vlibc'}", f"-I{second}"], [f"-I{shim}"],
+                                [f"-I{second / 'vlibc'}"], [f"-I{shim}", f"-I{shim}"], [f"-I{shim}", "-Ialias"]):
+                    for library in libraries:
+                        with self.subTest(options=options, library=library):
+                            self.assert_accepted(self.run_driver(d, text, mode, *options, *library))
+
+    def test_the_cxx_headers_of_the_c_library_beside_the_documented_flags(self):
+        shim, include = self.vlibc_dirs("c++20")
+        d = self.fresh()
+        for library in self.cxx_libraries():
+            for header in ("<cstdlib>", "<cstring>"):
+                with self.subTest(header=header, library=library):
+                    self.assert_accepted(self.run_driver(d, self.program(header), "c++20", f"-I{shim}", f"-I{include}", *library))
+
+    def test_two_copies_of_the_shim_and_include_before_it_read_the_platforms_header(self):
+        # the programs that verified wrongly while the compiler's `#include_next` from the first of vlibc's files landed on the
+        # second, whose include guard left the platform's header unread: now both read it, and the verdict says so
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                shim, include = self.vlibc_dirs(mode)
+                d = self.fresh()
+                self.put(d / "copy" / "include" / "vlibc" / "stdlib.h", (shim / "stdlib.h").read_bytes())
+                copy = "copy/include/vlibc"
+                by_name = self.PLATFORM_ARM.replace("<stdlib.h>", "<vlibc/stdlib.h>")
+                orders = [([f"-I{copy}", f"-I{shim}"], self.PLATFORM_ARM), ([f"-I{shim}", f"-I{copy}"], self.PLATFORM_ARM),
+                          ([f"-I{include}", f"-I{shim}"], self.PLATFORM_ARM), ([f"-I{include}", f"-I{shim}"], by_name)]
+                libraries = self.cxx_libraries() if mode == "c++20" else [[]]
+                for options, text in orders:
+                    for library in libraries:
+                        with self.subTest(options=options, library=library, text=text.partition("\n")[0]):
+                            self.assert_accepted(self.run_driver(d, text, mode, *options, *library))
+                if mode != "c23":
+                    continue
+                for options, text in (orders[0], orders[3]):
+                    with self.subTest(proved=options):
+                        self.assert_verified(self.run_driver(d, text, mode, *options, prove=True))
+                        other = text.replace("#ifdef EXIT_SUCCESS", "#ifndef EXIT_SUCCESS")
+                        self.assert_reads_behind_the_array(self.run_driver(d, other, mode, *options, prove=True), other)
+
+    def test_the_shim_included_by_its_path_reads_the_platforms_header(self):
+        # audit Q1, F4 (record 0083 item 4 closes it): the shim of the driver's own checkout named by its path, directly and
+        # through a user header.  The program takes the other arm when the platform's <stdlib.h> is read, as the build does.
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                shim, _ = self.vlibc_dirs(mode)
+                d = self.fresh()
+                self.put(d / "inc" / "uabs.h", f'#include "{shim}/stdlib.h"\n')
+                for name, include, options in (("direct", f'"{shim}/stdlib.h"', []), ("through -I", "<uabs.h>", ["-Iinc"])):
+                    with self.subTest(case=name):
+                        text = self.uses(include, macro="EXIT_SUCCESS")
+                        self.assert_reads_behind_the_array(self.run_driver(d, text, mode, *options, prove=True), text)
+                        other = text.replace("#ifdef", "#ifndef")
+                        self.assert_verified(self.run_driver(d, other, mode, *options, prove=True))
+
+    def test_a_copy_of_the_shim_with_other_bytes_is_refused(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                shim, _ = self.vlibc_dirs(mode)
+                d = self.fresh()
+                for name in ("stdlib.h", "string.h"):
+                    with self.subTest(name=name):
+                        real = (shim / name).read_bytes()
+                        copy = self.put(d / f"edited-{name}" / name, real)
+                        text = self.uses(f"<{name}>")
+                        self.assert_accepted(self.run_driver(d, text, mode, f"-Iedited-{name}"))
+                        # a comment more, a macro that nothing uses, a macro that the program uses, a declaration
+                        for added, program in (("/* mine */\n", text), ("#define MINE 1\n", self.program(f"<{name}>")),
+                                               ("#define MINE 1\n", text), ("int mine_of_the_user;\n", text)):
+                            with self.subTest(added=added):
+                                copy.write_bytes(real + added.encode())
+                                run = self.run_driver(d, program, mode, f"-Iedited-{name}")
+                                self.assertEqual((run.returncode, self.errors(run)), (2, 1), run.stdout + run.stderr)
+                                self.assertRegex(run.stderr, rf'{self.TAG}: {self.names(f"edited-{name}/{name}")}')
+
+    def test_the_shim_beside_a_file_of_the_programs_own_is_refused_in_either_order(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                shim, _ = self.vlibc_dirs(mode)
+                d = self.fresh()
+                self.put(d / "mine" / "stdlib.h", "#define MINE 1\n")
+                self.put(d / "mine" / "limits.h", "#define MINE 1\n")
+                self.put(d / "none" / "other.h", "int other;\n")
+                for header in ("stdlib.h", "limits.h"):
+                    text = self.uses(f"<{header}>")
+                    for options in ([f"-I{shim}", "-Imine"], ["-Imine", f"-I{shim}"]):
+                        with self.subTest(header=header, options=options):
+                            run = self.run_driver(d, text, mode, *options)
+                            out = run.stdout + run.stderr
+                            self.assertEqual((run.returncode, run.stderr.count("error #")), (2, 1), out)
+                            self.assertRegex(run.stderr, rf'{self.TAG}: {self.reads_instead("mine/" + header)}')
+                    with self.subTest(header=header, twin="no such file"):
+                        self.assert_accepted(self.run_driver(d, text, mode, f"-I{shim}", "-Inone"))
+
+    def test_a_copy_of_the_shim_with_a_file_of_the_programs_behind_it_is_refused(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                shim, _ = self.vlibc_dirs(mode)
+                d = self.fresh()
+                self.put(d / "copy" / "stdlib.h", (shim / "stdlib.h").read_bytes())
+                self.put(d / "own" / "stdlib.h", "#define MINE 1\n")
+                text = self.uses("<stdlib.h>")
+                run = self.run_driver(d, text, mode, "-Icopy", "-Iown")
+                out = run.stdout + run.stderr
+                self.assertEqual((run.returncode, run.stderr.count("error #")), (2, 1), out)
+                self.assertRegex(run.stderr, rf'{self.TAG}: {self.reads_instead("own/stdlib.h")}')
+                self.assert_accepted(self.run_driver(d, text, mode, "-Icopy"))
+
+    # What tokens the two readings must share
+
+    def test_a_header_with_other_bytes_than_the_platforms_is_refused(self):
+        # the third reading opens a file that the run did not: a comment, a macro that nothing uses, one that the program uses,
+        # a declaration.  Its twins: the platform's own file, the same text beside the program by quotes, a name the platform
+        # does not have
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                header = d / "inc" / "regex.h"
+                text = self.uses("<regex.h>")
+                for content, program in (("/* mine */\n#include_next <regex.h>\n", text),
+                                         ("#define UNUSED 1\n#include_next <regex.h>\n", text),
+                                         ("#define MINE 1\n#include_next <regex.h>\n", text),
+                                         ("int mine_of_the_user;\n#include_next <regex.h>\n", self.program("<regex.h>"))):
+                    with self.subTest(content=content.partition("\n")[0]):
+                        self.put(header, content)
+                        run = self.run_driver(d, program, mode, "-Iinc")
+                        self.assertEqual((run.returncode, self.errors(run)), (2, 1), run.stdout + run.stderr)
+                        self.assertRegex(run.stderr, rf'{self.TAG}: {self.names("inc/regex.h")}')
+                self.copy_of(mode, "regex.h", header)
+                self.assert_accepted(self.run_driver(d, text, mode, "-Iinc"))
+                self.put(d / "beside.h", "#define MINE 1\n#include <regex.h>\n")
+                self.assert_accepted(self.run_driver(d, self.uses('"beside.h"'), mode))
+                self.put(d / "own" / "mine_regex.h", "#define MINE 1\n#include <regex.h>\n")
+                self.assert_accepted(self.run_driver(d, self.uses("<mine_regex.h>"), mode, "-Iown"))
+
+    # A user's header that asks what cerastes defines and a compiler does not (audit Q2, F1): the third reading is the erased one
+
+    def test_a_header_that_asks_what_only_cerastes_defines_is_refused(self):
+        cases = [("c23", "CERASTES_ATTRIBUTES_", ("<cerastes.h>", "<limits.h>"),
+                  "#include_next <limits.h>\n#ifndef CERASTES_ATTRIBUTES_\n#define MINE 1\n#endif\n"),
+                 ("c++20", "CERASTES_ATTRIBUTES_", ("<cerastes.h>", "<limits.h>"),
+                  "#include_next <limits.h>\n#ifndef CERASTES_ATTRIBUTES_\n#define MINE 1\n#endif\n"),
+                 ("c++20", "__has_cpp_attribute", ("<climits>",),
+                  "#include_next <limits.h>\n#if !__has_cpp_attribute(cerastes::requires)\n#define MINE 1\n#endif\n")]
+        for mode, asked, includes, content in cases:
+            with self.subTest(mode=mode, asked=asked):
+                d = self.fresh()
+                self.put(d / "inc" / "limits.h", content)
+                text = self.uses(*includes)
+                run = self.run_driver(d, text, mode, "-Iinc")
+                self.assertEqual((run.returncode, self.errors(run)), (2, 1), run.stdout + run.stderr)
+                self.assertRegex(run.stderr, self.TAG)
+                self.assert_accepted(self.run_driver(d, text, mode))
+
+    def test_a_header_read_again_by_quotes_that_asks_it_is_refused_by_its_tokens(self):
+        # audit Q2, er3: the run opens inc/limits.h too, by its quoted name, so only the tokens of the erased reading tell
+        d = self.fresh()
+        self.put(d / "inc" / "limits.h", "#ifndef MY_LIMITS\n#define MY_LIMITS\n#include_next <limits.h>\n"
+                                         "#ifndef CERASTES_ATTRIBUTES_\n#define MINE 1\n#endif\n#endif\n")
+        self.put(d / "u.h", "#ifdef MINE\n#define BAD 1\n#endif\n")
+        text = self.uses("<cerastes.h>", "<limits.h>", '"u.h"', '"inc/limits.h"', macro="BAD")
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                run = self.run_driver(d, text, mode, "-Iinc")
+                self.assertEqual((run.returncode, self.errors(run)), (2, 1), run.stdout + run.stderr)
+                self.assertRegex(run.stderr, self.TAG)
+                self.assert_accepted(self.run_driver(d, text, mode))
+
+    # A header that only a compiler's own reading takes another way (audit Q2, F2): no file that only the third reading opens
+
+    def test_a_header_that_only_the_third_reading_opens_is_refused(self):
+        for mode in ("c23", "c++20"):
+            for condition in ("defined(__GNUC__) && !defined(__clang__)", "!defined(__EDG__)"):
+                with self.subTest(mode=mode, condition=condition):
+                    d = self.fresh()
+                    header = d / "inc" / "error.h"
+                    self.put(header, f"#include_next <error.h>\n#if {condition}\n#define HAVE_ERROR_RANGE 1\n#endif\n")
+                    text = self.uses("<stdio.h>", "<error.h>", macro="HAVE_ERROR_RANGE")
+                    run = self.run_driver(d, text, mode, "-Iinc")
+                    self.assertEqual((run.returncode, self.errors(run)), (2, 1), run.stdout + run.stderr)
+                    self.assertRegex(run.stderr, rf'{self.TAG}: {self.names("inc/error.h")}')
+                    self.assert_accepted(self.run_driver(d, text, mode))
+                    self.copy_of(mode, "error.h", header)
+                    self.assert_accepted(self.run_driver(d, text, mode, "-Iinc"))
+
+    # A compiler's private directory on `-I` (audit Q2, F3): that compiler does not search it where the user put it
+
+    def test_a_compilers_private_directory_on_dash_I_is_refused(self):
+        installed = self.env.get("CERASTES_CXX_LIBRARY_LIBSTDCXX_15_GCC_INSTALL_DIR", "")
+        private = Path(installed) / "include" if installed else None
+        d = self.fresh()
+        self.put(d / "like" / "stdarg.h", "#define A 1\n")
+        self.put(d / "unlike" / "other.h", "int other;\n")
+        self.put(d / "inc" / "backtrace-supported.h", "#define MINE 1\n")
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                text = self.program("<cerastes.h>")
+                run = self.run_driver(d, text, mode, "-Ilike")
+                out = run.stdout + run.stderr
+                self.assertEqual((run.returncode, run.stdout), (2, ""), out)
+                self.assertIn("-Ilike", run.stderr, out)
+                self.assertIn("stdarg.h", run.stderr, out)
+                self.assert_accepted(self.run_driver(d, text, mode, "-Iunlike"))
+                if private is None or not (private / "backtrace-supported.h").is_file():
+                    continue
+                uses = self.uses("<backtrace-supported.h>")
+                run = self.run_driver(d, uses, mode, f"-I{private}", "-Iinc")
+                out = run.stdout + run.stderr
+                self.assertEqual((run.returncode, run.stdout), (2, ""), out)
+                self.assertIn(f"-I{private}", run.stderr, out)
+                self.assertIn("stdarg.h", run.stderr, out)
+                # twin: without the compiler's directory, every compiler reads the program's own file
+                self.assert_accepted(self.run_driver(d, uses, mode, "-Iinc"))
+
+    def test_a_dash_I_with_a_stdc_predef_h_is_refused(self):
+        # gcc reads <stdc-predef.h> through the `-I` directories before the program's first line, and no reading of the front end
+        # does: the program names no header, and gcc's binary reads behind `a` (clang's does not)
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                self.put(d / "inc" / "stdc-predef.h", "#define MINE 1\n")
+                self.put(d / "other" / "mine-predef.h", "#define MINE 1\n")
+                text = self.uses()
+                run = self.run_driver(d, text, mode, "-Iinc")
+                out = run.stdout + run.stderr
+                self.assertEqual((run.returncode, run.stdout), (2, ""), out)
+                self.assertIn("-Iinc is not supported", run.stderr, out)
+                self.assertIn("stdc-predef.h", run.stderr, out)
+                self.assert_accepted(self.run_driver(d, text, mode, "-Iother"))
+
+    def test_the_directory_of_the_driver_that_holds_stdarg_h_is_not_refused(self):
+        # a directory of the driver's own list may hold stdarg.h: it is the older rule's, not this refusal's
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                directory = self.holder(mode, "stdarg.h").parent
+                d = self.fresh()
+                self.assert_accepted(self.run_driver(d, self.program("<cerastes.h>"), mode, f"-I{directory}"))
+
+    def test_the_dash_I_directory_is_read_however_it_is_written(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                self.put(d / "inc" / "limits.h", "#define MINE 1\n")
+                (d / "sub").mkdir()
+                os.symlink("inc", d / "link")
+                text = self.uses("<limits.h>")
+                line = self.at_use(mode, text)
+                for written, shown in (("inc", "inc"), (str(d / "inc"), str(d / "inc")), ("sub/../inc", "sub/../inc"),
+                                       ("link", "link"), ("inc///", "inc//")):
+                    with self.subTest(written=written):
+                        run = self.run_driver(d, text, mode, f"-I{written}")
+                        self.assert_refused(run, self.reads_instead(f"{shown}/limits.h"), line=line)
+
+    def test_a_dot_dot_behind_a_link_is_read_where_the_compilers_read_it(self):
+        # `link/../inc` is x/inc to the kernel and to every compiler, and `inc` to whoever takes `..` out of the text
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                (d / "x" / "y").mkdir(parents=True)
+                (d / "inc").mkdir()
+                os.symlink("x/y", d / "link")
+                self.put(d / "x" / "inc" / "limits.h", "#define MINE 1\n")
+                text = self.uses("<limits.h>")
+                run = self.run_driver(d, text, mode, "-Ilink/../inc")
+                self.assert_refused(run, self.reads_instead(f"{os.path.realpath(d)}/x/inc/limits.h"), line=self.at_use(mode, text))
+                self.assert_accepted(self.run_driver(d, text, mode, "-Iinc"))
+
+    def test_every_dash_I_directory_counts(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                self.put(d / "second" / "limits.h", "#define MINE 1\n")
+                self.put(d / "empty" / "other.h", "int other;\n")
+                text = self.uses("<limits.h>")
+                self.assert_refused(self.run_driver(d, text, mode, "-Iempty", "-Isecond"), self.reads_instead("second/limits.h"),
+                                    line=self.at_use(mode, text))
+                self.assert_accepted(self.run_driver(d, text, mode, "-Iempty"))
+
+    def test_a_directory_of_the_drivers_list_on_dash_I_stands_at_the_users_place(self):
+        # cerastes's own include directory on `-I`, with a directory of the program's own that holds another <cerastes.h>: a
+        # compiler reads the one of the first `-I`
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                ours = self.holder(mode, "cerastes.h").parent
+                d = self.fresh()
+                self.put(d / "own" / "cerastes.h", "#define MINE 1\n")
+                text = self.uses("<cerastes.h>")
+                self.assert_accepted(self.run_driver(d, text, mode, f"-I{ours}", "-Iown"))
+                run = self.run_driver(d, text, mode, "-Iown", f"-I{ours}")
+                self.assertEqual((run.returncode, self.errors(run)), (2, 1), run.stdout + run.stderr)
+                self.assertRegex(run.stderr, rf'{self.TAG}: {self.names("own/cerastes.h")}')
+
+    def test_a_platform_directory_on_dash_I_is_left_where_it_is(self):
+        # clang++ drops a `-I` that repeats a system directory, so the compiler's own directory named there is searched at its
+        # system place: libstdc++'s <stdckdint.h> is read before the compiler's, which the run never opens
+        resource = self.holder("c++20", "stdarg.h").parent
+        self.libstdcxx_dir()
+        if not (resource / "stdckdint.h").is_file():
+            self.skipTest("the compiler's directory holds no <stdckdint.h>")
+        d = self.fresh()
+        self.assert_accepted(self.run_driver(d, self.program("<stdckdint.h>"), "c++20", "--stdlib=libstdc++", f"-I{resource}"))
+
+    # A name that the front end's line markers spell ambiguously (audit Q3, N1): a file could be taken for another
+
+    # The user's header of audit Q3's programs: it goes on to the platform's <error.h> and defines the macro where
+    # the front end's reading does not; the program's own file has the name that the line marker of é/error.h is read as
+    PASSES_ON = "#include_next <error.h>\n#ifndef __EDG__\n#define MINE 1\n#endif\n"
+
+    def test_a_dash_I_whose_name_is_not_printable_ascii_is_refused(self):
+        for mode in ("c23", "c++20"):
+            for directory, taken_for in (("\u00e9", "303251"), ("a\nb", "anb"), ("a\tb", "atb"), ("a\x7fb", "a177b")):
+                with self.subTest(mode=mode, directory=directory):
+                    d = self.fresh()
+                    self.put(d / directory / "error.h", self.PASSES_ON)
+                    self.put(d / taken_for / "error.h", "int q;\n")
+                    text = self.uses(f'"{taken_for}/error.h"', "<error.h>")
+                    run = self.run_driver(d, text, mode, f"-I{directory}")
+                    out = run.stdout + run.stderr
+                    self.assertEqual((run.returncode, run.stdout), (2, ""), out)
+                    self.assertIn("is not supported: the directory's name holds a byte that is not printable ASCII",
+                                  run.stderr, out)
+                    # twin: the same directory under a plain name is read, and the program refused for what its header holds
+                    os.rename(d / directory, d / "plain")
+                    run = self.run_driver(d, text, mode, "-Iplain")
+                    self.assertEqual((run.returncode, self.errors(run)), (2, 1), run.stdout + run.stderr)
+                    self.assertRegex(run.stderr, rf'{self.TAG}: {self.names("plain/error.h")}')
+                    self.assert_accepted(self.run_driver(d, text, mode))
+
+    def test_a_dot_dot_behind_a_link_to_such_a_name_is_refused(self):
+        # `link/../inc` is é/inc, which the driver would have to write canonical
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                (d / "\u00e9" / "y").mkdir(parents=True)
+                (d / "\u00e9" / "inc").mkdir()
+                (d / "inc").mkdir()
+                os.symlink("\u00e9/y", d / "link")
+                run = self.run_driver(d, self.program("<cerastes.h>"), mode, "-Ilink/../inc")
+                out = run.stdout + run.stderr
+                self.assertEqual((run.returncode, run.stdout), (2, ""), out)
+                self.assertIn("name the directory without `..`", run.stderr, out)
+                self.assert_accepted(self.run_driver(d, self.program("<cerastes.h>"), mode, "-Iinc"))
+
+    def test_a_project_below_such_a_directory_with_a_relative_dash_I_is_accepted(self):
+        # the refusal looks at the spelling that the front end gets, not at where the project lies
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                project = self.fresh() / "\u00e9" / "project"
+                self.put(project / "include" / "proj.h", "#define SIZE 1\n")
+                self.put(project / "program.c", self.program("<proj.h>"))
+
+                def run(include):
+                    return subprocess.run([self.env["CERASTES_VERIFY"], "verify", "program.c", rt.VERIFY_STD_OPTIONS[mode],
+                                           self.REGEN, include], cwd=project, capture_output=True, text=True, env=self.env,
+                                          timeout=self.DRIVER_TIMEOUT_S)
+
+                self.assert_accepted(run("-Iinclude"))
+                refused = run(f"-I{project / 'include'}")
+                out = refused.stdout + refused.stderr
+                self.assertEqual(refused.returncode, 2, out)
+                self.assertIn("not printable ASCII", refused.stderr, out)
+
+    # One directory under two names (audit Q3, N2): compilers tell directories by device and inode
+
+    def test_a_platform_directory_mounted_under_another_name_is_left_where_it_is(self):
+        # inside a mount namespace of its own the directory `mounted` stands at a platform directory of the driver's list and at
+        # `bnd` too: gcc and clang drop `-I bnd` and read inc/X.h, while a reading with bnd first reads the mounted X.h, as the
+        # run does
+        bwrap = shutil.which("bwrap")
+        if bwrap is None or subprocess.run([bwrap, "--dev-bind", "/", "/", "true"], capture_output=True, timeout=60).returncode != 0:
+            self.skipTest("bwrap cannot make a mount namespace here")
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                platform = [Path(w[2:]) for w in self.driver_words(mode) if w.startswith("-I")][2:]
+                platform = [p for p in platform if p.is_dir()]
+                if not platform:
+                    self.skipTest("the driver's list holds no platform directory by -I")
+                d = self.fresh()
+                (d / "bnd").mkdir()
+                self.put(d / "mounted" / "X.h", "#define OK 1\n")
+                self.put(d / "inc" / "X.h", "#define MINE 1\n")
+                text = self.uses("<X.h>")
+                self.put(d / "program.c", text)
+
+                def run():
+                    return subprocess.run([bwrap, "--dev-bind", "/", "/", "--bind", str(d / "mounted"), str(platform[0]),
+                                           "--bind", str(d / "mounted"), str(d / "bnd"), "--chdir", str(d),
+                                           self.env["CERASTES_VERIFY"], "verify", str(d / "program.c"),
+                                           rt.VERIFY_STD_OPTIONS[mode], self.REGEN, "-Ibnd", "-Iinc"],
+                                          capture_output=True, text=True, env=self.env, timeout=self.DRIVER_TIMEOUT_S)
+
+                refused = run()
+                self.assertEqual((refused.returncode, self.errors(refused)), (2, 1), refused.stdout + refused.stderr)
+                self.assertRegex(refused.stderr, rf'{self.TAG}: {self.names("inc/X.h")}')
+                # twin: the program's header has the bytes of the mounted one
+                self.put(d / "inc" / "X.h", "#define OK 1\n")
+                self.assert_accepted(run())
+
+    def test_a_quoted_include_is_passed_by_only_when_the_file_is_not_beside_the_program(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                self.put(d / "inc" / "limits.h", "#define MINE 1\n")
+                text = self.uses('"limits.h"')
+                self.assert_refused(self.run_driver(d, text, mode, "-Iinc"), self.reads_instead("inc/limits.h"),
+                                    line=self.at_use(mode, text))
+                self.put(d / "limits.h", "#define B 1\n")
+                self.assert_accepted(self.run_driver(d, text, mode, "-Iinc"))
+
+    def test_a_directory_of_the_name_and_a_dangling_link_are_passed_over(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                (d / "isdir" / "limits.h").mkdir(parents=True)
+                (d / "dangling").mkdir()
+                os.symlink("nowhere", d / "dangling" / "limits.h")
+                for option in ("-Iisdir", "-Idangling"):
+                    with self.subTest(option=option):
+                        self.assert_accepted(self.run_driver(d, self.uses("<limits.h>"), mode, option))
+
+    def test_the_macros_of_the_command_line_are_in_the_third_reading(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                self.put(d / "inc" / "other.h", "int other;\n")
+                text = "int a[N];\n\nint f(int x)\n{\n  return x;\n}\n"
+                self.assert_accepted(self.run_driver(d, text, mode, "-DN=1", "-Iinc"))
+
+    # Where the report stands, and how many there are
+
+    def test_a_header_that_only_a_system_header_reads_is_looked_at(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                self.holder(mode, "features.h")
+                d = self.fresh()
+                header = d / "inc" / "features.h"
+                self.put(header, "#include_next <features.h>\nint mine_of_the_user;\n")
+                run = self.run_driver(d, self.program("<stdlib.h>"), mode, "-Iinc")
+                self.assert_refused(run, self.reads_instead("inc/features.h"))
+                self.copy_of(mode, "features.h", header)
+                self.assert_accepted(self.run_driver(d, self.program("<stdlib.h>"), mode, "-Iinc"))
+
+    def test_the_report_stands_at_the_programs_include_in_a_header_of_the_programs(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                self.put(d / "inc" / "user.h", "/* one */\n/* two */\n#include <limits.h>\n")
+                self.put(d / "inc" / "limits.h", "int mine_of_the_user;\n#include_next <limits.h>\n")
+                run = self.run_driver(d, self.program("<user.h>"), mode, "-Iinc")
+                self.assert_refused(run, self.names("inc/limits.h"), line=3, at="user.h")
+                (d / "inc" / "limits.h").unlink()
+                self.assert_accepted(self.run_driver(d, self.program("<user.h>"), mode, "-Iinc"))
+
+    def test_one_error_for_a_run(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                for name in ("limits.h", "float.h"):
+                    self.put(d / "inc" / name, f"int mine_{name[0]};\n#include_next <{name}>\n")
+                text = self.program("<limits.h>", "<float.h>")
+                run = self.run_driver(d, text, mode, "-Iinc")
+                self.assert_refused(run, self.names("inc/limits.h"), line=1)
+                self.assert_accepted(self.run_driver(d, text, mode))
+
+    def test_a_third_reading_that_fails_is_a_refusal(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                d = self.fresh()
+                header = d / "inc" / "regex.h"
+                for content, line in (("/* a */\n#error mine\n", 2), ('#include "nope_nope.h"\n', 1)):
+                    with self.subTest(content=content):
+                        self.put(header, content)
+                        run = self.run_driver(d, self.program("<regex.h>"), mode, "-Iinc")
+                        self.assert_refused(run, self.FAILS, line=line, at="inc/regex.h")
+                self.copy_of(mode, "regex.h", header)
+                self.assert_accepted(self.run_driver(d, self.program("<regex.h>"), mode, "-Iinc"))
+
+    def test_another_refusal_keeps_its_error_alone(self):
+        # the third reading is compared behind every other gate
+        d = self.fresh()
+        self.put(d / "inc" / "limits.h", "int mine_of_the_user;\n#include_next <limits.h>\n")
+        text = "#include <limits.h>\n\nint f()\n{\n  return sizeof(({ int y = 1; y; }));\n}\n"
+        run = self.run_driver(d, text, "c++20", "-Iinc")
+        out = run.stdout + run.stderr
+        self.assertEqual((run.returncode, run.stderr.count("error #")), (2, 1), out)
+        self.assertIn("error #cerastes-unsupported_expression", run.stderr, out)
+        self.assertNotIn(self.TAG, run.stderr, out)
+        run = self.run_driver(d, self.program("<limits.h>"), "c++20", "-Iinc")
+        self.assert_refused(run, self.names("inc/limits.h"))
+
+    # The headers of the C++ library (under every library that has a row)
+
+    def test_the_headers_of_the_cxx_library_are_looked_at_under_every_library(self):
+        for library in self.cxx_libraries():
+            with self.subTest(library=library):
+                d = self.fresh()
+                self.put(d / "inc" / "cstddef", "#define A 1\n")
+                run = self.run_driver(d, self.program("<cstddef>"), "c++20", "-Iinc", *library)
+                self.assert_refused(run, self.reads_instead("inc/cstddef"))
+                # twin: a copy of the library's own file
+                chosen = library[0].partition("=")[2] if library else self.env["CERASTES_CXX_LIBRARIES"].split()[0]
+                where = self.env[f"CERASTES_CXX_LIBRARY_{chosen.replace('c++', 'cxx').replace('-', '_').upper()}_INCLUDES"]
+                self.put(d / "inc" / "cstddef", (Path(where.split(":")[0]) / "cstddef").read_bytes())
+                self.assert_accepted(self.run_driver(d, self.program("<cstddef>"), "c++20", "-Iinc", *library))
+
+    def test_a_header_that_only_the_cxx_library_reads_is_looked_at(self):
+        debug = self.libstdcxx_dir() / "debug" / "debug.h"
+        d = self.fresh()
+        self.put(d / "inc" / "debug" / "debug.h", f"#include <{debug}>\n#define MINE 1\n")
+        text = self.uses("<vector>")
+        run = self.run_driver(d, text, "c++20", "--stdlib=libstdc++", "-Iinc")
+        self.assert_refused(run, self.reads_instead("inc/debug/debug.h"), line=self.line_of(text, "return a[0];"))
+        self.put(d / "inc" / "debug" / "debug.h", debug.read_bytes())
+        self.assert_accepted(self.run_driver(d, text, "c++20", "--stdlib=libstdc++", "-Iinc"))
+
+    def test_dash_I_of_another_librarys_directory_is_refused(self):
+        # audit T1's finding: with libstdc++ 16 chosen and `-I` of libstdc++ 15's directory, the build reads 15's <memory>, which
+        # defines INT_MAX, and cerastes read 16's, which does not: the program verified (a new form of 2129)
+        have = self.env.get("CERASTES_CXX_LIBRARIES", "").split()
+        missing = [lib for lib in ("libstdc++-15", "libstdc++-16") if lib not in have]
+        if missing:
+            self.skipTest(f"no {' and no '.join(missing)} installed")
+        fifteen = self.env["CERASTES_CXX_LIBRARY_LIBSTDCXX_15_INCLUDES"].split(":")[0]
+        text = ("#include <cerastes.h>\n#include <memory>\nint f() CERASTES_ENSURES(r, r == 0)\n{\n#ifdef INT_MAX\n    return 1;\n"
+                "#else\n    return 0;\n#endif\n}\n")
+        d = self.fresh()
+        run = self.run_driver(d, text, "c++20", "--stdlib=libstdc++-16", f"-I{fifteen}")
+        out = run.stdout + run.stderr
+        self.assertEqual(run.returncode, 2, out)
+        self.assertEqual(run.stderr.count("error #"), 1, out)
+        self.assertRegex(run.stderr, rf'{self.TAG}: [^\n]*a compiler reads "{re.escape(fifteen)}/')
+        self.assert_accepted(self.run_driver(d, text, "c++20", "--stdlib=libstdc++-16"))
+
+    def test_the_older_refusal_of_a_system_directory_on_dash_I_runs_alone(self):
+        for mode in ("c23", "c++20"):
+            with self.subTest(mode=mode):
+                # `-I` of the platform's directory, the last one that holds <limits.h>: its file has other bytes than the one that
+                # <limits.h> reads first
+                found = self.holders(mode, "limits.h")
+                if len({f.read_bytes() for f in found}) < 2:
+                    self.skipTest(f"the driver's directories hold one <limits.h> only ({mode})")
+                d = self.fresh()
+                run = self.run_driver(d, self.program("<limits.h>"), mode, f"-I{found[-1].parent}")
+                out = run.stdout + run.stderr
+                self.assertEqual(run.returncode, 2, out)
+                self.assertEqual(run.stderr.count("error #"), 1, out)
+                self.assertIn(self.OLDER_TAG, run.stderr, out)
+                self.assertNotIn(self.TAG, run.stderr, out)
 
 
 if __name__ == "__main__":

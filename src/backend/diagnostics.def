@@ -163,6 +163,12 @@ CERASTES_DIAG(program_file_read_as_system, error,
               "multi-character constant, a string too long for its array, a \"register\" array) would reach the checks unseen; include "
               "it with quotes, or through a directory given with -I that is not a system directory, and remove any \"#pragma GCC "
               "system_header\" from it (decision 0011 item 4)")
+// A user's header that the front end passed by (decision 0011, amendment of 2026-12-28, question 2129): the erased reading of the program
+// and that with the -I directories first are not the same tokens, or only the second opens a file (two_readings.cpp, compare_user_first).
+CERASTES_DIAG(user_header_passed_by, error,
+              "%s: a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is "
+              "built may not be the program that cerastes read; rename your header, or keep it beside the file that includes it and include "
+              "it with quotes (decision 0011, amendment of 2026-12-28)")
 CERASTES_DIAG(contract_on_main, error,
               "\"main\" cannot have \"cerastes::requires\": nothing calls it, so the precondition would be "
               "assumed and never checked (decision 0011 item 7)")

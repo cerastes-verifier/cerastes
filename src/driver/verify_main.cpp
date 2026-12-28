@@ -326,6 +326,10 @@ int parse_args(int argc, char** argv, Args& a)
                     "-I" + dir +
                     " is not supported (an include directory cannot start with `-`; `-I-` is refused: decision 0046)");
             }
+            if (const std::optional<std::string> why {cerastes::include_directory_refusal(dir)})
+            {
+                return refuse(*why);
+            }
             a.includes.push_back(dir);
         }
         else if (s.rfind("-D", 0U) == 0U || s.rfind("-U", 0U) == 0U)
@@ -511,6 +515,8 @@ struct EdgCommand
     std::vector<std::string> edg;
     std::vector<std::string> sys_includes;
     std::vector<std::string> library_dirs;
+    // the words of the third reading, the user's directories first (0011, 2026-12-28); empty without a user `-I`
+    std::vector<std::string> user_first;
     std::vector<std::string> vlibc_source_dirs; // decision 0075 item 15
     std::string system_fixture_dir;             // decision 0075 item 10 (l): "" unless the self-test option names it
     int rc {0}; // nonzero: a refusal or a tool failure was printed, this is the exit status
@@ -694,6 +700,20 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     // Every value of a preprocessing expression that is not the mathematical result is an error (the fork's diagnostic, by its tag; in a
     // system header too).
     edg.push_back("--diag_error=pp_value_wraps");
+    // A header named without a suffix is that file only: the front end's default also tries `<name>.stdh`, which no compiler does, so
+    // that `-I a -I b` with `a/foo.stdh` and `b/foo` read another file than the build (0011, amendment of 2026-12-28).
+    edg.push_back("--incl_suffixes=::");
+    // Decision 0011, amendment of 2026-12-28 (question 2129): every include directory above is the driver's own.  Here the user's
+    // follow them; in the third reading they stand first.  A compiler's private directory is not the user's to place.
+    if (const std::optional<std::string> why {cerastes::private_directory_refusal(edg, a.includes)})
+    {
+        out.rc = refuse(*why);
+        return out;
+    }
+    if (!a.includes.empty())
+    {
+        out.user_first = cerastes::user_directories_first(edg, a.includes, sys_includes);
+    }
     for (const std::string& d : a.includes)
     {
         edg.push_back("-I" + d);
@@ -701,6 +721,10 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     for (const std::string& m : a.macro_options)
     {
         edg.push_back(m);
+        if (!a.includes.empty())
+        {
+            out.user_first.push_back(m);
+        }
     }
     return out;
 }
@@ -734,6 +758,12 @@ int verify_command(int argc, char** argv)
     edg.push_back(a.file);
     // the command line of the two readings (decision 0011 item 4): the run's own, without the diagnostics file
     const std::vector<std::string> reading_edg {edg};
+    // and that of the third (amendment of 2026-12-28), the user's directories first
+    std::vector<std::string> user_first_edg {std::move(cmd.user_first)};
+    if (!user_first_edg.empty())
+    {
+        user_first_edg.push_back(a.file);
+    }
     // EDG's diagnostics go to a file of ours first, so that the driver can tell an internal error from a missing
     // source file; they are copied to standard error as they are.
     std::string diag_dir;
@@ -823,10 +853,10 @@ int verify_command(int argc, char** argv)
 
     scrub_environment();
     // Decision 0011 item 4, "No annotation that changes the program beside it": the program is preprocessed twice more, beside the
-    // front end; the readings are compared only once nothing else has refused the program.
+    // front end (and, with a user `-I`, a third time); the readings are compared only once nothing else has refused the program.
     cerastes::TwoReadings readings;
     std::string readings_problem;
-    const bool readings_started {readings.start(reading_edg, a.file, a.std_mode != "c23",
+    const bool readings_started {readings.start(reading_edg, user_first_edg, a.file, a.std_mode != "c23",
                                                 std::string(CERASTES_TOOL_INCLUDE_DIR) + "/cerastes.h",
                                                 readings_problem)};
     install_crash_handlers();
@@ -889,7 +919,13 @@ int verify_command(int argc, char** argv)
         std::fprintf(stderr, "cerastes: error: %s (the program was not checked)\n", readings_problem.c_str());
         return 3;
     }
-    if (const cerastes::ReadingsResult r {readings.finish()}; r.exit_code != 0)
+    // The program's own text, for the report of the third reading
+    auto own_file = [&cfg](const std::string& name)
+    {
+        return cerastes::is_program_file(cfg.system_dirs, cfg.cerastes_header, cfg.library_dirs, cfg.vlibc_source_dirs,
+                                         name);
+    };
+    if (const cerastes::ReadingsResult r {readings.finish(own_file)}; r.exit_code != 0)
     {
         std::fputs(r.err.c_str(), stderr);
         std::fflush(stderr);
@@ -964,6 +1000,15 @@ int verify_command(int argc, char** argv)
     if (const cerastes::ReadingsResult r {
             cerastes::check_includes_first(cfg.out.includes, annotated, a.file, a.macro_options, a.std_mode != "c23")};
         r.exit_code != 0)
+    {
+        std::fputs(r.err.c_str(), stderr);
+        std::fflush(stderr);
+        return r.exit_code;
+    }
+
+    // Decision 0011, amendment of 2026-12-28 (question 2129): the program that a compiler reads, with the user's directories
+    // first, is this one.  Behind every other gate, so that every refusal of another kind keeps its text.
+    if (const cerastes::ReadingsResult r {readings.check_user_directories_first()}; r.exit_code != 0)
     {
         std::fputs(r.err.c_str(), stderr);
         std::fflush(stderr);
