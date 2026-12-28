@@ -12558,6 +12558,11 @@ private:
             err(e.loc, "a binary operation with a missing operand");
             return;
         }
+        // record 0078 item 11 (b): the address of an array block beside the pointer global that designates it is a value a contract names, read nowhere
+        if (const Expr* address {ro_designation(e)}; address != nullptr && address->kind == Expr::Kind::ElemAddr)
+        {
+            contract_elem_ok_.insert(address);
+        }
         expr(*e.a, ctx, false);
         expr(*e.b, ctx, false);
         const Type& a {e.a->type};
@@ -14287,6 +14292,12 @@ private:
                 return;
             case Expr::Kind::Binary:
             {
+                // record 0078 item 11 (b): the designation `gp == K` or `!=`, in code and in contracts, between a pointer global and its own block's address (where `ro_use_ok` lets a block be named)
+                if (ro_designation(*e) != nullptr)
+                {
+                    ro_use_ok(*e, cx);
+                    return;
+                }
                 // the null test (record 0078 item 4): `==` or `!=` with the null constant, in code; every other binary operand is no position
                 const Expr* l {ro_peel(e->a)};
                 const Expr* r {ro_peel(e->b)};
@@ -14461,7 +14472,80 @@ private:
         }
     }
 
-    // K12: no global's initial address is a read-only block
+    // Record 0078 item 11 (b): the one global whose initial value may be a read-only block's address: a mutable pointer GLOBAL (no `static` local, no ownership marker) to the block's own type, or, of an
+    // array block, to its element (the decay): `&K` of an array, a pointer to an array, is no such form
+    static bool ro_pointer_object(const Global& g)
+    {
+        if (g.read_only || g.owner != nullptr || !g.type.is_ptr() || g.type.pointee == nullptr ||
+            g.init_kind != GlobalInit::Addr || g.owning || g.ref_to_uninit || g.target == nullptr)
+        {
+            return false;
+        }
+        const Type& k {g.target->type};
+        return !g.type.pointee->is_array() &&
+               (k.is_array() ? k.element != nullptr && *g.type.pointee == *k.element : *g.type.pointee == k);
+    }
+
+    // The pointer global `gp` whose initial value is a read-only block, read by `x` (`Deref(GlobalAddr(gp))`), else null
+    static const Global* ro_pointer_read(const Expr* x)
+    {
+        const Expr* d {ro_peel(x)};
+        if (d == nullptr || d->kind != Expr::Kind::Deref)
+        {
+            return nullptr;
+        }
+        const Expr* at {ro_peel(d->a)};
+        if (at == nullptr || at->kind != Expr::Kind::GlobalAddr || at->global == nullptr ||
+            !ro_pointer_object(*at->global) || !at->global->target->read_only)
+        {
+            return nullptr;
+        }
+        return at->global;
+    }
+
+    // Whether `x` is the address of the whole block `k` as the designation `gp == K` writes it: `&K` of a scalar or a structure, `&K[0]` (the decay) of an array
+    static bool ro_whole_address(const Expr* x, const Global& k)
+    {
+        const Expr* a {ro_peel(x)};
+        if (a == nullptr)
+        {
+            return false;
+        }
+        if (!k.type.is_array())
+        {
+            return a->kind == Expr::Kind::GlobalAddr && a->global == &k;
+        }
+        if (a->kind != Expr::Kind::ElemAddr || a->elem_form != ElemForm::Subscript)
+        {
+            return false;
+        }
+        const Expr* base {ro_peel(a->a)};
+        const Expr* index {ro_peel(a->b)};
+        return base != nullptr && base->kind == Expr::Kind::GlobalAddr && base->global == &k && index != nullptr &&
+               index->kind == Expr::Kind::Const && index->value == "0";
+    }
+
+    // The address side of the designation `gp == K` (or `!=`, either way round) that `e` is: a pointer global with a read-only target beside the address of that whole block; else null
+    static const Expr* ro_designation(const Expr& e)
+    {
+        if (e.kind != Expr::Kind::Binary || (e.bop != BinaryOp::Eq && e.bop != BinaryOp::Ne))
+        {
+            return nullptr;
+        }
+        for (const bool left : {true, false})
+        {
+            const Expr* pointer {left ? e.a : e.b};
+            const Expr* address {left ? e.b : e.a};
+            const Global* gp {ro_pointer_read(pointer)};
+            if (gp != nullptr && ro_whole_address(address, *gp->target))
+            {
+                return ro_peel(address);
+            }
+        }
+        return nullptr;
+    }
+
+    // K12: no global's initial address is a read-only block (but a pointer global's own, record 0078 item 11 (b))
     void ro_target(const Global& g, const GlobalLeaf& l)
     {
         if (l.target != nullptr && l.target->read_only)
@@ -14503,7 +14587,7 @@ private:
         for (const Global& g : prog_.globals())
         {
             ro_k1(g);
-            if (g.target != nullptr && g.target->read_only)
+            if (g.target != nullptr && g.target->read_only && !ro_pointer_object(g))
             {
                 err(g.loc, "'" + g.c_name + "' is initialized with the address of the read-only block '" +
                                g.target->c_name + "' (record 0075 item 11: M8)");

@@ -6158,7 +6158,7 @@ void literals_in_stmt(const Stmt* s, std::vector<int>& out)
     }
 }
 
-void read_only_in_expr(const Expr* e, std::vector<int>& out)
+void read_only_in_expr(const Expr* e, std::vector<int>& out, bool through_pointers)
 {
     if (e == nullptr)
     {
@@ -6168,47 +6168,53 @@ void read_only_in_expr(const Expr* e, std::vector<int>& out)
     {
         out.push_back(e->global->id);
     }
+    else if (through_pointers && e->kind == Expr::Kind::GlobalAddr && e->global != nullptr &&
+             e->global->init_kind == GlobalInit::Addr && e->global->target != nullptr && e->global->target->read_only)
+    {
+        // record 0078 item 11 (b): a function that names the pointer holds the block's group, whatever the pointer holds by then
+        out.push_back(e->global->target->id);
+    }
     for (const Expr* x : {e->a, e->b, e->c})
     {
-        read_only_in_expr(x, out);
+        read_only_in_expr(x, out, through_pointers);
     }
     for (const Expr* x : e->args)
     {
-        read_only_in_expr(x, out);
+        read_only_in_expr(x, out, through_pointers);
     }
     for (const StrArg& sa : e->str_args)
     {
-        read_only_in_expr(sa.root, out);
+        read_only_in_expr(sa.root, out, through_pointers);
     }
 }
 
-void read_only_in_stmt(const Stmt* s, std::vector<int>& out)
+void read_only_in_stmt(const Stmt* s, std::vector<int>& out, bool through_pointers)
 {
     if (s == nullptr)
     {
         return;
     }
-    read_only_in_expr(s->expr, out);
-    read_only_in_expr(s->addr, out);
+    read_only_in_expr(s->expr, out, through_pointers);
+    read_only_in_expr(s->addr, out, through_pointers);
     for (const Clause& c : s->invariants)
     {
-        read_only_in_expr(c.expr, out);
+        read_only_in_expr(c.expr, out, through_pointers);
     }
     for (const Clause& c : s->measure)
     {
-        read_only_in_expr(c.expr, out);
+        read_only_in_expr(c.expr, out, through_pointers);
     }
     for (const Expr* c : keeps_conditions(*s))
     {
-        read_only_in_expr(c, out);
+        read_only_in_expr(c, out, through_pointers);
     }
-    read_only_in_stmt(s->then_body, out);
-    read_only_in_stmt(s->else_body, out);
-    read_only_in_stmt(s->body, out);
-    read_only_in_stmt(s->step, out);
+    read_only_in_stmt(s->then_body, out, through_pointers);
+    read_only_in_stmt(s->else_body, out, through_pointers);
+    read_only_in_stmt(s->body, out, through_pointers);
+    read_only_in_stmt(s->step, out, through_pointers);
     for (const Stmt* c : s->stmts)
     {
-        read_only_in_stmt(c, out);
+        read_only_in_stmt(c, out, through_pointers);
     }
 }
 
@@ -6258,14 +6264,14 @@ std::map<const Function*, Held> held_blocks(const Program& p)
         literals_in_stmt(f.body, ids);
         lits[&f].insert(ids.begin(), ids.end());
         std::vector<int> gids;
-        read_only_in_stmt(f.body, gids);
+        read_only_in_stmt(f.body, gids, true);
         for (const Clause& c : f.requires_)
         {
-            read_only_in_expr(c.expr, gids);
+            read_only_in_expr(c.expr, gids, true);
         }
         for (const Clause& c : f.ensures_)
         {
-            read_only_in_expr(c.expr, gids);
+            read_only_in_expr(c.expr, gids, true);
         }
         globs[&f].insert(gids.begin(), gids.end());
         std::vector<const Function*> callees;

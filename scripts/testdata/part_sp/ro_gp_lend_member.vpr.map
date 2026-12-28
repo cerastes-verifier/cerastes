@@ -1,0 +1,134 @@
+38	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+38	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+39	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `W`
+39	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+40	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `W`
+40	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+41	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `W`
+41	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+42	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `W`
+42	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+43	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `W`
+43	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+44	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `W`
+44	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+45	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `W`
+45	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+46	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `W`
+46	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+47	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `W`
+47	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `W`
+48	not.wellformed	internal	t.c	7	3	internal check: well-formedness of the trusted contract of program_start for `other`
+48	postcondition.violated	internal	t.c	7	3	internal check: Silicon's own check of the trusted contract of program_start for `other`
+49	not.wellformed	internal	t.c	10	3	internal check: well-formedness of the trusted contract of program_start for `gp`
+49	postcondition.violated	internal	t.c	10	3	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+54	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+55	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+56	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+57	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+58	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+59	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+60	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+61	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+62	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+63	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+64	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+65	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+66	not.wellformed	internal	t.c	14	3	internal check: well-formedness of the contract of `h`
+67	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `h`
+68	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+68	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `h`
+69	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+69	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `h`
+70	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+70	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `h`
+71	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+71	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `h`
+72	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+72	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `h`
+73	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+73	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `h`
+74	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+74	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `h`
+75	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+75	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `h`
+76	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+76	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `h`
+77	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h`
+77	postcondition.violated	internal	t.c	11	3	internal check: Silicon's own check of the postcondition of `h`
+78	not.wellformed	internal	t.c	22	3	internal check: well-formedness of the contract of `h`
+78	postcondition.violated	internal	t.c	22	3	internal check: Silicon's own check of the postcondition of `h`
+79	not.wellformed	internal	t.c	27	3	internal check: well-formedness of the contract of `h`
+79	postcondition.violated	internal	t.c	27	3	internal check: Silicon's own check of the postcondition of `h`
+86	assert.failed	null-dereference	t.c	29	3	dereferences `&gp`, which may be null
+87	assert.failed	permission	t.c	29	3	reads `gp` without owning it: `h` needs `reads(gp)` or `owns(gp)` in its contract
+88	assert.failed	uninitialized	t.c	29	3	`gp` may be read here before it is given a value
+91	assert.failed	null-dereference	t.c	31	3	dereferences `gp`, which may be null
+92	assert.failed	permission	t.c	31	3	reads `gp->x` without owning it: the object it points to may have ended, or `gp` may be one past the end of its object
+93	assert.failed	uninitialized	t.c	31	3	`gp->x` may be read here before it is given a value
+95	assert.failed[insufficient.permission]	permission	t.c	32	3	`h` does not give back the share of the `const` object `W` it holds (record 0075 item 9)
+96	assert.failed[insufficient.permission]	permission	t.c	32	3	`h` does not give back the share of the `const` object `W` it holds (record 0075 item 9)
+97	assert.failed[insufficient.permission]	permission	t.c	32	3	`h` does not give back the share of the `const` object `W` it holds (record 0075 item 9)
+98	assert.failed[insufficient.permission]	permission	t.c	32	3	`h` does not give back the share of the `const` object `W` it holds (record 0075 item 9)
+99	assert.failed	permission	t.c	32	3	`h` does not give back the share of the `const` object `W` it holds (record 0075 item 9)
+100	assert.failed	permission	t.c	32	3	returns without the permission to read `gp`, which it borrowed	t.c:22:this is the postcondition
+101	assert.failed	permission	t.c	32	3	returns without the permission to read `gp`, which it borrowed	t.c:22:this is the postcondition
+102	assert.failed	internal	t.c	32	3	internal check: WF of a pointer parameter
+103	assert.failed	internal	t.c	32	3	internal check: a pointer parameter points into its block
+104	assert.failed	permission	t.c	32	3	returns without the permission to read `gp`, which it borrowed	t.c:22:this is the postcondition
+105	assert.failed	permission	t.c	32	3	returns without the permission to read `gp`, which it borrowed	t.c:22:this is the postcondition
+106	assert.failed	permission	t.c	32	3	returns without the permission to read `gp`, which it borrowed	t.c:22:this is the postcondition
+107	assert.failed	permission	t.c	32	3	returns without the permission to read `gp`, which it borrowed	t.c:22:this is the postcondition
+108	assert.failed	permission	t.c	32	3	returns without the permission to read `gp`, which it borrowed	t.c:22:this is the postcondition
+109	assert.failed	permission	t.c	32	3	returns without the permission to read `gp->x`, which it borrowed	t.c:27:this is the postcondition
+110	assert.failed	internal	t.c	32	3	internal check: WF of a pointer parameter
+111	assert.failed	permission	t.c	32	3	returns without the permission to read `gp->x`, which it borrowed	t.c:27:this is the postcondition
+112	assert.failed	permission	t.c	32	3	returns without the permission to read `gp->x`, which it borrowed	t.c:27:this is the postcondition
+113	assert.failed	permission	t.c	32	3	returns without the permission to read `gp->x`, which it borrowed	t.c:27:this is the postcondition
+114	assert.failed	permission	t.c	32	3	returns without the permission to read `gp->x`, which it borrowed	t.c:27:this is the postcondition
+115	assert.failed	permission	t.c	32	3	returns without the permission to read `gp->x`, which it borrowed	t.c:27:this is the postcondition
+116	assert.failed	permission	t.c	32	3	returns without the permission to read `gp->x`, which it borrowed	t.c:27:this is the postcondition
+118	assert.failed	missing-return	t.c	34	3	control may reach the end of `h` without returning a value
+124	not.wellformed	internal	t.c	35	3	internal check: well-formedness of the contract of `main`
+124	postcondition.violated	internal	t.c	35	3	internal check: Silicon's own check of the postcondition of `main`
+129	call.precondition	internal	t.c	35	3	internal check: Silicon's own check of the call of program_start
+130	assert.failed[insufficient.permission]	permission	t.c	36	3	the call of `h` needs the share of the `const` object `W` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+131	assert.failed[insufficient.permission]	permission	t.c	36	3	the call of `h` needs the share of the `const` object `W` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+132	assert.failed[insufficient.permission]	permission	t.c	36	3	the call of `h` needs the share of the `const` object `W` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+133	assert.failed[insufficient.permission]	permission	t.c	36	3	the call of `h` needs the share of the `const` object `W` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+134	assert.failed	permission	t.c	36	3	the call of `h` needs the share of the `const` object `W` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+135	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp`, without the permission to read it
+136	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp`, without the permission to read it
+137	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp`, without the permission to read it
+138	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp`, without the permission to read it
+139	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp`, without the permission to read it
+140	assert.failed	uninitialized	t.c	36	3	calls `h`, which needs `gp` to have a value
+141	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp`, without the permission to read it
+142	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp`, without the permission to read it
+143	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp->x`, without the permission to read it
+144	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp->x`, without the permission to read it
+145	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp->x`, without the permission to read it
+146	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp->x`, without the permission to read it
+147	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp->x`, without the permission to read it
+148	assert.failed	uninitialized	t.c	36	3	calls `h`, which needs `gp->x` to have a value; it may not have one here
+149	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp->x`, without the permission to read it
+150	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp->x`, without the permission to read it
+154	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp`, without the permission to read it
+155	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp`, without the permission to read it
+156	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp->x`, without the permission to read it
+157	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp->x`, without the permission to read it
+158	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp`, without the permission to read it
+159	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp`, without the permission to read it
+160	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp`, without the permission to read it
+161	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp->x`, without the permission to read it
+162	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp->x`, without the permission to read it
+163	assert.failed	permission	t.c	36	3	calls `h`, which needs to read `gp->x`, without the permission to read it
+165	call.precondition	internal	t.c	36	3	internal check: Silicon's own check of the precondition of `h`
+168	assert.failed	missing-return	t.c	41	3	control may reach the end of `main` without returning a value
+174	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h (well-formedness)`
+175	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h (well-formedness)`
+176	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h (well-formedness)`
+177	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h (well-formedness)`
+178	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h (well-formedness)`
+179	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h (well-formedness)`
+180	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `h (well-formedness)`

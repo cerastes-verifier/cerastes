@@ -1719,7 +1719,9 @@ only one that can set it:
 * in pass:[C++], a global that is not `static` starts with an unknown value,
   since another file's initialization may change it before `main` runs, and so
   does a global whose address is the initial value of such a global (or of one of
-  its elements or members), and an array whose first element's address is.
+  its elements or members), and an array whose first element's address is. The same
+  goes for a global whose address stands in a `const` object that another file can
+  reach, by its name or through a pointer that it can reach.
 
 The rest of the program is assumed to keep to this file's contracts: code that
 runs before `main` in another file calls none of this file's functions, and a
@@ -2176,8 +2178,8 @@ const_static_error.c:23: error: check: this `check` may not hold
 ----
 
 The address (`&limit`) may be passed to a function whose contract does not ask to own it, kept in a pointer variable of a function, read through, and compared with `NULL`. Not supported
-yet, each rejected where `&limit` is written: to return it, to store it in memory (a member, a global, the initial value of a static pointer), to compare it with another pointer or
-do arithmetic on it, to take it in a contract, an invariant or a `check`, in a `pure` function, a predicate or a lemma, and `cerastes_owns` or `cerastes_reads` of it.
+yet, each rejected where `&limit` is written: to return it, to store it in memory (in a member or a global; as a pointer's initial value: see below), to compare it with another pointer, or to
+take it in a contract, an invariant or a `check` (both but for the comparison described below), to do arithmetic on it, to take it in a `pure` function, a predicate or a lemma, and `cerastes_owns` or `cerastes_reads` of it.
 
 A `const` structure with static storage, at file scope or `static const` in a function, with a braced list of constants is such an object too, whether or
 not its address is taken. Its members are integers, `bool`, enumerations, pointers, callbacks, arrays of these but of callbacks, also of two dimensions or of structures, and structures of
@@ -2207,6 +2209,44 @@ its name, or call a function that does (`permission`). A member that is a pointe
 may not read a member under `cerastes_old`, in a quantifier, in a measure or as the argument of a `pure` function, and the contract of `main` or of a function without a
 body may not read one at all; and where the structure holds a callback too, a contract may not read a member that the compiler replaces by its value (in pass:[C++], one of a `constexpr` structure). A contract that computes with an element of a member array (`r == x * cfg.step[1]`) is reported as `overflow`: say the
 bound of the element in `CERASTES_REQUIRES`. To copy the structure into a variable of your own, or to pass it by value, is a read.
+
+*As the initial value of a pointer.* A pointer with static storage may start with the address of a `const` object of the file, written `&limit`, `&cfg` or, for an
+array, `small`. A pointer that is itself `const` is another name of the object: `*p`, `p\->m` and `p[i]` are read as the object is, and a contract may read them too:
+
+[source,c]
+----
+include::example$memory/const_pointer.c[tag=source]
+----
+
+A pointer that is not `const` may be moved, so a function that reads through it says in its `CERASTES_REQUIRES` which object it expects. `main` starts with
+`current == small`:
+
+[source,c]
+----
+include::example$memory/const_pointer_switch.c[tag=source]
+----
+
+After the pointer has moved, the comparison does not hold:
+
+[source,c]
+----
+include::example$memory/const_pointer_switch_error.c[tag=source]
+----
+
+[source,console]
+----
+const_pointer_switch_error.c:24: error: precondition: the precondition of `second_of_small` may not hold
+const_pointer_switch_error.c:13: note: this is the requirement of `second_of_small`
+----
+
+The comparison (`==` or `!=`) is accepted between such a pointer and the object it was initialized with, in code, contracts and invariants, but not in the contract of `main`, of a
+function without a body or of a `pure` function, nor under `cerastes_old`. A contract that says `cerastes_reads(*current)`
+instead is for a pointer to an object that a caller lends: while `current` points at `small`, a call of such a function is reported (`permission`), since every
+function that names `current` holds `small` for reading already. In pass:[C++] the pointer must be `static` (or in an unnamed namespace), or `const`: another file may change
+any other global before `main` starts, so nothing is known of its first value. Not supported yet: an address inside the object (`&small[2]`, `&cfg.step`), the address in a member or in
+an element of an array, a pointer that is initialized with another pointer, a pointer that is `static` in a function and not `const`, `+*(p + 1)+` and `+(p + 1)->m+` through a `const` one (write `p[1]`), in pass:[C++] a
+`const` pointer that several files share (an `inline` variable, a `static` one in an `inline` function that other files can call or in a template), and to assign the address by the object's name
+(`current = small;`: put it in a pointer variable of the function first).
 
 *Removing `const`.* C lets a cast remove the `const` from what a pointer points to, and a write through the result is defined where the object
 itself is not `const`. cerastes accepts the cast, in code and in contracts, and checks the write. So a function can search in a string it promises not
@@ -2292,10 +2332,10 @@ of tables whose entries hold a structure and an array of four numbers, one with 
 finish within the default time limit, in which case nothing is reported as verified.
 
 Not supported yet, each rejected: string literals as elements (`+static const char *const names[] = {"a", "b"};+`) or as rows (`+const char s[3][8] = {"ab"};+`); an array of three dimensions; a structure as element
-that itself holds a matrix, an array of structures or an array of callbacks; the address of another `const` object with static storage as an element; in C, a file-scope `const` array without `static` and without an initializer, and a variable initialized with an element that has an array member (`struct s c = T[1];`: declare it, then assign); `volatile` or `_Atomic`
+that itself holds a matrix, an array of structures or an array of callbacks; the address of another `const` object with static storage as an element (`+static const int *const tables[] = {small, large};+`); in C, a file-scope `const` array without `static` and without an initializer, and a variable initialized with an element that has an array member (`struct s c = T[1];`: declare it, then assign); `volatile` or `_Atomic`
 elements; `K[i]` under `old`, in a quantifier, as the argument of a `pure` function or in a measure; a
 `pure` function, a predicate, a lemma, a contract of a function without a body, or the contract of `main`
-that names the array; a contract in a header that names an element of the header's own table, unless it is an integer of an array of one dimension; `return K` and `K == p`; in C, in code, a comparison of a pointer element with an address in one expression (`q[0] == &x`: read the element into a variable first); a call that passes a pointer into the array to a function
+that names the array; a contract in a header that names an element of the header's own table, unless it is an integer of an array of one dimension; `return K` and `K == p` (but for a pointer that starts with `K`: <<const-objects>>); in C, in code, a comparison of a pointer element with an address in one expression (`q[0] == &x`: read the element into a variable first); a call that passes a pointer into the array to a function
 that also reads it itself (`permission`); and the rest of `const`:
 `const` members, a function whose result is a `const` structure, the address of a whole
 `const` array (`&K`), and `cerastes_owns` or `cerastes_reads` of a `const` array by its name.

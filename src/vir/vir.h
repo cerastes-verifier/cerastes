@@ -1965,7 +1965,8 @@ void literals_in_stmt(const Stmt* s, std::vector<int>& out);
 // literals (program_start gives them to it), a function that names none included.  Computed once from the VIR for check_program and the lowering alike: no encoder edge can be missed.
 std::map<const Function*, std::vector<int>> literal_holders(const Program& p);
 // Record 0075 item 11 (M4.6 Part C2): what each function holds, by kind.  `literals`: C1's set (literal_holders' value).  `globals`: the ids (ascending) of the read-only globals (`Global::read_only`)
-// that the function names anywhere in its body, in its `requires_` or in its `ensures_` (dead code included), with those of every function it calls (the same least fixed point, one for both kinds); a
+// that the function names anywhere in its body, in its `requires_` or in its `ensures_` (dead code included), by their own name or (record 0078 item 11 (b)) by naming a mutable pointer global whose initial
+// value is their address, with those of every function it calls (the same least fixed point, one for both kinds); a
 // function with no body, a `pure` function, a predicate and a lemma hold nothing; the ENTRY holds every read-only global and every literal of the Program, named or not.  A function that holds nothing
 // has no entry.  `read_only_holders(p)` is the `globals` part (an empty entry omitted).
 struct Held
@@ -1979,9 +1980,10 @@ struct Held
 };
 std::map<const Function*, Held> held_blocks(const Program& p);
 std::map<const Function*, std::vector<int>> read_only_holders(const Program& p);
-// The ids of the `GlobalAddr` nodes of read-only globals anywhere in `s` / `e` (dead code included, as literals_in_stmt walks), each possibly repeated.
-void read_only_in_expr(const Expr* e, std::vector<int>& out);
-void read_only_in_stmt(const Stmt* s, std::vector<int>& out);
+// The ids of the `GlobalAddr` nodes of read-only globals anywhere in `s` / `e` (dead code included, as literals_in_stmt walks), each possibly repeated.  With `through_pointers` (held_blocks) a
+// `GlobalAddr` of a mutable pointer global whose initial value is the address of a read-only block counts as that block's too; the encoder's refusals of a contract that reads a block do not ask it.
+void read_only_in_expr(const Expr* e, std::vector<int>& out, bool through_pointers = false);
+void read_only_in_stmt(const Stmt* s, std::vector<int>& out, bool through_pointers = false);
 std::vector<int> strongly_connected(const std::vector<std::vector<int>>& adj);
 std::map<const Function*, int> call_cycles(const Program& p);
 

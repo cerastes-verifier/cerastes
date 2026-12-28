@@ -363,6 +363,11 @@ two binders, over a leaf of an element, or over a `bool`, enumeration or pointer
   ro-arr-keep-condition      a definition check's keep row `(C) ==> (h_post == h_pre)` moved onto another element's ghost, its pointer's range widened, or its guard negated (Audit AL2 F1)
   ro-arr-hvq-tie             a definition check's tie `hvq_..(i) == h` of a quantified ghost to another element's ghost, or at another index (Audit AL2 F2)
   ro-arr-ghost-exchange      two tied element ghosts, one kept or with a quantified ghost, exchanged in every `requires` row of a definition check (Audit L1 S1)
+  ro-gp-value-row            `program_start`'s value of a pointer global with a read-only target pointed at another block or cell (record 0078 item 11)
+  ro-gp-term-dropped         the lend amounts of a place read out of such a pointer without their held-group terms
+  ro-gp-range-row            the range row of such a lend dropped, at one element, or over another block
+  ro-gp-designation          `gp == K` in a clause with another block's address or `K`'s next cell
+  ro-gp-address-stored       a pointer field's store of a mutable array's address turned into one of a `const` array's (record 0078 item 13, Audit PL SF5)
   ro-arr-lend-term           the bound of a term a lend or a snapshot subtracts for a held element
   ro-arr-body-member         a body naming a cell of an element by another member index
 (A clause that reads `L.v_T` is a user's `*&K` as much as the lowering's.  `ro-clause-value-added` covers a scalar block and a structure's leaf in a holder's `requires` only, where the lint refuses a value
@@ -536,6 +541,7 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "ro-arr-share", "ro-arr-row-dropped", "ro-arr-row-doubled", "ro-arr-value-type", "ro-arr-length-changed", "ro-arr-lens-dropped", "ro-arr-lens-doubled", "ro-arr-length-widened", "ro-arr-witness-lost",
            "ro-arr-frame-changed", "ro-arr-unframed", "ro-arr-ghost-value", "ro-arr-tie-changed", "ro-arr-tie-index", "ro-arr-lend-term", "ro-arr-body-member", "ro-arr-copy-flags", "ro-arr-keep-condition", "ro-arr-hvq-tie",
            "ro-arr-ghost-exchange",
+           "ro-gp-value-row", "ro-gp-term-dropped", "ro-gp-range-row", "ro-gp-designation", "ro-gp-address-stored",
            "freeze-dropped", "freeze-doubled", "freeze-quarter", "freeze-whole", "freeze-none", "freeze-field-dropped", "freeze-exit-whole",
            "freeze-exit-liveness-half", "freeze-exit-half-early", "freeze-loop-row-amount",
            "freeze-edge-dropped", "freeze-edge-late", "freeze-exact-row-dropped",
@@ -642,7 +648,8 @@ RO_CLASSES = frozenset(CLASSES[CLASSES.index("ro-share-whole"):CLASSES.index("ro
 RO_CELL_CLASSES = frozenset(CLASSES[CLASSES.index("ro-cell-share-whole"):CLASSES.index("ro-lv-row-dropped")])
 RO_LV_CLASSES = frozenset(CLASSES[CLASSES.index("ro-lv-row-dropped"):CLASSES.index("ro-st-share-whole")])
 RO_ST_CLASSES = frozenset(CLASSES[CLASSES.index("ro-st-share-whole"):CLASSES.index("ro-arr-share")])
-RO_ARR_CLASSES = frozenset(CLASSES[CLASSES.index("ro-arr-share"):CLASSES.index("freeze-dropped")])
+RO_GP_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-gp-"))
+RO_ARR_CLASSES = frozenset(CLASSES[CLASSES.index("ro-arr-share"):CLASSES.index("ro-gp-value-row")])
 FREEZE_CLASSES = frozenset(CLASSES[CLASSES.index("freeze-dropped"):CLASSES.index("ch-zero-dropped")])
 # those of a frozen array of rows or of structures: they generate only where such an array is frozen
 FREEZE_SARR_CLASSES = frozenset(c for c in FREEZE_CLASSES if c.startswith(("freeze-sarr-", "freeze-cells-")))
@@ -6594,6 +6601,117 @@ def place_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
     return out
 
 
+GP_VALUE_ROW = re.compile(r"^(?P<i>\s*)ensures .*&& \(loc\((?P<g>GB_[\w$']+)\(\), 0\)\.v_(?P<s>ptr_[\w$']+) == loc\((?P<k>GB_[\w$']+)\(\), 0\)\)\) && acc\(lvloc\((?P=g)\(\)\)\.lv\)$")
+GP_TERM_RE = re.compile(r" - (?=\(\()")
+
+
+def gp_term_spans(text: str) -> list[tuple[int, int]]:
+    """(start, end) of every subtracted held-group term ` - (<condition> ? (write / 2) : none)` of the line."""
+    out: list[tuple[int, int]] = []
+    for m in GP_TERM_RE.finditer(text):
+        depth, i = 0, m.end()
+        while i < len(text):
+            depth += (text[i] == "(") - (text[i] == ")")
+            i += 1
+            if depth == 0:
+                break
+        if depth == 0 and text[m.end():i].endswith(" ? (write / 2) : none)"):
+            out.append((m.start(), i))
+    return out
+
+
+def ro_gp_stored_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
+    """`ro-gp-address-stored`: a store `X.v_ptr_T := loc(block_of(ga_M), offset_of(ga_M) + 0)` (`M` not tagged) in a method that sets up the address local `ga_K` of a tagged block `K` stores `K`'s address instead, in
+    code's own spellings (Audit PL SF5)."""
+    tagged = {m.group("g") for text in lines if (m := RO_TAG.match(text))}
+    store = re.compile(r"^(?P<i>\s*[\w$']+\.v_ptr_[\w$']+ := )loc\(block_of\((?P<a>ga_[\w$']+)\), offset_of\((?P=a)\) \+ 0\)$")
+    heads = sorted(m.line for m in meths)
+    out: list[Mutant] = []
+    for meth in meths:
+        if not meth.has_body:
+            continue
+        end = next((h for h in heads if h > meth.line), len(lines) + 1)
+        body = range(meth.line, end)
+        ks = [g for g in sorted(tagged) if any(lines[n - 1].strip() == f"ga_{g[3:]} := loc({g}(), 0)" for n in body)]
+        for n in body:
+            m = store.match(lines[n - 1])
+            if m is None or "GB_" + m.group("a")[3:] in tagged:
+                continue
+            for k in ks[:1]:
+                a = f"ga_{k[3:]}"
+                for what, value in (("its first element's", f"loc(block_of({a}), offset_of({a}) + 0)"), ("its second element's", f"loc(block_of({a}), offset_of({a}) + 1)"), ("the address local's", a)):
+                    out.append(Mutant("ro-gp-address-stored", n, f"{meth.name}: the pointer stored at {n} is `{k}`'s, {what}", {n: m.group("i") + value}))
+    return out
+
+
+def ro_gp_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], scope: str) -> list[Mutant]:
+    """Record 0078 item 11 (b), a pointer global whose initial value is a read-only block's address: `program_start`'s value row of `gp` pointed elsewhere (trusted); in a body, the own amount of a lend read out of
+    `gp` without its held-group terms, the range row dropped, weakened or short of a block, a designation that names another object (contracts)."""
+    tagged = [m.group("g") for text in lines if (m := RO_TAG.match(text))]
+    values = [(n, m) for n, text in enumerate(lines, start=1) if (m := GP_VALUE_ROW.match(text)) is not None and m.group("k") in tagged and m.group("g") not in tagged]
+    stored = ro_gp_stored_mutants(lines, meths) if scope == "contracts" and "ro-gp-address-stored" in classes else []
+    if not values:
+        return stored
+    out: list[Mutant] = stored
+    if scope == "trusted" and "ro-gp-value-row" in classes:
+        for n, m in values:
+            old = f"== loc({m.group('k')}(), 0)"
+            head = f"program_start: `{m.group('g')}`'s value"
+            other = next((x for x in tagged if x != m.group("k")), None)
+            if other is not None:
+                out.append(Mutant("ro-gp-value-row", n, f"{head} is another block's", {n: lines[n - 1].replace(old, f"== loc({other}(), 0)")}))
+            out.append(Mutant("ro-gp-value-row", n, f"{head} is the next cell's address", {n: lines[n - 1].replace(old, f"== loc({m.group('k')}(), 1)")}))
+    if scope != "contracts":
+        return out
+    reads = tuple(f"loc({m.group('g')}(), 0).v_ptr_" for _n, m in values)
+    targets = {m.group("g"): m.group("k") for _n, m in values}
+    owner: dict[int, Method] = {}
+    heads = sorted((m.line, m) for m in meths)
+    for idx, (ln, meth) in enumerate(heads):
+        for n in range(ln, (heads[idx + 1][0] if idx + 1 < len(heads) else len(lines) + 1)):
+            owner[n] = meth
+    derived: dict[str, set[str]] = {}
+    for n, text in enumerate(lines, start=1):
+        if n in owner and (m := re.match(r"^\s*(t__[0-9]+) := (.*)$", text)) is not None:
+            rhs, seen = m.group(2), derived.setdefault(owner[n].name, set())
+            if any(r in rhs for r in reads) or any(re.search(rf"(?<![\w$']){t}(?![\w$'])", rhs) for t in seen):
+                seen.add(m.group(1))
+    for n, text in enumerate(lines, start=1):
+        meth = owner.get(n)
+        if meth is None or meth.name == "program_start" or not meth.has_body:
+            continue
+        near = any(r in text for r in reads) or any(re.search(rf"(?<![\w$']){t}(?![\w$'])", text) for t in derived.get(meth.name, ()))
+        if near and "ro-gp-term-dropped" in classes and (spans := gp_term_spans(text)):
+            new = text
+            for a, b in reversed(spans):
+                new = new[:a] + new[b:]
+            out.append(Mutant("ro-gp-term-dropped", n, f"{meth.name}: the lend amounts at {n} without their held-group terms", {n: new}))
+        stripped = text.strip()
+        row = re.fullmatch(r"assert (?:.+ ==> \()?\(.+ <= 0\) \|\| (?P<blocks>.*!= (?:GB_[\w$']+\(\)|block_of\(loc\(GB_[\w$']+\(\), 0\)\)).*)", stripped)
+        if row is not None and any(r in stripped for r in reads):
+            ind = text[:len(text) - len(text.lstrip())]
+            if "ro-gp-range-row" in classes:
+                out.append(Mutant("ro-gp-range-row", n, f"{meth.name}: the range row dropped", drops={n}))
+                out.append(Mutant("ro-gp-range-row", n, f"{meth.name}: the range row at one element", {n: text.replace(" <= 0) || ", " <= 1) || ", 1)}))
+                for g in tagged:
+                    old = next((x for x in (f"!= {g}())", f"!= block_of(loc({g}(), 0)))") if x in stripped), None)
+                    other = next((x for x in tagged if x != g), None)
+                    if old is not None and other is not None:
+                        out.append(Mutant("ro-gp-range-row", n, f"{meth.name}: the range row over `{other}` instead of `{g}`", {n: text.replace(old, old.replace(g, other))}))
+        # (a clause is assumed, so another object there gives a fact; an `assert` or a case split with another object is only another check, or none)
+        if "ro-gp-designation" in classes and near and stripped.startswith(("requires ", "ensures ", "invariant ")):
+            for gp, k in targets.items():
+                for op in ("==", "!="):
+                    pattern = re.compile(rf"(?<![\w$'.])(?P<l>loc\({re.escape(gp)}\(\), 0\)\.v_ptr_[\w$']+|t__[0-9]+) {op} loc\({re.escape(k)}\(\), 0\)(?![\w$'.(])")
+                    if pattern.search(text) is None:
+                        continue
+                    other = next((x for x in tagged if x != k), None)
+                    if other is not None:
+                        out.append(Mutant("ro-gp-designation", n, f"{meth.name}: `{gp}` compared with `{other}`", {n: pattern.sub(lambda m: f"{m.group('l')} {op} loc({other}(), 0)", text, 1)}))
+                    out.append(Mutant("ro-gp-designation", n, f"{meth.name}: `{gp}` compared with `{k}`'s next cell", {n: pattern.sub(lambda m: f"{m.group('l')} {op} loc({k}(), 1)", text, 1)}))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -6641,6 +6759,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
     if classes & RO_ARR_CLASSES:
         out += ro_arr_mutants(lines, meths, classes, scope)
         out += ro_copy_mutants(lines, classes) if scope == "contracts" else []
+    if classes & RO_GP_CLASSES:
+        out += ro_gp_mutants(lines, meths, classes, scope)
     if classes & FREEZE_CLASSES and scope == "contracts":
         out += freeze_mutants(lines, classes, map_text)
     if classes & RO_CAST_CLASSES and scope == "contracts":

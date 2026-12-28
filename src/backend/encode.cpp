@@ -582,12 +582,24 @@ private:
         std::string value; // EDG's value, decimal ("0"/"1" for bool)
     };
     std::map<a_variable_ptr, NamedInfo> named_;
+    // Record 0078 item 11 (a): a `const` pointer of static storage initialized with the address of a whole read-only block; it stands for the block's variable
+    // at every use (never a value of its own).
+    std::map<a_variable_ptr, a_variable_ptr> named_address_;
     // file-scope variables rejected at their declaration: uses are not diagnosed again
     std::set<a_variable_ptr> rejected_globals_;
     // the read-only blocks (`Global::read_only`) whose initializer cells are read (record 0075 item 11 (d), rule E)
     std::set<const vir::Global*> read_only_ready_;
-    // the read-only structures another unit can name (record 0078 item 5): what their pointer leaves point to is unknown (spread_unknown_globals)
+    // the read-only blocks another unit can reach (structures and arrays it can name, record 0078 item 5, and those an external `p` stands for, item 11): what their
+    // pointer cells point to is unknown (spread_unknown_globals)
     std::set<const vir::Global*> exposed_read_only_;
+    // the designations read (record 0078 item 11): a function pointer's initial value can make their pointer global unknown afterwards
+    struct Designation
+    {
+        const vir::Global* pointer {nullptr};
+        a_source_position at {};
+        std::string block; // as written: `K` or `&K`
+    };
+    std::vector<Designation> designations_;
     a_variable_ptr encoding_named_ {nullptr}; // the named constant whose initializer is being encoded
 
     // Mutable globals and `static` locals (decision 0041): the variables that are blocks of the program, by variable.
@@ -2049,11 +2061,126 @@ private:
         }
         return false;
     }
+    // Record 0078 item 11 (a): the `const` array that a use of the `const` pointer `p` stands for, or null: `var p`, or the address constant the front end
+    // folded a use of `p` to (the array's address at offset 0 with no subobject path, its recorded expression `var p`).
+    a_variable_ptr named_array_pointer(an_expr_node_ptr n) const
+    {
+        if (n != nullptr && n->kind == enk_constant && n->variant.constant.ptr != nullptr)
+        {
+            a_constant_ptr c {n->variant.constant.ptr};
+            if (c->kind != ck_address || c->variant.address.kind != abk_variable || c->variant.address.offset != 0 ||
+                c->variant.address.subobject_path != nullptr || (c->expr == nullptr && !c->local_expr_ref))
+            {
+                return nullptr;
+            }
+            n = written_expr(c);
+            const a_variable_ptr k {named_array_pointer(n)};
+            return k == c->variant.address.variant.variable ? k : nullptr;
+        }
+        if (n == nullptr || n->kind != enk_variable)
+        {
+            return nullptr;
+        }
+        const auto it {named_address_.find(n->variant.variable.ptr)};
+        return it != named_address_.end() && skip_typerefs(it->second->type)->kind == tk_array ? it->second : nullptr;
+    }
+    // Record 0078 item 11 (a): `n` as a use of a `const` pointer that stands for a block, parentheses and generated conversions off: `var p`, or the address
+    // constant the front end folded the use to (the block's address at offset 0, recorded as `var p`).  The block's variable, `*use` the `var p` node; null for
+    // every other expression (a written cast, `p + 1`, `K` itself, a pointer variable).
+    a_variable_ptr named_use(an_expr_node_ptr n, an_expr_node_ptr* use) const
+    {
+        n = n != nullptr ? peel_generated_conversions(peel_place(n)) : nullptr;
+        if (n != nullptr && n->kind == enk_constant && n->variant.constant.ptr != nullptr)
+        {
+            a_constant_ptr c {n->variant.constant.ptr};
+            if (c->kind != ck_address || c->variant.address.kind != abk_variable || c->variant.address.offset != 0 ||
+                c->variant.address.subobject_path != nullptr || (c->expr == nullptr && !c->local_expr_ref))
+            {
+                return nullptr;
+            }
+            const a_variable_ptr k {named_use(written_expr(c), use)};
+            return k == c->variant.address.variant.variable ? k : nullptr;
+        }
+        if (n == nullptr || n->kind != enk_variable)
+        {
+            return nullptr;
+        }
+        const auto it {named_address_.find(n->variant.variable.ptr)};
+        if (it == named_address_.end())
+        {
+            return nullptr;
+        }
+        *use = n;
+        return it->second;
+    }
+    // `p->m`, `(*p).m` of such a `p` to a structure: the use is a site of the block, as `K.m` needs none.
+    void register_named_member(an_expr_node_ptr n)
+    {
+        an_expr_node_ptr use {nullptr};
+        const a_variable_ptr k {named_use(n, &use)};
+        if (k != nullptr && is_struct_kind(skip_typerefs(k->type)))
+        {
+            ro_sites_.insert(use);
+        }
+    }
+    // `*p` of such a `p`, read as `K` itself: a scalar's value as its name gives it, an array's `K[0]` (a memory read, or the leaf's value where the front end
+    // folded it).  `*handled` false: not this form (a structure or a row is never read whole).
+    const Expr* named_star(an_expr_node_ptr e, an_expr_node_ptr operand, bool* handled)
+    {
+        an_expr_node_ptr use {nullptr};
+        const a_variable_ptr k {named_use(operand, &use)};
+        a_type_ptr kt {k != nullptr ? skip_typerefs(k->type) : nullptr};
+        if (kt != nullptr && kt->kind == tk_integer)
+        {
+            const auto nc {named_.find(k)};
+            if (nc == named_.end())
+            {
+                return nullptr;
+            }
+            *handled = true;
+            return value_literal(nc->second.type, nc->second.value, e->position);
+        }
+        vir::Global* g {kt != nullptr && kt->kind == tk_array ? global_of(k) : nullptr};
+        if (g == nullptr || !g->read_only || !g->type.is_array() || g->type.element == nullptr ||
+            g->type.element->is_array() || g->type.element->is_struct())
+        {
+            return nullptr;
+        }
+        *handled = true;
+        if (cx_.old_depth > 0 || cx_.forall != nullptr)
+        {
+            reject(Diag::unsupported_expression, e->position,
+                   "`*` of a `const` pointer under `old` or in a quantifier (as an element of the `const` array `" +
+                       g->c_name + "` there: M8, record 0075 item 11)");
+            return nullptr;
+        }
+        const SrcLoc l {loc_of(e->position)};
+        if (cx_.const_depth > cx_.addr_const)
+        {
+            if (read_only_ready_.count(g) == 0U || !g->type.element->is_int() ||
+                (!g->elems.empty() && g->elems[0U].kind != vir::GlobalInit::Value))
+            {
+                reject(
+                    Diag::unsupported_expression, e->position,
+                    "the first element of the `const` array `" + g->c_name +
+                        "` in a constant expression, of a block whose cells are not read yet or hold no known value (M8, record 0075 item 11)");
+                return nullptr;
+            }
+            return finish(e, value_literal(*g->type.element, g->elems.empty() ? std::string("0") : g->elems[0U].value,
+                                           e->position));
+        }
+        const Expr* zero {b_.int_const(vir::Type::integer(prog_.int_type("long", 64, true)), "0", l)};
+        return finish(e, b_.deref(b_.elem_addr(b_.global_addr(g, l), zero, l), l));
+    }
     // The array variable `n` decays from: `array_to_pointer(var a)` (array_variable), or the `ck_address` constant the front end folds the decay of a global array
     // to (P82 (a): in a call argument, an initializer, and in C the base of `&g[i]`), recognized by its `expr` (decision 0063 item 9).
-    static a_variable_ptr decayed_array_variable(an_expr_node_ptr n)
+    a_variable_ptr decayed_array_variable(an_expr_node_ptr n) const
     {
         if (a_variable_ptr av {array_variable(n)}; av != nullptr)
+        {
+            return av;
+        }
+        if (a_variable_ptr av {named_array_pointer(n)}; av != nullptr)
         {
             return av;
         }
@@ -4027,10 +4154,20 @@ private:
     const vir::Global* ro_struct_of_members(an_expr_node_ptr n, std::vector<int>* path, bool* refused)
     {
         std::vector<an_expr_node_ptr> fields;
+        a_variable_ptr named {nullptr}; // record 0078 item 11 (a): the structure that `p->m` or `(*p).m` reads
         for (int guard {0}; n != nullptr && guard < 32; ++guard)
         {
             n = peel_place(n);
-            if (n == nullptr || !is_dot_node(n))
+            an_expr_node_ptr use {nullptr};
+            if (n != nullptr && n->kind == enk_operation && n->variant.operation.kind == eok_indirect &&
+                !fields.empty())
+            {
+                named = named_use(n->variant.operation.operands, &use);
+                break;
+            }
+            const bool arrow {n != nullptr && n->kind == enk_operation &&
+                              n->variant.operation.kind == eok_points_to_field};
+            if (n == nullptr || (!is_dot_node(n) && !arrow))
             {
                 break;
             }
@@ -4040,14 +4177,22 @@ private:
                 return nullptr;
             }
             fields.push_back(o->next);
+            if (arrow)
+            {
+                named = named_use(o, &use);
+                n = nullptr;
+                break;
+            }
             n = o;
         }
-        if (fields.empty() || n == nullptr || n->kind != enk_variable || n->variant.variable.ptr == nullptr ||
-            rejected_globals_.count(n->variant.variable.ptr) != 0U)
+        const a_variable_ptr root {named != nullptr                          ? named
+                                   : n != nullptr && n->kind == enk_variable ? n->variant.variable.ptr
+                                                                             : nullptr};
+        if (fields.empty() || root == nullptr || rejected_globals_.count(root) != 0U)
         {
             return nullptr;
         }
-        const vir::Global* g {global_of(n->variant.variable.ptr)};
+        const vir::Global* g {global_of(root)};
         if (g == nullptr || !g->read_only || !g->type.is_struct())
         {
             return nullptr;
@@ -4750,6 +4895,10 @@ private:
         }
         detected_.insert(decay); // the decay itself is not reported again (operation: eok_array_to_pointer)
         const char* n {av != nullptr ? av->source_corresp.name : nullptr};
+        if (an_expr_node_ptr use {nullptr}; named_use(operand, &use) != nullptr)
+        {
+            n = use->variant.variable.ptr->source_corresp.name; // record 0078 item 11 (a): the pointer's own name
+        }
         const std::string spelled {mn != nullptr ? member_spelling(mn) : std::string(n ? n : "?")};
         reject_args(Diag::array_address_null_test, operand->position, {"of the array \"" + spelled + "\"", what});
         return true;
@@ -6432,6 +6581,13 @@ private:
     // an array member or of a row, where `P` is a variable, a member `P.m` or an element of a variable, a member array or a row; null for every other expression.
     vir::Global* ro_root_of_address(an_expr_node_ptr key) const
     {
+        if (key != nullptr && key->kind == enk_variable)
+        {
+            // record 0078 item 11 (a): a `const` pointer to a structure is `&T`
+            const auto it {named_address_.find(key->variant.variable.ptr)};
+            vir::Global* g {it != named_address_.end() ? global_of(it->second) : nullptr};
+            return g != nullptr && g->read_only && g->type.is_struct() ? g : nullptr;
+        }
         if (key == nullptr || key->kind != enk_operation)
         {
             return nullptr;
@@ -6592,6 +6748,13 @@ private:
     // Record 0078 item 4: the variable whose address `key` is, `&v` as written, or null.
     a_variable_ptr address_of_variable(an_expr_node_ptr key) const
     {
+        if (key != nullptr && key->kind == enk_variable)
+        {
+            // record 0078 item 11 (a): a `const` pointer to a scalar or a structure is `&K`
+            const auto it {named_address_.find(key->variant.variable.ptr)};
+            return it != named_address_.end() && skip_typerefs(it->second->type)->kind != tk_array ? it->second
+                                                                                                   : nullptr;
+        }
         if (key == nullptr || key->kind != enk_operation || key->variant.operation.kind != eok_address_of ||
             key->variant.operation.operands == nullptr || key->variant.operation.operands->next != nullptr)
         {
@@ -12020,6 +12183,8 @@ private:
         a_source_position at {};
         // the names that an element read of an integer array reads its value through
         std::set<const an_expr_node*> element_reads;
+        // the names whose address the contract takes, `&K`
+        std::set<const an_expr_node*> address_names;
         // the names that a read of a member of integer type reads its value through
         std::set<const an_expr_node*> member_reads;
         std::set<const void*> found; // the entities a folded constant's recorded expression names
@@ -12251,7 +12416,8 @@ private:
                 "of the contract, or in one that this header includes; record 0076 item 8)");
     }
     // `at`: the name in the contract.  `element_read`: the name is the base of an element read of the array.  `member_read`: of a read of a member of integer type.
-    void contract_variable(a_variable_ptr v, const a_source_position& at, bool element_read, bool member_read)
+    void contract_variable(a_variable_ptr v, const a_source_position& at, bool element_read, bool member_read,
+                           bool address = false)
     {
         if (v == nullptr)
         {
@@ -12273,7 +12439,9 @@ private:
         // registers none there), and so does an element of a `const` array of integers or characters, or a member of integer type of a `const` structure: the same in
         // every file that includes the contract, unless this file writes the declaration and the name is not its text
         const vir::Global* g {global_of(v)};
-        if (named_.count(v) != 0U || (element_read && g != nullptr && g->read_only && array_of_integers(v->type)) ||
+        // record 0078 item 11: in a designation `&K` is an address and not `K`'s value, so a named constant's exemption does not cover it
+        if ((named_.count(v) != 0U && !address) ||
+            (element_read && g != nullptr && g->read_only && array_of_integers(v->type)) ||
             (member_read && g != nullptr && g->read_only && g->type.is_struct()))
         {
             bool here {declared_in_primary(v->source_corresp.decl_position)};
@@ -12431,7 +12599,12 @@ private:
                         if (inner.count(c->variant.address.variant.variable) == 0U)
                         {
                             contract_clause_.found.insert(c->variant.address.variant.variable);
-                            contract_variable(c->variant.address.variant.variable, at, false, false);
+                            // a use of a `const` pointer that stands for the constant is that pointer's name, judged where it stands
+                            const bool through_pointer {
+                                (c->expr != nullptr || c->local_expr_ref) && written_expr(c) != nullptr &&
+                                written_expr(c)->kind == enk_variable &&
+                                named_address_.count(written_expr(c)->variant.variable.ptr) != 0U};
+                            contract_variable(c->variant.address.variant.variable, at, false, false, !through_pointer);
                         }
                         break;
                     case abk_constant:
@@ -12702,6 +12875,11 @@ private:
         {
             me.contract_clause_.member_reads.insert(n);
         }
+        if (e->kind == enk_operation && e->variant.operation.kind == eok_address_of &&
+            e->variant.operation.operands != nullptr && e->variant.operation.operands->kind == enk_variable)
+        {
+            me.contract_clause_.address_names.insert(e->variant.operation.operands);
+        }
         me.contract_type(e->type, e->position);
         switch (e->kind)
         {
@@ -12728,9 +12906,9 @@ private:
                 break;
             case enk_variable:
                 me.contract_clause_.found.insert(e->variant.variable.ptr);
-                me.contract_variable(e->variant.variable.ptr, e->position,
-                                     me.contract_clause_.element_reads.count(e) != 0U,
-                                     me.contract_clause_.member_reads.count(e) != 0U);
+                me.contract_variable(
+                    e->variant.variable.ptr, e->position, me.contract_clause_.element_reads.count(e) != 0U,
+                    me.contract_clause_.member_reads.count(e) != 0U, me.contract_clause_.address_names.count(e) != 0U);
                 break;
             case enk_routine:
                 me.contract_clause_.found.insert(e->variant.routine.ptr);
@@ -22661,6 +22839,38 @@ private:
         return true;
     }
 
+    // Record 0078 item 11 (a): a use of `p`, a `const` pointer of static storage that stands for the block of `k`: what `&k` (the decay of an array `k`) would be
+    // here, under the same sites; what is refused of `k` is refused of `p`.
+    const Expr* named_address_use(an_expr_node_ptr e, a_variable_ptr p, a_variable_ptr k)
+    {
+        const char* pn {p->source_corresp.name != nullptr ? p->source_corresp.name : "?"};
+        const char* kn {k->source_corresp.name != nullptr ? k->source_corresp.name : "?"};
+        const bool array {skip_typerefs(k->type)->kind == tk_array};
+        vir::Global* g {!array && has_const_cell(k) ? const_cell(k) : global_of(k)};
+        if (g == nullptr)
+        {
+            return nullptr; // diagnosed at the constant
+        }
+        if (ro_sites_.count(e) == 0U)
+        {
+            reject(
+                Diag::unsupported_expression, e->position,
+                "`" + std::string(pn) + "` stands for the address of the `const` object `" + kn +
+                    "`, and is used here where `" + (array ? std::string(kn) : "&" + std::string(kn)) +
+                    "` is not accepted (it is accepted as a call argument, as a pointer local's initial or assigned value, in a read through it and in a null test: M8, record 0078 item 11)");
+            return nullptr;
+        }
+        if (array)
+        {
+            return array_decay(e, k);
+        }
+        if (g->type.is_struct() && !ro_address_site_ok(e, g, e->position))
+        {
+            return nullptr;
+        }
+        return finish(e, b_.global_addr(g, loc_of(e->position)));
+    }
+
     const Expr* variable(an_expr_node_ptr e)
     {
         a_variable_ptr v {e->variant.variable.ptr};
@@ -22678,6 +22888,10 @@ private:
                 {
                     return fp;
                 }
+            }
+            if (const auto na {named_address_.find(v)}; na != named_address_.end())
+            {
+                return named_address_use(e, v, na->second);
             }
             // A named constant (decision 0017 item 3) is its value: a literal of its type at the use, also in a contract.
             auto nc {named_.find(v)};
@@ -23310,6 +23524,163 @@ private:
         cx_ = Ctx();
     }
 
+    static bool has_internal_linkage(a_routine_ptr r)
+    {
+        return r->storage_class == sc_static || r->source_corresp.name_linkage == nlk_internal;
+    }
+    // Whether a declaration of the variable `v` other than its definition stands in a system file.
+    bool declared_in_system_elsewhere(a_variable_ptr v) const
+    {
+        if (ents_ == nullptr)
+        {
+            return false;
+        }
+        const auto sd {ents_->variable_secondary_decls.find(v)};
+        return sd != ents_->variable_secondary_decls.end() &&
+               std::any_of(sd->second.begin(), sd->second.end(), declared_in_system);
+    }
+    // Record 0078 item 11, "The address": whether the address constant `c`, the initial value of a pointer object of static storage, is that of the whole read-only
+    // block of `k` as written: `k` of an array, `&k` of a scalar or a structure, in parentheses, `&*`, and behind casts that add or drop `const` and nothing else.
+    // An address inside the block, `&k` of an array, a computed address and every other cast are not.
+    bool ro_address_written(a_constant_ptr c, a_variable_ptr k) const
+    {
+        if (c == nullptr || c->kind != ck_address || c->variant.address.kind != abk_variable ||
+            c->variant.address.variant.variable != k || c->variant.address.offset != 0 ||
+            c->variant.address.subobject_path != nullptr || (c->expr == nullptr && !c->local_expr_ref))
+        {
+            return false;
+        }
+        const bool array {skip_typerefs(k->type)->kind == tk_array};
+        an_expr_node_ptr n {written_expr(c)};
+        for (int guard {0}; n != nullptr && guard < 16; ++guard)
+        {
+            if (n->kind == enk_constant)
+            {
+                a_constant_ptr in {n->variant.constant.ptr};
+                if (in == nullptr || in->kind != ck_address || in->variant.address.kind != abk_variable ||
+                    in->variant.address.variant.variable != k || in->variant.address.offset != 0 ||
+                    in->variant.address.subobject_path != nullptr || (in->expr == nullptr && !in->local_expr_ref))
+                {
+                    return false;
+                }
+                n = written_expr(in);
+                continue;
+            }
+            if (is_const_only_pointer_cast(n) || (n->kind == enk_operation && n->variant.operation.kind == eok_parens))
+            {
+                n = n->variant.operation.operands;
+                continue;
+            }
+            // `&*x` is `x`
+            if (n->kind == enk_operation && n->variant.operation.kind == eok_address_of &&
+                n->variant.operation.operands != nullptr && n->variant.operation.operands->next == nullptr &&
+                n->variant.operation.operands->kind == enk_operation &&
+                n->variant.operation.operands->variant.operation.kind == eok_indirect)
+            {
+                n = n->variant.operation.operands->variant.operation.operands;
+                continue;
+            }
+            break;
+        }
+        if (n == nullptr)
+        {
+            return false;
+        }
+        if (array)
+        {
+            return array_variable(n) == k;
+        }
+        return n->kind == enk_operation && n->variant.operation.kind == eok_address_of &&
+               n->variant.operation.operands != nullptr && n->variant.operation.operands->next == nullptr &&
+               n->variant.operation.operands->kind == enk_variable &&
+               n->variant.operation.operands->variant.variable.ptr == k;
+    }
+    // Record 0078 item 11 (a): `const T *const p = K;` (`static` or not, a `static` local, `constexpr`): `p` stands for `K` at every use.  False when `v` is not of
+    // this form (its caller goes on as before); true when it is, or is refused here as a named constant would be (record 0017).
+    bool named_address_constant(a_variable_ptr v, bool c_mode, bool local)
+    {
+        a_type_ptr t {skip_typerefs(v->type)};
+        if (t == nullptr || t->kind != tk_pointer || t->variant.pointer.is_reference || il_fn_depth(v->type) >= 0 ||
+            !is_const_object(v) ||
+            (f_get_type_qualifiers(v->type, TRUE) & (TQ_VOLATILE | TQ_C11_ATOMIC | TQ_RESTRICT)) != 0U ||
+            (f_get_type_qualifiers(t->variant.pointer.type, TRUE) & (TQ_VOLATILE | TQ_C11_ATOMIC)) != 0U)
+        {
+            return false;
+        }
+        a_constant_ptr c {nullptr};
+        if (!const_static_initializer(v, c_mode, local, &c) || c == nullptr || c->kind != ck_address ||
+            c->variant.address.kind != abk_variable || c->variant.address.variant.variable == nullptr)
+        {
+            return false;
+        }
+        a_variable_ptr k {c->variant.address.variant.variable};
+        if (!ro_address_written(c, k))
+        {
+            return false;
+        }
+        const a_source_position p {v->source_corresp.decl_position};
+        const bool array {skip_typerefs(k->type)->kind == tk_array};
+        const bool block {has_const_cell(k)};
+        vir::Global* g {block ? nullptr : global_of(k)};
+        if (!block && (g == nullptr || !g->read_only || (!array && !g->type.is_struct())))
+        {
+            if (rejected_globals_.count(k) == 0U && cx_.rejected_vars.count(k) == 0U)
+            {
+                return false;
+            }
+            rejected_globals_.insert(v); // diagnosed at the constant
+            if (local)
+            {
+                cx_.rejected_vars.insert(v);
+            }
+            return true;
+        }
+        a_type_ptr kt {array ? skip_typerefs(k->type)->variant.array.element_type : k->type};
+        if (!pointees_differ_only_in_const(t->variant.pointer.type, kt))
+        {
+            return false;
+        }
+        // a `const` pointer that the program has once for several files (C++): the linker keeps one, which may hold another file's `K`
+        const a_routine_ptr owner {local ? cx_.routine : nullptr};
+        const bool one_for_all {
+            !c_mode &&
+            (local ? owner != nullptr && !has_internal_linkage(owner) &&
+                         (owner->is_inline || owner->is_template_function || owner->assoc_template != nullptr ||
+                          owner->is_prototype_instantiation)
+                   : v->is_inline && v->storage_class != sc_static && v->source_corresp.name_linkage != nlk_internal)};
+        // what make_global would refuse of a variable with a block
+        const bool system_declared {!local && declared_in_system_elsewhere(v)};
+        const char* why {
+            v->source_corresp.is_class_member ? "a static data member"
+            : v->is_thread_local              ? "a thread_local constant"
+            : (v->is_weak || v->is_weakref)   ? "a weak constant (another unit may replace its value)"
+            : has_asm_label(v) ? "a constant pointer with an asm label (it takes another symbol: decision 0046 item 8)"
+            : system_declared
+                ? "a constant pointer that is also declared in a system file (the runtime may use it: decision 0041 item 2)"
+            : one_for_all
+                ? "a constant pointer that the program has once for several files (an `inline` variable, or a `static` local of an `inline` or template function with external linkage: the one object may hold another file's address: M8, record 0078 item 11)"
+                : nullptr};
+        if (why != nullptr)
+        {
+            reject(Diag::unsupported_declaration, p, why);
+            rejected_globals_.insert(v);
+            if (local)
+            {
+                cx_.rejected_vars.insert(v);
+            }
+            return true;
+        }
+        kept_constant(c, p);
+        named_address_[v] = k;
+        // another file reaches `K` through a `p` it can name (C++; record 0078 item 11): `K`'s pointer cells give their objects away as an external `K`'s would
+        // (a named scalar constant has no such cell)
+        if (g != nullptr && !local && !c_mode && v->source_corresp.name_linkage != nlk_internal)
+        {
+            exposed_read_only_.insert(g);
+        }
+        return true;
+    }
+
     // One file-scope variable of a verified file: a named constant or a rejection at its declaration (decision 0017).
     void encode_named_variable(a_variable_ptr v, bool c_mode)
     {
@@ -23342,12 +23713,25 @@ private:
         // The type first, so that the message names the real reason (an array of const is not "not const").
         // decision 0041: a mutable global is a block of the program, a pointer one included
         const bool mutable_obj {!is_const_object(v) && !is_const_array_any_depth(v)};
+        if (!mutable_obj && named_address_constant(v, c_mode, false))
+        {
+            return;
+        }
         const bool const_fn {!mutable_obj && const_fn_object_listed(v, c_mode, false)};
         const bool const_struct {!mutable_obj && const_struct_listed(v, c_mode, false)};
         VType vt {global_vtype(v, mutable_obj, const_fn, const_struct)};
         if (!vt.ok && !mutable_obj && is_pointer_type(v->type) && il_fn_depth(v->type) < 0 && !vt.silent)
         {
-            vt.name = render_type(skip_typerefs(v->type)) + " (a pointer global variable)";
+            a_type_ptr pt {skip_typerefs(v->type)};
+            const bool other_address {
+                pt->kind == tk_pointer && !pt->variant.pointer.is_reference &&
+                (f_get_type_qualifiers(v->type, TRUE) & (TQ_VOLATILE | TQ_C11_ATOMIC | TQ_RESTRICT)) == 0U &&
+                (f_get_type_qualifiers(pt->variant.pointer.type, TRUE) & (TQ_VOLATILE | TQ_C11_ATOMIC)) == 0U};
+            vt.name =
+                render_type(pt) +
+                (other_address
+                     ? " (a pointer global variable whose initial value is not the address of a whole `const` object defined above it in this file, written as `K` or `&K`: M8, record 0078 item 11)"
+                     : " (a pointer global variable)");
         }
         if (!vt.ok || vt.t.is_void())
         {
@@ -23876,9 +24260,27 @@ private:
         pending_globals_.push_back(pg);
     }
 
+    // A block of a function pointer, or a table (rows included) of them: record 0078 item 11 names no address of one.
+    static bool holds_functions(const vir::Type& t)
+    {
+        const vir::Type* e {&t};
+        while (e->is_array() && e->element != nullptr)
+        {
+            e = e->element;
+        }
+        return is_fn_type(*e);
+    }
+    // Which value `address_target` reads: a member's or an element's (or code's), a pointer global's own initializer, or a `static` local pointer's.
+    enum class PointerObject
+    {
+        No,
+        Global,
+        StaticLocal
+    };
     // The global an address constant names at offset 0 (decision 0041 item 5, P63 H3-H5), or null after a rejection at `pos`.  With `pointee_of` (the
     // constant's own type), a type that is not the variable's type must differ by qualifiers added at the pointee's top level (decision 0040 item 2).
-    vir::Global* address_target(a_constant_ptr c, const a_source_position& pos, bool check_pointee)
+    vir::Global* address_target(a_constant_ptr c, const a_source_position& pos, bool check_pointee,
+                                PointerObject object = PointerObject::No)
     {
         kept_constant(c, pos);
         const auto& ad {c->variant.address};
@@ -23904,6 +24306,14 @@ private:
         }
         a_variable_ptr var {ad.variant.variable};
         vir::Global* g {global_of(var)};
+        if (g == nullptr && object == PointerObject::Global && has_const_cell(var))
+        {
+            g = const_cell(var); // record 0078 item 11 (b): the block of a named constant
+            if (g == nullptr)
+            {
+                return nullptr;
+            }
+        }
         if (g == nullptr && var->is_compound_literal)
         { // P67 H5: `int *gp = &(int){5};` at file scope makes an unnamed static variable
             a_type_ptr lt {var->type != nullptr ? skip_typerefs(var->type) : nullptr};
@@ -23931,10 +24341,56 @@ private:
             }
             return nullptr;
         }
+        if (g->read_only && object == PointerObject::Global && !holds_functions(g->type))
+        {
+            // record 0078 item 11 (b): the address of the whole block, as written
+            if (!ro_address_written(c, var))
+            {
+                if (an_expr_node_ptr w {(c->expr != nullptr || c->local_expr_ref) ? written_expr(c) : nullptr};
+                    w != nullptr && w->kind == enk_variable && named_address_.count(w->variant.variable.ptr) != 0U)
+                {
+                    reject(
+                        Diag::unsupported_expression, pos,
+                        "the value of another pointer as the initial value of a global pointer (the address of the `const` object `" +
+                            g->c_name + "` is written there: `" + (g->type.is_array() ? g->c_name : "&" + g->c_name) +
+                            "`; M8, record 0078 item 11)");
+                    return nullptr;
+                }
+                reject(
+                    Diag::unsupported_expression, pos,
+                    "the address of the `const` object `" + g->c_name +
+                        "` as the initial value of a global pointer other than the whole object's address as written (`" +
+                        (g->type.is_array() ? g->c_name : "&" + g->c_name) +
+                        "`, behind casts that change `const` alone: M8, record 0078 item 11)");
+                return nullptr;
+            }
+            a_type_ptr ct {c->type != nullptr ? skip_typerefs(c->type) : nullptr};
+            a_type_ptr vt {skip_typerefs(var->type)};
+            a_type_ptr target_type {vt->kind == tk_array ? vt->variant.array.element_type : var->type};
+            if (check_pointee && (ct == nullptr || ct->kind != tk_pointer || ct->variant.pointer.is_reference ||
+                                  !pointees_differ_only_in_const(ct->variant.pointer.type, target_type)))
+            {
+                reject(Diag::unsupported_expression, pos,
+                       "a pointer conversion of the address of `" + g->c_name +
+                           "` (only `const` may change at the pointee's top level, record 0078 item 11)");
+                return nullptr;
+            }
+            return g;
+        }
+        if (g->read_only && object == PointerObject::StaticLocal && !holds_functions(g->type))
+        {
+            reject(
+                Diag::unsupported_expression, pos,
+                "the address of the `const` object `" + g->c_name +
+                    "` as the initial value of a mutable `static` local pointer (no contract can name it: M8, record 0078 item 11)");
+            return nullptr;
+        }
         if (g->read_only && !g->type.is_array())
         {
-            // record 0078 item 4: a static pointer's initial value is Part P's
-            reject(Diag::unsupported_expression, pos, kConstAddressText);
+            reject(
+                Diag::unsupported_expression, pos,
+                "the address of the `const` object `" + g->c_name +
+                    "` as a member's or an array element's initial value, or behind a function pointer's address (M8, record 0078 item 11)");
             return nullptr;
         }
         if (g->read_only)
@@ -23943,7 +24399,7 @@ private:
             reject(
                 Diag::unsupported_expression, pos,
                 "the address of the `const` array `" + g->c_name +
-                    "` as the initial value of a global or `static` pointer, or as an element's or a member's (M8, record 0075 item 11: the pointer would be read back from memory, where no holder knows what it points to)");
+                    "` as an element's or a member's initial value (M8, record 0075 item 11: the pointer would be read back from memory, where no holder knows what it points to)");
             return nullptr;
         }
         // The address of an ARRAY global is accepted as exactly its decay (decision 0063 item 9, audit round 1 S7 (c)), recognized by the constant's `expr`: `&g[k]` (a
@@ -24165,7 +24621,8 @@ private:
             }
             else if (c->kind == ck_address)
             {
-                vir::Global* target {address_target(c, p, true)};
+                vir::Global* target {
+                    address_target(c, p, true, local ? PointerObject::StaticLocal : PointerObject::Global)};
                 if (target == nullptr)
                 {
                     rejected_globals_.insert(v);
@@ -25857,7 +26314,11 @@ private:
             {
                 continue;
             }
-            make_unknown(t);
+            if (!t->read_only)
+            {
+                // no unit writes a `const` object (record 0078 item 11): a read-only block stays known itself, but what its pointer cells reach does not
+                make_unknown(t);
+            }
             auto it {addr_init_.find(t)};
             if (it != addr_init_.end())
             {
@@ -25879,6 +26340,10 @@ private:
                              !cx_.fn->lemma && !cx_.fn->predicate &&
                              (cx_.routine == nullptr || !routine_is_spec_only(cx_.routine))};
         if (const_obj && !array_obj && ordinary && static_const_scalar_local(v, c_mode, at))
+        {
+            return;
+        }
+        if (const_obj && !array_obj && ordinary && named_address_constant(v, c_mode, true))
         {
             return;
         }
@@ -26518,9 +26983,19 @@ private:
         {
             return;
         }
-        if (const vir::Global* g {spec_scan_self()->global_of(e->variant.variable.ptr)}; g != nullptr)
+        Encoder& me {*spec_scan_self()};
+        if (const vir::Global* g {me.global_of(e->variant.variable.ptr)}; g != nullptr)
         {
-            spec_scan_self()->reject(Diag::unsupported_expression, e->position, spec_global_text(*g));
+            me.reject(Diag::unsupported_expression, e->position, spec_global_text(*g));
+        }
+        else if (const auto it {me.named_address_.find(e->variant.variable.ptr)}; it != me.named_address_.end())
+        {
+            // record 0078 item 11 (a): `p` is `K`, a read-only block
+            const vir::Global* k {me.has_const_cell(it->second) ? me.const_cell(it->second) : me.global_of(it->second)};
+            if (k != nullptr)
+            {
+                me.reject(Diag::unsupported_expression, e->position, spec_global_text(*k));
+            }
         }
     }
     // ---- what a specification function's body mentions (record 0076 item 8, question 834; decision 0041 item 12) ---------------------------------------------
@@ -29360,6 +29835,79 @@ private:
         return false;
     }
 
+    // the operand of a designation's pointer side, its `const`-only casts peeled
+    static an_expr_node_ptr designation_operand(an_expr_node_ptr gp)
+    {
+        an_expr_node_ptr g {peel_generated_conversions(peel_value(gp))};
+        while (g != nullptr && is_const_only_pointer_cast(g))
+        {
+            g = peel_generated_conversions(peel_value(g->variant.operation.operands));
+        }
+        return g;
+    }
+    // Record 0078 item 11, "The designation": `gp == K` (`gp == &K` of a scalar or a structure), or `!=`, between a pointer global `gp` whose initial value is the
+    // address of a read-only block and that block's own address as written (`var p` of a `const` pointer that stands for `K` included): the block, or null.  Not under
+    // `old` or a quantifier (check_program refuses the specification functions and the contracts that hold nothing).
+    vir::Global* designated_block(an_expr_node_ptr gp, an_expr_node_ptr other)
+    {
+        if (cx_.old_depth > 0 || cx_.forall != nullptr)
+        {
+            return nullptr;
+        }
+        an_expr_node_ptr g {designation_operand(gp)};
+        if (g == nullptr || g->kind != enk_variable || g->variant.variable.ptr == nullptr ||
+            rejected_globals_.count(g->variant.variable.ptr) != 0U)
+        {
+            return nullptr;
+        }
+        const vir::Global* pointer {global_of(g->variant.variable.ptr)};
+        if (pointer == nullptr || pointer->read_only || !pointer->type.is_ptr() ||
+            pointer->init_kind != vir::Global::Init::Addr || pointer->target == nullptr || !pointer->target->read_only)
+        {
+            return nullptr;
+        }
+        an_expr_node_ptr key {ro_site_key(other)};
+        vir::Global* block {nullptr};
+        if (a_variable_ptr av {array_variable(key) != nullptr ? array_variable(key) : named_array_pointer(key)};
+            av != nullptr)
+        {
+            block = rejected_globals_.count(av) == 0U ? global_of(av) : nullptr;
+        }
+        else if (a_variable_ptr v {address_of_variable(key)}; v != nullptr && rejected_globals_.count(v) == 0U)
+        {
+            block = has_const_cell(v) ? const_cell(v) : global_of(v);
+            if (block != nullptr && block->type.is_array())
+            {
+                block = nullptr; // `&K` of an array is not the array's address
+            }
+        }
+        return block != nullptr && block == pointer->target ? block : nullptr;
+    }
+    // The designation, built over the block's address itself (an array's decay is `&K[0]`), `side` the place of `gp` in the comparison.
+    const Expr* designation(an_expr_node_ptr e, an_expr_node_ptr gp, vir::Global* block, vir::BinaryOp op, size_t side)
+    {
+        const Expr* a {expr(gp)};
+        if (a == nullptr)
+        {
+            return nullptr;
+        }
+        const SrcLoc l {loc_of(e->position)};
+        const Expr* c {b_.global_addr(block, l)};
+        designations_.push_back(Designation {global_of(designation_operand(gp)->variant.variable.ptr), e->position,
+                                             (block->type.is_array() ? "" : "&") + block->c_name});
+        if (block->type.is_array())
+        {
+            c = b_.elem_addr(c, b_.int_const(vir::Type::integer(prog_.int_type("long", 64, true)), "0", l), l);
+        }
+        if (!a->type.is_ptr() || a->type != c->type)
+        {
+            reject(Diag::unsupported_expression, e->position,
+                   "a comparison of a pointer with something that is not a pointer of the same type");
+            return nullptr;
+        }
+        return logical_result(e, side == 0U ? b_.binary(op, a, c, l) : b_.binary(op, c, a, l));
+    }
+
     const Expr* comparison(an_expr_node_ptr e, vir::BinaryOp op)
     {
         auto ops {operands_of(e)};
@@ -29461,6 +30009,16 @@ private:
             (is_fn_pointer(ops[0U]->type) || is_fn_pointer(ops[1U]->type)))
         {
             return fn_comparison(e, ops, op); // record 0076 items 2 and 4
+        }
+        if (op == vir::BinaryOp::Eq || op == vir::BinaryOp::Ne)
+        {
+            for (size_t i {0U}; i < 2U; ++i)
+            {
+                if (vir::Global* block {designated_block(ops[i], ops[1U - i])}; block != nullptr)
+                {
+                    return designation(e, ops[i], block, op, i);
+                }
+            }
         }
         const Expr* a {nullptr};
         const Expr* c {nullptr};
@@ -30055,6 +30613,7 @@ private:
             {
                 return old_member(); // C: `*(T *)cerastes_old_(...)`
             }
+            register_named_member(in); // record 0078 item 11 (a): `(*p).m`
             const Expr* pf {place_pointer(in, at)};
             if (pf == nullptr)
             {
@@ -30079,6 +30638,7 @@ private:
             {
                 return old_member();
             }
+            register_named_member(in); // record 0078 item 11 (a): `p->m`
             const Expr* pf {place_pointer(in, at)};
             if (pf == nullptr)
             {
@@ -32365,8 +32925,8 @@ private:
         std::string why; // the reason when !ok (the text after "cerastes cannot tell which buffer holds this string")
         bool member {false};
         const vir::Var* local {nullptr}; // the pointer local the root came through (item 6 (iv))
-        bool by_result {
-            false}; // tied to the root of the argument of a call whose result is inside its string (record 0078 item 12)
+        // tied to the root of the argument of a call whose result is inside its string (record 0078 item 12)
+        bool by_result {false};
     };
     // A string literal, or a pointer into one at a constant offset, as an argument (P93 (a)): an `enk_constant` whose constant is a `ck_string`, or a `ck_address` of kind `abk_constant`
     // that names one.  Tested on the IL, before the argument is read (the reader refuses an address of a literal with another tag).
@@ -40639,6 +41199,7 @@ private:
                     return nullptr;
                 }
                 register_ro_read_through(ops[0U]); // record 0078 item 5: `*&g`, a read through the address
+                register_named_member(ops[0U]);    // record 0078 item 11 (a): `(*p).m`
                 const Expr* a {expr(ops[0U])};
                 if (a == nullptr)
                 {
@@ -40667,6 +41228,7 @@ private:
                     return nullptr;
                 }
                 register_ro_read_through(ops[0U]); // record 0078 item 5: `(&g)->m`
+                register_named_member(ops[0U]);    // record 0078 item 11 (a): `p->m`
                 return member_of(expr(ops[0U]), ops[1U], e->position);
             }
         }
@@ -40932,6 +41494,14 @@ private:
             {
                 return nullptr; // diagnosed at its declaration
             }
+            if (named_address_.count(gv) != 0U)
+            {
+                reject(Diag::unsupported_expression, e->position,
+                       "the address of the `const` pointer `" +
+                           std::string(gv->source_corresp.name != nullptr ? gv->source_corresp.name : "?") +
+                           "`, which stands for the address of a `const` object (M8, record 0078 item 11)");
+                return nullptr;
+            }
             if (has_const_cell(gv))
             {
                 // record 0078 item 4: `&K` of a block of one cell stands only where a site registered it (a call argument, a pointer local's value, a read
@@ -41117,6 +41687,15 @@ private:
         if (an_expr_node_ptr w {whole_call_of(ops[0U])}; w != nullptr && (cx_.contract || cx_.annotation))
         {
             return whole_form(e, w); // record 0077 item 11: `cerastes_whole(g(v))`
+        }
+        if (!e->is_lvalue || cx_.loop_clause)
+        { // record 0078 item 11 (a): `*p` of a `const` pointer that stands for `K`
+            bool handled {false};
+            const Expr* x {named_star(e, ops[0U], &handled)};
+            if (handled)
+            {
+                return x;
+            }
         }
         if (cx_.contract && cx_.const_depth == 0)
         {
@@ -61013,6 +61592,16 @@ void Encoder::run(const IlEntities& ents)
     }
     cx_ = Ctx();
     resolve_fn_global_inits(il_header.source_language == sl_C); // record 0076 item 9: before the first body
+    for (const Designation& d : designations_)
+    {
+        if (is_unknown(d.pointer))
+        {
+            reject(Diag::unsupported_expression, d.at,
+                   "`" + d.pointer->c_name + " == " + d.block + "` where the initial value of `" + d.pointer->c_name +
+                       "` is not known (another file may change it before `main`, so it names nothing)");
+        }
+    }
+    designations_.clear();
     for (a_routine_ptr r : to_verify_)
     {
         encode_body(r);

@@ -17101,6 +17101,8 @@ private:
     std::map<HvqKey, Type> wf_hvq_;
     // record 0075 item 14 (question 597): the quantifier of the one negated quantifier the lowering is writing now (`binary()`'s `||` rule sets it, `unary()` checks it); null otherwise
     const Expr* neg_site_ {nullptr};
+    // record 0078 item 11 (b): the array block's name that binary() found beside its pointer global in a contract; elem_addr lowers that one node to the block's address
+    const Expr* block_name_ {nullptr};
     // the `ensures` clause of a `pure` function being lowered (set around exactly the two sites that lower one: its Viper function and its `__wf` method): `binary()` writes a negated quantifier
     // only for the `||` that is this clause's own root
     const Expr* neg_clause_ {nullptr};
@@ -21131,6 +21133,14 @@ private:
         {
             strict_elems_.erase(strict_it);
         }
+        // record 0078 item 11 (b): the designation `gp == K` in a contract names the first element of a read-only array block: the block's address, the term `program_start` states for `gp`,
+        // and no row (it is a name, not an address computed from a pointer).  Only the operand that `binary()` marked (`block_name_`); code and loop invariants keep the named array's
+        // lowering below
+        if (&e == block_name_)
+        {
+            block_name_ = nullptr;
+            return lower(*e.a, env, guard, gdep, full);
+        }
         // record 0065 item 7 (Part C1a): the address of an element as a VALUE in an annotation.  A loop invariant (Inv) takes every form its code takes (the bases of the code: a
         // parameter, a local pointer, a named array); a contract (Method, Wf, Call, Ret) takes the value forms over a pointer PARAMETER's formal alone (check_program's rule, item 7 and
         // question 491), and this is the backstop where a base that is not one (a global or `static` array, an array member, a row, the result) would otherwise be read as a code base
@@ -21265,6 +21275,47 @@ private:
                                         " outside " + object)
                          : subject + "forms " + quoted(addr_text, "the address of an element") + span_words + object));
         return {low::dom("loc", {mblock != nullptr ? mblock : block_of(b.e), offset}), dep};
+    }
+    // Record 0078 item 11, "A lend through `gp`": the pointer global `gp` whose initial value is a read-only block's address and out of whose value the lent place `a` is formed, by element and
+    // member steps: `gp`, `gp->x`, `&gp[1]`.  Null for every other place (a place behind a further load is another object's)
+    static const Global* lent_through_pointer_global(const Expr* a)
+    {
+        for (a = past_reports(a);
+             a != nullptr && (a->kind == Expr::Kind::ElemAddr || a->kind == Expr::Kind::MemberAddr);
+             a = past_reports(a->a))
+        {
+        }
+        if (a == nullptr || a->kind != Expr::Kind::Deref)
+        {
+            return nullptr;
+        }
+        const Expr* at {past_reports(a->a)};
+        if (at == nullptr || at->kind != Expr::Kind::GlobalAddr || at->global == nullptr || at->global->read_only ||
+            !at->global->type.is_ptr() || at->global->target == nullptr || !at->global->target->read_only)
+        {
+            return nullptr;
+        }
+        return at->global;
+    }
+    // The node of `name` where the pair is a designation over an array block (record 0078 item 11 (b)), else null: `name` is `&K[0]` of a read-only array `K`, as `gp == K` writes it, and
+    // `pointer` the read of a pointer global `gp` whose initial value is `K`'s address
+    static const Expr* designated_name(const Expr* name, const Expr* pointer)
+    {
+        name = past_reports(name);
+        pointer = past_reports(pointer);
+        if (name == nullptr || pointer == nullptr || name->kind != Expr::Kind::ElemAddr ||
+            name->elem_form != ElemForm::Subscript || name->a == nullptr || name->b == nullptr ||
+            name->a->kind != Expr::Kind::GlobalAddr || name->a->global == nullptr || !name->a->global->read_only ||
+            !name->a->global->type.is_array() || name->b->kind != Expr::Kind::Const || name->b->value != "0" ||
+            pointer->kind != Expr::Kind::Deref)
+        {
+            return nullptr;
+        }
+        const Expr* at {past_reports(pointer->a)};
+        return at != nullptr && at->kind == Expr::Kind::GlobalAddr && at->global != nullptr &&
+                       at->global->target == name->a->global
+                   ? name
+                   : nullptr;
     }
     // `member(X, k)` of the first slot `loc(member(X, k), 0)` of an array member, null for any other term
     static E first_slot_block(const E& e)
@@ -21406,6 +21457,15 @@ private:
                    d->type.int_type != nullptr && other->type.int_type->is_signed &&
                    other->type.int_type->bits >= d->type.int_type->bits;
         };
+        // record 0078 item 11 (b): the operand of `gp == K` or `gp != K` in a contract that names an array block, beside the read of a `gp` initialized with it
+        if ((e.bop == BinaryOp::Eq || e.bop == BinaryOp::Ne) && cmode_ != CMode::None && cmode_ != CMode::Inv)
+        {
+            block_name_ = designated_name(e.a, e.b);
+            if (block_name_ == nullptr)
+            {
+                block_name_ = designated_name(e.b, e.a);
+            }
+        }
         diff_direct_ = direct_diff(e.a, e.b) ? e.a : nullptr;
         LV a {lower(*e.a, env, guard, gdep, full)};
         E gb {guard};
@@ -22891,6 +22951,80 @@ private:
             const int k {formal_param_of_place(arg)};
             return k >= 0 && older_text(x, arg, k) ? -1 : k;
         };
+        // Record 0078 item 11, "A lend through `gp`": the pointer global a `reads` place of the callee is read out of, where the callee holds a read-only block: it asks each such block's whole group
+        // beside the lent place, so nothing of one is left to lend (`gp` may point into its own `K` or, after an assignment, into another).  Either the callee's own place (`cerastes_reads(*gp)`)
+        // or the argument for a parameter's.  Null everywhere else: the lend is then as before
+        auto gp_lend = [&](const S& x) -> const Global*
+        {
+            if (x.synth || site_has_arrays(*x.site) || x.site->atom->string_atom)
+            {
+                return nullptr;
+            }
+            const Expr* a {x.site->atom->a};
+            if (x.site->via.empty())
+            {
+                const int param {site_key(*x.site)};
+                if (param < 0 || static_cast<size_t>(param) >= e.args.size())
+                {
+                    return nullptr;
+                }
+                for (const StrArg& sa : e.str_args)
+                {
+                    if (sa.param == param)
+                    {
+                        return nullptr;
+                    }
+                }
+                a = e.args[static_cast<size_t>(param)];
+            }
+            return held_globals(callee).empty() ? nullptr : lent_through_pointer_global(a);
+        };
+        // a range has no own amount: the row is that the range is empty or `gp`'s block is none of the blocks the callee holds (read from `gp`'s cell, so that a range over a member of `gp`'s
+        // object asks the same)
+        for (size_t xi {0U}; xi < n; ++xi)
+        {
+            const S& x {ss[xi]};
+            if (!x.range || x.site->atom->atom != AtomKind::ReadsRange)
+            {
+                continue;
+            }
+            const Global* g {gp_lend(x)};
+            if (g == nullptr)
+            {
+                continue;
+            }
+            const std::vector<int>& held {held_globals(callee)};
+            const E value {low::field(global_ref(g->id), "v_" + use_cell_type(g->type))};
+            E outside;
+            std::string blocks;
+            for (const int id : held)
+            {
+                const E other {low::bin(BinOp::Ne, block_of(value), block_of(global_ref(id)))};
+                outside = outside ? low::bin(BinOp::And, outside, other) : other;
+                blocks += (blocks.empty() ? "`" : "`, `") + prog_.globals()[static_cast<size_t>(id)].c_name;
+            }
+            blocks += "`";
+            // the block `gp` was initialized with is the usual one: the message names it alone where the callee holds no other
+            const bool own_block {held.size() == 1U && held.front() == g->target->id};
+            add(x.g, low::bin(BinOp::Or, low::bin(BinOp::Le, x.count, low::int_lit("0")), outside),
+                "lends `" + g->c_name + "`'s object to `" + callee.c_name + "`, which also holds " +
+                    (own_block ? "the `const` object " + blocks + " that `" + g->c_name + "` points to: write `" +
+                                     g->c_name + " == " + (g->target->type.is_array() ? "" : "&") + g->target->c_name +
+                                     "` in its contract instead"
+                               : "the `const` object" + std::string(held.size() > 1U ? "s " : " ") + blocks +
+                                     (held.size() > 1U ? ", one of which `" : ", which `") + g->c_name +
+                                     "` may point to: write which object `" + g->c_name +
+                                     "` points to in its contract instead"));
+        }
+        // the groups the callee's own `requires` takes, which the own amount of a `gp` lend leaves to it
+        std::vector<HeldGroup> callee_held;
+        for (size_t xi {0U}; xi < n && callee_held.empty(); ++xi)
+        {
+            if (gp_lend(ss[xi]) != nullptr)
+            {
+                callee_held = held_groups(callee);
+            }
+        }
         // 3c. record 0078 items 4 and 5: an amount this call takes from plain `perm(..)` (no own amount) may, in Silicon's model, count the share of a `const` scalar's or a `const` structure's block
         // the caller holds, where the lent cell may be one of it (or in its block), and Silicon takes a fraction from two chunks only when it knows which.  So a `reads` atom's cells are split
         // against the held cells of their field (`held_cells` as at a result: a pointer from a call); a `live` atom, which never takes an own amount (record 0075 item 9's listed limit S3), and an
@@ -22980,7 +23114,12 @@ private:
                             ((cs.atom->atom == AtomKind::Reads || cs.atom->atom == AtomKind::ReadsRange) && shares);
                     }
                 }
-                E m {own_formal >= 0 && !bounded ? own_live_perm(x.root, held_now) : live_perm(x.root)};
+                // (record 0078 item 11: an empty range lent through `gp` lends the liveness cell alone, which takes the caller's own part as a cell lend's does, so that `gp` at `K` is a failed row
+                // of this call and not Silicon's own check of the precondition)
+                const bool through_gp {x.site->atom->atom == AtomKind::ReadsRange && gp_lend(x) != nullptr};
+                E m {through_gp                    ? own_live_perm(x.root, callee_held)
+                     : own_formal >= 0 && !bounded ? own_live_perm(x.root, held_now)
+                                                   : live_perm(x.root)};
                 m = less_kept_statics(m, x.root, callee, *x.site);
                 if (x.site->atom->atom == AtomKind::ReadsRange && !from_literal)
                 {
@@ -23025,7 +23164,15 @@ private:
             // place by `reads` and no group of the field is bounded by its own amount already
             bool own_live_cell {false};
             bool own_value_cells {false};
-            if (own_formal >= 0)
+            // record 0078 item 11: a `gp` lend takes the caller's own part of the cell, `perm(..)` less the share of the callee's groups where the cell is one of them
+            const bool through_gp {x.site->atom->atom == AtomKind::Reads && gp_lend(x) != nullptr};
+            const std::vector<HeldGroup>& own_groups {through_gp ? callee_held : held_now};
+            if (through_gp)
+            {
+                own_live_cell = true;
+                own_value_cells = true;
+            }
+            else if (own_formal >= 0)
             {
                 if (x.site->atom->atom == AtomKind::Owns)
                 {
@@ -23057,16 +23204,16 @@ private:
                     }
                 }
             }
-            E m {own_live_cell ? own_live_perm(x.root, held_now) : live_perm(x.root)};
+            E m {own_live_cell ? own_live_perm(x.root, own_groups) : live_perm(x.root)};
             m = less_kept_statics(m, x.root, callee, *x.site);
             if (x.site->atom->atom == AtomKind::Reads)
             {
                 E least;
                 for (const Cell& c : x.cells)
                 {
-                    const E v {own_value_cells ? own_cell_perm(c.recv, c.type, cell_suffix(c.type), held_now, false)
+                    const E v {own_value_cells ? own_cell_perm(c.recv, c.type, cell_suffix(c.type), own_groups, false)
                                                : value_perm(c.recv, c.type)};
-                    const E d {own_value_cells ? own_cell_perm(c.recv, c.type, cell_suffix(c.type), held_now, true)
+                    const E d {own_value_cells ? own_cell_perm(c.recv, c.type, cell_suffix(c.type), own_groups, true)
                                                : flag_perm(c.recv, c.type)};
                     least = least ? min_perm(min_perm(least, v), d) : min_perm(v, d);
                 }

@@ -3499,5 +3499,50 @@ class RoArrClassTests(unittest.TestCase):
         self.assertTrue(any("not those of `alloc_struct_1_R`" in p for p in probs), [p[:300] for p in probs[:6]])
 
 
+class RoGpClassTests(unittest.TestCase):
+    """Record 0078 item 11 (b) (S15 Part P): the classes over a pointer global whose initial value is a read-only block's address, on `testdata/part_sp/ro_gp_*.vpr`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
+    NAMES = ("ro_gp_holder", "ro_gp_only", "ro_gp_designation", "ro_gp_reversed", "ro_gp_scalar", "ro_gp_lend_range", "ro_gp_lend_argument", "ro_gp_lend_own_place", "ro_gp_lend_member", "ro_gp_leaf", "ro_gp_kinds", "ro_gp_lend_two", "ro_gp_guarded", "ro_gp_wf")
+
+    def mutants(self, name, classes, scope):
+        import lint_viper as lv
+
+        text = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8")
+        mp = (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+        lines = text.split("\n")
+        base = set(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"))
+        out = []
+        for m in lm.generate(lines, frozenset(classes), scope, mp):
+            mt, mm = lm.apply(lines, mp, m)
+            self.assertNotEqual(mt, text, m.desc)
+            out.append((m, lines[m.line - 1].strip(), set(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")) - base))
+        return out
+
+    def test_the_classes(self):
+        self.assertEqual(sorted(lm.RO_GP_CLASSES), ["ro-gp-address-stored", "ro-gp-designation", "ro-gp-range-row", "ro-gp-term-dropped", "ro-gp-value-row"])
+        self.assertFalse(lm.RO_GP_CLASSES & lm.RO_ARR_CLASSES)
+
+    def test_every_class_has_mutants_and_the_lint_refuses_them(self):
+        seen = {c: 0 for c in lm.RO_GP_CLASSES}
+        for name in self.NAMES:
+            for scope in ("trusted", "contracts"):
+                for m, line, found in self.mutants(name, lm.RO_GP_CLASSES, scope):
+                    seen[m.cls] += 1
+                    # a value pointed at another block that every holder holds too: the source alone says which block it is
+                    if m.cls == "ro-gp-value-row" and "another block's" in m.desc and not found:
+                        continue
+                    self.assertTrue(found, (name, scope, m.cls, m.desc))
+        for c, n in seen.items():
+            self.assertGreater(n, 0, c)
+
+    def test_a_stored_address_is_refused_by_its_own_rule(self):
+        # Audit PL SF5: the spelling code writes, `loc(block_of(ga_K), offset_of(ga_K) + 0)`, and its neighbours
+        muts = self.mutants("ro_gp_guarded", {"ro-gp-address-stored"}, "contracts")
+        self.assertEqual(len(muts), 3, [m.desc for m, _l, _f in muts])
+        for m, _line, found in muts:
+            self.assertTrue(any("stores the address" in x for x in found), (m.desc, [x[:200] for x in found]))
+
+
 if __name__ == "__main__":
     unittest.main()

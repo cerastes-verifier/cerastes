@@ -3066,10 +3066,15 @@ def _lint_globals_rows(src: Source, decls: list[Decl], add: Callable[[int, str],
                   for v in vals if (tm := re.fullmatch(r"loc\((GB_[\w$']+)\(\),0\)", v)) is not None]
         addrs += [(g, d.line, leaf.suffix, tm.group(1)) for g, b in (read_only or {}).items() for leaf in b.leaves if leaf.count is not None and leaf.suffix.startswith("ptr_")
                   for v in leaf.values if (tm := re.fullmatch(r"loc\((GB_[\w$']+)\(\),0\)", v)) is not None]
+        pointer_rows = {(g, ln) for g, (ln, _s, t) in rows.items() if t is not None and g not in (read_only or {})}
         for g, ln, suffix, target in addrs:
             pointee = suffix[len("ptr_"):]
-            if read_only is not None and target in read_only and read_only[target].const_object:
-                add(ln, f"the row of `{g}` holds the address of the `const` object `{target}`: a global whose value is the address of a read-only scalar or structure is not built (record 0078 items 9 and 11)")
+            if read_only is not None and target in read_only and (g, ln) not in pointer_rows:
+                add(ln, f"the row of `{g}` holds the address of the read-only block `{target}`: only a pointer global's own value row holds one, never a leaf, an element or a cell of a read-only block (record 0078 items 11 and 13)")
+            elif read_only is not None and target in read_only and any(u.base is None and any(fam.path for fam in u.families) for u in read_only[target].units):
+                # `const struct P *gp = T;`, `T` a `const` array of structures: the pointee is a structure (the pointer global's row, read above)
+                if not pointee.startswith("struct_"):
+                    add(ln, f"the row of `{g}` points at the array of structures `{target}` in a field `v_{suffix}` that is not a pointer to a struct (decision 0064 item 9)")
             elif target in rows:
                 if rows[target][1] != pointee:
                     add(ln, f"the row of `{g}` points at `{target}`, which is not a declared global of the pointee's field "
@@ -26753,6 +26758,7 @@ class ReadOnlyRows:
     plain_rows: set[int] = dataclasses.field(default_factory=set)
     lend_rows: set[int] = dataclasses.field(default_factory=set)
     lens_lines: set[int] = dataclasses.field(default_factory=set)  # the methods' length-facts rows of the `const` arrays of units (masked; the dispatcher's and the trusted method's clauses still compare them)
+    targets: dict[str, str] = dataclasses.field(default_factory=dict)  # record 0078 item 11 (b): pointer global -> the read-only block its initial value is the address of (`program_start`'s value row)
 
 
 def ro_group_texts(b: ROBlock) -> list[str]:
@@ -28902,7 +28908,10 @@ def ro_scan_rows(rows: list[tuple[int, str]], table: dict[str, ROBlock], add: Ca
             continue
         if not cells_ok and names_in is not None and any(table[x].subject for x in tagged_names):
             add(ln, f"{where}: this row names a `const` object's scalar or structure block in a method that holds no group of it (a method without a body, a definition check and the entry's contract name none; record 0078 items 4 and 5)")
-        elif not only_cells and re.search(r"acc\(|perm\(|forperm|old\(|old\[", t) is not None:
+        # (of an array: a row may state an atom over another object beside a framed read of the block, `reads(*p) && r == K[0]`; only a permission or `old` whose subject names the block is refused here, and the
+        # clause rule below refuses every other mention of it)
+        elif not only_cells and (ro_heap_subject_names(t, "acc|perm|old", re.compile("|".join(rf"(?<![\w$']){re.escape(x)}\(\)" for x in tagged_names))) if orig is not None and names_in is not None
+                                 else re.search(r"acc\(|perm\(|forperm|old\(|old\[", t) is not None):
             add(ln, f"{where}: a permission row that names the read-only block `{name}` and is not its group (record 0075 item 11: a function holds a read-only block only as the group, `write / 2` of its cells, once; part-c2-vir.md section 4, RO4)")
         elif orig is not None and names_in is not None and (why := ro_clause_row_problem(orig.get(ln, t), list(dict.fromkeys(tagged_names)), table, names_in, guard_ok, loop, assumed)) is not None:
             add(ln, f"{where}: this row {why} (record 0075 item 11, Audit CL3 S3: the rows of a clause that name a block are its group, the facts row and the framed read; nothing is assumed of a block but program_start's rows)")
@@ -28927,6 +28936,12 @@ def ro_loaded_pointer(x: str, refs: set[str]) -> bool:
     return m is not None and ro_known_address(m.group("a")) and (RO_KNOWN_NAME_RE.fullmatch(m.group("a")) is None or m.group("a") in refs)
 
 
+def ro_member_of_loaded(x: str, refs: set[str]) -> bool:
+    """`loc(member(P, k), 0)`, `P` a pointer loaded from a cell of a known address: a structure's member read out of a pointer global (record 0078 item 11).  Read by `ro_empty_split` only, as `ro_loaded_pointer`."""
+    m = re.fullmatch(r"loc\(member\((?P<p>.+), (?:0|[1-9][0-9]*)\), 0\)", x)
+    return m is not None and ro_loaded_pointer(m.group("p"), refs)
+
+
 def ro_empty_split(code: str, refs: set[str]) -> bool:
     """`if (a == b) { }`, the body empty, both operands `Ref` variables of the method, known addresses (`ro_known_address`) or pointers loaded from a cell of one (`ro_loaded_pointer`, Audit GL3 B1), or their liveness
     terms: the case split that the lowering writes of a pointer against a parameter or a held cell before it computes a lend's amount.  It assumes and runs nothing, so it may stand between a holder's rows and its call."""
@@ -28942,7 +28957,7 @@ def ro_empty_split(code: str, refs: set[str]) -> bool:
     named = [RO_KNOWN_NAME_RE.fullmatch(side) is not None for side in sides]
     if any(n and side not in refs for n, side in zip(named, sides)):
         return False
-    return (all(ro_known_address(side) or ro_loaded_pointer(side, refs) for side in sides)
+    return (all(ro_known_address(side) or ro_loaded_pointer(side, refs) or ro_member_of_loaded(side, refs) for side in sides)
             or all(ro_known_lv(side) or (at := ro_lvloc_of(side)) is not None and ro_loaded_pointer(at, refs) for side in sides))
 
 
@@ -29064,7 +29079,13 @@ def ro_other_cover(cond: str, at: str) -> bool:
         return False
     if len(sides := _split_top(cond[1:-1], " || ")) > 1:
         return all(ro_other_cover(side, at) for side in sides)
-    if (m := re.fullmatch(rf"\(\(\(block_of\({re.escape(at)}\) == block_of\((?P<p>(?!GB_)[\w$']+)\)\) && \(offset_of\((?P=p)\) <= offset_of\({re.escape(at)}\)\)\) && "
+    # a `reads(*p)` atom beside a read of an element at a constant index: the cover is the pointer's equality with the element's address
+    fixed = re.fullmatch(r"loc\((?P<k>GB_[\w$']+)\(\), (?:[0-9]+|\(-[0-9]+\))\)", at)
+    if fixed is not None and re.fullmatch(rf"\((?!GB_)[A-Za-z_$][\w$']* == {re.escape(at)}\)", cond) is not None:
+        return True
+    # (and at a constant index `block_of` of the element's address is folded to the block itself)
+    block = rf"block_of\({re.escape(at)}\)" if fixed is None else rf"(?:block_of\({re.escape(at)}\)|{re.escape(fixed.group('k'))}\(\))"
+    if (m := re.fullmatch(rf"\(\(\({block} == block_of\((?P<p>(?!GB_)[\w$']+)\)\) && \(offset_of\((?P=p)\) <= offset_of\({re.escape(at)}\)\)\) && "
                           rf"\(offset_of\({re.escape(at)}\) < \(offset_of\((?P=p)\) \+ (?P<n>.+)\)\)\)", cond)) is not None:
         return ro_known_index(m.group("n"))
     sides = _split_top(cond[1:-1], " && ")
@@ -29152,6 +29173,93 @@ def ro_drop_other_cover(line: str) -> str:
     return line
 
 
+# Record 0078 item 11 (b): a pointer global whose initial value is a read-only block's address.  `program_start`'s value row of `gp` (the one place where such an address is a stored value) names the pair; a function that
+# names `gp` holds `K`'s group, and `gp == K` (the designation) is the one comparison of `K`'s address the lowering writes for it.
+RO_POINTER_ROW_RE = re.compile(
+    r"^\(\(\(acc\(loc\((?P<g>GB_[\w$']+)\(\),0\)\.v_(?P<s>ptr_[\w$']+)\)&&acc\(loc\((?P=g)\(\),0\)\.d_(?P=s)\)\)&&loc\((?P=g)\(\),0\)\.d_(?P=s)\)"
+    r"&&\(loc\((?P=g)\(\),0\)\.v_(?P=s)==loc\((?P<k>GB_[\w$']+)\(\),0\)\)\)&&acc\(lvloc\((?P=g)\(\)\)\.lv\)$")
+
+
+def ro_pointer_targets(rows: "list[tuple[int, str]]", tagged: list[str]) -> dict[str, str]:
+    """`gp` -> `K` of every value row of `program_start` (`rows`: line and whitespace-free text) that gives a pointer global that is not itself tagged the address of the tagged block `K`."""
+    out: dict[str, str] = {}
+    for _ln, t in rows:
+        if (m := RO_POINTER_ROW_RE.match(t)) is not None and m.group("g") not in tagged and m.group("k") in tagged:
+            out.setdefault(m.group("g"), m.group("k"))
+    return out
+
+
+def ro_designation_locals(src: Source, d: Decl, end: int, targets: dict[str, str]) -> dict[str, str]:
+    """local -> `gp` of every local of the body of `d` that is loaded from the cell of one `gp` with a target and from nothing else: `t := loc(GB_gp(), 0).v_ptr_T`, or the same under a guard, `t := C ? .. : null`."""
+    out: dict[str, str | None] = {}
+    for n in range(d.body_line + 1, end + 1):
+        m = re.match(r"^\s*(?P<l>[A-Za-z_$][\w$']*(?:\s*,\s*[A-Za-z_$][\w$']*)*)\s*:=\s*(?P<r>.*?)\s*$", src.code[n - 1])
+        if m is None:
+            continue
+        r = m.group("r")
+        lm = re.fullmatch(r"(?:(?P<c>.+) \? )?loc\((?P<g>GB_[\w$']+)\(\), 0\)\.v_ptr_[\w$']+(?(c) : null|)", r)
+        g = lm.group("g") if lm is not None and lm.group("g") in targets else None
+        for name in m.group("l").split(","):
+            name = name.strip()
+            out[name] = g if name not in out or out[name] == g else None
+    return {t: g for t, g in out.items() if g is not None}
+
+
+def ro_designated(text: str, targets: dict[str, str], locals_: dict[str, str]) -> str:
+    """`text` with the address of `K` (`loc(GB_K(), 0)`; of an array also `loc(block_of(ga_K), offset_of(ga_K) + 0)`) in every designation replaced by `@K`: the comparison (`==`, `!=`, either order) of the cell of a `gp` with a target, or of a local loaded from it, with its own `K`'s first address,
+    and the pointer comparison's one-past-the-end row over exactly those two operands.  Every other mention of `K` stays."""
+    if not targets:
+        return text
+    for gp, k in targets.items():
+        ga = "ga_" + k[len("GB_"):]
+        if k + "()" not in text and ga not in text:
+            continue
+        # (of an array, code writes `K`'s address through its address local)
+        at = rf"(?:loc\({re.escape(k)}\(\), ?0\)|loc\(block_of\({re.escape(ga)}\), ?offset_of\({re.escape(ga)}\) ?\+ ?0\))"
+        terms = [rf"loc\({re.escape(gp)}\(\), ?0\)\.v_ptr_[\w$']+"] + [re.escape(t) for t, g in locals_.items() if g == gp]
+        term = "(?:" + "|".join(terms) + ")"
+        for a, b in ((term, at), (at, term)):
+            # the one-past-the-end row of the comparison: `!((((A != null) && (B != null)) && (block_of(A) != block_of(B))) && ((offset_of(A) == len(block_of(A))) || (offset_of(B) == len(block_of(B)))))`
+            row = (rf"!\(\(\(\((?P<a>{a}) != null\) && \((?P<b>{b}) != null\)\) && \(block_of\((?P=a)\) != block_of\((?P=b)\)\)\) && "
+                   rf"\(\(offset_of\((?P=a)\) == len\(block_of\((?P=a)\)\)\) \|\| \(offset_of\((?P=b)\) == len\(block_of\((?P=b)\)\)\)\)\)")
+            text = re.sub(row, "@ptrcmp", text)
+        for op in ("==", "!="):
+            text = re.sub(rf"(?<![\w$'.\[])(?P<l>{term}) ?{op} ?{at}(?![\w$'.(\[])", lambda m: f"{m.group('l')} {op} @K", text)
+            text = re.sub(rf"(?<![\w$'.\[]){at} ?{op} ?(?P<r>{term})(?![\w$'(\[])", lambda m: f"@K {op} {m.group('r')}", text)
+    return text
+
+
+def ro_gp_ghosts(src: Source, d: Decl, targets: dict[str, str]) -> dict[str, str]:
+    """ghost -> `gp` of the definition check `d`: a check holds no cell of `gp`, and the pointer's value there is its ghost `hv_g<k>_pre` or `_post` (a `Ref` formal), `k` the number of the global `GB_<name>__<k>`
+    (Audit PL SF4: the designation of a scalar's `gp` is written over it)."""
+    numbers = {gp.rsplit("__", 1)[1]: gp for gp in targets}
+    return {m.group("h"): numbers[m.group("k")] for f in method_formals(src, d) if (m := re.match(r"^\s*(?P<h>hv_g(?P<k>[0-9]+)_(?:pre|post))\s*:\s*Ref\s*$", f)) is not None and m.group("k") in numbers}
+
+
+def ro_is_range_row(code: str, targets: dict[str, str], table: "dict[str, ROBlock]") -> bool:
+    """Whether the line is the range row of a lend through `gp` (record 0078 item 11): `assert (C <= 0) || <block_of(gp's value) differs from each of some tagged blocks>`, under `G ==> (..)` for a guarded atom.  It is an
+    `assert`, so it gives nothing; `lint_gp_lends` demands the row, with the callee's blocks."""
+    s = code.strip()
+    if not s.startswith("assert "):
+        return False
+    s = s[len("assert "):]
+    if len(parts := _split_top_implies(s) or []) == 2 and _one_group(parts[1]):
+        s = parts[1][1:-1]
+    sides = _split_top(s, " || ")
+    if len(sides) != 2 or (m := re.fullmatch(r"\((?P<c>.+) <= 0\)", sides[0])) is None or "GB_" in m.group("c") and not re.search(r"loc\(GB_[\w$']+\(\), 0\)", m.group("c")):
+        return False
+
+    def differs(x: str) -> bool:
+        if not _one_group(x):
+            return False
+        if len(two := _split_top(x[1:-1], " && ")) == 2:
+            return differs(two[0]) and differs(two[1])
+        nm = re.fullmatch(r"\(block_of\(loc\((?P<gp>GB_[\w$']+)\(\), 0\)\.v_ptr_[\w$']+\) != (?:(?P<a>GB_[\w$']+)\(\)|block_of\(loc\((?P<b>GB_[\w$']+)\(\), 0\)\))\)", x)
+        return nm is not None and nm.group("gp") in targets and (nm.group("a") or nm.group("b")) in table
+
+    return differs(sides[1])
+
+
 def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], None], by_line: "dict[int, list[MapEntry]] | None" = None, written: "Source | None" = None) -> ReadOnlyRows:
     """The rules RO1 to RO6 above (`by_line`: the position map's entries, for the row in front of a store in RO5; without them no such store passes.  `written`: the file as written, before any rule blanked a
     line of `src`, where RO5 reads that row and its store; None: `src` is that).  The lines of every row it reads (even a refused one) are in `masked`: the rules that read a method's clauses run on the source without them."""
@@ -29201,7 +29309,7 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         ro_wf_all_ghost_problems(src, methods, {}, add)
         return out
     out.tagged = tagged
-    src = Source([ro_drop_other_cover(code) if "GB_" in code and "block_of(" in code else code for code in src.code], src.comments)
+    src = Source([ro_drop_other_cover(code) if "GB_" in code and ("block_of(" in code or " == loc(GB_" in code) else code for code in src.code], src.comments)
     # --- RO2: `program_start`'s groups
     known: frozenset[str] = frozenset()  # the atoms of `program_start`'s facts row: every other facts row states only these
     found_lens: dict[str, list[tuple[int, str, int, list[str]]]] = {}  # block -> its length-facts rows of `program_start` (record 0078 item 7)
@@ -29267,6 +29375,8 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
     table = out.table
     if len(table) != len(tagged):
         return out  # `program_start` is refused for it; the rules below read its table
+    targets = out.targets = ro_pointer_targets([(ln, LIT_BLANKS_RE.sub("", t)) for d in ps for k, ln, t in clause_texts(src, d) if k == "ensures"], tagged)
+    gp_names = {gp: re.compile(rf"(?<![\w$']){re.escape(gp)}(?![\w$'])") for gp in targets}
     ro_lens_problems(src, decls, methods, table, found_lens, add, ps_line)
     ro_element_ghost_problems(src, methods, add, frozenset(tagged), decls)
     lens_texts = frozenset(lens_rows)
@@ -29315,6 +29425,10 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
             for t, rx in names_in.items():
                 if rx.search(s):
                     ns.add(t)
+            # record 0078 item 11 (b): a method that names a pointer global with a target holds the target's group, whatever the pointer holds by then
+            for gp, rx in gp_names.items():
+                if d.has_body and rx.search(s):
+                    ns.add(targets[gp])
         named[d.name], calls[d.name] = ns, cs
     holds: dict[str, set[str]] = {name: set(ns) for name, ns in named.items()}
     changed = True
@@ -29336,8 +29450,10 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         want = [t for t in tagged if t in holds.get(d.name, set())] if holder_ok else []
         out.held[d.name] = [t for t in tagged if t in holds.get(d.name, set())]
         for kw in ("requires", "ensures"):
-            rows = [(ln, LIT_BLANKS_RE.sub("", t)) for k, ln, t in clause_texts(src, d) if k == kw]
-            found, consumed = ro_scan_rows(rows, table, add, f"`method {d.name}` {kw}", {ln: t for k, ln, t in clause_texts(src, d) if k == kw}, names_in,
+            # a designation is written in a holder's contract and in the check of one, never in the entry's or a bodyless method's (record 0078 items 9 and 11), whose `ensures` would be assumed
+            said = targets if holder_ok or d.name.endswith("__wf") else {}
+            rows = [(ln, ro_designated(LIT_BLANKS_RE.sub("", t), said, {})) for k, ln, t in clause_texts(src, d) if k == kw]
+            found, consumed = ro_scan_rows(rows, table, add, f"`method {d.name}` {kw}", {ln: ro_designated(t, said, {}) for k, ln, t in clause_texts(src, d) if k == kw}, names_in,
                                           kw == "requires" and d.name.endswith("__wf"), known, holder_ok, lens=lens_texts if kw == "requires" else frozenset(), assumed=kw == "requires")
             out.masked |= consumed
             ro_once_problems(rows, {t: 1 if t in want else 0 for t in tagged}, add, f"`method {d.name}` {kw}", d.line)
@@ -29363,9 +29479,10 @@ def lint_read_only(src: Source, decls: list[Decl], add: Callable[[int, str], Non
         if not d.has_body:
             continue
         all_ids = tagged if is_entry else want
+        dlocals = ro_designation_locals(src, d, d.end_line or d.line, targets)
         for lp in _lit_loops(src, d):
-            rows = [(ln, LIT_BLANKS_RE.sub("", t)) for ln, t in lp]
-            found, consumed = ro_scan_rows(rows, table, add, f"`method {d.name}` loop", dict(lp), names_in, known=known, loop=True)
+            rows = [(ln, ro_designated(LIT_BLANKS_RE.sub("", t), targets, dlocals)) for ln, t in lp]
+            found, consumed = ro_scan_rows(rows, table, add, f"`method {d.name}` loop", {ln: ro_designated(t, targets, dlocals) for ln, t in lp}, names_in, known=known, loop=True)
             out.masked |= consumed
             carries = any(ro_heap_subject_names(rt, "acc", rx) for _l, rt in rows for rx in names_in.values())
             ro_once_problems(rows, {t: 1 if carries and t in all_ids else 0 for t in tagged}, add, f"`method {d.name}` loop", lp[0][0] if lp else d.line)
@@ -29400,6 +29517,19 @@ def ro_label_is_last_at_top(src: Source, d: Decl, label: int, end: int) -> bool:
         return False
     after = [src.code[x - 1].strip() for x in range(label + 1, end + 1) if src.code[x - 1].strip()]
     return bool(after) and after[-1] == "}" and all(c.startswith("assert ") for c in after[:-1])
+
+
+def ro_stores_address(value: str, block: str) -> bool:
+    """Whether the value stored into a pointer field is an address in the read-only block `block`: `ga_K`, `loc(block_of(ga_K), ..)` or `loc(GB_K(), ..)`, the whole value or an arm of its conditionals (the shape of
+    code's address of a plain array, `loc(block_of(ga_K), offset_of(ga_K) + 0)`, Audit PL SF5).  A read of a cell ends in its field and a comparison is no arm, so neither is one."""
+    v = _strip_wrap(value)
+    two = _split_top(v, " ? ")
+    if len(two) == 2 and len(arms := _split_top(two[1], " : ")) == 2:
+        return any(ro_stores_address(a, block) for a in arms)
+    ga = "ga_" + block[len("GB_"):]
+    if v == ga:
+        return True
+    return v.startswith((f"loc(block_of({ga}), ", f"loc({block}(), ")) and _group_end(v, len("loc")) == len(v) - 1
 
 
 def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: list[str], names_in: dict[str, "re.Pattern[str]"], holds: dict[str, set[str]],
@@ -29526,11 +29656,16 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
             if not lhs <= tainted and (any(rx.search(rhs) for rx in names_in.values()) or any(re.search(rf"(?<![\w$']){re.escape(v)}(?![\w$'])", rhs) for v in tainted)):
                 tainted |= lhs
                 changed = True
+    dlocals = ro_designation_locals(src, d, end, out.targets)
+    ghosts = ro_gp_ghosts(src, d, out.targets) if wf else {}
     for x in lines:
         code = src.code[x - 1]
         if x in out.masked:
             continue
         s = ro_mask_disjuncts(code, "@gl") if code.lstrip().startswith("assert ") else code
+        s = ro_designated(s, out.targets, dlocals | ghosts)
+        if out.targets and ro_is_range_row(s, out.targets, table):
+            continue
         hits = [t for t, rx in names_in.items() if rx.search(s)]
         stripped = s.strip()
         if re.match(r"^(?:in|ex)hale\b|^assume\b", stripped) and hits:
@@ -29549,6 +29684,10 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
             named = any(rx.search(lhs) for rx in names_in.values())  # the block's own address: never a receiver
             value = stripped[sm.end():]
             stored = [t for t in hits if t in table and table[t].subject and names_in[t].search(value_left(value, table[t]))]
+            # record 0078 item 13: `program_start`'s value row of `gp` is the one place where a read-only block's address is a stored value
+            stored += [t for t in hits if t in set(out.targets.values()) and t not in stored and re.search(rf"(?<![\w$'])(?<!block_of\()(?<!offset_of\()loc\({re.escape(t)}\(\), 0\)(?![.\w$'])", value)]
+            if re.search(r"\.v_ptr_[\w$']+$", lhs):
+                stored += [t for t in hits if t in table and t not in stored and ro_stores_address(value, t)]
             if stored and not named:
                 add(x, f"`method {d.name}`: stores the address of the `const` object `{stored[0]}` into a field; no pointer to a read-only block is stored into memory (record 0078 items 4 and 9)")
                 continue
@@ -29570,7 +29709,7 @@ def ro_body(src: Source, d: Decl, end: int, table: dict[str, ROBlock], tagged: l
         if not hits or wf:
             continue
         # an empty split assumes and runs nothing; where one of its blocks is a scalar or a structure, or the file has a `const` array of units, it may put a `const` array's element beside it (Audit GL2 B2)
-        if ro_alias_split(s) and (any(t in table and table[t].subject for t in hits) or any(b.units for b in table.values())):
+        if ro_alias_split(s) and (any(t in table and table[t].subject for t in hits) or any(b.units for b in table.values()) or any(t in out.targets.values() for t in hits) or any(v in dlocals for v in re.findall(r"[A-Za-z_$][\w$']*", s))):
             continue
         why = ro_body_line_problem(s, hits, table, names_in, method_names)
         if why is not None:
@@ -30494,6 +30633,11 @@ def _lend_split_args(text: str) -> list[str]:
     return out
 
 
+def ro_global_value_lv(x: str) -> bool:
+    """`lvloc(block_of(loc(GB_g(), 0).v_ptr_T))`: the liveness term of the pointer that a global's cell holds (record 0078 item 11: a place read out of `gp`, lent beside `gp`)."""
+    return re.fullmatch(r"lvloc\(block_of\(loc\(GB_[\w$']+\(\), 0\)\.v_ptr_[\w$']+\)\)", x) is not None
+
+
 def _held_lend_without_shares(text: str, amount: "re.Pattern[str]") -> str:
     """`text` (a row `assert P >= ..`) without the shares that a second pointer of the same call adds to the demand: ` + ((X == Y) ? A : none)`, `X`, `Y` two known addresses (or the liveness terms of two), `A` an amount
     expression (`ro_known_address`, Audit GL2 B2).  A share adds to what the row demands: with the chain in it, the demand is never smaller than the chain."""
@@ -30509,10 +30653,31 @@ def _held_lend_without_shares(text: str, amount: "re.Pattern[str]") -> str:
         share = inner[close + 4:-len(" : none")]
         if len(sides) != 2 or not amount.fullmatch(share):
             break
-        if not (all(ro_known_address(side) for side in sides) or all(ro_known_lv(side) for side in sides)):
+        if not (all(ro_known_address(side) for side in sides) or all(ro_known_lv(side) or ro_global_value_lv(side) for side in sides)):
             break
         text = text[:at] + text[end + 1:]
     return text
+
+
+def _held_row_unguarded(row: str, guards: "frozenset[str]") -> str:
+    """`row` as `assert perm(..) >= A` where it is `assert G ==> (perm(..) >= A)`, `G` one of `guards`."""
+    if (m := re.match(r"^(?P<a>\s*assert )(?P<r>.*)$", row)) is not None and len(parts := _split_top_implies(m.group("r")) or []) == 2 and parts[0] in guards and _one_group(parts[1]) and parts[1].startswith("(perm("):
+        return m.group("a") + parts[1][1:-1]
+    return row
+
+
+def _held_lend_unguard(marked: str, guards: "frozenset[str]") -> str:
+    """`marked` with the two guarded forms of a lend through `gp` taken off (record 0078 item 11, Audit PL SF3): the amount `(G ? A : write) / 2` reads as `(A) / 2` and the holding row `assert G ==> (perm(..) >= A)` as
+    `assert perm(..) >= A`, `G` the guard of one of the call's own `==>` rows (`guards`).  Where `G` is false nothing is lent and the amount stands for none; where it is true it is `A`; the call asks what it asks."""
+    at = 0
+    while (at := marked.find("(", at)) >= 0:
+        end = _group_end(marked, at)
+        if end >= 0 and marked.startswith(" / 2", end + 1) and len(two := _split_top(marked[at + 1:end], " ? ")) == 2 and two[0] in guards:
+            arms = _split_top(two[1], " : ")
+            if len(arms) == 2 and arms[1] == "write":
+                marked = marked[:at] + "(" + arms[0] + ")" + marked[end + 1:]
+        at += 1
+    return _held_row_unguarded(marked, guards)
 
 
 def _held_lend_context_ok(marked: str) -> bool:
@@ -30544,17 +30709,21 @@ def _held_lend_chain_operand_ok(marked: str) -> bool:
     return re.search(r"CHAIN\s*/", marked) is None and re.search(r"/\s*\(*\s*CHAIN", marked) is None
 
 
-def _held_lend_bare_perm(code: str, bare: list[tuple[int, int, str, str, str]], chained: set[str], live: list[tuple[str, str]], cells: list[tuple[str, str, str, str, str]]) -> list[str]:
+def _held_lend_bare_perm(code: str, bare: list[tuple[int, int, str, str, str]], chained: set[str], live: list[tuple[str, str]], cells: list[tuple[str, str, str, str, str]], over: "Callable | None" = None,
+                         guards: "frozenset[str]" = frozenset()) -> list[str]:
     """The `perm(..)` of the line that has no chain, about a place whose amount IS a chain on the line, in a cell that the method holds a group of (liveness: any group; a value or flag cell: a group of its field): the lowering
     writes the own amount of a place, one term per held group, for every `perm` of it, or none of them (the plain text, the lend before question 668); a line that mixes the two lends the minimum of a chain and a plain amount, which
     is not the record's row (Audit QL, B1).  `bare` are the line's heads that carry no chain, `chained` the places of its accepted chains.  The left `perm(..)` of the row `assert perm(..) >= A` is the caller's holding, not a lend,
     and is exempt."""
     out: list[str] = []
     row = re.match(r"^\s*assert (?=perm\()", code)
+    # (of a lend through `gp` also the row behind the call's guard, `assert G ==> (perm(..) >= A)`: `guards`)
+    row_at = {row.end()} if row is not None else {m.end() for g in guards if (m := re.match(rf"^\s*assert {re.escape(g)} ==> \((?=perm\()", code)) is not None}
     for start, end, kind, x, field in bare:
-        if x not in chained or (row is not None and start == row.end()):
+        if x not in chained or start in row_at:
             continue
-        if (kind == "l" and live) or (kind != "l" and any(f == field for _b, _lo, _hi, _s, f in cells)):
+        lent_live, lent_cells = (over(x) if over is not None else None) or (live, cells)
+        if (kind == "l" and lent_live) or (kind != "l" and any(f == field for _b, _lo, _hi, _s, f in lent_cells)):
             msg = (f"`{code[start:end]}` is a lend amount of the place `{x}` without its terms, on a line where another amount of that place has them: the place's own amount {LEND_FRAGMENT} is written for every `perm(..)` of it or for none "
                    "(record 0075 item 9, \"Amended in session 9\")")
             if msg not in out:
@@ -30659,7 +30828,7 @@ def _held_static_shares_ok(code: str, end: int, place: str, carried: dict, stati
 
 
 def _held_lend_line(code: str, live: list[tuple[str, str]], cells: list[tuple[str, str, str, str, str]], amts: frozenset[str] = frozenset(), carried: dict | None = None,
-                    statics: frozenset[str] = frozenset()) -> tuple[str | None, list[str]]:
+                    statics: frozenset[str] = frozenset(), over: "Callable | None" = None, guards: "frozenset[str]" = frozenset()) -> tuple[str | None, list[str]]:
     """One body line: (its text with every accepted chain rewritten, or None when there is none), and the reasons it is refused.  `amts` are the method's amounts (`_lend_share_sum`); `carried` and `statics` what it `requires`
     of `static` locals and their blocks (`_held_static_atoms`, `static_local_blocks`)."""
     spans: list[tuple[int, int, str, bool]] = []
@@ -30673,12 +30842,13 @@ def _held_lend_line(code: str, live: list[tuple[str, str]], cells: list[tuple[st
             bare.append((start, end, kind, x, field))
             continue
         head = code[start:end]
+        lent_live, lent_cells = (over(x) if over is not None else None) or (live, cells)
         if kind == "l":
-            groups: list = list(live)
-            expected_terms = held_snapshot_terms_live(x, live)
-            ids = [g for g, _s in live]
+            groups: list = list(lent_live)
+            expected_terms = held_snapshot_terms_live(x, lent_live)
+            ids = [g for g, _s in lent_live]
         else:
-            groups = [(b, lo, hi, s) for b, lo, hi, s, f in cells if f == field]
+            groups = [(b, lo, hi, s) for b, lo, hi, s, f in lent_cells if f == field]
             expected_terms = held_snapshot_terms_cell(x, groups)
             ids = [b for b, _lo, _hi, _s in groups]
         found = code[first:last]
@@ -30707,12 +30877,14 @@ def _held_lend_line(code: str, live: list[tuple[str, str]], cells: list[tuple[st
     for s, e, head, paren in sorted(spans, reverse=True):
         new = new[:s] + head + new[e:]
         marked = marked[:s] + ("(CHAIN)" if paren else "CHAIN") + marked[e:]
+    # the guarded forms are read only for a place formed from a `gp` (`over`)
+    guards = guards if over is not None and any(over(x) is not None for x in chained) else frozenset()
     if spans:
-        why += _held_lend_bare_perm(code, bare, chained, live, cells)
+        why += _held_lend_bare_perm(code, bare, chained, live, cells, over, guards)
     if spans and not why and not _held_lend_chain_operand_ok(marked):
         why.append("a lend amount stands next to a `/` only as its own parenthesized dividend, `(perm(..) - T1) / 2`: `perm(..) - T1 / 2` divides the last term only, and `write / (perm(..) - T1)` divides by the amount "
                    "(record 0075 item 9, \"Amended in session 9\")")
-    if spans and not why and not _held_lend_context_ok(marked):
+    if spans and not why and not _held_lend_context_ok(_held_lend_unguard(marked, guards)):
         why.append(f"a lend amount stands only as the right-hand side of a temporary, in a row of the call (`assert none < A`, `assert A < write`, `assert perm(..) >= A`) or as an argument of a call, in an expression of `perm(..)`, "
                    "`t__N`, `amt_N`, `write`, `none`, numbers and `( ) < > ? : /`: a smaller amount under a subtraction, in a comparison with `==`, a guard or a conjunction is not a smaller lend "
                    "(record 0075 item 9, \"Amended in session 9\")")
@@ -30918,13 +31090,198 @@ def lint_kept_static_lends(src: Source, decls: list[Decl], add: Callable[[int, s
     return out
 
 
+# Record 0078 item 11, "A lend through `gp`": a `reads` place formed out of a pointer global with a read-only target, by element and member steps, lent to a callee that holds read-only blocks.  The callee asks each
+# such block's whole group beside the lent place and no function has more of a block than its group, so a cell lend's amounts take off the CALLEE's groups (the caller's own part), and a range, which has no such amount,
+# gets a row of its own: it is empty or `gp`'s block is none of the callee's.  The lint finds these lends by what they read (`gp`'s value or a temporary loaded from it) and demands those texts.
+RO_GP_ADDRESS_RE = re.compile(r"(?:loc\(block_of\(|loc\(member\()(?P<t>[A-Za-z_$][\w$']*)[),]")
+
+
+def ro_gp_targets(src: Source, decls: list[Decl]) -> dict[str, tuple[str, str]]:
+    """`gp` -> (`K`, the field suffix) of `program_start`'s value rows that give a pointer global the address of a tagged block."""
+    tagged = [m.group("name") for c in src.comments if (m := RO_TAG_RE.match(c.strip())) is not None]
+    out: dict[str, tuple[str, str]] = {}
+    for d in decls:
+        if d.kind == "method" and d.name == PROGRAM_START and tagged:
+            for k, _ln, t in clause_texts(src, d):
+                if k == "ensures" and (m := RO_POINTER_ROW_RE.match(LIT_BLANKS_RE.sub("", t))) is not None and m.group("g") not in tagged and m.group("k") in tagged:
+                    out.setdefault(m.group("g"), (m.group("k"), m.group("s")))
+    return out
+
+
+def ro_gp_of(x: str, targets: dict[str, tuple[str, str]], derived: dict[str, str]) -> str | None:
+    """The `gp` whose value the place term `x` is formed from: it reads the value of `gp`'s cell (`loc(GB_gp(), 0).v_ptr_T`, not the cell itself), or names a local of `derived`, and loads no further pointer behind it (that
+    pointer's object is another, as for the lowering's `lent_through_pointer_global`)."""
+    for gp in targets:
+        rest, n = re.subn(rf"loc\({re.escape(gp)}\(\), 0\)\.v_ptr_[\w$']+", "@", x)
+        if n:
+            return None if ".v_ptr_" in rest else gp
+    if ".v_ptr_" in x:
+        return None
+    for w in re.findall(r"(?<![\w$'.])[A-Za-z_$][\w$']*(?![\w$'(])", x):
+        if w in derived:
+            return derived[w]
+    return None
+
+
+def ro_gp_derived(src: Source, d: Decl, targets: dict[str, tuple[str, str]]) -> dict[str, str]:
+    """local -> `gp`: the temporaries `t__N` of the body of `d` whose every assignment is a load of `gp`'s cell (`ro_designation_locals`), a copy of such a temporary, or an element or member address formed from one."""
+    plain = {gp: k for gp, (k, _s) in targets.items()}
+    out = dict(ro_designation_locals(src, d, d.end_line, plain))
+    assigns: dict[str, list[str]] = {}
+    for n in range(d.body_line + 1, d.end_line + 1):
+        if (m := re.match(r"^\s*(?P<l>t__[0-9]+) := (?P<r>.*?)\s*$", src.code[n - 1])) is not None:
+            assigns.setdefault(m.group("l"), []).append(m.group("r"))
+    changed = True
+    while changed:
+        changed = False
+        for t, rhss in assigns.items():
+            if t in out:
+                continue
+            found: set[str | None] = set()
+            for r in rhss:
+                # an address: one `loc(member(..), k)` or `loc(block_of(..), k)` term and nothing after it (a load of a cell behind it is another object's pointer)
+                address = r.startswith(("loc(member(", "loc(block_of(")) and _group_end(r, 3) == len(r) - 1
+                if re.fullmatch(r"t__[0-9]+", r):
+                    gp = out.get(r)
+                elif not address:
+                    gp = None
+                elif (m := RO_GP_ADDRESS_RE.match(r)) is not None:
+                    gp = out.get(m.group("t"))
+                else:
+                    gp = ro_gp_of(r, targets, {})
+                found.add(gp)
+            if len(found) == 1 and None not in found:
+                out[t] = found.pop()
+                changed = True
+    return out
+
+
+def ro_call_regions(src: Source, d: Decl, holders: dict[str, tuple], methods: "set[str]") -> list[tuple[int, int, str]]:
+    """(first line, call line, callee) of every call in `d` of a method of `holders`: the straight-line run of rows and assignments before it, empty case splits and an `if` whose body is `assert` rows only (a guarded
+    range lend's own rows) allowed."""
+    out: list[tuple[int, int, str]] = []
+    stmt = CallStatement()
+    for n in range(d.body_line + 1, d.end_line + 1):
+        m = stmt.match(src.code[n - 1])
+        if m is None or m.group("name") not in holders:
+            continue
+        first = n
+        while first - 1 > d.body_line:
+            code = src.code[first - 2]
+            if code.strip() == "}":
+                back = first - 2
+                while back > d.body_line and src.code[back - 1].strip().startswith("assert "):
+                    back -= 1
+                if back > d.body_line and back < first - 2 and re.match(r"^\s*if \(.*\) \{\s*$", src.code[back - 1]):
+                    first = back
+                    continue
+            # (`t := loc(..)` reads as a call of `loc` to the statement shape, so only a method of the file is one)
+            if ((c := stmt.match(code)) is not None and c.group("name") in methods) or (ro_boundary(code) and not ro_empty_if(code)):
+                break
+            first -= 1
+        out.append((first, n, m.group("name")))
+    return out
+
+
+def ro_gp_amounts(src: Source, first: int, call: int) -> list[tuple[int, str]]:
+    """(line, text) of the lend amounts of the call at line `call`: the amount of `assert none < A`, `assert A < write` and `assert perm(..) >= A`, the arguments of the call, and the right-hand side of a temporary that
+    the call takes.  The left `perm(..)` of the last row is the caller's holding and no amount."""
+    args = src.code[call - 1]
+    out: list[tuple[int, str]] = [(call, args[args.index("(") + 1:args.rindex(")")])]
+    used = set(re.findall(r"(?<![\w$'.])t__[0-9]+(?![\w$'])", out[0][1]))
+    for n in range(first, call):
+        s = src.code[n - 1].strip()
+        # (the holding row of a guarded lend, `assert G ==> (perm(..) >= A)`)
+        if s.startswith("assert (") and len(parts := _split_top_implies(s[len("assert "):]) or []) == 2 and _one_group(parts[1]) and parts[1].startswith("(perm("):
+            s = "assert " + parts[1][1:-1]
+        if s.startswith("assert none < "):
+            out.append((n, s[len("assert none < "):]))
+        elif s.startswith("assert ") and s.endswith(" < write"):
+            out.append((n, s[len("assert "):-len(" < write")]))
+        elif (m := re.match(r"assert perm\(", s)) is not None and (end := _lend_group_end(s, m.end() - 1)) > 0 and s.startswith(" >= ", end):
+            out.append((n, s[end + len(" >= "):]))
+        elif (m := re.match(r"(?P<l>t__[0-9]+) := (?P<r>.*)$", s)) is not None and m.group("l") in used:
+            out.append((n, m.group("r")))
+    return out
+
+
+def ro_gp_range_row_texts(gp: str, suffix: str, count: str, blocks: list[str]) -> list[str]:
+    """The range row of a lend through `gp` (record 0078 item 11): `(C <= 0) || <gp's block differs from each held block>`, the blocks in the callee's order.  A block is written `GB_K()` or `block_of(loc(GB_K(), 0))`."""
+    value = f"loc({gp}(), 0).v_{suffix}"
+    spelled = [[f"(block_of({value}) != {b})", f"(block_of({value}) != block_of(loc({b[:-2]}(), 0)))"] for b in blocks]
+    conj = spelled[0]
+    for more in spelled[1:]:
+        conj = [f"({a} && {b})" for a in conj for b in more]
+    return [f"({count} <= 0) || {c}" for c in conj]
+
+
+def ro_call_guards(src: Source, first: int, call: int) -> "frozenset[str]":
+    """The guards of the `assert G ==> (..)` rows of the call at line `call` (`G` one group, with no permission or amount in it)."""
+    out: set[str] = set()
+    for n in range(first, call):
+        s = src.code[n - 1].strip()
+        if s.startswith("assert (") and len(parts := _split_top_implies(s[len("assert "):]) or []) == 2 and _one_group(parts[0]) and not re.search(r"perm\(|(?<![\w$'])(?:write|none|amt_[0-9]+)(?![\w$'])", parts[0]):
+            out.add(parts[0])
+    return frozenset(out)
+
+
+def lint_gp_lends(src: Source, d: Decl, targets: dict[str, tuple[str, str]], holders: dict[str, tuple], methods: "set[str]", add: Callable[[int, str], None]) -> "dict[int, tuple]":
+    """Record 0078 item 11: the lends through a `gp` of the body of `d`.  Returns, per body line, the reader that gives a place formed from a `gp` the groups of the callee of its call (`_held_lend_line`'s `over`) and the call's
+    guards (its `guards`); adds the
+    problems of a missing own amount or range row.  `holders`: method -> (live rows, value rows) of the methods that hold read-only blocks."""
+    derived = ro_gp_derived(src, d, targets)
+    out: dict[int, tuple] = {}
+    for first, call, name in ro_call_regions(src, d, holders, methods):
+        live, cells = holders[name]
+
+        def over(x: str, live=live, cells=cells):
+            return (live, cells) if ro_gp_of(x, targets, derived) is not None else None
+
+        guards = ro_call_guards(src, first, call)
+        for n in range(first, call + 1):
+            out[n] = (over, guards)
+        rows = [(n, src.code[n - 1].strip()) for n in range(first, call)]
+        blocks = [g for g, _s in live]
+        ranged: set[str] = set()
+        for n, s in rows:
+            qm = re.match(r"assert (?:.+? ==> \()?forall k: Int :: \{ loc\((?P<b>.+?), k\) \} \(\((?P<lo>offset_of\((?P<x>.+?)\)) <= k\) && \(k < \((?P=lo) \+ (?P<c>[^()]+|.+?)\)\)\) ==> acc\(", s)
+            if qm is not None and (gp := ro_gp_of(qm.group("x"), targets, derived)) is not None:
+                ranged.add(qm.group("x"))
+                wants = ro_gp_range_row_texts(gp, targets[gp][1], qm.group("c"), blocks)
+                have = [t[len("assert "):] for _m, t in rows if t.startswith("assert ")]
+                if not any(h == w or h.endswith(" ==> (" + w + ")") for h in have for w in wants):
+                    msg = (f"a range lent through `{gp}` to `{name}`, which holds read-only blocks, has no row `assert {wants[0]}` (record 0078 item 11: the range is empty or `gp`'s block is none of the blocks the "
+                           "callee holds)")
+                    add(n, msg)
+        amounts = ro_gp_amounts(src, first, call)
+        # the places whose cells are lent: a range's pointer, or the receiver of a value or flag amount (an `owns` lend has none: it asks the whole cell)
+        read = ranged | {h[3] for _n, text in amounts for h in _lend_heads(text) if h[2] != "l" and ro_gp_of(h[3], targets, derived) is not None}
+        for n, text in amounts:
+            for start, end, kind, x, field in _lend_heads(text):
+                gp = ro_gp_of(x, targets, derived)
+                if gp is None or _lend_chain_parse(text, start, end)[2]:
+                    continue
+                if kind == "l":
+                    needs = bool(live) and any(r == x or r.startswith((f"loc(member({x}, ", f"loc(block_of({x}), ", f"loc(member(loc({x}, ")) for r in read)
+                else:
+                    needs = x not in ranged and any(f == field for _b, _lo, _hi, _s, f in cells) and not any(x.startswith(f"loc(block_of({r}), ") for r in ranged)
+                if needs:
+                    add(n, f"`{text[start:end][:80]}` is an amount of a place read out of `{gp}`, lent to `{name}`, which holds read-only blocks: the lent amount is the caller's own part, `perm(..)` less one term per group the "
+                           "callee holds (record 0078 item 11)")
+    return out
+
+
 def lint_held_lends(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> HeldLends:
     """The rule above.  Returns the lines to rewrite; a chain that is not exactly the expected amount is reported at its line (a line with a refused chain is not rewritten, so the rules that follow refuse it too)."""
     out = HeldLends()
     statics = static_local_blocks(src, [d for d in decls if d.kind == "method"])
+    targets = ro_gp_targets(src, decls)
+    method_names = {d.name for d in decls if d.kind == "method"}
+    holders = {d.name: rows for d in decls if d.kind == "method" and d.has_body and targets and any(rows := _held_lend_rows(src, d))}
     for d in decls:
         if d.kind != "method" or not d.has_body:
             continue
+        over = lint_gp_lends(src, d, targets, holders, method_names, add) if holders else {}
         live, cells = _held_lend_rows(src, d)
         amts = frozenset(m.group("amt") for code in src.code[d.line - 1:d.end_line] for m in LEND_AMT_DECL_RE.finditer(code))
         carried = _held_static_atoms(src, d, statics) if statics else {}
@@ -30932,7 +31289,7 @@ def lint_held_lends(src: Source, decls: list[Decl], add: Callable[[int, str], No
             code = src.code[n - 1]
             if ("perm(" not in code and "? (write" not in code) or SNAPSHOT_ASSIGN_RE.match(code) is not None:
                 continue
-            new, why = _held_lend_line(code, live, cells, amts, carried, statics)
+            new, why = _held_lend_line(code, live, cells, amts, carried, statics, *over.get(n, (None, frozenset())))
             for w in why:
                 add(n, w)
             if new is not None and not why:

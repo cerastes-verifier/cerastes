@@ -1,0 +1,113 @@
+36	not.wellformed	internal	t.c	2	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+36	postcondition.violated	internal	t.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+37	not.wellformed	internal	t.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	t.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	t.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	t.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+39	not.wellformed	internal	t.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	t.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	t.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	t.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+41	not.wellformed	internal	t.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+41	postcondition.violated	internal	t.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	t.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+42	postcondition.violated	internal	t.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	t.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+43	postcondition.violated	internal	t.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+44	not.wellformed	internal	t.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+44	postcondition.violated	internal	t.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+45	not.wellformed	internal	t.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+45	postcondition.violated	internal	t.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+46	not.wellformed	internal	t.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+46	postcondition.violated	internal	t.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+47	not.wellformed	internal	t.c	3	20	internal check: well-formedness of the trusted contract of program_start for `M`
+47	postcondition.violated	internal	t.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for `M`
+48	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `M`
+48	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `M`
+49	not.wellformed	internal	t.c	3	26	internal check: well-formedness of the trusted contract of program_start for `M`
+49	postcondition.violated	internal	t.c	3	26	internal check: Silicon's own check of the trusted contract of program_start for `M`
+50	not.wellformed	internal	t.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+50	postcondition.violated	internal	t.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+51	not.wellformed	internal	t.c	4	19	internal check: well-formedness of the trusted contract of program_start for `gp`
+51	postcondition.violated	internal	t.c	4	19	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+56	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+57	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+58	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+59	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+60	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+61	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+62	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+63	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+64	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+65	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+66	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+67	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `grd`
+68	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+68	postcondition.violated	internal	t.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+69	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+69	postcondition.violated	internal	t.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+70	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+70	postcondition.violated	internal	t.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+71	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+71	postcondition.violated	internal	t.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+72	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+72	postcondition.violated	internal	t.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+73	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+73	postcondition.violated	internal	t.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+74	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+74	postcondition.violated	internal	t.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+75	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd`
+75	postcondition.violated	internal	t.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+76	not.wellformed	internal	t.c	7	5	internal check: well-formedness of the contract of `grd`
+76	postcondition.violated	internal	t.c	7	5	internal check: Silicon's own check of the postcondition of `grd`
+87	assert.failed	lifetime	t.c	9	9	uses `p` after the object it points to may have ended
+88	assert.failed	out-of-bounds	t.c	10	11	reads `K[1]`, whose index may be outside `K`
+89	assert.failed	permission	t.c	10	11	reads `K[1]` without owning it: `grd` needs `reads(K)` or `owns(K)` in its contract
+90	assert.failed	uninitialized	t.c	10	11	`K[1]` may be read here before it is given a value
+92	assert.failed[insufficient.permission]	permission	t.c	10	3	`grd` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+93	assert.failed[insufficient.permission]	permission	t.c	10	3	`grd` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+94	assert.failed	permission	t.c	10	3	`grd` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+95	assert.failed	permission	t.c	10	3	returns without the permission to read `*p`, which it borrowed	t.c:7:this is the postcondition
+96	assert.failed	internal	t.c	10	3	internal check: WF of a pointer parameter
+97	assert.failed	internal	t.c	10	3	internal check: a pointer parameter points into its block
+98	assert.failed	permission	t.c	10	3	returns without the permission to read `*p`, which it borrowed	t.c:7:this is the postcondition
+99	assert.failed	permission	t.c	10	3	returns without the permission to read `*p`, which it borrowed	t.c:7:this is the postcondition
+100	assert.failed	permission	t.c	10	3	returns without the permission to read `*p`, which it borrowed	t.c:7:this is the postcondition
+101	assert.failed	permission	t.c	10	3	returns without the permission to read `*p`, which it borrowed	t.c:7:this is the postcondition
+102	assert.failed	permission	t.c	10	3	returns without the permission to read `*p`, which it borrowed	t.c:7:this is the postcondition
+103	assert.failed	postcondition	t.c	10	3	the postcondition of `grd` may not hold	t.c:7:this is the postcondition
+105	assert.failed	missing-return	t.c	11	1	control may reach the end of `grd` without returning a value
+111	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `main`
+111	postcondition.violated	internal	t.c	12	5	internal check: Silicon's own check of the postcondition of `main`
+120	call.precondition	internal	t.c	12	5	internal check: Silicon's own check of the call of program_start
+123	assert.failed	out-of-bounds	t.c	14	8	forms `&M[0]` beyond one past the end of `M`
+125	assert.failed	null-dereference	t.c	14	6	dereferences `&gp`, which may be null
+126	assert.failed	permission	t.c	14	6	writes `gp` without owning it: `main` needs `owns(gp)` in its contract
+129	assert.failed	null-dereference	t.c	15	15	dereferences `&gp`, which may be null
+130	assert.failed	permission	t.c	15	15	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+131	assert.failed	uninitialized	t.c	15	15	`gp` may be read here before it is given a value
+135	assert.failed[insufficient.permission]	permission	t.c	15	14	the call of `grd` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+136	assert.failed[insufficient.permission]	permission	t.c	15	14	the call of `grd` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+137	assert.failed	permission	t.c	15	14	the call of `grd` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+138	assert.failed	permission	t.c	15	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+139	assert.failed	permission	t.c	15	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+140	assert.failed	permission	t.c	15	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+141	assert.failed	permission	t.c	15	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+142	assert.failed	permission	t.c	15	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+143	assert.failed	uninitialized	t.c	15	14	passes `gp` to `grd`, whose parameter `p` needs `*p` to have a value; it may not have one here
+144	assert.failed	permission	t.c	15	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+145	assert.failed	permission	t.c	15	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+146	assert.failed	permission	t.c	15	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+147	assert.failed	permission	t.c	15	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+148	assert.failed	permission	t.c	15	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+149	assert.failed	permission	t.c	15	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+150	assert.failed	permission	t.c	15	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+151	assert.failed	lifetime	t.c	15	15	uses `gp` after the object it points to may have ended
+152	call.precondition	internal	t.c	15	14	internal check: Silicon's own check of the precondition of `grd`
+154	assert.failed	overflow	t.c	16	12	signed `int` subtraction may overflow
+157	assert.failed	missing-return	t.c	17	1	control may reach the end of `main` without returning a value
+163	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+164	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+165	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+166	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+167	not.wellformed	internal	t.c	5	12	internal check: well-formedness of the contract of `grd (well-formedness)`

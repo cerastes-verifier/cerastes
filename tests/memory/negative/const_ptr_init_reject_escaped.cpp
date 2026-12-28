@@ -1,0 +1,17 @@
+// expect: rejected cerastes-unsupported_expression @ L15
+// mode: c++20
+// twin: tests/memory/const_ptr_init_global_external.c
+// Pins: record 0078 item 11 (b) with record 0041's escape rule: a `static` `gp` whose address initializes an external pointer is unknown and has no target
+// Pre-registered from record 0078 item 11 (Part P, draft 3 and the record's final text), before any run of the built code: rejected cerastes-unsupported_expression at the check; UNSURE: the tag
+#include <cerastes.h>
+#include <stddef.h>
+
+static const int K[3] = {1, 2, 3};
+static const int *gp = K;
+const int **pp = &gp;
+
+int main()
+{
+  CERASTES_CHECK(gp == K);  // <- here
+  return 0;
+}
