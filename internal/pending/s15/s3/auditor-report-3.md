@@ -1,0 +1,59 @@
+VERDICT: PASS. No wrong program verified: 0 blocking, 0 should fix, 5 notes. Callback cells in `const` matrices, element structures, member arrays and frozen locals were attacked in full runs for the first time and hold.
+
+Audit A2 of S15 session 3 (soundness-auditor, Opus; 2026-12-27, 18:16Z to 18:46Z). Read and run: snapshot `a1` = `8a045b99b8` over `e43d993730`, checkout `$S/a1-wt`, the frozen binary `$S/frozen/a1/cerastes`. [R] = read in code or output of this session; [I] = inferred. No `URGENT.md` was written.
+Volume [R]: 209 full runs (72 in C++ mode, the rest C23), about 1,200 accept/refuse runs through the no-Silicon hook. "Holds" below: every line that must fail has its error in a full run, and the true `check` before it holds (so the path is not vacuous); "refused": before Silicon; "by text": read in the emitted Viper, no Silicon.
+
+## 1. Blocking
+None.
+
+## 2. Should fix
+None.
+
+## 3. Notes
+N1. **A kept share is not reported in `main`** (`cd/rp_elp5.c`, `cd/rp_rowp5.c`: `verified`): a callee that takes `reads_range(m, 2)` of the table and does not give it back is accepted when `main` calls it; in any other holder it is `permission` (`cd/rq_elp5.c`, `rq_rowp5.c`). The one-dimensional `const int K[2]` of record 0075 does the same (`cd/rq_1d.c`), so it is older. Not unsound: the program is correct, `main` owes nobody the group, and a wrong claim after the call still fails (the same two `rq_` files).
+N2. **The internal check in place of a message**, both known limits, both now also reached through an element of a member array: `ensures(r, reads(*r))` over a pointer to `S.v[i].x` (`mx/bs_5.c:10`, record 0078 item 5's listed limit) and a store through a pointer that a callee returned (`mx/bs_8.c:12`; its `permission` error stands beside the internal check). Fail closed.
+N3. **Two programs that return an element structure with a callback and two array members by value do not end in 300 s** (`cd/cpy_ret.c`, `cpy_ret2.c`): not determined. The same with `struct cmd { int id; unop run; }` ends in 5 s and holds (`cd/ret_1.c`, `ret_2.c`).
+N4. **Correct forms that are refused, for `m8.md` or the page** (fail closed): in C, most spellings that the front end folds but that are no plain path (`*M[1]`, `*&M[1][0]`, `(&M[1])[0][1]`, `S.v->a`, `*M[0][1]`); in C++, a `constexpr` table of element structures with a callback compared in a `check` (`T[1].run == dec`: "a function's name or a null pointer where no function pointer type is expected", which does not say what is wrong; the `static const` table is accepted).
+N5. Audit A's N3 holds for callbacks too: C accepts `case M[0][0] == inc:` (`fo/case.c`); the value is the block's.
+
+## 4. What was attacked and held
+
+**1. Callback cells.**
+- *Values* (`cb/m1.c`, `cb/s1.c`, `cb/k1.c`): each cell by literal and symbolic index, a short row's and a short list's null, nested structure's and last leaf, the wrong function claimed, `T[i].run == f` as a fact, bounds, a null cell called (`null-dereference`), `check(0 == 1)` behind a call through the table, the callee's contract at a call through `T[i].f` and `M[i][j]` (its `requires`, its `ensures` and nothing more).
+- *Spellings* (`cd/spell_0..3.c`): 44 spellings of a cell, as an initializer, in an assignment and with an index held in a local: 52 accepted forms, each the right cell (the expected cells are those of gcc's binary: `sp/native.c`, 0 wrong); the other 64 refused.
+- *Folded reads* (`fo/`, `cc/fold*`, `cc/cx*`): a folded cell in a call, `?:`, `if`, `!`, `&&`, `==`, an argument, a `return`, a `case`, another table's initializer, a `static_assert`, C and `constexpr`: right, or refused.
+- *What a cell may hold* (`hk/c[MTLN]_*`, 19 spellings in four places): accepted are `f`, `&f`, `((f))`, `0L`, `'\0'`, an enumerator 0 and `(void *)0` (11 of the 24 accepted programs in full runs, each right; `((f))` accepted only); refused: a cast of a function to another type, `(unop)inc`, `*f`, `&*f`, `(unop)1`, a computed null, a conditional, a comma. C++: overload sets, `noexcept`, `{}`, `unop()`, `nullptr` right; a lambda and `static_cast` refused.
+- *Function types with contracts* (`hk/k_*`): a table's address, row, cell or value never changes its function type (refused, `typeof` keeps it); an implementer that breaks the type's contract is `function-type` at the declaration, for static tables and for frozen locals.
+- *Recursion* (`cc/rec_*`, `cd/rec_*`, 11 shapes, ten with `ensures(0 == 1)`): through a matrix, an element, a member array's element, a frozen local table, a `static` local table, two tables, `p->f(p)`, and a function without a body that is given the table or a row: all `function_pointer_recursion`.
+- *Escape* (`cc/esc_*`, `escX_*`): the owner of a `static` local that stands in a table, also an unused one with external linkage, also a frozen local one, loses the local's value at a foreign call.
+- *Stores, keeps, lends* (`hk/st_*`, `hk/mem_vtLst`, `cc/keep*.c`, `cd/rp_*`, `cd/param*.c`, `cd/ind.c`): a store through a cast to a cell, a row, an element or a by-value parameter's copy fails or is refused; a callee that keeps one cell, a row or the range (`permission`, for frozen locals `lifetime`); a call through a cell that owns or keeps another cell of the table. An array of function pointers as a member of a `const` structure of static storage or of an element is refused, a matrix member everywhere; the frozen local's one-dimensional member holds.
+- *Loops, contracts, aliasing* (`cc/lp.c`, `cd/fnlp.c`, `cc/ctr.c`, `cd/fnp.c`, `cd/impl_reads.c`): calls through a symbolic index in a loop, invariants over cells, `*p = T[i].run` in a loop, a parameter `unop *p` or `p->run` beside a table and a matrix of the same field, an implementer that is itself a holder.
+- *Copies* (`cd/cpy_a..h.c`, `cpy_arg.c`, `ret_1.c`, `ret_2.c`): an element with a callback, a pointer array, a character array and a `bool`, from `T[i]` and `S.v[i]`, assigned, through a pointer, as an argument.
+
+**2. `check.cpp`, the whole diff read** [R]. `ro_place` is a positive identification: `GlobalAddr` of a read-only block, `MemberAddr` over a structure place, `ElemAddr` (Subscript or Add) over an array place, or the decay by the constant 0 then a subscript; anything else is null, and the walk then refuses the address below it. `ro_place_ok` decides by the pointee's type and ends in `Arg` alone. `ro_character_array`, `ro_cell_type`, `ro_element_type_problem`, `ro_element_struct_problem`, `ro_member_array_type_problem`, `ro_cell_value`, `ro_leaf_problem` and `frozen_type_problem` / `frozen_element_problem` each name what they accept and end in a refusal; the type is judged before the values, so a list of zeros cannot hide it; K12 and the walk of initializers go to every depth. Against `lower.cpp`'s `is_known_elements`, `read_only_leaves` and `freezable_element`: every type that K1 passes has rows. The one difference is in the other direction (`freezable_element` would take an element with an array of function pointers; `frozen_element_problem` refuses it). I found no VIR text that passes and has no rows.
+
+**3. `lower.cpp`** [R].
+- *`stride * l`, `stride * l + 1`*: `agg_array_start_rows` prints, before anything else and unconditionally, exactly three rows a leaf (value permission, flag permission, flag), leaf by leaf, over `elem_leaves_ext(element)`; `read_only_element_rows` counts its leaves by the same function; `matrix_start_rows` and `array_start_rows` print the same three rows once. The `len` facts of nested members and rows are the global facts, not in this list; an array leaf changes the binders, not the count. The values run over the same order (`struct_object_leaves`), and a size that differs is an internal error. The positions are right for every leaf order.
+- *`own_cell_perm`, `leaf_in_range`*: the cell is recovered by one `parent_of` a member step and compared with the leaf's receiver written out at that index, with the bound of the slot and of the cell: a share is subtracted for exactly the cells of that leaf. `held_element_groups` gives the liveness to the first leaf only.
+- *`__wf`*: the pre/post agreement stands only under `ro_chain_covers` of the read's own address, whose index reads no memory (an index `*p` or a global: refused, 16 probes). Reads with two indexes that may be equal, and of two leaves with one index, fail as they must (`mx/wf2_*` 8, `wfl_*` 6, `wf_bnd.c`: 5 bounds). 21 pairs of places that a loose key could merge (two blocks of one type, `S.v` and `S.u`, `S.m` and `S.d.m`, `M[i][j]` and `M[j][i]`), both ways: each read has a ghost of its own and no fact ties them (by text, 42 methods; three in a full run, `mx/wfc.c`). `same_elem_base`, `same_row_root` and `same_member_chain` compare the root, every member step and every index.
+
+**4. A held cell beside a quantified chunk** (`mx/bs_1..10.c`): `p->x`, `*p`, `*c` owned or read, lent, in a loop, with a store, beside a `const` structure with a scalar, an array of structures and a matrix of one field type: every wrong claim fails, `check(0 == 1)` fails behind each. (`mx/bs_2.c` verifies and is correct: my mark was wrong.)
+
+**5. Lists of 1,100 elements** (`big/`, 112 programs; index 3 and 1090): a computed null, a picked address and a computed callback are refused in every shape; a conversion (300 to `unsigned char`, -1, 4000000000) is refused where the front end drops the expression (the outer list itself), and has its `conversion` rows where it keeps it (a long row or member array inside another list; by text). Values at both indexes right (by text).
+
+**6. Question 841** (`q841/`): a contract in a header with a body in the file, a C++ `inline` function, a `pure` function, a contract without a body, a function type, over 21 reads: only an element of a one-dimensional array of integers (also typedef'd) and a member of integer type are accepted, as before this commit; a table that the file declares above the `#include` is refused in all six shapes, C and C++. So two files cannot read two tables under one contract.
+
+**Escape through the new pointer cells** (not in the briefing). In C++ a `const` table with external linkage (array, matrix, element leaf, element's array, member array, member matrix, array of structures, beside a callback, through a second pointer, `inline`, `extern "C"`, in a namespace) makes its targets unknown in `program_start` (23 probes by text, three of them also in full runs). In C the initial value stays known, as record 0041 item 3 says and as the mutable forms have it (`cc/ptrX_*.c` verify in C: my mark was wrong).
+
+No `inhale`, `assume`, axiom or trusted row in the diff's `+` lines (grep of `src`).
+
+## 5. Not reached, or not determined
+- `cd/cpy_ret.c`, `cpy_ret2.c` (N3). `mx/wfb_0..5.c`: I stopped two after 85 s and did not start four; read by text instead.
+- `selftest_cases107.inc`, the lint (round AL), and the parts of the `encode.cpp` diff outside the readers named above were not read.
+- C++ mode ran for about a third of the full runs; the long lists, the element copies, `mx/wf*` but `wf_bnd` and `mx/bs_*` but 1, 6 and 9 in C only.
+
+## 6. My own faulty marks (so that nobody takes them for findings)
+`results*.txt` print `VERIFIED!!` for `cc/ptrX_*` in C (seven), `mx/bs_2.c`, `cd/rp_elp5.c`, `cd/rp_rowp5.c`, `cd/rq_1d.c`: explained above, all correct programs. `MISSING` with an `EXTRA` one line up (`cc/keepL.c`, `hk/k_init*.c`, `cd/rp_loc1.c`): the error is there, at the declaration or the last statement. `mx/bs_7.c:18`: an earlier error ends the path; `bs_10.c` is its repair and holds.
+
+## 7. How to re-run
+`$S/audit-a2/one.sh <file> <mode>` (full run through `memrun`, compared with the `MUSTFAIL` marks by `sum.py`), `hook.sh <files>` (accept/refuse), generators `gen1..8.py`, queues `q1..q9.txt`, results `results*.txt` and `hook*.txt`, logs and Viper in `out/`. Never more than two verifier runs at a time; no process left.

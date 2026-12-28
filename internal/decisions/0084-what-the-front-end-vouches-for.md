@@ -113,10 +113,13 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   reader took them from the folded value). *A null pointer* is one whose expression, through parentheses and casts, ends in a
   zero that meets (b), (c) or (f), in an initialization that writes no value (`P()`), or in a `const` pointer object so
   initialized (not one of a `static` local). *An address* that is taken from the constant is `&v` or the decay of the named
-  array `v`, through parentheses and casts, `v` the constant's own variable. *A member* of a `const` object or of a written
-  temporary, read by a path of `.` only, is judged by its own constant in that object's own list; one that the list leaves out,
-  itself or with the structure around it, is null, unless a default member initializer stands there. Everything else is refused:
-  a computed value, an element path, a copy, a union, a base class, a `mutable`, `volatile` or weak object;
+  array `v`, through parentheses and casts, `v` the constant's own variable. *A member or an element* of a `const` object or of a written
+  temporary, read by a path of `.` and `[]` (`s.p`, `q[2]`, `m.p[0]`; the `[]` since the merge with S15's `const` arrays), is judged by its
+  own constant in that object's own written list, found by walking the list from its root; an index is a literal, an enumerator or a
+  `const` object so initialized, inside the bounds; a place that the list leaves out, itself or with what stands around it, is
+  null, unless a default member initializer stands there. An address takes the `.` steps only (an element's address has S15's
+  readers). Everything else is refused: a computed value or index, an array designator, a repeat, a copy, a union, a base class,
+  a `mutable`, `volatile` or weak object;
   (b) it is an integer, a floating or a string constant, the field says "a literal", it has no expression and no reference, and `orig_type` is NULL, or it and the type are
   integer types (the carry vouches that the value is unchanged); a string's bytes are read only through record 0075 item
   10 (d);
@@ -134,9 +137,12 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   expression. The member alone is never enough, nor the member with the list next to it (re-read M2, N-c; counsel's third
   call): in `__builtin_choose_expr(sizeof(long) == 8, (struct R){{8, 9}, 1}, (struct R){{10, 11}, 1})` only the outer list holds 0,
   and `{8, 9}`, 8 and 9 hold "a literal". *As built:* where a folded list stands for a temporary `S{1, 2}`, for `S()` or for a
-  copy of a `const` object of a verified file (`struct S t = u;`), the written list is judged out to its root, each leaf's
+  copy of a `const` object of a verified file or of a part of one that the same walk finds (`struct S t = u;`, `struct P t = T[1];`), the written list is judged out to its root, each leaf's
   expression included, the two lists are compared, and the folded one is read, so that the Viper is what it was; a difference is
   an internal error. The leaves of an automatic `u` are judged at `u`'s own declaration in the same function;
+  *For (a), (d) and (f) alike: an enumerator of an enumeration that no verified file declares meets none of them* (question 2033,
+  unsound and older: `error_collate` is 1 in libc++ and 0 in libstdc++, and an index, a bound or a `case` label took it; record 0018 item 2 refused it as a
+  value only);
   (f) the field says "an enumerator as named", it has no expression and no reference, it is not itself a definition, its
   type is an enumeration, or the `int` that the IL affiliates with one in C, in whose list exactly one enumerator has its name, that enumerator meets C1, and the two values
   are equal;
@@ -166,7 +172,8 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   argument, the hidden variable of a range `for`):
   (i) the type of a variable whose `declared_type` is an array without a count (`int a[] = ...`; a typedef, a `__typeof__` or
   `auto` shows there), of a compound literal or a `new` written with `[]`, whose own initializer meets C1; cerastes counts the
-  list's elements or the string's bytes itself;
+  list's elements or the string's bytes itself; and, since the merge with S15, the same count under `__typeof__` or `decltype` of
+  such a variable where it is `const` (`const int a[] = {1, 2}; __typeof__(a) b;`; of a mutable one it is refused, although right);
   (ii) the type of a string literal that meets C1 and whose token has a written position (record 0075 item 10 (d): the token
   of a predefined or command-line macro has none). *"Written" is read from the front end's records of the macro invocations*, since
   such a token does have a position: in the literal's range, at any depth, stands no predefined or command-line macro and none

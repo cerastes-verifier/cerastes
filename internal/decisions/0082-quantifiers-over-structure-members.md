@@ -1,6 +1,7 @@
 # 0082 — Quantifiers over structure members, member arrays and global arrays (M4.5e3)
 
 - **Status:** **filed** (2026-12-27, M4.5e3 session 1, before any commit of code: invariant 6), written from §3 of the plan `.claude/plans/m4-5e3-quantifiers-over-structure-members.md`, approved by the owner on 2026-12-26, and read by the advisor (Fable) before it was filed (`internal/pending/m4.5e3/s1/advisor-report-1.md`). From its filing on, this record wins over the plan. **What differs from the approved text:** in item 1 two forms named as refused (an address as a value, a function that is also applied); in item 3 the one matcher and what an unmatched read does, a row's sets and the first run of the limit; item 4's list of sites; in item 5 the grammar of the ghost's name, which scalar reads fact (b) ties, fact (c) written out by root path, and fact (d)'s conditions on its atom; in item 6 the roots by name, `gs.a` among them (the plan left it to table T-A); in item 8 the read-only object (question 1971); in item 10 the refusal by name until built; item 11 (the field rule, the binder-free reads, the source of the leaf table, the literal `false`, the list of what the lint cannot check). Items 2, 4 and 6 to 10 are the approved rules of later sessions; each is revised by its session's tables before that session's code.
+  **Session 2** (2026-12-27; each marked where it stands): item 3, a row's own leaf's sets first; item 4, two kinds of site not built in contracts (question 1979); item 11, where a leaf term may stand, the leaf table's checks, the framing row, six more limits, five with a carrier and one on which no verdict depends.
   The owner's decisions (`internal/questions.md`, "The planning of M4.5e3"): **1950** the spikes; **1951** the count from memory and `cerastes_old` of a member join the row; **1952** what stays M8; **1953** the start. Settled by the planner for his review: **1954** to **1970**. Settled in session 1: **1972** to **1977**; open: **1971**. Item 11 was reworded in session 1 after the filing (question 1977): the field rule's roots, three rows of the list of limits, the fault that needs no carrier.
 - **Parts:** items 3, 5 and 11 (1), (2) with the name parsing of (4): Part K (Commit 1, session 1; no gate opens). Items 2 and 4 in contracts: Part F1a (Commit 2, session 2). Items 2 and 4 in loop invariants and `check`s: Part F1b (Commit 3), item 9: Part A2 (Commit 4; session 3). Item 7: Part F3 (Commit 5), items 6 and 10: Part F2 (Commit 6; session 4). Item 8: Part A1 (Commit 7, session 5). Item 11's rules: with each part.
 - **Amends** 0061 items 1, 3, 4 and 6 to 12; 0062 items 4, 7 and 8; 0063 item 1; 0064 items 14 and 17; 0065 item 10. Each amendment holds from the commit of its part; until then the older text stands. No new category, no new tag, no `inhale`, no axiom, no predicate, no trusted row.
@@ -36,8 +37,9 @@ term is its receiver `leaf_slot(X, q_j, path)` (`lower.cpp`; for the empty path 
 **The user's clause** carries today's trigger sets with each binder's single term replaced, in turn, by each of that
 binder's leaves' terms: one set per choice of one leaf per binder (and, in `f__wf`, per state as 0061 item 7 has it
 today). **A row:** a row of a class whose paths are all empty is today's text; a row of one leaf read (framing, bound,
-flag, marked) has its class's binder with that leaf's term, one set per state the class reads that leaf in, and where
-the row's own text (its path) reads other leaves of the class, one set for each of those too; any other row (an
+flag, marked) has its class's binder with that leaf's term, one set per state the class reads that leaf in, and, after
+these, where the row's own text (its path) reads other leaves of the class, one set for each of those too (its own
+leaf first: Audit TL, B1); any other row (an
 obligation of `E` over several leaves) has one set per leaf of its class. A clause with every path empty is today's
 text, byte for byte. **The limit:** a clause whose product of leaves per binder, counted as the method writes it
 (states not counted), is more than 8 is rejected at the site (`unsupported_annotation`, M8; the encoder's diagnostic,
@@ -63,8 +65,13 @@ object (or first array slot) the site's leaf path starts from, not the atom's ro
 range's first slot, with the interval over `q`; for `owns(g)` or `reads(g)` `loc(GB_g(), 0)` over `0 <= q < N`; for a
 cell atom or a block atom the object at the steps before the leaf path, over the one slot `offset_of(B_site)`; for an
 array part of structures its first slot over the declared count; in a loop the place's own base (a cell place, an
-array place, a range place) and its interval. Read-only blocks (record 0075 item 11) and whole heap arrays frame no
-leaf read. Marked sites frame no pre-state read; the marked rule of 0061 item 4 goes by the argument's **root** for a
+array place, a range place) and its interval. **In a contract two of these are not built** (session 2, Audit T;
+question 1979): an object that lies inside the atom's own (`owns(*o)`, the element's structure a member of `*o`), and
+an array part of structures: they frame only where the contract says that the argument points into the atom's object
+(`p == &o->t`, `p == s->v`), and no contract can say it (a member's address, an array's decay and an element's address
+over anything but a pointer parameter are refused there; `p == &g` of a whole global is not), so no
+verdict can rest on them and no test could pin one; without them a read is unframed at most. Read-only blocks (record 0075 item
+11) and whole heap arrays frame no leaf read. Marked sites frame no pre-state read; the marked rule of 0061 item 4 goes by the argument's **root** for a
 member step (Commit 2) and for F2's arguments (Commit 6); an offset argument keeps today's path. **Loops:** the
 framing `assert`s, the bound line (a named array) and the flag line of 0061 item 9 per leaf read, against the loop's
 place of that leaf (a cell place, the range place or the array place per leaf), the block equality written; no other
@@ -165,7 +172,11 @@ are both: the Viper of every test and example, and that of the VIR self-test.
 (1) **One trigger parser** serves every rule that reads a user quantifier; a rule that cannot read a trigger, or an
 index, refuses (H1). Admitted terms: `loc(block_of(X), q)`, a leaf receiver over it, `loc(<member block term>, q)`,
 `loc(GB_g(), q)` and its leaf receiver; in `f__wf` a ghost of (4); several sets only as item 3's product over one
-binder list. Part K admits the first and the ghosts; each other term comes with its part.
+binder list. Part K admits the first and the ghosts; each other term comes with its part. **Where a leaf term may
+stand** (session 2): a `requires` or `ensures` line, a call's rows (each trigger root an argument of the call that
+follows), an `ensures` restated at a `return`, and `f__wf`; a loop's rows, a `check`'s and a `pure` function's
+contract refuse one until their part (an `assert` whose trigger roots are all formals is taken for a restated
+`ensures`: it is asserted, so nothing rests on it). The sets are the product of each binder's own terms, each choice once.
 (2) **Every address term that names a binder**, in the antecedent and in the body alike, is a trigger term of the
 clause for that binder and names that binder alone; in `f__wf` also the framing slot `loc(block_of(X), q)`, `X` the
 root of `q`'s ghost. So every heap read under a binder is the trigger term of its class at that leaf's value or flag
@@ -173,17 +184,36 @@ field. One rule (`address_term_problem`) reads every application of the text, `l
 arguments. **The field:** in one method, the direct elements of a root that a user quantifier triggers on have one
 cell field, on every line. **A read whose location names no binder** is admitted by its receiver: `X`;
 `loc(block_of(X), offset_of(X) + E)`; and in an `assert` row, as a call's actual, `loc(GB_g(), 0)`, `loc(member(..),
-k)`, `loc(block_of(Y), offset_of(Y) + K)`, `E` under the same rule; any other receiver is refused until a program
-shows it (the corpora and T-A's list of shapes).
+k)`, `loc(block_of(Y), offset_of(Y) + K)`, `E` under the same rule; from session 2 also a leaf receiver over the first
+two (`p->m`, `p[r].m`), in a `requires` or `ensures` only where `X` is a formal with a type witness; any other receiver
+is refused until a program shows it (the corpora and T-A's list of shapes). **A leaf trigger term of a `requires` or
+`ensures`** whose leaf an earlier atom row of the same kind holds is read, by a field, in the clause (a read that
+nothing frames is its dummy, and is not asked for).
 (3) **A leaf table** (structure type → leaf path → cell field), from session 2 on: the lowering names the leaves on
-the method's head line beside the type witness, only in a file with a leaf class, and the lint checks it against every
-leaf row of that type (T-L: 539 files of today's corpus hold a structure type with neither a leaf row nor an
-allocation method).
+the method's head line beside the type witness, only on the head of a method in which a quantifier reads a member (of
+an element the binder names or not: `p[i].x`, `p[r].x`, `s->n`). The lint checks it against the leaf rows over a
+formal of that type and against `alloc_<type>` where the file declares it; a table that no quantifier needs is
+admitted where it agrees with the file; where there is a table, the type witness of an `f__wf` head equals its
+method's. (T-L: 539 files of
+today's corpus hold a structure type with neither a leaf row nor an allocation method.) A root that is a formal has
+the type of its witness; a call row's root has the type that the **callee's** witness gives the argument it stands in,
+so the lowering writes nothing else for the lint. Where a file has no leaf row and no
+allocation of the type, the table is the lowering's word alone; a read there has no atom, and Silicon asks for one.
 (4) **Ghost names are parsed** against the method's formals, the globals and the table, by item 5's grammar; facts (a)
 to (d) are checked per key by item 5, (d)'s interval against its atom; a tie (b)'s scalar ghost has the tied ghost's
 leaf steps in its own name. Part K admits the names with empty paths only.
 (5) The framing, bound, flag and marked rows of a leaf class are identified by shape, the `wildcard` row only as an
-`assert`.
+`assert`. **The framing row of a leaf in `f__wf`** (Audit TL). In `f__wf` a LEAF's framing row is one whose consequent names the
+element slot `loc(block_of(X), q)`: the framed leaf is the one of the binder's term in the first trigger set, and
+where exactly one of the binder's trigger leaves is not read by the antecedent it is that one; the consequent is an
+`||` of disjuncts, each exactly the printed test of the slot against a site of the method that holds the framed leaf
+at its table's field and whose object has the read's structure type: a range over a formal (block test, both ends, the
+offset and count as the atom writes them), one cell (block and offset tests) of an atom on a formal, on a global
+structure or on a pointer loaded from a formal or a global by member steps, or a global array of structures; under the
+atom's guard where it has one. The atom is of the clause kind of the framed ghost's state (`_pre` a `requires`,
+`_post` an `ensures`; a row triggered in both states: one kind for all its disjuncts). An array part of structures and
+a nested object frame nothing in a contract (item 4). Any other conclusion of a `permission` row under a leaf
+quantifier is `false` or a binder-free read's: it names no bound variable and each disjunct tests two places.
 **A literal `false` guard:** a literal `false` conjunct, at any depth of `&&`, in the antecedent of a user quantifier
 or in the condition before it is admitted only in a loop's `invariant` line for whose loop **both** framing runs hold
 a covering row: the entry run, the `assert`s **directly** before the loop (nothing but blank lines and the loop's own
@@ -208,7 +238,13 @@ trigger term of the clause); that a `bool` element is read at its value and not 
 its own membership and is not its dummy; the constant of a class's tie, and an index's constant changed the same way
 everywhere (both older, pinned as listed admissions by the lint's own tests). *Of the clause:* that the site's
 arguments are the program's (a scalar's value; a pointer's root, where trigger, range and reads all name the same
-wrong one), and that the operators and constants of `E` are. *Of a row:* that it is there at all, and in its site's
+wrong one), and that the operators and constants of `E` are; that a read is of the right **leaf**, where trigger and
+read name the same wrong sibling (a class read, one read of a clause over two leaves, a read that names no binder); a
+trigger set dropped from a clause for a leaf that no atom holds (its read is the dummy; no verdict depends on it). *Of a framing row:* where its antecedent
+reads every one of its trigger leaves, which of them it frames (the first set's is taken); that the atom
+behind a disjunct stands before the quantifier in the contract; which of the two clause
+kinds a row triggered in both states needs; that a `permission` row whose consequent names no element slot is a
+binder-free read's and not a leaf's (only that its disjuncts test two places). *Of a row:* that it is there at all, and in its site's
 state (the entry row of a loop directly before it: only a literal `false` asks for that); that no further conjunct
 narrows its antecedent; that a guard is not false, a consequent not true, and the consequent of an assumed clause
 (`requires`, `ensures`) not false, in another spelling than the literal (`0 == 1`, `0 == 0`).
@@ -221,7 +257,12 @@ the same proposition, and an assertion does not depend on its trigger).
 quantifier's function (`false && a[i]`, `(c && false) ? x : y`), and the `false` that is the dummy of an unframed
 `bool` read (`return p[k];`, `p[k] ? x : y` where nothing frames `p[k]`: also in a program that verifies because its
 range is empty). No corpus has either; an exception is made by the source line or by the framing row that stands
-beside it, never by loosening (5).
+beside it, never by loosening (5). With leaves also: a framing row under an
+atom whose guard reads an element or through a loaded pointer (`g[k] ==> reads(..)`: the clause's guard is a `?:` chain, the row's a ghost, and the rule does not match them; through
+a loaded pointer the clause itself is refused, by (2)); and beside a quantifier, by older rules, for scalar elements
+too: `owns(*gp)`, `owns(*gs.t)`, `owns(*v->w->t)`, `owns(*v)` with an array `v->t`, a pointer leaf to a structure with
+an array member, a caller of a function with `reads_range(p + 1, n - 1)`. The tool accepts these contracts; no corpus
+file has one (programs: `internal/pending/m4.5e3/s2/drafts/`; home: `internal/notes/m8.md`).
 
 **12. Categories and tags:** none new. A message names the read with its members ("in `f`: reads `p[i].x` without
 owning it"); `count_text` prints a global or member argument instead of `...`.
@@ -241,6 +282,8 @@ Session 1's outcomes (2026-12-27; base `104d615009`; the full tables: `internal/
 **T-L.** The holes the planning's survey read are there on today's text: a body read of another root, slot, leaf or field lints clean, `member(X, q0)` is admitted, a ghost's name is checked by its prefix, and one rule passes a row whose index it cannot read. The rules of item 11 (1), (2) and (4) admit every occurrence in the corpora, counted before they were written (the field rule per method and the two literal rules: with Commit 1). No rule needs an edit of `witness_entries` or `lint_quantified_rows`. The leaf table takes T-L's third outcome (the head line), from session 2.
 
 **T-F.** F-1 to F-4 are the plan's, each row seen to print a diagnostic that its part lifts. **One row outside them:** `tests/memory/negative/const_stat_struct_reject_quantifier.c` L22, a count read from a `static const` structure: question 1971 (item 8 keeps the pin). In the VIR self-test no case outside the plan's lists changes; `selftest_cases37.inc` 916 holds "Part F" in its expected string.
+
+**Tables, session 2** (2026-12-27; base `fbbfcbde7d`, its code `c8a2f7b72d`'s; `internal/pending/m4.5e3/s2/`). **T-S:** the largest product of trigger sets that the limit of 8 lets through in `f__wf`, every leaf read in both states (three binders of two leaves each: 64 sets), verifies in 4.6 s and its twin fails in 8.5 s: the limit does not count the states. A row whose path reads another leaf of its class is proved with its own leaf's set alone, with the other's alone and with both (an asserted quantifier is proved for a fresh value, whatever its trigger): the second set is the lint's need (item 11 (2)), and is written. One ghost for two leaves, and `p[1].x` tied at `p[0].x`'s slot, each let a wrong contract's fixture verify when planted; with two ghosts and the right slot it fails. Every planted `assert false` was reported. **T-L, the third outcome:** the leaf table on the head line, `cerastes:struct-leaves <type>=<path>:<cell field>,…` before the type witness (item 11 (3)); the lowering writes nothing else for the lint: the type of a call row's root is the callee's formal's, read from the callee's own witness.
 
 ## As built
 
@@ -276,3 +319,28 @@ Session 1's outcomes (2026-12-27; base `104d615009`; the full tables: `internal/
 - **Proof:** the whole baseline of `104d615009` twice, before and after the audit's fixes, each on one frozen build: 17,738 Viper files and their maps, 6,720 rejection runs (tag, line and raw text), the self-test's 11,230 files: 0 differ. Between the second proof and the commit only a rejection case of the self-test (1,796 for 1,795), one new must-fail test and the lint changed. The hardened lint over the same files, the new tests' and the self-test's 5,615: 0 refused; its test scripts pass (3,240 and 200 tests, and the token table's).
 - **Audits:** **K** (Opus): passed; about 2,700 probe runs and 981 runs of the tests that name a quantifier, base against snapshot: 0 differ. Two should-fix, both from hand-built VIR only and fail closed, taken: the internal error of a root that is no parameter ended in an uncaught exception; the checker let a getter's result stand at a parameter that its quantified clause names (the base then used the ghost of formal 0). Its re-read (Opus): passed. **L** (Opus, the lint, the base lint as the oracle): three blocking items, each a hole of the net that the base lint has too and none a wrong verdict of the tool: the covering row of a literal `false` before an assignment; a literal `false` as an assumed clause's consequent or in a read's membership; four kinds of fault missing from the list. Closed; its re-read (Opus) found the two rules closed and two kinds more for the list, taken as words with their carriers. Reports: `internal/pending/m4.5e3/s1/auditor-report-1.md` to `-4.md`, `counsel-report-1.md`, `-2.md`.
 - **Tests:** seven, `forall_wf_tie.c` and in `negative/` `forall_invariant_entry_state.c`, `forall_wf_tie_wrong.c`, `forall_wf_state_wrong.c`, `forall_unindexed_root_wrong.c`, `forall_unindexed_root_loop_wrong.c`, `forall_old_kept_wrong.c`; no `expect:` line, golden or self-test expectation changed.
+
+**Commit 2 (Part F1a, session 2; items 2, 3, 4 in contracts, 5, 11 and 12).**
+- **What is accepted:** in the `requires` and `ensures` of an ordinary function, a trusted one and a lemma, `p[i ± c].m…`, `p[r].m…` and `p->m` of a parameter of the quantifier's function that points to a structure 0064 item 2 takes as a range's element; the leaf a `bool`, an integer, an enumeration, a pointer (a pointer to a function too); `cerastes_old` of it in an `ensures`.
+- **Three gates, one predicate each:** `Encoder::member_reads_under_binder` with `forall_body_ok`; `check.cpp`'s `forall_member_read`, which names the reads that `bound_read` answers as class or unindexed ones, and marks the admitted member steps, so that `&p[i].x` as a value keeps the whitelist's refusal; the lowering's internal errors behind both.
+- **Item 4, by kind of site** (`fq_leaf_site`, `fq_leaf_block`, `fq_leaf_cell`): a range over the read's structure type, its base offset included; each cell of a cell atom on the argument's own kind of object (`owns(*p)`, `reads(p->x)`, `reads(p->t)` with a leaf below `t`) and of an `owns_block` of it that is the read's leaf, tested on the element's slot by block and offset, the atom's pointer a parameter, a global structure's address or a pointer read from memory (`reads(g)` with `p == &g`, `reads(*s->h)` with `p == s->h`: `forall_struct_sites.c`); each under its atom's guard; a global array's atom takes the range branch, which has no code of its own for it (no verdict can rest on it before session 4 passes a global, so no test). Not built: the two of question 1979, an array part of structures in an `owns_block` block (refused as heap storage, question 348). A marked site frames no read of the entry state; a read-only block, a whole heap array, a site of another type or leaf give nothing.
+- **Item 5:** ghosts `…_m<k>…` per leaf and state; (b) ties `p[e].x` and `p->x` of a pointer parameter to the leaf's ghost where the contract quantifies over that leaf, by the two address forms and no other; (c) between two parameters of one structure type and equal leaf paths, under the block equality; (d) by an atom that holds the leaf (`reads(p->x)` keeps `x` and not `y`). **The leaf table** stands on the head line of every method in which a quantifier reads a member.
+- **Proof:** on snapshot f2 (`750e51fedb`, the source of the commit) against the base `fbbfcbde7d`: 17,908 Viper files with their maps, 3 differ, each of the two tests whose source this session's first two commits changed; the self-test's 11,382 files, 0 differ; 6,720 rejection runs, F-1's two rows gone (both modes of one line), every other tag, line and raw text equal. The self-test's floors: 5,743 and 1,811.
+- **Audits:** **T** (Fable, the semantics, 263 programs of its own): passed; no wrong program or contract verified, nothing blocking; one should-fix: two framing sites on which no verdict can rest had no test (removed, question 1979). Its re-read (Opus, 41 programs that try to state such an alias, f1 against f2 on 316 programs): passed; two should-fix, both tests (`keep_head` failed for another reason than its header said; a global structure's atom and a loaded pointer's had none), taken. **TL** (Opus, the lint, the base lint as the oracle): three blocking items, each a gap of the net and none a wrong verdict of the tool: the framing row's rule looked at the first trigger set, which was another leaf's in each of the 78 emitted rows with several leaves of which exactly one is not read by the antecedent (the lowering prints the row's own leaf first now, and the lint checks it by the antecedent too); one spelling of a disjunct was read and every other passed; the leaf of a read in a clause was missing from the list of limits. All closed, and an older fault of the lint found on the way (record 0065 item 8's rule compared a compound count without its parentheses, for scalars too). Its re-read (Opus): one blocking item more, a framing row with nothing owned before the quantifier was not judged (repaired; none of the 652 leaf rows emitted then had the form, a test has it now), and one more limit with its carrier; confirmed by the same auditor on every earlier plant, 10,041 emitted rows compared, none skipped that was judged before. The repair's author found the limit of the atom after the quantifier. Reports: `internal/pending/m4.5e3/s2/auditor-*-report.md`, `counsel-report-*.md`.
+- **Tests:** 30 files `forall_struct_*` in `tests/memory/`, the page's example and its wrong twin, 52 self-test cases `fqm_*` that go to Silicon (28 must fail, each at the row it is there for) and 15 refusals; the self-test's `e2c4b_rej_forall_struct_pointee` is re-pointed to `p[i].a[0]` (its old program is a positive now); F-1's row is gone.
+- **Carriers of item 11's limits with leaves** (`internal/pending/m4.5e3/s2/carriers-2.md`, `-3.md`, `-4.md` and, for the `requires` row, `auditor-tl-report.md`: each fault planted in emitted text that the lint takes, and run on the pinned Silicon):
+
+| Limit | Turns red (`tests/memory/negative/`) |
+|---|---|
+| a tie's slot shifted by one, with a leaf | `forall_struct_facts_wrong.c` (`slot_second`) |
+| an `f__wf` row written over the sibling leaf | `forall_struct_leaf_apart_shared.c` (`apart_all`) |
+| a member read that names no binder, over the wrong parameter | `forall_struct_unindexed_wrong.c` (`pick_other`: `p[r].x`; `first_other`: `p->x`) |
+| the same read at the sibling leaf | `forall_struct_unindexed_sibling_wrong.c` (`pick_sib`, `first_sib`) |
+| the sibling leaf in a clause, trigger and read alike: a `requires` | `forall_struct_member_wrong.c` (its `postcondition @ L53`) |
+| the same: an `ensures`; and one read of a clause over two leaves | `forall_struct_two_leaves_value.c` |
+| a framing row triggered in both states, over an atom of the wrong clause kind | `forall_struct_old_other_leaf.c` (`keep_unheld`) |
+| a leaf's framing row replaced by a true test of two places | `forall_struct_types_unframed.c` |
+| the leaf a row frames where its antecedent reads all of them (its sets exchanged and the other site) | `forall_struct_types_unframed.c` (`other_member_held`) |
+| a framing row by an atom that stands after the quantifier | `forall_struct_types_unframed.c` (`atom_after`) |
+
+- **Limits, each fails closed:** a leaf is framed only by a site that holds it in an object of its structure type (`int *q == &p[0].x` with `owns(*q)` frames nothing: `permission`); a parameter whose only atom is an `owns_block` has no facts (a) to (c) for its ghosts, as for scalars; a read of the return state outside a quantifier (`100 / p[0].x` in an `ensures`) is not tied to a quantified `requires` when no quantifier of the `ensures` reads that member: older, for scalars too, pinned now (`negative/forall_struct_post_read_false_alarm.c`; the way out is `cerastes_old(p[0].x)`, `forall_struct_old.c`); one failing `check` over a clause that bounds eight members had no verdict in 200 s with 16 provers and took 15 s with one (the eight sets are not the cause: one set was as slow); a call of a function that reads a range over a structure of many members multiplies the text with each member (question 1528), with a quantifier or without.

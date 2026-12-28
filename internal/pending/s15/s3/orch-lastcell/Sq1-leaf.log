@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 2 errors in 33.63s:
+  [0] Assert might fail. Assertion (forall k: Int :: { loc(member(loc(block_of(v_a0__1), k), 1), 0) } 0 <= k && k < 4 ==> perm(loc(member(loc(block_of(v_a0__1), k), 1), 0).v_int) == write / 2) might not hold. (p.vpr@123.12--123.175)
+
+  [1] Assert might fail. Assertion (forall k: Int :: { loc(member(loc(block_of(v_a0__1), k), 1), 0) } 0 <= k && k < 4 ==> perm(loc(member(loc(block_of(v_a0__1), k), 1), 0).v_int) == write / 2) might not hold. (p.vpr@187.10--187.173)

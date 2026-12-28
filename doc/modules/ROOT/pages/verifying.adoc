@@ -1338,9 +1338,10 @@ pure function that is not read, which are not verified.
 
 A condition that calls a function (`std::numeric_limits<int>::max()`), uses a
 type trait (`std::is_integral_v<int>`, `+__is_integral(int)+`) or a concept
-(`std::integral<int>`), or names a variable or enumerator of a system header, is
+(`std::integral<int>`), or names a variable of a system header, is
 not checked by cerastes in this version: the compiler checks it, and nothing at
-run time depends on it. Type traits are planned before generic templates. The
+run time depends on it. One that names an enumerator of a system header
+(`IPPROTO_TCP == 6`) is rejected in this version. Type traits are planned before generic templates. The
 types it names are still checked, as everywhere (<<not-supported>>):
 `std::is_same_v<char[4], char[4]>` is rejected for its array type.
 
@@ -1979,7 +1980,7 @@ The constructs that are rejected in this version are:
   its size — a typedef or alias of one declared in your files (`typedef int
   vec3[3];`), `typeof` and `decltype` of an array, and the operand of `sizeof`
   and `_Alignof` (`sizeof(int[3])`, `sizeof(vec3)`, `sizeof(a)` of a named
-  array) — because each bound is checked as written where it is written: the
+  array, `sizeof("abc")` of a xref:memory.adoc#string-literals[literal written out]) — because each bound is checked as written where it is written: the
   compiler computes the size from a constant, which may have wrapped, so
   `sizeof(char[65536u * 65536u + 1])` (which a compiler makes 1) is reported as
   xref:error-messages.adoc#_overflow[`overflow`] at the bound. An array type
@@ -1991,7 +1992,7 @@ The constructs that are rejected in this version are:
   rejected, as their objects are. Also rejected:
   `_BitInt`, vector types and class templates with a constant argument
   (`std::array<char, 4>`), as the operand of `sizeof`, `_Alignof`, `typeof` or
-  `decltype` too, and `sizeof("abc")`.
+  `decltype` too, and `sizeof` of a literal that xref:memory.adoc#string-literals[String literals] lists as not supported.
 * *Expressions:* the bitwise shapes the compilers warn about
   (xref:integer-semantics.adoc#bitwise[Bitwise operators]), a character literal
   with more than one character or one that does not fit its type (`'ab'`,
@@ -2040,6 +2041,7 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
 ** the value of a library function as a constant (pass:[C++]): in a `case` label, an array's size, an array's elements, an initializer, a `noexcept(...)`;
 ** a null pointer or an address that is computed, `+(int *)(sizeof(std::string) - 24)+` or `+static int *p = (sizeof(std::string) == 24) ? &a : &b;+`: write `nullptr`, `NULL` or `0`, and `&a`;
 ** a type with a computed or written constant as a template argument, `+std::array<char, 5>+` (pass:[C++]);
+** an enumerator of a system header (`IPPROTO_TCP`, `std::regex_constants::error_collate`) as an index, an array's size or a `case` label: its number can differ between two libraries;
 ** the size of a member that is named through its class, `sizeof(S::m)` (pass:[C++]): write `+sizeof(((S *)0)->m)+`;
 ** the length of a text that is not only your own, as an array's size: `+char b[sizeof(__FILE__)]+` depends on how the file's path is spelled, and a string made with `#` of `NULL`, or of anything in which a macro is expanded, on the library and on the compiler.
 
@@ -2048,6 +2050,8 @@ Where the front end computed a number and kept nothing of what was written, the 
 +
 *Known gap: a wrong program can be reported as verified.* The type of what stands under `sizeof`, `+_Alignof+` or `+__typeof__+` is taken as the front end sees it, and compilers can see another one: `sizeof` of a `+_Generic+` over a bit-field, or of
 `+*(c ? (void *)(0 && a) : p)+`, where only the front end takes `0 && a` for a null pointer.
++
+*Known gap: a wrong program can be reported as verified* (pass:[C++]). A string or a character that touches a macro's name, `+"%"PRId64+` without a space, is one word for cerastes and two for GCC, which expands the macro and warns (`-Wliteral-suffix`): write the space.
 * *`+_Generic+` in C.* It picks an expression by a type, and compilers do not always agree on that type (the operand may be a bit-field), so it is rejected where its value is used, whatever it picks (under `sizeof` it is not: see the known gap above).
 * *The size of a class of the pass:[C++] library* (`sizeof(std::string)`, `alignof` too). cerastes reads pass:[libc++], and your build may link pass:[libstdc++], as GCC and Clang do on Linux: `std::string` has 24 bytes in the one and 32 in the other.
   The same holds for a class of yours that has one as a member or a base. A type that is no class, such as `std::size_t`, is accepted, and so is a structure of the C library, such as `std::tm`.

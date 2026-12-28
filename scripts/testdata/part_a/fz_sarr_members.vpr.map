@@ -1,0 +1,264 @@
+31	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `bool`
+32	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `bool`
+33	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `bool`
+33	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `bool`
+34	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `bool`
+34	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `bool`
+35	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `bool`
+35	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `bool`
+36	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `bool`
+36	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `bool`
+42	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int[1]`
+43	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int[1]`
+44	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int[1]`
+44	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int[1]`
+45	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int[1]`
+45	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int[1]`
+46	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int[1]`
+46	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int[1]`
+47	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `int[1]`
+47	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `int[1]`
+53	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct P`
+54	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct P`
+55	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct P`
+56	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct P`
+57	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct P`
+57	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct P`
+58	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct P`
+58	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct P`
+59	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct P`
+59	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct P`
+60	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct P`
+60	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct P`
+61	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct P`
+61	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct P`
+62	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct P`
+62	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct P`
+63	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct P`
+63	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct P`
+64	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct P`
+64	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct P`
+71	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+71	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+72	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+72	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+73	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+73	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+74	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+74	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+75	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+75	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+76	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+76	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+77	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+77	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+78	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+78	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+79	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+79	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+80	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+80	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+81	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+81	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+82	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+82	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+83	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+83	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+84	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+84	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+85	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+85	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+86	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+86	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+87	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+87	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+88	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+88	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+89	not.wellformed	internal	t.c	14	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct S`
+89	postcondition.violated	internal	t.c	14	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct S`
+94	not.wellformed	internal	t.c	20	12	internal check: well-formedness of the contract of `get`
+95	not.wellformed	internal	t.c	20	12	internal check: well-formedness of the contract of `get`
+96	not.wellformed	internal	t.c	21	5	internal check: well-formedness of the contract of `get`
+97	not.wellformed	internal	t.c	20	12	internal check: well-formedness of the contract of `get`
+97	postcondition.violated	internal	t.c	20	12	internal check: Silicon's own check of the postcondition of `get`
+98	not.wellformed	internal	t.c	22	5	internal check: well-formedness of the contract of `get`
+98	postcondition.violated	internal	t.c	22	5	internal check: Silicon's own check of the postcondition of `get`
+103	assert.failed	null-dereference	t.c	24	10	dereferences `p`, which may be null
+104	assert.failed	permission	t.c	24	10	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+105	assert.failed	uninitialized	t.c	24	10	`*p` may be read here before it is given a value
+107	assert.failed	permission	t.c	24	3	returns without the permission to read `*p`, which it borrowed	t.c:22:this is the postcondition
+108	assert.failed	internal	t.c	24	3	internal check: WF of a pointer parameter
+109	assert.failed	internal	t.c	24	3	internal check: a pointer parameter points into its block
+110	assert.failed	permission	t.c	24	3	returns without the permission to read `*p`, which it borrowed	t.c:22:this is the postcondition
+111	assert.failed	permission	t.c	24	3	returns without the permission to read `*p`, which it borrowed	t.c:22:this is the postcondition
+112	assert.failed	permission	t.c	24	3	returns without the permission to read `*p`, which it borrowed	t.c:22:this is the postcondition
+113	assert.failed	permission	t.c	24	3	returns without the permission to read `*p`, which it borrowed	t.c:22:this is the postcondition
+114	assert.failed	permission	t.c	24	3	returns without the permission to read `*p`, which it borrowed	t.c:22:this is the postcondition
+115	assert.failed	postcondition	t.c	24	3	the postcondition of `get` may not hold	t.c:22:this is the postcondition
+117	assert.failed	missing-return	t.c	25	1	control may reach the end of `get` without returning a value
+123	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of `use`
+124	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of `use`
+125	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of `use`
+126	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of `use`
+127	not.wellformed	internal	t.c	28	5	internal check: well-formedness of the contract of `use`
+128	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of `use`
+128	postcondition.violated	internal	t.c	27	12	internal check: Silicon's own check of the postcondition of `use`
+129	not.wellformed	internal	t.c	29	5	internal check: well-formedness of the contract of `use`
+129	postcondition.violated	internal	t.c	29	5	internal check: Silicon's own check of the postcondition of `use`
+149	call.precondition	internal	t.c	27	12	internal check: Silicon's own check of the allocation of `s`
+151	assert.failed	internal	t.c	27	12	internal check: the entry copy of `s` is writable
+155	assert.failed	internal	t.c	27	12	internal check: the entry copy of `s` is writable
+159	assert.failed	internal	t.c	27	12	internal check: the entry copy of `s` is writable
+163	assert.failed	internal	t.c	27	12	internal check: the entry copy of `s` is writable
+167	assert.failed	internal	t.c	27	12	internal check: the entry copy of `s` is writable
+171	assert.failed	internal	t.c	27	12	internal check: the entry copy of `s` is writable
+177	assert.failed[insufficient.permission]	internal	t.c	27	12	internal check: the values of the elements of `s.b` of the `const` object `s` are held whole where its initialization ends
+178	assert.failed[insufficient.permission]	internal	t.c	27	12	internal check: the flags of the elements of `s.b` of the `const` object `s` are held whole where its initialization ends
+179	assert.failed[insufficient.permission]	internal	t.c	27	12	internal check: the values of the elements of `s.m` of the `const` object `s` are held whole where its initialization ends
+180	assert.failed[insufficient.permission]	internal	t.c	27	12	internal check: the flags of the elements of `s.m` of the `const` object `s` are held whole where its initialization ends
+181	assert.failed[insufficient.permission]	internal	t.c	27	12	internal check: the values of the elements of `s.v` of the `const` object `s` are held whole where its initialization ends
+182	assert.failed[insufficient.permission]	internal	t.c	27	12	internal check: the flags of the elements of `s.v` of the `const` object `s` are held whole where its initialization ends
+183	assert.failed[insufficient.permission]	internal	t.c	27	12	internal check: the values of the elements of `s.v` of the `const` object `s` are held whole where its initialization ends
+184	assert.failed[insufficient.permission]	internal	t.c	27	12	internal check: the flags of the elements of `s.v` of the `const` object `s` are held whole where its initialization ends
+185	call.precondition	internal	t.c	27	12	internal check: Silicon's own check of where the initialization of `s.b` of the `const` object `s` ends
+186	call.precondition	internal	t.c	27	12	internal check: Silicon's own check of where the initialization of `s.m` of the `const` object `s` ends
+187	call.precondition	internal	t.c	27	12	internal check: Silicon's own check of where the initialization of `s.v` of the `const` object `s` ends
+188	assert.failed	out-of-bounds	t.c	31	22	forms `&s.m[1][0]`, whose first index may be outside `s.m`
+189	assert.failed	out-of-bounds	t.c	31	22	forms `&s.m[1][0]` beyond one past the end of `s.m[1]`
+190	assert.failed	permission	t.c	31	14	calls `get`, which needs to read `s.m[1][0]`, without the permission to read it
+191	assert.failed	permission	t.c	31	14	calls `get`, which needs to read `s.m[1][0]`, without the permission to read it
+192	assert.failed	permission	t.c	31	14	calls `get`, which needs to read `s.m[1][0]`, without the permission to read it
+193	assert.failed	permission	t.c	31	14	calls `get`, which needs to read `s.m[1][0]`, without the permission to read it
+194	assert.failed	permission	t.c	31	14	calls `get`, which needs to read `s.m[1][0]`, without the permission to read it
+195	assert.failed	uninitialized	t.c	31	14	passes `&s.m[1][0]` to `get`, whose parameter `p` needs `*p` to have a value; it may not have one here
+196	assert.failed	permission	t.c	31	14	calls `get`, which needs to read `s.m[1][0]`, without the permission to read it
+197	assert.failed	permission	t.c	31	14	calls `get`, which needs to read `s.m[1][0]`, without the permission to read it
+198	assert.failed	permission	t.c	31	14	calls `get`, which needs to read `s.m[1][0]`, without the permission to read it
+199	assert.failed	permission	t.c	31	14	calls `get`, which needs to read `s.m[1][0]`, without the permission to read it
+200	assert.failed	permission	t.c	31	14	calls `get`, which needs to read `s.m[1][0]`, without the permission to read it
+201	assert.failed	permission	t.c	31	14	calls `get`, which needs to read `s.m[1][0]`, without the permission to read it
+202	assert.failed	permission	t.c	31	14	calls `get`, which needs to read `s.m[1][0]`, without the permission to read it
+203	call.precondition	internal	t.c	31	14	internal check: Silicon's own check of the precondition of `get`
+205	assert.failed	out-of-bounds	t.c	32	22	forms `&s.v[0]`, whose index may be outside `s.v`
+206	assert.failed	permission	t.c	32	14	calls `get`, which needs to read `s.v[0].y`, without the permission to read it
+207	assert.failed	permission	t.c	32	14	calls `get`, which needs to read `s.v[0].y`, without the permission to read it
+208	assert.failed	permission	t.c	32	14	calls `get`, which needs to read `s.v[0].y`, without the permission to read it
+209	assert.failed	permission	t.c	32	14	calls `get`, which needs to read `s.v[0].y`, without the permission to read it
+210	assert.failed	permission	t.c	32	14	calls `get`, which needs to read `s.v[0].y`, without the permission to read it
+211	assert.failed	uninitialized	t.c	32	14	passes `&s.v[0].y` to `get`, whose parameter `p` needs `*p` to have a value; it may not have one here
+212	assert.failed	permission	t.c	32	14	calls `get`, which needs to read `s.v[0].y`, without the permission to read it
+213	assert.failed	permission	t.c	32	14	calls `get`, which needs to read `s.v[0].y`, without the permission to read it
+214	assert.failed	permission	t.c	32	14	calls `get`, which needs to read `s.v[0].y`, without the permission to read it
+215	assert.failed	permission	t.c	32	14	calls `get`, which needs to read `s.v[0].y`, without the permission to read it
+216	assert.failed	permission	t.c	32	14	calls `get`, which needs to read `s.v[0].y`, without the permission to read it
+217	assert.failed	permission	t.c	32	14	calls `get`, which needs to read `s.v[0].y`, without the permission to read it
+218	assert.failed	permission	t.c	32	14	calls `get`, which needs to read `s.v[0].y`, without the permission to read it
+219	call.precondition	internal	t.c	32	14	internal check: Silicon's own check of the precondition of `get`
+221	assert.failed	out-of-bounds	t.c	33	21	reads `s.b[0]`, whose index may be outside `s.b`
+222	assert.failed	permission	t.c	33	21	reads `s.b[0]` without owning it: a callee may have kept its object
+223	assert.failed	uninitialized	t.c	33	21	`s.b[0]` may be read here before it is given a value
+224	assert.failed	out-of-bounds	t.c	33	32	reads `s.b[1]`, whose index may be outside `s.b`
+225	assert.failed	permission	t.c	33	32	reads `s.b[1]` without owning it: a callee may have kept its object
+226	assert.failed	uninitialized	t.c	33	32	`s.b[1]` may be read here before it is given a value
+227	assert.failed	out-of-bounds	t.c	33	50	reads `s.m[1][0]`, whose first index may be outside `s.m`
+228	assert.failed	out-of-bounds	t.c	33	50	reads `s.m[1][0]`, whose second index may be outside `s.m[1]`
+229	assert.failed	permission	t.c	33	50	reads `s.m[1][0]` without owning it: a callee may have kept its object
+230	assert.failed	uninitialized	t.c	33	50	`s.m[1][0]` may be read here before it is given a value
+231	assert.failed	out-of-bounds	t.c	33	68	reads `s.v[0]`, whose index may be outside `s.v`
+232	assert.failed	permission	t.c	33	68	reads `s.v[0].y` without owning it: the object it points to may have ended
+233	assert.failed	uninitialized	t.c	33	68	`s.v[0].y` may be read here before it is given a value
+234	assert.failed	check	t.c	33	71	this `check` may not hold
+235	assert.failed	out-of-bounds	t.c	34	21	reads `s.m[1][0]`, whose first index may be outside `s.m`
+236	assert.failed	out-of-bounds	t.c	34	21	reads `s.m[1][0]`, whose second index may be outside `s.m[1]`
+237	assert.failed	permission	t.c	34	21	reads `s.m[1][0]` without owning it: a callee may have kept its object
+238	assert.failed	uninitialized	t.c	34	21	`s.m[1][0]` may be read here before it is given a value
+239	assert.failed	overflow	t.c	34	13	signed `int` subtraction may overflow
+240	assert.failed	out-of-bounds	t.c	34	39	reads `s.v[0]`, whose index may be outside `s.v`
+241	assert.failed	permission	t.c	34	39	reads `s.v[0].y` without owning it: the object it points to may have ended
+242	assert.failed	uninitialized	t.c	34	39	`s.v[0].y` may be read here before it is given a value
+243	assert.failed	overflow	t.c	34	31	signed `int` subtraction may overflow
+244	assert.failed	overflow	t.c	34	26	signed `int` addition may overflow
+247	assert.failed[insufficient.permission]	lifetime	t.c	34	3	the address of an element of `s.b` may still be in use when its lifetime ends
+248	assert.failed[insufficient.permission]	lifetime	t.c	34	3	the address of an element of `s.b` may still be in use when its lifetime ends
+249	assert.failed	internal	t.c	34	3	internal check: the elements of `s.b` are held at the const share where its lifetime ends
+251	assert.failed[insufficient.permission]	lifetime	t.c	34	3	the address of an element of `s.m` may still be in use when its lifetime ends
+252	assert.failed[insufficient.permission]	lifetime	t.c	34	3	the address of an element of `s.m` may still be in use when its lifetime ends
+253	assert.failed	internal	t.c	34	3	internal check: the elements of `s.m` are held at the const share where its lifetime ends
+255	assert.failed[insufficient.permission]	lifetime	t.c	34	3	the address of an element of `s.v` may still be in use when its lifetime ends
+256	assert.failed[insufficient.permission]	lifetime	t.c	34	3	the address of an element of `s.v` may still be in use when its lifetime ends
+257	assert.failed[insufficient.permission]	lifetime	t.c	34	3	the address of an element of `s.v` may still be in use when its lifetime ends
+258	assert.failed[insufficient.permission]	lifetime	t.c	34	3	the address of an element of `s.v` may still be in use when its lifetime ends
+259	assert.failed	internal	t.c	34	3	internal check: the elements of `s.v` are held at the const share where its lifetime ends
+260	assert.failed	internal	t.c	34	3	internal check: the elements of `s.v` are held at the const share where its lifetime ends
+261	assert.failed	lifetime	t.c	34	3	the address of `s` may still be in use when its lifetime ends
+271	assert.failed	postcondition	t.c	34	3	the postcondition of `use` may not hold	t.c:29:this is the postcondition
+273	assert.failed	missing-return	t.c	35	1	control may reach the end of `use` without returning a value
+279	not.wellformed	internal	t.c	37	5	internal check: well-formedness of the contract of `main`
+279	postcondition.violated	internal	t.c	37	5	internal check: Silicon's own check of the postcondition of `main`
+296	call.precondition	internal	t.c	39	12	internal check: Silicon's own check of the allocation of `s`
+297	assert.failed	out-of-bounds	t.c	39	18	writes `s.b[0]`, whose index may be outside `s.b`
+299	assert.failed	permission	t.c	39	18	writes `s.b[0]` without owning it: a callee may have kept its object
+302	assert.failed	out-of-bounds	t.c	39	24	writes `s.b[1]`, whose index may be outside `s.b`
+304	assert.failed	permission	t.c	39	24	writes `s.b[1]` without owning it: a callee may have kept its object
+307	assert.failed	out-of-bounds	t.c	39	34	writes `s.m[0][0]`, whose first index may be outside `s.m`
+308	assert.failed	out-of-bounds	t.c	39	34	writes `s.m[0][0]`, whose second index may be outside `s.m[0]`
+310	assert.failed	permission	t.c	39	34	writes `s.m[0][0]` without owning it: a callee may have kept its object
+313	assert.failed	out-of-bounds	t.c	39	39	writes `s.m[1][0]`, whose first index may be outside `s.m`
+314	assert.failed	out-of-bounds	t.c	39	39	writes `s.m[1][0]`, whose second index may be outside `s.m[1]`
+316	assert.failed	permission	t.c	39	39	writes `s.m[1][0]` without owning it: a callee may have kept its object
+319	assert.failed	out-of-bounds	t.c	39	46	writes `s.v[0]`, whose index may be outside `s.v`
+321	assert.failed	permission	t.c	39	46	writes `s.v[0].x` without owning it: the object it points to may have ended
+324	assert.failed	out-of-bounds	t.c	39	49	writes `s.v[0]`, whose index may be outside `s.v`
+326	assert.failed	permission	t.c	39	49	writes `s.v[0].y` without owning it: the object it points to may have ended
+329	assert.failed	out-of-bounds	t.c	40	14	reads `s.b[0]`, whose index may be outside `s.b`
+330	assert.failed	permission	t.c	40	14	reads `s.b[0]` without owning it: a callee may have kept its object
+331	assert.failed	uninitialized	t.c	40	14	`s.b[0]` may be read here before it is given a value
+332	assert.failed	out-of-bounds	t.c	40	14	reads `s.b[1]`, whose index may be outside `s.b`
+333	assert.failed	permission	t.c	40	14	reads `s.b[1]` without owning it: a callee may have kept its object
+334	assert.failed	uninitialized	t.c	40	14	`s.b[1]` may be read here before it is given a value
+335	assert.failed	out-of-bounds	t.c	40	14	reads `s.m[0][0]`, whose first index may be outside `s.m`
+336	assert.failed	out-of-bounds	t.c	40	14	reads `s.m[0][0]`, whose second index may be outside `s.m[0]`
+337	assert.failed	permission	t.c	40	14	reads `s.m[0][0]` without owning it: a callee may have kept its object
+338	assert.failed	uninitialized	t.c	40	14	`s.m[0][0]` may be read here before it is given a value
+339	assert.failed	out-of-bounds	t.c	40	14	reads `s.m[1][0]`, whose first index may be outside `s.m`
+340	assert.failed	out-of-bounds	t.c	40	14	reads `s.m[1][0]`, whose second index may be outside `s.m[1]`
+341	assert.failed	permission	t.c	40	14	reads `s.m[1][0]` without owning it: a callee may have kept its object
+342	assert.failed	uninitialized	t.c	40	14	`s.m[1][0]` may be read here before it is given a value
+343	assert.failed	out-of-bounds	t.c	40	14	reads `s.v[0]`, whose index may be outside `s.v`
+344	assert.failed	permission	t.c	40	14	reads `s.v[0].x` without owning it: the object it points to may have ended
+345	assert.failed	uninitialized	t.c	40	14	`s.v[0].x` may be read here before it is given a value
+346	assert.failed	out-of-bounds	t.c	40	14	reads `s.v[0]`, whose index may be outside `s.v`
+347	assert.failed	permission	t.c	40	14	reads `s.v[0].y` without owning it: the object it points to may have ended
+348	assert.failed	uninitialized	t.c	40	14	`s.v[0].y` may be read here before it is given a value
+349	assert.failed	precondition	t.c	40	13	the precondition of `use` may not hold	t.c:28:this is the requirement of `use`
+350	call.precondition	internal	t.c	40	13	internal check: Silicon's own check of the precondition of `use`
+353	assert.failed[insufficient.permission]	lifetime	t.c	40	3	the address of an element of `s.b` may still be in use when its lifetime ends
+354	assert.failed[insufficient.permission]	lifetime	t.c	40	3	the address of an element of `s.b` may still be in use when its lifetime ends
+356	assert.failed[insufficient.permission]	lifetime	t.c	40	3	the address of an element of `s.m` may still be in use when its lifetime ends
+357	assert.failed[insufficient.permission]	lifetime	t.c	40	3	the address of an element of `s.m` may still be in use when its lifetime ends
+359	assert.failed[insufficient.permission]	lifetime	t.c	40	3	the address of an element of `s.v` may still be in use when its lifetime ends
+360	assert.failed[insufficient.permission]	lifetime	t.c	40	3	the address of an element of `s.v` may still be in use when its lifetime ends
+361	assert.failed[insufficient.permission]	lifetime	t.c	40	3	the address of an element of `s.v` may still be in use when its lifetime ends
+362	assert.failed[insufficient.permission]	lifetime	t.c	40	3	the address of an element of `s.v` may still be in use when its lifetime ends
+363	assert.failed	lifetime	t.c	40	3	the address of `s` may still be in use when its lifetime ends
+375	assert.failed[insufficient.permission]	lifetime	t.c	41	1	the address of an element of `s.b` may still be in use when its lifetime ends
+376	assert.failed[insufficient.permission]	lifetime	t.c	41	1	the address of an element of `s.b` may still be in use when its lifetime ends
+378	assert.failed[insufficient.permission]	lifetime	t.c	41	1	the address of an element of `s.m` may still be in use when its lifetime ends
+379	assert.failed[insufficient.permission]	lifetime	t.c	41	1	the address of an element of `s.m` may still be in use when its lifetime ends
+381	assert.failed[insufficient.permission]	lifetime	t.c	41	1	the address of an element of `s.v` may still be in use when its lifetime ends
+382	assert.failed[insufficient.permission]	lifetime	t.c	41	1	the address of an element of `s.v` may still be in use when its lifetime ends
+383	assert.failed[insufficient.permission]	lifetime	t.c	41	1	the address of an element of `s.v` may still be in use when its lifetime ends
+384	assert.failed[insufficient.permission]	lifetime	t.c	41	1	the address of an element of `s.v` may still be in use when its lifetime ends
+385	assert.failed	lifetime	t.c	41	1	the address of `s` may still be in use when its lifetime ends
+395	assert.failed	missing-return	t.c	41	1	control may reach the end of `main` without returning a value
+401	not.wellformed	internal	t.c	20	12	internal check: well-formedness of the contract of `get (well-formedness)`
+402	not.wellformed	internal	t.c	20	12	internal check: well-formedness of the contract of `get (well-formedness)`
+403	not.wellformed	internal	t.c	20	12	internal check: well-formedness of the contract of `get (well-formedness)`
+404	not.wellformed	internal	t.c	20	12	internal check: well-formedness of the contract of `get (well-formedness)`
+412	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of `use (well-formedness)`
+413	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of `use (well-formedness)`
+414	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of `use (well-formedness)`
+415	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of `use (well-formedness)`
+416	not.wellformed	internal	t.c	27	12	internal check: well-formedness of the contract of `use (well-formedness)`
+419	assert.failed	out-of-bounds	t.c	28	26	reads `s.b[0]`, whose index may be outside the array
+420	assert.failed	out-of-bounds	t.c	28	37	reads `s.b[1]`, whose index may be outside the array

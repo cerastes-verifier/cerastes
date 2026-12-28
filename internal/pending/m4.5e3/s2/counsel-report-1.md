@@ -1,0 +1,17 @@
+**Proceed after the changes** (one number in two texts; no rerun of a verifier). 4 questions answered, 0 sent back.
+
+1. **No soundness content (tests only). Settled: accept, and no gap note is needed.** The new Viper still has what 668 is about: `t__6 := perm(lvloc(..t__3..)) - (.. LIT_1 .. ? write/2 : none)` (`mutator-78/a/fin2.vpr:505`), and the six probe outputs in `a/probes/*.out` show the three results for both texts. The twin's `4 <= n` includes `n == 4`, so the pair stays matched.
+   Must-fails that hold a lend of a part, each a `check` error with the literal's group held and the subtraction in its Viper (base tree, c++20), all in `tests/memory/negative/`:
+   - `heldgroup_lend_rows_strcpy_wrong.c`, `.._rows_strcpy_second_wrong.c`: `strcpy(m[0] / m[1], "abc")` into one row of `n >= 2` rows, the same false third byte; the other rows stay as a rest of symbolic length.
+   - `heldgroup_lend_offset_range_lit_wrong.c` (`fill(p + 1, n - 1)`), `heldgroup_lend_element_cell_lit_wrong.c` (`set(p + 1)`): a flat range, a part lent.
+   `heldgroup_lend_strcpy_into_range_param_over.c` (`3 <= n`) fails at the call, so it says nothing about the state after it. Only the exact combination (strcpy, one flat `char` range, a rest, a false claim afterwards) has no must-fail now; its parts are all held. Alternative, a line in m4.8.md: harmless, but it would list a gap that the rows tests nearly close.
+2. **Settled: yes.** The diff has no changed `expect:`, `mode:`, `timeout:` or `run-contracts:` line in an existing file; line 16 is still the check. The new file's `expect:` lines are those of atoms.cpp. All 16 functions of the old atoms.cpp are in the two halves, text unchanged.
+3. **One number is not backed by the disk.**
+   - *Should fix, before the commit:* "12 of 224 runs" (commit.msg, and line 6 of the heldgroup test). The one saved series of the old text, `a/seeds-orig.txt`, has 200 runs (seeds 24 to 223), 12 over 3 s, max 20.2. Seeds 0 to 23 are in no saved file I found. Write "12 of 200" in both places, or have the mutator show the other 24. "1 of 448, 6.7 s" is right (`var/n4.seeds` 0 of 160, `n4-more.seeds` 1 of 288).
+   - *Note:* "the state keeps a rest .., and z3's search .. had a long tail" reads as a cause; the report calls it the mutator's reading, and only the effect of bounding `n` is measured. Add "probably" in the message and the header.
+   - *Note:* the header's last sentence can name the must-fail too: "and in heldgroup_lend_rows_strcpy_wrong.c".
+   The clang4 counts and times match loop.log, loop2.log and atoms.log (new 15 of 15, 28 to 32 s; the old file: see 5).
+4. **Settled: yes, tests only.** The tree also holds uncommitted changes under `src/` and `scripts/`, so commit by explicit path; `atoms_ranges.cpp` is only `add -N`, so `git add` it. With the later commits close **two** places in m4.8.md, 476-477 and 584 (the brief names only the first), and m4.5e3.md:7.
+5. *Should fix (message):* "the old file, run beside them, passed 4 of 5" can be read as five runs beside the load. It was 3 of 3 without our load and 1 of 2 beside it. Say that.
+
+**Checked:** the diff, both test files, the twin, the probes' outputs, the seed files, the three clang4 logs, hg.log (12 passed), record 0075 item 9 (668). **From the brief or report, unverified:** the other local runs (178 passed; self-test classes), workstation times of atoms, p1's mapping to `internal`. After the header edit run only `run_tests.py --check-headers`. **Needs:** the 24 missing seed runs, only if you keep 224.

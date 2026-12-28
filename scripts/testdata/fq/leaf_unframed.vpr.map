@@ -1,0 +1,35 @@
+30	not.wellformed	internal	leaf_unframed.c	15	5	internal check: well-formedness of the contract of `unowned_second`
+31	not.wellformed	internal	leaf_unframed.c	15	5	internal check: well-formedness of the contract of `unowned_second`
+32	not.wellformed	internal	leaf_unframed.c	16	5	internal check: well-formedness of the contract of `unowned_second`
+33	not.wellformed	internal	leaf_unframed.c	16	5	internal check: well-formedness of the contract of `unowned_second`
+34	not.wellformed	internal	leaf_unframed.c	16	5	internal check: well-formedness of the contract of `unowned_second`
+35	not.wellformed	internal	leaf_unframed.c	16	5	internal check: well-formedness of the contract of `unowned_second`
+36	not.wellformed	internal	leaf_unframed.c	16	5	internal check: well-formedness of the contract of `unowned_second`
+37	not.wellformed	internal	leaf_unframed.c	16	5	internal check: well-formedness of the contract of `unowned_second`
+38	not.wellformed	internal	leaf_unframed.c	16	5	internal check: well-formedness of the contract of `unowned_second`
+39	not.wellformed	internal	leaf_unframed.c	16	5	internal check: well-formedness of the contract of `unowned_second`
+40	not.wellformed	internal	leaf_unframed.c	16	5	internal check: well-formedness of the contract of `unowned_second`
+41	not.wellformed	internal	leaf_unframed.c	16	5	internal check: well-formedness of the contract of `unowned_second`
+42	not.wellformed	internal	leaf_unframed.c	16	5	internal check: well-formedness of the contract of `unowned_second`
+43	not.wellformed	internal	leaf_unframed.c	16	5	internal check: well-formedness of the contract of `unowned_second`
+44	not.wellformed	internal	leaf_unframed.c	15	5	internal check: well-formedness of the contract of `unowned_second`
+44	postcondition.violated	internal	leaf_unframed.c	15	5	internal check: Silicon's own check of the postcondition of `unowned_second`
+45	not.wellformed	internal	leaf_unframed.c	17	5	internal check: well-formedness of the contract of `unowned_second`
+45	postcondition.violated	internal	leaf_unframed.c	17	5	internal check: Silicon's own check of the postcondition of `unowned_second`
+50	assert.failed	lifetime	leaf_unframed.c	19	9	uses `p` after the object it points to may have ended
+52	assert.failed	permission	leaf_unframed.c	20	3	returns without the permission to read `p->x`, which it borrowed	leaf_unframed.c:17:this is the postcondition
+53	assert.failed	internal	leaf_unframed.c	20	3	internal check: WF of a pointer parameter
+54	assert.failed	internal	leaf_unframed.c	20	3	internal check: a pointer parameter points into its block
+55	assert.failed	permission	leaf_unframed.c	20	3	returns without the permission to read `p->x`, which it borrowed	leaf_unframed.c:17:this is the postcondition
+56	assert.failed	permission	leaf_unframed.c	20	3	returns without the permission to read `p->x`, which it borrowed	leaf_unframed.c:17:this is the postcondition
+57	assert.failed	permission	leaf_unframed.c	20	3	returns without the permission to read `p->x`, which it borrowed	leaf_unframed.c:17:this is the postcondition
+58	assert.failed	permission	leaf_unframed.c	20	3	returns without the permission to read `p->x`, which it borrowed	leaf_unframed.c:17:this is the postcondition
+59	assert.failed	permission	leaf_unframed.c	20	3	returns without the permission to read `p->x`, which it borrowed	leaf_unframed.c:17:this is the postcondition
+60	assert.failed	postcondition	leaf_unframed.c	20	3	the postcondition of `unowned_second` may not hold	leaf_unframed.c:17:this is the postcondition
+62	assert.failed	missing-return	leaf_unframed.c	21	1	control may reach the end of `unowned_second` without returning a value
+74	not.wellformed	internal	leaf_unframed.c	15	5	internal check: well-formedness of the contract of `unowned_second (well-formedness)`
+75	not.wellformed	internal	leaf_unframed.c	15	5	internal check: well-formedness of the contract of `unowned_second (well-formedness)`
+76	not.wellformed	internal	leaf_unframed.c	15	5	internal check: well-formedness of the contract of `unowned_second (well-formedness)`
+77	not.wellformed	internal	leaf_unframed.c	15	5	internal check: well-formedness of the contract of `unowned_second (well-formedness)`
+80	assert.failed	permission	leaf_unframed.c	16	62	in `both_pos`: the contract of `unowned_second` reads `p[i].x` without owning it	leaf_unframed.c:12:this is the operation in `both_pos`
+81	assert.failed	permission	leaf_unframed.c	16	62	in `both_pos`: the contract of `unowned_second` reads `p[i].y` without owning it	leaf_unframed.c:12:this is the operation in `both_pos`

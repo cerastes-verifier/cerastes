@@ -1,0 +1,5 @@
+Silicon 1.1-SNAPSHOT (6b540aa4@(detached))
+Silicon found 2 errors in 14.93s:
+  [0] Assert might fail. Assertion perm(loc(member(loc(block_of(v_a0__1), 3), 0), 0).v_int) == write / 2 might not hold. (p.vpr@123.12--123.81)
+
+  [1] Assert might fail. Assertion perm(loc(member(loc(block_of(v_a0__1), 3), 0), 0).v_int) == write / 2 might not hold. (p.vpr@189.10--189.79)

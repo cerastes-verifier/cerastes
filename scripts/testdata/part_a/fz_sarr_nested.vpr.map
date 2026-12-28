@@ -1,0 +1,150 @@
+30	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+31	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+31	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct E`
+32	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+32	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct E`
+33	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+33	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct E`
+34	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+34	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct E`
+35	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+35	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct E`
+36	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+36	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct E`
+37	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+37	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct E`
+38	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+38	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct E`
+39	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+39	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct E`
+40	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+40	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct E`
+41	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+41	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct E`
+42	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the trusted contract of the allocation of an array of `struct E`
+42	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct E`
+46	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+47	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+48	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+49	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+50	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+51	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+52	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+52	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct E`
+53	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+53	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct E`
+54	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+54	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct E`
+55	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+55	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct E`
+56	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+56	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct E`
+57	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+57	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct E`
+58	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+58	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct E`
+59	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+59	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct E`
+60	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+60	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct E`
+61	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+61	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct E`
+62	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+62	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct E`
+63	not.wellformed	internal	t.c	29	18	internal check: well-formedness of the contract of the method that ends the initialization of a `const` array of `struct E`
+63	postcondition.violated	internal	t.c	29	18	internal check: Silicon's own check of the contract of the method that ends the initialization of a `const` array of `struct E`
+70	not.wellformed	internal	t.c	19	12	internal check: well-formedness of the contract of `get`
+71	not.wellformed	internal	t.c	19	12	internal check: well-formedness of the contract of `get`
+72	not.wellformed	internal	t.c	20	5	internal check: well-formedness of the contract of `get`
+73	not.wellformed	internal	t.c	19	12	internal check: well-formedness of the contract of `get`
+73	postcondition.violated	internal	t.c	19	12	internal check: Silicon's own check of the postcondition of `get`
+74	not.wellformed	internal	t.c	21	5	internal check: well-formedness of the contract of `get`
+74	postcondition.violated	internal	t.c	21	5	internal check: Silicon's own check of the postcondition of `get`
+79	assert.failed	null-dereference	t.c	23	10	dereferences `p`, which may be null
+80	assert.failed	permission	t.c	23	10	reads `*p` without owning it: the object it points to may have ended, or `p` may be one past the end of its object
+81	assert.failed	uninitialized	t.c	23	10	`*p` may be read here before it is given a value
+83	assert.failed	permission	t.c	23	3	returns without the permission to read `*p`, which it borrowed	t.c:21:this is the postcondition
+84	assert.failed	internal	t.c	23	3	internal check: WF of a pointer parameter
+85	assert.failed	internal	t.c	23	3	internal check: a pointer parameter points into its block
+86	assert.failed	permission	t.c	23	3	returns without the permission to read `*p`, which it borrowed	t.c:21:this is the postcondition
+87	assert.failed	permission	t.c	23	3	returns without the permission to read `*p`, which it borrowed	t.c:21:this is the postcondition
+88	assert.failed	permission	t.c	23	3	returns without the permission to read `*p`, which it borrowed	t.c:21:this is the postcondition
+89	assert.failed	permission	t.c	23	3	returns without the permission to read `*p`, which it borrowed	t.c:21:this is the postcondition
+90	assert.failed	permission	t.c	23	3	returns without the permission to read `*p`, which it borrowed	t.c:21:this is the postcondition
+91	assert.failed	postcondition	t.c	23	3	the postcondition of `get` may not hold	t.c:21:this is the postcondition
+93	assert.failed	missing-return	t.c	24	1	control may reach the end of `get` without returning a value
+99	not.wellformed	internal	t.c	26	12	internal check: well-formedness of the contract of `use`
+99	postcondition.violated	internal	t.c	26	12	internal check: Silicon's own check of the postcondition of `use`
+100	not.wellformed	internal	t.c	27	5	internal check: well-formedness of the contract of `use`
+100	postcondition.violated	internal	t.c	27	5	internal check: Silicon's own check of the postcondition of `use`
+112	call.precondition	internal	t.c	29	18	internal check: Silicon's own check of the allocation of `t`
+113	assert.failed	out-of-bounds	t.c	29	27	writes `t[0]`, whose index may be outside `t`
+115	assert.failed	permission	t.c	29	27	writes `t[0].a` without owning it: the object it points to may have ended
+118	assert.failed	out-of-bounds	t.c	29	31	writes `t[0]`, whose index may be outside `t`
+120	assert.failed	permission	t.c	29	31	writes `t[0].in.b` without owning it: the object it points to may have ended
+123	assert.failed	out-of-bounds	t.c	29	34	writes `t[0]`, whose index may be outside `t`
+125	assert.failed	permission	t.c	29	34	writes `t[0].in.c` without owning it: the object it points to may have ended
+128	assert.failed	out-of-bounds	t.c	29	40	writes `t[1]`, whose index may be outside `t`
+130	assert.failed	permission	t.c	29	40	writes `t[1].a` without owning it: the object it points to may have ended
+133	assert.failed	out-of-bounds	t.c	29	44	writes `t[1]`, whose index may be outside `t`
+135	assert.failed	permission	t.c	29	44	writes `t[1].in.b` without owning it: the object it points to may have ended
+138	assert.failed	out-of-bounds	t.c	29	47	writes `t[1]`, whose index may be outside `t`
+140	assert.failed	permission	t.c	29	47	writes `t[1].in.c` without owning it: the object it points to may have ended
+143	assert.failed[insufficient.permission]	internal	t.c	29	18	internal check: the values of the elements of the `const` object `t` are held whole where its initialization ends
+144	assert.failed[insufficient.permission]	internal	t.c	29	18	internal check: the flags of the elements of the `const` object `t` are held whole where its initialization ends
+145	assert.failed[insufficient.permission]	internal	t.c	29	18	internal check: the values of the elements of the `const` object `t` are held whole where its initialization ends
+146	assert.failed[insufficient.permission]	internal	t.c	29	18	internal check: the flags of the elements of the `const` object `t` are held whole where its initialization ends
+147	assert.failed[insufficient.permission]	internal	t.c	29	18	internal check: the values of the elements of the `const` object `t` are held whole where its initialization ends
+148	assert.failed[insufficient.permission]	internal	t.c	29	18	internal check: the flags of the elements of the `const` object `t` are held whole where its initialization ends
+149	call.precondition	internal	t.c	29	18	internal check: Silicon's own check of where the initialization of the `const` object `t` ends
+150	assert.failed	out-of-bounds	t.c	30	20	forms `&t[1]`, whose index may be outside `t`
+151	assert.failed	permission	t.c	30	14	calls `get`, which needs to read `t[1].in.c`, without the permission to read it
+152	assert.failed	permission	t.c	30	14	calls `get`, which needs to read `t[1].in.c`, without the permission to read it
+153	assert.failed	permission	t.c	30	14	calls `get`, which needs to read `t[1].in.c`, without the permission to read it
+154	assert.failed	permission	t.c	30	14	calls `get`, which needs to read `t[1].in.c`, without the permission to read it
+155	assert.failed	permission	t.c	30	14	calls `get`, which needs to read `t[1].in.c`, without the permission to read it
+156	assert.failed	uninitialized	t.c	30	14	passes `&t[1].in.c` to `get`, whose parameter `p` needs `*p` to have a value; it may not have one here
+157	assert.failed	permission	t.c	30	14	calls `get`, which needs to read `t[1].in.c`, without the permission to read it
+158	assert.failed	permission	t.c	30	14	calls `get`, which needs to read `t[1].in.c`, without the permission to read it
+159	assert.failed	permission	t.c	30	14	calls `get`, which needs to read `t[1].in.c`, without the permission to read it
+160	assert.failed	permission	t.c	30	14	calls `get`, which needs to read `t[1].in.c`, without the permission to read it
+161	assert.failed	permission	t.c	30	14	calls `get`, which needs to read `t[1].in.c`, without the permission to read it
+162	assert.failed	permission	t.c	30	14	calls `get`, which needs to read `t[1].in.c`, without the permission to read it
+163	assert.failed	permission	t.c	30	14	calls `get`, which needs to read `t[1].in.c`, without the permission to read it
+164	call.precondition	internal	t.c	30	14	internal check: Silicon's own check of the precondition of `get`
+166	assert.failed	out-of-bounds	t.c	31	32	reads `t[0]`, whose index may be outside `t`
+167	assert.failed	permission	t.c	31	32	reads `t[0].a` without owning it: the object it points to may have ended
+168	assert.failed	uninitialized	t.c	31	32	`t[0].a` may be read here before it is given a value
+169	assert.failed	check	t.c	31	40	this `check` may not hold
+171	assert.failed[insufficient.permission]	lifetime	t.c	32	3	the address of an element of `t` may still be in use when its lifetime ends
+172	assert.failed[insufficient.permission]	lifetime	t.c	32	3	the address of an element of `t` may still be in use when its lifetime ends
+173	assert.failed[insufficient.permission]	lifetime	t.c	32	3	the address of an element of `t` may still be in use when its lifetime ends
+174	assert.failed[insufficient.permission]	lifetime	t.c	32	3	the address of an element of `t` may still be in use when its lifetime ends
+175	assert.failed[insufficient.permission]	lifetime	t.c	32	3	the address of an element of `t` may still be in use when its lifetime ends
+176	assert.failed[insufficient.permission]	lifetime	t.c	32	3	the address of an element of `t` may still be in use when its lifetime ends
+177	assert.failed	internal	t.c	32	3	internal check: the elements of `t` are held at the const share where its lifetime ends
+178	assert.failed	internal	t.c	32	3	internal check: the elements of `t` are held at the const share where its lifetime ends
+179	assert.failed	internal	t.c	32	3	internal check: the elements of `t` are held at the const share where its lifetime ends
+180	assert.failed	lifetime	t.c	32	3	the address of `t` may still be in use when its lifetime ends
+188	assert.failed	postcondition	t.c	32	3	the postcondition of `use` may not hold	t.c:27:this is the postcondition
+190	assert.failed[insufficient.permission]	lifetime	t.c	33	1	the address of an element of `t` may still be in use when its lifetime ends
+191	assert.failed[insufficient.permission]	lifetime	t.c	33	1	the address of an element of `t` may still be in use when its lifetime ends
+192	assert.failed[insufficient.permission]	lifetime	t.c	33	1	the address of an element of `t` may still be in use when its lifetime ends
+193	assert.failed[insufficient.permission]	lifetime	t.c	33	1	the address of an element of `t` may still be in use when its lifetime ends
+194	assert.failed[insufficient.permission]	lifetime	t.c	33	1	the address of an element of `t` may still be in use when its lifetime ends
+195	assert.failed[insufficient.permission]	lifetime	t.c	33	1	the address of an element of `t` may still be in use when its lifetime ends
+196	assert.failed	internal	t.c	33	1	internal check: the elements of `t` are held at the const share where its lifetime ends
+197	assert.failed	internal	t.c	33	1	internal check: the elements of `t` are held at the const share where its lifetime ends
+198	assert.failed	internal	t.c	33	1	internal check: the elements of `t` are held at the const share where its lifetime ends
+199	assert.failed	lifetime	t.c	33	1	the address of `t` may still be in use when its lifetime ends
+207	assert.failed	missing-return	t.c	33	1	control may reach the end of `use` without returning a value
+213	not.wellformed	internal	t.c	35	5	internal check: well-formedness of the contract of `main`
+213	postcondition.violated	internal	t.c	35	5	internal check: Silicon's own check of the postcondition of `main`
+217	call.precondition	internal	t.c	37	13	internal check: Silicon's own check of the precondition of `use`
+218	assert.failed	overflow	t.c	37	16	signed `int` subtraction may overflow
+221	assert.failed	missing-return	t.c	38	1	control may reach the end of `main` without returning a value
+227	not.wellformed	internal	t.c	19	12	internal check: well-formedness of the contract of `get (well-formedness)`
+228	not.wellformed	internal	t.c	19	12	internal check: well-formedness of the contract of `get (well-formedness)`
+229	not.wellformed	internal	t.c	19	12	internal check: well-formedness of the contract of `get (well-formedness)`
+230	not.wellformed	internal	t.c	19	12	internal check: well-formedness of the contract of `get (well-formedness)`
+238	not.wellformed	internal	t.c	26	12	internal check: well-formedness of the contract of `use (well-formedness)`

@@ -1,0 +1,161 @@
+32	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+33	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+34	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+34	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+35	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+35	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+36	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+36	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+37	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+37	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+38	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+38	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+39	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+39	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+40	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+40	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+41	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+41	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+42	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+42	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+43	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+43	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+44	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+44	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+45	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+45	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+46	not.wellformed	internal	t.c	9	23	internal check: well-formedness of the trusted contract of program_start for `T`
+46	postcondition.violated	internal	t.c	9	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+51	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+52	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+53	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+54	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+55	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+56	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+57	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+58	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+59	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+60	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+61	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+62	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+63	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+64	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+65	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+66	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+67	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+68	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+69	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+70	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+71	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+72	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+73	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+74	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+75	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+76	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+77	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+78	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+79	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+80	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+81	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+82	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+83	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+84	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+85	not.wellformed	internal	t.c	12	5	internal check: well-formedness of the contract of `both`
+86	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+86	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+87	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+87	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+88	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+88	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+89	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+89	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+90	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+90	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+91	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+91	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+92	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+92	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+93	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+93	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+94	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+94	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+95	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+95	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+96	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+96	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+97	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+97	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+98	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+98	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+99	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both`
+99	postcondition.violated	internal	t.c	11	12	internal check: Silicon's own check of the postcondition of `both`
+100	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+100	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+101	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+101	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+102	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+102	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+103	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+103	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+104	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+104	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+105	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+105	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+106	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+106	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+107	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+107	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+108	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+108	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+109	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+109	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+110	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+110	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+111	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+111	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+112	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+112	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+113	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+113	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+114	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+114	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+115	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+115	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+116	not.wellformed	internal	t.c	13	5	internal check: well-formedness of the contract of `both`
+116	postcondition.violated	internal	t.c	13	5	internal check: Silicon's own check of the postcondition of `both`
+125	assert.failed	lifetime	t.c	15	9	uses `p` after the object it points to may have ended
+126	assert.failed	out-of-bounds	t.c	17	14	reads `T[1]`, whose index may be outside `T`
+127	assert.failed	permission	t.c	17	14	reads `T[1].x` without owning it: the object it points to may have ended
+128	assert.failed	uninitialized	t.c	17	14	`T[1].x` may be read here before it is given a value
+130	assert.failed[insufficient.permission]	permission	t.c	17	3	`both` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+131	assert.failed[insufficient.permission]	permission	t.c	17	3	`both` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+132	assert.failed[insufficient.permission]	permission	t.c	17	3	`both` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+133	assert.failed[insufficient.permission]	permission	t.c	17	3	`both` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+134	assert.failed	permission	t.c	17	3	`both` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+135	assert.failed[insufficient.permission]	permission	t.c	17	3	returns without the permission to read `p[0..n)` it borrowed	t.c:13:this is the postcondition
+136	assert.failed[insufficient.permission]	permission	t.c	17	3	returns without the permission to read `p[0..n)` it borrowed	t.c:13:this is the postcondition
+137	assert.failed[insufficient.permission]	permission	t.c	17	3	returns without the permission to read `p[0..n)` it borrowed	t.c:13:this is the postcondition
+138	assert.failed[insufficient.permission]	permission	t.c	17	3	returns without the permission to read `p[0..n)` it borrowed	t.c:13:this is the postcondition
+139	assert.failed	permission	t.c	17	3	returns without the permission to read `p[0..n)` it borrowed	t.c:13:this is the postcondition
+140	assert.failed	permission	t.c	17	3	returns without the permission to read `p[0..n)` it borrowed	t.c:13:this is the postcondition
+141	assert.failed	permission	t.c	17	3	returns without the permission to read `p[0..n)` it borrowed	t.c:13:this is the postcondition
+142	assert.failed	permission	t.c	17	3	returns without the permission to read `p[0..n)` it borrowed	t.c:13:this is the postcondition
+143	assert.failed	permission	t.c	17	3	returns without the permission to read `p[0..n)` it borrowed	t.c:13:this is the postcondition
+144	assert.failed	permission	t.c	17	3	returns without the permission to read `p[0..n)` it borrowed	t.c:13:this is the postcondition
+145	assert.failed	permission	t.c	17	3	returns without the permission to read `p[0..n)` it borrowed	t.c:13:this is the postcondition
+146	assert.failed	postcondition	t.c	17	3	the postcondition of `both` may not hold	t.c:13:this is the postcondition
+148	assert.failed	missing-return	t.c	18	1	control may reach the end of `both` without returning a value
+154	not.wellformed	internal	t.c	20	5	internal check: well-formedness of the contract of `main`
+154	postcondition.violated	internal	t.c	20	5	internal check: Silicon's own check of the postcondition of `main`
+158	call.precondition	internal	t.c	20	5	internal check: Silicon's own check of the call of program_start
+162	assert.failed	missing-return	t.c	23	1	control may reach the end of `main` without returning a value
+168	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both (well-formedness)`
+169	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both (well-formedness)`
+170	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both (well-formedness)`
+171	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both (well-formedness)`
+172	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both (well-formedness)`
+173	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both (well-formedness)`
+174	not.wellformed	internal	t.c	11	12	internal check: well-formedness of the contract of `both (well-formedness)`
+177	assert.failed	permission	t.c	13	64	the contract of `both` reads `T[1].x` without owning it

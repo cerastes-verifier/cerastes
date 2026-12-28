@@ -815,11 +815,22 @@ private:
         }
         return r;
     }
+    // Whether `type` is an array of one dimension of cells: `bool`, integers, characters, enumerations or pointers.
+    static bool row_of_cells(a_type_ptr type)
+    {
+        a_type_ptr t {type != nullptr ? skip_typerefs(type) : nullptr};
+        if (t == nullptr || t->kind != tk_array || t->variant.array.element_type == nullptr)
+        {
+            return false;
+        }
+        a_type_ptr e {skip_typerefs(t->variant.array.element_type)};
+        return e->kind == tk_integer || (e->kind == tk_pointer && !e->variant.pointer.is_reference);
+    }
     // A parameter that is a pointer to a row (decision 0064 item 13): the adjusted type of `T a[][M]`, `T a[N][M]` and `T (*a)[M]`, read as vtype reads a pointer (its
     // typedef chain, `volatile`, `_Atomic`, `restrict`) with the row array_vtype's.  The row's bound is part of the type and is checked as written by check_signature
     // (check_row_parameter_bounds).  A qualified row (`const int (*a)[3]`) is a fresh array of `const int` and array_vtype refuses a `const` array (S15); a row of
     // structures is read when written as an array declarator (a typedef'd row of structures is held closed, report 3), and the depth limit counts the pointer's own
-    // index step.
+    // index step.  (Record 0078 item 7: a `const` row of cells is read as its mutable row is.)
     VType row_pointer_vtype(a_type_ptr type, bool allow_restrict, a_type_qualifier_set extra_quals)
     {
         VType r;
@@ -867,7 +878,12 @@ private:
             r.name += " (" + why + ")";
             return r;
         }
-        const VType row {array_vtype(pointee, written_as_array_declarator(pointee), true, DepthSite::RowParam)};
+        // record 0078 item 7: the `const` of a row of cells is dropped, as a scalar pointee's is; a row of structures or of more dimensions keeps array_vtype's refusal
+        const bool const_row {(f_get_type_qualifiers(pointee, FALSE) & (TQ_CONST | TQ_VOLATILE | TQ_C11_ATOMIC)) ==
+                                  TQ_CONST &&
+                              row_of_cells(pointee)};
+        const VType row {
+            array_vtype(pointee, written_as_array_declarator(pointee), true, DepthSite::RowParam, const_row)};
         if (!row.ok)
         {
             r.diag = row.diag;
@@ -1010,16 +1026,150 @@ private:
         bool is_const {false}; // the array is a `const` object (or `constexpr`): the gate applies
         VType fail;            // the refusal (diag and name), when !ok
     };
-    // The one test of a `const` array at its three sites (record 0075 item 11, "Amended before C2's code" (a)): it is a local, a global or a `static` local array of
-    // one dimension whose element is a character or an integer (not `bool`, not an enumeration, not a structure or a pointer), written with an array declarator, with a
-    // bound and an initializer.  Every row is a positive identification and its own refusal; `volatile` and `_Atomic` stay array_vtype's first test.  `is_const` false: not
-    // a `const` object, the gate has nothing to say.  The bound's own rules (a variable length or zero-length array) are array_vtype's, read next.
+    // Record 0078 item 7: what a `const` array type is, by its shape alone (no element structure's leaves: const_element_struct_reason, on the VIR type).
+    // A positive identification: `cells`, one dimension of `bool`, integers, characters, enumerations or pointers (function pointers included), structures (not
+    // unions), or rows of such cells (two dimensions); `cube`, three or more dimensions; `other`, anything else.
+    enum class ConstShape
+    {
+        accepted,
+        cube,
+        other
+    };
+    static ConstShape const_array_shape(a_type_ptr type)
+    {
+        auto cell = [](a_type_ptr c)
+        {
+            return c->kind == tk_integer || (c->kind == tk_pointer && !c->variant.pointer.is_reference);
+        };
+        a_type_ptr t {type != nullptr ? skip_typerefs(type) : nullptr};
+        if (t == nullptr || t->kind != tk_array || t->variant.array.element_type == nullptr)
+        {
+            return ConstShape::other;
+        }
+        a_type_ptr et {skip_typerefs(t->variant.array.element_type)};
+        if (et->kind == tk_struct || et->kind == tk_class || cell(et))
+        {
+            return ConstShape::accepted;
+        }
+        if (et->kind != tk_array || et->variant.array.element_type == nullptr)
+        {
+            return ConstShape::other;
+        }
+        a_type_ptr rt {skip_typerefs(et->variant.array.element_type)};
+        if (rt->kind == tk_array)
+        {
+            return ConstShape::cube;
+        }
+        return cell(rt) ? ConstShape::accepted : ConstShape::other;
+    }
+    // Whether every element of the initializer `c` of an array of pointers, nested lists included, is a null pointer constant or the address of a variable (a table of
+    // string literals is M8: record 0078 item 7).  False for anything else, an initializer this cannot read included.
+    static bool pointer_cells_only(a_constant_ptr c, int depth = 0)
+    {
+        if (c == nullptr || depth > 8)
+        {
+            return false;
+        }
+        if (c->kind == ck_aggregate)
+        {
+            for (a_constant_ptr m {c->variant.aggregate.first_constant}; m != nullptr; m = m->next)
+            {
+                if (m->kind != ck_designator && !pointer_cells_only(m, depth + 1))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+        if (c->kind == ck_integer)
+        {
+            return true;
+        }
+        return c->kind == ck_address && c->variant.address.kind == abk_variable;
+    }
+    // Record 0078 item 7: whether the `const` array `v` is one this version builds, as far as the variable says it: its shape, no `volatile` or `_Atomic` level, the
+    // initializer of an array of pointers, and at static storage an initializer, or none in C at internal linkage (zeros).
+    bool const_array_accepted(a_variable_ptr v, ConstSite site)
+    {
+        if ((f_get_type_qualifiers(v->type, FALSE) & (TQ_VOLATILE | TQ_C11_ATOMIC)) != 0U ||
+            const_array_shape(v->type) != ConstShape::accepted)
+        {
+            return false;
+        }
+        a_type_ptr et {skip_typerefs(skip_typerefs(v->type)->variant.array.element_type)};
+        if (et->kind == tk_array)
+        {
+            et = skip_typerefs(et->variant.array.element_type);
+        }
+        const bool string_table {et->kind == tk_pointer && il_fn_depth(et) < 0 && v->init_kind == initk_static &&
+                                 !pointer_cells_only(v->initializer.constant)};
+        if (string_table)
+        {
+            return false;
+        }
+        if (site == ConstSite::Local)
+        {
+            return true;
+        }
+        if (v->init_kind == initk_none || v->init_kind == initk_zero)
+        {
+            return il_header.source_language == sl_C &&
+                   (site == ConstSite::StaticLocal || v->storage_class == sc_static);
+        }
+        if (v->init_kind == initk_function_local)
+        {
+            a_constant_ptr c {nullptr};
+            const bool read {const_static_initializer(v, il_header.source_language == sl_C, true, &c)};
+            return !read || et->kind != tk_pointer || il_fn_depth(et) >= 0 || pointer_cells_only(c);
+        }
+        return v->init_kind == initk_static || v->init_kind == initk_dynamic;
+    }
+
+    // One dimension of integers, characters (not `bool`, not an enumeration) or function pointers: the `const` arrays the base accepted.
+    static bool array_of_integers_or_functions(a_type_ptr t)
+    {
+        a_type_ptr et {skip_typerefs(t->variant.array.element_type)};
+        return (et->kind == tk_integer && !is_bool_type(et) && !et->variant.integer.enum_type) ||
+               il_fn_depth(t->variant.array.element_type) == 0;
+    }
+
+    // The one test of a `const` array at its three sites (record 0075 item 11, "Amended before C2's code" (a); widened by record 0078 item 7): const_array_accepted,
+    // every other `const` array with the refusal it had.  `is_const` false: not a `const` object, or one whose `const` only a deeper level names, which array_vtype
+    // refuses at that level.  The bound's own rules (a variable length or zero-length array) are array_vtype's, read next.
     ConstGate const_array_gate(a_variable_ptr v, ConstSite site)
     {
         ConstGate g;
         a_type_ptr t {skip_typerefs(v->type)};
         if (t == nullptr || t->kind != tk_array)
         {
+            return g;
+        }
+        g.is_const = is_const_array_any_depth(v);
+        if (!g.is_const)
+        {
+            return g;
+        }
+        if (const_array_accepted(v, site))
+        {
+            g.ok = true;
+            return g;
+        }
+        if (const_array_shape(v->type) == ConstShape::cube &&
+            (f_get_type_qualifiers(v->type, FALSE) & (TQ_VOLATILE | TQ_C11_ATOMIC)) == 0U)
+        {
+            g.fail.diag = Diag::unsupported_type;
+            g.fail.name = render_type(t) + " (a `const` array of three or more dimensions: M8, record 0078 item 7)";
+            return g;
+        }
+        // record 0078 item 7: what is missing is the initializer (an array of integers, characters or function pointers in one dimension keeps the text it had below)
+        if (site == ConstSite::Global && v->storage_class == sc_unspecified &&
+            (v->init_kind == initk_none || v->init_kind == initk_zero) &&
+            const_array_shape(v->type) == ConstShape::accepted && !array_of_integers_or_functions(t) &&
+            (f_get_type_qualifiers(v->type, FALSE) & (TQ_VOLATILE | TQ_C11_ATOMIC)) == 0U)
+        {
+            g.fail.diag = Diag::unsupported_type;
+            g.fail.name = render_type(t) + " (a `const` array with external linkage and no initializer: its values are "
+                                           "not known here; write an initializer, or `static`, record 0078 item 7)";
             return g;
         }
         const a_type_qualifier_set q {f_get_type_qualifiers(v->type, TRUE) |
@@ -1086,12 +1236,12 @@ private:
                     Diag::unsupported_declaration);
             }
         }
-        g.ok = true;
-        return g;
+        return no("a `const` array of a form this version does not build (M8, record 0078 item 7)");
     }
 
-    // `const_ok` (record 0075 item 11, Part C2): the caller is one of the three sites of a `const` array of integers or characters (a local, a global, a `static` local) and
-    // const_array_gate has said ok; every other caller leaves it false, and a `const` array reaching array_vtype there is refused with the text of its site.
+    // `const_ok` (record 0075 item 11, Part C2; record 0078 item 7): the caller is one of the three sites of a `const` array (a local, a global, a `static` local) and
+    // const_array_gate has said ok, or a type with no object behind it (array_type_reason), or a `const` row parameter (row_pointer_vtype); every other caller leaves
+    // it false, and a `const` array reaching array_vtype there is refused with the text of its site.
     VType array_vtype(a_type_ptr type, bool aggregate_elements = false, bool rows_ok = true,
                       DepthSite site = DepthSite::Local, bool const_ok = false)
     {
@@ -1176,7 +1326,7 @@ private:
                     return r;
                 }
             }
-            const VType row {array_vtype(elem, aggregate_elements, rows_ok, site)};
+            const VType row {array_vtype(elem, aggregate_elements, rows_ok, site, const_ok)};
             if (!row.ok)
             {
                 r.diag = row.diag;
@@ -1542,8 +1692,8 @@ private:
     // typedefs on the way must be declared in a verified file: a system header's array typedef has a bound this unit does not check as written.  Then item
     // 2's array rules, which array_vtype applies (a `const` or `volatile` element, a variable length or zero-length array, an array of arrays or of structures,
     // an element that is not a scalar).
-    // `size_operand`: the type is the operand of `sizeof` or `_Alignof` (the front end turns `sizeof K` in an array bound into the type operand): a one-dimensional array of `const` integers or
-    // characters is the size of the block `K` names (record 0075 item 11), its value the front end's; every other `const` array stays refused.
+    // A `const` array type of a shape const_array_shape accepts is read here (record 0078 item 7): there is no object behind the type, and each object of it is
+    // decided at its own declaration (const_array_gate, const_element_struct_reason).
     std::string array_type_reason(a_type_ptr type, bool size_operand = false)
     {
         std::string why {array_typedef_reason(type)};
@@ -1551,17 +1701,45 @@ private:
         {
             return why;
         }
-        bool const_ok {false};
-        if (size_operand)
-        {
-            a_type_ptr t {skip_typerefs(type)};
-            a_type_ptr et {t != nullptr && t->kind == tk_array && t->variant.array.element_type != nullptr
-                               ? skip_typerefs(t->variant.array.element_type)
-                               : nullptr};
-            const_ok = et != nullptr && et->kind == tk_integer && !is_bool_type(et) && !et->variant.integer.enum_type;
-        }
+        // record 0084 C3: a count with no written bound passes where the program's own initializer gave it, never a string of the compiler's (the operand of
+        // `sizeof` is left to the last gate)
+        const bool const_ok {
+            (f_get_type_qualifiers(type, FALSE) & (TQ_CONST | TQ_VOLATILE | TQ_C11_ATOMIC)) == TQ_CONST &&
+            const_array_shape(type) == ConstShape::accepted && (size_operand || unwritten_array(type) == nullptr)};
         const VType r {array_vtype(type, true, true, DepthSite::Local, const_ok)};
         return r.ok ? std::string() : r.name;
+    }
+
+    // Record 0084 C3 (i): whether the count of the array type `t`, which has no written bound, is that of an initializer of the program: `__typeof__` or `decltype`
+    // of a `const` array whose own initializer counts it (no function-name variable, no string of the compiler's, no other expression).
+    static bool counted_by_program(a_type_ptr t, int depth = 0)
+    {
+        for (int guard {0}; t != nullptr && t->kind == tk_typeref && guard < 64 && depth < 16;
+             ++guard, t = t->variant.typeref.type)
+        {
+            if (!is_typeref_kind(t, trk_is_typeof_with_expression) && !is_typeref_kind(t, trk_is_decltype))
+            {
+                continue;
+            }
+            an_expr_node_ptr x {decltype_arg(t)};
+            while (x != nullptr && x->kind == enk_operation &&
+                   (x->variant.operation.kind == eok_parens || x->variant.operation.kind == eok_lvalue_adjust))
+            {
+                x = x->variant.operation.operands;
+            }
+            if (x == nullptr || x->kind != enk_variable)
+            {
+                return false;
+            }
+            a_variable_ptr v {x->variant.variable.ptr};
+            if (v == nullptr || is_function_name_variable(v) || !is_const_array_any_depth(v) ||
+                v->source_corresp.decl_position.seq == 0U || !in_verified_file(v->source_corresp.decl_position))
+            {
+                return false;
+            }
+            return counted_by_initializer(v) || counted_by_program(v->declared_type, depth + 1);
+        }
+        return false;
     }
 
     // The typedef half of array_type_reason: the typeref chain of an array type and the files its named typedefs are declared in.
@@ -1602,25 +1780,53 @@ private:
                                       f_get_type_qualifiers(t->variant.array.element_type, TRUE)};
         if (!mutable_obj || (q & TQ_CONST) != 0U)
         {
-            // record 0075 item 11 (Part C2): a `const` array of integers or characters is a read-only block, any other `const` array S15; the gate is the one test
+            // record 0075 item 11 (Part C2), record 0078 item 7: a `const` array the gate accepts is a read-only block, any other is refused; the gate is the one
+            // test.  Where only a deeper level is `const` (the gate's `is_const` false), the reader of a mutable array below refuses it at that level
             const ConstGate gate {const_array_gate(
                 v, v->source_corresp.enclosing_routine != nullptr ? ConstSite::StaticLocal : ConstSite::Global)};
-            if (!gate.is_const || !gate.ok)
+            if (gate.is_const && !gate.ok)
             {
-                if (!gate.is_const)
-                {
-                    r.diag = Diag::unsupported_type;
-                    r.name += " (a `const` object this version cannot read as an array, S15)";
-                    return r;
-                }
                 return gate.fail;
             }
-            if (const std::string why {array_typedef_reason(v->type)}; !why.empty())
+            if (gate.ok)
+            {
+                if (const std::string why {array_typedef_reason(v->type)}; !why.empty())
+                {
+                    r.name += " (" + why + ")";
+                    return r;
+                }
+                VType a {array_vtype(v->type, true, true, DepthSite::Static, true)};
+                if (a.ok)
+                {
+                    if (const std::string why {const_array_element_reason(a.t)}; !why.empty())
+                    {
+                        a.ok = false;
+                        a.diag = Diag::unsupported_type;
+                        a.name += " (" + why + ")";
+                    }
+                }
+                return a;
+            }
+            if (!is_const_array_any_depth(v))
+            {
+                r.diag = Diag::unsupported_type;
+                r.name += " (a `const` object this version cannot read as an array, S15)";
+                return r;
+            }
+            VType a {array_vtype(v->type, aggregate_elements_ok(v->type), true, DepthSite::Static)};
+            if (a.ok)
+            {
+                // a `const` array that no level of the reader of a mutable one refused: never a writable block
+                a.ok = false;
+                a.diag = Diag::unsupported_type;
+                a.name += " (a `const` array of a form this version does not build: M8, record 0078 item 7)";
+            }
+            else if (const std::string why {array_typedef_reason(v->type)}; !why.empty())
             {
                 r.name += " (" + why + ")";
                 return r;
             }
-            return array_vtype(v->type, false, true, DepthSite::Static, true);
+            return a;
         }
         if (const std::string why {array_typedef_reason(v->type)}; !why.empty())
         {
@@ -2134,6 +2340,14 @@ private:
         {
             // `p->a[e]`, `r->a[e]`, `g.a[e]` (decision 0063 item 7): the element's address over the member's block, read like a pointer parameter's element;
             // the member place is a contract place rooted at a parameter, a global or the result
+            if (cx_.forall != nullptr && rooted_at_quantifier_parameter(mn))
+            {
+                // record 0082 item 1: an array member of an element, or of the structure a parameter of the quantifier's function points to
+                reject(
+                    Diag::unsupported_annotation, e->position,
+                    "an element of an array member in the function of a quantifier (`p[i].a[j]`, `p->a[i]`: M8, decision 0082 item 1)");
+                return nullptr;
+            }
             if (cx_.forall != nullptr)
             {
                 reject(
@@ -2237,11 +2451,12 @@ private:
             // `p[e].x` of a pointer parameter to verified structures (decision 0064 item 7, Part C1): the element's address, whose member steps are a contract place
             // (contract_place_address_raw) and whose framing is a range atom's or a structure atom's.  A member step is the only use that stays: the whole element
             // as a value, under `old` or as an atom's place is rejected where it is read.
-            if (b->kind == Expr::Kind::ForallArg)
+            // record 0082 items 1 and 2: under a binder, in the `requires` and `ensures` of an ordinary function only (a loop invariant and a `check` are element_base's)
+            if (b->kind == Expr::Kind::ForallArg && !member_reads_under_binder())
             {
                 reject(
                     Diag::unsupported_annotation, e->position,
-                    "an element of a pointer to a structure in the function of a quantifier (a member of an element under a binder: M4.5e1e2 (continuation), Part F, decision 0064 item 14)");
+                    "a member read in the function of a quantifier in the contract of a `pure` function (M8, decision 0082 item 1)");
                 return nullptr;
             }
             if (const char* why {struct_element_pointee_reason(*b->type.pointee)}; why != nullptr)
@@ -2411,7 +2626,10 @@ private:
             }
         }
         const std::string t {as_value || form != vir::ElemForm::Subscript ? offset_text(ix) : index_text(ix)};
-        if (!named && !as_value &&
+        // under a binder over structures the read is a member's: forall_body_ok applies the rule to every read it admits, and names the member
+        const bool quantified_struct {b->kind == Expr::Kind::ForallArg && b->type.pointee != nullptr &&
+                                      b->type.pointee->is_struct()};
+        if (!named && !as_value && !quantified_struct &&
             reject_marked_read(b, e->position, cx_.old_depth > 0,
                                form == vir::ElemForm::Subscript
                                    ? name + "[" + (t.empty() ? std::string("...") : t) + "]"
@@ -2885,9 +3103,7 @@ private:
             {
                 if (cx_.forall != nullptr)
                 {
-                    reject(
-                        Diag::unsupported_expression, e->position,
-                        "an element of a pointer to a structure in the function of a quantifier (a member of an element under a binder: M4.5e1e2 (continuation), Part F, decision 0064 item 14)");
+                    reject(Diag::unsupported_expression, e->position, kMemberReadInCodeQuantifierText);
                     return false;
                 }
                 if (const char* why {struct_element_pointee_reason(*base_expr->type.pointee)}; why != nullptr)
@@ -3571,7 +3787,7 @@ private:
             return nullptr;
         }
         const Expr* a {subscript_address(rn)};
-        if (a == nullptr || in_own_initializer(a))
+        if (a == nullptr || in_own_initializer(a) || !ro_struct_address_ok(e, a, e->position))
         {
             return nullptr;
         }
@@ -3745,6 +3961,7 @@ private:
         {
             return refuse("whose index is not a literal constant");
         }
+        kept_constant(in->variant.constant.ptr, e->position); // record 0084 C2
         const std::string idx {decimal_value(in->variant.constant.ptr)};
         if (idx.empty() || vir::dec::negative(idx) || idx.size() > 9U)
         {
@@ -3988,6 +4205,7 @@ private:
             in->variant.constant.ptr->kind == ck_integer && !is_pointer_type(in->variant.constant.ptr->type) &&
             in->variant.constant.ptr->expr == nullptr && !in->variant.constant.ptr->local_expr_ref)
         {
+            kept_constant(in->variant.constant.ptr, e->position); // record 0084 C2
             idx = decimal_value(in->variant.constant.ptr);
         }
         const bool literal_index {!idx.empty() && !vir::dec::negative(idx) && idx.size() <= 9U};
@@ -4006,6 +4224,222 @@ private:
             e, value_literal(lf.element, i < leaf.elems.size() ? leaf.elems[i].value : std::string("0"), e->position));
     }
 
+    // Record 0078 item 7: the front end folds a read of an element, or of a member of one, of a `const` object that is a constant expression (C in an initializer and
+    // at a `case`, C++ a `constexpr` one), and its written tree, `T[1].x`, `M[1][2]`, `g.v[0].x`, is read here under a constant context: the value is the block's cell
+    // (`Global::elems` and `leaves`, the source of `program_start` and of every holder's group), with no memory read and no holder.  Read here: a chain of member
+    // and index steps at literal indexes over a read-only array of a new shape (new_ro_shape), or over a read-only structure where the chain has two index steps, a
+    // member of an element, or an element of a `bool` or pointer member array (the forms of record 0078 item 5, `g.x` and `g.a[i]`, keep their readers).  Null with
+    // `*refused` unset: not this form.
+    const Expr* folded_const_path(an_expr_node_ptr e, bool* refused)
+    {
+        struct Step
+        {
+            an_expr_node_ptr field {nullptr};
+            an_expr_node_ptr index {nullptr};
+        };
+        std::vector<Step> steps;
+        an_expr_node_ptr n {e};
+        a_variable_ptr v {nullptr};
+        for (int guard {0}; n != nullptr && guard < 32; ++guard)
+        {
+            n = peel_place(n);
+            if (n == nullptr)
+            {
+                return nullptr;
+            }
+            if (n->kind == enk_variable)
+            {
+                v = n->variant.variable.ptr;
+                break;
+            }
+            if (is_dot_node(n))
+            {
+                an_expr_node_ptr o {n->variant.operation.operands};
+                if (o == nullptr || o->next == nullptr)
+                {
+                    return nullptr;
+                }
+                steps.push_back(Step {o->next, nullptr});
+                n = o;
+                continue;
+            }
+            auto ops {operands_of(n)};
+            if (!is_subscript_node(n) || ops.size() != 2U)
+            {
+                return nullptr;
+            }
+            const bool first {ops[0U]->type != nullptr && has_type_kind(ops[0U]->type, tk_pointer)};
+            an_expr_node_ptr base {ro_site_key(first ? ops[0U] : ops[1U])};
+            steps.push_back(Step {nullptr, first ? ops[1U] : ops[0U]});
+            if (base == nullptr)
+            {
+                return nullptr;
+            }
+            if (a_variable_ptr av {decayed_array_variable(base)}; av != nullptr)
+            {
+                v = av;
+                break;
+            }
+            an_expr_node_ptr m {array_member_of_decay(base)};
+            n = m != nullptr ? m : row_of_decay(base);
+        }
+        if (v == nullptr || rejected_globals_.count(v) != 0U || steps.empty())
+        {
+            return nullptr;
+        }
+        const vir::Global* g {global_of(v)};
+        if (g == nullptr || !g->read_only || !(g->type.is_array() || g->type.is_struct()))
+        {
+            return nullptr;
+        }
+        std::reverse(steps.begin(), steps.end());
+        if (g->type.is_struct())
+        {
+            std::size_t indexes {0U};
+            bool member_of_element {false};
+            for (const Step& st : steps)
+            {
+                indexes += st.index != nullptr ? 1U : 0U;
+                member_of_element = member_of_element || (st.field != nullptr && indexes != 0U);
+            }
+            // `g.b[i]` of a `bool` or pointer array is read here too: folded_const_member_element reads integers alone
+            const bool other_cells {indexes == 1U && steps.back().index != nullptr && e->type != nullptr &&
+                                    (is_bool_type(e->type) || skip_typerefs(e->type)->kind == tk_pointer)};
+            if (cx_.const_depth <= 0 || !(indexes >= 2U || member_of_element || other_cells))
+            {
+                return nullptr;
+            }
+        }
+        else if (!new_ro_shape(g) || cx_.const_depth <= cx_.addr_const)
+        {
+            return nullptr;
+        }
+        auto refuse = [&](const std::string& why) -> const Expr*
+        {
+            reject(Diag::unsupported_expression, e->position,
+                   "an element, or a member of one, of the `const` " +
+                       std::string(g->type.is_array() ? "array" : "structure") + " `" + g->c_name +
+                       "` in a constant expression " + why + " (the front end folded it: M8, record 0078 item 7)");
+            *refused = true;
+            return nullptr;
+        };
+        if (g->type.is_struct() && read_only_ready_.count(g) == 0U && !read_struct_init_early(*g))
+        {
+            *refused = true;
+            return nullptr;
+        }
+        if (read_only_ready_.count(g) == 0U)
+        {
+            return refuse(g->type.is_array() && vir_holds_pointer(g->type)
+                              ? "before its initializer is read (an array that holds a pointer is read after every "
+                                "global exists: use the expression in a function body)"
+                              : "before its initializer is read");
+        }
+        // the value node reached: an array's listed elements (`cells`) or a structure's leaves (`leaves`), or a scalar (`leaf`); `zero`: past a listed prefix
+        const vir::Type* t {&g->type};
+        const std::vector<vir::GlobalLeaf>* cells {g->type.is_array() ? &g->elems : nullptr};
+        const std::vector<vir::GlobalLeaf>* leaves {g->type.is_struct() ? &g->leaves : nullptr};
+        const vir::GlobalLeaf* leaf {nullptr};
+        bool zero {false};
+        // a member's type, which `t` points at until an index step goes on to its element's
+        vir::Type member_type {g->type};
+        for (std::size_t i {0U}; i < steps.size();)
+        {
+            if (steps[i].index != nullptr)
+            {
+                if (!t->is_array() || t->element == nullptr)
+                {
+                    return nullptr;
+                }
+                an_expr_node_ptr in {peel_generated_conversions(steps[i].index)};
+                std::string idx;
+                if (in != nullptr && in->kind == enk_constant && in->variant.constant.ptr != nullptr &&
+                    in->variant.constant.ptr->kind == ck_integer && !is_pointer_type(in->variant.constant.ptr->type) &&
+                    in->variant.constant.ptr->expr == nullptr && !in->variant.constant.ptr->local_expr_ref)
+                {
+                    kept_constant(in->variant.constant.ptr, e->position); // record 0084 C2
+                    idx = decimal_value(in->variant.constant.ptr);
+                }
+                if (idx.empty() || vir::dec::negative(idx) || idx.size() > 9U ||
+                    std::strtoull(idx.c_str(), nullptr, 10) >= t->count)
+                {
+                    return refuse("whose index is not a literal constant inside it");
+                }
+                const std::size_t k {static_cast<std::size_t>(std::strtoull(idx.c_str(), nullptr, 10))};
+                zero = zero || cells == nullptr || k >= cells->size();
+                const vir::GlobalLeaf* child {zero ? nullptr : &(*cells)[k]};
+                t = t->element;
+                cells = child != nullptr && t->is_array() ? &child->elems : nullptr;
+                leaves = child != nullptr && t->is_struct() ? &child->leaves : nullptr;
+                leaf = child != nullptr && !t->is_array() && !t->is_struct() ? child : nullptr;
+                ++i;
+                continue;
+            }
+            if (!t->is_struct() || t->struct_type == nullptr)
+            {
+                return nullptr;
+            }
+            // consecutive member steps name one leaf of the structure (nested structures are flattened into it)
+            std::vector<int> path;
+            const vir::StructType* st {t->struct_type};
+            for (; i < steps.size() && steps[i].field != nullptr; ++i)
+            {
+                const int k {st != nullptr ? member_index(*st, steps[i].field, steps[i].field->position) : -1};
+                if (k < 0)
+                {
+                    *refused = true;
+                    return nullptr;
+                }
+                path.push_back(k);
+                const vir::Type& mt {st->members[static_cast<std::size_t>(k)].type};
+                st = mt.is_struct() ? mt.struct_type : nullptr;
+            }
+            const std::vector<vir::StructLeaf> all {vir::struct_object_leaves(*t->struct_type)};
+            std::size_t at_leaf {all.size()};
+            for (std::size_t k {0U}; k < all.size(); ++k)
+            {
+                if (all[k].path == path)
+                {
+                    at_leaf = k;
+                }
+            }
+            if (at_leaf == all.size())
+            {
+                return nullptr; // a nested structure, not a value
+            }
+            zero = zero || leaves == nullptr || at_leaf >= leaves->size();
+            const vir::GlobalLeaf* child {zero ? nullptr : &(*leaves)[at_leaf]};
+            member_type = all[at_leaf].type;
+            t = &member_type;
+            cells = child != nullptr && t->is_array() ? &child->elems : nullptr;
+            leaves = nullptr;
+            leaf = child != nullptr && !t->is_array() ? child : nullptr;
+        }
+        if (t->is_array() || t->is_struct())
+        {
+            return nullptr; // not a value
+        }
+        if (is_fn_type(*t) && table_element_in_specification(e))
+        {
+            *refused = true;
+            return nullptr;
+        }
+        if (zero || leaf == nullptr)
+        {
+            const SrcLoc loc {loc_of(e->position)};
+            if (t->is_ptr())
+            {
+                return finish(e, b_.null_const(*t, loc));
+            }
+            if (is_fn_type(*t))
+            {
+                return b_.fn_null(fn_type_entry(t->int_type->fn), loc);
+            }
+            return finish(e, value_literal(*t, "0", e->position));
+        }
+        return ro_leaf_value(*leaf, *t, e);
+    }
+
     // `a[i]` as a read.
     const Expr* subscript_read(an_expr_node_ptr e)
     {
@@ -4016,6 +4450,14 @@ private:
                 Diag::unsupported_expression, e->position,
                 "a row of an array of arrays used as a value (a row is used as a pointer, `m[i]` as an argument or an initializer, or indexed, `m[i][j]`; decision 0064 item 5)");
             return nullptr;
+        }
+        if (cx_.const_depth > 0)
+        {
+            bool refused {false};
+            if (const Expr* lit {folded_const_path(e, &refused)}; lit != nullptr || refused)
+            {
+                return lit;
+            }
         }
         if (cx_.const_depth > cx_.addr_const)
         {
@@ -5034,6 +5476,10 @@ private:
 
     const Expr* array_element_value(const vir::Type& et, const ArrElem& el)
     {
+        if (el.e == nullptr && picked_address(el.c, el.at)) // question 2018
+        {
+            return nullptr;
+        }
         const Expr* x {nullptr};
         if (el.lit)
         {
@@ -5083,6 +5529,7 @@ private:
     void array_initializer(a_variable_ptr v, vir::Var* var, a_dynamic_init_ptr d, a_constant_ptr static_init,
                            const a_source_position& at, std::vector<const Stmt*>& out)
     {
+        const NewPointerCells cells {*this, has_new_pointer_cells(v, var->type, false)}; // question 2018
         cx_.declaring = v;
         struct Reset
         {
@@ -5947,9 +6394,19 @@ private:
         }
         return n;
     }
-    // Record 0078 item 5: the read-only structure whose address, or whose part's address, `key` is, by the written tree: `&g`, `&g.x`, `&g.in.y`, `&g.a[i]`, or the
-    // decay `g.a`; null for every other expression.
-    vir::Global* ro_struct_of_address(an_expr_node_ptr key) const
+    // Record 0078 item 7: a read-only array of a shape that record 0075 item 11 did not build: anything but one dimension of integers or characters (function pointers
+    // included).  Its element and row places are addresses as a structure's are.
+    static bool new_ro_shape(const vir::Global* g)
+    {
+        if (g == nullptr || !g->read_only || !g->type.is_array() || g->type.element == nullptr)
+        {
+            return false;
+        }
+        return !(g->type.element->is_int() && !is_enum_type(*g->type.element));
+    }
+    // Records 0078 items 5 and 7: the read-only block that the address `key` is rooted in, by the written tree and by dot and index steps alone: `&P`, or the decay of
+    // an array member or of a row, where `P` is a variable, a member `P.m` or an element of a variable, a member array or a row; null for every other expression.
+    vir::Global* ro_root_of_address(an_expr_node_ptr key) const
     {
         if (key == nullptr || key->kind != enk_operation)
         {
@@ -5964,7 +6421,16 @@ private:
         else
         {
             n = array_member_of_decay(key);
+            if (n == nullptr)
+            {
+                n = row_of_decay(key);
+            }
         }
+        return ro_root_of_place(n);
+    }
+    // The read-only block that the place `n` (a variable, a member, an element) is in, by dot and index steps alone, or null.
+    vir::Global* ro_root_of_place(an_expr_node_ptr n) const
+    {
         for (int guard {0}; n != nullptr && guard < 32; ++guard)
         {
             n = peel_place(n);
@@ -5976,7 +6442,7 @@ private:
             {
                 a_variable_ptr v {n->variant.variable.ptr};
                 vir::Global* g {v != nullptr && rejected_globals_.count(v) == 0U ? global_of(v) : nullptr};
-                return g != nullptr && g->read_only && g->type.is_struct() ? g : nullptr;
+                return g != nullptr && g->read_only ? g : nullptr;
             }
             if (is_dot_node(n))
             {
@@ -5992,7 +6458,13 @@ private:
                         base = ro_site_key(o);
                     }
                 }
-                n = array_member_of_decay(base);
+                if (a_variable_ptr av {base != nullptr ? decayed_array_variable(base) : nullptr}; av != nullptr)
+                {
+                    vir::Global* g {rejected_globals_.count(av) == 0U ? global_of(av) : nullptr};
+                    return g != nullptr && g->read_only ? g : nullptr;
+                }
+                an_expr_node_ptr m {array_member_of_decay(base)};
+                n = m != nullptr ? m : row_of_decay(base);
             }
             else
             {
@@ -6000,6 +6472,19 @@ private:
             }
         }
         return nullptr;
+    }
+    // Record 0078 item 5: the read-only structure whose address, or whose part's address, `key` is: `&g`, `&g.x`, `&g.in.y`, `&g.a[i]`, the decay `g.a`, and of item
+    // 7's members `&g.m[i][j]`, `&g.v[i].x` and the decay of a row `g.m[i]`; null for every other expression.
+    vir::Global* ro_struct_of_address(an_expr_node_ptr key) const
+    {
+        vir::Global* g {ro_root_of_address(key)};
+        return g != nullptr && g->type.is_struct() ? g : nullptr;
+    }
+    // Record 0078 item 7: the same for a read-only array of a new shape: `&T[i].x`, `&M[i][j]`, `&T[i].a[j]`, the decays `M[i]` and `T[i].a`.
+    vir::Global* ro_new_array_of_address(an_expr_node_ptr key) const
+    {
+        vir::Global* g {ro_root_of_address(key)};
+        return new_ro_shape(g) ? g : nullptr;
     }
     // The read-only structure that the address `x` is rooted at, by member and element steps alone (a pointer read from a leaf is its own root), or null.
     static const vir::Global* ro_struct_root(const Expr* x)
@@ -6014,19 +6499,40 @@ private:
                    ? x->global
                    : nullptr;
     }
-    // The address `x`, built for the node `key`, may stand there: no address rooted at a read-only structure without a site (record 0078 item 5).  False after
-    // the report.
+    // The read-only array of a new shape that the address `x` is rooted at, by member and element steps alone, or null.
+    static const vir::Global* ro_new_array_root(const Expr* x)
+    {
+        while (x != nullptr && (x->kind == Expr::Kind::MemberAddr || x->kind == Expr::Kind::ElemAddr ||
+                                x->kind == Expr::Kind::ReportAt))
+        {
+            x = x->a;
+        }
+        return x != nullptr && x->kind == Expr::Kind::GlobalAddr && new_ro_shape(x->global) ? x->global : nullptr;
+    }
+    // The address `x`, built for the node `key`, may stand there: no address rooted at a read-only structure, or at a read-only array of a new shape, without a site
+    // (record 0078 items 5 and 7).  False after the report.
     bool ro_struct_address_ok(an_expr_node_ptr key, const Expr* x, const a_source_position& pos)
     {
         const vir::Global* g {ro_struct_root(x)};
+        if (g == nullptr)
+        {
+            g = ro_new_array_root(x);
+        }
         return g == nullptr || ro_address_site_ok(key, g, pos);
     }
-    // The base of an element `g.a[e]` of an array member of a read-only structure: the front end folds the decay of a `const` member to an address constant, whose
-    // written tree is the decay.  Every other base as it is (record 0078 item 5).
+    // The base of an element `g.a[e]` of an array member of a read-only structure, `T[i].a[e]` of an element of a read-only array, or of a row `M[i]` of a read-only
+    // block (record 0078 item 7): the front end folds the decay of a `const` member, and in C of a row, to an address constant, whose written tree is the decay.  Every
+    // other base as it is (record 0078 item 5).
     an_expr_node_ptr ro_element_base(an_expr_node_ptr base) const
     {
         an_expr_node_ptr k {ro_site_key(base)};
-        return k != base && array_member_of_decay(k) != nullptr && ro_struct_of_address(k) != nullptr ? k : base;
+        if (k == base)
+        {
+            return base;
+        }
+        return (array_member_of_decay(k) != nullptr || row_of_decay(k) != nullptr) && ro_root_of_address(k) != nullptr
+                   ? k
+                   : base;
     }
     // The read-only block whose address `key` is: the decay `K` or `&K[i]`, or a read-only structure's (ro_struct_of_address).
     vir::Global* ro_block_of_address(an_expr_node_ptr key) const
@@ -6052,7 +6558,12 @@ private:
         }
         a_variable_ptr av {decayed_array_variable(base)};
         vir::Global* g {av != nullptr && rejected_globals_.count(av) == 0U ? global_of(av) : nullptr};
-        return g != nullptr && g->read_only ? g : ro_struct_of_address(key);
+        if (g != nullptr && g->read_only)
+        {
+            return g;
+        }
+        vir::Global* s {ro_struct_of_address(key)};
+        return s != nullptr ? s : ro_new_array_of_address(key);
     }
     // Record 0078 item 4: the variable whose address `key` is, `&v` as written, or null.
     a_variable_ptr address_of_variable(an_expr_node_ptr key) const
@@ -6088,6 +6599,17 @@ private:
     {
         an_expr_node_ptr key {ro_site_key(n)};
         if ((is_const_cell_address(key) || ro_struct_of_address(key) != nullptr) && literal_context_ok())
+        {
+            ro_sites_.insert(key);
+        }
+    }
+    // The sites that read through an address (`*&g`, `(&g)->m`, `*g.a`, `*&K`): register_const_cell_address's, and a place of a read-only array of a new shape (record
+    // 0078 item 7).  A null test registers no element address.
+    void register_ro_read_through(an_expr_node_ptr n)
+    {
+        register_const_cell_address(n);
+        an_expr_node_ptr key {ro_site_key(n)};
+        if (ro_new_array_of_address(key) != nullptr && literal_context_ok())
         {
             ro_sites_.insert(key);
         }
@@ -8998,7 +9520,11 @@ private:
         if (pf != nullptr && pf->kind == Expr::Kind::ForallArg && cx_.forall != nullptr && pf->arg_index >= 0 &&
             static_cast<size_t>(pf->arg_index) < cx_.forall->args.size())
         {
-            pf = cx_.forall->args[static_cast<size_t>(pf->arg_index)];
+            // record 0082 item 4 (question 1963): over a structure every read is a member step, marked by the argument's root (`p + 1` is `p`'s); a read of a scalar
+            // element keeps the argument as it is
+            const bool member_step {pf->type.is_ptr() && pf->type.pointee != nullptr && pf->type.pointee->is_struct()};
+            const Expr* const arg {cx_.forall->args[static_cast<size_t>(pf->arg_index)]};
+            pf = member_step ? argument_root(arg) : arg;
         }
         if (pf == nullptr || pf->kind != Expr::Kind::Formal || cx_.fn == nullptr || pf->index < 0 ||
             static_cast<size_t>(pf->index) >= cx_.fn->params.size())
@@ -11766,6 +12292,8 @@ private:
                                 : "have the function take its address as a parameter, `void f(int *p)`"));
         }
     }
+    // A one-dimensional array of integers or characters (not `bool`, not an enumeration): the `const` arrays of record 0075 item 11, the only ones question 841
+    // exempts.  Every other `const` array of record 0078 item 7 named in a header's contract is refused as a private name.
     static bool array_of_integers(a_type_ptr t)
     {
         t = skip_typerefs(t);
@@ -11773,11 +12301,8 @@ private:
         {
             return false;
         }
-        while (t != nullptr && t->kind == tk_array)
-        {
-            t = skip_typerefs(t->variant.array.element_type);
-        }
-        return t != nullptr && t->kind == tk_integer;
+        t = skip_typerefs(t->variant.array.element_type);
+        return t != nullptr && t->kind == tk_integer && !is_bool_type(t) && !t->variant.integer.enum_type;
     }
     void contract_function(a_routine_ptr f, const a_source_position& at)
     {
@@ -18856,6 +19381,11 @@ private:
                 reject(Diag::unsupported_expression, pos, "an integer used as a pointer");
                 return nullptr;
             }
+            if (new_pointer_cells_ && computed_null(c))
+            { // question 2018
+                reject_computed_null(pos);
+                return nullptr;
+            }
             // A null that the front end computed is refused as a constant that does not meet C1 is: a note, printed behind every other refusal, that fails the run
             // (kept_constant above has noted the constant that does not)
             if (meets_c1(c) && !null_as_written(c))
@@ -19185,6 +19715,72 @@ private:
         return reject_uncomputable_sizeof(node, at) || reject_library_size(node, at);
     }
 
+    // Record 0078 item 8: the operand `n` of `sizeof` is a string literal constant itself (never a node that holds one), and it is program text by record 0075 item 10
+    // (d)'s test (literal_is_program_text: no `__FILE__`, `__DATE__`, `__func__`, prefixed or raw literal, `#x` or `-D` macro), or it is `(MSG)`, the parentheses around
+    // one object-like macro of the program whose body is the literal (macro_body_is_literals on the invocation at the name's own position).
+    static bool sizeof_literal_ok(an_expr_node_ptr n)
+    {
+        if (n == nullptr || n->kind != enk_constant || n->variant.constant.ptr == nullptr ||
+            n->variant.constant.ptr->kind != ck_string)
+        {
+            return false;
+        }
+        a_constant_ptr str {n->variant.constant.ptr};
+        return literal_is_program_text(n->expr_range.start, n->expr_range.end, str) ||
+               parenthesized_macro_is_literal(n->expr_range, str);
+    }
+    static bool parenthesized_macro_is_literal(const a_source_range& range, a_constant_ptr str)
+    {
+        const a_source_position& start {range.start};
+        const a_source_position& end {range.end};
+        std::string text;
+        if (start.seq == 0U || start.seq != end.seq || start.orig_seq != start.seq ||
+            start.orig_column != start.column || !literal_file_ok(start.seq) ||
+            !source_span_text(start.seq, start.column, end.seq, end.column, &text) || text.size() < 3U ||
+            text.front() != '(' || text.back() != ')')
+        {
+            return false;
+        }
+        std::size_t b {1U};
+        std::size_t e {text.size() - 1U};
+        while (b < e && (text[b] == ' ' || text[b] == '\t'))
+        {
+            ++b;
+        }
+        while (e > b && (text[e - 1U] == ' ' || text[e - 1U] == '\t'))
+        {
+            --e;
+        }
+        const std::string name {text.substr(b, e - b)};
+        if (name.empty() || !std::all_of(name.begin(), name.end(),
+                                         [](char c)
+                                         {
+                                             return std::isalnum(static_cast<unsigned char>(c)) != 0 || c == '_';
+                                         }))
+        {
+            return false;
+        }
+        for (a_macro_invocation_record_index i {0}; i < il_header.num_macro_invocation_records; ++i)
+        {
+            a_macro_invocation_record_ptr r {nullptr};
+            set_macro_inv_record_ptr_to_index(il_header.root_macro_invocation_record_block, i, r);
+            if (r == nullptr || r->parent_macro_index != NO_PARENT_MACRO_INVOCATION || r->start.seq != start.seq ||
+                r->start.column != start.column + static_cast<a_column_number>(b))
+            {
+                continue;
+            }
+            a_source_range invoked {range};
+            invoked.end.seq = r->start.seq;
+            invoked.end.column = r->start.column;
+            invoked.end.macro_context = i;
+            if (macro_body_is_literals(name, invoked, str))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     bool reject_uncomputable_sizeof(an_expr_node_ptr node, const a_source_position& at)
     {
         const auto& si {node->variant.sizeof_info};
@@ -19268,6 +19864,11 @@ private:
         // `sizeof(s.a)`, `sizeof(p->a)` of an array member of a verified structure (decision 0063 item 14): its bound is a prologue constant of the unit whenever the
         // structure is accepted (item 2), and the value is the front end's
         if (node->kind == enk_sizeof && !si.is_type && member_array_operand_ok(si.variant.expr))
+        {
+            return false;
+        }
+        // `sizeof("abc")` (record 0078 item 8): a string literal standing directly under `sizeof`, written out in the program's own text; the value is the front end's
+        if (node->kind == enk_sizeof && !si.is_type && sizeof_literal_ok(si.variant.expr))
         {
             return false;
         }
@@ -19466,6 +20067,15 @@ private:
                 if (e->kind == enk_sizeof && !si.is_type &&
                     (named_global_array(si.variant.expr) != nullptr || member_array_operand_ok(si.variant.expr)))
                 {
+                    return;
+                }
+                if (e->kind == enk_sizeof && !si.is_type && sizeof_literal_ok(si.variant.expr))
+                {
+                    reject(Diag::unsupported_type, e->position,
+                           render_type(si.variant.expr->type) +
+                               " (`sizeof` of a string literal in a `static_assert`: write the size, or take the "
+                               "`sizeof` in a function body or an array bound; decision 0024 item 6)");
+                    out.rejected = true;
                     return;
                 }
                 scan_type(si.is_type ? si.variant.type : (si.variant.expr != nullptr ? si.variant.expr->type : nullptr),
@@ -20051,7 +20661,19 @@ private:
     {
         return (f_get_type_qualifiers(v->type, TRUE) & TQ_CONST) != 0U || v->is_constexpr;
     }
-    // An array of `const` elements, or a `constexpr` one (record 0075 item 11): the array's own qualifiers do not show the element's.
+    // Record 0078 item 7: an array that is a `const` object at ANY depth (`const int m[2][2]`, a `const` row behind a typedef, `constexpr`): f_get_type_qualifiers with
+    // `top_level` false walks the typerefs and every array level (types.c).  Every reader that decides whether an array may be written uses this one.
+    static bool is_const_array_any_depth(a_variable_ptr v)
+    {
+        a_type_ptr t {skip_typerefs(v->type)};
+        if (t == nullptr || t->kind != tk_array)
+        {
+            return false;
+        }
+        return (f_get_type_qualifiers(v->type, FALSE) & TQ_CONST) != 0U || v->is_constexpr;
+    }
+    // An array of `const` elements, or a `constexpr` one (record 0075 item 11): the array's own qualifiers do not show the element's.  It reads ONE array level:
+    // bound_constexpr_array (decision 0020) is its only caller, and no new code may use it (is_const_array_any_depth).
     static bool is_const_array_object(a_variable_ptr v)
     {
         a_type_ptr t {skip_typerefs(v->type)};
@@ -20064,10 +20686,161 @@ private:
                v->is_constexpr;
     }
 
-    // Record 0078 item 2: why a `const` structure of the type `st` is not held at the const share; empty when it is.  A positive identification: a scalar member
-    // (`bool`, an integer, an enumeration, a pointer, a function pointer included) and an array member of integers, characters or function pointers, nested
-    // structures through their own leaves; no `owning` or marked member.  A function pointer's VIR type is an integer type (`vir::IntType::is_fn`), so the
-    // array test's `is_int` takes it.
+    // Record 0078 item 7: why an element structure of a `const` array (or of a `const` structure's member array) is not held; empty when it is.  A positive
+    // identification: item 5's leaves (`bool`, integers, enumerations, pointers, function pointers, nested structures through their own leaves) and one-dimensional
+    // array members of `bool`, integers, characters, enumerations or pointers; no `owning` or marked member, no array of structures or of rows, no array of function
+    // pointers.
+    static std::string const_element_struct_reason(const vir::StructType& st)
+    {
+        const std::vector<vir::StructLeaf> leaves {vir::struct_object_leaves(st)};
+        if (leaves.empty())
+        {
+            return "an element structure without a member (M8, record 0078 item 7)";
+        }
+        for (const vir::StructLeaf& lf : leaves)
+        {
+            if (lf.owning || lf.ref_to_uninit)
+            {
+                return "an element structure with an `owning` or marked member (M8, record 0078 item 7)";
+            }
+            if (lf.aggregate_element)
+            {
+                return "an element structure whose member is an array of structures or of rows (M8, record 0078 item 7)";
+            }
+            if (lf.array &&
+                !(lf.element.is_bool() || (lf.element.is_int() && !is_fn_type(lf.element)) || lf.element.is_ptr()))
+            {
+                return "an element structure with an array member of function pointers or of another type (M8, record "
+                       "0078 item 7)";
+            }
+            if (!lf.array && !(lf.type.is_bool() || lf.type.is_int() || lf.type.is_ptr()))
+            {
+                return "an element structure with a member this version does not hold at the const share (M8, record "
+                       "0078 item 7)";
+            }
+        }
+        return {};
+    }
+    // The same for a `const` array's own type: rows of cells (two dimensions), or elements that are cells or such element structures.
+    static std::string const_array_element_reason(const vir::Type& t)
+    {
+        if (!t.is_array() || t.element == nullptr)
+        {
+            return "a `const` array whose type this version cannot read (M8, record 0078 item 7)";
+        }
+        const vir::Type& e {*t.element};
+        if (e.is_struct() && e.struct_type != nullptr)
+        {
+            return const_element_struct_reason(*e.struct_type);
+        }
+        const vir::Type& c {e.is_array() && e.element != nullptr ? *e.element : e};
+        if (!(c.is_bool() || c.is_int() || c.is_ptr()))
+        {
+            return "a `const` array whose cells this version does not hold at the const share (M8, record 0078 item 7)";
+        }
+        return {};
+    }
+    // Record 0078 item 7: whether a member of a `const` structure that is an array of structures or of rows (`lf`, an aggregate leaf) is held: rows of `bool`, integers,
+    // enumerations or pointers (not of function pointers), or element structures of const_element_struct_reason.
+    static bool const_aggregate_member_ok(const vir::StructLeaf& lf)
+    {
+        const vir::Type& e {lf.element};
+        if (e.is_struct() && e.struct_type != nullptr)
+        {
+            return const_element_struct_reason(*e.struct_type).empty();
+        }
+        if (!e.is_array() || e.element == nullptr)
+        {
+            return false;
+        }
+        const vir::Type& c {*e.element};
+        return c.is_bool() || (c.is_int() && !is_fn_type(c)) || c.is_ptr();
+    }
+
+    // ---- the pointer cells of an object that item 7 newly accepts (record 0078, question 2018) ---------------------------------------------------------------
+    // A reader of a pointer cell takes the front end's constant: a folded 0 for null (`(int*)(sizeof(std::string) - 24)`), an address it picked
+    // (`sizeof(std::string) == 24 ? &g : &h`), and another compiler may compute another.  Such an object takes a null only as it is written (null_as_written) and
+    // an address only as it is written (address_as_written).  An object the base accepted keeps what it did.
+    static bool computed_null(a_constant_ptr c)
+    {
+        // question 2018
+        return c != nullptr && c->kind == ck_integer && c->type != nullptr && is_pointer_type(c->type) &&
+               integer_text(c) == "0" && !null_as_written(c, 0, false);
+    }
+    void reject_computed_null(const a_source_position& at)
+    {
+        reject(Diag::unsupported_expression, at, computed_null_text()); // question 2018
+    }
+    // Question 2018: whether `c`, a pointer cell's constant, is an address that the front end picked; reported at `at`.
+    bool picked_address(a_constant_ptr c, const a_source_position& at)
+    {
+        if (!new_pointer_cells_ || c == nullptr || c->kind != ck_address || c->variant.address.kind != abk_variable)
+        {
+            return false;
+        }
+        // a written `&g` or array name keeps its expression (il-evidence part A): without one nothing shows that the address was written
+        const bool kept {c->expr != nullptr || c->local_expr_ref};
+        if (kept && address_as_written(c))
+        {
+            return false;
+        }
+        reject(Diag::unsupported_expression, at, computed_address_text()); // question 2018
+        return true;
+    }
+    // Set while the initializer of an object with new pointer cells is read (has_new_pointer_cells).  Every reader of an initializer sets it for its own object: a
+    // global read lazily inside another initializer is judged by itself.
+    struct NewPointerCells
+    {
+        NewPointerCells(Encoder& e, bool on) : encoder {e}, was {e.new_pointer_cells_}
+        {
+            encoder.new_pointer_cells_ = on;
+        }
+        NewPointerCells(const NewPointerCells&) = delete;
+        NewPointerCells& operator=(const NewPointerCells&) = delete;
+        ~NewPointerCells()
+        {
+            encoder.new_pointer_cells_ = was;
+        }
+        Encoder& encoder;
+        bool was;
+    };
+    bool new_pointer_cells_ {false};
+    // The `const` structures the base already held (record 0078 items 2 and 5): scalar members and array members of integers, of characters or, in a local, of
+    // function pointers.
+    static bool base_held_const_struct(const vir::StructType& st, bool static_storage)
+    {
+        for (const vir::StructLeaf& lf : vir::struct_object_leaves(st))
+        {
+            if (lf.aggregate_element || (lf.array && !(lf.element.is_int() && !is_enum_type(lf.element))) ||
+                (static_storage && lf.array && is_fn_type(lf.element)))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Whether `v`, of the VIR type `t`, is an object with pointer cells that only item 7 accepts: a `const` array (but a one-dimensional table of function
+    // pointers written with an array declarator, record 0076 item 10), or a `const` structure the base refused.  (An array of integers or characters has no
+    // pointer cell.)
+    static bool has_new_pointer_cells(a_variable_ptr v, const vir::Type& t, bool static_storage)
+    {
+        if (t.is_struct())
+        {
+            return is_const_object(v) && t.struct_type != nullptr &&
+                   !base_held_const_struct(*t.struct_type, static_storage);
+        }
+        if (!t.is_array() || !is_const_array_any_depth(v))
+        {
+            return false;
+        }
+        a_type_ptr a {skip_typerefs(v->type)};
+        return !(written_as_array_declarator(v->type) && il_fn_depth(a->variant.array.element_type) == 0);
+    }
+
+    // Record 0078 items 2 and 7: why a `const` structure of the type `st` is not held at the const share; empty when it is.  A positive identification: a scalar
+    // member (`bool`, an integer, an enumeration, a pointer, a function pointer included), an array member of `bool`, integers, characters, enumerations, pointers or
+    // function pointers, rows of cells and arrays of element structures (const_aggregate_member_ok), nested structures through their own leaves; no `owning` or
+    // marked member.  A function pointer's VIR type is an integer type (`vir::IntType::is_fn`), so the array test's `is_int` takes it.
     static std::string const_struct_reason(const vir::StructType& st)
     {
         for (const vir::StructLeaf& lf : vir::struct_object_leaves(st))
@@ -20078,9 +20851,13 @@ private:
             }
             if (lf.aggregate_element)
             {
-                return "a `const` struct with an array member of structures or of rows: const objects: S15, record 0078 item 2";
+                if (!const_aggregate_member_ok(lf))
+                {
+                    return "a `const` struct with an array member of structures or of rows: const objects: S15, record 0078 item 2";
+                }
+                continue;
             }
-            if (lf.array && !(lf.element.is_int() && !is_enum_type(lf.element)))
+            if (lf.array && !(lf.element.is_bool() || lf.element.is_int() || lf.element.is_ptr()))
             {
                 return "a `const` struct with an array member of `bool`, of an enumeration or of pointers: const objects: S15, record 0078 item 2";
             }
@@ -20298,7 +21075,7 @@ private:
         }
         // The type first, so that the message names the real reason (an array of const is not "not const").
         // decision 0041: a mutable global is a block of the program, a pointer one included
-        const bool mutable_obj {!is_const_object(v) && !is_const_array_object(v)};
+        const bool mutable_obj {!is_const_object(v) && !is_const_array_any_depth(v)};
         const bool const_fn {!mutable_obj && const_fn_object_listed(v, c_mode, false)};
         const bool const_struct {!mutable_obj && const_struct_listed(v, c_mode, false)};
         VType vt {global_vtype(v, mutable_obj, const_fn, const_struct)};
@@ -20523,7 +21300,7 @@ private:
         }
         for (const vir::StructLeaf& lf : leaves)
         {
-            if (lf.array && is_fn_type(lf.element))
+            if (lf.array && !lf.aggregate_element && is_fn_type(lf.element))
             {
                 return "a `const` struct of static storage with an array member of function pointers (M8, record 0078 item 5)";
             }
@@ -20565,25 +21342,18 @@ private:
                 }
                 if (lf.aggregate_element)
                 {
-                    return member + "is an array of structures or of rows" + tail;
-                }
-                if (lf.array && lf.element.is_bool())
-                {
-                    return member + "is an array of `bool`" + tail;
-                }
-                if (lf.array && is_enum_type(lf.element))
-                {
-                    return member + "is an array of an enumeration" + tail;
-                }
-                if (lf.array && lf.element.is_ptr())
-                {
-                    return member + "is an array of pointers" + tail;
+                    if (!const_aggregate_member_ok(lf))
+                    {
+                        return member + "is an array of structures or of rows" + tail;
+                    }
+                    continue;
                 }
                 if (lf.array && is_fn_type(lf.element))
                 {
                     return member + "is an array of function pointers" + tail;
                 }
-                if (lf.array ? !lf.element.is_int() : !(lf.type.is_bool() || lf.type.is_int() || lf.type.is_ptr()))
+                if (lf.array ? !(lf.element.is_bool() || lf.element.is_int() || lf.element.is_ptr())
+                             : !(lf.type.is_bool() || lf.type.is_int() || lf.type.is_ptr()))
                 {
                     return member + "has a type this version does not hold at the const share" + tail;
                 }
@@ -20753,6 +21523,10 @@ private:
             case initk_dynamic:
                 dynamic = true;
                 break;
+            case initk_none:
+            case initk_zero:
+                // record 0078 item 7: zeros, C at internal linkage (const_array_accepted)
+                break;
             default:
                 // the gate refused a `const` array without an initializer first
                 reject(Diag::unsupported_declaration, p,
@@ -20767,11 +21541,43 @@ private:
             fn_pending_globals_.push_back(PendingGlobal {v, g, c, dynamic});
             return;
         }
+        if (vir_holds_pointer(g->type))
+        {
+            // record 0078 item 7: a cell that holds a global's address may name a later one, so it is read with the other globals' (resolve_global_inits); until then
+            // an element folded from it is refused (read_only_ready_)
+            pending_globals_.push_back(PendingGlobal {v, g, c, dynamic});
+            return;
+        }
         Ctx saved {std::move(cx_)};
         cx_ = Ctx();
         cx_.stmt_pos = p;
         read_global_init(v, g, c, dynamic, c_mode);
         cx_ = std::move(saved);
+    }
+
+    // Whether an object of the type `t` holds a data pointer cell.
+    static bool vir_holds_pointer(const vir::Type& t, int depth = 0)
+    {
+        if (depth > 32)
+        {
+            return true;
+        }
+        if (t.is_array() && t.element != nullptr)
+        {
+            return vir_holds_pointer(*t.element, depth + 1);
+        }
+        if (t.is_struct() && t.struct_type != nullptr)
+        {
+            for (const vir::StructMember& m : t.struct_type->members)
+            {
+                if (vir_holds_pointer(m.type, depth + 1))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        return t.is_ptr();
     }
 
     // The initializer of the global `g` of `v`, read later by resolve_global_inits.
@@ -21014,7 +21820,7 @@ private:
             return x;
         }
         vir::Global* g {address_target(c, pos, true)};
-        if (g == nullptr)
+        if (g == nullptr || picked_address(c, pos)) // question 2018
         {
             return nullptr;
         }
@@ -21046,6 +21852,8 @@ private:
                     ? "a `static` local variable whose initializer is not a constant expression (dynamic initialization)"
                     : "a global variable whose initializer is not a constant expression (dynamic initialization)");
         }
+        // question 2018: every pointer cell of an object that item 7 newly accepts takes a written null alone
+        const NewPointerCells cells {*this, has_new_pointer_cells(v, g->type, true)};
         if (g->type.is_struct())
         {
             return read_struct_global_init(v, g, c, c_mode);
@@ -21939,6 +22747,12 @@ private:
                     {
                         return refuse("an integer used as a pointer");
                     }
+                    if (new_pointer_cells_ && computed_null(ec))
+                    { // question 2018
+                        reject_computed_null(el.at);
+                        rejected_globals_.insert(v);
+                        return false;
+                    }
                     if (meets_c1(ec) && !null_as_written(ec))
                     {
                         note_constant_not_kept(el.at, computed_null_text());
@@ -21959,7 +22773,7 @@ private:
                         return false;
                     }
                     vir::Global* target {address_target(ec, el.at, true)};
-                    if (target == nullptr)
+                    if (target == nullptr || picked_address(ec, el.at)) // question 2018
                     {
                         rejected_globals_.insert(v);
                         return false;
@@ -22105,6 +22919,29 @@ private:
         return true;
     }
 
+    // What the values of the array global `g` of `v` are once read (`c` its initializer, null for none).  They are known where the unit can know them (decision 0063
+    // item 9, 0064 item 9): internal linkage and a `static` local, and C's external linkage with an initializer; else every cell is unknown.  A read-only block's are
+    // always known (record 0075 item 11 (b), 0078 item 7: no unit may write a `const` object); what its pointer cells point to another unit may still write, where it
+    // can name the object, so those targets are unknown as a mutable global's are.
+    void array_values_read(a_variable_ptr v, vir::Global* g, a_constant_ptr c, bool c_mode)
+    {
+        const bool exposed {g->owner == nullptr && v->source_corresp.name_linkage != nlk_internal &&
+                            (!c_mode || c == nullptr)};
+        if (!g->read_only)
+        {
+            if (exposed)
+            {
+                make_unknown(g);
+            }
+            return;
+        }
+        if (exposed)
+        {
+            exposed_read_only_.insert(g);
+        }
+        read_only_ready_.insert(g); // its cells are read: a folded read of one is its initializer's cell
+    }
+
     // The initial values of a global or `static` local array of structures (decision 0064 item 9): the listed prefix of its elements (`Global::elems`, one entry per
     // element up to the last the braced list writes), each with one entry per leaf of the element structure, and the zero rest.  Each element is in its own braces
     // (an element's leaves it does not write are zero); every constant is read through `constant_initializer`, never from the aggregate's folded values (P38: from 1,002
@@ -22113,7 +22950,6 @@ private:
     bool read_struct_array_global_init(a_variable_ptr v, vir::Global* g, a_constant_ptr c, bool c_mode)
     {
         const a_source_position p {v->source_corresp.decl_position};
-        const bool local {g->owner != nullptr};
         auto refuse = [&](const std::string& why)
         {
             reject(Diag::unsupported_declaration, p, why);
@@ -22150,11 +22986,7 @@ private:
         {
             return false;
         }
-        // The values are known where the unit can know them (item 9): internal linkage and a `static` local, and C's external linkage with an initializer.
-        if (!local && v->source_corresp.name_linkage != nlk_internal && (!c_mode || c == nullptr))
-        {
-            make_unknown(g);
-        }
+        array_values_read(v, g, c, c_mode);
         return true;
     }
 
@@ -22237,6 +23069,12 @@ private:
                 {
                     return refuse("an integer used as a pointer");
                 }
+                if (new_pointer_cells_ && computed_null(ec))
+                { // question 2018
+                    reject_computed_null(el.at);
+                    rejected_globals_.insert(v);
+                    return false;
+                }
                 if (meets_c1(ec) && !null_as_written(ec))
                 {
                     note_constant_not_kept(el.at, computed_null_text());
@@ -22250,7 +23088,7 @@ private:
                     "a pointer initializer other than null or the address of a global (decision 0041 item 5)");
             }
             vir::Global* target {address_target(ec, el.at, true)};
-            if (target == nullptr)
+            if (target == nullptr || picked_address(ec, el.at)) // question 2018
             {
                 rejected_globals_.insert(v);
                 return false;
@@ -22451,7 +23289,6 @@ private:
     bool read_deep_array_global_init(a_variable_ptr v, vir::Global* g, a_constant_ptr c, bool c_mode)
     {
         const a_source_position p {v->source_corresp.decl_position};
-        const bool local {g->owner != nullptr};
         auto refuse = [&](const std::string& why)
         {
             reject(Diag::unsupported_declaration, p, why);
@@ -22513,10 +23350,7 @@ private:
         }
         g->elems = std::move(root.elems);
         g->rest = root.rest;
-        if (!local && v->source_corresp.name_linkage != nlk_internal && (!c_mode || c == nullptr))
-        {
-            make_unknown(g);
-        }
+        array_values_read(v, g, c, c_mode);
         return true;
     }
 
@@ -22527,7 +23361,6 @@ private:
     bool read_matrix_global_init(a_variable_ptr v, vir::Global* g, a_constant_ptr c, bool c_mode)
     {
         const a_source_position p {v->source_corresp.decl_position};
-        const bool local {g->owner != nullptr};
         auto refuse = [&](const std::string& why)
         {
             reject(Diag::unsupported_declaration, p, why);
@@ -22609,17 +23442,13 @@ private:
             }
             list->push_back(std::move(leaf));
         }
-        if (!local && v->source_corresp.name_linkage != nlk_internal && (!c_mode || c == nullptr))
-        {
-            make_unknown(g);
-        }
+        array_values_read(v, g, c, c_mode);
         return true;
     }
 
     bool read_array_global_init(a_variable_ptr v, vir::Global* g, a_constant_ptr c, bool c_mode)
     {
         const a_source_position p {v->source_corresp.decl_position};
-        const bool local {g->owner != nullptr};
         auto refuse = [&](const std::string& why)
         {
             reject(Diag::unsupported_declaration, p, why);
@@ -22696,17 +23525,7 @@ private:
             }
             g->elems.push_back(std::move(leaf));
         }
-        // The values are known where the unit can know them (item 9): internal linkage and a `static` local, and C's external linkage with an initializer.
-        // A read-only block's values are always known (record 0075 item 11 (b)): a `const` object cannot be written before `main` (another unit's dynamic initializer writing it is undefined).
-        if (!g->read_only && !local && v->source_corresp.name_linkage != nlk_internal && (!c_mode || c == nullptr))
-        {
-            make_unknown(g);
-        }
-        if (g->read_only)
-        {
-            read_only_ready_.insert(
-                g); // its cells are read: a folded read of one is its initializer's cell (folded_const_element)
-        }
+        array_values_read(v, g, c, c_mode);
         return true;
     }
 
@@ -22786,7 +23605,7 @@ private:
     // code: the initializer runs once, before `main` (`program_start`).
     void static_local_decl(a_variable_ptr v, const a_source_position& at)
     {
-        const bool const_obj {is_const_object(v) || is_const_array_object(v)};
+        const bool const_obj {is_const_object(v) || is_const_array_any_depth(v)};
         const bool array_obj {skip_typerefs(v->type)->kind == tk_array};
         // record 0078 item 4: a `static const` scalar local and a `static const` function pointer, of an ordinary function only (a specification function keeps the
         // refusal)
@@ -24352,6 +25171,10 @@ private:
     // An array type with a count and no written bound, through typedefs; null for any other type.
     static a_type_ptr unwritten_array(a_type_ptr t)
     {
+        if (counted_by_program(t))
+        {
+            return nullptr;
+        }
         t = t != nullptr ? skip_typerefs(t) : nullptr;
         if (t == nullptr || t->kind != tk_array || t->variant.array.is_vla || t->variant.array.is_variable_size_array ||
             t->variant.array.is_template_dependent_size_array || t->variant.array.bound_constant != nullptr ||
@@ -24896,7 +25719,8 @@ private:
                 {
                     return gate_->name_arguments.count(e) != 0U; // (iv)
                 }
-                return unwritten_array(v->type) == nullptr || counted_by_initializer(v);
+                return unwritten_array(v->type) == nullptr || counted_by_initializer(v) ||
+                       counted_by_program(v->declared_type);
             }
             case enk_constant:
             {
@@ -25101,7 +25925,7 @@ private:
                 }
                 if (unwritten_array(v->type) != nullptr)
                 {
-                    if (!counted_by_initializer(v))
+                    if (!counted_by_initializer(v) && !counted_by_program(v->declared_type))
                     {
                         gate_finding(nullptr, g.here, kLengthNotWritten);
                     }
@@ -25339,7 +26163,8 @@ private:
                 {
                     gate_finding(nullptr, g.here, kTemplateArgumentNotKept);
                 }
-                if (t->variant.typeref.kind != trk_none || t->source_corresp.name != nullptr)
+                if ((t->variant.typeref.kind != trk_none || t->source_corresp.name != nullptr) &&
+                    !counted_by_program(t))
                 {
                     gate_named_type(t->variant.typeref.type);
                 }
@@ -26024,6 +26849,20 @@ private:
                 // the value by the block's read, as the scalar `const` function pointer's use
                 return expr(s.member);
             }
+            if (a_constant_ptr c {e->variant.constant.ptr}; c != nullptr && (c->expr != nullptr || c->local_expr_ref) &&
+                                                            c->type != nullptr && il_fn_depth(c->type) == 0)
+            {
+                // record 0078 item 7: a callback the front end folded from an element of a `const` object (`T[0].f`)
+                an_expr_node_ptr x {peel_fn_casts(written_expr(c))};
+                if (x != nullptr && (is_dot_node(x) || is_subscript_node(x)))
+                {
+                    bool refused {false};
+                    if (const Expr* v {folded_fn_cell(x, &refused)}; v != nullptr || refused)
+                    {
+                        return v;
+                    }
+                }
+            }
         }
         if (const Expr* x {nullptr}; want != nullptr && fn_read_source(e, *want, &x))
         {
@@ -26206,6 +27045,56 @@ private:
         return logical_result(e, b_.binary(op, a, c, loc_of(e->position)));
     }
 
+    // Record 0078 item 7: whether `n` reads a cell that is a pointer to an object of a `const` array, or of a member array of a `const` structure (an index step is on the
+    // way): the reads the C front end folds.
+    static bool const_pointer_cell_read(an_expr_node_ptr n)
+    {
+        n = peel_generated_conversions(peel_value(n));
+        if (n == nullptr || n->type == nullptr || !is_pointer_type(n->type) || il_fn_depth(n->type) >= 0)
+        {
+            return false;
+        }
+        bool indexed {false};
+        for (int guard {0}; n != nullptr && guard < 32; ++guard)
+        {
+            n = peel_place(n);
+            if (n == nullptr)
+            {
+                return false;
+            }
+            if (n->kind == enk_variable)
+            {
+                a_variable_ptr v {n->variant.variable.ptr};
+                return v != nullptr && indexed &&
+                       (is_const_array_any_depth(v) || (is_const_object(v) && is_struct_kind(skip_typerefs(v->type))));
+            }
+            if (is_dot_node(n))
+            {
+                n = n->variant.operation.operands;
+                continue;
+            }
+            if (!is_subscript_node(n))
+            {
+                return false;
+            }
+            indexed = true;
+            an_expr_node_ptr base {nullptr};
+            for (an_expr_node_ptr o {n->variant.operation.operands}; o != nullptr; o = o->next)
+            {
+                if (o->type != nullptr && has_type_kind(o->type, tk_pointer))
+                {
+                    base = peel_generated_conversions(o);
+                }
+            }
+            if (base == nullptr || base->kind != enk_operation || base->variant.operation.kind != eok_array_to_pointer)
+            {
+                return false;
+            }
+            n = base->variant.operation.operands;
+        }
+        return false;
+    }
+
     const Expr* comparison(an_expr_node_ptr e, vir::BinaryOp op)
     {
         auto ops {operands_of(e)};
@@ -26227,6 +27116,23 @@ private:
         {
             detect_array_address_test(decays(ops[0U]) ? ops[0U] : ops[1U], "this comparison");
             return nullptr;
+        }
+        if (cx_.const_depth > cx_.addr_const && (op == vir::BinaryOp::Eq || op == vir::BinaryOp::Ne))
+        {
+            // record 0078 item 7: the C front end folds `q[0] == &x` over a `const` pointer cell whole, and the address has no place in a constant expression
+            for (size_t i {0U}; i < 2U; ++i)
+            {
+                an_expr_node_ptr other {ro_site_key(ops[1U - i])};
+                if (const_pointer_cell_read(ro_site_key(ops[i])) && other != nullptr && other->kind == enk_operation &&
+                    other->variant.operation.kind == eok_address_of)
+                {
+                    reject(Diag::unsupported_expression, e->position,
+                           "a comparison of a pointer cell of a `const` object with an address, which the front end "
+                           "folded to a constant: read the cell into a local first (`int *p = q[0];`, then `p == &x`) "
+                           "(M8, record 0078 item 7)");
+                    return nullptr;
+                }
+            }
         }
         if (op == vir::BinaryOp::Eq || op == vir::BinaryOp::Ne)
         {
@@ -26765,7 +27671,8 @@ private:
             return false;
         }
         const Expr* base {ea->a};
-        if (base->kind == Expr::Kind::Formal)
+        // record 0082 item 2: the pointer argument of a quantifier (contract_element_address tested the position and the argument)
+        if (base->kind == Expr::Kind::Formal || base->kind == Expr::Kind::ForallArg)
         {
             return true;
         }
@@ -29972,6 +30879,62 @@ private:
             forall_classes_in(x, id, out);
         }
     }
+    // The members read of each read class of a subtree (record 0082 item 3; a read of a scalar element has the empty path).
+    static void forall_leaves_in(const Expr* e, int id,
+                                 std::map<std::pair<int, long long>, std::set<std::vector<int>>>& out)
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (const vir::BoundRead r {vir::bound_read(*e, id)}; r.kind == vir::BoundRead::Kind::Class)
+        {
+            out[{r.arg->arg_index, r.c}].insert(r.path);
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            forall_leaves_in(x, id, out);
+        }
+        for (const Expr* x : e->args)
+        {
+            forall_leaves_in(x, id, out);
+        }
+    }
+    // Record 0082 item 3 (question 1970): a clause carries one trigger set for each choice of one member for each read class, at most 8 (check.cpp's
+    // forall_trigger_sets, mirrored).  False after a report.
+    bool forall_trigger_sets_ok(const Expr& body, const ForallSite& q, const a_source_position& at)
+    {
+        std::map<std::pair<int, long long>, std::set<std::vector<int>>> leaves;
+        forall_leaves_in(&body, q.id, leaves);
+        size_t sets {1U};
+        for (const auto& cls : leaves)
+        {
+            sets = sets > 8U ? sets : sets * cls.second.size();
+        }
+        if (sets <= 8U)
+        {
+            return true;
+        }
+        std::string reads;
+        for (const auto& cls : leaves)
+        {
+            if (cls.second.size() < 2U)
+            {
+                continue;
+            }
+            const size_t slot {static_cast<size_t>(cls.first.first) + 1U};
+            const long long c {cls.first.second};
+            std::string element {(slot < q.names.size() ? q.names[slot] : std::string("p")) + "[" + q.names[0U]};
+            element += c > 0 ? " + " + std::to_string(c) : c < 0 ? " - " + std::to_string(-c) : std::string();
+            reads += (reads.empty() ? "" : ", ") + std::to_string(cls.second.size()) + " members of `" + element + "]`";
+        }
+        reject(
+            Diag::unsupported_annotation, at,
+            "a quantifier whose function reads " + reads +
+                ": a quantifier takes at most 8 combinations of one member of each of these elements (split the function into two quantifiers: M8, decision 0082 item 3)");
+        return false;
+    }
+
     // A quantifier with several read classes: the rows of `f__wf` are one per class over that class's own binder, so a guard may not read memory and no
     // computation may combine the reads of two classes (check.cpp's forall_multi_class, mirrored; record 0061 item 7, M8).  The first offence, or null.
     static const char* forall_multi_class_why(const Expr* e, int id)
@@ -30215,6 +31178,15 @@ private:
                         "its first parameter, the quantified variable, is not an integer type (a `bool` and an enumeration are not accepted)");
                 }
             }
+            else if (pt.t.is_ptr() && pt.t.pointee != nullptr && pt.t.pointee->is_struct() &&
+                     pt.t.pointee->struct_type != nullptr)
+            {
+                // record 0082 item 2: a pointer to a structure that decision 0064 item 2 accepts as a range's element
+                if (const char* why {struct_element_pointee_reason(*pt.t.pointee)}; why != nullptr)
+                {
+                    return fail("a parameter points to a structure a quantifier cannot read: " + std::string(why));
+                }
+            }
             else
             {
                 const vir::Type* leaf {&pt.t};
@@ -30225,7 +31197,7 @@ private:
                 if (!leaf->is_bool() && !leaf->is_int())
                 {
                     return fail(
-                        "a parameter is not a `bool`, an integer, an enumeration or a pointer to one of those or to a pointer (a pointer to a structure: M4.5e1e2 (continuation), Part F, decision 0064 item 14)");
+                        "a parameter is not a `bool`, an integer, an enumeration, a pointer to one of those or to a pointer, or a pointer to a structure (a structure by value, a pointer to a pointer to a structure: M8, decision 0082 item 1)");
                 }
             }
             out.params.push_back(std::move(pm));
@@ -30263,10 +31235,94 @@ private:
         return true;
     }
 
-    // What the body of a quantifier's function may hold once encoded (record 0061 item 4): values, the bound variable and the arguments, element reads
-    // through its pointer arguments, and `cerastes_old` of such a read.  Everything else is refused at the site.
-    bool forall_body_ok(const Expr& x, const a_source_position& at)
+    // Record 0082 items 1 and 2: whether the quantifier being read may read a member of an element: one in a `requires` or an `ensures` of a function that is no `pure`
+    // function and no predicate (check.cpp's forall_member_read, mirrored).
+    bool member_reads_under_binder() const
     {
+        return cx_.contract && (cx_.annot == Annot::requires_ || cx_.annot == Annot::ensures) &&
+               cx_.pure_fn == nullptr && cx_.fn != nullptr && !cx_.fn->pure && !cx_.fn->predicate;
+    }
+    static constexpr const char* kMemberReadInCodeQuantifierText {
+        "a member read in the function of a quantifier in a loop invariant or a `check` (`p[i].x`, `p->x`: not built yet, decision 0082 item 2)"};
+    // Whether the expression `n` is reached from a parameter of the quantifier's function: through the operands of members, subscripts, dereferences and conversions.
+    bool rooted_at_quantifier_parameter(an_expr_node_ptr n) const
+    {
+        for (int guard {0}; n != nullptr && cx_.forall != nullptr && guard < 64; ++guard)
+        {
+            if (n->kind == enk_variable)
+            {
+                return n->variant.variable.ptr != nullptr && cx_.forall->slot.count(n->variant.variable.ptr) != 0U;
+            }
+            if (n->kind != enk_operation)
+            {
+                return false;
+            }
+            n = n->variant.operation.operands;
+        }
+        return false;
+    }
+    // Record 0082 items 1 and 2: whether `a` is the address of a member of an element, or of the structure, that a pointer argument of the quantifier gives: member
+    // steps over `p[e]` or over `p`.  `*index` is `e`, null for `p->m`.
+    static bool forall_member_address(const Expr* a, const Expr** index, const Expr** arg)
+    {
+        *index = nullptr;
+        *arg = nullptr;
+        if (a == nullptr || a->kind != Expr::Kind::MemberAddr)
+        {
+            return false;
+        }
+        while (a != nullptr && a->kind == Expr::Kind::MemberAddr)
+        {
+            a = a->a;
+        }
+        if (a != nullptr && a->kind == Expr::Kind::ElemAddr)
+        {
+            *index = a->b;
+            a = a->a;
+        }
+        *arg = a;
+        return a != nullptr && a->kind == Expr::Kind::ForallArg && a->type.is_ptr() && a->type.pointee != nullptr &&
+               a->type.pointee->is_struct();
+    }
+    // Whether the address `a` of a read is, or is an element of, a value read from a member (`*p[i].q`, `p->q[i]`): a load behind a member read.
+    static bool behind_member_load(const Expr* a)
+    {
+        if (a != nullptr && a->kind == Expr::Kind::ElemAddr)
+        {
+            a = a->a;
+        }
+        return a != nullptr && a->kind == Expr::Kind::Deref && a->a != nullptr && a->a->kind == Expr::Kind::MemberAddr;
+    }
+
+    // What the body of a quantifier's function may hold once encoded (record 0061 item 4; record 0082 item 2): values, the bound variable and the arguments, element
+    // reads through its pointer arguments and, in a `requires` or an `ensures`, reads of a leaf member of an element, and `cerastes_old` of such a read.  Everything
+    // else is refused at the site.  `in_old`: `x` stands under `cerastes_old`.
+    bool forall_body_ok(const Expr& x, const a_source_position& at, bool in_old = false)
+    {
+        const Expr* member_index {nullptr};
+        const Expr* member_arg {nullptr};
+        if (x.kind == Expr::Kind::Deref && forall_member_address(x.a, &member_index, &member_arg) &&
+            (x.type.is_bool() || x.type.is_int() || x.type.is_ptr()))
+        {
+            if (!member_reads_under_binder())
+            {
+                reject(Diag::unsupported_expression, at, kMemberReadInCodeQuantifierText);
+                return false;
+            }
+            // record 0082 item 4: the marked rule, by the argument's root, for every read admitted here (`p[i].x`, `p->x`)
+            if (reject_marked_read(member_arg, at, in_old, vir::place_text(*x.a)))
+            {
+                return false;
+            }
+            return member_index == nullptr || forall_body_ok(*member_index, at, in_old);
+        }
+        if (x.kind == Expr::Kind::Deref && behind_member_load(x.a))
+        {
+            reject(
+                Diag::unsupported_annotation, at,
+                "a read through a pointer read from a member in the function of a quantifier (`*p[i].q`: M8, decision 0082 item 1)");
+            return false;
+        }
         switch (x.kind)
         {
             case Expr::Kind::Const:
@@ -30289,16 +31345,17 @@ private:
                     "this expression in the function of a quantifier (its body holds the bound variable, the other parameters and the elements of its pointer parameters: decision 0061 item 4)");
                 return false;
         }
+        const bool below_old {in_old || x.kind == Expr::Kind::Old};
         for (const Expr* y : {x.a, x.b, x.c})
         {
-            if (y != nullptr && !forall_body_ok(*y, at))
+            if (y != nullptr && !forall_body_ok(*y, at, below_old))
             {
                 return false;
             }
         }
         for (const Expr* y : x.args)
         {
-            if (y != nullptr && !forall_body_ok(*y, at))
+            if (y != nullptr && !forall_body_ok(*y, at, below_old))
             {
                 return false;
             }
@@ -30871,6 +31928,10 @@ private:
                     std::string("whose function has ") + why +
                     ", beside reads of several classes (`p[i]` and `p[i + 1]`, or two pointers): each obligation row is over one class's binder (M8, decision 0061 item 7)");
             }
+        }
+        if (cx_.contract && !forall_trigger_sets_ok(*body, q, at))
+        {
+            return nullptr;
         }
         if (!cx_.contract)
         {
@@ -31749,6 +32810,11 @@ private:
                 a_type_ptr ot {skip_typerefs(c->variant.constant.ptr->type)};
                 if (ot != nullptr && ot->kind == tk_integer && !ot->variant.integer.enum_type)
                 {
+                    if (new_pointer_cells_ && !null_as_written(c->variant.constant.ptr, 0, false))
+                    { // question 2018
+                        reject_computed_null(e->position);
+                        return nullptr;
+                    }
                     if (meets_c1(c->variant.constant.ptr) && !null_as_written(c->variant.constant.ptr))
                     {
                         note_constant_not_kept(e->position, computed_null_text());
@@ -31893,6 +32959,23 @@ private:
         if (!operand_count(e, 1U, ops))
         {
             return nullptr;
+        }
+        // record 0078 item 7: a cast of a matrix's decay, or of a row pointer, that adds or drops the elements' `const` alone, written or the front end's own, in the
+        // argument of a row parameter: the identity, and the operand is the argument (`(const int (*)[3])M`, and `M` to `const int (*)[3]` in C++)
+        if (cx_.row_arg != nullptr && is_const_only_pointer_cast(e) &&
+            skip_typerefs(skip_typerefs(e->type)->variant.pointer.type)->kind == tk_array &&
+            peel_generated_conversions(e) == cx_.row_arg)
+        {
+            an_expr_node_ptr saved {cx_.row_arg};
+            a_constant_ptr saved_const {cx_.row_arg_const};
+            cx_.row_arg = peel_generated_conversions(peel_value(ops[0U]));
+            cx_.row_arg_const = cx_.row_arg != nullptr && cx_.row_arg->kind == enk_constant
+                                    ? cx_.row_arg->variant.constant.ptr
+                                    : nullptr;
+            const Expr* x {expr(ops[0U])};
+            cx_.row_arg = saved;
+            cx_.row_arg_const = saved_const;
+            return x;
         }
         const int to_depth {il_fn_depth(e->type)};
         const int from_depth {il_fn_depth(ops[0U]->type)};
@@ -33619,6 +34702,12 @@ private:
             {
                 return false;
             }
+            if (new_pointer_cells_ && !null_expression(e, 0, false))
+            { // question 2018
+                reject_computed_null(e->position);
+                *out = nullptr;
+                return true;
+            }
             *out = b_.null_const(want, loc_of(e->position));
             return true;
         }
@@ -33643,6 +34732,12 @@ private:
                 *out = fn_designator(k, s, e);
                 return true;
             case FnSource::Kind::null:
+                if (new_pointer_cells_ && !null_expression(e, 0, false))
+                { // question 2018
+                    reject_computed_null(e->position);
+                    *out = nullptr;
+                    return true;
+                }
                 *out = b_.fn_null(k, loc_of(e->position));
                 return true;
             case FnSource::Kind::refused:
@@ -36701,7 +37796,7 @@ private:
                 {
                     return nullptr;
                 }
-                register_const_cell_address(ops[0U]); // record 0078 item 5: `*&g`, a read through the address
+                register_ro_read_through(ops[0U]); // record 0078 item 5: `*&g`, a read through the address
                 const Expr* a {expr(ops[0U])};
                 if (a == nullptr)
                 {
@@ -36729,7 +37824,7 @@ private:
                 {
                     return nullptr;
                 }
-                register_const_cell_address(ops[0U]); // record 0078 item 5: `(&g)->m`
+                register_ro_read_through(ops[0U]); // record 0078 item 5: `(&g)->m`
                 return member_of(expr(ops[0U]), ops[1U], e->position);
             }
         }
@@ -36908,6 +38003,10 @@ private:
         if (cx_.const_depth > 0)
         {
             bool refused {false};
+            if (const Expr* lit {folded_const_path(e, &refused)}; lit != nullptr || refused)
+            {
+                return lit;
+            }
             if (const Expr* lit {folded_const_member(e, &refused)}; lit != nullptr || refused)
             {
                 return lit;
@@ -37187,7 +38286,7 @@ private:
                 return nullptr;
             }
         }
-        register_const_cell_address(ops[0U]); // record 0078 item 4: `*&K`, a read through the address
+        register_ro_read_through(ops[0U]); // record 0078 item 4: `*&K`, a read through the address
         // `*"abc"` and `*("abc" + n)` (record 0075 item 10): the operand is a string literal site; the front end may have folded the whole dereference to an integer, whose written tree is read here
         const bool literal_deref {literal_context_ok() && literal_address_value(ops[0U]) != nullptr};
         if (literal_deref && !register_literal(ops[0U]))
@@ -41132,9 +42231,24 @@ private:
     // elements' `const` is not the pointee's top level, and a `typedef`'d row would show it in the typeref's own qualifiers.
     static bool pointees_differ_only_in_const(a_type_ptr a, a_type_ptr b)
     {
-        if (a == nullptr || b == nullptr || skip_typerefs(a)->kind == tk_array || skip_typerefs(b)->kind == tk_array)
+        if (a == nullptr || b == nullptr)
         {
             return false;
+        }
+        if (skip_typerefs(a)->kind == tk_array || skip_typerefs(b)->kind == tk_array)
+        {
+            // record 0078 item 7: two rows of cells of one bound whose elements differ by `const` alone (every level of the row's own qualifiers counts)
+            if (!row_of_cells(a) || !row_of_cells(b))
+            {
+                return false;
+            }
+            a_type_ptr ra {skip_typerefs(a)};
+            a_type_ptr rb {skip_typerefs(b)};
+            return ((f_get_type_qualifiers(a, FALSE) ^ f_get_type_qualifiers(b, FALSE)) &
+                    ~static_cast<a_type_qualifier_set>(TQ_CONST)) == 0U &&
+                   ra->variant.array.variant.number_of_elements == rb->variant.array.variant.number_of_elements &&
+                   f_identical_types(ra->variant.array.element_type, rb->variant.array.element_type,
+                                     ITF_IGNORE_TOP_LEVEL_QUALIFIERS) != 0;
         }
         const a_type_qualifier_set qa {f_get_type_qualifiers(a, TRUE)};
         const a_type_qualifier_set qb {f_get_type_qualifiers(b, TRUE)};
@@ -45463,9 +46577,22 @@ private:
             const bool fn_local {!vla && !array_local && !cx_.fn->lemma && il_fn_depth(v->type) >= 0};
             VType vt {array_local ? (const_gate.is_const && !const_gate.ok
                                          ? const_gate.fail
-                                         : array_vtype(v->type, true, true, DepthSite::Local, const_gate.is_const))
+                                         : array_vtype(v->type, true, true, DepthSite::Local, const_gate.ok))
                       : fn_local  ? fn_local_type(v, at)
                                   : vtype_object(v->type)};
+            // record 0078 item 7: the element structures of a `const` array, and no `const` array of another form (a `const` array is never a writable block)
+            if (vt.ok && array_local && is_const_array_any_depth(v))
+            {
+                if (const std::string why {const_gate.ok ? const_array_element_reason(vt.t)
+                                                         : std::string("a `const` array of a form this version does "
+                                                                       "not build: M8, record 0078 item 7")};
+                    !why.empty())
+                {
+                    vt.ok = false;
+                    vt.diag = Diag::unsupported_type;
+                    vt.name += " (" + why + ")";
+                }
+            }
             // record 0076 item 10: an array of function pointers (or a matrix) takes its element's function type from the type as the declaration spells it
             if (vt.ok && array_local && v->declared_type != nullptr && il_fn_in_chain(v->type))
             {
@@ -45642,7 +46769,7 @@ private:
                 cx_.fn->mark_address_taken(var); // a struct local is always a cell (decision 0043 item 4)
             }
             // record 0078 item 2: every `const` local that is a cell is frozen where its initialization ends (place_freeze, here or at its `stmk_init`)
-            const bool frozen {var->address_taken && (is_const_object(v) || is_const_array_object(v))};
+            const bool frozen {var->address_taken && (is_const_object(v) || is_const_array_any_depth(v))};
             if (frozen)
             {
                 cx_.fn->mark_frozen(var);
@@ -45701,6 +46828,11 @@ private:
     const Expr* fn_initial_constant(const vir::Type& want, a_constant_ptr c, const a_source_position& at)
     {
         kept_constant(c, at);
+        if (new_pointer_cells_ && computed_null(c))
+        { // question 2018: a callback's null, or the null of a pointer that leads to one
+            reject_computed_null(at);
+            return nullptr;
+        }
         an_expr_node probe {};
         probe.kind = enk_constant;
         probe.type = c->type;
@@ -45799,6 +46931,16 @@ private:
         return true;
     }
 
+    // Record 0078 item 7: the function pointer that `sub`, the written tree of a folded constant, reads from a read-only block of a new form (folded_const_path: `M[i][j]`,
+    // `T[i].f`, `g.v[i].f`): the block's cell, never the constant's value.  Null with `*refused` unset: not such a read.
+    const Expr* folded_fn_cell(an_expr_node_ptr sub, bool* refused)
+    {
+        ++cx_.const_depth; // `sub` is the constant's recorded original: a constant expression
+        const Expr* v {folded_const_path(sub, refused)};
+        --cx_.const_depth;
+        return v;
+    }
+
     // Record 0076 item 10 (record 0075 item 11 (d) for integers): the element of a `const` table the front end folded, read from the subscript `sub`, the source tree
     // of the constant `c` at `n`.  The table is named directly, is a `const` array of function pointers of static storage and has its initializer read; the index is a
     // literal in range; the constant and the initializer's element are one value, else the reading is wrong.  It is no conversion site: the initializer was.
@@ -45826,6 +46968,12 @@ private:
         a_variable_ptr av {decayed_array_variable(peel_generated_conversions(base))};
         if (av == nullptr)
         {
+            // record 0078 item 7: a cell of a matrix, or of a row or a member array of an element or a structure: the block's own value
+            bool refused {false};
+            if (const Expr* v {folded_fn_cell(sub, &refused)}; v != nullptr || refused)
+            {
+                return v;
+            }
             return refuse("whose array is not named directly");
         }
         if (rejected_globals_.count(av) != 0U)
@@ -45845,6 +46993,7 @@ private:
         {
             return refuse("whose index is not a literal constant");
         }
+        kept_constant(in->variant.constant.ptr, n->position); // record 0084 C2
         const std::string idx {decimal_value(in->variant.constant.ptr)};
         if (idx.empty() || vir::dec::negative(idx) || idx.size() > 9U)
         {
@@ -46464,6 +47613,10 @@ private:
     // The value of one cell of an initializer list that stands at a known type (a bool, an integer, an enumeration, a pointer or a function pointer): the element's expression or constant, of exactly `lt`.
     const Expr* init_cell_value(const vir::Type& lt, const InitElem& el)
     {
+        if (el.e == nullptr && picked_address(el.c, el.at)) // question 2018
+        {
+            return nullptr;
+        }
         const Expr* x {nullptr};
         if (el.e == nullptr && el.c != nullptr && vir_fn_depth(lt) >= 0)
         {
@@ -47680,16 +48833,17 @@ private:
         {
             x = x->variant.operation.operands;
         }
+        // the object itself (`t = u`), or an element or member of it by a path of `.` and `[]` (`t = T[1]`, `B.it[0]`)
+        std::vector<PathStep> steps;
+        x = const_path(x, true, steps);
         if (depth > 16 || x == nullptr || x->kind != enk_variable)
         {
             return nullptr;
         }
         a_variable_ptr v {x->variant.variable.ptr};
         // only an object declared in a verified file: there its own initializer is judged
-        if (v == nullptr || v->is_parameter || !is_const_object(v) || v->source_corresp.decl_position.seq == 0U ||
-            !in_verified_file(v->source_corresp.decl_position) ||
-            (f_get_type_qualifiers(v->type, TRUE) & TQ_VOLATILE) != 0U ||
-            skip_typerefs(v->type) != skip_typerefs(agg->type) || rejected_globals_.count(v) != 0U ||
+        if (!fixed_path_root(v, !steps.empty()) ||
+            (steps.empty() && skip_typerefs(v->type) != skip_typerefs(agg->type)) || rejected_globals_.count(v) != 0U ||
             cx_.rejected_vars.count(v) != 0U)
         {
             return nullptr;
@@ -47708,11 +48862,22 @@ private:
         {
             return nullptr;
         }
-        if (written_expr(list) == nullptr)
+        if (written_expr(list) != nullptr)
         {
-            return meets_c1(list) ? list : nullptr;
+            list = copied_object_list(list, depth + 1);
         }
-        return copied_object_list(list, depth + 1);
+        if (list == nullptr || steps.empty())
+        {
+            return list != nullptr && meets_c1(list) ? list : nullptr;
+        }
+        a_constant_ptr at {nullptr};
+        bool left_out {false};
+        if (!walk_written_list(list, steps, &at, &left_out) || left_out || at->kind != ck_aggregate ||
+            !written_list(at) || !meets_c1(at) || skip_typerefs(at->type) != skip_typerefs(agg->type))
+        {
+            return nullptr;
+        }
+        return at;
     }
     // The written list behind the folded aggregate of a temporary, when it meets C1 (e) by its own field; null otherwise.
     static a_constant_ptr temporary_list(a_constant_ptr agg)
@@ -47894,6 +49059,10 @@ private:
     {
         // the leaf's type; an element of an array member is the array's element type, or the cell of an element that is a structure (decision 0063 item 6, 0064 item 9)
         const vir::Type lt {init_leaf_type(st, el)};
+        if (el.e == nullptr && picked_address(el.c, el.at)) // question 2018
+        {
+            return nullptr;
+        }
         const Expr* x {nullptr};
         if (el.e == nullptr && el.c != nullptr && vir_fn_depth(lt) >= 0)
         {
@@ -47950,6 +49119,7 @@ private:
                 c.declaring = nullptr;
             }
         } reset {cx_};
+        const NewPointerCells cells {*this, has_new_pointer_cells(v, var->type, false)}; // question 2018
         const vir::StructType& st {*var->type.struct_type};
         const SrcLoc l {loc_of(at)};
         const Expr* root {b_.addr_of(var, l)};
@@ -47987,6 +49157,20 @@ private:
             }
         }
         std::vector<InitElem> elems;
+        // record 0078 item 7: the C front end folds `struct S c = T[1];` of an element of a read-only block to a list without the braces of an array member
+        if (agg != nullptr && il_header.source_language == sl_C && (agg->expr != nullptr || agg->local_expr_ref) &&
+            vir_struct_has_array(st))
+        {
+            an_expr_node_ptr x {peel_place(written_expr(agg))};
+            if (x != nullptr && is_subscript_node(x) && ro_root_of_place(x) != nullptr)
+            {
+                reject(Diag::unsupported_expression, at,
+                       "an element of a `const` object that has an array member, copied into a new variable in its "
+                       "initializer, which the front end folded to a list without the array's braces: declare the "
+                       "variable first and assign it (`struct S c; c = T[1];`) (M8, record 0078 item 7)");
+                return;
+            }
+        }
         if (agg != nullptr)
         {
             if (agg->kind != ck_aggregate)
@@ -54040,8 +55224,24 @@ private:
         }
         return yes;
     }
+    // Record 0018 item 2: an enumerator (its definition, or the copy that its name gives) of an enumeration that no verified file declares.  Its number is the
+    // library's that the front end read (`std::regex_constants::error_collate` is 1 in libc++ and 0 in libstdc++), so no reader takes it.
+    static bool library_enumerator(a_constant_ptr c)
+    {
+        if (c->kind != ck_integer || !(c->origin == cno_enumerator || c->is_named_constant_definition))
+        {
+            return false;
+        }
+        const a_type_ptr et {enumeration_of_type(c->type)};
+        return et != nullptr &&
+               (et->source_corresp.decl_position.seq == 0U || !in_verified_file(et->source_corresp.decl_position));
+    }
     static bool c1_by_clause(a_constant_ptr c)
     {
+        if (library_enumerator(c))
+        {
+            return false;
+        }
         // (a): an expression stands behind it, which is then what is judged
         if (written_expr(c) != nullptr)
         {
@@ -54300,32 +55500,277 @@ private:
         }
         return true;
     }
-    // `s.p`, `s.in.p` (`.` steps alone) of a named `const` or `constexpr` object declared in a verified file, with a constant initializer, or of a temporary whose list
-    // was written (`S{nullptr, 1}.p`): the member's own constant in that written list, or `*left_out` where the list leaves out the member or one on the way to it,
-    // which is then zero-initialized with everything below it (unless a default member initializer stands there).  False for every other form, a list that was not
-    // written (a copy) or does not meet C1 (e), a temporary that a constructor makes, and a `mutable` or `volatile` member.  An element of an array on the path
-    // (`t[1].p`) is not read: refused.
-    static bool member_of_const_object(an_expr_node_ptr e, a_constant_ptr* out, bool* left_out)
+    // ---- a read of a `const` object by a path of `.` and `[]` (record 0084 C1 (a) and (e)) ----------------------------------------------------------------------
+    // THE RULE.  The front end folds `u.p`, `q[2]`, `T[i].p[1]` (a null) and `T[1]` (a structure, copied) and keeps the expression.  The path is rooted at a named
+    // `const` or `constexpr` object (not volatile at any depth, not weak, no parameter, declared in a verified file), or at a temporary whose list was written, and is
+    // walked down that object's OWN written list, from the root, one step a path element: `.` to a member's place, `[i]` to an element's.  Every list on the way was
+    // written (written_list); it holds no array designator, no repeat and no run-time element; `i` is a literal or an enumerator, or a `const` object so initialized,
+    // and is inside the bounds; no union, base class, `mutable` or `volatile` member stands on the way.  At the end stands the object's own constant, which the caller
+    // judges as it judges any (a null by null_as_written again, a list by ReadThroughExpression), or the list leaves the place out (`*left_out`: zero, unless a default
+    // member initializer stands at or below it).  Every other form is false, and the caller refuses as before.  `elements`: `[]` steps are read (a null and a copy;
+    // an address keeps its road and takes `.` steps alone).
+    struct PathStep
     {
-        *out = nullptr;
-        *left_out = false;
-        std::vector<a_field_ptr> path;
-        while (e != nullptr && path.size() < 32U && e->kind == enk_operation &&
-               (e->variant.operation.kind == eok_dot_field || e->variant.operation.kind == eok_parens ||
-                e->variant.operation.kind == eok_lvalue_adjust))
+        a_field_ptr field {nullptr}; // a member; null for an element
+        std::size_t index {0U};
+    };
+    // A root of such a path.
+    static bool fixed_path_root(a_variable_ptr v, bool elements)
+    {
+        if (v == nullptr || v->is_parameter || v->is_weak || v->is_weakref ||
+            !(is_const_object(v) || (elements && is_const_array_any_depth(v))) ||
+            v->source_corresp.decl_position.seq == 0U || !in_verified_file(v->source_corresp.decl_position))
         {
+            return false;
+        }
+        return (f_get_type_qualifiers(v->type, FALSE) & TQ_VOLATILE) == 0U;
+    }
+    // The index of an element step: a constant with no expression that meets C1, or a `const` object that such a constant initializes.
+    static bool path_index(an_expr_node_ptr n, std::size_t* out)
+    {
+        n = peel_generated_conversions(n);
+        a_constant_ptr k {nullptr};
+        if (n != nullptr && n->kind == enk_constant)
+        {
+            k = n->variant.constant.ptr;
+            if (k != nullptr && (k->expr != nullptr || k->local_expr_ref))
+            {
+                n = peel_generated_conversions(written_expr(k));
+                k = nullptr;
+            }
+        }
+        if (k == nullptr && n != nullptr && n->kind == enk_variable)
+        {
+            a_variable_ptr v {n->variant.variable.ptr};
+            a_dynamic_init_ptr d {nullptr};
+            if (!fixed_path_root(v, false) || !initializer_of(v, &k, &d))
+            {
+                return false;
+            }
+            if (k == nullptr && d != nullptr && d->kind == dik_constant)
+            {
+                k = d->variant.constant.ptr;
+            }
+        }
+        if (k == nullptr || k->kind != ck_integer || k->type == nullptr || is_pointer_type(k->type) ||
+            k->expr != nullptr || k->local_expr_ref || !meets_c1(k))
+        {
+            return false;
+        }
+        const std::string text {integer_text(k)};
+        if (text.empty() || text.size() > 9U || text.find_first_not_of("0123456789") != std::string::npos)
+        {
+            return false;
+        }
+        *out = static_cast<std::size_t>(std::strtoull(text.c_str(), nullptr, 10));
+        return true;
+    }
+    // The root of the path `e` and, in `steps`, its steps from that root; null where a step is none that is read.
+    static an_expr_node_ptr const_path(an_expr_node_ptr e, bool elements, std::vector<PathStep>& steps)
+    {
+        for (int guard {0}; e != nullptr && guard < 64; ++guard)
+        {
+            if (elements)
+            {
+                e = peel_generated_conversions(e);
+                // C folds the decay of a `const` member and of a row to an address constant: the written decay is its expression
+                if (e != nullptr && e->kind == enk_constant && e->variant.constant.ptr != nullptr &&
+                    e->variant.constant.ptr->kind == ck_address &&
+                    (e->variant.constant.ptr->expr != nullptr || e->variant.constant.ptr->local_expr_ref))
+                {
+                    e = written_expr(e->variant.constant.ptr);
+                    continue;
+                }
+            }
+            if (e == nullptr || e->kind != enk_operation)
+            {
+                break;
+            }
+            const an_expr_operator_kind k {e->variant.operation.kind};
             an_expr_node_ptr o {e->variant.operation.operands};
-            if (e->variant.operation.kind == eok_dot_field)
+            if (k == eok_parens || k == eok_lvalue_adjust || (elements && k == eok_array_to_pointer && !steps.empty()))
+            {
+                e = o;
+            }
+            else if (k == eok_dot_field)
             {
                 if (o == nullptr || o->next == nullptr || o->next->kind != enk_field)
                 {
+                    return nullptr;
+                }
+                steps.push_back(PathStep {o->next->variant.field.ptr, 0U});
+                e = o;
+            }
+            else if (elements && k == eok_subscript)
+            {
+                an_expr_node_ptr a {o};
+                an_expr_node_ptr b {o != nullptr ? o->next : nullptr};
+                if (a == nullptr || b == nullptr || a->type == nullptr || b->type == nullptr)
+                {
+                    return nullptr;
+                }
+                if (skip_typerefs(a->type)->kind != tk_pointer)
+                {
+                    std::swap(a, b);
+                }
+                // the pointer operand is the decay of an array place (a pointer's value is not on a path)
+                a = peel_generated_conversions(a);
+                if (a != nullptr && a->kind == enk_constant && a->variant.constant.ptr != nullptr &&
+                    a->variant.constant.ptr->kind == ck_address &&
+                    (a->variant.constant.ptr->expr != nullptr || a->variant.constant.ptr->local_expr_ref))
+                {
+                    a = peel_generated_conversions(written_expr(a->variant.constant.ptr));
+                }
+                if (a == nullptr || a->kind != enk_operation || a->variant.operation.kind != eok_array_to_pointer ||
+                    a->variant.operation.operands == nullptr || a->variant.operation.operands->type == nullptr)
+                {
+                    return nullptr;
+                }
+                an_expr_node_ptr array {a->variant.operation.operands};
+                a_type_ptr t {skip_typerefs(array->type)};
+                std::size_t index {0U};
+                if (t->kind != tk_array || t->variant.array.is_vla || t->variant.array.is_variable_size_array ||
+                    !path_index(b, &index) || index >= t->variant.array.variant.number_of_elements)
+                {
+                    return nullptr;
+                }
+                steps.push_back(PathStep {nullptr, index});
+                e = array;
+            }
+            else
+            {
+                break;
+            }
+        }
+        std::reverse(steps.begin(), steps.end());
+        return e;
+    }
+    // Whether a default member initializer stands anywhere in an object of the type `t`.
+    static bool type_has_default_initializer(a_type_ptr t)
+    {
+        t = t != nullptr ? skip_typerefs(t) : nullptr;
+        for (int guard {0}; t != nullptr && t->kind == tk_array && guard < 16; ++guard)
+        {
+            t = skip_typerefs(t->variant.array.element_type);
+        }
+        if (t == nullptr || (t->kind != tk_struct && t->kind != tk_class && t->kind != tk_union))
+        {
+            return false;
+        }
+        for (a_field_ptr g {t->variant.class_struct_union.field_list}; g != nullptr; g = g->next)
+        {
+            if (has_default_initializer(g, 1))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // The walk of the written list `c` along `steps` (const_path's).
+    static bool walk_written_list(a_constant_ptr c, const std::vector<PathStep>& steps, a_constant_ptr* out,
+                                  bool* left_out)
+    {
+        for (std::size_t s {0U}; s < steps.size(); ++s)
+        {
+            a_type_ptr t {c->type != nullptr ? skip_typerefs(c->type) : nullptr};
+            if (t == nullptr || c->kind != ck_aggregate || !written_list(c))
+            {
+                return false;
+            }
+            a_constant_ptr found {nullptr};
+            a_type_ptr below {nullptr}; // the type of the place the step names
+            if (a_field_ptr field {steps[s].field}; field != nullptr)
+            {
+                std::map<std::size_t, a_constant_ptr> members;
+                if (!plain_structure(t) || !fixed_member(field) || !laid_out(c, members))
+                {
                     return false;
                 }
-                path.push_back(o->next->variant.field.ptr);
+                std::size_t place {0U};
+                a_field_ptr g {t->variant.class_struct_union.field_list};
+                while (g != nullptr && g != field)
+                {
+                    g = g->next;
+                    ++place;
+                }
+                if (g == nullptr)
+                {
+                    return false;
+                }
+                const auto m {members.find(place)};
+                if (m != members.end())
+                {
+                    found = m->second;
+                }
+                else if (has_default_initializer(field, 0))
+                {
+                    return false;
+                }
+                below = field->type;
             }
-            e = o;
+            else
+            {
+                if (t->kind != tk_array)
+                {
+                    return false;
+                }
+                std::size_t place {0U};
+                for (a_constant_ptr m {c->variant.aggregate.first_constant}; m != nullptr; m = m->next, ++place)
+                {
+                    if (m->kind == ck_designator || m->kind == ck_init_repeat || m->kind == ck_dynamic_init)
+                    {
+                        return false;
+                    }
+                    if (place == steps[s].index)
+                    {
+                        found = m;
+                    }
+                }
+                below = t->variant.array.element_type;
+                if (found == nullptr && type_has_default_initializer(below))
+                {
+                    return false;
+                }
+            }
+            if (found == nullptr)
+            {
+                // left out: the rest of the path lies in an object that is zero-initialized
+                for (std::size_t r {s + 1U}; r < steps.size(); ++r)
+                {
+                    a_type_ptr bt {below != nullptr ? skip_typerefs(below) : nullptr};
+                    if (a_field_ptr field {steps[r].field}; field != nullptr)
+                    {
+                        if (!plain_structure(bt) || !fixed_member(field))
+                        {
+                            return false;
+                        }
+                        below = field->type;
+                    }
+                    else
+                    {
+                        if (bt == nullptr || bt->kind != tk_array)
+                        {
+                            return false;
+                        }
+                        below = bt->variant.array.element_type;
+                    }
+                }
+                *left_out = true;
+                return true;
+            }
+            c = found;
         }
-        if (path.empty() || e == nullptr)
+        *out = c;
+        return true;
+    }
+    // The constant at the path `e` of a `const` object (the rule above), for a null and, with `.` steps alone, for an address: `s.p`, `q[2]`, `S{nullptr, 1}.p`.
+    static bool member_of_const_object(an_expr_node_ptr e, a_constant_ptr* out, bool* left_out, bool elements)
+    {
+        *out = nullptr;
+        *left_out = false;
+        std::vector<PathStep> steps;
+        e = const_path(e, elements, steps);
+        if (steps.empty() || e == nullptr)
         {
             return false;
         }
@@ -54352,54 +55797,22 @@ private:
             }
             a_variable_ptr v {e->variant.variable.ptr};
             a_dynamic_init_ptr d {nullptr};
-            if (!fixed_object(v) || v->source_corresp.decl_position.seq == 0U ||
-                !in_verified_file(v->source_corresp.decl_position) || !initializer_of(v, &c, &d) || c == nullptr)
+            if (!fixed_path_root(v, elements) || !initializer_of(v, &c, &d))
+            {
+                return false;
+            }
+            // an automatic object's list
+            if (elements && c == nullptr && d != nullptr &&
+                (d->kind == dik_constant || d->kind == dik_nonconstant_aggregate))
+            {
+                c = d->variant.constant.ptr;
+            }
+            if (c == nullptr)
             {
                 return false;
             }
         }
-        for (auto f {path.rbegin()}; f != path.rend(); ++f)
-        {
-            a_type_ptr t {c->type != nullptr ? skip_typerefs(c->type) : nullptr};
-            std::map<std::size_t, a_constant_ptr> members;
-            if (c->kind != ck_aggregate || !written_list(c) || !plain_structure(t) || !fixed_member(*f) ||
-                !laid_out(c, members))
-            {
-                return false;
-            }
-            std::size_t place {0U};
-            a_field_ptr g {t->variant.class_struct_union.field_list};
-            while (g != nullptr && g != *f)
-            {
-                g = g->next;
-                ++place;
-            }
-            if (g == nullptr)
-            {
-                return false;
-            }
-            const auto m {members.find(place)};
-            if (m == members.end())
-            {
-                if (has_default_initializer(*f, 0))
-                {
-                    return false;
-                }
-                for (auto below {f + 1}; below != path.rend(); ++below)
-                {
-                    a_type_ptr bt {(*(below - 1))->type != nullptr ? skip_typerefs((*(below - 1))->type) : nullptr};
-                    if (!plain_structure(bt) || !fixed_member(*below))
-                    {
-                        return false;
-                    }
-                }
-                *left_out = true;
-                return true;
-            }
-            c = m->second;
-        }
-        *out = c;
-        return true;
+        return walk_written_list(c, steps, out, left_out);
     }
     // A member that the object's `const` covers: neither `mutable` nor `volatile`.
     static bool fixed_member(a_field_ptr f)
@@ -54443,10 +55856,11 @@ private:
     // The front end folds `(int*)(sizeof(std::string) - 24)` or `&g + 1 == &h ? &g : nullptr` to a null pointer constant and keeps the expression behind it, and
     // its value need not be the compilers'.  Whether the zero constant `c` was written as one.  With no expression it is judged where every constant is
     // (true here).  With one, only when that expression, through parentheses and casts, ends in a zero that was written (written_zero), in an
-    // initialization that writes no value (`P()`), in a `const` or `constexpr` pointer object whose own initializer is judged the same way, or in a member of such
-    // an object (member_of_const_object), judged by the member's own constant.  Everything else (arithmetic, a comparison, `?:`, a comma, a call, an element of an
-    // array) is refused by the caller, never read as null.
-    static bool null_as_written(a_constant_ptr c, int depth = 0)
+    // initialization that writes no value (`P()`), in a `const` or `constexpr` pointer object whose own initializer is judged the same way, or in a member or an
+    // element of such an object (member_of_const_object), judged by its own constant there.  Everything else (arithmetic, a comparison, `?:`, a comma, a call) is
+    // refused by the caller, never read as null.
+    // `elements`: an element of a `const` array read by `[]` may give the null; the cells that record 0078 item 7 newly accepts say no.
+    static bool null_as_written(a_constant_ptr c, int depth = 0, bool elements = true)
     {
         if (c == nullptr || depth > 16)
         {
@@ -54456,9 +55870,9 @@ private:
         {
             return true;
         }
-        return null_expression(written_expr(c), depth + 1);
+        return null_expression(written_expr(c), depth + 1, elements);
     }
-    static bool null_expression(an_expr_node_ptr e, int depth)
+    static bool null_expression(an_expr_node_ptr e, int depth, bool elements = true)
     {
         while (e != nullptr && depth <= 16 && e->kind == enk_operation &&
                (e->variant.operation.kind == eok_cast || e->variant.operation.kind == eok_base_class_cast ||
@@ -54475,9 +55889,9 @@ private:
         switch (e->kind)
         {
             case enk_constant:
-                return null_constant_at_end(e->variant.constant.ptr, depth + 1);
+                return null_constant_at_end(e->variant.constant.ptr, depth + 1, elements);
             case enk_temp_init:
-                return null_initialization(e->variant.init.dynamic_init, depth + 1);
+                return null_initialization(e->variant.init.dynamic_init, depth + 1, elements);
             case enk_variable:
             {
                 a_variable_ptr v {e->variant.variable.ptr};
@@ -54489,19 +55903,21 @@ private:
                 {
                     return false;
                 }
-                return c != nullptr ? null_constant_at_end(c, depth + 1) : null_initialization(d, depth + 1);
+                return c != nullptr ? null_constant_at_end(c, depth + 1, elements)
+                                    : null_initialization(d, depth + 1, elements);
             }
             case enk_operation:
             {
                 a_constant_ptr m {nullptr};
                 bool left_out {false};
-                return member_of_const_object(e, &m, &left_out) && (left_out || null_constant_at_end(m, depth + 1));
+                return member_of_const_object(e, &m, &left_out, elements) &&
+                       (left_out || null_constant_at_end(m, depth + 1, elements));
             }
             default:
                 return false;
         }
     }
-    static bool null_initialization(a_dynamic_init_ptr d, int depth)
+    static bool null_initialization(a_dynamic_init_ptr d, int depth, bool elements = true)
     {
         if (d == nullptr)
         {
@@ -54512,15 +55928,15 @@ private:
             case dik_zero:
                 return true;
             case dik_constant:
-                return null_constant_at_end(d->variant.constant.ptr, depth);
+                return null_constant_at_end(d->variant.constant.ptr, depth, elements);
             case dik_expression:
-                return null_expression(d->variant.expression, depth);
+                return null_expression(d->variant.expression, depth, elements);
             default:
                 return false;
         }
     }
     // The constant that such an expression ends in: zero, and either judged by its own expression in the same way or written.
-    static bool null_constant_at_end(a_constant_ptr k, int depth)
+    static bool null_constant_at_end(a_constant_ptr k, int depth, bool elements = true)
     {
         if (k == nullptr || k->kind != ck_integer ||
             std::strcmp(decimal_str_for_integer_constant(k).as_temp_characters(), "0") != 0)
@@ -54529,7 +55945,7 @@ private:
         }
         if (k->expr != nullptr || k->local_expr_ref)
         {
-            return null_as_written(k, depth);
+            return null_as_written(k, depth, elements);
         }
         return written_zero(k);
     }
@@ -54537,16 +55953,6 @@ private:
     // returns true here.
     static bool written_zero(a_constant_ptr k)
     {
-        if (k->origin == cno_enumerator)
-        {
-            // record 0018 item 2: an enumerator of a system file is used only through contracts
-            const a_type_ptr et {enumeration_of_type(k->type)};
-            if (et == nullptr || et->source_corresp.decl_position.seq == 0U ||
-                !in_verified_file(et->source_corresp.decl_position))
-            {
-                return false;
-            }
-        }
         return (k->origin == cno_literal || k->origin == cno_empty_initializer || k->origin == cno_enumerator) &&
                meets_c1(k);
     }
@@ -54599,7 +56005,7 @@ private:
             // an address with no expression is never accepted (Table O), so the member's constant must keep its own
             a_constant_ptr k {nullptr};
             bool left_out {false};
-            return member_of_const_object(e, &k, &left_out) && !left_out && k->kind == ck_address &&
+            return member_of_const_object(e, &k, &left_out, false) && !left_out && k->kind == ck_address &&
                    k->variant.address.kind == abk_variable &&
                    k->variant.address.variant.variable == c->variant.address.variant.variable &&
                    k->variant.address.offset == c->variant.address.offset &&

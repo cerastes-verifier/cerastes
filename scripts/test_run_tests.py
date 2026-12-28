@@ -4310,12 +4310,13 @@ EVASIONS = ("||", "; true", ";true", "set +e", "continue-on-error", "if:")
 
 
 # The fewest cases the VIR self-test may be pinned to in check.sh (it generated 141 when the
-# pin was added, 1493 with M4.5c2b's selftest_cases16.inc, 2448 with M4.5e1e1's); the pin only goes up.
-VIR_CASES_FLOOR = 2448
+# pin was added, 1493 with M4.5c2b's selftest_cases16.inc, 2448 with M4.5e1e1's, 5815 with S15's
+# selftest_cases107.inc); the pin only goes up.
+VIR_CASES_FLOOR = 5815
 
-# The fewest rejection cases VIR_REJECTIONS_MIN may be pinned to (1571 when the pin was added);
-# the pin only goes up.
-VIR_REJECTIONS_FLOOR = 1571
+# The fewest rejection cases VIR_REJECTIONS_MIN may be pinned to (1571 when the pin was added,
+# 1826 with S15's session 3); the pin only goes up.
+VIR_REJECTIONS_FLOOR = 1826
 
 # Decision 0016 item 14: check.sh reads its tier from CERASTES_CHECK_BASE once, into pr_base, and
 # these are the only active lines (stripped) that may name either; the final lines print "all
@@ -4909,8 +4910,8 @@ fi
 step "viper lint"
 python3 scripts/lint_viper.py
 step "vir self-test"
-VIR_CASES_MIN=2448
-VIR_REJECTIONS_MIN=1571
+VIR_CASES_MIN=5815
+VIR_REJECTIONS_MIN=1826
 rm -rf build/vir-selftest
 mkdir -p build/vir-selftest
 vir_out="$(build/cerastes-vir-selftest build/vir-selftest)"
@@ -5258,7 +5259,7 @@ jobs:
         out["vir run before its generation"] = self.SH.replace(vrun, "").replace(gen, vrun + gen)
         out["vir rm after its generation"] = self.SH.replace(rm, "").replace(gen, gen + rm)
         out["vir mkdir before the rm"] = self.SH.replace(mkdir, "").replace(rm, mkdir + rm)
-        block = self.SH[self.SH.index("VIR_CASES_MIN=2448\n"):self.SH.index(vlint) + len(vlint)]
+        block = self.SH[self.SH.index("VIR_CASES_MIN=5815\n"):self.SH.index(vlint) + len(vlint)]
         self.assertIn(rm + mkdir + gen, block)
         out["vir steps before the tests"] = self.SH.replace(block, "").replace(tests, block + tests)
         out["vir steps after the oracle"] = self.SH.replace(block, "").replace(oracle, oracle + block)
@@ -5279,13 +5280,13 @@ jobs:
     def vir_count_pin_mutations(self):
         """Ways to weaken the pin of the VIR self-test's case count: a smaller set of cases
         (a lower floor, no floor check, a check that cannot fail) or a count nobody compares."""
-        floor = "VIR_CASES_MIN=2448\n"
+        floor = "VIR_CASES_MIN=5815\n"
         printed = 'printf \'%s\\n\' "$vir_out"\n'
         count = next(l + "\n" for l in self.SH.split("\n") if l.startswith("vir_cases="))
         check = 'if [[ ! "$vir_cases" =~ ^[0-9]+$ ]] || (( vir_cases < VIR_CASES_MIN )); then\n'
         body = '  echo "check.sh: the VIR self-test stated too few cases" >&2\n  exit 1\nfi\n'
         out = {
-            "floor lowered": self.SH.replace(floor, "VIR_CASES_MIN=140\n"),
+            "floor lowered": self.SH.replace(floor, "VIR_CASES_MIN=5814\n"),
             "floor zero": self.SH.replace(floor, "VIR_CASES_MIN=0\n"),
             "floor removed": self.SH.replace(floor, ""),
             "floor commented out": self.SH.replace(floor, "# " + floor),
@@ -5315,14 +5316,14 @@ jobs:
 
     def vir_rejection_pin_mutations(self):
         """Ways to weaken the pin of the VIR self-test's rejection count, which no file of the tool's carries."""
-        floor = "VIR_REJECTIONS_MIN=1571\n"
+        floor = "VIR_REJECTIONS_MIN=1826\n"
         count = next(l + "\n" for l in self.SH.split("\n") if l.startswith("vir_rejections="))
         check = 'if [[ ! "$vir_rejections" =~ ^[0-9]+$ ]] || (( vir_rejections < VIR_REJECTIONS_MIN )); then\n'
         body = '  echo "check.sh: the VIR self-test stated too few rejection cases" >&2\n  exit 1\nfi\n'
         run = 'python3 scripts/run_tests.py --pr-base="$pr_base" --expect-passed "$vir_cases" build/vir-selftest\n'
         first = next(l + "\n" for l in self.SH.split("\n") if l.startswith("vir_cases="))
         return {
-            "rejection floor lowered": self.SH.replace(floor, "VIR_REJECTIONS_MIN=1570\n"),
+            "rejection floor lowered": self.SH.replace(floor, "VIR_REJECTIONS_MIN=1825\n"),
             "rejection floor zero": self.SH.replace(floor, "VIR_REJECTIONS_MIN=0\n"),
             "rejection floor removed": self.SH.replace(floor, ""),
             "rejection floor commented out": self.SH.replace(floor, "# " + floor),

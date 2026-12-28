@@ -1,0 +1,486 @@
+34	not.wellformed	internal	leaf_sites.c	15	10	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+34	postcondition.violated	internal	leaf_sites.c	15	10	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+35	not.wellformed	internal	leaf_sites.c	15	10	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+35	postcondition.violated	internal	leaf_sites.c	15	10	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+36	not.wellformed	internal	leaf_sites.c	15	10	internal check: well-formedness of the trusted contract of program_start for `gt`
+36	postcondition.violated	internal	leaf_sites.c	15	10	internal check: Silicon's own check of the trusted contract of program_start for `gt`
+37	not.wellformed	internal	leaf_sites.c	16	10	internal check: well-formedness of the trusted contract of program_start for `gv`
+37	postcondition.violated	internal	leaf_sites.c	16	10	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+38	not.wellformed	internal	leaf_sites.c	16	10	internal check: well-formedness of the trusted contract of program_start for `gv`
+38	postcondition.violated	internal	leaf_sites.c	16	10	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+39	not.wellformed	internal	leaf_sites.c	16	10	internal check: well-formedness of the trusted contract of program_start for `gv`
+39	postcondition.violated	internal	leaf_sites.c	16	10	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+40	not.wellformed	internal	leaf_sites.c	16	10	internal check: well-formedness of the trusted contract of program_start for `gv`
+40	postcondition.violated	internal	leaf_sites.c	16	10	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+41	not.wellformed	internal	leaf_sites.c	16	10	internal check: well-formedness of the trusted contract of program_start for `gv`
+41	postcondition.violated	internal	leaf_sites.c	16	10	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+42	not.wellformed	internal	leaf_sites.c	16	10	internal check: well-formedness of the trusted contract of program_start for `gv`
+42	postcondition.violated	internal	leaf_sites.c	16	10	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+43	not.wellformed	internal	leaf_sites.c	16	10	internal check: well-formedness of the trusted contract of program_start for `gv`
+43	postcondition.violated	internal	leaf_sites.c	16	10	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+44	not.wellformed	internal	leaf_sites.c	16	10	internal check: well-formedness of the trusted contract of program_start for `gv`
+44	postcondition.violated	internal	leaf_sites.c	16	10	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+45	not.wellformed	internal	leaf_sites.c	16	10	internal check: well-formedness of the trusted contract of program_start for `gv`
+45	postcondition.violated	internal	leaf_sites.c	16	10	internal check: Silicon's own check of the trusted contract of program_start for `gv`
+50	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded`
+51	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded`
+52	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded`
+53	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded`
+54	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded`
+55	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded`
+56	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded`
+57	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded`
+58	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded`
+59	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded`
+60	not.wellformed	internal	leaf_sites.c	25	5	internal check: well-formedness of the contract of `loaded`
+61	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+62	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+63	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+64	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+65	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+66	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+67	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+68	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+69	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+70	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+71	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+72	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+73	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+74	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+75	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+76	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+77	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+78	not.wellformed	internal	leaf_sites.c	26	5	internal check: well-formedness of the contract of `loaded`
+79	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded`
+79	postcondition.violated	internal	leaf_sites.c	24	5	internal check: Silicon's own check of the postcondition of `loaded`
+80	not.wellformed	internal	leaf_sites.c	27	5	internal check: well-formedness of the contract of `loaded`
+80	postcondition.violated	internal	leaf_sites.c	27	5	internal check: Silicon's own check of the postcondition of `loaded`
+102	assert.failed	postcondition	leaf_sites.c	29	3	the postcondition of `loaded` may not hold	leaf_sites.c:27:this is the postcondition
+104	assert.failed	missing-return	leaf_sites.c	30	1	control may reach the end of `loaded` without returning a value
+110	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals`
+111	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals`
+112	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals`
+113	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals`
+114	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals`
+115	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals`
+116	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals`
+117	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+118	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+119	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+120	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+121	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+122	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+123	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+124	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+125	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+126	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+127	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+128	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+129	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+130	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+131	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+132	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+133	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+134	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+135	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+136	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+137	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+138	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+139	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+140	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+141	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+142	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+143	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+144	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+145	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+146	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+147	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+148	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+149	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+150	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+151	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+152	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+153	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+154	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+155	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+156	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+157	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+158	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+159	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+160	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+161	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+162	not.wellformed	internal	leaf_sites.c	34	5	internal check: well-formedness of the contract of `globals`
+163	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals`
+163	postcondition.violated	internal	leaf_sites.c	33	5	internal check: Silicon's own check of the postcondition of `globals`
+164	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+164	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+165	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+165	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+166	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+166	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+167	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+167	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+168	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+168	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+169	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+169	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+170	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+170	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+171	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+171	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+172	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+172	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+173	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+173	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+174	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+174	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+175	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+175	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+176	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+176	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+177	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+177	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+178	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+178	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+179	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+179	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+180	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+180	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+181	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+181	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+182	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+182	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+183	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+183	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+184	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+184	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+185	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+185	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+186	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+186	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+187	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+187	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+188	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+188	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+189	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+189	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+190	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+190	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+191	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+191	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+192	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+192	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+193	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+193	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+194	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+194	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+195	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+195	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+196	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+196	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+197	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+197	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+198	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+198	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+199	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+199	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+200	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+200	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+201	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+201	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+202	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+202	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+203	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+203	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+204	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+204	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+205	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+205	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+206	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+206	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+207	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+207	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+208	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+208	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+209	not.wellformed	internal	leaf_sites.c	35	5	internal check: well-formedness of the contract of `globals`
+209	postcondition.violated	internal	leaf_sites.c	35	5	internal check: Silicon's own check of the postcondition of `globals`
+222	assert.failed	permission	leaf_sites.c	38	8	writes `gt.y` without owning it: `globals` needs `owns(gt.y)` in its contract
+225	assert.failed	null-dereference	leaf_sites.c	39	14	dereferences `p`, which may be null
+226	assert.failed	lifetime	leaf_sites.c	39	14	uses `p` after the object it points to may have ended
+227	assert.failed	out-of-bounds	leaf_sites.c	39	14	reads `p[0]` outside the object `p` points into
+228	assert.failed	permission	leaf_sites.c	39	14	reads `p[0].x` without owning it: the object it points to may have ended
+229	assert.failed	uninitialized	leaf_sites.c	39	14	`p[0].x` may be read here before it is given a value
+231	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gt`, which its contract promises	leaf_sites.c:35:this is the postcondition
+232	assert.failed	internal	leaf_sites.c	39	3	internal check: WF of a pointer parameter
+233	assert.failed	internal	leaf_sites.c	39	3	internal check: a pointer parameter points into its block
+234	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gt`, which its contract promises	leaf_sites.c:35:this is the postcondition
+235	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gt`, which its contract promises	leaf_sites.c:35:this is the postcondition
+236	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gt`, which its contract promises	leaf_sites.c:35:this is the postcondition
+237	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gt`, which its contract promises	leaf_sites.c:35:this is the postcondition
+238	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gt`, which its contract promises	leaf_sites.c:35:this is the postcondition
+239	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gt`, which its contract promises	leaf_sites.c:35:this is the postcondition
+240	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gt`, which its contract promises	leaf_sites.c:35:this is the postcondition
+241	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gt`, which its contract promises	leaf_sites.c:35:this is the postcondition
+242	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gt`, which its contract promises	leaf_sites.c:35:this is the postcondition
+243	assert.failed[insufficient.permission]	permission	leaf_sites.c	39	3	returns without the permission to read `p[0..n)` it borrowed	leaf_sites.c:35:this is the postcondition
+244	assert.failed[insufficient.permission]	permission	leaf_sites.c	39	3	returns without the permission to read `p[0..n)` it borrowed	leaf_sites.c:35:this is the postcondition
+245	assert.failed[insufficient.permission]	permission	leaf_sites.c	39	3	returns without the permission to read `p[0..n)` it borrowed	leaf_sites.c:35:this is the postcondition
+246	assert.failed[insufficient.permission]	permission	leaf_sites.c	39	3	returns without the permission to read `p[0..n)` it borrowed	leaf_sites.c:35:this is the postcondition
+247	assert.failed	permission	leaf_sites.c	39	3	returns without the permission to read `p[0..n)` it borrowed	leaf_sites.c:35:this is the postcondition
+248	assert.failed	permission	leaf_sites.c	39	3	returns without the permission to read `p[0..n)` it borrowed	leaf_sites.c:35:this is the postcondition
+249	assert.failed	permission	leaf_sites.c	39	3	returns without the permission to read `p[0..n)` it borrowed	leaf_sites.c:35:this is the postcondition
+250	assert.failed	permission	leaf_sites.c	39	3	returns without the permission to read `p[0..n)` it borrowed	leaf_sites.c:35:this is the postcondition
+251	assert.failed	permission	leaf_sites.c	39	3	returns without the permission to read `p[0..n)` it borrowed	leaf_sites.c:35:this is the postcondition
+252	assert.failed	permission	leaf_sites.c	39	3	returns without the permission to read `p[0..n)` it borrowed	leaf_sites.c:35:this is the postcondition
+253	assert.failed	permission	leaf_sites.c	39	3	returns without the permission to read `p[0..n)` it borrowed	leaf_sites.c:35:this is the postcondition
+254	assert.failed[insufficient.permission]	permission	leaf_sites.c	39	3	returns without owning `gv`, which its contract promises	leaf_sites.c:35:this is the postcondition
+255	assert.failed[insufficient.permission]	permission	leaf_sites.c	39	3	returns without owning `gv`, which its contract promises	leaf_sites.c:35:this is the postcondition
+256	assert.failed[insufficient.permission]	permission	leaf_sites.c	39	3	returns without owning `gv`, which its contract promises	leaf_sites.c:35:this is the postcondition
+257	assert.failed[insufficient.permission]	permission	leaf_sites.c	39	3	returns without owning `gv`, which its contract promises	leaf_sites.c:35:this is the postcondition
+258	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gv`, which its contract promises	leaf_sites.c:35:this is the postcondition
+259	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gv`, which its contract promises	leaf_sites.c:35:this is the postcondition
+260	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gv`, which its contract promises	leaf_sites.c:35:this is the postcondition
+261	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gv`, which its contract promises	leaf_sites.c:35:this is the postcondition
+262	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gv`, which its contract promises	leaf_sites.c:35:this is the postcondition
+263	assert.failed	permission	leaf_sites.c	39	3	returns without owning `gv`, which its contract promises	leaf_sites.c:35:this is the postcondition
+264	assert.failed	postcondition	leaf_sites.c	39	3	the postcondition of `globals` may not hold	leaf_sites.c:35:this is the postcondition
+265	assert.failed	postcondition	leaf_sites.c	39	3	the postcondition of `globals` may not hold	leaf_sites.c:35:this is the postcondition
+267	assert.failed	missing-return	leaf_sites.c	40	1	control may reach the end of `globals` without returning a value
+273	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post`
+274	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post`
+275	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post`
+276	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post`
+277	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post`
+278	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+279	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+280	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+281	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+282	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+283	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+284	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+285	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+286	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+287	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+288	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+289	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+290	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+291	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+292	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+293	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+294	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+295	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+296	not.wellformed	internal	leaf_sites.c	44	5	internal check: well-formedness of the contract of `post`
+297	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post`
+297	postcondition.violated	internal	leaf_sites.c	43	5	internal check: Silicon's own check of the postcondition of `post`
+298	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post`
+298	postcondition.violated	internal	leaf_sites.c	43	5	internal check: Silicon's own check of the postcondition of `post`
+299	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+299	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+300	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+300	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+301	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+301	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+302	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+302	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+303	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+303	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+304	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+304	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+305	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+305	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+306	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+306	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+307	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+307	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+308	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+308	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+309	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+309	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+310	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+310	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+311	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+311	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+312	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+312	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+313	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+313	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+314	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+314	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+315	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+315	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+316	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+316	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+317	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+317	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+318	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+318	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+319	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+319	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+320	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+320	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+321	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+321	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+322	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+322	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+323	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+323	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+324	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+324	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+325	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+325	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+326	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+326	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+327	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+327	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+328	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+328	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+329	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+329	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+330	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+330	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+331	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+331	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+332	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+332	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+333	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+333	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+334	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+334	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+335	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+335	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+336	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+336	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+337	not.wellformed	internal	leaf_sites.c	45	5	internal check: well-formedness of the contract of `post`
+337	postcondition.violated	internal	leaf_sites.c	45	5	internal check: Silicon's own check of the postcondition of `post`
+347	assert.failed	lifetime	leaf_sites.c	47	9	uses `q` after the object it points to may have ended
+351	assert.failed	permission	leaf_sites.c	48	3	returns `*q` without holding it	leaf_sites.c:45:this is the postcondition
+353	assert.failed	permission	leaf_sites.c	48	3	returns `*p` and `*q` as owned places, but they may be the same object	leaf_sites.c:45:this is the postcondition
+354	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*p`, which its contract promises	leaf_sites.c:45:this is the postcondition
+355	assert.failed	internal	leaf_sites.c	48	3	internal check: WF of a pointer parameter
+356	assert.failed	internal	leaf_sites.c	48	3	internal check: a pointer parameter points into its block
+357	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*p`, which its contract promises	leaf_sites.c:45:this is the postcondition
+358	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*p`, which its contract promises	leaf_sites.c:45:this is the postcondition
+359	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*p`, which its contract promises	leaf_sites.c:45:this is the postcondition
+360	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*p`, which its contract promises	leaf_sites.c:45:this is the postcondition
+361	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*p`, which its contract promises	leaf_sites.c:45:this is the postcondition
+362	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*p`, which its contract promises	leaf_sites.c:45:this is the postcondition
+363	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*p`, which its contract promises	leaf_sites.c:45:this is the postcondition
+364	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*p`, which its contract promises	leaf_sites.c:45:this is the postcondition
+365	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*p`, which its contract promises	leaf_sites.c:45:this is the postcondition
+366	assert.failed	internal	leaf_sites.c	48	3	internal check: WF of a pointer parameter
+367	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*q`, which its contract promises	leaf_sites.c:45:this is the postcondition
+368	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*q`, which its contract promises	leaf_sites.c:45:this is the postcondition
+369	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*q`, which its contract promises	leaf_sites.c:45:this is the postcondition
+370	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*q`, which its contract promises	leaf_sites.c:45:this is the postcondition
+371	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*q`, which its contract promises	leaf_sites.c:45:this is the postcondition
+372	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*q`, which its contract promises	leaf_sites.c:45:this is the postcondition
+373	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*q`, which its contract promises	leaf_sites.c:45:this is the postcondition
+374	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*q`, which its contract promises	leaf_sites.c:45:this is the postcondition
+375	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*q`, which its contract promises	leaf_sites.c:45:this is the postcondition
+376	assert.failed	permission	leaf_sites.c	48	3	returns without owning `*q`, which its contract promises	leaf_sites.c:45:this is the postcondition
+377	assert.failed	postcondition	leaf_sites.c	48	3	the postcondition of `post` may not hold	leaf_sites.c:45:this is the postcondition
+378	assert.failed	postcondition	leaf_sites.c	48	3	the postcondition of `post` may not hold	leaf_sites.c:45:this is the postcondition
+380	assert.failed	missing-return	leaf_sites.c	49	1	control may reach the end of `post` without returning a value
+386	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first`
+387	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first`
+388	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first`
+389	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first`
+390	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first`
+391	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first`
+392	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+393	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+394	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+395	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+396	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+397	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+398	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+399	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+400	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+401	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+402	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+403	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+404	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+405	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+406	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+407	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+408	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+409	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+410	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+411	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+412	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+413	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+414	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+415	not.wellformed	internal	leaf_sites.c	58	5	internal check: well-formedness of the contract of `own_first`
+416	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first`
+416	postcondition.violated	internal	leaf_sites.c	57	5	internal check: Silicon's own check of the postcondition of `own_first`
+417	not.wellformed	internal	leaf_sites.c	59	5	internal check: well-formedness of the contract of `own_first`
+417	postcondition.violated	internal	leaf_sites.c	59	5	internal check: Silicon's own check of the postcondition of `own_first`
+427	assert.failed	lifetime	leaf_sites.c	61	9	uses `p` after the object it points to may have ended
+428	assert.failed	lifetime	leaf_sites.c	62	9	uses `q` after the object it points to may have ended
+430	assert.failed	permission	leaf_sites.c	63	3	returns without the permission to read `p->x`, which it borrowed	leaf_sites.c:59:this is the postcondition
+431	assert.failed	internal	leaf_sites.c	63	3	internal check: WF of a pointer parameter
+432	assert.failed	internal	leaf_sites.c	63	3	internal check: a pointer parameter points into its block
+433	assert.failed	permission	leaf_sites.c	63	3	returns without the permission to read `p->x`, which it borrowed	leaf_sites.c:59:this is the postcondition
+434	assert.failed	permission	leaf_sites.c	63	3	returns without the permission to read `p->x`, which it borrowed	leaf_sites.c:59:this is the postcondition
+435	assert.failed	permission	leaf_sites.c	63	3	returns without the permission to read `p->x`, which it borrowed	leaf_sites.c:59:this is the postcondition
+436	assert.failed	permission	leaf_sites.c	63	3	returns without the permission to read `p->x`, which it borrowed	leaf_sites.c:59:this is the postcondition
+437	assert.failed	permission	leaf_sites.c	63	3	returns without the permission to read `p->x`, which it borrowed	leaf_sites.c:59:this is the postcondition
+438	assert.failed	permission	leaf_sites.c	63	3	returns without the permission to read `q->y`, which it borrowed	leaf_sites.c:59:this is the postcondition
+439	assert.failed	internal	leaf_sites.c	63	3	internal check: WF of a pointer parameter
+440	assert.failed	internal	leaf_sites.c	63	3	internal check: a pointer parameter points into its block
+441	assert.failed	permission	leaf_sites.c	63	3	returns without the permission to read `q->y`, which it borrowed	leaf_sites.c:59:this is the postcondition
+442	assert.failed	permission	leaf_sites.c	63	3	returns without the permission to read `q->y`, which it borrowed	leaf_sites.c:59:this is the postcondition
+443	assert.failed	permission	leaf_sites.c	63	3	returns without the permission to read `q->y`, which it borrowed	leaf_sites.c:59:this is the postcondition
+444	assert.failed	permission	leaf_sites.c	63	3	returns without the permission to read `q->y`, which it borrowed	leaf_sites.c:59:this is the postcondition
+445	assert.failed	permission	leaf_sites.c	63	3	returns without the permission to read `q->y`, which it borrowed	leaf_sites.c:59:this is the postcondition
+446	assert.failed	postcondition	leaf_sites.c	63	3	the postcondition of `own_first` may not hold	leaf_sites.c:59:this is the postcondition
+448	assert.failed	missing-return	leaf_sites.c	64	1	control may reach the end of `own_first` without returning a value
+459	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+460	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+461	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+462	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+463	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+464	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+465	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+466	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+467	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+468	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+469	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+470	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+471	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+472	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+473	not.wellformed	internal	leaf_sites.c	24	5	internal check: well-formedness of the contract of `loaded (well-formedness)`
+476	assert.failed	permission	leaf_sites.c	26	77	in `x_pos`: the contract of `loaded` reads `p[i].x` without owning it	leaf_sites.c:20:this is the operation in `x_pos`
+487	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals (well-formedness)`
+488	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals (well-formedness)`
+489	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals (well-formedness)`
+490	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals (well-formedness)`
+491	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals (well-formedness)`
+492	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals (well-formedness)`
+493	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals (well-formedness)`
+494	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals (well-formedness)`
+495	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals (well-formedness)`
+496	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals (well-formedness)`
+497	not.wellformed	internal	leaf_sites.c	33	5	internal check: well-formedness of the contract of `globals (well-formedness)`
+500	assert.failed	permission	leaf_sites.c	34	119	in `x_pos`: the contract of `globals` reads `p[i].x` without owning it	leaf_sites.c:20:this is the operation in `x_pos`
+501	assert.failed	permission	leaf_sites.c	35	112	in `x_pos`: the contract of `globals` reads `p[i].x` without owning it	leaf_sites.c:20:this is the operation in `x_pos`
+512	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post (well-formedness)`
+513	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post (well-formedness)`
+514	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post (well-formedness)`
+515	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post (well-formedness)`
+516	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post (well-formedness)`
+517	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post (well-formedness)`
+518	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post (well-formedness)`
+519	not.wellformed	internal	leaf_sites.c	43	5	internal check: well-formedness of the contract of `post (well-formedness)`
+522	assert.failed	permission	leaf_sites.c	44	59	in `x_pos`: the contract of `post` reads `p[i].x` without owning it	leaf_sites.c:20:this is the operation in `x_pos`
+523	assert.failed	permission	leaf_sites.c	45	82	in `x_pos`: the contract of `post` reads `p[i].x` without owning it	leaf_sites.c:20:this is the operation in `x_pos`
+534	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first (well-formedness)`
+535	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first (well-formedness)`
+536	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first (well-formedness)`
+537	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first (well-formedness)`
+538	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first (well-formedness)`
+539	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first (well-formedness)`
+540	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first (well-formedness)`
+541	not.wellformed	internal	leaf_sites.c	57	5	internal check: well-formedness of the contract of `own_first (well-formedness)`
+544	assert.failed	permission	leaf_sites.c	58	96	in `both_pos`: the contract of `own_first` reads `p[i].x` without owning it	leaf_sites.c:54:this is the operation in `both_pos`
+545	assert.failed	permission	leaf_sites.c	58	96	in `both_pos`: the contract of `own_first` reads `p[i].y` without owning it	leaf_sites.c:54:this is the operation in `both_pos`
