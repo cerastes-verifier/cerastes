@@ -6,6 +6,11 @@
 # accepted (accepted-asm3.txt), all arrays of `const`: the front end keeps the element's `const` there, and the 8 forms that the
 # audit ran with the prover fail as writes to a `const` object.  Prints the rows that this build accepts and that list does not hold: each is a finding.
 # No prover runs: the hook ends where Silicon would start.
+# S15's session 5 ran it over Part M on 2026-12-28 (record 0084 C7 on its tree): none accepted beyond the list, but most rows
+# stopped at two structures of their preamble that stay refused (arrays of structures with a `const` member, an unnamed
+# structure with one).  The rows here leave the arrays out where the operand does not name them: that session measured 1,010
+# such rows, 558 refused by C7 and 66 accepted, all arrays that keep their elements' `const` (so accepted-asm3.txt is short of
+# those).  The rows over the unnamed structure are unmeasured until such a member is accepted.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); bin=$1; dir=$2; jobs=${3:-8}
 tar -C "$dir" -xJf "$here/rows.tar.xz"
