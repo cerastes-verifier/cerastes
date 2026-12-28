@@ -179,3 +179,5 @@ Fable: at most 2 calls (handoff §3: "two calls are free"). Cap: about 10 h from
 - 23:10Z **RE-READ Y2 (Opus) back** (S/auditor-report-y2.md): nothing against the fix; ONE SEPARATE, older, both libraries: cerastes::old<T>(n) with the argument written out (S/orch/oldarg/w6.cpp, confirmed): question 2043. **COMMIT 5 LANDED: a9f3546302**: 123 + 1,288 (hook) runs, static stages green.
 - 23:10Z a9f3546302 sent to both; **QUESTION 2043 asked** (unsound, older: explicit template argument on cerastes::old; recommended (a): next session, stated until then).
 - 23:16Z cxx-library's table on a9f3546302: 3 of 599 left (add_const as a function pointer's parameter; later3.cpp): NOT tonight, joined with 2043; page states both; J1 is cut with a9f3546302.
+- 23:16Z CLOSE committed: 7fc816d757. Left: the read of the joined tree, then the last scratch.
+- 23:18Z **2043 ANSWERED by the owner: "A"**: handed to the C++ library row (notes/cxx-library.md).
