@@ -31,6 +31,7 @@
 #include <string>
 #include <vector>
 
+#include "cxx_library.h"
 #include "edg_args.h"
 #include "pipeline.h"
 #include "pp_events.h"
@@ -56,6 +57,7 @@ constexpr const char kVersion[] {"cerastes (M3 development build)"};
 void print_version()
 {
     std::printf("%s; vlibc %s\n", kVersion, CERASTES_TOOL_VLIBC_COMMIT);
+    std::printf("%s\n", cerastes::cxx::versions_line(cerastes::cxx::libraries()).c_str());
 }
 
 constexpr const char kUsage[] {
@@ -69,6 +71,8 @@ constexpr const char kUsage[] {
     "  -D<name>[=<value>]       define a macro (-D__CERASTES__ is refused)\n"
     "  -U<name>                 undefine a macro\n"
     "  --std=c++20|c23          the language (default: c23 for .c files, c++20 otherwise)\n"
+    "  --stdlib=<library>       C++ only: the C++ library to read, libc++, libstdc++ or libstdc++-<N>\n"
+    "                           (`cerastes --version` lists the installed ones and the default)\n"
     "  --keep-vpr[=<path>]      keep the Viper program: <path> and <path>.map (default <stem>.vpr)\n"
     "  --timeout=<seconds>      wall-clock limit for Silicon (default 300)\n"
     "  --strict-init            P4222's strict profile: every local without an initializer is marked\n"
@@ -86,6 +90,9 @@ struct Args
     std::string std_mode; // "c++20" or "c23"
     std::vector<std::string> includes;
     std::vector<std::string> macro_options; // "-DNAME=VALUE" / "-UNAME", in order
+    std::vector<std::string> stdlib;        // the value of each --stdlib=, in order
+    // the C++ library of the run (decision 0083 item 2): the default row, or the one --stdlib= names
+    const cerastes::cxx::Library* library {&cerastes::cxx::libraries().front()};
     bool keep {false};
     std::string keep_path;
     int timeout {300};
@@ -193,6 +200,19 @@ bool ends_with(const std::string& s, const char* suffix)
     return s.size() >= n && s.compare(s.size() - n, n, suffix) == 0;
 }
 
+// Sets the run's C++ library from the --stdlib= options, once the language is known.  Returns 0, else the exit status.
+int choose_stdlib(Args& a)
+{
+    const cerastes::cxx::Choice chosen {
+        cerastes::cxx::choose_library(a.stdlib, a.std_mode == "c23", cerastes::cxx::libraries())};
+    if (!chosen.refusal.empty())
+    {
+        return refuse(chosen.refusal);
+    }
+    a.library = chosen.library;
+    return 0;
+}
+
 // Returns 0 to go on, else the exit status (a refusal, or --help).
 int parse_args(int argc, char** argv, Args& a)
 {
@@ -234,6 +254,10 @@ int parse_args(int argc, char** argv, Args& a)
                     " is not supported: use --std=c++20 or --std=c23 (GNU emulation and C before C23 are refused)");
             }
             a.std_mode = v;
+        }
+        else if (s.rfind("--stdlib=", 0U) == 0U)
+        {
+            a.stdlib.push_back(s.substr(9U));
         }
         else if (s == "--keep-vpr")
         {
@@ -302,6 +326,10 @@ int parse_args(int argc, char** argv, Args& a)
                     "-I" + dir +
                     " is not supported (an include directory cannot start with `-`; `-I-` is refused: decision 0046)");
             }
+            if (const std::optional<std::string> why {cerastes::include_directory_refusal(dir)})
+            {
+                return refuse(*why);
+            }
             a.includes.push_back(dir);
         }
         else if (s.rfind("-D", 0U) == 0U || s.rfind("-U", 0U) == 0U)
@@ -345,7 +373,7 @@ int parse_args(int argc, char** argv, Args& a)
     {
         a.std_mode = ends_with(a.file, ".c") ? "c23" : "c++20";
     }
-    return 0;
+    return choose_stdlib(a);
 }
 
 bool readable(const char* path, int mode)
@@ -487,6 +515,8 @@ struct EdgCommand
     std::vector<std::string> edg;
     std::vector<std::string> sys_includes;
     std::vector<std::string> library_dirs;
+    // the words of the third reading, the user's directories first (0011, 2026-12-28); empty without a user `-I`
+    std::vector<std::string> user_first;
     std::vector<std::string> vlibc_source_dirs; // decision 0075 item 15
     std::string system_fixture_dir;             // decision 0075 item 10 (l): "" unless the self-test option names it
     int rc {0}; // nonzero: a refusal or a tool failure was printed, this is the exit status
@@ -496,7 +526,8 @@ EdgCommand build_edg_command(const Args& a, bool probe)
 {
     EdgCommand out;
     const bool c_mode {a.std_mode == "c23"};
-    out.sys_includes = split_colons(c_mode ? CERASTES_TOOL_C_SYS_INCLUDES : CERASTES_TOOL_CXX_SYS_INCLUDES);
+    out.sys_includes =
+        cerastes::cxx::system_includes_of(c_mode, *a.library, split_colons(CERASTES_TOOL_C_SYS_INCLUDES));
     const std::vector<std::string>& sys_includes {out.sys_includes};
 
     // The EDG command line: ours entirely (0011 item 2).
@@ -605,7 +636,8 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     // (defence in depth: the diagnostic pragmas that could downgrade #1901 are rejected below).  #188 (C: an enumerated type
     // mixed with another type, as in `enum color c = 2;` or `case 1:` over an enumeration) is replaced by the `conversion`
     // check of every conversion into an enumeration (decision 0018 item 5; P27).
-    edg.push_back("--diag_suppress=61,62,63,39,179,68,69,188,546,940,1305,2803");
+    // #541: vlibc keeps the platform's noexcept, so a program's own declaration without it warns; gcc and clang do not (2147).
+    edg.push_back("--diag_suppress=61,62,63,39,179,68,69,188,541,546,940,1305,2803");
     // #549 (a variable is used before its value is set) goes by the order of the source, not by paths: it misses the one-armed
     // `if (c) x = 1; return x;` and fires on a dead read, so it is no evidence either way.  cerastes checks every read of a local
     // declared without an initializer itself, on each feasible path (`uninitialized`, decision 0019 items 3 and 7).  The option
@@ -668,6 +700,20 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     // Every value of a preprocessing expression that is not the mathematical result is an error (the fork's diagnostic, by its tag; in a
     // system header too).
     edg.push_back("--diag_error=pp_value_wraps");
+    // A header named without a suffix is that file only: the front end's default also tries `<name>.stdh`, which no compiler does, so
+    // that `-I a -I b` with `a/foo.stdh` and `b/foo` read another file than the build (0011, amendment of 2026-12-28).
+    edg.push_back("--incl_suffixes=::");
+    // Decision 0011, amendment of 2026-12-28 (question 2129): every include directory above is the driver's own.  Here the user's
+    // follow them; in the third reading they stand first.  A compiler's private directory is not the user's to place.
+    if (const std::optional<std::string> why {cerastes::private_directory_refusal(edg, a.includes)})
+    {
+        out.rc = refuse(*why);
+        return out;
+    }
+    if (!a.includes.empty())
+    {
+        out.user_first = cerastes::user_directories_first(edg, a.includes, sys_includes);
+    }
     for (const std::string& d : a.includes)
     {
         edg.push_back("-I" + d);
@@ -675,6 +721,10 @@ EdgCommand build_edg_command(const Args& a, bool probe)
     for (const std::string& m : a.macro_options)
     {
         edg.push_back(m);
+        if (!a.includes.empty())
+        {
+            out.user_first.push_back(m);
+        }
     }
     return out;
 }
@@ -708,6 +758,12 @@ int verify_command(int argc, char** argv)
     edg.push_back(a.file);
     // the command line of the two readings (decision 0011 item 4): the run's own, without the diagnostics file
     const std::vector<std::string> reading_edg {edg};
+    // and that of the third (amendment of 2026-12-28), the user's directories first
+    std::vector<std::string> user_first_edg {std::move(cmd.user_first)};
+    if (!user_first_edg.empty())
+    {
+        user_first_edg.push_back(a.file);
+    }
     // EDG's diagnostics go to a file of ours first, so that the driver can tell an internal error from a missing
     // source file; they are copied to standard error as they are.
     std::string diag_dir;
@@ -797,10 +853,10 @@ int verify_command(int argc, char** argv)
 
     scrub_environment();
     // Decision 0011 item 4, "No annotation that changes the program beside it": the program is preprocessed twice more, beside the
-    // front end; the readings are compared only once nothing else has refused the program.
+    // front end (and, with a user `-I`, a third time); the readings are compared only once nothing else has refused the program.
     cerastes::TwoReadings readings;
     std::string readings_problem;
-    const bool readings_started {readings.start(reading_edg, a.file, a.std_mode != "c23",
+    const bool readings_started {readings.start(reading_edg, user_first_edg, a.file, a.std_mode != "c23",
                                                 std::string(CERASTES_TOOL_INCLUDE_DIR) + "/cerastes.h",
                                                 readings_problem)};
     install_crash_handlers();
@@ -863,7 +919,13 @@ int verify_command(int argc, char** argv)
         std::fprintf(stderr, "cerastes: error: %s (the program was not checked)\n", readings_problem.c_str());
         return 3;
     }
-    if (const cerastes::ReadingsResult r {readings.finish()}; r.exit_code != 0)
+    // The program's own text, for the report of the third reading
+    auto own_file = [&cfg](const std::string& name)
+    {
+        return cerastes::is_program_file(cfg.system_dirs, cfg.cerastes_header, cfg.library_dirs, cfg.vlibc_source_dirs,
+                                         name);
+    };
+    if (const cerastes::ReadingsResult r {readings.finish(own_file)}; r.exit_code != 0)
     {
         std::fputs(r.err.c_str(), stderr);
         std::fflush(stderr);
@@ -938,6 +1000,15 @@ int verify_command(int argc, char** argv)
     if (const cerastes::ReadingsResult r {
             cerastes::check_includes_first(cfg.out.includes, annotated, a.file, a.macro_options, a.std_mode != "c23")};
         r.exit_code != 0)
+    {
+        std::fputs(r.err.c_str(), stderr);
+        std::fflush(stderr);
+        return r.exit_code;
+    }
+
+    // Decision 0011, amendment of 2026-12-28 (question 2129): the program that a compiler reads, with the user's directories
+    // first, is this one.  Behind every other gate, so that every refusal of another kind keeps its text.
+    if (const cerastes::ReadingsResult r {readings.check_user_directories_first()}; r.exit_code != 0)
     {
         std::fputs(r.err.c_str(), stderr);
         std::fflush(stderr);
@@ -1087,15 +1158,24 @@ int main(int argc, char** argv)
         char* v[] {a0, a1, nullptr};
         return edg_main(2, v);
     }
-    if (cmd == "--cerastes_print_edg_command" && argc == 3)
+    if (cmd == "--cerastes_print_edg_command" &&
+        (argc == 3 || (argc == 4 && std::string(argv[3]).rfind("--stdlib=", 0U) == 0U)))
     {
-        // For scripts/check_vlibc_headers.sh: the EDG arguments `cerastes verify` would pass for <c23|c++20> (one per line, the program name and the
-        // source file left out), with vlibc's directories as plain include directories (decision 0046 item 3's check).
+        // For scripts/check_vlibc_headers.sh: the EDG arguments `cerastes verify` would pass for <c23|c++20> [--stdlib=<value>] (one per line, the
+        // program name and the source file left out), with vlibc's directories as plain include directories (decision 0046 item 3's check).
         Args a;
         a.std_mode = argv[2];
         if (a.std_mode != "c23" && a.std_mode != "c++20")
         {
             return refuse("--cerastes_print_edg_command needs c23 or c++20");
+        }
+        if (argc == 4)
+        {
+            a.stdlib.push_back(std::string(argv[3]).substr(9U));
+        }
+        if (int rc = choose_stdlib(a))
+        {
+            return rc;
         }
         EdgCommand c {build_edg_command(a, /*probe=*/true)};
         if (c.rc != 0)

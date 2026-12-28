@@ -170,7 +170,18 @@ The owner's words: **"a, but we should add a task somewhere to fix this bug, ups
 
 ## The C++ library that the build links (the owner, 2026-12-26, question 1615)
 
-**What is wrong.** cerastes reads libc++'s headers on every platform; an ordinary build on Linux, by g++ or clang++, links libstdc++. So every value that comes from a class of the library is another library's: `sizeof(std::string)` is 24 here and 32 there, and `char a[32] = {}; a[sizeof(std::string)] = 7;` verified (`internal/pending/m5b/p1/probes/k01.cpp`; both binaries write behind the array). Since the pin move's Commit 3 `sizeof` and `alignof` of a class of the library are refused (record 0020, the amendment of 2026-12-26).
-**The owner's words: "A, but we need to fix this"** (A: the refusal). So the refusal is a stopgap; the fix is that cerastes reads the library that the program is built with. For the session's planning, first the facts: does the front end in cerastes's mode read libstdc++ 15 and 16 (EDG in clang mode; what of `<cerastes.h>` and vlibc leans on libc++: record 0011 item 4's `_LIBCPP_*` rules, the scan's exemptions, the pragma events of libc++'s own macros); how the driver is told (an option, a default by platform, the compiler's own answer);
-what the success line says; which tests change (every C++ test that includes a library header, both libraries); what else of the library differs and is read today (`constexpr` results such as `compare`: question 1614; `noexcept` of its functions; `capacity()`; the five types of question 1617 that are no class: `internal/pending/m5b/p1/auditor-report-16.md`). Until then every new use of the library in M5 to M7 rests on the wrong library on Linux: **before M5 verifies a program over a library class.**
+Planned on 2026-12-26: `.claude/plans/cxx-library.md` (four sessions, likely five; record 0083; questions 2100 to 2124).
+What later sessions need: `internal/notes/cxx-library.md`. The planning's measurements and tools:
+`internal/pending/cxx-library/planning/README.md`.
 
+## macOS on GitHub, read on 2026-12-28 by the C++ library row's session 1 (nobody has these)
+
+The nightly run 52121151387 (2026-12-27, `1d95a36f9e`, before S18, S15's session 3 and half B were in `main`); three of its jobs were cancelled, so the list may be longer:
+- `tests/memory/negative/register_asm_label_macos.c` [c23]: "expected error cerastes-unsupported_declaration @ L13, got bad_reg_name @ L13: unknown register name "x19"", the same at L14. Two `expect:` lines; pre-registered (question 160), the owner's word.
+- `tests/memory/negative/register_asm_label_unread_body.c` [c23]: the same at L10 with "ebx", an x86 name that no Apple silicon has.
+- `tests/scalar/negative/pragma_gcc_target.c` [c23]: "unexpected warning: unrecognized_target_attribute @ L8: target attribute not recognized".
+- `tests/viper-smoke/memory/s61_c_memcmp_vacuity_fail.vpr`: "Silicon timed out after 7200s".
+- `test_check_parts.KeepGoingSandboxTests.test_a_report_lost_before_the_end_runs_nothing_alone`: the command `python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr` is not in the list that the test reads (also in the run of 2026-12-26, 51961067587).
+
+The push of 2026-12-28 (run 52225027239, `5ce420dd50`): macOS does not build. `src/backend/encode.cpp:28464`, `std::to_string(t->variant.array.variant.number_of_elements)`: "call to 'to_string' is
+ambiguous" (`a_targ_size_t` is no exact match of an overload of Apple's libc++; the other places cast to `unsigned long long`). From `c64f820526`; M5b's session b2 has the fix.

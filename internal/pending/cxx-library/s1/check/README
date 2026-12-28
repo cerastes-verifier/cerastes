@@ -1,0 +1,34 @@
+The full check of the C++ library row, session 1 (with S15's session 4 joined), 2026-12-28.  Times are UTC.
+
+GREEN: nine parts on 89aeba18432ad78338cc4c15fa88478c95ae7745, each exit 0, last line "check.sh: part <name> green
+(not the full check)".  CERASTES_CHECK_KEEP_GOING=1; CERASTES_LONG=1 for long.  12:08Z to 15:40Z.
+Pins: EDG 27b2162025, Silicon 6b540aa45e, vlibc 8034236ed6 (NOT YET PUSHED, a warning in every part).
+
+clang4 (container cxxlib-check, image cerastes-e1d:26.04, 24 jobs): static, long, tests-7, 6, 5, 4, 3 of 7.
+The workstation (own checkout, slice cerastes-cxxlib.slice 34 GB, 10 jobs): tests-1 and 2 of 7.
+
+table.txt: per part the commit, start, end, exit, harness and VIR results (passed, failed, skipped), test files, time
+limits, last line; then the sums: 44873 passed, 0 failed, 12 skipped (all "runs on macos only"); VIR 5947 of 5947 cases,
+1906 rejections; 15671 of 15671 test files.  No test reached a time limit, no run was lost.
+static is not in the harness columns: run_selftests OK, 16 suites, 6646 tests in 684 units, 8 skipped, 1 expected
+failure; run-time contracts 103 passed, 0 failed; shim fingerprint 6365 runs, 0 differences not allowed, 0 stale entries;
+docs, HTML check, token table, walker oracle green.
+
+DISCARDED: tests-3 of 7 on the workstation at 89aeba1843, tool failures of a full /tmp, not of the tree.
+89 FAIL lines when first reported, 97 at the stop (55 files).  Proof:
+- the log: "cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error:
+  the preprocessor failed on the program as cerastes reads it (the program was not checked)"
+- the shell at 14:25:43Z: "pwd: write error: Disk quota exceeded"; at 14:25:55Z /tmp (tmpfs 30 GB, usrquota) held 24 GB,
+  17 GB of it in another session's /tmp/claude-1000/s/890341636146
+- all 97 failed runs are PASS lines of clang4's tests-3 on the same commit.
+73 of the 97 blocks say "a tool failure"; the other 24 say only "missing error" or "no `error:` line", with no unexpected
+diagnostic in the log.  The harness's log itself holds no "quota" line.
+
+Not counted either: static at 2857ea54c9 (red: verifying.adoc:236, a bare libc++); the static stages run by hand there
+with that line patched (red: the docs' HTML check); tests-1 at 2857ea54c9 and at fbefbc584f (stopped when the commit moved).
+The slice's memory.events shows oom_kill 3: at 11:49Z, in a memrun scope, before these parts.
+
+Scripts (their paths are this session's): box.sh and local.sh (the two lanes), runner.sh (a queue of parts, stops at a red
+one unless only time limits that passed alone), wait.sh (returns at a part's end or a failure), report.sh, stamp.py,
+table.py (table.txt), stages.sh (the static stages one by one, going on after a red one).
+box.sh as here has the fix of a fault of its first use: ssh split the list of parts, so the first queue held one part.

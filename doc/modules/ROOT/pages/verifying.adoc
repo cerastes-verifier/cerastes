@@ -48,7 +48,9 @@ dialect that was changed behind its back.
 | Option | Meaning
 
 | `-I<dir>`, `-I <dir>`
-| Add `<dir>` to the user include path.
+| Add `<dir>` to the user include path. cerastes searches it after its own and the
+  system's directories, a compiler before them: a program that
+  <<user-header-passed-by,reads differently in the two orders>> is refused.
 
 | `-D<name>[=<value>]`
 | Define a macro. `-U` is refused: undefining a predefined macro such as
@@ -67,6 +69,12 @@ dialect that was changed behind its back.
 | `--std=pass:[c++20]`, `--std=c23`
 | The language mode. The default is `c23` for a `.c` file and `pass:[c++20]` for
   anything else. GNU dialects and C before C23 are not accepted.
+
+| `--stdlib=<library>`
+| pass:[C++] only: the pass:[C++] library whose headers are read, `pass:[libc++]` (the default),
+  `pass:[libstdc++]`, or `libstdc{pp}-<N>` for one version. Give the one that your program is built with: GCC
+  uses pass:[libstdc++], and so does Clang on Linux unless you pass it `pass:[-stdlib=libc++]`. `cerastes --version` lists the
+  installed ones, and another one is refused. On macOS there is only pass:[libc++].
 
 | `--keep-vpr`, `--keep-vpr=<path>`
 | Keep the generated Viper program and its position map. See
@@ -87,7 +95,7 @@ dialect that was changed behind its back.
   a failure of the tool, not a verdict on your program (exit status 3).
 
 | `--help`, `--version`
-| Print usage, or the version.
+| Print usage, or the version and the pass:[C++] libraries that were found.
 |===
 
 The tools the verifier runs (the Java runtime, Silicon, Z3 and the system
@@ -169,6 +177,35 @@ With the header included by quotes the program verifies:
 include::example$verifying/system_route_fixed.c[tag=source]
 ----
 
+[[user-header-passed-by]]
+A header of yours in a directory given with `-I` should not have the name of a system
+header. A compiler searches your `-I` directories first; cerastes searches them after
+the system's directories, because its own `<cerastes.h>` and the
+<<vlibc,contracts of the C library>> have to be found first. With `-I include` and a file
+`include/limits.h`, both `#include <limits.h>` and `#include "limits.h"` read your file in
+the build and the system's here, so another program would be verified than the one you
+run. So when you give a `-I`, cerastes also preprocesses the program with your
+directories first, as a compiler does, and refuses it (`user_header_passed_by`) if the
+two readings are not the same tokens, or if only the second one opens a file of yours. A header of yours
+with exactly the system header's text does no harm and is accepted.
+On Linux `/usr/include` alone holds more than a hundred such names; `limits.h`, `search.h`, `regex.h` and
+`utime.h` are among them.
+To repair the program, rename your header, or keep it beside the file that includes it
+and include it with quotes: that directory comes first for cerastes and the compilers
+alike. A library that you keep in your project and that is also installed on the system
+in another version (`zlib.h`) is refused for the same reason: verify on a machine
+without the installed one.
+
+Some headers of the system include others only in an optimized build: with `-O2`, `<libintl.h>`
+includes `<locale.h>`. cerastes does not see that, so do not name a header of yours `locale.h`, or like one of the
+system's internal headers (`bits/...`).
+
+A header that is a link to `/dev/null`, to blank it out, is read as empty by a compiler; cerastes passes it by and reads
+the system's header of that name. Use an empty file instead.
+
+cerastes does not look at precompiled headers. GCC reads a file `limits.h.gch` in a
+directory that it searches in place of the header; keep none that does not match its header.
+
 A third kind of file is a *library file*: a header of the
 <<vlibc,C library contracts>> that cerastes is built with. It is used like
 a system header (its declarations carry the contracts of the C library) but
@@ -205,8 +242,9 @@ There are two ways to reach it:
 * *Without changing your code.* When cerastes verifies a file, a bare
   `#include <stdlib.h>` reaches vlibc's `<stdlib.h>`, which includes the
   system's. That also holds when a system header includes `<stdlib.h>` itself,
-  as the pass:[C++] library's `<cstdlib>`, `<array>` and `<exception>` do. Your
-  ordinary build is unchanged.
+  as pass:[libc++]'s `<cstdlib>`, `<array>` and `<exception>` do. For pass:[libstdc++], whose
+  `<cstdlib>` goes past it, vlibc has a `<cstdlib>` of its own that includes the
+  library's and adds the contracts. Your ordinary build is unchanged.
 * *Explicitly.* `#include <vlibc/stdlib.h>` names vlibc's header in every build.
   Add vlibc's `include/` directory to your include path (see
   xref:ordinary-compilers.adoc#_the_include_path[Building annotated code with ordinary compilers]).
@@ -1662,7 +1700,15 @@ under `-funsigned-char`, `math_errhandling` under `-fno-math-errno`); the pass:[
 configuration macros (`+_LIBCPP_STD_VER+` and the other `+_LIBCPP_*+` names, which a pass:[libstdc++] build does not
 define; only the library's version is on the list); in pass:[C++], a name of the C library that a pass:[C++] header brings in one
 of the two libraries only (behind `<string>`, `+#ifdef LC_ALL+` is true for pass:[libstdc++] and false for cerastes: include the C header that
-defines what you test); and a build given a `-D` that cerastes refuses
+defines what you test); the names of `<cerastes.h>` and of vlibc's headers (`+CERASTES_H+`, `+CERASTES_ENSURES+`,
+`+VLIBC_STDLIB_H+`), which cerastes defines behind a bare `<stdlib.h>` or `<string.h>` too, and your compiler only where you
+include the header yourself (test `+__CERASTES__+` instead); in pass:[C++], a function of your own with one of vlibc's
+`+vlibc_+` names, if you do not include vlibc's header by its name (rename it); a guard of a system header that your own code
+defines (`#define _STRING_H` before `<string.h>`): the header is then empty for your compiler, and cerastes still
+has vlibc's part of it; another reserved name that your own code defines or undefines before a system header
+(`+__need_NULL+`, `+__GNUC_PREREQ+`); `+#include_next+` in a header of your own, where Clang goes on from the directory of the file and
+cerastes and GCC begin at the first one; in pass:[C++], a function of the C library that your own code declares again without
+`noexcept` (`extern "C" void abort(void);`), if the program then asks for the function's type; and a build given a `-D` that cerastes refuses
 (`-D_GNU_SOURCE`, `-D_FORTIFY_SOURCE=2`): define such a macro in your own code instead, where both builds read
 it. A build with a flag that changes the language itself (`-funsigned-char`, `-fshort-wchar`, `-fwrapv`,
 `-ffast-math`) is another program than the one cerastes verifies, whatever it reads.
@@ -2125,6 +2171,7 @@ Where the front end computed a number and kept nothing of what was written, the 
 * *The size of a class of the pass:[C++] library* (`sizeof(std::string)`, `alignof` too). cerastes reads pass:[libc++], and your build may link pass:[libstdc++], as GCC and Clang do on Linux: `std::string` has 24 bytes in the one and 32 in the other.
   The same holds for a class of yours that has one as a member or a base. A type that is no class, such as `std::size_t`, is accepted, and so is a structure of the C library, such as `std::tm`.
   *At least three such types are a known gap: a wrong program can be reported as verified.* `std::filesystem::perm_options`, `std::messages_base::catalog` and `std::regex_traits<char>::char_class_type` have another size in the two libraries, so `sizeof` of one, or a value that fits the type in only one of them, is not what your program has.
+  `std::streamoff` and `std::ios_base::openmode` are other types in the two, so a call can pick another overload. With `pass:[--stdlib=libstdc++]` cerastes reads the types of a program that is built with pass:[libstdc++].
 * *Code that only one compiler runs* (pass:[C++]). GCC takes an array whose size is not a constant, and then computes the size when the program runs, also where nothing reads it
   (in `+sizeof(((int (*)[next()])p)[0][0])+` GCC calls `next` and Clang does not). So the size of an array may only be built of numbers, characters, enumerators, named constants, `sizeof` and arithmetic
   over these, wherever the array type stands; and a lambda and a GNU statement expression (`+({ ...; })+`) are rejected even where they are only measured.

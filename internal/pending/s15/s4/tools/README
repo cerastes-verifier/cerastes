@@ -1,0 +1,8 @@
+S15 session 4 tools (as used; paths point at the worktree s15, $S = build/s15/s4; those not named here are session 3's, `internal/pending/s15/s3/tools/`, re-pointed).
+
+ps1.sh <snapshot> [jobs]   the proof of a snapshot: self-test files, regeneration, refusals and texts into $S/<snapshot> (compare with cmpreg.py, cmptexts.py against $S/base)
+cut6.sh                    a commit cut in a side worktree from a snapshot's src and the working tree's documents and tests; the branch is moved by hand afterwards (git update-ref, git reset)
+edges.py                   the escape walk: every carrier of an address times every object, C++; finds a mutable global whose value `program_start` states though another file reaches it
+fuzz.py, nmcheck.py        Audit P2's: random C++ programs against a reachability model of its own; the model's linkage against `nm`
+../hand/                   the hand-edited Viper of tables T-S and T-P2 (programs ts/, tp/; mk_*.py make the edits; sil.sh runs Silicon)
+../audit-p/                Audit P's programs that verified wrongly on snapshot p1, with their controls

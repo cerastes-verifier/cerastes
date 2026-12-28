@@ -18,7 +18,8 @@ expectations (grammar in tests/README.md):
     // expect: frontend-refused <substring>              (needs cerastes-fe-options)
     // cerastes-fe-options: <options>                    (only with frontend-refused)
     // verify-options: <options>                         (only with verified, error or rejected;
-    //                                                    today --strict-init, --strict-owner and -D<name>[=<value>])
+    //                                                    today --strict-init, --strict-owner, -D<name>[=<value>]
+    //                                                    and --stdlib=<library>, which ties a C++ test)
     // timeout: <seconds>                                (301 to 3600; only with verified or error, and
     //                                                    required exactly under tests/long/: record 0057)
     // expect: golden
@@ -67,6 +68,17 @@ A test passes only if the outcome matches exactly: every expected error is
 reported with the expected category (and reason, if given) at the expected
 line, and nothing else is reported; a golden test's output is identical to
 its golden file and the front end exits with status 0.
+
+The C++ library (record 0083 items 2 and 9).  build/env.sh names the installed libraries (CERASTES_CXX_LIBRARIES, the
+driver's `--stdlib=` values, the default first).  A test of one library is tied to it by `// verify-options:
+--stdlib=libc++|libstdc++|libstdc++-<N>`, only a C++ test (modes c++20 alone): where the table has no such row it is skipped
+by name and counted.  Its native-ok compilations read the tied library (clang with `-stdlib=` and, for a version,
+`--gcc-install-dir=`; GCC only when the library is libstdc++ of its own major version).  `--stdlib=libc++` is the second
+pass: only the C++ runs of the tests whose own text has an `#include <name>` without `.h` (tied tests never), each with
+`--stdlib=libc++` on its `cerastes verify`, cerastes-fe or cpfe command, its native check with clang and libc++, its Viper in
+build/libc++/vpr (not linted) and its run names `<test> [c++20, libc++]`.  A golden that names the library is kept per
+library, `<test>.libc++.golden` and `<test>.libstdc++.golden` (with the mode before it where a test has several), read by
+the C++ run of that library in place of `<test>.golden`; `--update-golden` writes the file of the library it ran.
 
 `--update-golden` writes the golden files of the selected golden tests from
 the current output instead of comparing.  A golden file is an expectation
@@ -371,6 +383,9 @@ class Expectation:
     # as `--timeout=<seconds>`; None for every other test.  A field of its own: `verify_options` is forwarded
     # by scripts/mutate.py and scripts/regen_vpr.py, which must not pass a limit.
     timeout: int | None = None
+    # every mode the header names, when a run takes only some of them (the second pass takes c++20): a golden is named by
+    # the header's list, not by the run's.  None: `modes` is the header's list.
+    all_modes: list[str] | None = None
 
 
 # Kinds that stand alone: each must be the only outcome line of its test
@@ -400,6 +415,18 @@ SYSTEM_FIXTURE_OPTION = "--cerastes_verify_selftest=system_fixture"
 SYSTEM_FIXTURE_DIR = ROOT / "scripts" / "testdata" / "system_fixture" / "include"
 VERIFY_OPTIONS_ALLOWED = ("--strict-init", "--strict-owner", "--cerastes_verify_selftest=vlibc_source_fixture",
                           SYSTEM_FIXTURE_OPTION)
+# `--stdlib=<library>` in `// verify-options:` ties a C++ test to one C++ library (record 0083 items 2 and 9): a pattern, not a
+# list, because the installed versions are a fact of the host.  The words are the driver's.
+STDLIB_OPTION = "--stdlib="
+STDLIB_VALUE_RE = re.compile(r"^(?:libc\+\+|libstdc\+\+(?:-[1-9][0-9]*)?)\Z", re.ASCII)
+LIBRARY_FAMILIES = ("libc++", "libstdc++")
+# build/env.sh: the `--stdlib=` values of the installed rows, space-separated, the default first; each row's include list is in
+# CERASTES_CXX_LIBRARY_<ID>_INCLUDES
+STDLIB_TABLE_VARIABLE = "CERASTES_CXX_LIBRARIES"
+# the library of the second pass (`--stdlib=` of this harness)
+PASS_LIBRARY = "libc++"
+# the pass keeps its Viper apart: scripts/lint_viper.py reads build/vpr, and the pass's files are not linted
+PASS_VPR_DIR = ROOT / "build" / PASS_LIBRARY / "vpr"
 # A macro definition `-D<name>[(<params>)][=<value>]` (record 0074 item 18: a macro that carries `__COUNTER__` or `_Pragma`
 # from the command line): the name, the optional parameter list of identifiers (no spaces: `-D'X(m)=_Pragma(#m)'`) and the
 # optional value attached to the word, as in the driver's usage text.  A `-D <name>` with a space, a `-U` and `-D__CERASTES__`
@@ -747,15 +774,20 @@ def parse_header(text: str, suffix: str) -> Expectation:
                     raise HeaderError(f"L{lineno}: `verify-options:` does not allow `{option}`: the driver defines "
                                       f"`{define.group(1)}` itself and refuses a definition of it")
                 continue
+            if option.startswith(STDLIB_OPTION) and STDLIB_VALUE_RE.match(option[len(STDLIB_OPTION):]):
+                continue
             if option not in VERIFY_OPTIONS_ALLOWED:
                 raise HeaderError(f"L{lineno}: `verify-options:` does not allow `{option}` "
-                                  "(allowed: " + ", ".join(VERIFY_OPTIONS_ALLOWED) + " and `-D<name>[=<value>]`; "
-                                  "VERIFY_OPTIONS_ALLOWED in scripts/run_tests.py)")
+                                  "(allowed: " + ", ".join(VERIFY_OPTIONS_ALLOWED) + ", `-D<name>[=<value>]` and "
+                                  "`--stdlib=libc++|libstdc++|libstdc++-<N>`; VERIFY_OPTIONS_ALLOWED in "
+                                  "scripts/run_tests.py)")
         if len(set(verify_options)) != len(verify_options):
             raise HeaderError(f"L{lineno}: `verify-options:` names an option twice")
         defined = [m.group(1) for m in map(VERIFY_DEFINE_RE.match, verify_options) if m is not None]
         if len(set(defined)) != len(defined):
             raise HeaderError(f"L{lineno}: `verify-options:` defines a macro twice")
+        if sum(1 for o in verify_options if o.startswith(STDLIB_OPTION)) > 1:
+            raise HeaderError(f"L{lineno}: `verify-options:` names two libraries")
 
     timeout: int | None = None
     if timeout_lines:
@@ -820,6 +852,11 @@ def parse_header(text: str, suffix: str) -> Expectation:
         if len(set(modes)) != len(modes):
             raise HeaderError("a mode is listed twice")
         modes = [] if kind == "frontend-refused" else (modes or DEFAULT_MODES[suffix])
+    # a tie is for C++ alone: the driver refuses `--stdlib=` for a C program, and every tool that forwards `verify-options:`
+    # forwards it to every mode
+    if any(o.startswith(STDLIB_OPTION) for o in verify_options) and modes != ["c++20"]:
+        raise HeaderError(f"L{verify_options_lines[0][0]}: `{STDLIB_OPTION}` ties a test to a C++ library: the test must run "
+                          "in c++20 only (the driver refuses the option for a C program, record 0083 item 2)")
     if len(platforms) > 1:
         raise HeaderError("more than one `platform:`")
     return Expectation(kind, errors, modes, diags, native_ok, twin, twin_exempt,
@@ -1373,6 +1410,67 @@ def compare_errors(expected: list[ExpectedError], reported: list[ReportedError],
 
 
 # ---------------------------------------------------------------------------
+# The C++ libraries (record 0083 items 2 and 9)
+# ---------------------------------------------------------------------------
+
+def tied_library(exp: Expectation) -> str | None:
+    """The library a test is tied to by its `--stdlib=`, or None."""
+    return next((o[len(STDLIB_OPTION):] for o in exp.verify_options if o.startswith(STDLIB_OPTION)), None)
+
+
+def installed_libraries(env: dict[str, str]) -> list[str]:
+    """The `--stdlib=` values of the host's table (build/env.sh), the default first; empty when it has none."""
+    return env.get(STDLIB_TABLE_VARIABLE, "").split()
+
+
+def library_variable(library: str, what: str) -> str:
+    """The variable of build/env.sh that holds `what` of the row `library` (bootstrap.sh section 6a): `MAJOR`, the major
+    version; `GCC_INSTALL_DIR`, the GCC installation of a libstdc++ row."""
+    return "CERASTES_CXX_LIBRARY_" + library.upper().replace("+", "X").replace("-", "_") + "_" + what
+
+
+def default_family(env: dict[str, str]) -> str | None:
+    """`libc++` or `libstdc++`: what a run without `--stdlib=` reads; None when the environment holds no table."""
+    rows = installed_libraries(env)
+    return rows[0].partition("-")[0] if rows else None
+
+
+def unavailable_library(exp: Expectation, env: dict[str, str]) -> str | None:
+    """The library the test is tied to when the host's table has no such row, else None: the test cannot run here."""
+    library = tied_library(exp)
+    return None if library is None or library in installed_libraries(env) else library
+
+
+def stdlib_args(mode: str, library: str | None) -> list[str]:
+    """What the second pass adds to a command: `--stdlib=` on a C++ run, nothing on a C one or outside the pass."""
+    return [STDLIB_OPTION + library] if library is not None and mode == "c++20" else []
+
+
+_ANGLE_INCLUDE_RE = re.compile(r"^[ \t]*#[ \t]*include[ \t]*<([^>\n]*)>", re.MULTILINE)
+
+
+def includes_cxx_library(path: Path) -> bool:
+    """Whether the file's own text has an `#include <name>` whose name does not end in `.h` (comments and `#if 0` aside):
+    what the second pass selects by (record 0083 item 9)."""
+    try:
+        text = path.read_bytes().decode("utf-8", "replace")
+    except OSError:
+        return False
+    return any(not name.strip().endswith(".h") for name in _ANGLE_INCLUDE_RE.findall(active_source_text(text)))
+
+
+def in_second_pass(path: Path, exp: Expectation) -> bool:
+    """Whether the second pass runs the test: a C++ run, of a test that includes a C++ library header, not tied to one."""
+    return "c++20" in exp.modes and tied_library(exp) is None and includes_cxx_library(path)
+
+
+def second_pass_selects(path: Path) -> bool:
+    """in_second_pass of a test file, by its own header (scripts/check_parts.py's part `libcxx`)."""
+    exp = read_header(path)
+    return isinstance(exp, Expectation) and in_second_pass(path, exp)
+
+
+# ---------------------------------------------------------------------------
 # Golden files
 # ---------------------------------------------------------------------------
 
@@ -1380,6 +1478,40 @@ def golden_path(test: Path, mode: str, modes: list[str]) -> Path:
     """The golden file of `test` in `mode`, given all the test's modes."""
     suffix = GOLDEN_SUFFIX if len(modes) == 1 else f".{mode}{GOLDEN_SUFFIX}"
     return test.with_name(test.name + suffix)
+
+
+def library_golden_path(test: Path, mode: str, modes: list[str], family: str) -> Path:
+    """The golden file of the C++ run of `test` for one library: `<name>.<family>.golden` for `<name>.golden`."""
+    shared = golden_path(test, mode, modes)
+    return shared.with_name(shared.name[:-len(GOLDEN_SUFFIX)] + f".{family}{GOLDEN_SUFFIX}")
+
+
+def golden_read_path(test: Path, mode: str, modes: list[str], family: str | None) -> Path:
+    """The golden file a run compares with (record 0083 item 9): for a C++ run under the library `family`, the file of that
+    library if it exists, else the shared one; where neither exists and the other library has a file, the missing one is
+    this library's.  A C run, and a run whose library is unknown, reads the shared file."""
+    shared = golden_path(test, mode, modes)
+    if mode != "c++20" or family is None:
+        return shared
+    own = library_golden_path(test, mode, modes, family)
+    if own.is_file() or (not shared.is_file() and any(library_golden_path(test, mode, modes, f).is_file()
+                                                      for f in LIBRARY_FAMILIES)):
+        return own
+    return shared
+
+
+def golden_write_path(test: Path, mode: str, modes: list[str], family: str | None, second_pass: bool,
+                      actual: str) -> Path:
+    """The golden file `--update-golden` writes: the file of the library that ran.  A test without per-library files keeps
+    its `<test>.golden`, except that the second pass never overwrites it (it is what the default library prints): where
+    the pass prints something else, or finds no file at all, it writes its own library's file."""
+    shared = golden_path(test, mode, modes)
+    read = golden_read_path(test, mode, modes, family)
+    if read != shared or mode != "c++20" or family is None or not second_pass:
+        return read
+    if shared.is_file() and read_exact(shared) == actual:
+        return shared
+    return library_golden_path(test, mode, modes, family)
 
 
 def golden_text(stdout: str, stderr: str) -> str:
@@ -1522,7 +1654,13 @@ def find_orphan_goldens(goldens: list[Path],
     for test, exp in headers.items():
         if isinstance(exp, Expectation):
             if exp.kind == "golden":
-                claimed |= {golden_path(test, m, exp.modes).resolve() for m in exp.modes}
+                modes = exp.all_modes or exp.modes
+                for m in modes:
+                    own = [library_golden_path(test, m, modes, f) for f in LIBRARY_FAMILIES] if m == "c++20" else []
+                    claimed |= {g.resolve() for g in own}
+                    # a test with a file for each library never reads `<test>.golden`
+                    if not (own and all(g.is_file() for g in own)):
+                        claimed.add(golden_path(test, m, modes).resolve())
         else:
             parent = test.parent.resolve()
             claimed |= {g.resolve() for g in goldens
@@ -2330,6 +2468,7 @@ CANARY_ATTRIBUTE = "[[unreg_ns::x]] int canary_v;\n"
 # The native clang: Apple clang on macOS, the LLVM clang of the Linux job elsewhere (decision 0031).
 CLANG_FAMILY = "Apple clang" if sys.platform == "darwin" else "clang"
 GCC_MISSING_NOTE = f"native-ok: GCC not installed; {CLANG_FAMILY} only"
+SECOND_PASS_NOTE = f"native-ok: {CLANG_FAMILY} with libc++ only in the second pass (GCC cannot read libc++)"
 
 
 @dataclasses.dataclass
@@ -2356,6 +2495,11 @@ class NativeSetup:
     lock: threading.Lock = dataclasses.field(default_factory=threading.Lock)
     note: str | None = None
     time_scale: int = 1  # CERASTES_TIME_SCALE
+    # the C++ libraries of record 0083: GCC's major version; of each library the runs read, its row's (major, GCC
+    # installation directory); and canary problems by (family, library)
+    gcc_major: str | None = None
+    rows: dict[str, tuple[str, str]] = dataclasses.field(default_factory=dict)
+    library_canary: dict[tuple[str, str], list[str]] = dataclasses.field(default_factory=dict)
 
 
 def vlibc_include_dir(env: dict[str, str]) -> str:
@@ -2370,14 +2514,15 @@ def vlibc_include_dir(env: dict[str, str]) -> str:
 
 
 def native_command(exe: str, lang: str, mode: str, include_dir: str, vlibc_include: str,
-                   path: str, system_fixture: bool = False) -> list[str]:
+                   path: str, system_fixture: bool = False, library_flags: "tuple[str, ...]" = ()) -> list[str]:
     """The ordinary-compiler check of one file in one mode.  `__CERASTES__` is
     undefined so that <cerastes.h> expands the annotations to nothing.  vlibc's
     `include/` is on the path for `<vlibc/...>`; the shim directory is not.  A test that
     names the system fixture (record 0075 item 10 (l)) gets its directory as a system one,
-    as `cerastes verify` does."""
+    as `cerastes verify` does.  `library_flags` (native_library_flags) choose the C++ library of a tied test or of the
+    second pass."""
     fixture = ["-isystem", str(SYSTEM_FIXTURE_DIR)] if system_fixture else []
-    return [exe, "-x", lang, f"-std={NATIVE_STD[mode]}", "-Wall", "-Wextra", "-Werror",
+    return [exe, "-x", lang, f"-std={NATIVE_STD[mode]}", *library_flags, "-Wall", "-Wextra", "-Werror",
             "-U__CERASTES__", "-I", include_dir, "-I", vlibc_include, *fixture, "-c", "-o", "/dev/null", path]
 
 
@@ -2461,8 +2606,79 @@ def native_canary(comp: NativeCompiler, lang: str, mode: str, setup_env: dict[st
     return problems
 
 
+def native_library_flags(setup: NativeSetup, family: str, library: str) -> "tuple[str, ...] | None":
+    """The flags that make the compiler of `family` read `library` in C++, None when it cannot vouch for it (record 0083 item
+    9): clang reads libc++ with `-stdlib=libc++` and a libstdc++ with the `--gcc-install-dir=` of the library's row, the one
+    the front end reads; GCC reads only its own libstdc++, so it takes part only where the library is libstdc++ of GCC's
+    major version."""
+    base = library.partition("-")[0]
+    major, directory = setup.rows[library]
+    if family == "GCC":
+        if base != "libstdc++" or (setup.gcc_major is not None and setup.gcc_major != major):
+            return None
+        return ()  # an unknown gcc_major stays in: its library canary fails
+    if base == "libc++":
+        return ("-stdlib=libc++",)
+    return ("-stdlib=libstdc++", f"--gcc-install-dir={directory}")
+
+
+def library_canary_text(library: str, major: str) -> str:
+    """A translation unit that compiles only where the compiler reads `library`, of the major version `major`."""
+    if library.partition("-")[0] == "libc++":
+        condition = f"!defined(_LIBCPP_VERSION) || _LIBCPP_VERSION / 10000 != {major}"
+    else:
+        condition = f"!defined(_GLIBCXX_RELEASE) || _GLIBCXX_RELEASE != {major}"
+    return f"#include <cstddef>\n#if {condition}\n#error not the library {library}\n#endif\nint canary_v;\n"
+
+
+def library_row(env: dict[str, str], library: str) -> tuple[str, str]:
+    """(major, GCC installation directory) of a row of the table; a table without them is a usage error."""
+    major = env.get(library_variable(library, "MAJOR"), "")
+    directory = env.get(library_variable(library, "GCC_INSTALL_DIR"), "")
+    if not major.isdigit() or (library.partition("-")[0] == "libstdc++" and not directory):
+        raise UsageError(f"build/env.sh does not describe the library {library} ({library_variable(library, 'MAJOR')}, "
+                         f"{library_variable(library, 'GCC_INSTALL_DIR')}); run scripts/bootstrap.sh")
+    return major, directory
+
+
+def prepare_libraries(setup: NativeSetup, env: dict[str, str], libraries: list[str]) -> list[Outcome]:
+    """The library canaries: for each library the selected native-ok runs read and each compiler that can, one snippet
+    that compiles only under that library with the flags those runs use."""
+    setup.rows = {library: library_row(env, library) for library in libraries}
+    gcc = next((c for c in setup.compilers if c.family == "GCC"), None)
+    if gcc is not None and any(l.startswith("libstdc++") for l in libraries):
+        run = run_tool([gcc.cxx, "-dumpversion"], native_env(env, gcc.family, setup.time_scale),
+                       NATIVE_VERSION_TIMEOUT_S * setup.time_scale)
+        major = run.stdout.strip().partition(".")[0]
+        setup.gcc_major = major if run.returncode == 0 and major.isdigit() else None
+    outcomes = []
+    for library in libraries:
+        for comp in setup.compilers:
+            flags = native_library_flags(setup, comp.family, library)
+            if flags is None:
+                continue
+            name = f"{comp.family} (c++, {library})"
+            problems = []
+            if comp.family == "GCC" and setup.gcc_major is None:
+                problems.append(f"{name}: `{comp.cxx} -dumpversion` gives no version")
+            else:
+                with tempfile.TemporaryDirectory() as tmp:
+                    f = Path(tmp) / "canary_library.cpp"
+                    f.write_text(library_canary_text(library, setup.rows[library][0]))
+                    run = run_tool(native_command(comp.cxx, "c++", "c++20", setup.include_dir, setup.vlibc_include_dir,
+                                                  str(f), library_flags=flags),
+                                   native_env(env, comp.family, setup.time_scale), NATIVE_TIMEOUT_S * setup.time_scale)
+                if run.returncode != 0 or run.stdout or run.stderr:
+                    shown = run.error or (run.stderr or run.stdout).strip().splitlines()[:1]
+                    problems.append(f"{name}: the compiler does not read {library} with {' '.join(flags) or 'no flag'}: "
+                                    f"{shown}")
+            setup.library_canary[(comp.family, library)] = problems
+            outcomes.append(Outcome(f"canary native-ok [{comp.family}, c++, {library}]", problems))
+    return outcomes
+
+
 def prepare_native(env: dict[str, str], tests: list[tuple[Path, Expectation]],
-                   scale: int = 1) -> tuple[NativeSetup, list[Outcome]]:
+                   scale: int = 1, second_pass: str | None = None) -> tuple[NativeSetup, list[Outcome]]:
     """The compilers named in `env` for the selected native-ok tests, with a
     canary Outcome per compiler and language that those tests use."""
     for name in ("CERASTES_CLANG_CC", "CERASTES_CLANG_CXX", "CERASTES_INCLUDE_DIR"):
@@ -2475,11 +2691,13 @@ def prepare_native(env: dict[str, str], tests: list[tuple[Path, Expectation]],
                                 env["CERASTES_CLANG_CXX"])]
     gcc_cc, gcc_cxx = env["CERASTES_GCC_CC"], env["CERASTES_GCC_CXX"]
     setup = NativeSetup(env["CERASTES_INCLUDE_DIR"], vlibc_include_dir(env), compilers, time_scale=scale)
-    if gcc_cc and gcc_cxx:
-        compilers.append(NativeCompiler("GCC", gcc_cc, gcc_cxx))
-    elif gcc_cc or gcc_cxx:
+    if bool(gcc_cc) != bool(gcc_cxx):
         raise UsageError("CERASTES_GCC_CC and CERASTES_GCC_CXX must both be set or both "
                          "empty; run scripts/bootstrap.sh")
+    if second_pass is not None:
+        setup.note = SECOND_PASS_NOTE  # no GCC at all, so no GCC canary either
+    elif gcc_cc:
+        compilers.append(NativeCompiler("GCC", gcc_cc, gcc_cxx))
     else:
         setup.note = GCC_MISSING_NOTE
     used = {(NATIVE_LANG[m], m) for _, exp in tests for m in exp.modes}
@@ -2489,24 +2707,34 @@ def prepare_native(env: dict[str, str], tests: list[tuple[Path, Expectation]],
             problems = native_canary(comp, lang, mode, env, setup.include_dir, setup.vlibc_include_dir, scale)
             setup.canary[(comp.family, lang)] = problems
             outcomes.append(Outcome(f"canary native-ok [{comp.family}, {lang}]", problems))
+    libraries = sorted({l for _, exp in tests if "c++20" in exp.modes and (l := tied_library(exp) or second_pass)})
+    if libraries:
+        outcomes += prepare_libraries(setup, env, libraries)
     return setup, outcomes
 
 
 def run_native(path: Path, exp: Expectation, env: dict[str, str],
-               setup: NativeSetup) -> list[Outcome]:
+               setup: NativeSetup, second_pass: str | None = None) -> list[Outcome]:
     outcomes = []
     for mode in exp.modes:
         lang = NATIVE_LANG[mode]
+        library = (tied_library(exp) or second_pass) if lang == "c++" else None
         for comp in setup.compilers:
-            name = f"{rel(path)} [{mode}] native-ok: {comp.family}"
-            if canary := setup.canary.get((comp.family, lang)):
+            flags = () if library is None else native_library_flags(setup, comp.family, library)
+            if flags is None:
+                continue  # this compiler cannot read the library (GCC and libc++, or another major version)
+            name = f"{rel(path)} [{run_label(mode, second_pass)}] native-ok: {comp.family}"
+            canary = setup.canary.get((comp.family, lang), [])
+            if library is not None:
+                canary = canary + setup.library_canary.get((comp.family, library), [])
+            if canary:
                 outcomes.append(Outcome(name, [f"the {comp.family} canary failed, so its "
                                                "result means nothing:", *canary]))
                 continue
             with setup.lock:
                 setup.runs[comp.family] = setup.runs.get(comp.family, 0) + 1
             cmd = native_command(comp.exe(lang), lang, mode, setup.include_dir, setup.vlibc_include_dir, rel(path),
-                                 system_fixture=SYSTEM_FIXTURE_OPTION in exp.verify_options)
+                                 system_fixture=SYSTEM_FIXTURE_OPTION in exp.verify_options, library_flags=flags)
             run = run_tool(cmd, native_env(env, comp.family, setup.time_scale), NATIVE_TIMEOUT_S * setup.time_scale)
             output = run.stdout + run.stderr
             problems = []
@@ -2603,6 +2831,8 @@ class RunOptions:
     registry: TagRegistry | None = None  # the tags of the frontend-error checks
     unselected: frozenset[Path] = frozenset()  # resolved tests whose Silicon runs the PR tier leaves out
     time_scale: int = 1  # CERASTES_TIME_SCALE: every time limit is multiplied by it
+    second_pass: str | None = None  # `--stdlib=`: the library every C++ command names
+    library: str | None = None  # `libc++` or `libstdc++`: whose goldens the C++ runs read; None: unknown
     # (wall seconds, test, mode) of each `cerastes verify` run, for the list of the slowest ones
     verify_times: list[tuple[float, str, str]] = dataclasses.field(default_factory=list)
 
@@ -3025,16 +3255,22 @@ def run_silicon(path: Path, exp: Expectation, env: dict[str, str], scale: int = 
     return [Outcome(rel(path), problems, output)]
 
 
-def run_frontend(path: Path, exp: Expectation, env: dict[str, str], scale: int = 1) -> list[Outcome]:
+def run_label(mode: str, second_pass: str | None) -> str:
+    """How a run is named: its mode, and in the second pass its library too."""
+    return mode if second_pass is None else f"{mode}, {second_pass}"
+
+
+def run_frontend(path: Path, exp: Expectation, env: dict[str, str], scale: int = 1,
+                 second_pass: str | None = None) -> list[Outcome]:
     limit = FRONTEND_TIMEOUT_S * scale
     outcomes = []
     for mode in exp.modes:
-        name = f"{rel(path)} [{mode}]"
+        name = f"{rel(path)} [{run_label(mode, second_pass)}]"
         if exp.kind != "frontend-ok":
             outcomes.append(Outcome(name, [
                 f"`expect: {exp.kind}` is not a front-end test (harness error)"]))
             continue
-        cmd = [str(ROOT / "scripts" / "cpfe.sh"), MODE_OPTIONS[mode],
+        cmd = [str(ROOT / "scripts" / "cpfe.sh"), MODE_OPTIONS[mode], *stdlib_args(mode, second_pass),
                "--no_code_gen", str(path)]
         try:
             proc = run_in_group(cmd, env, limit, text=True)
@@ -3051,9 +3287,9 @@ def run_frontend(path: Path, exp: Expectation, env: dict[str, str], scale: int =
     return outcomes
 
 
-def diag_command(path: Path, mode: str) -> list[str]:
-    """The cerastes-fe command for a frontend-error/-warning test (from the root)."""
-    return [*FE_COMMAND, MODE_OPTIONS[mode], *DIAG_OPTIONS, rel(path)]
+def diag_command(path: Path, mode: str, library: str | None = None) -> list[str]:
+    """The cerastes-fe command for a frontend-error/-warning test (from the root); `library` is the second pass's."""
+    return [*FE_COMMAND, MODE_OPTIONS[mode], *stdlib_args(mode, library), *DIAG_OPTIONS, rel(path)]
 
 
 def run_diags(path: Path, exp: Expectation, env: dict[str, str],
@@ -3061,10 +3297,10 @@ def run_diags(path: Path, exp: Expectation, env: dict[str, str],
     assert opts.registry is not None
     outcomes = []
     for mode in exp.modes:
-        name = f"{rel(path)} [{mode}]"
+        name = f"{rel(path)} [{run_label(mode, opts.second_pass)}]"
         if opts.update_golden:
             continue  # not a golden test: nothing to update
-        run = run_tool(diag_command(path, mode), env, FRONTEND_TIMEOUT_S * opts.time_scale)
+        run = run_tool(diag_command(path, mode, opts.second_pass), env, FRONTEND_TIMEOUT_S * opts.time_scale)
         outcomes.append(Outcome(name, evaluate_diags(run, exp, opts.registry, rel(path)),
                                 run.stdout + run.stderr))
     return outcomes
@@ -3084,18 +3320,19 @@ def run_refused(path: Path, exp: Expectation, env: dict[str, str],
     return [Outcome(rel(path), evaluate_refused(run, exp), run.stdout + run.stderr)]
 
 
-def walk_command(path: Path, mode: str) -> list[str]:
-    """The cerastes-fe command for a golden test (run from the repo root)."""
-    return [*FE_COMMAND, MODE_OPTIONS[mode], WALK_OPTION, rel(path)]
+def walk_command(path: Path, mode: str, library: str | None = None) -> list[str]:
+    """The cerastes-fe command for a golden test (run from the repo root); `library` is the second pass's."""
+    return [*FE_COMMAND, MODE_OPTIONS[mode], *stdlib_args(mode, library), WALK_OPTION, rel(path)]
 
 
 def run_golden(path: Path, exp: Expectation, env: dict[str, str],
                opts: RunOptions) -> list[Outcome]:
     outcomes = []
+    modes = exp.all_modes or exp.modes
     for mode in exp.modes:
-        name = f"{rel(path)} [{mode}]"
-        golden = golden_path(path, mode, exp.modes)
-        run = run_tool(walk_command(path, mode), env, FRONTEND_TIMEOUT_S * opts.time_scale)
+        name = f"{rel(path)} [{run_label(mode, opts.second_pass)}]"
+        golden = golden_read_path(path, mode, modes, opts.library)
+        run = run_tool(walk_command(path, mode, opts.second_pass), env, FRONTEND_TIMEOUT_S * opts.time_scale)
         actual = golden_text(run.stdout, run.stderr)
         if not opts.update_golden:
             expected = read_exact(golden) if golden.is_file() else None
@@ -3107,6 +3344,7 @@ def run_golden(path: Path, exp: Expectation, env: dict[str, str],
         if problems := run_problems(run):
             outcomes.append(Outcome(name, ["not updated: " + p for p in problems], actual))
             continue
+        golden = golden_write_path(path, mode, modes, opts.library, opts.second_pass is not None, actual)
         old = read_exact(golden) if golden.is_file() else None
         if old == actual:
             outcomes.append(Outcome(rel(golden), [], actual, label="UNCHANGED"))
@@ -3134,15 +3372,17 @@ def run_verify(path: Path, exp: Expectation, env: dict[str, str],
         for f in (vpr, vpr.with_name(vpr.name + ".map")):
             f.unlink(missing_ok=True)
         vpr.parent.mkdir(parents=True, exist_ok=True)
-        cmd = verify_command(env, path, mode, vpr, exp.verify_options, exp.timeout, opts.time_scale)
+        cmd = verify_command(env, path, mode, vpr, [*exp.verify_options, *stdlib_args(mode, opts.second_pass)],
+                             exp.timeout, opts.time_scale)
         started = time.monotonic()
         run = run_tool(cmd, env, verify_run_limit(exp, opts.time_scale))
-        opts.verify_times.append((time.monotonic() - started, rel(path), mode))
+        label = run_label(mode, opts.second_pass)
+        opts.verify_times.append((time.monotonic() - started, rel(path), label))
         problems = evaluate_verify(run, exp, opts.registry, rel(path))
         if run.returncode in (VERIFY_OK, VERIFY_ERRORS) and vpr_expected(exp):
             problems += vpr_problems(vpr, rel(path),
                                      [rel(h) for h in helper_bodies_included(path)])
-        outcomes.append(Outcome(f"{rel(path)} [{mode}]", problems, run.stdout + run.stderr,
+        outcomes.append(Outcome(f"{rel(path)} [{label}]", problems, run.stdout + run.stderr,
                                 time_limit=time_limit_failure(run, exp, opts.registry, rel(path))))
     return outcomes
 
@@ -3162,9 +3402,11 @@ def run_one(path: Path, exp: Expectation | HeaderError, env: dict[str, str],
     elif exp.kind in VERIFY_KINDS:
         outcomes = run_verify(path, exp, env, opts)
     else:
-        outcomes = run_frontend(path, exp, env, opts.time_scale)
+        # the library is named only in the second pass, so that outside it the call is as ever
+        library = {} if opts.second_pass is None else {"second_pass": opts.second_pass}
+        outcomes = run_frontend(path, exp, env, opts.time_scale, **library)
     if exp.native_ok and opts.native is not None and not opts.update_golden:
-        outcomes += run_native(path, exp, env, opts.native)
+        outcomes += run_native(path, exp, env, opts.native, opts.second_pass)
     return outcomes
 
 
@@ -3604,6 +3846,8 @@ def required_env(headers: dict[Path, Expectation | HeaderError]) -> list[str]:
             names += ["CERASTES_JAVA", "SILICON_JAR", "Z3_EXE"]
         elif exp.kind in VERIFY_KINDS:
             names += ["CERASTES_VERIFY"]
+            if tied_library(exp) is not None:
+                names += [STDLIB_TABLE_VARIABLE]
             if exp.kind == "rejected" or exp.diags:
                 names += ["CERASTES_EDG_GEN"]  # the tags of the expected diagnostics
         elif exp.kind == "frontend-ok":
@@ -3686,12 +3930,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--vpr-dir", metavar="DIR",
                         help="keep the Viper in DIR, a directory named `vpr` under build/ and not build/vpr or "
                              "below it, instead of build/vpr")
+    parser.add_argument("--stdlib", metavar="LIBRARY",
+                        help=f"the second pass (record 0083 item 9), `{PASS_LIBRARY}` only: run again the C++ tests that "
+                             "include a C++ library header, with `--stdlib=` on every C++ command; tied tests never run "
+                             "in it, and its Viper goes to build/libc++/vpr")
     parser.add_argument("--pr-base", metavar="REF", default="",
                         help="the PR tier of CI (decision 0016 item 14): Silicon runs only for the "
                              "tests changed since `git merge-base REF HEAD`, the doc examples and a "
                              f"fixed 1-in-{PR_SAMPLE} sample, every other run as usual; an empty REF "
                              "(check.sh's default) runs everything")
     args = parser.parse_args(argv)
+    global VPR_DIR
     report = None
     if args.time_limit_report is not None:
         try:
@@ -3703,8 +3952,13 @@ def main(argv: list[str] | None = None) -> int:
         except OSError as err:
             print(f"run_tests.py: --time-limit-report {args.time_limit_report}: {err}", file=sys.stderr)
             return 2
+    if args.stdlib is not None and args.stdlib != PASS_LIBRARY:
+        print(f"run_tests.py: --stdlib={args.stdlib}: the second pass is --stdlib={PASS_LIBRARY} (record 0083 item 9); a test "
+              "of another library is tied to it by `// verify-options:`", file=sys.stderr)
+        return 2
+    if args.stdlib is not None:
+        VPR_DIR = PASS_VPR_DIR  # an explicit --vpr-dir, below, wins
     if args.vpr_dir is not None:
-        global VPR_DIR
         try:
             VPR_DIR = alone_vpr_dir(args.vpr_dir)
         except UsageError as err:
@@ -3803,7 +4057,10 @@ def main(argv: list[str] | None = None) -> int:
     sel.tests = [f for f in sel.tests if f in headers]
 
     try:
-        require(env, *required_env(headers))
+        require(env, *required_env(headers), *([STDLIB_TABLE_VARIABLE] if args.stdlib else []))
+        if args.stdlib and args.stdlib not in installed_libraries(env):
+            raise UsageError(f"--stdlib={args.stdlib}: {STDLIB_TABLE_VARIABLE} names no {args.stdlib} on this host "
+                             f"({' '.join(installed_libraries(env))})")
         if needs_edg_tools(headers) and (
                 (problem := edg_tree_problem()) is not None
                 or (problem := edg_stamp_problem()) is not None):
@@ -3820,15 +4077,48 @@ def main(argv: list[str] | None = None) -> int:
         del headers[f]
     sel.tests = [f for f in sel.tests if f in headers]
 
+    # record 0083 item 9: a test tied to a library that the host does not have, and in the second pass every tied test, is
+    # skipped here, by name
+    rows = installed_libraries(env)
+    tied = [(f, tied_library(headers[f]) if args.stdlib else unavailable_library(headers[f], env))
+            for f in sel.tests if isinstance(headers[f], Expectation)]
+    tied = [(f, library) for f, library in tied if library is not None]
+    for f, library in tied:
+        why = ("a tied test never runs in the second pass" if args.stdlib
+               else f"which is not installed here ({' '.join(rows)})")
+        print(f"SKIP  {rel(f)}: tied to {STDLIB_OPTION}{library}, {why} (record 0083 item 9)")
+        del headers[f]
+    sel.tests = [f for f in sel.tests if f in headers]
+
+    # the second pass runs the C++ runs of the tests that include a C++ library header, and nothing else
+    if args.stdlib:
+        outside = [f for f in sel.tests if isinstance(headers[f], Expectation) and not in_second_pass(f, headers[f])]
+        for f in outside:
+            del headers[f]
+        for f, exp in headers.items():
+            if isinstance(exp, Expectation):
+                headers[f] = dataclasses.replace(exp, modes=["c++20"], all_modes=exp.modes)
+        sel.tests = [f for f in sel.tests if f in headers]
+        print(f"second pass ({STDLIB_OPTION}{args.stdlib}): {len(sel.tests)} tests; {len(outside)} others have no C++ run "
+              "with a C++ library header and are not part of it")
+        if not (sel.tests or orphans or cross or helper_probs or sel.unrecognized or sel.hidden):
+            print(f"run_tests.py: the second pass ({STDLIB_OPTION}{args.stdlib}) selects no test", file=sys.stderr)
+            return 2
+
     try:
         profile, exclusions = profile_exclusions()
     except UsageError as err:
         print(f"run_tests.py: {err}", file=sys.stderr)
         return 2
-    if exclusions:
+    if args.stdlib and exclusions:
+        # an exclusion records a divergence of the default run; applied here it would turn any failure of the pass into a pass
+        print(f"profile {profile}: its exclusions are not applied in the second pass")
+        exclusions = []
+    elif exclusions:
         print(f"profile {profile}: {len(exclusions)} exclusions (decision 0053 item 7)")
 
-    opts = RunOptions(verbose=args.verbose, update_golden=args.update_golden, time_scale=scale or 1)
+    opts = RunOptions(verbose=args.verbose, update_golden=args.update_golden, time_scale=scale or 1,
+                      second_pass=args.stdlib, library=args.stdlib or default_family(env))
     left = 0  # the Silicon runs the PR tier leaves to the full check
     if args.pr_base:
         try:
@@ -3853,7 +4143,7 @@ def main(argv: list[str] | None = None) -> int:
             run_id = make_run_id(manifest)
             lock_vpr_dir()
             reset_vpr_dir(manifest, run_id)
-            shown = "build/vpr" if args.vpr_dir is None else rel(VPR_DIR)
+            shown = "build/vpr" if args.vpr_dir is None and args.stdlib is None else rel(VPR_DIR)
             print(f"{shown}: run {run_id}, {len(manifest)} files expected")
         except UsageError as err:
             print(f"run_tests.py: {err}", file=sys.stderr)
@@ -3864,7 +4154,7 @@ def main(argv: list[str] | None = None) -> int:
         if any(isinstance(e, Expectation) and e.diags for e in headers.values()):
             opts.registry = load_registry(env)
         if native_tests and not args.update_golden:
-            opts.native, canaries = prepare_native(env, native_tests, opts.time_scale)
+            opts.native, canaries = prepare_native(env, native_tests, opts.time_scale, args.stdlib)
             if opts.native.note:
                 print(opts.native.note)
             for o in canaries:
@@ -3897,7 +4187,7 @@ def main(argv: list[str] | None = None) -> int:
     updated = sum(1 for o in outcomes if not o.problems and o.label == "UPDATED")
     unchanged = sum(1 for o in outcomes if not o.problems and o.label == "UNCHANGED")
     passed = len(outcomes) - failed - updated - unchanged
-    summary = f"{passed} passed, {failed} failed, {len(sel.skipped) + len(elsewhere)} skipped"
+    summary = f"{passed} passed, {failed} failed, {len(sel.skipped) + len(elsewhere) + len(tied)} skipped"
     if long_skipped:
         summary += f", {len(long_skipped)} long skipped"
     if exclusions:
@@ -3910,6 +4200,8 @@ def main(argv: list[str] | None = None) -> int:
         summary += f", {updated} goldens updated, {unchanged} unchanged"
     if args.pr_base:
         summary += f", {left} Silicon runs left to the full check (PR tier)"
+    if args.stdlib:  # the last line says which run it was
+        summary += f", second pass with {args.stdlib}"
     if scale is not None:  # a green run with longer limits says so where it is quoted: its last line
         summary += f", time scale {scale}"
     if scale is not None and opts.verify_times:

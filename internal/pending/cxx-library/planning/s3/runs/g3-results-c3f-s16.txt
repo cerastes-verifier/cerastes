@@ -1,0 +1,30 @@
+# g3/results-c3f-s16.tsv: 3413 rows
+   3389 same
+     11 vpr,map
+     10 stderr
+      3 rc 2->3,stderr,vpr,map
+# rows that differ
+tests/annotations/macro_channel_feature_libcxx.cpp	verified	3	3	vpr,map	8.9
+tests/annotations/macro_channel_libcxx_nested_ok.cpp	verified	3	3	vpr,map	17.4
+tests/annotations/negative/config_read_cpp_isascii.cpp	rejected	2	2	stderr	0.5
+tests/annotations/negative/config_read_cpp_libcpp_clang_ver.cpp	rejected	2	3	rc 2->3,stderr,vpr,map	0.8
+tests/annotations/negative/macro_channel_feature_libcxx_wrong.cpp	error	3	3	vpr,map	9.1
+tests/annotations/negative/macro_channel_libcxx_code.cpp	rejected	2	3	rc 2->3,stderr,vpr,map	1.0
+tests/annotations/negative/macro_channel_libcxx_nested.cpp	rejected	2	3	rc 2->3,stderr,vpr,map	15.1
+tests/annotations/negative/pp_lone_quote_relex.cpp	rejected	2	2	stderr	1.2
+tests/annotations/negative/pp_system_macro_libcxx.cpp	rejected	2	2	stderr	0.4
+tests/memory/lit_has_include_system.cpp	verified	3	3	vpr,map	14.5
+tests/memory/negative/lit_has_include_system_wrong.cpp	error	3	3	vpr,map	14.2
+tests/scalar/constant_written_library_header.cpp	verified	3	3	vpr,map	18.4
+tests/scalar/mode_query_system_headers.cpp	verified	3	3	vpr,map	20.3
+tests/scalar/negative/constant_written_library_header_wrong.cpp	error	3	3	vpr,map	17.3
+tests/scalar/negative/mode_query_system_headers_wrong.cpp	error	3	3	vpr,map	18.0
+tests/scalar/negative/reject_constant_dropped_bound_wrong.cpp	rejected	2	2	stderr	10.7
+tests/scalar/negative/reject_constant_dropped_sizeof_wrong.cpp	rejected	2	2	stderr	11.3
+tests/scalar/negative/reject_library_class_sizeof_wrong.cpp	rejected	2	2	stderr	12.6
+tests/scalar/negative/reject_mode_query_names.cpp	rejected	2	2	stderr	11.2
+tests/scalar/negative/reject_sizeof_std_array.cpp	rejected	2	2	stderr	8.1
+tests/scalar/negative/reject_skipped_integral_constant.cpp	rejected	2	2	stderr	0.8
+tests/scalar/negative/reject_skipped_is_same_array.cpp	rejected	2	2	stderr	0.8
+tests/vlibc/array_shim.cpp	verified	3	3	vpr,map	11.6
+tests/vlibc/negative/array_shim_post.cpp	error	3	3	vpr,map	12.1

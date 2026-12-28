@@ -1,0 +1,12 @@
+stdlib.h	gcc-16	only front end	linux offsetof unix unreachable 
+stdlib.h	gcc-16	only compiler	
+stdlib.h	gcc-16	own names, front end only	36
+stdlib.h	clang-21	only front end	linux offsetof unix unreachable 
+stdlib.h	clang-21	only compiler	
+stdlib.h	clang-21	own names, front end only	36
+string.h	gcc-16	only front end	linux offsetof unix unreachable 
+string.h	gcc-16	only compiler	
+string.h	gcc-16	own names, front end only	36
+string.h	clang-21	only front end	linux offsetof unix unreachable 
+string.h	clang-21	only compiler	
+string.h	clang-21	own names, front end only	36

@@ -1,0 +1,7 @@
+// SPIKE: <cstdlib> for a C++ library whose own <cstdlib> passes the shim by (libstdc++ says `#include_next <stdlib.h>`,
+// which searches only the directories after its own).  The library's header first, then <stdlib.h>, which is the shim.
+#ifndef VLIBC_CSTDLIB
+#define VLIBC_CSTDLIB
+#include_next <cstdlib>
+#include <stdlib.h>
+#endif

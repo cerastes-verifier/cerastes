@@ -1,0 +1,10 @@
+// SPIKE: <cstdlib> for a C++ library whose own <cstdlib> passes the shim by (libstdc++: `#include_next <stdlib.h>`).
+// The library's header first; then the shim's contracts, with libstdc++'s own pass-through macro set, so that its
+// <stdlib.h> wrapper adds nothing here that a program which wrote only <cstdlib> does not get in its build.
+#ifndef VLIBC_CSTDLIB
+#define VLIBC_CSTDLIB
+#include_next <cstdlib>
+#define _GLIBCXX_INCLUDE_NEXT_C_HEADERS
+#include <stdlib.h>
+#undef _GLIBCXX_INCLUDE_NEXT_C_HEADERS
+#endif

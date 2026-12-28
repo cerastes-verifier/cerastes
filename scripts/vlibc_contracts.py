@@ -25,8 +25,8 @@ Fail closed: any doubt is an error `file:line: message` and exit status 1.
     header) and a tag with no reason are errors;
   * comments and preprocessor lines are not declarations;
   * a shim header has no `#define` or `#undef` but its own include guard
-    (`#ifndef VLIBC_<NAME>_H` directly followed by `#define VLIBC_<NAME>_H`, no value), no
-    `#pragma` or `_Pragma`, no `#line` or linemarker and no digraph or trigraph spelling of
+    (`#ifndef VLIBC_<NAME>_H` directly followed by `#define VLIBC_<NAME>_H`, no value) and the helper macro below, no
+    `#pragma` but the helper's, no `_Pragma`, no `#line` or linemarker and no digraph or trigraph spelling of
     `#`: a macro in vlibc's own header could rewrite its contracts (audit round 2, S1);
   * a shim header has no C23 digit separator (`1'2`), no raw string literal (`R"`) and no
     unterminated string or character literal: each could make the reading of comments and
@@ -35,16 +35,18 @@ Fail closed: any doubt is an error `file:line: message` and exit status 1.
     contract's identifiers, audit round 2, note 11);
   * every identifier in an argument of a contract macro (`CERASTES_REQUIRES(...)`,
     `CERASTES_ENSURES(...)`, any `CERASTES_*(...)` or `[[cerastes::...(...)]]`) is reserved
-    (starts with `__` or `cerastes_`) or one of `NULL`, `false`, `true` (decision 0047
-    item 1): a program's macro over a name such as `size` could otherwise change what a
+    (starts with `__` or `cerastes_`) or one of `nullptr`, `false`, `true` (`NULL` too in a shim directory without the
+    forwarder, an older vlibc) (decision 0047
+    item 1, question 2146): a program's macro over a name such as `size` could otherwise change what a
     trusted contract says, so a contract names its parameters `__size`, its result `__r`
     and uses `cerastes_*` spec functions;
   * a trusted declaration with `void *` in its signature has exactly one of the two contract shapes of decision 0047 item 2 (the
     encoder reads no other, audit S5), checked textually: (A) an allocation `void *f(<integer __params>)` (or `void* f(...)`: the space around the `*` is free) whose contract is one
-    `CERASTES_ENSURES(__r, __r == NULL || cerastes_owns_block(__r, S))` with `CERASTES_REF_TO_UNINIT` after the declarator, or
-    `CERASTES_ENSURES(__r, __r == NULL || (cerastes_owns_block(__r, S) && cerastes_zeroed(__r)))` without it (exactly one of the
+    `CERASTES_ENSURES(__r, __r == nullptr || cerastes_owns_block(__r, S))` with `CERASTES_REF_TO_UNINIT` after the declarator, or
+    `CERASTES_ENSURES(__r, __r == nullptr || (cerastes_owns_block(__r, S) && cerastes_zeroed(__r)))` without it (exactly one of the
     two), `S` a parameter or a product of parameters, and no `requires`; (D) a deallocation `void f(void *__p CERASTES_REF_TO_UNINIT)`
-    with `CERASTES_REQUIRES(__p == NULL || cerastes_owns_block(__p))` and nothing else;
+    with `CERASTES_REQUIRES(__p == nullptr || cerastes_owns_block(__p))` and nothing else (`NULL` for `nullptr` in an older
+    vlibc);
   * a bare marker (`CERASTES_REF_TO_UNINIT`, `CERASTES_OWNING`, ...) after a declarator, or
     after a parameter's declarator-id, is not a contract group and hides no name;
   * the pairing (decision 0048 item 2, M4.5d2v): a trusted `vlibc_<X>` has a trusted `<X>` in the same header, its declaration
@@ -53,8 +55,35 @@ Fail closed: any doubt is an error `file:line: message` and exit status 1.
     no C language linkage); a tagged declaration that itself begins with `extern` (the one-line `extern "C" void *f(...)`
     form) is refused, since the block is what the check reads.  A declaration with no contract and no tag
     (`vlibc_realloc`, decision 0048 question 130) is not read and not listed;
-  * the shim directory holds only `*.h` files (no subdirectory, no other file), and its parent
-    `<vlibc>/include` holds nothing but the shim directory (decision 0046 item 3: that directory is
+  * a shim header takes from <stddef.h> only `size_t` (decision 0083 item 4 (c), question 2146): `#define __need_size_t`
+    may stand only on the line directly before `#include <stddef.h>`.  In a shim directory that holds the forwarder
+    `cstdlib` (a vlibc of decision 0083) it must: the whole header declares `offsetof`, which no compiler has behind
+    <stdlib.h>, and `NULL`, which a program may have taken away; no other include of <stddef.h> or <cstddef> stands there;
+  * stdlib.h and string.h declare only where the platform's header has really been read (question 2141): the one line
+    of PLATFORM_READ, `#if defined(_STDLIB_H) || (defined(__APPLE__) && defined(_STDLIB_H_))` (string.h: `_STRING_H`,
+    `_STRING_H_`; the macOS SDK's guard counts on macOS only), stands directly between `#include_next` and the include
+    guard, and its `#endif` is the header's last directive.  In a shim directory that holds the forwarder `cstdlib` it
+    must stand there;
+  * in C++ on glibc a redeclaration is `noexcept`, as glibc's declarations are (question 2144): the lines of
+    NOEXCEPT_MACRO define the one helper macro, saving the program's own macros of its name and of `noexcept` by
+    `push_macro` and taking them away, so that the declarations say the keyword; NOEXCEPT_END restores them after the
+    last declaration.  The helper takes no argument and no operand names a function,
+    so that a declaration stands where a program has skipped the platform's.  Its condition is one that no macro of a
+    program's decides.  Each trusted declaration holds exactly `__vlibc_noexcept_as` directly after its parameter list,
+    for a name of NOEXCEPT_FUNCTIONS (a `vlibc_` twin: its standard name).  In a shim directory that holds the forwarder
+    `cstdlib` both are required.  The reader takes the helper out of the declaration: the listing, the contracts and the
+    pairing are read without it;
+  * in a shim directory that holds the forwarder `cstdlib`, a header of SHIM_HEADERS declares nothing without a tag but
+    the functions of UNTAGGED_NAMES, vlibc's own functions that have no contract: a second declaration of a standard
+    function, or one of a function with no contract (`atoi`), could change its type unread;
+  * a shim directory holds no header that this script has no entry for (SHIM_HEADERS): with the forwarder any other
+    `*.h` is refused, and a header of a C standard header's name without an entry is refused in any shim directory;
+  * a shim header has no `//` comment that ends in a backslash (it would continue into the next line, which this reader
+    takes for a line of its own);
+  * the shim directory holds only `*.h` files and the one file `cstdlib` (decision 0083 item 4 (a): no subdirectory, no
+    other file), and `cstdlib` is read by its exact text: `//` comment lines and blank lines, then exactly the directive
+    lines of FORWARDER_DIRECTIVES, nothing else;
+  * its parent `<vlibc>/include` holds nothing but the shim directory (decision 0046 item 3: that directory is
     the library class, and every file under it is trusted by path).
 
 Subcommands:
@@ -92,6 +121,72 @@ CONTRACT_RE = re.compile(r"\bCERASTES_[A-Z0-9_]+\b|\bcerastes\s*::")
 LINKAGE_BLOCK_RE = re.compile(r'^extern\s*"[^"\n]*"$')
 NAMESPACE_BLOCK_RE = re.compile(r"^(?:inline\s+)?namespace\b[^;(){}=]*$")
 IDENT_BEFORE_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*$")
+
+# Decision 0083 item 4 (a): the one file of the shim directory that is not a *.h header, and the directive lines it is
+# admitted by.  Its exact text: a change of vlibc's forwarder is a change here, and audited.
+FORWARDER_NAME = "cstdlib"
+FORWARDER_DIRECTIVES = (
+    # The library's guard was defined before: the library's header alone, as in the program's build.
+    "#ifdef _GLIBCXX_CSTDLIB",
+    "#include_next <cstdlib>",
+    "#else",
+    "#include_next <cstdlib>",
+    # libstdc++'s own <cstdlib> was read just now, and the platform's <stdlib.h> has been read: vlibc's contracts.
+    "#if defined(_GLIBCXX_CSTDLIB) && defined(_STDLIB_H)",
+    "#ifndef VLIBC_CSTDLIB",
+    "#define VLIBC_CSTDLIB",
+    "#ifdef _GLIBCXX_INCLUDE_NEXT_C_HEADERS",
+    "#include <stdlib.h>",
+    "#else",
+    "#define _GLIBCXX_INCLUDE_NEXT_C_HEADERS",
+    "#include <stdlib.h>",
+    "#undef _GLIBCXX_INCLUDE_NEXT_C_HEADERS",
+    "#endif",
+    "#endif",
+    "#endif",
+    "#endif",
+)
+# A comment line of the forwarder: no backslash (it would splice the next line into the comment) and no carriage return
+# (a compiler reads a lone one as the end of the line).
+FORWARDER_COMMENT_RE = re.compile(r"//[^\\\r]*")
+
+# Decision 0083 item 4 (c), question 2146: what a header defines directly before its `#include <stddef.h>`.
+STDDEF_NEEDS = ("__need_size_t",)
+# Question 2141: the condition under which a header of a platform header's name declares anything (glibc's guard, and on
+# macOS the SDK's), by its exact text.
+PLATFORM_READ = {
+    "stdlib.h": "#if defined(_STDLIB_H) || (defined(__APPLE__) && defined(_STDLIB_H_))",
+    "string.h": "#if defined(_STRING_H) || (defined(__APPLE__) && defined(_STRING_H_))",
+}
+# The headers this script has an entry for: the shim directory's *.h files with a C library header's name.
+SHIM_HEADERS = frozenset(PLATFORM_READ)
+# The C standard headers (C23 7.1.2): a shim header of one of these names would stand in for the platform's.
+C_STANDARD_HEADERS = frozenset(
+    "assert.h complex.h ctype.h errno.h fenv.h float.h inttypes.h iso646.h limits.h locale.h math.h setjmp.h signal.h "
+    "stdalign.h stdarg.h stdatomic.h stdbit.h stdbool.h stdckdint.h stddef.h stdint.h stdio.h stdlib.h stdnoreturn.h "
+    "string.h tgmath.h threads.h time.h uchar.h wchar.h wctype.h".split())
+# Question 2144: the helper macro by which a declaration keeps the platform's exception specification in C++, by its
+# exact lines, and the standard names whose declarations must hold it.
+NOEXCEPT_NAME = "__vlibc_noexcept_as"
+NOEXCEPT_MACRO = (
+    '#pragma push_macro("noexcept")',
+    '#pragma push_macro("__vlibc_noexcept_as")',
+    "#undef noexcept",
+    "#undef __vlibc_noexcept_as",
+    "#if defined(__cplusplus) && defined(__gnu_linux__)",
+    "#define __vlibc_noexcept_as noexcept",
+    "#else",
+    "#define __vlibc_noexcept_as",
+    "#endif",
+)
+NOEXCEPT_END = ('#pragma pop_macro("__vlibc_noexcept_as")', '#pragma pop_macro("noexcept")')
+NOEXCEPT_FUNCTIONS = frozenset({"abort", "exit", "_Exit", "malloc", "calloc", "free", "abs", "labs", "llabs", "memcpy", "memset",
+                                "memcmp", "strlen", "strcmp", "strcpy", "strncmp", "strncpy"})
+# What a header declares without a tag beside the forwarder (decision 0048, question 130): vlibc's own functions whose
+# standard names have no contract.
+UNTAGGED_NAMES = {"stdlib.h": frozenset({"vlibc_realloc", "vlibc_aligned_alloc", "vlibc_free_sized",
+                                         "vlibc_free_aligned_sized"})}
+STDDEF_NAME_RE = re.compile(r'^[<"](?:c?stddef(?:\.h)?)[>"]')
 
 
 @dataclasses.dataclass
@@ -205,6 +300,8 @@ def scan(text: str, file: str, problems: Problems):
             j = text.find("\n", i)
             j = n if j < 0 else j
             comment = text[i + 2:j].rstrip("\r")
+            if comment.rstrip().endswith(("\\", "??/")):
+                problems.add(file, lineno, "a `//` comment that ends in a backslash continues into the next line")
             comments.append(((lineno, len(lines[-1])), (lineno, len(lines[-1]) + (j - i))))
             if not line_has_code and not preproc:
                 m = TAG_LINE_RE.match("//" + comment)
@@ -282,8 +379,86 @@ GUARD_RE = re.compile(r"^VLIBC_[A-Z0-9_]+_H$")
 DIRECTIVE_RE = re.compile(r"^#\s*([A-Za-z_][A-Za-z0-9_]*|[0-9]+)?(.*)$", re.S)
 
 
+def directive_parts(text: str) -> tuple[str, str]:
+    """(name, rest) of a preprocessor line's text."""
+    m = DIRECTIVE_RE.match(text.strip())
+    return ((m.group(1) or ""), m.group(2).strip()) if m else ("", "")
+
+
+def stddef_needs(directives: list[tuple[int, str]], file: str, problems: Problems, required: bool) -> set[int]:
+    """Decision 0083 item 4 (c): the indices of the `#define __need_size_t` lines that stand directly before an
+    `#include <stddef.h>` of the header, which are admitted.  With `required`, an include of <stddef.h> or <cstddef>
+    without it is a problem."""
+    needs = STDDEF_NEEDS
+    admitted: set[int] = set()
+    for k, (line, text) in enumerate(directives):
+        name, rest = directive_parts(text)
+        if name not in ("include", "include_next", "import") or not STDDEF_NAME_RE.match(rest):
+            continue
+        first = k - len(needs)
+        block = [(line - len(needs) + i, ("define", need)) for i, need in enumerate(needs)]
+        if (name == "include" and rest == "<stddef.h>" and first >= 0
+                and [(at, directive_parts(t)) for at, t in directives[first:k]] == block):
+            admitted.update(range(first, k))
+            continue
+        if not required:
+            continue
+        problems.add(file, line, "a shim header includes <stddef.h> only as `#include <stddef.h>` directly after "
+                                 + " and ".join(f"`#define {need}`" for need in needs)
+                                 + ", on consecutive lines: the whole header declares more than the platform's header "
+                                   "does (`offsetof`, and `NULL` that a program may have taken away: decision 0083 item 4 "
+                                   "(c), question 2146)")
+    return admitted
+
+
+def platform_read(directives: list[tuple[int, str]], file: str, problems: Problems, required: bool) -> int | None:
+    """Question 2141: the index of the admitted `#if` of PLATFORM_READ, which stands directly after the header's
+    `#include_next` of its own name and directly before the include guard.  With `required`, a header of PLATFORM_READ
+    without it is a problem."""
+    name = Path(file).name
+    want = PLATFORM_READ.get(name)
+    if want is None:
+        return None
+    guard = f"VLIBC_{name[:-2].upper()}_H"
+    texts = [text.strip() for _line, text in directives]
+    for k in range(1, len(texts) - 2):
+        if (texts[k] == want and directive_parts(texts[k - 1]) == ("include_next", f"<{name}>")
+                and directive_parts(texts[k + 1]) == ("ifndef", guard)):
+            return k
+    if required:
+        problems.add(file, directives[0][0] if directives else 1,
+                     f"a shim header <{name}> declares only where the platform's header has been read: `{want}` "
+                     f"directly between `#include_next <{name}>` and `#ifndef {guard}`, closed by the last `#endif` "
+                     "(question 2141)")
+    return None
+
+
+def noexcept_macro(directives: list[tuple[int, str]], file: str, problems: Problems, required: bool) -> set[int]:
+    """Question 2144: the indices of the admitted lines of the helper macro: NOEXCEPT_MACRO on consecutive lines, and its
+    NOEXCEPT_END after it with only `#endif`s behind.  With `required`, a header without both is a problem."""
+    texts = [text.strip() for _line, text in directives]
+    n = len(NOEXCEPT_MACRO)
+    for k in range(len(texts) - n + 1):
+        if (tuple(texts[k:k + n]) == NOEXCEPT_MACRO
+                and [directives[k + i][0] for i in range(n)] == list(range(directives[k][0], directives[k][0] + n))):
+            m = len(NOEXCEPT_END)
+            for u in range(k + n, len(texts) - m + 1):
+                if (tuple(texts[u:u + m]) == NOEXCEPT_END
+                        and all(directive_parts(t)[0] == "endif" for t in texts[u + m:])):
+                    return set(range(k, k + n)) | set(range(u, u + m))
+            problems.add(file, directives[k][0], f"`{NOEXCEPT_NAME}` is defined and not restored after the header's "
+                                                 f"last declaration with {', '.join(NOEXCEPT_END)} (question 2144)")
+            return set(range(k, k + n))
+    if required:
+        problems.add(file, directives[0][0] if directives else 1,
+                     f"no helper macro `{NOEXCEPT_NAME}`: in C++ a redeclaration must keep the platform's exception "
+                     f"specification (the lines {', '.join(NOEXCEPT_MACRO)}, then {', '.join(NOEXCEPT_END)} after the last "
+                     "declaration; question 2144)")
+    return set()
+
+
 def check_directives(directives: list[tuple[int, str]], file: str, problems: Problems,
-                     code_lines: list[str] | None = None) -> None:
+                     code_lines: list[str] | None = None, require_needs: bool = False) -> None:
     """A shim header's preprocessor lines (decision 0046 item 3, audit round 2 S1): conditionals and includes only,
     and the header's own include guard as its one `#define`.  A macro, a pragma or a `#line` in vlibc's own header
     would rewrite the contracts cerastes trusts.
@@ -293,9 +468,12 @@ def check_directives(directives: list[tuple[int, str]], file: str, problems: Pro
     exactly around one line, `extern "C" {` or `}` (`code_lines`: the header's code, comments and directives blanked).
     This reader takes every branch as live, so any other conditional (`#if 0` hiding a tagged contract, an `#else` with
     another declaration) would list a contract the compiler never sees: it is refused."""
+    admitted = stddef_needs(directives, file, problems, require_needs)
+    platform = platform_read(directives, file, problems, require_needs)
+    helper = noexcept_macro(directives, file, problems, require_needs and Path(file).name in SHIM_HEADERS)
     guard_seen = False
     prev = ("", "")
-    stack: list[tuple[str, int]] = []   # ("guard" | "cxx", line of the opening directive)
+    stack: list[tuple[str, int]] = []   # ("platform" | "guard" | "cxx", line of the opening directive)
 
     def refuse_conditional(line: int, what: str) -> None:
         problems.add(file, line, f"{what} in a shim header: the only conditionals are the include guard (`#ifndef "
@@ -308,8 +486,12 @@ def check_directives(directives: list[tuple[int, str]], file: str, problems: Pro
         name = (m.group(1) or "") if m else ""
         rest = (m.group(2) if m else "").strip()
         words = rest.split()
-        if name == "define":
-            if not guard_seen and len(words) == 1 and GUARD_RE.match(words[0]) and prev == ("ifndef", words[0]):
+        if k in helper:
+            pass
+        elif name == "define":
+            if k in admitted:
+                pass
+            elif not guard_seen and len(words) == 1 and GUARD_RE.match(words[0]) and prev == ("ifndef", words[0]):
                 guard_seen = True
             else:
                 problems.add(file, line, "a `#define` in a shim header other than its own include guard "
@@ -324,7 +506,7 @@ def check_directives(directives: list[tuple[int, str]], file: str, problems: Pro
         elif name == "ifndef":
             nm = DIRECTIVE_RE.match(directives[k + 1][1].strip()) if k + 1 < len(directives) else None
             define_next = (nm is not None and nm.group(1) == "define" and nm.group(2).split() == words)
-            if not guard_seen and not stack and len(words) == 1 and GUARD_RE.match(words[0]) and define_next:
+            if not guard_seen and [kind for kind, _l in stack] in ([], ["platform"]) and len(words) == 1 and GUARD_RE.match(words[0]) and define_next:
                 stack.append(("guard", line))
             else:
                 refuse_conditional(line, "a `#ifndef` that is not the include guard")
@@ -335,6 +517,8 @@ def check_directives(directives: list[tuple[int, str]], file: str, problems: Pro
             else:
                 refuse_conditional(line, "an `#ifdef` that is not `#ifdef __cplusplus`")
                 stack.append(("other", line))
+        elif name == "if" and k == platform:
+            stack.append(("platform", line))
         elif name in ("if", "elif", "elifdef", "elifndef", "else"):
             refuse_conditional(line, f"a `#{name}`")
             if name == "if":
@@ -344,6 +528,9 @@ def check_directives(directives: list[tuple[int, str]], file: str, problems: Pro
                 problems.add(file, line, "an `#endif` with no conditional before it in a shim header")
             else:
                 kind, opened = stack.pop()
+                if kind == "platform" and k != len(directives) - 1:
+                    problems.add(file, line, "the condition that the platform's header was read closes at the "
+                                             "header's last directive (question 2141)")
                 if kind == "cxx":
                     inside = [(i, c.strip()) for i, c in enumerate((code_lines or [])[opened:line - 1], opened + 1) if c.strip()]
                     flat = [re.sub(r"\s+", " ", c) for _i, c in inside]
@@ -464,6 +651,8 @@ def strip_groups(text: str) -> str:
 
 
 ALLOWED_PLAIN_IDENTIFIERS = frozenset({"NULL", "false", "true"})
+# Question 2146: beside the forwarder the header gives no NULL again (a program may have taken it away): `nullptr`.
+ALLOWED_PLAIN_IDENTIFIERS_FORWARDS = frozenset({"nullptr", "false", "true"})
 HELPER_REASON = "pure helper of the contracts, verified like user code; its body is part of what they say (decision 0075 item 14)"
 CONTRACT_GROUP_RE = re.compile(r"(?<![A-Za-z0-9_])CERASTES_[A-Z0-9_]+\s*\(|\[\[\s*cerastes\s*::\s*[A-Za-z_][A-Za-z0-9_]*\s*\(")
 TOKEN_RE = re.compile(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|\.?[0-9](?:[eEpP][+-]|[A-Za-z0-9_.])*|[A-Za-z_][A-Za-z0-9_]*")
@@ -524,7 +713,8 @@ def blank_allowed_casts(arg: str, void_params: dict[str, bool]) -> str:
     return "".join(out)
 
 
-def unreserved_identifiers(text: str, void_params: dict[str, bool] | None = None) -> list[tuple[int, str]]:
+def unreserved_identifiers(text: str, void_params: dict[str, bool] | None = None,
+                           plain: frozenset[str] = ALLOWED_PLAIN_IDENTIFIERS) -> list[tuple[int, str]]:
     """The identifiers of the contract arguments of `text` that are not reserved (decision 0047 item 1), each with
     its offset in `text`.  The cast of a `void *` parameter of `void_params` that decision 0075 item 12 allows is not read."""
     bad = []
@@ -534,7 +724,7 @@ def unreserved_identifiers(text: str, void_params: dict[str, bool] | None = None
             tok = m.group(0)
             if not (tok[0].isalpha() or tok[0] == "_"):
                 continue        # a number or a string or character literal
-            if tok.startswith("__") or tok.startswith("cerastes_") or tok in ALLOWED_PLAIN_IDENTIFIERS:
+            if tok.startswith("__") or tok.startswith("cerastes_") or tok in plain:
                 continue
             bad.append((start + m.start(), tok))
     return bad
@@ -545,11 +735,11 @@ _INT_TYPE = r"(?:size_t|(?:unsigned |signed )?(?:char|short|int|long|long long))
 _ALLOC_PARAM = rf"{_INT_TYPE} __[A-Za-z0-9_]+"
 ALLOC_SHAPE_RE = re.compile(
     rf"^void ?\* ?(?P<name>[A-Za-z_][A-Za-z0-9_]*)\((?P<params>{_ALLOC_PARAM}(?:, {_ALLOC_PARAM}){{0,2}})\)"
-    r"(?P<marker> CERASTES_REF_TO_UNINIT)? CERASTES_ENSURES\(__r, __r == NULL \|\| (?P<body>.*)\);$")
+    r"(?P<marker> CERASTES_REF_TO_UNINIT)? CERASTES_ENSURES\(__r, __r == (?:nullptr|NULL) \|\| (?P<body>.*)\);$")
 ALLOC_OWNS_RE = re.compile(r"cerastes_owns_block\(__r, (?P<size>__[A-Za-z0-9_]+(?: \* __[A-Za-z0-9_]+)*)\)")
 DEALLOC_SHAPE_RE = re.compile(
     r"^void (?P<name>[A-Za-z_][A-Za-z0-9_]*)\(void ?\* ?(?P<p>__[A-Za-z0-9_]+) CERASTES_REF_TO_UNINIT\) "
-    r"CERASTES_REQUIRES\((?P=p) == NULL \|\| cerastes_owns_block\((?P=p)\)\);$")
+    r"CERASTES_REQUIRES\((?P=p) == (?:nullptr|NULL) \|\| cerastes_owns_block\((?P=p)\)\);$")
 
 
 BYTE_RANGE_HEAD_RE = re.compile(
@@ -718,7 +908,7 @@ def void_pointer_problem(declaration: str) -> str | None:
         zeroed = re.fullmatch(r"\((?P<owns>cerastes_owns_block\(__r, [^()]*\)) && cerastes_zeroed\(__r\)\)", body)
         owns = ALLOC_OWNS_RE.fullmatch(zeroed.group("owns") if zeroed else body)
         if owns is None:
-            return "its `ensures` is not `__r == NULL || cerastes_owns_block(__r, <size>)` (optionally `&& cerastes_zeroed(__r)` in parentheses)"
+            return "its `ensures` is not `__r == nullptr || cerastes_owns_block(__r, <size>)` (optionally `&& cerastes_zeroed(__r)` in parentheses)"
         if marker == bool(zeroed):
             return ("an allocation carries exactly one of `CERASTES_REF_TO_UNINIT` (contents indeterminate) and `cerastes_zeroed(__r)` "
                     "(contents zero): with neither the flags would be set over unspecified values")
@@ -729,7 +919,7 @@ def void_pointer_problem(declaration: str) -> str | None:
     if why is None:
         return None
     return ("`void *` in its signature, but its contract is neither (A) `void *f(<integer __params>) [CERASTES_REF_TO_UNINIT] "
-            "CERASTES_ENSURES(__r, __r == NULL || ...)` nor (D) `void f(void *__p CERASTES_REF_TO_UNINIT) CERASTES_REQUIRES(__p == NULL || "
+            "CERASTES_ENSURES(__r, __r == nullptr || ...)` nor (D) `void f(void *__p CERASTES_REF_TO_UNINIT) CERASTES_REQUIRES(__p == nullptr || "
             "cerastes_owns_block(__p))` nor (B) a byte-range routine (decision 0075 item 12; not (B) because " + why + ") "
             "(decision 0047 item 2: the encoder reads those three shapes only)")
 
@@ -810,11 +1000,39 @@ def collapse(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def take_noexcept(text: str, name: str, required: bool) -> tuple[str, int, str | None]:
+    """Question 2144: the declaration `text` of the trusted function `name` with its helper macro blanked (same length and
+    lines), the number taken out, and why it is wrong (None when it is right).  It is exactly `__vlibc_noexcept_as`,
+    directly after the parameter list, and no `(` follows it (`noexcept (false)` would be its expansion there)."""
+    base = name[len("vlibc_"):] if name.startswith("vlibc_") else name
+    found = len(re.findall(NOEXCEPT_NAME, text))
+    if base not in NOEXCEPT_FUNCTIONS:
+        if required or found:
+            return text, 0, (f"`{base}` is not listed in NOEXCEPT_FUNCTIONS, so whether glibc declares it `noexcept` "
+                             "is not known (question 2144)")
+        return text, 0, None
+    if found == 0 and not required:
+        return text, 0, None
+    declared = re.search(rf"(?<![A-Za-z0-9_]){re.escape(name)}(?![A-Za-z0-9_])\s*\)?\s*\(", text)
+    open_at = declared.end() - 1 if declared else -1
+    depth, j = 0, open_at
+    while 0 <= j < len(text):
+        depth += (text[j] == "(") - (text[j] == ")")
+        if depth == 0:
+            break
+        j += 1
+    held = re.compile(rf"\s*({NOEXCEPT_NAME})(?![A-Za-z0-9_])(?!\s*\()").match(text, j + 1) if open_at >= 0 else None
+    if found != 1 or held is None:
+        return text, 0, (f"the declaration of `{name}` does not hold exactly `{NOEXCEPT_NAME}` directly after its "
+                         "parameter list (question 2144: in C++ it keeps the platform's exception specification)")
+    return text[:held.start(1)] + " " * len(NOEXCEPT_NAME) + text[held.end(1):], 1, None
+
+
 # ---------------------------------------------------------------------------
 # One header, a directory
 
 
-def read_header(path: Path, shown: str, problems: Problems) -> list[Trusted]:
+def read_header(path: Path, shown: str, problems: Problems, require_needs: bool = False) -> list[Trusted]:
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as e:
@@ -822,7 +1040,7 @@ def read_header(path: Path, shown: str, problems: Problems) -> list[Trusted]:
         return []
     text = text.replace("\r\n", "\n")
     code, raw_tags, directives, comments = scan(text, shown, problems)
-    check_directives(directives, shown, problems, code)
+    check_directives(directives, shown, problems, code, require_needs)
     # spellings of `#` and of the pragma operator that the line reader above would not see as directives
     for n, line in enumerate(text.split("\n"), 1):
         if "%:" in line or "??=" in line:
@@ -855,6 +1073,7 @@ def read_header(path: Path, shown: str, problems: Problems) -> list[Trusted]:
 
     tagged: set[int] = set()    # ids of the statements a tag claims
     result: list[Trusted] = []
+    groups = 0                  # the helper groups taken out of trusted declarations
     for tag in tags:
         inside = [st for st in statements if st.start < tag.line <= st.end]
         if inside:
@@ -901,12 +1120,20 @@ def read_header(path: Path, shown: str, problems: Problems) -> list[Trusted]:
             problems.add(shown, st.start, f"a comment inside the trusted declaration of `{tag.name}`: a `)` in "
                                           "it would end the reading of the contract's identifiers")
             continue
-        unreserved = unreserved_identifiers(st.text, void_parameters(st.text))
+        st.text, taken, why = take_noexcept(st.text, tag.name, require_needs)
+        if why is not None:
+            problems.add(shown, st.start, why)
+            continue
+        groups += taken
+        unreserved = unreserved_identifiers(st.text, void_parameters(st.text),
+                                            ALLOWED_PLAIN_IDENTIFIERS_FORWARDS if require_needs
+                                            else ALLOWED_PLAIN_IDENTIFIERS)
         for off, ident in unreserved:
             problems.add(shown, st.start + st.text.count("\n", 0, off),
                          f"the identifier `{ident}` in the contract of `{tag.name}` is not reserved: a contract "
                          "names its parameters `__name`, its result `__r` and uses `cerastes_*` functions, "
-                         "`NULL`, `false` or `true` only (decision 0047 item 1)")
+                         f"{'`nullptr`' if require_needs else '`NULL`'}, `false` or `true` only (decision 0047 item 1, "
+                         "question 2146)")
         if unreserved:
             continue
         shape = void_pointer_problem(collapse(st.text))
@@ -940,7 +1167,47 @@ def read_header(path: Path, shown: str, problems: Problems) -> list[Trusted]:
             problems.add(shown, st.start, "a contract without a cerastes:trusted-contract tag directly "
                                           "above its declaration (M4.6 will add verified implementations "
                                           "with a marker of their own)")
+        elif require_needs:
+            got, _parenthesized = declarator(st.text)
+            if not (st.term == ";" and not st.has_top_comma and got in UNTAGGED_NAMES.get(Path(shown).name, ())):
+                problems.add(shown, st.start, f"a declaration{f' of `{got}`' if got else ''} without a tag in a shim "
+                                              "header: beside the forwarder only the functions of UNTAGGED_NAMES are "
+                                              "declared so (question 2144: it could change a function's type unread)")
+    # a use of the helper macro anywhere else would change a declaration that is not read
+    uses = sum(line.count(NOEXCEPT_NAME) for line in code)
+    if uses > groups and not problems:
+        at = next(n for n, line in enumerate(code, 1) if NOEXCEPT_NAME in line)
+        problems.add(shown, at, f"`{NOEXCEPT_NAME}` is used other than after the parameter list of a trusted declaration "
+                                "(question 2144)")
     return result
+
+
+def check_forwarder(path: Path, shown: str, problems: Problems) -> None:
+    """Decision 0083 item 4 (a): the shim directory's `cstdlib` is `//` comment lines and blank lines, then exactly
+    FORWARDER_DIRECTIVES.  Anything else (a declaration, a contract, another macro, another include) is a problem."""
+    try:
+        text = path.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        problems.add(shown, 1, f"cannot read the header: {e}")
+        return
+    lines = text.replace("\r\n", "\n").split("\n")
+    if lines.pop() != "":
+        problems.add(shown, len(lines) + 1, "no newline at the end of vlibc's forwarder")
+        return
+    first = 0
+    while first < len(lines) and (lines[first] == "" or
+                                  (FORWARDER_COMMENT_RE.fullmatch(lines[first]) and "??" not in lines[first])):
+        first += 1
+    body = lines[first:]
+    if body == list(FORWARDER_DIRECTIVES):
+        return
+    at = next((i for i, (a, b) in enumerate(zip(body, FORWARDER_DIRECTIVES)) if a != b),
+              min(len(body), len(FORWARDER_DIRECTIVES)))
+    want = f"`{FORWARDER_DIRECTIVES[at]}`" if at < len(FORWARDER_DIRECTIVES) else "the end of the file"
+    problems.add(shown, first + at + 1, f"vlibc's forwarder is not its admitted text (decision 0083 item 4 (a)): "
+                                        f"expected {want} here; after the `//` comment lines at its top, which end "
+                                        "in no backslash, it holds exactly the directive lines of "
+                                        "FORWARDER_DIRECTIVES")
 
 
 def read_dir(include_dir: Path, problems: Problems) -> list[Trusted]:
@@ -960,6 +1227,8 @@ def read_dir(include_dir: Path, problems: Problems) -> list[Trusted]:
         if p.is_dir():
             problems.add(str(p), 0, "a subdirectory of the shim directory: every file there is a library file "
                                     "and only the headers of this directory are read")
+        elif p.name == FORWARDER_NAME:
+            check_forwarder(p, str(p), problems)
         elif p.suffix != ".h":
             problems.add(str(p), 0, "a file of the shim directory that is not a *.h header (it could shadow a "
                                     "standard header such as <array>)")
@@ -971,8 +1240,15 @@ def read_dir(include_dir: Path, problems: Problems) -> list[Trusted]:
                                     f"{real.name}/ is read")
     trusted: list[Trusted] = []
     seen: dict[str, Trusted] = {}
+    # a shim directory with the forwarder is a vlibc of decision 0083, whose headers take only what they need from <stddef.h>
+    forwards = (include_dir / FORWARDER_NAME).is_file()
     for h in headers:
-        for t in read_header(h, str(h), problems):
+        # fail closed: a header with no entry here would be read without the rules that its platform header needs
+        if h.name not in SHIM_HEADERS and (forwards or h.name in C_STANDARD_HEADERS):
+            problems.add(str(h), 0, f"a shim header that this script has no entry for (it knows "
+                                    f"{', '.join(sorted(SHIM_HEADERS))}): add one, with the platform header's condition "
+                                    "and the calls of its functions, before vlibc adds a header")
+        for t in read_header(h, str(h), problems, forwards):
             if t.name in seen:
                 first = seen[t.name]
                 problems.add(t.file, t.line, f"`{t.name}` is {'defined' if t.kind == 'helper' else 'tagged'} twice (first at "

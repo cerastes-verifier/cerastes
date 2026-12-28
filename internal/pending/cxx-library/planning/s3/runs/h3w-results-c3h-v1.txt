@@ -1,0 +1,5 @@
+# h3w/results-c3h-v1.tsv: 7942 rows
+   7941 same
+      1 stderr
+# rows that differ
+tests/vlibc/negative/reject_guard_defined_before_stdlib.c	rejected	2	2	stderr	0.9

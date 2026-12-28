@@ -1,0 +1,79 @@
+sizeof std::string : 24 / 32
+sizeof std::wstring : 24 / 32
+sizeof std::u8string : 24 / 32
+sizeof std::vector<bool> : 24 / 40
+sizeof std::deque<int> : 48 / 80
+sizeof MapII : 24 / 48
+sizeof std::set<int> : 24 / 48
+sizeof UMapII : 40 / 56
+sizeof std::unordered_set<int> : 40 / 56
+sizeof std::optional<std::string> : 32 / 40
+sizeof std::any : 32 / 16
+sizeof FnV : 48 / 32
+alignof FnV : 16 / 8
+sizeof PairSI : 32 / 40
+sizeof Tup<std::string, char> : 32 / 40
+sizeof std::shared_mutex : 144 / 56
+sizeof std::ios_base : 136 / 216
+sizeof std::ostream : 160 / 272
+sizeof std::istream : 168 / 280
+sizeof std::stringstream : 280 / 392
+sizeof std::ifstream : 336 / 520
+sizeof std::regex : 64 / 32
+sizeof std::smatch : 112 / 32
+sizeof std::queue<int> : 48 / 80
+sizeof std::stack<int> : 48 / 80
+sizeof std::once_flag : 8 / 4
+alignof std::once_flag : 8 / 4
+sizeof std::future<int> : 8 / 16
+sizeof std::promise<int> : 8 / 24
+sizeof std::deque<int>::iterator : 16 / 32
+sizeof HoldsString : 32 / 40
+sizeof std::string[2] : 48 / 64
+value std::string().capacity() : 22 / 15
+value std::string("abc").capacity() : 22 / 15
+value std::string().max_size() % 1000 : 606 / 806
+value std::vector<int>().max_size() % 1000 : 903 / 951
+value std::string_view().max_size() % 1000 : 615 / 899
+value std::chrono::system_clock::period::den : 1000000 / 1000000000
+value std::chrono::high_resolution_clock::is_steady : 1 / 0
+value (int)std::locale::collate : 8 / 4
+value (int)std::regex_constants::ECMAScript : 0 / 16
+value (int)std::regex_constants::basic : 16 / 32
+value (int)std::regex_constants::extended : 32 / 64
+value (int)std::regex_constants::error_collate : 1 / 0
+value (int)std::regex_constants::error_stack : 13 / 12
+value (int)std::endian::little : 57005 / 1234
+value (int)std::endian::big : 64206 / 4321
+value std::is_nothrow_default_constructible_v<std::deque<int>> : 1 / 0
+value std::is_nothrow_default_constructible_v<std::regex> : 0 / 1
+value std::is_nothrow_move_constructible_v<std::deque<int>> : 1 / 0
+value std::is_nothrow_constructible_v<std::string_view, const char*> : 0 / 1
+noexcept s[0] : 1 / 0
+noexcept s.compare(s) : 1 / 0
+noexcept s == "a" : 1 / 0
+noexcept s.pop_back() : 0 / 1
+noexcept v.pop_back() : 0 / 1
+noexcept o : 1 / 1
+noexcept o.emplace(1) : 0 / 1
+noexcept std::optional<int>(1) : 0 / 1
+noexcept d.pop_front() : 0 / 1
+noexcept std::deque<int>() : 1 / 0
+noexcept l.front() : 0 / 1
+noexcept l.pop_front() : 0 / 1
+noexcept std::gcd(1, 2) : 0 / 1
+noexcept std::begin(a) : 0 / 1
+noexcept std::end(a) : 0 / 1
+noexcept std::begin(v) : 0 / 1
+noexcept std::char_traits<char>::length("a") : 1 / 0
+noexcept std::char_traits<char>::compare("a", "a", 1) : 1 / 0
+noexcept std::to_string(1) : 0 / 1
+same std::streamoff , long : 0 / 1
+same std::streamoff , long long : 1 / 0
+same std::chrono::nanoseconds::rep , long : 0 / 1
+same std::chrono::nanoseconds::rep , long long : 1 / 0
+same std::chrono::system_clock::duration , std::chrono::nanoseconds : 0 / 1
+same std::chrono::system_clock::duration , std::chrono::microseconds : 1 / 0
+same std::chrono::seconds::rep , long : 0 / 1
+same std::chrono::seconds::rep , long long : 1 / 0
+same std::underlying_type_t<std::memory_order> , int : 0 / 1

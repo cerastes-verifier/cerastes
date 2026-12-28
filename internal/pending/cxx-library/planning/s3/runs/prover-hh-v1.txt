@@ -1,0 +1,44 @@
+build/hh-v1/vpr: run 20261227T025223Z-2c191853, 11 files expected
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/annotations/macro_channel_feature_libcxx.cpp [c++20]
+PASS  tests/annotations/macro_channel_feature_libcxx.cpp [c++20] native-ok: clang
+PASS  tests/annotations/macro_channel_feature_libcxx.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/macro_channel_libcxx_nested_ok.cpp [c++20]
+PASS  tests/annotations/macro_channel_libcxx_nested_ok.cpp [c++20] native-ok: clang
+PASS  tests/annotations/macro_channel_libcxx_nested_ok.cpp [c++20] native-ok: GCC
+PASS  tests/annotations/negative/config_read_cpp_isascii.cpp [c++20]
+PASS  tests/annotations/negative/config_read_cpp_libcpp_clang_ver.cpp [c++20]
+PASS  tests/annotations/negative/macro_channel_feature_libcxx_wrong.cpp [c++20]
+PASS  tests/annotations/negative/macro_channel_libcxx_code.cpp [c++20]
+PASS  tests/annotations/negative/macro_channel_libcxx_nested.cpp [c++20]
+PASS  tests/annotations/negative/pp_lone_quote_relex.cpp [c++20]
+PASS  tests/annotations/negative/pp_system_macro_libcxx.cpp [c++20]
+PASS  tests/memory/lit_has_include_system.cpp [c++20]
+PASS  tests/memory/lit_has_include_system.cpp [c++20] native-ok: clang
+PASS  tests/memory/lit_has_include_system.cpp [c++20] native-ok: GCC
+PASS  tests/memory/negative/lit_has_include_system_wrong.cpp [c++20]
+PASS  tests/scalar/constant_written_library_header.cpp [c++20]
+PASS  tests/scalar/constant_written_library_header.cpp [c++20] native-ok: clang
+PASS  tests/scalar/constant_written_library_header.cpp [c++20] native-ok: GCC
+PASS  tests/scalar/mode_query_system_headers.cpp [c++20]
+PASS  tests/scalar/mode_query_system_headers.cpp [c++20] native-ok: clang
+PASS  tests/scalar/mode_query_system_headers.cpp [c++20] native-ok: GCC
+PASS  tests/scalar/negative/constant_written_library_header_wrong.cpp [c++20]
+PASS  tests/scalar/negative/mode_query_system_headers_wrong.cpp [c++20]
+PASS  tests/scalar/negative/reject_constant_dropped_bound_wrong.cpp [c++20]
+PASS  tests/scalar/negative/reject_constant_dropped_sizeof_wrong.cpp [c++20]
+PASS  tests/scalar/negative/reject_library_class_sizeof_wrong.cpp [c++20]
+PASS  tests/scalar/negative/reject_mode_query_names.cpp [c++20]
+PASS  tests/scalar/negative/reject_sizeof_std_array.cpp [c++20]
+PASS  tests/scalar/negative/reject_skipped_integral_constant.cpp [c++20]
+PASS  tests/scalar/negative/reject_skipped_is_same_array.cpp [c++20]
+PASS  tests/vlibc/array_shim.cpp [c++20]
+PASS  tests/vlibc/array_shim.cpp [c++20] native-ok: clang
+PASS  tests/vlibc/array_shim.cpp [c++20] native-ok: GCC
+PASS  tests/vlibc/negative/array_shim_post.cpp [c++20]
+PASS  tests/vlibc/negative/reject_guard_defined_before_stdlib.c [c23]
+FAIL  tests/vlibc/negative/reject_guard_defined_before_stdlib.c [c++20]
+      unexpected warning: omitted_exception_specification @ L10: allowing all exceptions is incompatible with previous function "exit" (declared at line 778 of "/usr/include/stdlib.h")
+
+39 passed, 1 failed, 0 skipped, native-ok runs: clang 6, GCC 6

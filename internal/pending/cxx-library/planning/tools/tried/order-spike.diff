@@ -1,0 +1,29 @@
+--- vm_c3.cpp	2026-12-26 21:56:40.354241881 -0500
++++ tree3/src/driver/verify_main.cpp	2026-12-26 19:37:29.473816664 -0500
+@@ -561,13 +561,25 @@
+     }
+     // `probe` (`--cerastes_print_edg_command`, for scripts/check_vlibc_headers.sh): the two vlibc directories are plain include directories in the
+     // same places, so that the shim is not a system directory and EDG's own relaxations for system files do not apply to vlibc's text.
++    // SPIKE (scratch copy only): with CERASTES_SPIKE_ORDER set, the two vlibc directories come after the C++ library's directories.
++    const bool spike_after {std::getenv("CERASTES_SPIKE_ORDER") != nullptr};
++    std::vector<std::string> spike_cxx;
++    std::vector<std::string> spike_rest;
++    for (const std::string& d : sys_includes)
++    {
++        ((spike_after && d.find("/c++/") != std::string::npos) ? spike_cxx : spike_rest).push_back(d);
++    }
++    for (const std::string& o : cerastes::platform_include_options(spike_cxx, cerastes::user_system_directory()))
++    {
++        edg.push_back(o);
++    }
+     edg.push_back((probe ? "-I" : "--sys_include=") + vlibc_shim);
+     edg.push_back((probe ? "-I" : "--sys_include=") + vlibc_include);
+     // Decision 0011 item 4 (question 633): /usr/local/include is a user directory to the path rule, so the front end gets it as an ordinary
+     // include directory, at its place in the list; a header there that the program's own text includes is then read without the relaxations
+     // for system files (one reached through a system file is still marked by the front end and refused, item 4's "No program file read as a
+     // system file").  The walk mode (scripts/cerastes-fe.sh) is IL evidence and keeps `--sys_include=` for every directory.
+-    for (const std::string& o : cerastes::platform_include_options(sys_includes, cerastes::user_system_directory()))
++    for (const std::string& o : cerastes::platform_include_options(spike_rest, cerastes::user_system_directory()))
+     {
+         edg.push_back(o);
+     }

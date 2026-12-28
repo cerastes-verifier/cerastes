@@ -1,0 +1,14 @@
+Probes of the advisor's read of record 0083 (2026-12-28).  No prover was run.  S = build/cxx-library/s1.
+bin/fe.sh <x-v1|x-s16|x-s15> <file>   the front ends of S/bin with the vlibc of vl/ (4 (c) applied; the forwarder as the
+                                       advisor proposes it: #include_next before the guard, the pass-through macro left
+                                       alone when it is already defined).  S/bin/fe.sh gives the draft's forwarder.
+p1  g1, g2   a guard of vlibc defined by the program            (draft forwarder: wrong arm; main today: wrong arm for stdlib.h)
+p3  u1-u3    a user -I directory that holds stdlib.h, limits.h  (U, U2; the driver puts user -I last)
+p4  a-d      names of <cerastes.h> and vlibc read without a conditional (C23; run_c in the transcript: adv-c23.edg-args)
+p5  n1-n4    NULL under a predefined platform guard; the __need_ protocol in C++
+p6  v.c b.c bn.c   the same in C23 and through <vlibc/...> with gcc 15, 16 and clang 21
+p7  sz.cpp   library switches under which the draft's check line passes and a size differs
+p8  f01-f15  a reduced fingerprint (bits: 1 abs(1L) long, 2 div ldiv_t, 4 _GLIBCXX_STDLIB_H, 8 _GLIBCXX_CSTDLIB, 16 _STDLIB_H,
+             32 _LIBCPP_STDLIB_H, 128 EXIT_FAILURE, 256 NULL, 512 _GLIBCXX_INCLUDE_NEXT_C_HEADERS)
+confirm/     five programs for one prover run each, if the orchestrator wants the verdicts (c1: S/bin/cerastes-x-s16;
+             c2, c4 (-I U2), c5: W/build/cerastes; c3: W/build/cerastes today, and again after part P)

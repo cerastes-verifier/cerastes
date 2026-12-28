@@ -20,12 +20,22 @@ set(CERASTES_JAVA "" CACHE FILEPATH "java of JDK 17, for Silicon")
 set(CERASTES_SILICON_JAR "" CACHE FILEPATH "silicon.jar")
 set(CERASTES_Z3_EXE "" CACHE FILEPATH "the pinned Z3")
 set(CERASTES_CLANG_VERSION "" CACHE STRING "the clang version EDG emulates (EDG's --clang_version)")
-set(CERASTES_CXX_SYS_INCLUDES "" CACHE STRING "colon-separated C++ system include directories")
+# The installed C++ libraries (decision 0083 item 1): a list of rows `value|name|major|directories|search list`, the
+# default first; the directories and the search list are colon-separated.
+set(CERASTES_CXX_LIBRARY_TABLE "" CACHE STRING "the table of the installed C++ libraries, the default first")
 set(CERASTES_C_SYS_INCLUDES "" CACHE STRING "colon-separated C system include directories")
 set(CERASTES_EDG_BASE "" CACHE PATH "EDG_BASE: the directory with EDG's lib/ data")
 if(CERASTES_JAVA AND CERASTES_SILICON_JAR AND CERASTES_Z3_EXE AND CERASTES_CLANG_VERSION
-   AND CERASTES_CXX_SYS_INCLUDES AND CERASTES_C_SYS_INCLUDES AND CERASTES_EDG_BASE)
+   AND CERASTES_CXX_LIBRARY_TABLE AND CERASTES_C_SYS_INCLUDES AND CERASTES_EDG_BASE)
   set(CERASTES_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/include")
+  set(CERASTES_CXX_LIBRARY_ROWS "")
+  foreach(row IN LISTS CERASTES_CXX_LIBRARY_TABLE)
+    if(NOT row MATCHES "^([^|\"\\]+)\\|([^|\"\\]+)\\|([0-9]+)\\|([^|\"\\]+)\\|([^|\"\\]+)$")
+      message(FATAL_ERROR "CERASTES_CXX_LIBRARY_TABLE: malformed row `${row}`")
+    endif()
+    string(APPEND CERASTES_CXX_LIBRARY_ROWS
+           " {\"${CMAKE_MATCH_1}\", \"${CMAKE_MATCH_2}\", ${CMAKE_MATCH_3}, \"${CMAKE_MATCH_4}\", \"${CMAKE_MATCH_5}\"},")
+  endforeach()
   # vlibc (decision 0046): its include/ holds the shim directory vlibc/ (which shadows <stdlib.h>) and <vlibc/...>.
   # The fixture directory is the second library directory of the `library_fixture` self-test hook (item 10); it is
   # compiled in as a path and need not exist.
@@ -45,12 +55,13 @@ if(CERASTES_JAVA AND CERASTES_SILICON_JAR AND CERASTES_Z3_EXE AND CERASTES_CLANG
   set_source_files_properties(two_readings.cpp PROPERTIES COMPILE_OPTIONS "-O2")
   add_executable(cerastes
     verify_main.cpp edg_args.cpp silicon.cpp silicon_output.cpp report.cpp pipeline.cpp selftest.cpp two_readings.cpp
-    pragma_gate.cpp)
+    pragma_gate.cpp cxx_library.cpp)
   target_include_directories(cerastes PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
   target_link_libraries(cerastes PRIVATE ${CERASTES_VERIFY_LIBS})
   target_compile_features(cerastes PRIVATE cxx_std_20)
   target_compile_options(cerastes PRIVATE ${CERASTES_WARNINGS})
 else()
   message(STATUS "cerastes verify: tool locations not given (CERASTES_JAVA, CERASTES_SILICON_JAR, "
-                 "CERASTES_Z3_EXE, CERASTES_CLANG_VERSION, CERASTES_*_SYS_INCLUDES, CERASTES_EDG_BASE): target `cerastes` not defined")
+                 "CERASTES_Z3_EXE, CERASTES_CLANG_VERSION, CERASTES_CXX_LIBRARY_TABLE, CERASTES_C_SYS_INCLUDES, "
+                 "CERASTES_EDG_BASE): target `cerastes` not defined")
 endif()

@@ -365,3 +365,8 @@ $ git submodule status --recursive
 - **vlibc, the same session's Commit 4 (questions 1028, 1029, 1612):** `3e4d20f` to `3d992b46b0` (vlibc's `main`): contracts on
   `abs`, `labs`, `llabs`, `strncpy`, `strncmp` and their `vlibc_` twins. Twelve new lines of `tests/vlibc/trusted_contracts.txt`,
   read by the soundness-auditor (`internal/pending/m5b/p1/auditor-report-13.md`: nothing blocking). The row above names the first pin; the gitlink is the pin.
+- **vlibc, the C++ library row's session 1 (2026-12-28; record 0083 item 4; questions 2121, 2123, 2126, 2139, 2141, 2144, 2146):** `3d992b46b0` to
+  `8034236ed6` (vlibc's `main`): a forwarding `<cstdlib>`; `stdlib.h` and `string.h` forward before their guard, add their part only where the
+  platform's header was read, say `noexcept` on GNU/Linux as the platform does, and `nullptr` in the contracts. Six lines of
+  `tests/vlibc/trusted_contracts.txt` change (`NULL` to `nullptr`), read by the soundness-auditor
+  (`internal/pending/cxx-library/s1/auditor-report-p2.md`, `-p3.md`). The driver suppresses the front end's warning #541 (2147).

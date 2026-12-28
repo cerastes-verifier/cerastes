@@ -3394,14 +3394,14 @@ class RoArrClassTests(unittest.TestCase):
     the real lint refuses every one tried (a few per class and file: the whole run is `lint_mutate.py`'s)."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "part_a"
-    FILES = ("ro_arr_elems", "ro_arr_members", "ro_arr_held", "ro_arr_loop", "ro_arr_tied", "ro_copy_ok", "ro_tie_matrix")
+    FILES = ("ro_arr_elems", "ro_arr_members", "ro_arr_held", "ro_arr_loop", "ro_arr_tied", "ro_copy_ok", "ro_tie_matrix", "ro_tie_keep", "../part_sp/ro_keep_hvq")
     PER_CLASS = 1
 
     def load(self, name):
         return (self.DATA / f"{name}.vpr").read_text(encoding="utf-8"), (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
 
     def test_the_classes_are_apart_from_the_others(self):
-        self.assertEqual(len(lm.RO_ARR_CLASSES), 17)
+        self.assertEqual(len(lm.RO_ARR_CLASSES), 20)
         self.assertTrue(lm.RO_ARR_CLASSES <= set(lm.CLASSES))
         self.assertFalse(lm.RO_ARR_CLASSES & (lm.RO_CLASSES | lm.RO_CELL_CLASSES | lm.RO_LV_CLASSES | lm.RO_ST_CLASSES | lm.FREEZE_CLASSES | lm.LEND_CLASSES | lm.HELD_CLASSES | lm.RO_CAST_CLASSES))
 
@@ -3433,6 +3433,48 @@ class RoArrClassTests(unittest.TestCase):
                 self.assertTrue(lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map"), (name, m.cls, m.line, m.desc))
                 seen.add(m.cls)
         self.assertEqual(sorted(seen), sorted(lm.RO_ARR_CLASSES))
+
+    def test_every_change_to_a_keep_row_or_a_quantified_tie_is_refused(self):
+        import lint_viper as lv
+
+        counts = {}
+        for name in ("ro_keep_range", "ro_keep_owned", "ro_keep_struct", "ro_keep_two", "ro_keep_guarded", "ro_keep_hvq"):
+            text, mp = self.load(f"../part_sp/{name}")
+            for m in lm.generate(text.split("\n"), frozenset({"ro-arr-keep-condition", "ro-arr-hvq-tie"}), "contracts", mp):
+                mt, mm = lm.apply(text.split("\n"), mp, m)
+                self.assertNotEqual(mt, text, m.desc)
+                # a guarded range beside a table is refused unaltered (fails closed): what counts is the change's own refusal
+                probs = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                self.assertTrue(set(probs) - set(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map")), (name, m.cls, m.desc))
+                counts[m.desc.partition(": ")[2]] = counts.get(m.desc.partition(": ")[2], 0) + 1
+        self.assertEqual(sorted(counts), ["a keep row moved onto another element's ghost", "a keep row's guard changed", "a pointer's range in a keep row widened",
+                                          "a quantified ghost tied at another index", "a quantified ghost tied to another element's ghost"])
+
+    def test_two_ghosts_exchanged_in_every_row_are_refused_by_their_order(self):
+        import lint_viper as lv
+
+        count = 0
+        for name in ("ro_keep_owned", "ro_keep_struct", "ro_keep_guarded", "ro_keep_hvq"):
+            text, mp = self.load(f"../part_sp/{name}")
+            for m in lm.generate(text.split("\n"), frozenset({"ro-arr-ghost-exchange"}), "contracts", mp):
+                mt, mm = lm.apply(text.split("\n"), mp, m)
+                self.assertNotEqual(mt, text, m.desc)
+                probs = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+                self.assertTrue(any("do not follow the order" in x for x in set(probs) - set(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"))), (name, m.desc, probs[:5]))
+                count += 1
+        self.assertGreaterEqual(count, 3)
+
+    def test_two_leaves_of_one_element_exchanged_are_refused_by_their_members(self):
+        # Audit PL SF2: no order changes, the leaves share the number; the ghost's member path says which leaf it holds
+        import lint_viper as lv
+
+        for name in ("ro_keep_leaves", "ro_keep_members_apart"):
+            text, mp = self.load(f"../part_sp/{name}")
+            muts = [m for m in lm.generate(text.split("\n"), frozenset({"ro-arr-ghost-exchange"}), "contracts", mp) if "`hv_e0_m0` and `hv_e0_m1`" in m.desc]
+            self.assertEqual(len(muts), 1, name)
+            mt, mm = lm.apply(text.split("\n"), mp, muts[0])
+            probs = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+            self.assertTrue(any("does not end in its members" in x for x in probs), (name, [x[:300] for x in probs[:5]]))
 
     def test_every_change_to_a_copys_flags_row_is_refused(self):
         import lint_viper as lv

@@ -450,23 +450,161 @@ ANTORA_VERSION="$(cd "$DOC_DIR" && npx --no-install antora --version 2>/dev/null
   || die "antora is not runnable from doc/node_modules"
 
 # ---- 6. build/env.sh --------------------------------------------------------------
-# EDG has no standard library of its own; it parses the system libc++ and C
+# EDG has no standard library of its own; it parses the system C++ library's and C
 # headers (the SDK's on macOS, glibc's on Linux) while emulating the installed
 # clang.  On Linux the scrape runs clang-$CLANG_MAJOR, for C++ through a wrapper
-# that adds -stdlib=libc++ (decision 0031 item 3; clang's default there is libstdc++).
+# that names the C++ library (decision 0031 item 3; clang's default there is libstdc++).
 SCRAPE="$EDG_SRC/dev_tools/bin/edg-scrape-compiler"
 SCRAPE_CC=()
 SCRAPE_CXX=()
+# The C++ compiler that answers for the library's version, and its GCC installations.
+LIBRARY_CXX=clang
 if [[ "$PLATFORM" == Linux-* ]]; then
   printf '#!/usr/bin/env bash\nexec %q -stdlib=libc++ "$@"\n' "$(command -v "clang++-$CLANG_MAJOR")" \
     > "$TOOLS/clang++-libc++"
   chmod +x "$TOOLS/clang++-libc++"
   SCRAPE_CC=(--compiler-path "$(command -v "clang-$CLANG_MAJOR")")
   SCRAPE_CXX=(--compiler-path "$TOOLS/clang++-libc++")
+  LIBRARY_CXX="$TOOLS/clang++-libc++"
 fi
-EDG_CLANG_INCL_SCRAPE="$(python3 "$SCRAPE" clang ${SCRAPE_CXX[@]+"${SCRAPE_CXX[@]}"} --lang c++ includes)"
 EDG_CLANG_CINCL_SCRAPE="$(python3 "$SCRAPE" clang ${SCRAPE_CC[@]+"${SCRAPE_CC[@]}"} --lang c includes)"
 EDG_CLANG_VER_SCRAPE="$(python3 "$SCRAPE" clang ${SCRAPE_CC[@]+"${SCRAPE_CC[@]}"} version)"
+
+# ---- 6a. The table of the installed C++ libraries (decision 0083 item 1) -------------
+# One row for each value that --stdlib= takes: the value, the library's name and major version,
+# its own directories (those of the whole list before the C list) and the whole list, the
+# default first.  libc++ (the default) has one row, as today; libstdc++ has one for the GCC
+# installation that clang selects (value libstdc++) and one for every installation that clang
+# lists with headers (libstdc++-<major>), only for the GCC majors that scripts/ci_toolchains.toml
+# names (question 2133).  macOS has one row, the SDK's libc++.
+LIB_VALUES=()
+LIB_NAMES=()
+LIB_MAJORS=()
+LIB_DIRS=()
+LIB_LISTS=()
+LIB_GCC_DIRS=()
+MEASURED_GCC_MAJORS="$(python3 -I -c 'import sys, tomllib
+data = tomllib.load(open(sys.argv[1], "rb"))
+print(*sorted({p["gcc_major"] for p in data["profile"] if "gcc_major" in p}))' "$ROOT/scripts/ci_toolchains.toml")"
+[[ -n "$MEASURED_GCC_MAJORS" ]] || die "scripts/ci_toolchains.toml names no gcc_major"
+
+# The value of the version macro $2 that <cstddef> of the compiler $1's library defines, or nothing.
+library_macro() {
+  local out
+  out="$(printf '#include <cstddef>\n' | "$1" -x c++ -E -dM -)" || return 1
+  sed -n "s/^#define $2 \([0-9][0-9]*\)\$/\1/p" <<<"$out"
+}
+
+# The search list of the compiler $1 for C++ (empty $1: the scrape tool's own "clang", macOS).
+library_list() {
+  if [[ -n "$1" ]]; then
+    python3 "$SCRAPE" clang --compiler-path "$1" --lang c++ includes
+  else
+    python3 "$SCRAPE" clang --lang c++ includes
+  fi
+}
+
+# add_library <value> <name> <major> <list> <gcc installation directory or "">
+# The whole list ends in the C list; what stands before it is the library's own directories,
+# none of them a C directory, the first holding <cstddef>.  Anything else is a broken toolchain.
+add_library() {
+  local head="${4%":$EDG_CLANG_CINCL_SCRAPE"}" first
+  [[ "$head" != "$4" && -n "$head" ]] \
+    || die "the search list of $1 does not end in the C list: $4 (the C list: $EDG_CLANG_CINCL_SCRAPE)"
+  first="${head%%:*}"
+  [[ -f "$first/cstddef" ]] || die "the first directory of $1 holds no <cstddef>: $first"
+  local d
+  IFS=: read -r -a head_dirs <<<"$head"
+  for d in "${head_dirs[@]}"; do
+    [[ ":$EDG_CLANG_CINCL_SCRAPE:" != *":$d:"* ]] || die "the search list of $1 names the C directory $d before the C list: $4"
+  done
+  [[ "$4" != *['"\|;']* && "$5" != *['"\|;']* ]] || die "a directory of $1 holds a quote, a backslash, a bar or a semicolon: $4 $5"
+  LIB_VALUES+=("$1")
+  LIB_NAMES+=("$2")
+  LIB_MAJORS+=("$3")
+  LIB_DIRS+=("$head")
+  LIB_LISTS+=("$4")
+  LIB_GCC_DIRS+=("$5")
+}
+
+# libc++: the version of the clang that bootstrap accepts.
+libcxx_list="$(library_list "${SCRAPE_CXX[1]:-}")" || die "cannot scrape the search list of libc++"
+libcxx_version="$(library_macro "$LIBRARY_CXX" _LIBCPP_VERSION)"
+[[ -n "$libcxx_version" ]] || die "$LIBRARY_CXX reads no libc++ (<cstddef> defines no _LIBCPP_VERSION)"
+add_library libc++ libc++ "$((libcxx_version / 10000))" "$libcxx_list" ""
+
+# libstdc++ (Linux): the installation that clang selects first, so that it gives the row of its major.
+if [[ "$PLATFORM" == Linux-* ]]; then
+  clang_cxx_exe="$(command -v "clang++-$CLANG_MAJOR")"
+  clang_report="$("$clang_cxx_exe" -stdlib=libstdc++ -v -E -x c++ /dev/null -o /dev/null 2>&1)" \
+    || die "$clang_cxx_exe -v failed"
+  selected="$(sed -n 's/^Selected GCC installation: //p' <<<"$clang_report" | sed -n 1p)"
+  [[ -z "$selected" ]] || selected="$(cd "$selected" && pwd -P)"
+  gcc_dirs=()
+  [[ -z "$selected" ]] || gcc_dirs+=("$selected")
+  while IFS= read -r dir; do
+    [[ -n "$dir" ]] || continue
+    dir="$(cd "$dir" && pwd -P)"
+    [[ "$dir" == "$selected" || " ${gcc_dirs[*]-} " == *" $dir "* ]] || gcc_dirs+=("$dir")
+  done <<<"$(sed -n 's/^Found candidate GCC installation: //p' <<<"$clang_report")"
+  # indexed by the major
+  major_list=()
+  major_dir=()
+  selected_major=""
+  index=0
+  for dir in ${gcc_dirs[@]+"${gcc_dirs[@]}"}; do
+    index=$((index + 1))
+    wrapper="$TOOLS/clang++-libstdc++-$index"
+    if [[ "$dir" == "$selected" ]]; then
+      printf '#!/usr/bin/env bash\nexec %q -stdlib=libstdc++ "$@"\n' "$clang_cxx_exe" > "$wrapper"
+    else
+      printf '#!/usr/bin/env bash\nexec %q -stdlib=libstdc++ --gcc-install-dir=%q "$@"\n' "$clang_cxx_exe" "$dir" > "$wrapper"
+    fi
+    chmod +x "$wrapper"
+    if ! printf '#include <cstddef>\n' | "$wrapper" -x c++ -E - -o /dev/null >/dev/null 2>&1; then
+      warn "no libstdc++ row for the GCC installation $dir: it has no libstdc++ headers"
+      continue
+    fi
+    major="$(library_macro "$wrapper" _GLIBCXX_RELEASE)"
+    if [[ -z "$major" ]]; then
+      warn "no libstdc++ row for the GCC installation $dir: <cstddef> there defines no _GLIBCXX_RELEASE"
+      continue
+    fi
+    if [[ " $MEASURED_GCC_MAJORS " != *" $major "* ]]; then
+      warn "no libstdc++ row for the GCC installation $dir: cerastes does not measure libstdc++ $major (the gcc_major of scripts/ci_toolchains.toml: $MEASURED_GCC_MAJORS; decision 0083 item 1)"
+      continue
+    fi
+    if [[ -n "${major_list[$major]:-}" ]]; then
+      warn "no second libstdc++ $major row for the GCC installation $dir: ${major_dir[$major]} gives it"
+      continue
+    fi
+    major_list[major]="$(library_list "$wrapper")" || die "cannot scrape the search list of the GCC installation $dir"
+    major_dir[major]="$dir"
+    [[ "$dir" != "$selected" ]] || selected_major="$major"
+  done
+  [[ -z "$selected" || -z "$selected_major" ]] \
+    || add_library libstdc++ libstdc++ "$selected_major" "${major_list[$selected_major]}" "$selected"
+  [[ -n "$selected_major" ]] || warn "no row for --stdlib=libstdc++: clang selects no measured libstdc++ installation${selected:+ ($selected)}"
+  for major in $MEASURED_GCC_MAJORS; do
+    [[ -z "${major_list[$major]:-}" ]] \
+      || add_library "libstdc++-$major" libstdc++ "$major" "${major_list[$major]}" "${major_dir[$major]}"
+  done
+fi
+
+# The default stays libc++ on every platform (decision 0083, part T).
+EDG_CLANG_INCL_SCRAPE="${LIB_LISTS[0]}"
+CXX_LIBRARIES="${LIB_VALUES[*]}"
+CXX_LIBRARY_TABLE=""
+i=0
+for value in "${LIB_VALUES[@]}"; do
+  CXX_LIBRARY_TABLE+="${CXX_LIBRARY_TABLE:+;}$value|${LIB_NAMES[$i]}|${LIB_MAJORS[$i]}|${LIB_DIRS[$i]}|${LIB_LISTS[$i]}"
+  i=$((i + 1))
+done
+# The ID of a value in the names of build/env.sh: capitals, + as X, - as _ (libstdc++-15: LIBSTDCXX_15).
+library_id() {
+  printf '%s' "$1" | tr '+-' 'X_' | tr '[:lower:]' '[:upper:]'
+}
+
 # EDG_BASE as chosen by EDG's CMake (its host default for the preset).
 EDG_BASE="$(sed -n 's/^export EDG_BASE="\(.*\)"$/\1/p' "$EDG_BUILD/environment.sh")"
 [[ -d "$EDG_BASE" ]] || die "cannot determine EDG_BASE from $(rel "$EDG_BUILD")/environment.sh"
@@ -484,7 +622,7 @@ cmake -S "$ROOT" -B "$CERASTES_BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Debug ${EDG_CO
   "-DCERASTES_OUTPUT_DIR=$OUT" "-DCERASTES_VLIBC_DIR=$VLIBC_DIR" \
   "-DCERASTES_JAVA=$JAVA_HOME/bin/java" "-DCERASTES_SILICON_JAR=$SILICON_JAR" "-DCERASTES_Z3_EXE=$Z3_EXE" \
   "-DCERASTES_CLANG_VERSION=$EDG_CLANG_VER_SCRAPE" "-DCERASTES_EDG_BASE=$EDG_BASE" \
-  "-DCERASTES_CXX_SYS_INCLUDES=$EDG_CLANG_INCL_SCRAPE" "-DCERASTES_C_SYS_INCLUDES=$EDG_CLANG_CINCL_SCRAPE" \
+  "-DCERASTES_CXX_LIBRARY_TABLE=$CXX_LIBRARY_TABLE" "-DCERASTES_C_SYS_INCLUDES=$EDG_CLANG_CINCL_SCRAPE" \
   > "$OUT/cerastes-configure.log" 2>&1 \
   || { tail -20 "$OUT/cerastes-configure.log"; die "cerastes configure failed ($(rel "$OUT")/cerastes-configure.log)"; }
 log "ninja -C $(rel "$CERASTES_BUILD")"
@@ -568,7 +706,19 @@ export EDG_BASE="$EDG_BASE"
 export EDG_CLANG_INCL_SCRAPE="$EDG_CLANG_INCL_SCRAPE"
 export EDG_CLANG_CINCL_SCRAPE="$EDG_CLANG_CINCL_SCRAPE"
 export EDG_CLANG_VER_SCRAPE="$EDG_CLANG_VER_SCRAPE"
+# The values --stdlib= takes, the default first; for each, its list, major and GCC installation (decision 0083 item 1).
+export CERASTES_CXX_LIBRARIES="$CXX_LIBRARIES"
 EOF
+i=0
+for value in "${LIB_VALUES[@]}"; do
+  id="$(library_id "$value")"
+  {
+    printf 'export CERASTES_CXX_LIBRARY_%s_INCLUDES="%s"\n' "$id" "${LIB_LISTS[$i]}"
+    printf 'export CERASTES_CXX_LIBRARY_%s_MAJOR="%s"\n' "$id" "${LIB_MAJORS[$i]}"
+    printf 'export CERASTES_CXX_LIBRARY_%s_GCC_INSTALL_DIR="%s"\n' "$id" "${LIB_GCC_DIRS[$i]}"
+  } >> "$BUILD/env.sh"
+  i=$((i + 1))
+done
 
 log "toolchain ready; source build/env.sh to use it"
 printf '    %-8s %s\n' \
@@ -577,6 +727,7 @@ printf '    %-8s %s\n' \
   clang-format "$("$CLANG_FORMAT_EXE" --version)" \
   edg "$EDG_KIND $EDG_SRC" \
   vlibc "$VLIBC_KIND $VLIBC_DIR" \
+  cxxlibs "$CXX_LIBRARIES" \
   cpfe "$(rel "$EDG_BUILD")/bin/cpfe" \
   cerastes-fe "$(rel "$OUT")/cerastes-fe" \
   cerastes "$(rel "$OUT")/cerastes" \

@@ -1,0 +1,31 @@
+The scratch drivers of Step 0 (edg-backend-A).  Base: S/base-tree = git archive of f292611d16 (third_party/edg and
+silicon: links into W; vlibc: a clone at 3d992b4).  S = /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s1
+S/vlibc-exact: vlibc 3d992b4 with the exact forwarder (include/vlibc/cstdlib, and #include_next before the guard in
+stdlib.h and string.h).  S/base-tree/scripts/vlibc_contracts.py admits the name cstdlib (scratch only).
+All four: Debug, clang-21, EDG of W (27b2162025), W's silicon.jar and Z3, --clang_version=210108.
+Directory lists: EDG's scrape tool (S/edg-backend-A/scrape/); equal to the planning's.
+  cerastes-base-v1   libc++ 21, vlibc as pinned (its EDG command equals W/build/cerastes's, tree paths apart)
+  cerastes-x-v1      libc++ 21, vlibc-exact
+  cerastes-x-s16     libstdc++ 16, vlibc-exact
+  cerastes-x-s15     libstdc++ 15, vlibc-exact
+  cerastes-fe-<name> the walker binary of the same build (the four are byte-identical: no directory is compiled in)
+  <name>.edg-args    what cerastes-<name> --cerastes_print_edg_command c++20 prints, without -D__CERASTES__ (vlibc as -I)
+  walk.sh <name> ... as scripts/cerastes-fe.sh (no vlibc; goldens and walker tests); equal output to it for base-v1 on hello.cpp
+  fe.sh <name> ...   the driver's C++ EDG options (NOVLIBC=1 drops vlibc; with vlibc the fe refuses string.h's pure
+                     functions under <string> with libc++: use the drivers' verify for tests with vlibc)
+Outputs can differ between base-v1 and W/build/cerastes only by tree paths (S/base-tree/... for W/...).
+sha256:
+31a8a1e153a2a771b67f7e9b4a8cfbeba0104c6cbd93efb04781743265914b7d  cerastes-base-v1
+c24b6353cb24a4bef48a6b28a77960a44df311f8917308ffc2c0bb0993dca455  cerastes-fe-base-v1
+c24b6353cb24a4bef48a6b28a77960a44df311f8917308ffc2c0bb0993dca455  cerastes-fe-x-s15
+c24b6353cb24a4bef48a6b28a77960a44df311f8917308ffc2c0bb0993dca455  cerastes-fe-x-s16
+c24b6353cb24a4bef48a6b28a77960a44df311f8917308ffc2c0bb0993dca455  cerastes-fe-x-v1
+b8410f0d5d559317dc306b34475a58a8b661c6a78a5d5eb7c7715edfafc73856  cerastes-x-s15
+3e93529d4738b36be887562cf2d0b20fb5ce864ff47cccbeea18da2b568a9efe  cerastes-x-s16
+12614f3705338fd853b09e52ff260f4698e6e3c6676aad59af3edbdc57e14f41  cerastes-x-v1
+1e551afc06cb0092459f7547b59d97aec39d88b577b6b8cb8e5d1eed9c71ec31  base-v1.edg-args
+be1af88e44dcf66c9319eabd1eab36f7bb63dc920772572e1d74b8ed9ddd7c8d  x-s15.edg-args
+c56698432922356cd4f0e0f057214828dcbc9c2b938dcedee2a9094e9998fe9d  x-s16.edg-args
+f29bf493694308ab8809665213a257db4ace4d4e89f84a1bb06036e6124c237f  x-v1.edg-args
+ff01789a280d90dc0e2d09c27b214c672d6c528c8478188255e3afde0f3b7b34  fe.sh
+00f82695bbd733087d81e611d754c2ff0ab489cd4d550400b62171984d350090  walk.sh

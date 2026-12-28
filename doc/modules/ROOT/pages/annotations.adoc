@@ -1761,12 +1761,14 @@ one, and a term names its length:
   and that no character before it is, for the same `n`: the function proves that it left the
   terminator where it was and stored no zero before it. A function that changes the length of a
   string is not supported yet.
+* `cerastes_string(r)` in an `ensures`, over the result `r`: the result points into the string of a parameter, as that of `strchr` does
+  (<<string-results>>).
 * `cerastes_strlen(s)` (`cerastes::strlen(s)`), a `size_t`: the length of a parameter whose string
   atom the function's `requires` holds. It stands after that atom in the `requires`; in the `ensures`
   (where it is the length on entry, which both atoms keep); in a loop invariant, a `check`, a
   measure and ghost code; and as the count of a range or of a quantifier, alone or with a constant or a
   parameter added or subtracted (`cerastes_reads_range(t, cerastes_strlen(s) + 1)` for another parameter
-  `t`). Anywhere else it is rejected (`cerastes-string`).
+  `t`). In an `ensures` it may also name the result, under the conditions of <<string-results>>. Anywhere else it is rejected (`cerastes-string`).
 
 [source,c]
 ----
@@ -1802,6 +1804,8 @@ the argument's shape.
   names the cell.
 * A pointer local that points into one of these (the local holds a place in it, or is initialized
   from one and never assigned): that object's rule, at the local's offset.
+* A pointer local whose declaration initializes it with a call that returns a place inside a string: the rule of the object
+  that was passed to that call (<<string-results>>).
 
 A call lends the characters as a call that takes a range does: a read share for `cerastes_string`,
 and for `cerastes_owns_string` the caller must own them.
@@ -1826,6 +1830,50 @@ Pass each buffer by its own name instead:
 ----
 include::example$error-messages/string_untied_fixed.c[tag=source]
 ----
+
+[[string-results]]
+=== A result inside a string
+
+A function like `strchr` returns a pointer into the string it was given, or a null pointer. Its `ensures` says where the result points, and
+`cerastes_string(r)` says that what begins there is a string: the rest of `s`. Then the caller can pass the result on as a string:
+
+[source,c]
+----
+include::example$annotations/string_result.c[tag=source]
+----
+
+The atom stands behind the two comparisons, `+s <= r+` and `+r <= s + cerastes_strlen(s)+` (or `<`), joined to them by `&&`, for one parameter `s` whose string
+atom the `requires` holds and the `ensures` gives back; all three may stand behind `r == NULL ||`. Anywhere else it is rejected
+(`cerastes-string`); for most mistakes the message shows the form to write. It gives no permission of its own: the caller reads the characters through the share of
+`s` that it has back. Behind it, `cerastes_strlen(r)` is the length of the rest: `cerastes_strlen(s)` less the distance from `s` to `r`. It
+stands in a comparison or in arithmetic, not as the count of a range.
+
+The caller declares the pointer with the call as its initializer, does not change it and does not take its address. Where the result may be null, the
+later call needs a test first. Without the test the caller is reported, in words that do not mention the null pointer:
+
+[source,c]
+----
+include::example$annotations/string_result_error.c[tag=source]
+----
+
+[source,console]
+----
+string_result_error.c:44: error: out-of-bounds: passes `p` as a string, but it points outside the string `line` this function was given (past its terminator or before its start)
+string_result_error.c:44: error: permission: calls `length`, which needs to read the range the pointer points to, without the permission to read it
+----
+
+A pointer that is assigned the result (`p = find(p + 1, ':')`, the usual loop over all the separators of a line) is rejected at the call that takes it as a string.
+Write the loop with an index, and declare the pointer inside it. The difference `p - s` needs a string that is not longer than `PTRDIFF_MAX`,
+and the test of `*p` stands there because the contract of `find` does not say that `*r` is `c`:
+
+[source,c]
+----
+include::example$annotations/string_result_loop.c[tag=source]
+----
+
+Two limits. Where the string is the function's own parameter, its length is the one on entry: a zero stored at `p` or behind it after `find` returned is reported at the
+next call that takes `p`, although the program is right. And a function that passes such a pointer into a local array or an allocated buffer takes about a minute to verify, where
+one over a parameter or a literal takes about ten seconds; put several of them in several files.
 
 In pass:[C++] the atoms and the term are written in `namespace cerastes`:
 

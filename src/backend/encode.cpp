@@ -499,6 +499,15 @@ private:
             std::string name;
         };
         std::vector<StrLenUse> strlen_uses;
+        // Record 0078 item 12 (Part S).  In a contract: the atoms `cerastes_string(r)` of the result and the lengths `cerastes_strlen(r)`, built over a placeholder
+        // parameter and placed (parameter and position checked) by finish_strings.  In a body: the pointer locals whose declaration tied them to the result's string
+        // (never written after it), and those assigned such a call (name of the callee), which are refused at the later call.
+        std::vector<const Expr*> result_strings;
+        std::vector<const Expr*> result_rests;
+        std::set<const vir::Var*> str_result_locals;
+        std::map<const vir::Var*, std::string> str_result_assigned;
+        std::map<const vir::Var*, std::string>
+            str_result_why; // a local with no root because its initializer holds such a result: why
         std::map<const vir::Var*, vir::StrArg> str_roots;
         struct StrLocalUse
         {
@@ -631,7 +640,7 @@ private:
     }
     // The text of the refusal of the address of a `const` object at a place record 0078 item 4 does not list (today's words).
     static constexpr const char* kConstAddressText {
-        "the address of a `const` object (const objects as cells: S15, decision 0041 item 2)"};
+        "the address of a `const` object at a place record 0078 item 4 does not accept (M8)"};
 
     // Enumerations (decision 0018): one VIR type per enumeration type entry, and what was decided about it.
     struct EnumInfo
@@ -753,7 +762,7 @@ private:
         }
         return vtype(type, true);
     }
-    // The type of a parameter or a result (decision 0044 items 3-4): a verified struct is a by-value struct here (a `const` one waits for S15); every other type is
+    // The type of a parameter or a result (decision 0044 items 3-4): a verified struct is a by-value struct here (a `const` one: record 0078 item 2); every other type is
     // vtype's, a pointer included.
     // `is_param`: the type of a parameter, where a pointer to a row (`int a[][3]`, `int a[2][3]`, `int (*a)[3]`, and their typedef'd spellings: one adjusted type,
     // P83 (d), P84 (b)) is read (decision 0064 item 13); a result, a local, a member and a cast keep vtype's rejection of every pointer to an array (M8).
@@ -783,7 +792,8 @@ private:
         {
             r.ok = false;
             r.diag = Diag::unsupported_declaration;
-            r.name += " (a `const` struct by value: const objects: S15, decision 0044 item 3)";
+            r.name +=
+                " (a `const` struct by value is accepted only as a parameter of an ordinary function: M8, decision 0044 item 3)";
         }
         else if (!const_why.empty())
         {
@@ -828,7 +838,7 @@ private:
     }
     // A parameter that is a pointer to a row (decision 0064 item 13): the adjusted type of `T a[][M]`, `T a[N][M]` and `T (*a)[M]`, read as vtype reads a pointer (its
     // typedef chain, `volatile`, `_Atomic`, `restrict`) with the row array_vtype's.  The row's bound is part of the type and is checked as written by check_signature
-    // (check_row_parameter_bounds).  A qualified row (`const int (*a)[3]`) is a fresh array of `const int` and array_vtype refuses a `const` array (S15); a row of
+    // (check_row_parameter_bounds).  A qualified row (`const int (*a)[3]`) is a fresh array of `const int` and array_vtype refuses a `const` array there; a row of
     // structures is read when written as an array declarator (a typedef'd row of structures is held closed, report 3), and the depth limit counts the pointer's own
     // index step.  (Record 0078 item 7: a `const` row of cells is read as its mutable row is.)
     VType row_pointer_vtype(a_type_ptr type, bool allow_restrict, a_type_qualifier_set extra_quals)
@@ -912,7 +922,7 @@ private:
         return r;
     }
     // The type of a file-scope variable or a `static` local (decisions 0041 item 2, 0044 items 8-9): a verified struct is a struct global; a `const` one is a
-    // `const` object (S15).  A rejected struct is reported at the variable, as before.
+    // `const` object (record 0078 item 5).  A rejected struct is reported at the variable, as before.
     VType global_vtype(a_variable_ptr v, bool mutable_obj, bool const_fn = false, bool const_struct = false)
     {
         if (il_fn_depth(v->type) >= 0)
@@ -923,7 +933,7 @@ private:
             {
                 r.ok = false;
                 r.name +=
-                    " (a `const` function pointer of static storage, a `const` object as a cell: S15, record 0076 item 9)";
+                    " (a `const` function pointer of static storage in a form record 0078 item 4 does not read: M8, record 0076 item 9)";
                 r.diag = Diag::unsupported_type;
             }
             return r;
@@ -997,19 +1007,19 @@ private:
         Member,
         Literal
     };
-    // The text array_vtype gives a `const` array that reaches it from a site other than the three of record 0075 item 11 (a local, a global, a `static` local: const_array_gate), each naming its home (S15).
+    // The text array_vtype gives a `const` array that reaches it from a site other than the three of record 0075 item 11 (a local, a global, a `static` local: const_array_gate), each naming its home.
     static std::string const_array_site_text(DepthSite site)
     {
         switch (site)
         {
             case DepthSite::RowParam:
-                return "a `const` row parameter (S15, ruling 352, decision 0064 item 13)";
+                return "a `const` row parameter of a form this version does not build (M8, record 0078 item 7, decision 0064 item 13)";
             case DepthSite::Member:
                 return "a `const` array member (S15, decision 0063 item 2)";
             case DepthSite::Literal:
-                return "a `const` array compound literal (S15, decision 0063 item 12)";
+                return "a `const` array compound literal (M8, decision 0063 item 12)";
             default:
-                return "a `const` array reached through a typedef, an alias, `typeof` or `decltype`, or a `const` row (S15: write the array declarator; record 0075 item 11)";
+                return "a `const` array or `const` row at a place this version does not build, one reached through a typedef, an alias, `typeof` or `decltype` included (M8, record 0078 item 7)";
         }
     }
 
@@ -1197,33 +1207,35 @@ private:
         if (!written_as_array_declarator(v->type))
         {
             return no(
-                "a `const` array reached through a typedef, an alias, `typeof` or `decltype` (S15: write the array declarator)");
+                "a `const` array of a form this version does not build, reached through a typedef, an alias, `typeof` or `decltype` (M8)");
         }
         a_type_ptr elem {t->variant.array.element_type};
         a_type_ptr et {elem != nullptr ? skip_typerefs(elem) : nullptr};
         if (et == nullptr)
         {
-            return no("a `const` array whose element type this version cannot read (S15)");
+            return no("a `const` array whose element type this version cannot read (M8)");
         }
         // record 0076 item 10: a `const` table of function pointers themselves is read-only storage as integers are; a matrix, an array of structures or of `K **` is
-        // refused below as the integer models are (S15)
+        // refused below as the integer models are
         const bool fn_table {il_fn_depth(elem) == 0};
         if (et->kind == tk_array)
         {
-            return no("a `const` array of arrays, a matrix (S15, ruling 352)");
+            return no("a `const` matrix of a form this version does not build (M8, record 0078 item 7)");
         }
         if (is_struct_kind(et) || et->kind == tk_struct || et->kind == tk_class || et->kind == tk_union)
         {
-            return no("a `const` array of structures (S15)");
+            return no(
+                "a `const` array of structures or unions of a form this version does not build (M8, record 0078 item 7)");
         }
         if (et->kind == tk_pointer && !fn_table)
         {
             return no(
-                "a `const` array of pointers (S15: its elements would be addresses; `const char *names[] = {...}` is an array of pointers to `const`, not a `const` array)");
+                "a `const` array of pointers of a form this version does not build, a table of string literals or one without an initializer (M8; `const char *names[] = {...}` is an array of pointers to `const`, not a `const` array)");
         }
         if (!fn_table && (et->kind != tk_integer || is_bool_type(et) || et->variant.integer.enum_type))
         {
-            return no("a `const` array of `bool`, of an enumeration or of anything but integers and characters (S15)");
+            return no(
+                "a `const` array of `bool`, of an enumeration or of another element type, of a form this version does not build (M8, record 0078 item 7)");
         }
         if (site != ConstSite::Local)
         {
@@ -1232,7 +1244,7 @@ private:
             if (!has_init)
             {
                 return no(
-                    "a `const` array without an initializer (S15: a global or `static` local `const` array of integers or characters is built from its braced list or string)",
+                    "a `const` array without an initializer (in C one of internal linkage holds zeros; otherwise write its braced list or string: M8, record 0078 item 7)",
                     Diag::unsupported_declaration);
             }
         }
@@ -1767,7 +1779,7 @@ private:
         return std::string();
     }
 
-    // Decision 0063 item 2: the type of a global or `static` local array (`mutable_obj` false: the variable is a `const` object).  A `const` array of integers or characters is M4.6's (any other: S15) and is
+    // Decision 0063 item 2: the type of a global or `static` local array (`mutable_obj` false: the variable is a `const` object).  A `const` array of integers or characters is M4.6's (the other forms: record 0078 item 7) and is
     // tested before the array rules, so its message names both homes; an array reached through a typedef this unit does not verify is rejected as a local's is
     // (array_typedef_reason); then array_vtype's rules.  A rejection is `unsupported_declaration`, as every global's is.
     VType global_array_vtype(a_variable_ptr v, bool mutable_obj)
@@ -1810,7 +1822,7 @@ private:
             if (!is_const_array_any_depth(v))
             {
                 r.diag = Diag::unsupported_type;
-                r.name += " (a `const` object this version cannot read as an array, S15)";
+                r.name += " (a `const` object this version cannot read as an array, M8)";
                 return r;
             }
             VType a {array_vtype(v->type, aggregate_elements_ok(v->type), true, DepthSite::Static)};
@@ -1994,7 +2006,9 @@ private:
         reject(
             Diag::unsupported_annotation, use->position,
             what + " of the global array `" + ag->c_name +
-                "` in a contract (only a `check` or a loop invariant takes a named global array: M4.5e1e2, decision 0063 item 1)");
+                (ag->read_only
+                     ? "` in a contract (a `const` array as such an argument: M8, record 0082 item 1)"
+                     : "` in a contract (only a `check` or a loop invariant takes a named global array: M4.5e1e2, decision 0063 item 1)"));
         return true;
     }
     // Decision 0064 items 5 and 13 (Part E): the subscript `m[i]` that an `array_to_pointer` node decays, when it is a ROW (its own type is an array): `m[i][j]` is a
@@ -11677,7 +11691,7 @@ private:
         // shape
         if ((cx_.contract || (cx_.loop_invariant && (holds_atom(*x) || vir::contains_instance(x))) ||
              ((cx_.loop_invariant || cx_.check_clause) && holds_forall(*x))) &&
-            x->type.is_int() && vir::reads_heap(*x))
+            x->type.is_int() && (vir::reads_heap(*x) || holds_result_string(*x)))
         {
             if (const Expr* t = contract_truth(x))
             {
@@ -22098,7 +22112,7 @@ private:
         // `sizeof(a)`, `sizeof a` of an array local written with an array declarator (decision 0059 item 11; `_Alignof(a)` of an array is clang's default
         // -Wgnu-alignof-expression and `__datasizeof(a)` is not in the record: both stay rejected): EDG's constant keeps its written
         // expression and its value is the checked bound's (check_array_bound) times the element's size.  A type operand, `typeof`, a typedef, a string
-        // literal (S15) and a compound literal (M8) stay as they were: only the expression operand that names such a local is lifted.
+        // literal (record 0078 item 8 has its own reader) and a compound literal (M8) stay as they were: only the expression operand that names such a local is lifted.
         if (node->kind == enk_sizeof && !si.is_type && si.variant.expr != nullptr &&
             si.variant.expr->kind == enk_variable && si.variant.expr->variant.variable.ptr != nullptr)
         {
@@ -23105,13 +23119,13 @@ private:
             {
                 if (!const_aggregate_member_ok(lf))
                 {
-                    return "a `const` struct with an array member of structures or of rows: const objects: S15, record 0078 item 2";
+                    return "a `const` struct with an array member of structures or of rows that this version does not hold: const objects: M8, record 0078 item 7";
                 }
                 continue;
             }
             if (lf.array && !(lf.element.is_bool() || lf.element.is_int() || lf.element.is_ptr()))
             {
-                return "a `const` struct with an array member of `bool`, of an enumeration or of pointers: const objects: S15, record 0078 item 2";
+                return "a `const` struct with an array member whose element type this version does not hold at the const share: M8, record 0078 item 7";
             }
             if (!lf.array && !(lf.type.is_bool() || lf.type.is_int() || lf.type.is_ptr()))
             {
@@ -23880,7 +23894,7 @@ private:
                 Diag::unsupported_expression, pos,
                 ad.kind == abk_constant
                     ? "the address of a string literal as the initial value of a global or `static` pointer, or as a member's or an array element's initial value (a literal in memory: M8, record 0075 item 10)"
-                    : "the address of a temporary or of a constant (S15)");
+                    : "the address of a temporary or of a constant (M8)");
             return nullptr;
         }
         if (ad.kind != abk_variable || ad.variant.variable == nullptr)
@@ -23907,8 +23921,7 @@ private:
             }
             if (named_.count(var) != 0U)
             {
-                reject(Diag::unsupported_expression, pos,
-                       "the address of a `const` object (const objects as cells: S15, decision 0041 item 2)");
+                reject(Diag::unsupported_expression, pos, kConstAddressText);
             }
             else
             {
@@ -25878,11 +25891,11 @@ private:
                 ordinary && is_struct_kind(skip_typerefs(v->type))
                     ? const_struct_refusal(v, c_mode, true)
                     : std::string(
-                          "a `static const` or `static constexpr` local variable that is not an array (a `const` object as a cell: S15, decision 0041 item 2; a `const` array of integers or characters is built, record 0075 item 11)"));
+                          "a `static const` or `static constexpr` local variable that is not an array, of a form this version does not build (M8, record 0078 item 4)"));
             cx_.rejected_vars.insert(v);
             return;
         }
-        // record 0075 item 11 (Part C2): a `static` local `const` array of integers or characters is a read-only block (const_array_gate, in global_array_vtype); every other `const` array is S15
+        // record 0075 item 11 (Part C2): a `static` local `const` array of integers or characters is a read-only block (const_array_gate, in global_array_vtype); every other `const` array is refused (const_array_gate)
         VType vt {global_vtype(v, !const_obj, const_fn, const_struct)};
         if (!vt.ok || vt.t.is_void())
         {
@@ -31348,6 +31361,11 @@ private:
         }
         const bool step {statement && x != nullptr && x->kind == Expr::Kind::ElemAddr && x->a != nullptr &&
                          x->a->kind == Expr::Kind::Local && x->a->var == v};
+        if (const Expr* call {result_string_in(x)}; call != nullptr)
+        {
+            cx_.str_result_assigned.emplace(
+                v, call->callee->c_name); // record 0078 item 12: refused at a later call, with the way out
+        }
         cx_.str_written.insert(v);
         if (!step)
         {
@@ -31426,6 +31444,472 @@ private:
         return atom.atom == vir::AtomKind::OwnsRange ? "cerastes_owns_string" : "cerastes_string";
     }
 
+    // Record 0078 item 12: the parameter `s` of `callee` whose string the result's is the rest of (the `StrResult` in its `ensures`), or -1.
+    static int result_string_param(const vir::Function& callee)
+    {
+        int found {-1};
+        std::function<void(const Expr*)> walk = [&](const Expr* x)
+        {
+            if (x == nullptr || found >= 0)
+            {
+                return;
+            }
+            if (x->kind == Expr::Kind::StrResult && x->b != nullptr)
+            {
+                found = x->b->index;
+                return;
+            }
+            for (const Expr* y : {x->a, x->b, x->c})
+            {
+                walk(y);
+            }
+            for (const Expr* y : x->args)
+            {
+                walk(y);
+            }
+        };
+        for (const vir::Clause& c : callee.ensures_)
+        {
+            walk(c.expr);
+        }
+        return found;
+    }
+    // The call (behind report wrappers) of a function whose result's string is the rest of a parameter's, or null.
+    static const Expr* result_string_call(const Expr* x)
+    {
+        while (x != nullptr && x->kind == Expr::Kind::ReportAt)
+        {
+            x = x->a;
+        }
+        return x != nullptr && x->kind == Expr::Kind::Call && x->callee != nullptr &&
+                       result_string_param(*x->callee) >= 0
+                   ? x
+                   : nullptr;
+    }
+    // A call of a function whose result's string is the rest of a parameter's, anywhere in `x` (the argument of a call excluded), or null.
+    static const Expr* result_string_in(const Expr* x)
+    {
+        if (x == nullptr)
+        {
+            return nullptr;
+        }
+        if (x->kind == Expr::Kind::Call)
+        {
+            return result_string_call(x);
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            if (const Expr* call {result_string_in(y)}; call != nullptr)
+            {
+                return call;
+            }
+        }
+        return nullptr;
+    }
+    // Record 0078 item 12, the forms that tie no string, each with the form to write.
+    static std::string unbound_result_text(const std::string& callee)
+    {
+        return "the result of `" + callee +
+               "`, a pointer into its argument's string: a string is tied to it only through a pointer declared from the call alone (write `const char *q = " +
+               callee + "(..);` first and pass `q`; M8, record 0078 item 12)";
+    }
+    // Why the pointer local `v`, declared from `x`, has no root, when `x` holds such a result or is a call through a pointer that returns a pointer to a character.
+    static std::string unbound_local_why(const vir::Var& v, const Expr* x)
+    {
+        if (const Expr* call {result_string_in(x)}; call != nullptr && result_string_call(x) == nullptr)
+        {
+            return "the pointer \"" + v.name + "\" is declared from an expression that holds " +
+                   unbound_result_text(call->callee->c_name);
+        }
+        const Expr* h {bare_operand(x)};
+        if (h != nullptr && h->kind == Expr::Kind::Call && h->callee != nullptr && h->callee->fn_dispatch != nullptr &&
+            !vir::string_params(*h->callee).empty())
+        {
+            return "the pointer \"" + v.name +
+                   "\" is declared from a call through a function pointer, which ties no string: call the function by its name in the initializer (M8, record 0078 item 12)";
+        }
+        return {};
+    }
+    static bool holds_result_string(const Expr& x)
+    {
+        if (x.kind == Expr::Kind::StrResult)
+        {
+            return true;
+        }
+        for (const Expr* y : {x.a, x.b, x.c})
+        {
+            if (y != nullptr && holds_result_string(*y))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // A clause node as the chain reader sees it: the report wrappers and C's int-of-bool wrappers off (`ToBool(BoolToInt(x))`, `BoolToInt(x)`).
+    static const Expr* bare_clause(const Expr* x)
+    {
+        while (x != nullptr)
+        {
+            if (x->kind == Expr::Kind::ReportAt)
+            {
+                x = x->a;
+            }
+            else if (x->kind == Expr::Kind::ToBool && x->a != nullptr && x->a->kind == Expr::Kind::BoolToInt &&
+                     x->a->a != nullptr && x->a->a->type.is_bool())
+            {
+                x = x->a->a;
+            }
+            else if (x->kind == Expr::Kind::BoolToInt && x->a != nullptr && x->a->type.is_bool())
+            {
+                x = x->a;
+            }
+            else
+            {
+                break;
+            }
+        }
+        return x;
+    }
+    static void clause_chain(const Expr* x, std::vector<const Expr*>& out)
+    {
+        x = bare_clause(x);
+        if (x != nullptr && x->kind == Expr::Kind::Binary && x->bop == vir::BinaryOp::LAnd)
+        {
+            clause_chain(x->a, out);
+            clause_chain(x->b, out);
+        }
+        else if (x != nullptr)
+        {
+            out.push_back(x);
+        }
+    }
+    static const Expr* bare_operand(const Expr* x)
+    {
+        while (x != nullptr && x->kind == Expr::Kind::ReportAt)
+        {
+            x = x->a;
+        }
+        return x;
+    }
+    // The parameter `k` of `s <= r` or `s < r` (`>=`, `>` with the sides exchanged), or -1.
+    static int lower_bound_param(const Expr* x)
+    {
+        if (x == nullptr || x->kind != Expr::Kind::Binary)
+        {
+            return -1;
+        }
+        const bool less {x->bop == vir::BinaryOp::Le || x->bop == vir::BinaryOp::Lt};
+        const bool more {x->bop == vir::BinaryOp::Ge || x->bop == vir::BinaryOp::Gt};
+        const Expr* lo {bare_operand(less ? x->a : x->b)};
+        const Expr* hi {bare_operand(less ? x->b : x->a)};
+        return (less || more) && lo != nullptr && hi != nullptr && lo->kind == Expr::Kind::Formal &&
+                       hi->kind == Expr::Kind::Result
+                   ? lo->index
+                   : -1;
+    }
+    // The parameter `k` of `r <= s + cerastes_strlen(s)` or `r < ..` (`>=`, `>` with the sides exchanged), or -1.
+    static int upper_bound_param(const Expr* x)
+    {
+        if (x == nullptr || x->kind != Expr::Kind::Binary)
+        {
+            return -1;
+        }
+        const bool less {x->bop == vir::BinaryOp::Le || x->bop == vir::BinaryOp::Lt};
+        const bool more {x->bop == vir::BinaryOp::Ge || x->bop == vir::BinaryOp::Gt};
+        const Expr* lo {bare_operand(less ? x->a : x->b)};
+        const Expr* hi {bare_operand(less ? x->b : x->a)};
+        if (!(less || more) || lo == nullptr || hi == nullptr || lo->kind != Expr::Kind::Result ||
+            hi->kind != Expr::Kind::ElemAddr || hi->elem_form != vir::ElemForm::Add)
+        {
+            return -1;
+        }
+        const Expr* base {bare_operand(hi->a)};
+        const Expr* len {bare_operand(hi->b)};
+        return base != nullptr && len != nullptr && base->kind == Expr::Kind::Formal &&
+                       len->kind == Expr::Kind::StrLen && len->a != nullptr && len->a->kind == Expr::Kind::Formal &&
+                       len->a->index == base->index
+                   ? base->index
+                   : -1;
+    }
+    // The lengths of the result read in `x`, a conjunct behind the atom: those that are operands of a comparison or of arithmetic (a conversion in between
+    // included) are placed.
+    static void place_result_rests(const Expr* x, bool operand, std::set<const Expr*>& placed)
+    {
+        x = bare_operand(x);
+        if (x == nullptr)
+        {
+            return;
+        }
+        if (x->kind == Expr::Kind::StrRest)
+        {
+            if (operand)
+            {
+                placed.insert(x);
+            }
+            return;
+        }
+        if (x->kind == Expr::Kind::Binary)
+        {
+            const bool logic {x->bop == vir::BinaryOp::LAnd || x->bop == vir::BinaryOp::LOr};
+            place_result_rests(x->a, !logic, placed);
+            place_result_rests(x->b, !logic, placed);
+        }
+        else if (x->kind == Expr::Kind::Unary)
+        {
+            place_result_rests(x->a, x->uop != vir::UnaryOp::Not, placed);
+        }
+        else if (x->kind == Expr::Kind::Convert)
+        {
+            place_result_rests(x->a, operand, placed);
+        }
+        else if (x->kind == Expr::Kind::ToBool || x->kind == Expr::Kind::BoolToInt)
+        {
+            place_result_rests(x->a, false, placed);
+        }
+    }
+
+    // The form to write (refusals of a result's atom that stands elsewhere).
+    static std::string result_string_form(const std::string& name)
+    {
+        return "\"" + name +
+               "\" of a result: write `r == NULL || (s <= r && r <= s + cerastes_strlen(s) && cerastes_string(r))`, with `s` a parameter whose string atom stands in "
+               "the `requires` and the `ensures`";
+    }
+    // Whether `n` is the result's name in an `ensures`.
+    bool is_result_binder(an_expr_node_ptr n)
+    {
+        return cx_.annot == Annot::ensures && n->kind == enk_param_ref &&
+               interpret_param_ref(n, cx_.annot, cx_.binder_present, 0).kind == ParamRef::Kind::binder;
+    }
+    // A parameter to hold the atom of the result `res` until finish_strings knows which parameter the ordering names: the first of the result's pointer type.
+    int result_string_placeholder(const Expr& res) const
+    {
+        for (size_t k {0U}; k < cx_.fn->params.size(); ++k)
+        {
+            if (cx_.fn->params[k].type == res.type)
+            {
+                return static_cast<int>(k);
+            }
+        }
+        return -1;
+    }
+    // Record 0078 item 12: `cerastes_string(r)` on the result of an ordinary function (`bn`: the result binder's node).  What needs the whole clause (the ordering
+    // before it, the parameter, the guard) is finish_strings's.
+    const Expr* result_string_atom(an_expr_node_ptr e, an_expr_node_ptr bn, bool owns, const std::string& name)
+    {
+        auto refuse = [&](const std::string& what) -> const Expr*
+        {
+            reject_string(e->position, what);
+            return nullptr;
+        };
+        if (owns)
+        {
+            return refuse(
+                "\"" + name +
+                "\" of a result (`cerastes_string(r)` is the one string atom a result takes: M8, record 0078 item 12)");
+        }
+        if (cx_.fn_contract_type != nullptr)
+        {
+            return refuse("\"" + name +
+                          "\" of a result in the contract of a function-pointer type (M8, record 0078 item 12)");
+        }
+        const Expr* res {expr(bn)};
+        if (res == nullptr)
+        {
+            return nullptr;
+        }
+        if (res->kind != Expr::Kind::Result || !res->type.is_ptr() || res->type.pointee == nullptr ||
+            !edg_pointer_to_character(bn->type))
+        {
+            return refuse(
+                "\"" + name +
+                "\" of a pointer to something other than \"char\", \"signed char\" or \"unsigned char\" (a wide or UTF character, \"bool\", the other integers, a structure, a pointer: M8, record 0075 item 3)");
+        }
+        const int k {result_string_placeholder(*res)};
+        if (k < 0)
+        {
+            return refuse(result_string_form(name));
+        }
+        const Expr* formal {b_.formal(*cx_.fn, k, loc_of(e->position))};
+        b_.text(formal, cx_.fn->params[static_cast<size_t>(k)].name);
+        const Expr* atom {b_.str_result(res, formal, loc_of(e->position))};
+        atom_pos_[atom] = e->position;
+        cx_.result_strings.push_back(atom);
+        return atom;
+    }
+    // Record 0078 item 12: the chain reader.  Each `ensures` is `&&` of conjuncts; the atom stands in that chain or in the right side of `r == NULL ||` that is a
+    // conjunct, behind `s <= r` and `r <= s + cerastes_strlen(s)` for one parameter `s` with a string atom on both sides of the contract.  The atom and the lengths
+    // behind it get that parameter; everything else is refused.
+    void finish_result_strings(vir::Function* f, const std::vector<vir::AtomSite>& sites, bool earlier_rejection)
+    {
+        if (cx_.result_strings.empty() && cx_.result_rests.empty())
+        {
+            return;
+        }
+        std::set<const Expr*> placed;
+        std::set<const Expr*> placed_rests;
+        std::set<const Expr*> behind;
+        std::set<const Expr*> ambiguous;
+        std::map<const Expr*, int> param_of;
+        std::map<const Expr*, int> rest_param;
+        auto read_chain = [&](const std::vector<const Expr*>& chain)
+        {
+            std::set<int> lower;
+            std::set<int> upper;
+            int s {-1};
+            for (size_t i {0U}; i < chain.size(); ++i)
+            {
+                const Expr* c {chain[i]};
+                if (c->kind == Expr::Kind::StrResult)
+                {
+                    std::vector<int> both;
+                    std::set_intersection(lower.begin(), lower.end(), upper.begin(), upper.end(),
+                                          std::back_inserter(both));
+                    if (both.size() == 1U)
+                    {
+                        s = both[0U];
+                        placed.insert(c);
+                        param_of[c] = s;
+                        continue;
+                    }
+                    if (both.size() > 1U)
+                    {
+                        ambiguous.insert(c);
+                        continue;
+                    }
+                    for (size_t j {i + 1U}; j < chain.size(); ++j)
+                    {
+                        if (lower_bound_param(chain[j]) >= 0 || upper_bound_param(chain[j]) >= 0)
+                        {
+                            behind.insert(c);
+                        }
+                    }
+                    continue;
+                }
+                if (s >= 0)
+                {
+                    std::set<const Expr*> here;
+                    place_result_rests(c, false, here);
+                    for (const Expr* r : here)
+                    {
+                        placed_rests.insert(r);
+                        rest_param[r] = s;
+                    }
+                }
+                if (const int k {lower_bound_param(c)}; k >= 0)
+                {
+                    lower.insert(k);
+                }
+                if (const int k {upper_bound_param(c)}; k >= 0)
+                {
+                    upper.insert(k);
+                }
+            }
+        };
+        for (const vir::Clause& cl : f->ensures_)
+        {
+            std::vector<const Expr*> chain;
+            clause_chain(cl.expr, chain);
+            read_chain(chain);
+            for (const Expr* c : chain)
+            {
+                if (c->kind != Expr::Kind::Binary || c->bop != vir::BinaryOp::LOr)
+                {
+                    continue;
+                }
+                const Expr* g {bare_clause(c->a)};
+                if (g == nullptr || g->kind != Expr::Kind::Binary || g->bop != vir::BinaryOp::Eq)
+                {
+                    continue;
+                }
+                const Expr* x {bare_operand(g->a)};
+                const Expr* y {bare_operand(g->b)};
+                if (x == nullptr || y == nullptr ||
+                    !((x->kind == Expr::Kind::Result && y->kind == Expr::Kind::Null) ||
+                      (y->kind == Expr::Kind::Result && x->kind == Expr::Kind::Null)))
+                {
+                    continue;
+                }
+                std::vector<const Expr*> guarded;
+                clause_chain(c->b, guarded);
+                read_chain(guarded);
+            }
+        }
+        auto pos_of = [&](const Expr* x)
+        {
+            auto it {atom_pos_.find(x)};
+            return it != atom_pos_.end() ? it->second : cx_.stmt_pos;
+        };
+        int seen {0};
+        for (const Expr* a : cx_.result_strings)
+        {
+            if (placed.count(a) == 0U)
+            {
+                if (!earlier_rejection) // a refused clause is dropped, so its atom is in no chain
+                {
+                    std::string why {result_string_form("cerastes_string")};
+                    if (ambiguous.count(a) != 0U)
+                    {
+                        why += " (two parameters are ordered around the result here: one)";
+                    }
+                    else if (behind.count(a) != 0U)
+                    {
+                        why += " (the ordering stands behind the atom here: move it before the atom)";
+                    }
+                    reject_string(pos_of(a), why + " (M8, record 0078 item 12)");
+                }
+                continue;
+            }
+            if (++seen > 1)
+            {
+                reject_string(
+                    pos_of(a),
+                    "a second \"cerastes_string\" of the result (one in a contract: M8, record 0078 item 12)");
+                continue;
+            }
+            const int s {param_of[a]};
+            const bool partnered {[&]
+                                  {
+                                      bool in_ensures {false};
+                                      for (const vir::AtomSite& st : sites)
+                                      {
+                                          const vir::PlaceKey k {vir::atom_place(*st.atom)};
+                                          in_ensures =
+                                              in_ensures || (st.in_ensures && st.guards.empty() &&
+                                                             vir::is_string_atom(*st.atom) && k.valid() && k.root == s);
+                                      }
+                                      return in_ensures && vir::string_atom_of(*f, s) != nullptr;
+                                  }()};
+            if (!partnered && !earlier_rejection)
+            {
+                reject_string(pos_of(a), result_string_form("cerastes_string") + " (\"" +
+                                             f->params[static_cast<size_t>(s)].name +
+                                             "\" has no string atom in both: M8, record 0078 item 12)");
+                continue;
+            }
+            const Expr* formal {b_.formal(*f, s, a->loc)};
+            b_.text(formal, f->params[static_cast<size_t>(s)].name);
+            const_cast<Expr*>(a)->b = formal;
+        }
+        for (const Expr* r : cx_.result_rests)
+        {
+            if (placed_rests.count(r) == 0U)
+            {
+                if (!earlier_rejection)
+                {
+                    reject_string(
+                        pos_of(r),
+                        "\"cerastes_strlen\" of the result anywhere but in a comparison or arithmetic behind `cerastes_string(r)` in the same `&&` chain (M8, record 0078 item 12)");
+                }
+                continue;
+            }
+            const int s {rest_param[r]};
+            const Expr* formal {b_.formal(*f, s, r->loc)};
+            b_.text(formal, f->params[static_cast<size_t>(s)].name);
+            const_cast<Expr*>(r)->b = formal;
+        }
+    }
+
     // `cerastes_string(s)` and `cerastes_owns_string(s)` (and `cerastes::string`, `cerastes::owns_string`) in a function's contract (record 0075 item 3): an atom of a pointer parameter to a
     // character type, built by `Builder::string_atom` (a range atom over `sl + 1` elements with the two value rows in its lowering).  The checks that need the whole contract are
     // finish_strings's; the ones that need the body are settle_string_params's.
@@ -31470,12 +31954,16 @@ private:
         if (bn != nullptr && bn->kind == enk_operation && bn->variant.operation.kind == eok_cast)
         {
             return refuse(
-                "of a cast pointer (a string atom stands on a pointer parameter as written: M8, record 0075 item 3)");
+                "of a cast pointer (a string atom stands on a pointer parameter as written, or on the result of an ordinary function as written: M8, records 0075 item 3 and 0078 item 12)");
+        }
+        if (bn != nullptr && is_result_binder(bn))
+        {
+            return result_string_atom(e, bn, owns, name);
         }
         if (bn == nullptr || bn->kind != enk_param_ref || bn->type == nullptr || !has_type_kind(bn->type, tk_pointer))
         {
             return refuse(
-                "of something other than a pointer parameter as written (a local, a global, a result, a member, a loaded pointer or an expression: a string atom stands on a parameter only; M8, record 0075 item 3)");
+                "of something other than a pointer parameter or the result as written (a local, a global, a member, a loaded pointer or an expression: a string atom stands on a parameter, or in an `ensures` on the result behind `s <= r && r <= s + cerastes_strlen(s)`; M8, records 0075 item 3 and 0078 item 12)");
         }
         ++cx_.row_use; // a pointer-to-row parameter is read here and refused below (the pointee is no character)
         const Expr* pf {expr(bn)};
@@ -31536,6 +32024,34 @@ private:
         const std::string operand_text {
             " of something other than a parameter whose string atom the \"requires\" holds (a local, a global, a result, a member, a pointer without a string atom, an expression: M8, record 0075 item 4)"};
         an_expr_node_ptr bn {peel_one_generated_cast(ops[1U])};
+        if (cx_.contract && bn != nullptr && is_result_binder(bn))
+        {
+            // record 0078 item 12: what is left of the parameter's string from the result on; its parameter and its place in the chain are finish_strings's
+            if (cx_.result_strings.empty())
+            {
+                return refuse(
+                    "of the result anywhere but in a comparison or arithmetic behind `cerastes_string(r)` in the same `&&` chain (M8, record 0078 item 12)");
+            }
+            const Expr* res {expr(bn)};
+            if (res == nullptr)
+            {
+                return nullptr;
+            }
+            const int k {res->kind == Expr::Kind::Result && res->type.is_ptr() ? result_string_placeholder(*res) : -1};
+            const VType szt {class_size_type(e->position)};
+            VType rt;
+            if (k < 0 || !szt.ok || !value_type(e->type, e->position, &rt) || rt.t != szt.t)
+            {
+                reject_string(e->position, "\"" + name + "\" of the result (record 0078 item 12)");
+                return nullptr;
+            }
+            const Expr* formal {b_.formal(*cx_.fn, k, loc_of(e->position))};
+            b_.text(formal, cx_.fn->params[static_cast<size_t>(k)].name);
+            const Expr* x {b_.str_rest(res, formal, szt.t, loc_of(e->position))};
+            atom_pos_[x] = e->position;
+            cx_.result_rests.push_back(x);
+            return x;
+        }
         const Expr* pf {nullptr};
         int idx {-1};
         if (cx_.contract)
@@ -31565,6 +32081,15 @@ private:
             if (x == nullptr)
             {
                 return nullptr;
+            }
+            if (const Expr* y {bare_operand(x)};
+                y != nullptr && y->kind == Expr::Kind::Local && y->var != nullptr &&
+                (cx_.str_result_locals.count(y->var) != 0U || cx_.str_result_assigned.count(y->var) != 0U))
+            {
+                return refuse(
+                    "of \"" + y->var->name +
+                    "\", a pointer into the string of a call's result: its length is no term here (take it in code, `size_t n = strlen(" +
+                    y->var->name + ");`; M8, record 0078 item 12)");
             }
             if (x->kind == Expr::Kind::Local && x->var != nullptr && x->var->is_param_copy &&
                 x->var->param_index >= 0 && !x->var->address_taken && cx_.fn != nullptr)
@@ -31749,6 +32274,7 @@ private:
                 }
             }
         }
+        finish_result_strings(f, sites, earlier_rejection);
         // `cerastes_strlen` in an `ensures`: the parameter's string atom is in the `requires` (the `requires` may be written after the `ensures`)
         if (!earlier_rejection)
         {
@@ -31787,7 +32313,21 @@ private:
         }
         for (const Ctx::StrLocalUse& u : cx_.str_local_uses)
         {
-            if (u.var->is_param_copy)
+            const bool written {cx_.str_written.count(u.var) != 0U || u.var->address_taken};
+            if (const auto assigned {cx_.str_result_assigned.find(u.var)};
+                !u.var->is_param_copy && assigned != cx_.str_result_assigned.end() && written)
+            {
+                reject_string(u.at, "cerastes cannot tell which buffer holds this string: " +
+                                        assigned_result_text(u.var->name, assigned->second));
+            }
+            else if (!u.var->is_param_copy && cx_.str_result_locals.count(u.var) != 0U && written)
+            {
+                reject_string(
+                    u.at,
+                    "cerastes cannot tell which buffer holds this string: the pointer \"" + u.var->name +
+                        "\" was initialized from a call whose result is inside its argument's string and is assigned after its declaration or has its address taken (such a pointer is never written: M8, record 0078 item 12)");
+            }
+            else if (u.var->is_param_copy)
             {
                 // a range parameter used as the root (record 0075 item 6 (iii)): the root is the ENTRY range of the caller's contract, so the parameter, named by the call or the initializer of a local the call
                 // names, is never written other than by a step (`p++`, `p += i`: still inside the entry buffer, and the rows check the offset); `r = p; p++; f(r)` stays tied
@@ -31825,6 +32365,8 @@ private:
         std::string why; // the reason when !ok (the text after "cerastes cannot tell which buffer holds this string")
         bool member {false};
         const vir::Var* local {nullptr}; // the pointer local the root came through (item 6 (iv))
+        bool by_result {
+            false}; // tied to the root of the argument of a call whose result is inside its string (record 0078 item 12)
     };
     // A string literal, or a pointer into one at a constant offset, as an argument (P93 (a)): an `enk_constant` whose constant is a `ck_string`, or a `ck_address` of kind `abk_constant`
     // that names one.  Tested on the IL, before the argument is read (the reader refuses an address of a literal with another tag).
@@ -31842,6 +32384,12 @@ private:
         }
         return c->kind == ck_address && c->variant.address.kind == abk_constant &&
                c->variant.address.variant.constant != nullptr && c->variant.address.variant.constant->kind == ck_string;
+    }
+    static std::string assigned_result_text(const std::string& local, const std::string& callee)
+    {
+        return "the pointer \"" + local + "\" is assigned the result of `" + callee +
+               "`, a pointer into its argument's string, which cerastes follows only in a declaration: declare a new pointer with that call as its initializer (`const char *q = " +
+               callee + "(..);`; M8, record 0078 item 12)";
     }
     // The root of the string argument `a` (a VIR argument as built; only `ReportAt` is peeled): positive identification of the shapes of record 0075 item 6 that Part B builds.  `pointee` is the callee
     // parameter's pointee (the character type the root must have).  The root is handed to the VIR (`StrArg`), never an index, an offset or a length: the lowering derives them from the bound argument.
@@ -31901,6 +32449,18 @@ private:
                 r.arg.kind = vir::StrRoot::HeapBlock;
                 r.arg.root = h;
                 return r;
+            }
+            // record 0078 item 12, the caller's tie: the initializer is a direct call of a function whose `ensures` holds `cerastes_string(r)` over its parameter `j`: the
+            // root is the root of the argument for `j` (the rows compare the bytes at the later call, so a wrong root can only fail a correct program)
+            if (const Expr* call {result_string_call(a)}; call != nullptr)
+            {
+                const int j {result_string_param(*call->callee)};
+                if (j >= 0 && static_cast<size_t>(j) < call->args.size())
+                {
+                    r = string_shape(call->args[static_cast<size_t>(j)], pointee, false);
+                    r.by_result = r.ok;
+                    return r;
+                }
             }
         }
         if (base->kind == Expr::Kind::LiteralAddr && base->literal != nullptr)
@@ -31993,8 +32553,13 @@ private:
             auto it {cx_.str_roots.find(v)};
             if (it == cx_.str_roots.end())
             {
-                r.why =
-                    "the pointer \"" + v->name + "\" has no declared root (it is not initialized from a named buffer)";
+                const auto assigned {cx_.str_result_assigned.find(v)};
+                const auto unbound {cx_.str_result_why.find(v)};
+                r.why = assigned != cx_.str_result_assigned.end() ? assigned_result_text(v->name, assigned->second)
+                        : unbound != cx_.str_result_why.end()
+                            ? unbound->second
+                            : "the pointer \"" + v->name +
+                                  "\" has no declared root (it is not initialized from a named buffer)";
                 return r;
             }
             r.ok = true;
@@ -32036,6 +32601,11 @@ private:
         if (a->kind == Expr::Kind::ElemAddr && base->kind == Expr::Kind::MemberAddr)
         {
             r.member = true;
+            return r;
+        }
+        if (const Expr* call {result_string_in(a)}; call != nullptr)
+        {
+            r.why = "the argument holds " + unbound_result_text(call->callee->c_name);
             return r;
         }
         r.why =
@@ -36068,7 +36638,7 @@ private:
     // Record 0076 items 1 and 9: the type of a parameter, a variable or a member as its declaration spells it (`declared`), read node by node: typedefs, the pointers
     // (each a level of `K **`; absent for a parameter written with a function type, `K p`), typedefs, the function type.  A pointer may be `const`; the pointer
     // to a function that another pointer points to is `const` only where `const_cells` says so (`K *const *`, record 0076 item 10: the type of a parameter of a
-    // function and of a local whose address is not taken; a `const` cell is S15 everywhere else); every other node or qualifier is refused.  The result is `Int` of K
+    // function and of a local whose address is not taken; a `const` cell is refused everywhere else, M8); every other node or qualifier is refused.  The result is `Int` of K
     // behind as many pointers as the declaration wrote above the pointer to the function: the VIR type carries no qualifier, so a `K *const *` is a `K **` there.
     VType fn_type_of(a_type_ptr declared, bool parameter, const a_source_position& at, bool const_cells = false)
     {
@@ -36131,7 +36701,7 @@ private:
                 if (level > 0U && (q & TQ_CONST) != 0U && !(const_cells && level == 1U))
                 {
                     why =
-                        "a pointer to a `const` function pointer (a `const` object as a cell: S15, record 0076 item 9)";
+                        "a pointer to a `const` function pointer at a place record 0078 does not accept (M8, record 0076 item 9)";
                 }
                 f = pointee;
                 if (why.empty() && f_get_type_qualifiers(f, TRUE) != 0U)
@@ -39512,7 +40082,7 @@ private:
              TQ_CONST) != 0U)
         {
             return no(
-                "a `const`-qualified array compound literal (such literals may share one object: const objects: S15, decision 0044 item 7)");
+                "a `const`-qualified array compound literal (such literals may share one object: const objects: M8, decision 0044 item 7)");
         }
         note_typedef_uses(lit->type);
         if (const std::string why {array_typedef_reason(lit->type)}; !why.empty())
@@ -39705,7 +40275,7 @@ private:
         {
             reject(
                 Diag::unsupported_expression, at,
-                "the address of a `const`-qualified compound literal (such literals may share one object: const objects: S15, decision 0044 item 7)");
+                "the address of a `const`-qualified compound literal (such literals may share one object: const objects: M8, decision 0044 item 7)");
             return nullptr;
         }
         if (skip_typerefs(r->type)->kind == tk_array)
@@ -40113,7 +40683,7 @@ private:
                 {
                     reject(
                         Diag::unsupported_expression, e->position,
-                        "an element of an array of structures whose declaration is not accepted (reported at its declaration: an element structure with an array member, an array of arrays or a typedef'd array of structures, M4.5e1e2 (continuation) Part E; an `owning` or marked member, M4.8; a `const` array, S15; decision 0064 item 1)");
+                        "an element of an array of structures whose declaration is not accepted (reported at its declaration: an element structure with an array member, an array of arrays or a typedef'd array of structures, M4.5e1e2 (continuation) Part E; an `owning` or marked member, M4.8; a `const` array this version does not build, M8; decision 0064 item 1)");
                     return nullptr;
                 }
             }
@@ -40394,7 +40964,7 @@ private:
                 {
                     reject(Diag::unsupported_expression, e->position,
                            "the address of the `const` array `" + g->c_name + "`, `&" + g->c_name +
-                               "` (S15, record 0075 item 11: `" + g->c_name + "` and `&" + g->c_name +
+                               "` (M8, record 0075 item 11: `" + g->c_name + "` and `&" + g->c_name +
                                "[i]` are accepted)");
                     return nullptr;
                 }
@@ -49067,7 +49637,7 @@ private:
                     continue;
                 }
             }
-            // record 0075 item 11 (a), Part C2: a local `const` array of integers or characters is an ordinary local array (const_array_gate); any other `const` array is S15
+            // record 0075 item 11 (a), Part C2: a local `const` array of integers or characters is an ordinary local array (const_array_gate); any other `const` array is refused (the gate says why)
             const ConstGate const_gate {array_local ? const_array_gate(v, ConstSite::Local) : ConstGate()};
             // record 0076: a local of an ordinary function that is a function pointer or leads to one (a lemma's is refused as every other pointer it cannot hold)
             const bool fn_local {!vla && !array_local && !cx_.fn->lemma && il_fn_depth(v->type) >= 0};
@@ -49644,6 +50214,10 @@ private:
         if (var->type.is_ptr() && var->type.pointee != nullptr && v != nullptr && edg_pointer_to_character(v->type) &&
             !var->is_param_copy && !var->owning && !var->ref_to_uninit && !var->compound_literal)
         {
+            if (const std::string why {unbound_local_why(*var, x)}; !why.empty())
+            {
+                cx_.str_result_why[var] = why;
+            }
             if (StrShape sh {string_shape(x, *var->type.pointee, true)}; sh.ok)
             {
                 if (sh.arg.kind == vir::StrRoot::LiteralConst)
@@ -49652,6 +50226,10 @@ private:
                         LiteralBlock; // a pointer local tied to a literal, stepped or not (item 6 (iv)): the root is the block's extent, not an offset
                 }
                 cx_.str_roots[var] = sh.arg;
+                if (sh.by_result)
+                {
+                    cx_.str_result_locals.insert(var);
+                }
                 if (sh.local != nullptr)
                 {
                     cx_.str_parent[var] =
@@ -52699,7 +53277,7 @@ private:
         else
         {
             note_local_write(
-                a.v, nullptr,
+                a.v, k == eok_assign ? a.x : nullptr,
                 false); // an assignment used as a value is no step of a walking pointer (record 0075 item 6 (iv))
             r = k == eok_assign     ? b_.assign_expr(a.v, a.x, l)
                 : is_incdec_kind(k) ? b_.inc_dec_expr(a.v, a.increment, post, l)

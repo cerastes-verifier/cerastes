@@ -6,7 +6,7 @@
 # 0053), the counterpart of scripts/ci.sh: `scripts/ci-linux.sh <profile>`, a Linux
 # profile of scripts/ci_toolchains.toml.  Asserts that the machine is the GitHub Ubuntu
 # image on x86-64 the profile names, installs the profile's compilers from Ubuntu's
-# archive (clang-N with libc++ N, gcc-M; never an upgrade of what the image has), builds
+# archive (clang-N with libc++ N, gcc-M with libstdc++ M; never an upgrade of what the image has), builds
 # everything and writes build/ci-toolchain.txt.  scripts/check.sh is a separate workflow
 # step that runs after this one.
 #
@@ -81,7 +81,7 @@ printf 'CERASTES_JOBS=%s\n' "${CERASTES_JOBS:-<unset>}"
 step "packages"
 # Ubuntu's archive as the image's apt sources name it; installs only what is missing.
 sudo apt-get update -q
-sudo apt-get install -y -q --no-install-recommends "gcc-$GCC_MAJOR" "g++-$GCC_MAJOR" \
+sudo apt-get install -y -q --no-install-recommends "gcc-$GCC_MAJOR" "g++-$GCC_MAJOR" "libstdc++-$GCC_MAJOR-dev" \
   "clang-$CLANG_MAJOR" "libc++-$CLANG_MAJOR-dev" "libc++abi-$CLANG_MAJOR-dev" shellcheck
 # One LLVM build for the compiler and the library headers, one GCC build for both drivers.
 llvm_package_version="$(pkg_version "clang-$CLANG_MAJOR")"
@@ -155,6 +155,10 @@ cerastes_cxx="$(sed -n 's/^CMAKE_CXX_COMPILER:[A-Z]*=//p' build/cmake/CMakeCache
   || want "the C++ include directories do not name libc++ $CLANG_MAJOR: $EDG_CLANG_INCL_SCRAPE"
 [[ "$EDG_CLANG_INCL_SCRAPE" != *"/c++/$GCC_MAJOR"* && "$EDG_CLANG_INCL_SCRAPE" != *"include/c++/1"[0-9]* ]] \
   || want "the C++ include directories name libstdc++: $EDG_CLANG_INCL_SCRAPE"
+# The table of the installed C++ libraries (decision 0083 item 1): libc++ first (the default), libstdc++ as clang selects it and the profile's GCC.
+[[ "$CERASTES_CXX_LIBRARIES" == "libc++ "* ]] || want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libc++ first"
+[[ " $CERASTES_CXX_LIBRARIES " == *" libstdc++ "* && " $CERASTES_CXX_LIBRARIES " == *" libstdc++-$GCC_MAJOR "* ]] \
+  || want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libstdc++ and libstdc++-$GCC_MAJOR"
 
 step "toolchain report"
 {
@@ -166,6 +170,7 @@ step "toolchain report"
   printf 'clang:   %s (%s)\n' "$clang_banner" "$llvm_package_version"
   printf 'gcc:     %s %s (%s)\n' "$gxx" "$gcc_version" "$gcc_package_version"
   printf 'cxx inc: %s\n' "$EDG_CLANG_INCL_SCRAPE"
+  printf 'cxxlibs: %s\n' "$CERASTES_CXX_LIBRARIES"
   printf 'c inc:   %s\n' "$EDG_CLANG_CINCL_SCRAPE"
   printf 'java:    %s\n' "$("$CERASTES_JAVA" -version 2>&1 | sed -n 2p)"
   printf 'z3:      %s\n' "$("$Z3_EXE" --version)"

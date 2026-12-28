@@ -2999,6 +2999,16 @@ A verified file's own text may not read a macro that cerastes's front end define
 - **`/usr/local/include`** (question 633; `platform_include_options` and `user_system_directory`, `verify_config.cpp`, called by `build_edg_command`, `verify_main.cpp`): the driver gives that directory (when it is in the scraped platform list: canonical path equal to `canonical_path("/usr/local/include")`, the rule `system_directories` uses, so the two cannot disagree) to the front end as `-I<dir>` **at its place in the list**, every other scraped directory as `--sys_include=<dir>`. The front end keeps one search list in command-line order for both options (`cmd_line.c:10840-10853`), so the search order is unchanged; only the file records' flag differs. A header there that the program's own text includes is then read without the relaxations for system files (#1162, #1828 are errors again) and is verified as the program's; the check above does not fire on it. **What stays refused**: a header there reached through a system file (a platform header that includes it, vlibc's shim `#include_next`): `push_input_stack` marks every file a marked file includes (`lexical.c:8159-8162`), so it is a program file read as a system file and is reported above. `-I/usr/local/include` on the command line is the same single ordinary entry (a later duplicate of the same ordinary directory is dropped by the front end). The walk mode (`scripts/cerastes-fe.sh`) and `--cerastes_print_edg_command` keep their own forms (the latter prints `-I` for the user directory in place). Tested: `cerastes --selftest` (`platform_include_options` over a temporary tree); no repository test can hold a file in `/usr/local/include` (not writable here or in CI): the container probes `ctr633.sh` (`internal/pending/m4.6/s5/`) are the evidence.
 - **Not covered**: a file changed on disk during the run; a record the front end made for a `#line` or linemarker with no file name (it is not read here; it is refused in a verified file by `line_directive_in_verify`).
 
+### The user's directories first (decision 0011, amendment of 2026-12-28; questions 2129, 2140; the C++ library row, session 1: as built)
+
+`src/driver/two_readings.{h,cpp}` and `verify_main.cpp`; nothing in the back end but the message's text (`user_header_passed_by`, `diagnostics.def`). Only with a user `-I`.
+
+- **The third reading** runs beside the annotated and the erased one: the erased reading's command with the `-I` directories moved in front (`user_directories_first`): each once, at its first place; one that is a platform directory left out; the driver's own entry for a directory that the user names too taken out, because the front end drops a repeated directory and keeps the later place. Directories are compared by device and inode.
+- **The comparison** (`compare_user_first`) is of the whole token sequences of the two erased readings, nothing taken away; then no file may be opened by the third reading alone (name, canonical path, else the bytes). So the chain is: run = annotated ~ erased (item 4's comparison) = erased with the user's directories first = what a compiler reads.
+- **When**: after everything else has accepted the program (`check_user_directories_first`), so a program refused for another reason keeps that error alone. A third reading that fails is a refusal, one that is killed or late a tool failure.
+- **On the command line** a `-I` is refused that is a file, `=<dir>`, holds `stdarg.h` or `stdc-predef.h` without being one of the driver's directories, or has a byte that is not printable ASCII in the spelling that the front end gets (its line markers write such a byte as three digits without a backslash).
+- `--incl_suffixes=::` is on every command line: the front end's own list tries `<name>.stdh`, which no compiler does.
+
 ### Function pointers: the dispatcher, the values and the calls (record 0076, M4.7 Part A: the encoder's side, as built)
 
 `encode.cpp`, the section "function pointers"; the lowering's text is in section 3 (the VIR is `vir.h`: `FnType`, `IntType::is_fn`, `Program::add_fn_type`, `Builder::fn_value` / `fn_null`, `Function::fn_dispatch` / `fn_ext`, `Clause::fn_nonnull`, `Stmt::fn_impl`).
@@ -3369,3 +3379,23 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   assertion's own reader).
 - An element of an automatic `constexpr` array as an array bound, and a member of an element in a constant context there: today's refusals.
 - A local variable that is a pointer to a row (`const int (*p)[3] = C;`), as a mutable one: pass the row pointer to a parameter.
+
+### The string of a result (record 0078 item 12, S15 session 4 Part S: as built; `encode.cpp`, the VIR and the lowering)
+
+- **In the contract.** `cerastes_string(r)` on the result binder of an `ensures` (`is_result_binder`, under one generated cast) is `Expr::Kind::StrResult`, `cerastes_strlen(r)` is
+  `StrRest`. Both are built over a placeholder parameter (the first of the result's pointer type); `finish_result_strings` (from `finish_strings`, so it sees every clause, `requires` written
+  after `ensures` included) reads each `ensures` as a chain of `&&` (and the chain right of `r == NULL ||` that is a conjunct), looking through `ReportAt` and C's `ToBool(BoolToInt(x))`
+  (`clause_bool` keeps the Bool tree of a clause that holds a `StrResult`): the atom is placed when one parameter `s` is ordered before it (`s <= r` or `s < r`, and
+  `r <= s + cerastes_strlen(s)` or `<`, `>=`/`>` exchanged), `s` has a string atom in the `requires` and an unguarded one in the `ensures`, and it is the only one in the contract; a
+  `StrRest` behind it as an operand of a comparison or of arithmetic gets the same `s`. Everything else is refused (tag `string`, with the form to write): `owns_string` on a result, a
+  function-pointer type's contract, a missing or late ordering, two ordered parameters.
+- **The caller's tie** (`string_shape`, `declaration` only): a direct call of a function whose `ensures` holds a `StrResult` over parameter `j` has the root of the argument for `j`
+  (`result_string_call`), a literal as the block; the local is noted (`str_result_locals`) and `settle_string_params` refuses a later string argument through it when it is written
+  (a step included) or its address is taken. A local ASSIGNED such a call (`note_local_write`, a value assignment too) is refused at the later call with its reason and the way out
+  (`str_result_assigned`). Keyed on the atom, never on the ordering: a `find` without the atom and `p = (char *)malloc(..)` are unchanged.
+- **The VIR** (`vir.h`, `vir.cpp`, `check.cpp`). `StrResult` (Bool) and `StrRest` (`size_t`) take `a` = `Result`, `b` = the `Formal` of `s`, of one pointer type (`Builder::str_result`, `str_rest`); `StrRest` is
+  no `StrLen`, whose readers take `a->index` of a `Formal`. `result_string_rules` judges them again: an ordinary function (not `pure`, predicate, lemma, entry, function-pointer type); one 8-bit non-`enum`
+  character pointer type; one atom per contract, in an `ensures` chain (or the one right of `r == NULL ||`) behind both orderings for `s` and for no other string parameter; `s`'s atom in the `requires`
+  and, unguarded, in the `ensures`; `StrRest` behind the atom in that chain, an operand of a comparison or of arithmetic, of the count's type. Every other such node is an error, outside a contract too.
+- **Lowering** (`lower.cpp`). `StrResult` is `true` with no row (the two orderings are ordinary conjuncts, proved as such). `StrRest` is `ghost(s) - (offset_of(r) - offset_of(s))`, no row of its own;
+  `ghost(s)` comes from `ghost_length`, which `StrLen` shares: `sl_<s>` in the function itself, at a call the temporary bound for that argument (`env.ghost_len`).
