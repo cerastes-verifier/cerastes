@@ -28567,6 +28567,20 @@ def ro_field_fits(t: str, sort: str, bounds: "tuple[int, int] | None") -> bool:
     return sort == "Int" and t != "bool" and not t.startswith("ptr_") and (bounds is None or t not in ranges or ranges[t] == bounds)
 
 
+def ro_ghost_at_leaf(ghost: str, place: str) -> bool:
+    """Whether an element's ghost whose name carries a member path (`hv_e0_m1`: member 1 of element 0) stands at a place that ends in those members, `loc(member(.., 1), 0)` (Audit PL SF2: two leaves of one element
+    share the number, so their exchange changes no order).  A ghost without a path (an element of an array of scalars, or of an array member) says nothing of the place."""
+    want = [int(k) for k in re.findall(r"_m([0-9]+)", ghost)]
+    found: list[int] = []
+    while len(found) < len(want) and place.startswith("loc(member(") and _group_end(place, 3) == len(place) - 1:
+        end = _group_end(place, len("loc(member"))
+        if end < 0 or (m := re.fullmatch(r"(?P<x>.+), (?P<k>0|[1-9][0-9]*)", place[len("loc(member("):end])) is None:
+            break
+        found.insert(0, int(m.group("k")))
+        place = m.group("x")
+    return found == want
+
+
 def ro_tie_sides(cond: str, ghosts: tuple[str, str], body: str) -> tuple[str, str] | None:
     """(A, B) when `cond` is `(A == B)` of two places (`ro_element_place`), A the first ghost's: the place of an element's ghost (`hv_e..`) is a `loc(..)` that stands in the method's `body` too (the bounds of each
     element read are asserted there), so an address that is only spelled otherwise is none.  Never `x == loc(block_of(x), offset_of(x) + 0)`, one address twice."""
@@ -28647,6 +28661,8 @@ def ro_element_ghost_problems(src: Source, methods: list[Decl], add: Callable[[i
                 for ghost, term in zip(ghosts, terms):
                     if ghost.startswith("hv_e") and places.setdefault(ghost, term) != term:
                         bad(ln, f"this tie puts the ghost `{ghost}` at another place than an earlier tie does")
+                    if ghost.startswith("hv_e") and not ro_ghost_at_leaf(ghost, term):
+                        bad(ln, f"this tie puts the ghost `{ghost}` at a place that does not end in its members, so it holds the value of another leaf of the element")
                 if terms[0] == terms[1]:
                     alone.append((ln, terms[0], ghosts))
                 else:
@@ -28681,6 +28697,8 @@ def ro_element_ghost_problems(src: Source, methods: list[Decl], add: Callable[[i
             term = re.sub(r"_(?:pre|post)(?![\w$'])", "_@", at)
             if ghost in places:
                 return term == places[ghost]
+            if not ro_ghost_at_leaf(ghost, term):
+                return False
             fields = {t for text in written for t in re.findall(rf"(?<![\w$'.]){re.escape(at)}\.v_([\w$']+)", text)}
             return (at in body and term not in named and claimed.get(term, set()) <= {ghost} and ghost in sorts
                     and any(ro_field_fits(t, sorts[ghost], ranges.get(ghost)) for t in fields))
@@ -28708,7 +28726,13 @@ def ro_element_ghost_problems(src: Source, methods: list[Decl], add: Callable[[i
         # right texts of the suite break the order)
         if any(ghost in places for ghost in [g for _l, g, _c, _w in kept] + [g for _l, g, _p in quantified]):
             text = re.sub(r"_(?:pre|post)(?![\w$'])", "_@", body)
-            found = sorted((int(re.match(r"hv_e([0-9]+)", ghost).group(1)), text.find(term)) for ghost, term in places.items() if term in text)
+            # one position per number: the leaves of one element share it, so its position is the first of any of its leaves (Audit PL SF1)
+            first: dict[int, int] = {}
+            for ghost, term in places.items():
+                if (at := text.find(term)) >= 0:
+                    number = int(re.match(r"hv_e([0-9]+)", ghost).group(1))
+                    first[number] = min(at, first.get(number, at))
+            found = sorted(first.items())
             if any(a[1] > b[1] for a, b in zip(found, found[1:])):
                 bad(rows[0][0], "the element ghosts' numbers do not follow the order in which their places stand in the body: two ghosts have each other's places, so a keep row or a quantified tie speaks of another cell")
 

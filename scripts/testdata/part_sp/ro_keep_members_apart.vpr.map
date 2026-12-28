@@ -1,0 +1,132 @@
+32	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+32	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+33	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+33	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+34	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+34	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+35	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+35	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+36	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+36	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+37	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+37	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+38	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+38	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+39	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+39	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+40	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+40	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+41	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+41	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+42	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+42	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+43	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+43	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+44	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+44	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+45	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+45	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+46	not.wellformed	internal	t.c	3	23	internal check: well-formedness of the trusted contract of program_start for `T`
+46	postcondition.violated	internal	t.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `T`
+51	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+52	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+53	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+54	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+55	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+56	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+57	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+58	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+59	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+60	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+61	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+62	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+63	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+64	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+65	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+66	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+67	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+68	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+69	not.wellformed	internal	t.c	5	5	internal check: well-formedness of the contract of `between`
+70	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+70	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+71	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+71	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+72	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+72	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+73	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+73	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+74	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+74	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+75	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+75	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+76	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+76	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+77	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+77	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+78	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+78	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+79	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+79	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+80	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+80	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+81	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+81	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+82	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+82	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+83	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between`
+83	postcondition.violated	internal	t.c	4	12	internal check: Silicon's own check of the postcondition of `between`
+84	not.wellformed	internal	t.c	6	5	internal check: well-formedness of the contract of `between`
+84	postcondition.violated	internal	t.c	6	5	internal check: Silicon's own check of the postcondition of `between`
+95	assert.failed	out-of-bounds	t.c	7	19	reads `T[j]`, whose index may be outside `T`
+96	assert.failed	permission	t.c	7	19	reads `T[j].x` without owning it: the object it points to may have ended
+97	assert.failed	uninitialized	t.c	7	19	`T[j].x` may be read here before it is given a value
+98	assert.failed	out-of-bounds	t.c	7	28	reads `T[j]`, whose index may be outside `T`
+99	assert.failed	permission	t.c	7	28	reads `T[j].y` without owning it: the object it points to may have ended
+100	assert.failed	uninitialized	t.c	7	28	`T[j].y` may be read here before it is given a value
+101	assert.failed	out-of-bounds	t.c	7	37	reads `T[i]`, whose index may be outside `T`
+102	assert.failed	permission	t.c	7	37	reads `T[i].y` without owning it: the object it points to may have ended
+103	assert.failed	uninitialized	t.c	7	37	`T[i].y` may be read here before it is given a value
+105	assert.failed[insufficient.permission]	permission	t.c	7	3	`between` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+106	assert.failed[insufficient.permission]	permission	t.c	7	3	`between` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+107	assert.failed[insufficient.permission]	permission	t.c	7	3	`between` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+108	assert.failed[insufficient.permission]	permission	t.c	7	3	`between` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+109	assert.failed	permission	t.c	7	3	`between` does not give back the share of the read-only array `T` it holds (record 0075 item 9)
+110	assert.failed	postcondition	t.c	7	3	the postcondition of `between` may not hold	t.c:6:this is the postcondition
+112	assert.failed	missing-return	t.c	7	41	control may reach the end of `between` without returning a value
+118	not.wellformed	internal	t.c	8	5	internal check: well-formedness of the contract of `main`
+118	postcondition.violated	internal	t.c	8	5	internal check: Silicon's own check of the postcondition of `main`
+123	call.precondition	internal	t.c	8	5	internal check: Silicon's own check of the call of program_start
+125	assert.failed[insufficient.permission]	permission	t.c	8	32	the call of `between` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+126	assert.failed[insufficient.permission]	permission	t.c	8	32	the call of `between` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+127	assert.failed[insufficient.permission]	permission	t.c	8	32	the call of `between` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+128	assert.failed[insufficient.permission]	permission	t.c	8	32	the call of `between` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+129	assert.failed	permission	t.c	8	32	the call of `between` needs the share of the read-only array `T` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+130	assert.failed	precondition	t.c	8	32	the precondition of `between` may not hold	t.c:5:this is the requirement of `between`
+131	call.precondition	internal	t.c	8	32	internal check: Silicon's own check of the precondition of `between`
+132	assert.failed	overflow	t.c	8	42	signed `int` subtraction may overflow
+135	assert.failed	missing-return	t.c	8	47	control may reach the end of `main` without returning a value
+141	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+142	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+143	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+144	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+145	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+146	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+147	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+148	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+149	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+150	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+151	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+152	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+153	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+154	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+155	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+156	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+157	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+158	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+159	not.wellformed	internal	t.c	4	12	internal check: well-formedness of the contract of `between (well-formedness)`
+162	assert.failed	out-of-bounds	t.c	5	65	the contract of `between` reads `T[i].x`, whose index may be outside `T`
+163	assert.failed	out-of-bounds	t.c	5	85	the contract of `between` reads `T[j].x`, whose index may be outside `T`
+164	assert.failed	out-of-bounds	t.c	6	29	the contract of `between` reads `T[i].x`, whose index may be outside `T`
+165	assert.failed	out-of-bounds	t.c	6	49	the contract of `between` reads `T[j].x`, whose index may be outside `T`
+166	assert.failed	out-of-bounds	t.c	6	65	the contract of `between` reads `T[i].y`, whose index may be outside `T`
+167	assert.failed	out-of-bounds	t.c	6	80	the contract of `between` reads `T[j].y`, whose index may be outside `T`

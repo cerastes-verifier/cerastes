@@ -49443,7 +49443,7 @@ class KeepRowOwnerTests(unittest.TestCase):
     F3: a framed read of a `const` cell that is a whole argument of a call beside a range atom is read."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
-    NAMES = ("ro_keep_range", "ro_keep_owned", "ro_keep_struct", "ro_keep_two", "ro_keep_hvq", "ro_keep_pure", "ro_other_arg", "ro_other_args", "ro_other_member", "ro_keep_matrix", "ro_keep_member_array")
+    NAMES = ("ro_keep_range", "ro_keep_owned", "ro_keep_struct", "ro_keep_two", "ro_keep_hvq", "ro_keep_pure", "ro_other_arg", "ro_other_args", "ro_other_member", "ro_keep_matrix", "ro_keep_member_array", "ro_keep_members_apart", "ro_keep_leaves")
     CELL = "speaks of another cell than the one the ghost"
     SHARE = "needs a share of"
     BLOCK = "a block that no write leaves unchanged"
@@ -49553,6 +49553,31 @@ class KeepRowOwnerTests(unittest.TestCase):
                 self.assertNotEqual(swapped, text)
                 probs = lv.lint_vpr(swapped, mp, "t.vpr", "t.vpr.map")
                 self.assertTrue(any("do not follow the order" in x for x in probs), [x[:300] for x in probs[:5]])
+
+    def ghosts_exchanged(self, name, first, second):
+        '''`name` with the ghosts `first` and `second` exchanged in every `requires` row, as in a consistent wrong lowering, linted.'''
+        text, mp = self.pair(name)
+        swapped = "\n".join(re.sub(rf"(?<![\w$'])({first}|{second})(?=_(?:pre|post)(?![\w$']))", lambda m: second if m.group(1) == first else first, x) if x.startswith("  requires ") else x for x in text.split("\n"))
+        self.assertNotEqual(swapped, text)
+        return lv.lint_vpr(swapped, mp, "t.vpr", "t.vpr.map")
+
+    def test_the_leaves_of_one_element_share_one_position_in_the_order(self):
+        # Audit PL SF1: `T[i].x`, then `T[j].x`, then `T[i].y` is the lowering's order of leaves and no exchange; one position per leaf refused this right text.  An exchange of two elements' ghosts is still refused
+        self.assertEqual(lv.lint_vpr(*self.pair("ro_keep_members_apart"), "t.vpr", "t.vpr.map"), [])
+        probs = self.ghosts_exchanged("ro_keep_members_apart", "hv_e0_m0", "hv_e1_m0")
+        self.assertTrue(any("do not follow the order" in x for x in probs), [x[:300] for x in probs[:5]])
+
+    def test_two_leaves_of_one_element_do_not_exchange_their_places(self):
+        # Audit PL SF2: the leaves of one element share the number, so no order changes; the member path of a ghost is the trailing member path of its place (Silicon then verifies a division by zero)
+        for name, first, second in (("ro_keep_leaves", "hv_e0_m0", "hv_e0_m1"), ("ro_keep_members_apart", "hv_e0_m0", "hv_e0_m1")):
+            with self.subTest(name):
+                probs = self.ghosts_exchanged(name, first, second)
+                self.assertTrue(any("does not end in its members" in x for x in probs), [x[:300] for x in probs[:5]])
+        self.assertTrue(lv.ro_ghost_at_leaf("hv_e1_m0", "loc(member(loc(member(loc(GB_K__0(), 0), 1), 0), 0), 0)"))
+        self.assertTrue(lv.ro_ghost_at_leaf("hv_e0", "loc(member(loc(GB_K__0(), 0), 2), 1)"))
+        for place in ("loc(member(loc(GB_T__0(), 0), 0), 0)", "loc(GB_T__0(), 0)", "loc(block_of(loc(member(loc(GB_T__0(), 0), 1), 0)), 0)"):
+            with self.subTest(place):
+                self.assertFalse(lv.ro_ghost_at_leaf("hv_e0_m1", place))
 
     def test_a_quantified_ghost_is_tied_to_its_own_element(self):
         text = self.pair("ro_keep_hvq")[0]

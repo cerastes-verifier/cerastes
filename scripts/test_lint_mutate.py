@@ -3464,6 +3464,18 @@ class RoArrClassTests(unittest.TestCase):
                 count += 1
         self.assertGreaterEqual(count, 3)
 
+    def test_two_leaves_of_one_element_exchanged_are_refused_by_their_members(self):
+        # Audit PL SF2: no order changes, the leaves share the number; the ghost's member path says which leaf it holds
+        import lint_viper as lv
+
+        for name in ("ro_keep_leaves", "ro_keep_members_apart"):
+            text, mp = self.load(f"../part_sp/{name}")
+            muts = [m for m in lm.generate(text.split("\n"), frozenset({"ro-arr-ghost-exchange"}), "contracts", mp) if "`hv_e0_m0` and `hv_e0_m1`" in m.desc]
+            self.assertEqual(len(muts), 1, name)
+            mt, mm = lm.apply(text.split("\n"), mp, muts[0])
+            probs = lv.lint_vpr(mt, mm, "t.vpr", "t.vpr.map")
+            self.assertTrue(any("does not end in its members" in x for x in probs), (name, [x[:300] for x in probs[:5]]))
+
     def test_every_change_to_a_copys_flags_row_is_refused(self):
         import lint_viper as lv
 
