@@ -1,0 +1,136 @@
+31	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn`
+32	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn`
+33	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn`
+34	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn`
+35	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn`
+36	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn`
+37	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn`
+38	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn`
+39	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn`
+40	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn`
+41	postcondition.violated	postcondition	pure_global_quantified.c	18	11	`firstnn` may return a value that its postcondition does not allow	pure_global_quantified.c:16:this is the postcondition
+41	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn`
+49	not.wellformed	internal	pure_global_quantified.c	21	5	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+49	postcondition.violated	internal	pure_global_quantified.c	21	5	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+50	not.wellformed	internal	pure_global_quantified.c	21	5	internal check: well-formedness of the trusted contract of program_start for `g`
+50	postcondition.violated	internal	pure_global_quantified.c	21	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+51	not.wellformed	internal	pure_global_quantified.c	21	5	internal check: well-formedness of the trusted contract of program_start for `g`
+51	postcondition.violated	internal	pure_global_quantified.c	21	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+52	not.wellformed	internal	pure_global_quantified.c	21	5	internal check: well-formedness of the trusted contract of program_start for `g`
+52	postcondition.violated	internal	pure_global_quantified.c	21	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+53	not.wellformed	internal	pure_global_quantified.c	21	5	internal check: well-formedness of the trusted contract of program_start for `g`
+53	postcondition.violated	internal	pure_global_quantified.c	21	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+54	not.wellformed	internal	pure_global_quantified.c	21	5	internal check: well-formedness of the trusted contract of program_start for `g`
+54	postcondition.violated	internal	pure_global_quantified.c	21	5	internal check: Silicon's own check of the trusted contract of program_start for `g`
+59	not.wellformed	internal	pure_global_quantified.c	23	5	internal check: well-formedness of the contract of `head`
+60	not.wellformed	internal	pure_global_quantified.c	23	5	internal check: well-formedness of the contract of `head`
+61	not.wellformed	internal	pure_global_quantified.c	24	5	internal check: well-formedness of the contract of `head`
+62	not.wellformed	internal	pure_global_quantified.c	24	5	internal check: well-formedness of the contract of `head`
+63	not.wellformed	internal	pure_global_quantified.c	24	5	internal check: well-formedness of the contract of `head`
+64	not.wellformed	internal	pure_global_quantified.c	24	5	internal check: well-formedness of the contract of `head`
+65	not.wellformed	internal	pure_global_quantified.c	24	5	internal check: well-formedness of the contract of `head`
+66	not.wellformed	internal	pure_global_quantified.c	24	5	internal check: well-formedness of the contract of `head`
+67	not.wellformed	internal	pure_global_quantified.c	23	5	internal check: well-formedness of the contract of `head`
+67	postcondition.violated	internal	pure_global_quantified.c	23	5	internal check: Silicon's own check of the postcondition of `head`
+68	not.wellformed	internal	pure_global_quantified.c	25	5	internal check: well-formedness of the contract of `head`
+68	postcondition.violated	internal	pure_global_quantified.c	25	5	internal check: Silicon's own check of the postcondition of `head`
+69	not.wellformed	internal	pure_global_quantified.c	25	5	internal check: well-formedness of the contract of `head`
+69	postcondition.violated	internal	pure_global_quantified.c	25	5	internal check: Silicon's own check of the postcondition of `head`
+70	not.wellformed	internal	pure_global_quantified.c	25	5	internal check: well-formedness of the contract of `head`
+70	postcondition.violated	internal	pure_global_quantified.c	25	5	internal check: Silicon's own check of the postcondition of `head`
+71	not.wellformed	internal	pure_global_quantified.c	25	5	internal check: well-formedness of the contract of `head`
+71	postcondition.violated	internal	pure_global_quantified.c	25	5	internal check: Silicon's own check of the postcondition of `head`
+72	not.wellformed	internal	pure_global_quantified.c	25	5	internal check: well-formedness of the contract of `head`
+72	postcondition.violated	internal	pure_global_quantified.c	25	5	internal check: Silicon's own check of the postcondition of `head`
+73	not.wellformed	internal	pure_global_quantified.c	25	5	internal check: well-formedness of the contract of `head`
+73	postcondition.violated	internal	pure_global_quantified.c	25	5	internal check: Silicon's own check of the postcondition of `head`
+74	not.wellformed	internal	pure_global_quantified.c	25	5	internal check: well-formedness of the contract of `head`
+74	postcondition.violated	internal	pure_global_quantified.c	25	5	internal check: Silicon's own check of the postcondition of `head`
+79	assert.failed	out-of-bounds	pure_global_quantified.c	27	11	reads `g[0]`, whose index may be outside `g`
+80	assert.failed	permission	pure_global_quantified.c	27	11	reads `g[0]` without owning it: `head` needs `reads(g)` or `owns(g)` in its contract
+81	assert.failed	uninitialized	pure_global_quantified.c	27	11	`g[0]` may be read here before it is given a value
+83	assert.failed[insufficient.permission]	permission	pure_global_quantified.c	27	3	returns without the permission to read `g` it borrowed	pure_global_quantified.c:25:this is the postcondition
+84	assert.failed[insufficient.permission]	permission	pure_global_quantified.c	27	3	returns without the permission to read `g` it borrowed	pure_global_quantified.c:25:this is the postcondition
+85	assert.failed	permission	pure_global_quantified.c	27	3	returns without the permission to read `g` it borrowed	pure_global_quantified.c:25:this is the postcondition
+86	assert.failed	permission	pure_global_quantified.c	27	3	returns without the permission to read `g` it borrowed	pure_global_quantified.c:25:this is the postcondition
+87	assert.failed	permission	pure_global_quantified.c	27	3	returns without the permission to read `g` it borrowed	pure_global_quantified.c:25:this is the postcondition
+88	assert.failed	postcondition	pure_global_quantified.c	27	3	the postcondition of `head` may not hold	pure_global_quantified.c:25:this is the postcondition
+90	assert.failed	missing-return	pure_global_quantified.c	28	1	control may reach the end of `head` without returning a value
+96	not.wellformed	internal	pure_global_quantified.c	30	6	internal check: well-formedness of the contract of `checked`
+97	not.wellformed	internal	pure_global_quantified.c	30	6	internal check: well-formedness of the contract of `checked`
+98	not.wellformed	internal	pure_global_quantified.c	31	5	internal check: well-formedness of the contract of `checked`
+99	not.wellformed	internal	pure_global_quantified.c	31	5	internal check: well-formedness of the contract of `checked`
+100	not.wellformed	internal	pure_global_quantified.c	31	5	internal check: well-formedness of the contract of `checked`
+101	not.wellformed	internal	pure_global_quantified.c	31	5	internal check: well-formedness of the contract of `checked`
+102	not.wellformed	internal	pure_global_quantified.c	31	5	internal check: well-formedness of the contract of `checked`
+103	not.wellformed	internal	pure_global_quantified.c	32	5	internal check: well-formedness of the contract of `checked`
+103	postcondition.violated	internal	pure_global_quantified.c	32	5	internal check: Silicon's own check of the postcondition of `checked`
+104	not.wellformed	internal	pure_global_quantified.c	32	5	internal check: well-formedness of the contract of `checked`
+104	postcondition.violated	internal	pure_global_quantified.c	32	5	internal check: Silicon's own check of the postcondition of `checked`
+105	not.wellformed	internal	pure_global_quantified.c	32	5	internal check: well-formedness of the contract of `checked`
+105	postcondition.violated	internal	pure_global_quantified.c	32	5	internal check: Silicon's own check of the postcondition of `checked`
+106	not.wellformed	internal	pure_global_quantified.c	32	5	internal check: well-formedness of the contract of `checked`
+106	postcondition.violated	internal	pure_global_quantified.c	32	5	internal check: Silicon's own check of the postcondition of `checked`
+107	not.wellformed	internal	pure_global_quantified.c	32	5	internal check: well-formedness of the contract of `checked`
+107	postcondition.violated	internal	pure_global_quantified.c	32	5	internal check: Silicon's own check of the postcondition of `checked`
+116	assert.failed	out-of-bounds	pure_global_quantified.c	34	8	writes `g[0]`, whose index may be outside `g`
+118	assert.failed	permission	pure_global_quantified.c	34	8	writes `g[0]` without owning it: `checked` needs `owns(g)` in its contract
+121	assert.failed	out-of-bounds	pure_global_quantified.c	35	8	writes `g[1]`, whose index may be outside `g`
+123	assert.failed	permission	pure_global_quantified.c	35	8	writes `g[1]` without owning it: `checked` needs `owns(g)` in its contract
+126	assert.failed	out-of-bounds	pure_global_quantified.c	36	8	writes `g[2]`, whose index may be outside `g`
+128	assert.failed	permission	pure_global_quantified.c	36	8	writes `g[2]` without owning it: `checked` needs `owns(g)` in its contract
+131	assert.failed	out-of-bounds	pure_global_quantified.c	37	8	writes `g[3]`, whose index may be outside `g`
+133	assert.failed	permission	pure_global_quantified.c	37	8	writes `g[3]` without owning it: `checked` needs `owns(g)` in its contract
+136	assert.failed	internal	pure_global_quantified.c	38	25	internal check: an argument of the application of `firstnn` is a value of its parameter's type
+137	assert.failed	internal	pure_global_quantified.c	38	25	internal check: an argument of the application of `firstnn` is a value of its parameter's type
+138	assert.failed	precondition	pure_global_quantified.c	38	25	this `check` calls `firstnn`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	pure_global_quantified.c:15:this is the `reads` of `firstnn`
+139	assert.failed	precondition	pure_global_quantified.c	38	25	this `check` calls `firstnn`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	pure_global_quantified.c:15:this is the `reads` of `firstnn`
+140	assert.failed	precondition	pure_global_quantified.c	38	25	this `check` calls `firstnn`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	pure_global_quantified.c:15:this is the `reads` of `firstnn`
+141	assert.failed	precondition	pure_global_quantified.c	38	25	this `check` calls `firstnn`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	pure_global_quantified.c:15:this is the `reads` of `firstnn`
+142	assert.failed	out-of-bounds	pure_global_quantified.c	38	25	in `firstnn(..., 4)`: reads an element of `g`, whose index may be outside the array
+143	assert.failed[insufficient.permission]	permission	pure_global_quantified.c	38	25	in `firstnn(..., 4)`: reads `g` without owning it: a callee may have kept its object
+144	assert.failed[insufficient.permission]	permission	pure_global_quantified.c	38	25	in `firstnn(..., 4)`: reads `g` without owning it: a callee may have kept its object
+145	assert.failed	uninitialized	pure_global_quantified.c	38	25	in `firstnn(..., 4)`: reads an element of `g` before it is given a value
+146	assert.failed	internal	pure_global_quantified.c	38	25	internal check: the elements an application reads are values of their type
+147	assert.failed	precondition	pure_global_quantified.c	38	25	this `check` calls `firstnn`, whose `requires` may not hold	pure_global_quantified.c:15:this is the `requires` of `firstnn`
+148	assert.failed	out-of-bounds	pure_global_quantified.c	38	25	in `nonneg`: reads `a[i]`, whose index may be outside `g`	pure_global_quantified.c:11:this is the operation in `nonneg`
+149	assert.failed[insufficient.permission]	permission	pure_global_quantified.c	38	25	in `nonneg`: reads `a[i]` without owning it: a callee may have kept its object	pure_global_quantified.c:11:this is the operation in `nonneg`
+150	assert.failed[insufficient.permission]	permission	pure_global_quantified.c	38	25	in `nonneg`: reads `a[i]` without owning it: a callee may have kept its object	pure_global_quantified.c:11:this is the operation in `nonneg`
+151	assert.failed	uninitialized	pure_global_quantified.c	38	25	in `nonneg`: `a[i]` may be read here before it is given a value	pure_global_quantified.c:11:this is the operation in `nonneg`
+152	assert.failed	precondition	pure_global_quantified.c	38	25	this `check` calls `firstnn`, whose `requires` may not hold: `forall(nonneg, a, n)`	pure_global_quantified.c:15:this is the `requires` of `firstnn`
+153	assert.failed	check	pure_global_quantified.c	38	37	this `check` may not hold
+154	assert.failed[insufficient.permission]	permission	pure_global_quantified.c	39	1	returns without owning `g`, which its contract promises	pure_global_quantified.c:32:this is the postcondition
+155	assert.failed[insufficient.permission]	permission	pure_global_quantified.c	39	1	returns without owning `g`, which its contract promises	pure_global_quantified.c:32:this is the postcondition
+156	assert.failed	permission	pure_global_quantified.c	39	1	returns without owning `g`, which its contract promises	pure_global_quantified.c:32:this is the postcondition
+157	assert.failed	permission	pure_global_quantified.c	39	1	returns without owning `g`, which its contract promises	pure_global_quantified.c:32:this is the postcondition
+158	assert.failed	permission	pure_global_quantified.c	39	1	returns without owning `g`, which its contract promises	pure_global_quantified.c:32:this is the postcondition
+169	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+170	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+171	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+172	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+173	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+174	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+175	not.wellformed	internal	pure_global_quantified.c	14	19	internal check: well-formedness of the contract of `firstnn (well-formedness)`
+178	assert.failed	permission	pure_global_quantified.c	15	78	in `nonneg`: the contract of `firstnn` reads `a[i]` without owning it	pure_global_quantified.c:11:this is the operation in `nonneg`
+179	assert.failed	permission	pure_global_quantified.c	18	11	in `firstnn`: reads `a[0]`, which its `requires` does not own
+191	not.wellformed	internal	pure_global_quantified.c	23	5	internal check: well-formedness of the contract of `head (well-formedness)`
+192	not.wellformed	internal	pure_global_quantified.c	23	5	internal check: well-formedness of the contract of `head (well-formedness)`
+193	not.wellformed	internal	pure_global_quantified.c	23	5	internal check: well-formedness of the contract of `head (well-formedness)`
+194	not.wellformed	internal	pure_global_quantified.c	23	5	internal check: well-formedness of the contract of `head (well-formedness)`
+195	not.wellformed	internal	pure_global_quantified.c	23	5	internal check: well-formedness of the contract of `head (well-formedness)`
+196	not.wellformed	internal	pure_global_quantified.c	23	5	internal check: well-formedness of the contract of `head (well-formedness)`
+197	not.wellformed	internal	pure_global_quantified.c	23	5	internal check: well-formedness of the contract of `head (well-formedness)`
+198	not.wellformed	internal	pure_global_quantified.c	23	5	internal check: well-formedness of the contract of `head (well-formedness)`
+201	assert.failed	permission	pure_global_quantified.c	24	59	in `nonneg`: the contract of `head` reads `a[i]` without owning it	pure_global_quantified.c:11:this is the operation in `nonneg`
+202	assert.failed	permission	pure_global_quantified.c	25	58	in `nonneg`: the contract of `head` reads `a[i]` without owning it	pure_global_quantified.c:11:this is the operation in `nonneg`
+203	assert.failed	permission	pure_global_quantified.c	25	58	the contract of `head` calls `firstnn`, which reads `g[0..4)`, without owning it	pure_global_quantified.c:15:this is the `reads` of `firstnn`
+204	assert.failed	internal	pure_global_quantified.c	25	58	internal check: an argument of the application of `firstnn` is a value of its parameter's type
+205	assert.failed	internal	pure_global_quantified.c	25	58	internal check: an argument of the application of `firstnn` is a value of its parameter's type
+206	assert.failed	precondition	pure_global_quantified.c	25	58	the contract of `head` calls `firstnn`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	pure_global_quantified.c:15:this is the `reads` of `firstnn`
+207	assert.failed	precondition	pure_global_quantified.c	25	58	the contract of `head` calls `firstnn`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	pure_global_quantified.c:15:this is the `reads` of `firstnn`
+208	assert.failed	precondition	pure_global_quantified.c	25	58	the contract of `head` calls `firstnn`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	pure_global_quantified.c:15:this is the `reads` of `firstnn`
+209	assert.failed	precondition	pure_global_quantified.c	25	58	the contract of `head` calls `firstnn`, whose `requires` may not hold: `g[0..4)` needs a pointer that is not null and a count that is not negative and within the object	pure_global_quantified.c:15:this is the `reads` of `firstnn`
+210	assert.failed	precondition	pure_global_quantified.c	25	58	the contract of `head` calls `firstnn`, whose `requires` may not hold	pure_global_quantified.c:15:this is the `requires` of `firstnn`
+211	assert.failed	precondition	pure_global_quantified.c	25	58	the contract of `head` calls `firstnn`, whose `requires` may not hold: `forall(nonneg, a, n)`	pure_global_quantified.c:15:this is the `requires` of `firstnn`
+216	not.wellformed	internal	pure_global_quantified.c	30	6	internal check: well-formedness of the contract of `checked (well-formedness)`
+217	not.wellformed	internal	pure_global_quantified.c	30	6	internal check: well-formedness of the contract of `checked (well-formedness)`

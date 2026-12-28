@@ -437,7 +437,9 @@ class FqClassTests(unittest.TestCase):
              "fq/leaf_loop_nested.vpr", "fq/leaf_loop_guard.vpr", "fq/leaf_loop_unheld.vpr", "fq/leaf_loop_noatom.vpr", "fq/leaf_loop_noatom_guard.vpr", "fq/leaf_loop_cell.vpr", "fq/leaf_loop_sites.vpr", "fq/leaf_check_writes.vpr", "fq/leaf_check_alias.vpr", "fq/leaf_check_heap.vpr", "fq/leaf_check_global.vpr",
              "fq/leaf_check_two_reads.vpr", "fq/leaf_loop_two_clauses.vpr", "fq/leaf_loop_two_places.vpr", "fq/leaf_loop_held_sibling.vpr", "fq/leaf_loop_two_arrays.vpr", "fq/leaf_loop_one_cell.vpr", "fq/leaf_loop_unheld_clauses.vpr",
              # Part A2: the reads under `old` in a loop invariant
-             "fq/leaf_old_keep.vpr", "fq/leaf_old_bool.vpr", "fq/leaf_old_offset.vpr", "fq/leaf_old_types.vpr", "fq/leaf_old_guard.vpr", "fq/leaf_old_only.vpr", "fq/leaf_old_two.vpr", "fq/leaf_old_mixed.vpr")
+             "fq/leaf_old_keep.vpr", "fq/leaf_old_bool.vpr", "fq/leaf_old_offset.vpr", "fq/leaf_old_types.vpr", "fq/leaf_old_guard.vpr", "fq/leaf_old_only.vpr", "fq/leaf_old_two.vpr", "fq/leaf_old_mixed.vpr",
+             # Part F3: a global array as the argument
+             "fq/block_contract.vpr", "fq/block_two.vpr", "fq/block_struct.vpr", "fq/block_formal.vpr", "fq/block_app.vpr", "fq/block_keep.vpr", "fq/block_struct_two.vpr", "fq/block_app_quantified.vpr")
 
     def read(self, name):
         path = self.DATA / name
@@ -459,15 +461,16 @@ class FqClassTests(unittest.TestCase):
             out.append((mut, problems(new, new_map) - base))
         return out
 
-    def test_the_classes_are_the_forty_two_of_record_0082(self):
+    def test_the_classes_are_the_fifty_one_of_record_0082(self):
         self.assertEqual(sorted(lm.FQ_CLASSES), sorted(["fq-read-root", "fq-read-slot", "fq-read-member-index", "fq-read-leaf", "fq-read-crossed", "fq-read-field", "fq-free-receiver",
                                                         "fq-wf-slot-root", "fq-ghost-suffix", "fq-ghost-root", "fq-trigger-root", "fq-false-guard", "fq-false-prior", "fq-true-consequent",
                                                         "fq-false-consequent", "fq-false-condition", "fq-cover-moved", "fq-leaf-read", "fq-leaf-trigger", "fq-leaf-binder-member",
                                                         "fq-leaf-field", "fq-leaf-set-dropped", "fq-leaf-set-merged", "fq-leaf-set-crossed", "fq-leaf-table", "fq-leaf-table-dropped",
                                                         "fq-leaf-ghost", "fq-leaf-tie", "fq-leaf-fact-c", "fq-leaf-fact-d",
                                                         "fq-leaf-frame-test", "fq-leaf-frame-site", "fq-leaf-frame-order", "fq-leaf-wf-witness",
-                                                        "fq-leaf-loop-test", "fq-leaf-loop-row", "fq-leaf-loop-flag", "fq-leaf-loop-bound", "fq-leaf-check-flag", "fq-leaf-check-reach", "fq-leaf-cover", "fq-leaf-old"]))
-        self.assertEqual(len(lm.FQ_CLASSES), 42)
+                                                        "fq-leaf-loop-test", "fq-leaf-loop-row", "fq-leaf-loop-flag", "fq-leaf-loop-bound", "fq-leaf-check-flag", "fq-leaf-check-reach", "fq-leaf-cover", "fq-leaf-old",
+                                                        "fq-block-read", "fq-block-trigger", "fq-block-count", "fq-block-index", "fq-block-tie", "fq-block-keep", "fq-block-frame", "fq-block-ghost", "fq-block-fact-c"]))
+        self.assertEqual(len(lm.FQ_CLASSES), 51)
         self.assertTrue(lm.FQ_CLASSES <= set(lm.CLASSES))
 
     def test_every_class_has_a_mutant_and_the_lint_refuses_every_one(self):
@@ -478,6 +481,34 @@ class FqClassTests(unittest.TestCase):
                 with self.subTest(file=name, cls=mut.cls, line=mut.line):
                     self.assertTrue(fresh, mut.desc)
         self.assertEqual(seen, set(lm.FQ_CLASSES))
+
+    def test_a_mutant_of_an_old_changes_every_copy_of_its_clause(self):
+        """A clause stands again as the prior of later lines: a mutant of one copy alone is refused by the older rule that a prior names an earlier clause, which would hide whether the rule for
+        `old` refuses it (`_fq_old_mutants`)."""
+        two = 0
+        for name in (n for n in self.FILES if "leaf_old" in n):
+            text, map_text = self.read(name)
+            lines = text.split("\n")
+            for mut in lm.generate(lines, frozenset({"fq-leaf-old"}), "contracts", map_text):
+                if not mut.edits:
+                    continue
+                first = lines[mut.line - 1]
+                cut = first.rfind("forall q")
+                end = lm._fq_close(first, cut - 1) if first[cut - 1:cut] == "(" else len(first)
+                clause = first[cut:end]
+                with self.subTest(file=name, line=mut.line, desc=mut.desc):
+                    for n, t in enumerate(lines, start=1):
+                        if clause in t:
+                            self.assertIn(n, mut.edits)
+                two += len(mut.edits) > 1
+        self.assertGreater(two, 0)
+
+    def test_a_fact_between_two_blocks_is_refused_by_the_rule_of_facts_between_two_roots(self):
+        """(the mutant declares the second block's ghost too: only the fact itself is left to refuse)"""
+        got = [fresh for name in ("fq/block_two.vpr", "fq/block_struct_two.vpr") for _mut, fresh in self.fresh(name, {"fq-block-fact-c"})]
+        self.assertEqual(len(got), 2)
+        for fresh in got:
+            self.assertTrue(any("related to no other ghost" in p for p in fresh), list(fresh))
 
     def test_the_false_of_an_unframed_read_without_a_prior_turned_into_true_is_refused(self):
         """fq/leaf_bare's framing rows have no `P ==>` before their quantifier (Audit TL2): a mutation of each is a mutant of the class and the lint refuses it."""

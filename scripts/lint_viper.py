@@ -16369,10 +16369,23 @@ def method_len_facts(src: Source, d: Decl) -> dict[str, set[int]]:
     out: dict[str, set[int]] = {}
     for kw, _ln, text in clause_texts(src, d):
         if kw in ("requires", "ensures"):
-            # the block term is balanced (a nested chain has parentheses; a guard `offset_of(p) < len(block_of(p)) ==> len(member(p, 0)) == 4` has an
-            # earlier `len(` that is no count)
-            for b, n in re.findall(r"len\(((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))+)\)==([0-9]+)", norm_viper(text)):
-                out.setdefault(b, set()).add(int(n))
+            for b, n in len_facts_in(norm_viper(text)):
+                out.setdefault(b, set()).add(n)
+    return out
+
+
+def len_facts_in(norm_text: str) -> list[tuple[str, int]]:
+    """(block term, N) for each `len(B)==N` of a normalized line.  The block term is balanced, to any depth (the member of a member of a global structure has
+    four levels); a guard `offset_of(p)<len(block_of(p))==>len(member(p,0))==4` has an earlier `len(` that is no count."""
+    out: list[tuple[str, int]] = []
+    for m in re.finditer(r"len\(", norm_text):
+        depth = 0
+        for i in range(m.end() - 1, len(norm_text)):
+            depth += {"(": 1, ")": -1}.get(norm_text[i], 0)
+            if depth == 0:
+                if (n := re.compile(r"==([0-9]+)").match(norm_text, i + 1)) is not None:
+                    out.append((norm_text[m.end():i], int(n.group(1))))
+                break
     return out
 
 
@@ -16931,6 +16944,28 @@ Q11 = "`forall` outside decision 0061 item 11"
 # ---------------------------------------------------------------------------
 HEAP_TERM_RE = re.compile(rf"loc\(\s*block_of\(\s*(?P<root>{IDENT})\s*\)\s*,\s*(?P<binder>{IDENT})\s*\)")
 GHOST_TERM_RE = re.compile(rf"(?P<root>{IDENT})\(\s*(?P<binder>{IDENT})\s*\)")
+# Record 0082 item 7: the slot of a global array `g` in a contract, `loc(GB_g__n(), q)` (the block is its own root; slots count from 0).  A block term is told from a variable root by its `)`.
+GLOBAL_SLOT_RE = re.compile(rf"loc\(\s*(?P<root>GB_[\w$']*__[0-9]+\(\))\s*,\s*(?P<binder>{IDENT})\s*\)")
+
+
+def is_block_root(root: str) -> bool:
+    """Whether a trigger term's root is a block term (`GB_g__0()`, a global array), not a variable: its slots count from 0, with no `offset_of`."""
+    return root.endswith(")")
+
+
+def global_block_names(src: "Source") -> frozenset[str]:
+    """The `GB_x__n` that `domain Block` declares (`unique function GB_x__n(): Block`): the block roots a user quantifier's ghost may be named after."""
+    return frozenset(m.group("name") for line in src.code if (m := GB_DECL_RE.match(line)))
+
+
+def slot_match(text: str) -> re.Match[str] | None:
+    """`loc(block_of(X), b)` or `loc(GB_g__n(), b)` (no more): the root (X, or `GB_g__n()`) and the binder."""
+    return HEAP_TERM_RE.fullmatch(text) or GLOBAL_SLOT_RE.fullmatch(text)
+
+
+def slot_finditer(text: str):
+    yield from HEAP_TERM_RE.finditer(text)
+    yield from GLOBAL_SLOT_RE.finditer(text)
 # a function application, `name(` or `old[label](`; a name after a `.` is a field, not a function
 APPLICATION_RE = re.compile(r"(?<![\w$'.])(?P<name>[A-Za-z_$][\w$']*)\s*(?:\[[\w$']*\]\s*)?\(")
 FIELD_ACCESS_RE = re.compile(r"\.\s*(?P<field>[A-Za-z_$][\w$']*)")
@@ -16989,6 +17024,11 @@ def parse_ghost_key(name: str, method: str, ref_formals: Container[str]) -> Ghos
     return GhostKey(root, tuple(int(k) for k in steps.group()[2:].split("_m")), m.group("state"))
 
 
+def ghost_roots(src: "Source", d: "Decl") -> frozenset[str]:
+    """The roots a ghost function of the `__wf` method `d` may be named after: its `Ref` formals and the program's global blocks (record 0082 item 7: a global array as the argument)."""
+    return _ref_formals(src, d) | global_block_names(src)
+
+
 def parse_ghost_name(name: str, method: str, ref_formals: Container[str]) -> GhostName | None:
     """The root and state of `parse_ghost_key`, or None."""
     key = parse_ghost_key(name, method, ref_formals)
@@ -17019,7 +17059,7 @@ def parse_trigger_term(term: str, binders: Container[str], ghosts: Container[str
     member steps to a leaf, the lowering's `leaf_slot`); a set of names (a `__wf` method's): an application `G(q)` of one of them.  `q` is one of `binders`.  Anything else: None (the caller refuses)."""
     if ghosts is None:
         base, path = leaf_chain(_squash(term))
-        m = HEAP_TERM_RE.fullmatch(base if path else term.strip())
+        m = slot_match(base if path else term.strip())
     else:
         path = ()
         m = GHOST_TERM_RE.fullmatch(term.strip())
@@ -17075,10 +17115,10 @@ def _receiver(text: str, dot: int) -> str | None:
 
 def _framing_slot(whole: str, wf_roots: dict[str, set[str]]) -> bool:
     """Whether `whole` (no whitespace) is `loc(block_of(X), q)` with X the root of every ghost of the binder `q` in its trigger sets: the slot of a framing row of an `f__wf` method."""
-    m = HEAP_TERM_RE.fullmatch(whole)
+    m = slot_match(whole)
     if m is None or m.group("binder") not in wf_roots:
         return False
-    tail = re.compile(rf"[0-9]__{re.escape(m.group('root'))}(?:_m[0-9]+)*_(?:pre|post)$")
+    tail = re.compile(rf"[0-9]__{re.escape(m.group('root').removesuffix('()'))}(?:_m[0-9]+)*_(?:pre|post)$")
     return all(tail.search(g) for g in wf_roots[m.group("binder")])
 
 
@@ -17119,13 +17159,29 @@ def _binder_free_receiver_ok(rc: str, actuals: bool) -> bool:
     return args[0].startswith("member(") and _group_end(args[0], len("member")) == len(args[0]) - 1
 
 
+_BLOCK_SLOT_RE = re.compile(r"loc\((?P<g>GB_[\w$']*__[0-9]+\(\)),(?P<e>.+)\)")
+
+
+def _block_receiver_ok(rc: str, line: str) -> bool:
+    """Record 0082 items 7 and 11 (2): `a[E]` through a global array `g` passed as the pointer argument reads the slot `loc(GB_g(), E)`, and the lowering prints it behind the test of that slot
+    (`block_of(slot) == GB_g()`, or `GB_g() == GB_g()` where `block_of` folds) and `0 <= offset_of(slot)`; a member of an element of a global array of structures, `loc(member(loc(GB_g(), E), m), 0)`,
+    stands as a place of its framing tests.  `line` is the clause without whitespace; a bare read with neither is refused."""
+    base, path = leaf_chain(rc)
+    m = _BLOCK_SLOT_RE.fullmatch(base)
+    if m is None or not _one_operand(m.group("e")):
+        return False
+    if path:
+        return f"{rc}==" in line
+    return f"=={m.group('g')})&&(0<=offset_of({base}))" in line
+
+
 def _leaf_receiver_ok(rc: str) -> bool:
     """Record 0082 items 1 and 11 (2): the location of `p->m` or `p[r].m` beside a read under a binder: a leaf receiver whose element slot is the variable X or `loc(block_of(X), offset_of(X) + E)`."""
     base, path = leaf_chain(rc)
     return bool(path) and (re.fullmatch(IDENT, base) is not None or _binder_free_receiver_ok(base, False))
 
 
-def address_term_problem(text: str, names: list[str], terms: frozenset[str], wf_roots: dict[str, set[str]] | None, actuals: bool, leaf_ok: bool = False) -> str | None:
+def address_term_problem(text: str, names: list[str], terms: frozenset[str], wf_roots: dict[str, set[str]] | None, actuals: bool, leaf_ok: bool = False, line: str | None = None) -> str | None:
     """Record 0082 item 11 (2), over the antecedent and the body of a user quantifier (and a marked row's reach): every application that names a bound variable is a trigger term of the quantifier
     (`terms`, no whitespace), or one that gives no address (`ADDRESS_FREE_CALLS`, the prelude's operator functions), or in an `f__wf` method the framing slot of the binder's ghost; every read of a
     field is at a trigger term (its value or its flag) or, naming no binder, at an admitted receiver.  A leaf receiver's own steps are no terms of their own; its element slot stands alone only as the
@@ -17162,7 +17218,7 @@ def address_term_problem(text: str, names: list[str], terms: frozenset[str], wf_
         if bound.search(recv):
             if rc not in terms or not m.group("field").startswith(("v_", "d_")):
                 return (f"`{rc}.{m.group('field')}` is a read under a binder that is not the trigger term of its class at the value or the flag field (record 0082 item 11)")
-        elif not _binder_free_receiver_ok(rc, actuals) and not (leaf_ok and _leaf_receiver_ok(rc)):
+        elif not _binder_free_receiver_ok(rc, actuals) and not (leaf_ok and _leaf_receiver_ok(rc)) and not _block_receiver_ok(rc, _squash(text if line is None else line)):
             return (f"the read `{rc}.{m.group('field')}` names no bound variable and its receiver is none of the admitted ones: `X`, `loc(block_of(X), offset_of(X) + E)`, and in a row "
                     "`loc(GB_g(), 0)`, `loc(member(..), k)` (record 0082 item 11)")
     return None
@@ -17550,7 +17606,9 @@ def quantifier_antecedent_problem(binders: list[tuple[str, str]], triggers: list
     parts = _split_top(body, "==>")
     a = _squash(parts[0])
     q0, x0 = re.escape(names[0]), re.escape(roots[names[0]])
-    index = rf"(?:\({q0}-offset_of\({x0}\)\)|\(\({q0}-offset_of\({x0}\)\)[-+][0-9]+\))"
+    # (a block root counts from 0: its index is the binder itself, with the class's constant)
+    index = (rf"(?:{q0}|\({q0}[-+][0-9]+\))" if is_block_root(roots[names[0]]) else
+             rf"(?:\({q0}-offset_of\({x0}\)\)|\(\({q0}-offset_of\({x0}\)\)[-+][0-9]+\))")
     lo_re, hi_re = r"(?:0|\(-[0-9]+\))", r"[0-9]+"
     found = re.search(rf"\(\({lo_re}<=({index})\)&&", a)
     if found is None:
@@ -17559,10 +17617,14 @@ def quantifier_antecedent_problem(binders: list[tuple[str, str]], triggers: list
     const = r"(?:[1-9][0-9]*|\(-[1-9][0-9]*\))"
     for j in range(len(names) - 1, 0, -1):
         xj = re.escape(roots[names[j]])
-        tie = rf"\({re.escape(names[j])}==(?:\(\(offset_of\({xj}\)\+{re.escape(ival)}\)\+{const}\)|\(offset_of\({xj}\)\+{re.escape(ival)}\))\)"
+        if is_block_root(roots[names[j]]):
+            tie = rf"\({re.escape(names[j])}==(?:\({re.escape(ival)}\+{const}\)|{re.escape(ival)})\)"
+        else:
+            tie = rf"\({re.escape(names[j])}==(?:\(\(offset_of\({xj}\)\+{re.escape(ival)}\)\+{const}\)|\(offset_of\({xj}\)\+{re.escape(ival)}\))\)"
         m = re.fullmatch(rf"\((.*)&&({tie})\)", a)
         if m is None:
-            return (f"the antecedent has no tie `({names[j]} == (offset_of({roots[names[j]]}) + {ival}))` of the binder `{names[j]}` where the lowering writes it (the last conjunct of the left-nested "
+            want = ival if is_block_root(roots[names[j]]) else f"(offset_of({roots[names[j]]}) + {ival})"
+            return (f"the antecedent has no tie `({names[j]} == {want})` of the binder `{names[j]}` where the lowering writes it (the last conjunct of the left-nested "
                     f"conjunction, after the type range and the ties of the binders before it); without it the clause ranges over slots no index names")
         a = m.group(1)
     rng = re.fullmatch(rf"\(\(({lo_re})<={re.escape(ival)}\)&&\({re.escape(ival)}<=({hi_re})\)\)", a)
@@ -17603,7 +17665,12 @@ def quantifier_tie_problem(binders: list[tuple[str, str]], triggers: list[list[s
         conj = [_squash(c) for c in _flatten_and(parts[0])]
     except ValueError:
         return "the antecedent cannot be read as a conjunction, so the index of the first binder cannot be read (record 0082 item 11)"
-    index_re = rf"\(\({re.escape(b0)}-offset_of\(({IDENT})\)\)[-+][0-9]+\)|\({re.escape(b0)}-offset_of\(({IDENT})\)\)"
+    # (a block root counts from 0, with no `offset_of`: the trigger's root in a clause, the `GB_` of the ghost's name in `f__wf`)
+    def block_class(name: str) -> bool:
+        return is_block_root(roots[name][0]) if ghosts is None else all("__GB_" in ghost_base(g) for g in roots[name])
+
+    index_re = (rf"{re.escape(b0)}|\({re.escape(b0)}[-+][0-9]+\)" if block_class(b0) else
+                rf"\(\({re.escape(b0)}-offset_of\(({IDENT})\)\)[-+][0-9]+\)|\({re.escape(b0)}-offset_of\(({IDENT})\)\)")
     iv = None
     for lo_text, hi_text in zip(conj, conj[1:]):
         lo = re.fullmatch(r"\(?(-?[0-9]+)\)?<=(.+)", lo_text)
@@ -17616,11 +17683,13 @@ def quantifier_tie_problem(binders: list[tuple[str, str]], triggers: list[list[s
     if m is None:
         return (f"the subject of the type range of `{b0}` is not an index the lowering writes, `({b0} - offset_of(X))` or `(({b0} - offset_of(X)) - c)` / `+ c`: the tie rule cannot read it "
                 "(record 0082 item 11)")
-    root = m.group(1) or m.group(2)
-    if not over(b0, root):
+    root = None if block_class(b0) else m.group(1) or m.group(2)
+    if root is not None and not over(b0, root):
         return f"the index `{iv}` is over `{root}`, which is not the root of the trigger term of `{b0}` (`{roots[b0][0]}`; record 0065 item 10)"
     outside = _squash(body).replace(iv, "")
-    if re.search(rf"(?<![\w$']){re.escape(b0)}-offset_of\(", outside) is not None:
+    if root is None and re.search(rf"(?<![\w$']){re.escape(b0)}-offset_of\(", _squash(body)) is not None:
+        return f"`{b0} - offset_of(...)` stands in a clause over a block, whose slots count from 0: the index is `{b0}` (record 0082 item 7)"
+    if root is not None and re.search(rf"(?<![\w$']){re.escape(b0)}-offset_of\(", outside) is not None:
         return (f"the index of `{b0}` is `{iv}` in the type range and `{b0} - offset_of(...)` stands in the clause in another spelling (the offset of the base and the class's constant are "
                 f"the same text in the type range, the bounds and the tie; record 0065 item 10)")
     for name in names[1:]:
@@ -17633,6 +17702,11 @@ def quantifier_tie_problem(binders: list[tuple[str, str]], triggers: list[list[s
             rhs = _strip_wrap(rhs)
         const = r"(?:-?[0-9]+|\(-?[0-9]+\))"
         ivx = re.escape(iv)
+        if block_class(name):
+            if re.fullmatch(rf"{ivx}(?:\+{const})?|\({ivx}\)\+{const}", rhs) is None:
+                return (f"the tie of `{name}` is `{name} == {rhs}`: a class over a block counts from 0, expected `{iv}` with an optional `+ c` (the first class's index as the type range spells "
+                        f"it; record 0065 item 10)")
+            continue
         tm = re.fullmatch(rf"offset_of\(({IDENT})\)\+{ivx}(?:\+{const})?", rhs) or re.fullmatch(rf"\(offset_of\(({IDENT})\)\+{ivx}\)\+{const}", rhs)
         if tm is None:
             return (f"the tie of `{name}` is `{name} == {rhs}`: expected `offset_of(X) + {iv}` with an optional `+ c` (the first class's index `{iv}` as the type range spells it; "
@@ -17928,6 +18002,7 @@ class WfContext:
     leaves: dict[str, dict[tuple[int, ...], str]] = dataclasses.field(default_factory=dict)  # the method's leaf table: type -> leaf path -> cell field suffix
     leaf_sites: list["LeafSite"] = dataclasses.field(default_factory=list)  # the atoms that may frame a leaf read, read ONLY by `leaf_framing_row_problem`
     global_types: dict[str, str] = dataclasses.field(default_factory=dict)  # global `GB_x` -> its structure type, by `program_start`'s witness
+    block_atoms: list[RangeAtom] = dataclasses.field(default_factory=list)  # the rows over the slots of a global block (record 0082 item 7), read ONLY for a ghost named after a `GB_`
 
     @property
     def names(self) -> frozenset[str]:
@@ -17940,7 +18015,7 @@ class WfContext:
 
     def suffix_of(self, key: GhostKey) -> str | None:
         """The cell field suffix of the key's leaf by the method's leaf table, or None."""
-        return self.leaves.get(self.types.get(key.root, ""), {}).get(key.path)
+        return self.leaves.get(self.types.get(key.root) or self.global_types.get(key.root, ""), {}).get(key.path)
 
 
 def _formal_names(src: Source, d: Decl) -> list[str]:
@@ -17994,6 +18069,37 @@ def method_atoms(src: Source, d: Decl) -> list[RangeAtom]:
                 if cell.group(3) is None or cell.group(3) in perm_formals or (d.kind == "function" and cell.group(3) == "wildcard"):  # an owns(*p) atom has no amount
                     out.append(RangeAtom(clause, "cell", cell.group(1), cell.group(2), cell.group(3), None,
                                          norm_viper(parts[0]) if len(parts) > 1 else None))
+    return out
+
+
+def method_block_atoms(src: Source, d: Decl) -> list[RangeAtom]:
+    """Record 0082 items 5 and 7: the rows of the clauses of method `d` over the slots of a global block, `forall k :: { loc(GB_g(), k)[leaf] } 0 <= k && k < N ==> acc(loc(GB_g(), k)[leaf].v_T[, amt])`,
+    each with its clause's guard: the root is the block's `GB_g__n`, the count N as written, the offset 0.  Any other row is none."""
+    perm_formals = {m.group("name") for f in method_formals(src, d) if (m := PERM_FORMAL_RE.match(f))}
+    out: list[RangeAtom] = []
+    for lineno in range(d.line, d.end_line + 1):
+        m = QUANT_STMT_RE.match(src.code[lineno - 1])
+        if m is None or m.group("kw") not in ("requires", "ensures"):
+            continue
+        clause = m.group("kw")
+        guard, body = split_guard(m.group("rest"))
+        head = QUANT_HEAD_RE.match(body.strip()) if body is not None else None
+        parts = _split_top(head.group("body"), "==>") if head is not None else []
+        if len(parts) != 2:
+            continue
+        k, trig = head.group("k"), norm_viper(head.group("trigger"))
+        base, path = leaf_chain(trig)
+        gm = re.fullmatch(rf"loc\((?P<g>GB_[\w$']*__[0-9]+)\(\),{re.escape(k)}\)", base)
+        try:
+            ante = [_squash(x) for x in _flatten_and(parts[0])]
+        except ValueError:
+            continue
+        if gm is None or len(ante) != 2 or ante[0] != f"0<={k}" or not ante[1].startswith(f"{k}<"):
+            continue
+        acc = _range_acc(_strip_wrap(parts[1]), k, "", trig)
+        if acc is not None and acc[0].startswith("v_") and (acc[1] is None or acc[1].strip() in perm_formals):
+            out.append(RangeAtom(clause, "range", gm.group("g"), acc[0], None if acc[1] is None else acc[1].strip(), ante[1][len(f"{k}<"):],
+                                 None if guard is None else norm_viper(guard), "0", path))
     return out
 
 
@@ -18207,7 +18313,10 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
     fields_of = lambda p: {a.field for a in ctx.atoms if a.formal == p}  # noqa: E731  (range and cell atoms: reads(*p) and owns(*p) too)
 
     def atoms_for(key: GhostKey) -> list[RangeAtom]:
-        """The atoms that hold what the ghost of `key` stands for: the formal's element atoms, or (record 0082 item 5) the atoms of its leaf at the table's cell field."""
+        """The atoms that hold what the ghost of `key` stands for: the formal's element atoms, or (record 0082 item 5) the atoms of its leaf at the table's cell field; a global block's, its rows."""
+        if key.root.startswith("GB_"):
+            t = None if not key.path else ctx.suffix_of(key)
+            return [a for a in ctx.block_atoms if a.formal == key.root and a.path == key.path and (not key.path or (t is not None and a.field == f"v_{t}"))]
         if not key.path:
             return atoms_of(key.root)
         t = ctx.suffix_of(key)
@@ -18229,6 +18338,8 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
                     or m.group(2) != m.group(4) or h1.state != "post":
                 return "the ground form of a kept `reads(*p)` place is `hvq_p_post(offset_of(p)) == hvq_p_pre(offset_of(p))` of one base and one leaf"
             p = h1.root
+            if p.startswith("GB_"):
+                return "a global array's ghost has no ground form of a kept place: its `reads(g)` rows are a range, kept by the quantified fact (record 0082 item 5 (d))"
             if m.group(2) not in (f"offset_of({p})", f"offset_of({p})+0"):
                 return f"the slot of a `reads(*{p})` place is `offset_of({p})`"
             reads = [a for a in atoms_for(h1) if a.kind == "cell" and a.clause == "requires" and a.amount is not None]
@@ -18248,7 +18359,12 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
             if not atoms_for(h):
                 return f"`{p}` has no place atom in the method's contract: a read of `{p}` under a binder needs one (a leaf's ghost needs an atom of that leaf)"
             idx = m.group(2)
-            if idx != f"offset_of({p})":
+            block = p.startswith("GB_")
+            if block:
+                # a global array's slots count from 0 (record 0082 item 7): the element read `g[e]` is slot `e`
+                if not _heap_free(idx) or "offset_of(" in idx or QUANT_FORBIDDEN_RE.search(idx) or any(w not in ctx.formals for w in re.findall(rf"(?<![\w$']){IDENT}", idx) if not w[0].isdigit()):
+                    return "the index of a global array's scalar tie is an expression over the method's formals, from 0 (no `offset_of`, no heap, permission or quantifier)"
+            elif idx != f"offset_of({p})":
                 # the slot below the pointer is `offset_of(p) - e` on purpose (record 0065 item 7: the element read `*(p - i)` is
                 # never a negated index); the rest of the branch reads `e` as before
                 if not idx.startswith((f"offset_of({p})+", f"offset_of({p})-")):
@@ -18266,6 +18382,8 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
             if steps != h.path or (h.path and tied is None):
                 return (f"the scalar ghost of a tie has the tied ghost's leaf steps in its own name (`{m.group(3)}` against the leaf path {list(h.path)}; record 0082 item 5 (b)): a tie to another "
                         "leaf's read is a wrong fact")
+            if block and (tied is None or tied.group("kind") != "e"):
+                return f"a global array's ghost is tied to an element read's scalar ghost `hv_e<n>`, not to `{m.group(3)}` (record 0082 item 5 (b))"
             if h.path and tied is not None and tied.group("kind") == "" and (number := re.search(r"__([0-9]+)$", p)) is not None and tied.group("number") != number.group(1):
                 return f"the scalar ghost `{m.group(3)}` of a formal's own place names another formal than `{p}` (record 0082 item 5 (b))"
             if hv.group("state") != st:
@@ -18332,6 +18450,19 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
         parts = _split_top(qbody, "==>")
         if len(parts) != 2 or norm_viper(_strip_wrap(parts[1])) != f"{post}({s})=={pre}({s})":
             return "`forall s :: { post(s) } { pre(s) } offset_of(p) <= s && s < offset_of(p) + n ==> post(s) == pre(s)` of one base"
+        if p.startswith("GB_"):
+            try:
+                ante = [norm_viper(x) for x in _flatten_and(parts[0])]
+            except ValueError:
+                return "the antecedent is `0 <= s && s < N`"
+            held = atoms_for(hv[0])
+            for r in held:
+                for e in held:
+                    if (r.clause, e.clause) == ("requires", "ensures") and r.amount is not None and (r.field, r.amount, r.count) == (e.field, e.amount, e.count) \
+                            and ante == [f"0<={s}", f"{s}<{r.count}"] and _guard_conjuncts(guard) == _expected_guard(r, e):
+                        return None
+            return (f"a keep-its-value fact of a global array is `0 <= s && s < N` over a `reads` atom of the `requires` with its `ensures` partner (`{p}`: same field, amount and count N, "
+                    "under exactly the two atoms' guards; record 0082 item 5 (d))")
         try:
             ante = [norm_viper(x) for x in _flatten_and(parts[0])]
         except ValueError:
@@ -18356,6 +18487,8 @@ def wf_fact_verdict(rest: str, ctx: WfContext) -> str | None:
     # (c) two parameters on one block, only between parameters whose pointees have the same cell field
     if hv[0].state == hv[1].state and hv[0].root != hv[1].root:
         x, y = hv[0].root, hv[1].root
+        if x.startswith("GB_") or y.startswith("GB_"):
+            return "a global array's ghost is related to no other ghost: two parameters on one block are the only pair (record 0082 item 5 (c))"
         if guard is None or norm_viper(guard) not in (f"block_of({x})==block_of({y})", f"block_of({y})==block_of({x})") \
                 or nb_not_equal(qbody, a, b, s):
             return "`block_of(X) == block_of(Y) ==> forall s :: { Gx(s) } { Gy(s) } Gx(s) == Gy(s)` of two parameters in one state"
@@ -18675,6 +18808,7 @@ def leaf_framing_row_problem(rest: str, ctx: WfContext, permission: bool = False
         consequent = _strip_wrap(body[-1])
         antecedent = q[2][:len(q[2]) - len(body[-1])] if len(body) > 1 else ""
         slots = {(m.group("x"), m.group("q")) for m in re.finditer(rf"loc\(\s*block_of\(\s*(?P<x>{IDENT})\s*\)\s*,\s*(?P<q>q[0-9]+)\s*\)", consequent)}
+        slots |= {(m.group("root"), m.group("binder")) for m in GLOBAL_SLOT_RE.finditer(consequent) if USER_BINDER_RE.match(m.group("binder"))}
         if not slots:
             if not (permission and span in conclusion) or _squash(consequent) == "false":
                 continue
@@ -18697,13 +18831,13 @@ def leaf_framing_row_problem(rest: str, ctx: WfContext, permission: bool = False
             return "the consequent of a leaf's framing row tests one element slot `loc(block_of(X), q)` against sites (record 0082 items 4 and 11 (5))"
         x, b = next(iter(slots))
         key = framed.get(b)
-        read_type = ctx.types.get(x)
-        if key is None or b not in binders or not key.path or key.root != x or read_type is None:
+        read_type = ctx.global_types.get(x.removesuffix("()")) if is_block_root(x) else ctx.types.get(x)
+        if key is None or b not in binders or not key.path or key.root != x.removesuffix("()") or read_type is None:
             return f"the framing row's slot `loc(block_of({x}), {b})` is not the element of the framed ghost's root at its binder (record 0082 item 11 (5))"
         suffix = ctx.suffix_of(key)
         states = {k.state for s in sets for b2, k in s if b2 == b and k.path == key.path}
         sites = [s for s in ctx.leaf_sites if s.path == key.path and suffix is not None and s.field == f"v_{suffix}"]
-        slot = f"loc(block_of({x}),{b})"
+        slot = f"loc({x},{b})" if is_block_root(x) else f"loc(block_of({x}),{b})"
         clauses = [c for c, st in (("requires", "pre"), ("ensures", "post")) if st in states]
         bad = None
         for clause in clauses:
@@ -18714,6 +18848,97 @@ def leaf_framing_row_problem(rest: str, ctx: WfContext, permission: bool = False
         if bad is not None:
             return (f"the framing row's disjunct `{bad[:120]}` for the leaf {list(key.path)} of `{x}` is not the test of the slot against a site that holds it: a `{'` or `'.join(clauses)}` atom of "
                     f"that leaf, of the structure type `{read_type}`, written as the lowering writes it (record 0082 items 4 and 11 (5): a site of another type or leaf frames nothing)")
+    return None
+
+
+def _block_site_frames(disjunct: str, atom: RangeAtom, slot: str, state: str, numbers: set[int]) -> bool:
+    """Whether the squashed disjunct is exactly the printed test of `slot` against the scalar atom `atom` (a range of a formal, at its offset; a range of a global block; a cell of a formal), under the atom's
+    guard when it has one."""
+    off = f"offset_of({slot})"
+    # (`block_of` of a slot over a global block may be printed as that block: a binder-free read's row)
+    blocks = [f"block_of({slot})"] + ([m.group("g")] if (m := _BLOCK_SLOT_RE.fullmatch(slot)) is not None else [])
+    for block in blocks:
+        if atom.formal.startswith("GB_"):
+            expected = f"(({block}=={atom.formal}())&&(0<={off}))&&({off}<{atom.count})"
+        elif atom.kind == "range":
+            lo = f"offset_of({atom.formal})" if atom.offset == "0" else f"(offset_of({atom.formal})+{atom.offset})"
+            expected = f"(({block}==block_of({atom.formal}))&&({lo}<={off}))&&({off}<({lo}+{atom.count}))"
+        else:
+            expected = f"({block}==block_of({atom.formal}))&&({off}==offset_of({atom.formal}))"
+        if atom.guard is None:
+            if disjunct == _strip_wrap(expected):
+                return True
+            continue
+        parts = _split_top(disjunct, "&&")
+        if len(parts) == 2 and _strip_wrap(parts[1]) == _strip_wrap(expected):
+            mine = _guard_key(_ghost_guard_text(parts[0], numbers))
+            theirs = _guard_key(_clause_guard_text(atom.guard, state))
+            if mine is not None and mine == theirs:
+                return True
+    return False
+
+
+def block_framing_row_problem(rest: str, ctx: WfContext) -> str | None:
+    """Record 0082 items 4 and 11 (5), Part F3: the framing row (map entry `permission`) of a quantifier over the ghost of a global array's scalar elements.  Its consequent is `false`, the binder-free
+    reads' place tests, or an `||` of exact tests of the slot `loc(GB_g(), q)` against an atom that holds cells of the ghost's field: a range of a formal, a cell of one, or a global array's rows, of the
+    clause kind of the ghost's state and under its guard.  A wider test frames a read that no atom holds, which is what this row refuses."""
+    text = rest.strip()
+    parts = _split_top(text, "==>")
+    for span in _quantifier_spans(text[len(parts[0]) + len("==>"):] if len(parts) > 1 and not FORALL_RE.match(text) else text):
+        q = parse_quantifier(span)
+        if q is None:
+            continue
+        binders = [n for n, _t in q[0]]
+        keys: dict[str, list[GhostKey]] = {}
+        for tset in q[1]:
+            for t in tset:
+                if (m := GHOST_TERM_RE.fullmatch(t.strip())) is not None and (k := ctx.hvq(m.group("root"))) is not None:
+                    keys.setdefault(m.group("binder"), []).append(k)
+        blocks = {b: ks for b, ks in keys.items() if any(k.root.startswith("GB_") and not k.path for k in ks)}
+        if not blocks:
+            continue
+        body = _split_top(q[2], "==>")
+        consequent = _strip_wrap(body[-1])
+        if _squash(consequent) == "false":
+            continue
+        slots = {(m.group("root"), m.group("binder")) for m in GLOBAL_SLOT_RE.finditer(consequent) if USER_BINDER_RE.match(m.group("binder"))}
+        if not slots:
+            # a read that names no binder (`a[r]` through the block argument): place tests, or tests of its own slot `loc(GB_g(), E)` against the atoms, as the element's are
+            every = [a for a in [*ctx.atoms, *ctx.offset_atoms, *ctx.block_atoms] if not a.path and a.kind in ("range", "cell")]
+            clauses = [c for c, st in (("requires", "pre"), ("ensures", "post")) if any(k.state == st for ks in blocks.values() for k in ks)]
+
+            def binder_free(d: str) -> bool:
+                if _place_test(d, ctx.ref_formals):
+                    return True
+                slots_of = {d[m.end():_group_end(d, m.end() - 1)] for m in re.finditer(r"(?<![\w$'])offset_of\((?=loc\(GB_)", d)}
+                numbers = _formal_numbers(ctx.formals)
+                return any(_block_site_frames(d, a, x, "pre" if c == "requires" else "post", numbers) for x in slots_of for c in clauses for a in every if a.clause == c)
+
+            if any(re.search(rf"(?<![\w$']){re.escape(n)}(?![\w$'])", consequent) for n in binders) or not all(binder_free(d) for d in _or_parts(consequent)):
+                return "the consequent of a framing row of a global array's class is `false`, tests of the element slot `loc(GB_g(), q)`, or a binder-free read's tests of its place"
+            continue
+        if len(slots) != 1:
+            return "the consequent of a framing row tests one element slot `loc(GB_g(), q)` against sites (record 0082 items 4 and 11 (5))"
+        x, b = next(iter(slots))
+        ks = blocks.get(b)
+        if ks is None or b not in binders or any(k.root != x.removesuffix("()") for k in ks):
+            return f"the framing row's slot `loc({x}, {b})` is not the element of the framed ghost's block at its binder (record 0082 item 11 (5))"
+        own = [a for a in ctx.block_atoms if a.formal == x.removesuffix("()") and not a.path]
+        if not own:
+            return f"`{x}` has no element row in the method's contract: a read of it under a binder needs one (record 0082 item 5 (a))"
+        fields = {a.field for a in own}
+        sites = [a for a in [*ctx.atoms, *ctx.offset_atoms, *ctx.block_atoms] if a.field in fields and not a.path and a.kind in ("range", "cell")]
+        slot = f"loc({x},{b})"
+        numbers = _formal_numbers(ctx.formals)
+        states = {k.state for k in ks}
+        bad = None
+        for clause in [c for c, st in (("requires", "pre"), ("ensures", "post")) if st in states]:
+            mine = [a for a in sites if a.clause == clause]
+            bad = next((d for d in _or_parts(consequent) if not any(_block_site_frames(d, a, slot, "pre" if clause == "requires" else "post", numbers) for a in mine)), None)
+            if bad is None:
+                break
+        if bad is not None:
+            return f"the framing row's disjunct `{bad[:120]}` for `{x}` is not the test of the slot against an atom that holds cells of its field (record 0082 items 4 and 11 (5))"
     return None
 
 
@@ -18885,7 +19110,7 @@ def lint_ghost_domain_use(src: Source, decls: list[Decl], domains: dict[str, Dec
             for n in range(d.line, d.end_line + 1):
                 method_of[n] = d
     inside = {n for d in domains.values() for n in range(d.line, block_close_line(src, d) + 1)}
-    formals_of = {d.name: _ref_formals(src, d) for d in decls if d.kind == "method" and d.name.endswith("__wf")}
+    formals_of = {d.name: ghost_roots(src, d) for d in decls if d.kind == "method" and d.name.endswith("__wf")}
     users: dict[str, set[str]] = {}
     domains_of: dict[str, set[str]] = {}
     for name, d in domains.items():
@@ -19050,8 +19275,46 @@ def _reads_as_markers(norm_text: str, accept: Callable[[str, str], bool], cross:
         return f"@rd({m.group(1)},{m.group(2)})" if accept(m.group(3), norm_viper(m.group(4))) and (cross or m.group(1) == m.group(3)) else m.group(0)
 
     member = rf"{IDENT}|loc\(block_of\({IDENT}\),offset_of\({IDENT}\)\+[0-9]+\)" if exprs else IDENT
-    return re.sub(rf"block_of\(loc\(block_of\(({IDENT})\),(q[0-9]+)\)\)==block_of\(({member})\)&&offset_of\(\3\)<=offset_of\(loc\(block_of\(\1\),\2\)\)"
-                  rf"&&offset_of\(loc\(block_of\(\1\),\2\)\)<offset_of\(\3\)\+([^?]+?)\?loc\(block_of\(\1\),\2\)\.v_[\w$']+:0", site, norm_text)
+    read = re.compile(rf"block_of\(loc\(block_of\(({IDENT})\),(q[0-9]+)\)\)==block_of\(({member})\)&&offset_of\(\3\)<=offset_of\(loc\(block_of\(\1\),\2\)\)"
+                      rf"&&offset_of\(loc\(block_of\(\1\),\2\)\)<offset_of\(\3\)\+([^?]+?)\?loc\(block_of\(\1\),\2\)\.v_[\w$']+:(?:0|@rd\(\1,\2\))")
+    # a read of a cell that two atoms of the site may hold is a chain `M1 ? cell : (M2 ? cell : 0)`: the innermost becomes the marker first, then the one around it
+    text = norm_text
+    while (after := read.sub(site, text)) != text:
+        text = after
+    return text
+
+
+# record 0082 item 10, a global array `g` as the argument: the slot `loc(GB_g(),q)` and, over it, the leaf receiver of a structure's element
+_BLOCK_ARG_RE = re.compile(r"loc\((?P<g>GB_[\w$']*__[0-9]+\(\)),0\)")
+
+
+def _block_reads_as_markers(norm_text: str) -> str:
+    """Each read `(test ? <slot>.v_<t> : 0)` over a slot `loc(GB_g(),q)` of a global block (or a leaf of it), a chain of exact tests of that slot against a block or a pointer's range, replaced by the
+    marker `@gb(<read>)` (the count of each block test is `block_site_bounds_problem`'s, the slot's own test `_own_block_test_problem`'s)."""
+    head = r"(?P<r>(?:loc\(member\()*loc\((?P<g>GB_[\w$']*__[0-9]+\(\)),(?P<q>q[0-9]+)\)(?:,[0-9]+\),0\))*)\.v_[\w$']+"
+    text = norm_text
+    for m in re.finditer(head, norm_text):
+        slot = f"loc({m.group('g')},{m.group('q')})"
+        x = re.escape(slot)
+        own = rf"block_of\({x}\)==GB_[\w$']*__[0-9]+\(\)&&0<=offset_of\({x}\)&&offset_of\({x}\)<[0-9]+"
+        pointer = rf"block_of\({x}\)==block_of\((?P<y>{IDENT})\)&&offset_of\((?P=y)\)<=offset_of\({x}\)&&offset_of\({x}\)<offset_of\((?P=y)\)\+[^?]+?"
+        full = re.escape(m.group(0))
+        marker = f"@gb({m.group(0)})"
+        for test in (own, pointer):
+            pattern = re.compile(rf"(?:{test})\?{full}:(?:0|{re.escape(marker)})")
+            while (after := pattern.sub(lambda _m, v=marker: v, text)) != text:
+                text = after
+    return text
+
+
+def _block_argument_clause(norm_clause: str, blocks: dict[str, str]) -> str:
+    """A callee's quantified clause at global arrays as the pointer arguments, as the lowering writes it: `block_of(p)` is `GB_g()`, `offset_of(p)` 0."""
+    text = norm_clause
+    for p, g in blocks.items():
+        # (the index first: `q0-offset_of(p)<=HI` is no lower bound of a test)
+        text = re.sub(rf"(q[0-9]+)-offset_of\({re.escape(p)}\)", r"\1", text)
+        text = text.replace(f"block_of({p})", g).replace(f"offset_of({p})<=", "0<=").replace(f"<offset_of({p})+", "<")
+    return text
 
 
 def app_guard_quantifier_problem(code: str, scope: str, pfs: dict[str, PfInfo], site_counts: dict[str, set[str]], cross: bool = False,
@@ -19080,6 +19343,10 @@ def app_guard_quantifier_problem(code: str, scope: str, pfs: dict[str, PfInfo], 
     for info, mapping in pending:
         counts = {pname: cnt for pname, cnt, _f in info.atoms}
         expected |= {norm_viper(_substitute(_reads_as_markers(norm_viper(q), lambda p, c: counts.get(p) == c), mapping)) for q in info.quantified}
+        blocks = {pname: b.group("g") for pname, arg in mapping.items() if (b := _BLOCK_ARG_RE.fullmatch(norm_viper(_strip_wrap(arg)))) is not None}
+        if blocks:
+            expected |= {_block_reads_as_markers(norm_viper(_substitute(_reads_as_markers(_block_argument_clause(norm_viper(q), blocks), lambda p, c: counts.get(p) == c), mapping)))
+                         for q in info.quantified}
     for m in re.finditer(r"(?<![\w$'])forall\s+q[0-9]+\s*:", code):
         before = code[:m.start()].rstrip()
         if not before.endswith("("):
@@ -19092,12 +19359,29 @@ def app_guard_quantifier_problem(code: str, scope: str, pfs: dict[str, PfInfo], 
                 break
         if end < 0:
             return "a quantifier of an application's guard is not closed on its line"
-        got = _reads_as_markers(norm_viper(code[m.start():end]), lambda p, c: c in allowed.get(p, set()), cross, exprs)
+        got = _block_reads_as_markers(_reads_as_markers(norm_viper(code[m.start():end]), lambda p, c: c in allowed.get(p, set()), cross, exprs))
         if got not in expected:
             return ("a quantifier of a line is the quantified clause of the `requires` of a function applied there, at that application's "
                     "arguments, its element reads over the interval of the callee at the arguments or of an atom of the site (the guard of the "
                     "application, cut 2)")
     return None
+
+
+def without_prior_clauses(rest: str, code: str, loop_clauses: frozenset[str]) -> str:
+    """`code` with each conjunct of the PRIOR of `PRIOR ==> CONCLUSION` (`rest`) that is an earlier quantifier clause of this loop written as `true`: that
+    quantifier was judged on its own `invariant` line, and the prior names it (decision 0061 item 9), whether or not an application stands beside it.  A
+    line that is no prior form, or a prior whose conjuncts cannot be read, is `code` itself."""
+    parts = _split_top(rest.strip(), "==>")
+    if len(parts) < 2 or not loop_clauses:
+        return code
+    try:
+        conjuncts = [_strip_wrap(c) for c in _flatten_and_keeping_quantifiers(parts[0])]
+    except ValueError:
+        return code
+    for c in conjuncts:
+        if FORALL_RE.match(c) and norm_viper(c) in loop_clauses:
+            code = code.replace(c, "true", 1)
+    return code
 
 
 def pf_body_quantifier_problem(src: Source, d: Decl, pfs: dict[str, PfInfo], code: str) -> str | None:
@@ -19175,12 +19459,13 @@ def classify_quantified_lines(src: Source, decls: list[Decl], permission_lines: 
             ctx = WfContext(ghost_types, frozenset(_formal_names(src, d)), method_atoms(src, base) if base is not None else [], d.name[:-len("__wf")], pfs,
                             method_offset_atoms(src, base) if base is not None else [],
                             getter_nested_wf(src, decls, next((b for b in decls if b.kind == "function" and b.name == d.name[:-len("__wf")] and PG_NAME_RE.match(b.name)), None)),
-                            _ref_formals(src, d),
+                            ghost_roots(src, d),
                             method_leaf_atoms(src, base) if leaf_ghosts and base is not None and base.kind == "method" else [],
                             dict(witness_entries(src, d)),
                             struct_leaf_table(src, d),
                             method_leaf_sites(src, base) if leaf_ghosts and base is not None and base.kind == "method" else [],
-                            witness_global_types(src, decls) if leaf_ghosts else {})
+                            witness_global_types(src, decls) if leaf_ghosts else {},
+                            method_block_atoms(src, base) if base is not None and base.kind == "method" else [])
         for lineno in range(d.line, d.end_line + 1):
             if lineno in domain_lines:
                 continue
@@ -19216,7 +19501,8 @@ def classify_quantified_lines(src: Source, decls: list[Decl], permission_lines: 
                     why = wf_fact_verdict(rest, ctx)
                 elif kind == "assert":
                     # a row's ghosts are this method's own (`parse_ghost_name`): another name is no trigger term
-                    why = wf_assert_verdict(rest, frozenset(g for g in ghosts if ctx.hvq(g) is not None)) or leaf_framing_row_problem(rest, ctx, lineno in permission_lines)
+                    why = wf_assert_verdict(rest, frozenset(g for g in ghosts if ctx.hvq(g) is not None)) or leaf_framing_row_problem(rest, ctx, lineno in permission_lines) \
+                        or (block_framing_row_problem(rest, ctx) if lineno in permission_lines else None)
                 else:
                     why = f"a `{kind}` of an `f__wf` method holds no quantifier and no ghost application (item 7's facts are `requires`, its rows `assert`)"
                 out.verdicts[lineno] = (why is None, "" if why is None else f"{Q11}: in an `f__wf` method: {why}", False)
@@ -19231,7 +19517,12 @@ def classify_quantified_lines(src: Source, decls: list[Decl], permission_lines: 
                 call_site = call_row_site_counts(src, d, lineno, decls) if kind == "assert" else {}
                 for ptr, counts in call_site.items():
                     site.setdefault(ptr, set()).update(counts)
-                why = app_guard_quantifier_problem(code, code, pfs, site, kind in ("invariant", "requires") or bool(call_site), bool(call_site))
+                rest_of_line = code
+                if kind in ("invariant", "assert"):
+                    if loop_scopes is None:
+                        loop_scopes = loop_clause_scopes(src, d)
+                    rest_of_line = without_prior_clauses(rest, code, loop_scopes.get(lineno, frozenset()))
+                why = app_guard_quantifier_problem(rest_of_line, code, pfs, site, kind in ("invariant", "requires") or bool(call_site), bool(call_site))
                 out.verdicts[lineno] = (why is None, "" if why is None else f"{Q11}: {why}", False)
             elif USER_QUANT_RE.search(code):
                 if kind not in ("requires", "ensures", "invariant", "assert"):
@@ -19242,7 +19533,65 @@ def classify_quantified_lines(src: Source, decls: list[Decl], permission_lines: 
                     out.verdicts[lineno] = contract_line_verdict(kind, rest, loop_scopes.get(lineno, frozenset()), lineno in loop_scopes)
     _literal_verdicts(src, decls, out)
     _leaf_verdicts(src, decls, out, check_lines, clause_lines)
+    _block_root_verdicts(src, decls, out, check_lines)
     return out
+
+
+def _own_block_test_problem(src: Source, d: Decl, kind: str, code: str, roots: set[str]) -> str | None:
+    """A read `(test ? loc(GB_g(), q) ... : dummy)` of a clause of kind `kind`, where the method's `kind` rows hold the global array `g`: one of its tests is the slot's own, `block_of(slot) == GB_g()`.  A chain
+    whose tests are all other blocks' reads the dummy for an element that is held (the `__wf` framing row, which is over the right block, stays quiet)."""
+    held = {a.formal for a in method_block_atoms(src, d) if a.clause == kind}
+    squashed = _squash(code)
+    for root in roots:
+        if root.removesuffix("()") not in held:
+            continue
+        g = re.escape(root)
+        for m in re.finditer(rf"\?(?P<slot>loc\((?:member\(loc\()*{g},(?P<q>q[0-9]+)\)(?:,[0-9]+\),0\))*)\.[vd]_", squashed):
+            slot = f"loc({root},{m.group('q')})"
+            if f"block_of({slot})=={root}" not in squashed:
+                return f"a read of `{slot}` is guarded by tests of no block but others: a chain of a held array's element holds `block_of({slot}) == {root}` (a read that drops its own block reads the dummy)"
+    return None
+
+
+def _block_root_verdicts(src: Source, decls: list[Decl], out: QuantifiedLines, check_lines: Container[int]) -> None:
+    """Record 0082 item 7: where a global array's slot `loc(GB_g(), q)` may be a trigger term, and over what: a declared global block, on a `requires`, an `ensures` or an `assert` (the rows of a call and
+    of a `return`) of a method.  A loop and a `check` name the array `ga_g`, a variable; a `pure` function holds no global array."""
+    declared = global_block_names(src)
+    for d in decls:
+        if d.kind not in ("method", "function"):
+            continue
+        pure = d.kind == "function" and PF_NAME_RE.match(d.name) is not None
+        groups: set[int] | None = None
+        for lineno in range(d.line, d.end_line + 1):
+            verdict = out.verdicts.get(lineno)
+            if verdict is None or not verdict[0]:
+                continue
+            code = src.code[lineno - 1]
+            roots: set[str] = set()
+            for span in _quantifier_spans(code):
+                q = parse_quantifier(span)
+                if q is not None:
+                    roots |= {t.root for t in trigger_terms(q[1], [n for n, _t in q[0]], None) or () if is_block_root(t.root)}
+            if not roots:
+                continue
+            m = QUANT_STMT_RE.match(code)
+            kind = "" if m is None else m.group("kw")
+            why = None
+            if any(r.removesuffix("()") not in declared for r in roots):
+                why = "a trigger term over a block that `domain Block` declares no `unique function GB_x(): Block` for"
+            elif pure:
+                why = "a `pure` function holds no quantifier over a global array"
+            elif kind not in ("requires", "ensures", "assert"):
+                why = f"a `{kind}` names a global array `ga_g`, a variable: its block `GB_g()` is a trigger root of a contract and of a call's or return's rows alone"
+            elif kind == "assert":
+                if groups is None:
+                    groups = set(check_group_lines(src, d, check_lines))
+                if lineno in groups:
+                    why = "a `check` names a global array `ga_g`, a variable: its block `GB_g()` is no trigger root of its rows"
+            elif kind in ("requires", "ensures"):
+                why = _own_block_test_problem(src, d, kind, code, roots)
+            if why is not None:
+                out.verdicts[lineno] = (False, f"{Q11}: {why} (record 0082 item 7)", False)
 
 
 def _leaf_verdicts(src: Source, decls: list[Decl], out: QuantifiedLines, check_lines: Container[int] = frozenset(), clause_lines: Container[int] = frozenset()) -> None:
@@ -19269,6 +19618,7 @@ def _leaf_verdicts(src: Source, decls: list[Decl], out: QuantifiedLines, check_l
             m = QUANT_STMT_RE.match(code)
             kind = "" if m is None else m.group("kw")
             witnessed = {r for r, _t in witness_entries(src, d)}
+            typed_blocks = {f"{g}()" for g in witness_global_types(src, decls)}
             for span in _quantifier_spans(code):
                 q = parse_quantifier(span)
                 if q is None:
@@ -19287,7 +19637,7 @@ def _leaf_verdicts(src: Source, decls: list[Decl], out: QuantifiedLines, check_l
                         if not path or any(re.search(rf"(?<![\w$']){re.escape(n)}(?![\w$'])", base) for n, _t in q[0]):
                             continue
                         root = re.match(rf"loc\(block_of\(({IDENT})\),", base) or re.fullmatch(rf"({IDENT})", base)
-                        if root is None or root.group(1) not in witnessed:
+                        if (root is None or root.group(1) not in witnessed) and not _typed_block_slot(base, typed_blocks):
                             unwitnessed = _squash(recv)
             if kind == "assert" and run_lines is None:
                 run_lines = _loop_run_lines(src, d)
@@ -19296,7 +19646,7 @@ def _leaf_verdicts(src: Source, decls: list[Decl], out: QuantifiedLines, check_l
                     q = parse_quantifier(span)
                     for base, path in _binder_free_members(q) if q is not None else ():
                         root = re.match(rf"loc\(block_of\(({IDENT})\),", base) or re.fullmatch(rf"({IDENT})", base)
-                        if root is None or root.group(1) not in body_root_types(src, decls, d):
+                        if (root is None or root.group(1) not in body_root_types(src, decls, d)) and not _typed_block_slot(base, typed_blocks):
                             unwitnessed = base
             if unwitnessed is None and kind in ("requires", "ensures") and leaf:
                 unread = _unread_leaf_term(src, d, lineno, kind, code)
@@ -19459,6 +19809,12 @@ def _false_covered_by(src: Source, rows: Iterable[int], rest: str, clauses: Iter
 
 def _invariant_texts(src: Source, runs: LoopRuns) -> list[str]:
     return [m.group("rest") for n in runs.invariants if (m := QUANT_STMT_RE.match(src.code[n - 1])) is not None]
+
+
+def _typed_block_slot(base: str, blocks: Container[str]) -> bool:
+    """Whether `base` is `loc(GB_g(), E)` over a global array of structures that `program_start`'s head types."""
+    m = re.match(r"loc\((?P<g>GB_[\w$']*__[0-9]+\(\)),", base)
+    return m is not None and m.group("g") in blocks
 
 
 def _binder_free_members(q) -> Iterator[tuple[str, tuple[int, ...]]]:
@@ -20096,7 +20452,9 @@ class LeafRows:
 def _unread_leaf_term(src: Source, d: Decl, lineno: int, kind: str, code: str) -> str | None:
     """A leaf trigger term of a `requires` or `ensures` line whose leaf an earlier atom row of the same clause kind holds, and which no field read of the line's quantifier names; else None.  (A read
     that nothing frames is its dummy in the clause, so a term of a leaf that no atom holds may be read by nothing.)"""
-    held = {(a.formal, a.path) for a in method_leaf_atoms(src, dataclasses.replace(d, end_line=lineno - 1)) if a.clause == kind}
+    before = dataclasses.replace(d, end_line=lineno - 1)
+    held = {(a.formal, a.path) for a in method_leaf_atoms(src, before) if a.clause == kind}
+    held |= {(f"{a.formal}()", a.path) for a in method_block_atoms(src, before) if a.clause == kind and a.path}
     for span in _quantifier_spans(code):
         q = parse_quantifier(span)
         if q is None:
@@ -20110,7 +20468,8 @@ def _unread_leaf_term(src: Source, d: Decl, lineno: int, kind: str, code: str) -
 
 def _leaf_row_is_call_or_return(src: Source, decls: list[Decl], d: Decl, lineno: int, roots: set[str]) -> bool:
     """Whether the `assert` row at `lineno` restates a callee's clause at its arguments (the next statement that is no `assert`, label or blank is a method call that passes every root) or the
-    method's own `ensures` (every root is a `Ref` formal of `d`)."""
+    method's own `ensures` (every root is a `Ref` formal of `d`).  A global array of structures is the same block in every method: it is no argument of either."""
+    roots = {r for r in roots if not (is_block_root(r) and r.removesuffix("()") in global_block_names(src))}
     if roots <= _ref_formals(src, d):
         return True
     methods = {x.name for x in decls if x.kind == "method"}
@@ -20185,7 +20544,6 @@ WEA_NAME_RE = re.compile(r"(?<![\w$'])wea_[\w$']*")
 IF_NOT_RE = re.compile(r"^\s*if\s*\(\s*!\s*\((?P<x>.+)\)\s*\)\s*\{\s*$")
 REF_LOCAL_RE = re.compile(rf"^\s*var\s+(?P<n>{IDENT})\s*:\s*Ref\s*$")
 BOOL_LOCAL_RE = re.compile(rf"^\s*var\s+(?P<n>{IDENT})\s*:\s*Bool\s*$")
-LEN_FACT_RE = re.compile(r"len\(((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))+)\)==([0-9]+)")
 
 
 def method_locals(src: Source, d: Decl, regex: re.Pattern[str]) -> set[str]:
@@ -20204,8 +20562,8 @@ def method_all_len_facts(src: Source, d: Decl) -> dict[str, set[int]]:
     aliases: list[tuple[str, str]] = []
     for n in range(d.line, d.end_line + 1):
         line = norm_viper(src.code[n - 1])
-        for b, k in LEN_FACT_RE.findall(line):
-            out.setdefault(b, set()).add(int(k))
+        for b, k in len_facts_in(line):
+            out.setdefault(b, set()).add(k)
         # the pure conjunct of a ghost pointer, `invariant G ==> E == abp_<i>`: the ghost IS the loaded pointer E, so E's member counts are its own
         am = re.match(rf"^invariant.*==>\(*(?P<e>.+)==(?P<a>abp_[\w$']*)\)*$", line)
         if am is not None:
@@ -22693,6 +23051,47 @@ def pf_framing_ok(consequent: str, x: str, name: str, prior: str) -> bool:
     return frame(consequent)
 
 
+_BLOCK_ALIAS_RE = re.compile(rf"^\s*(?P<x>{IDENT})\s*:=\s*loc\((?P<g>GB_[\w$']*__[0-9]+\(\)),\s*0\)\s*$")
+
+
+_BLOCK_LEN_RE = re.compile(r"len\((?P<g>GB_[\w$']*__[0-9]+\(\))\)==(?P<n>[0-9]+)")
+
+
+def block_site_bounds_problem(code: str, lengths: dict[str, int]) -> str | None:
+    """Record 0082 items 6 and 11 (5), Part F3: each test `..==GB_g())&&(K1<=offset_of(S)))&&(offset_of(S)<K2)` of a slot over a global array's block (`block_of(S) == GB_g()`, or `GB_h() == GB_g()` where
+    `block_of` folds) is over the whole array, `K1` 0 and `K2` its `len(..)`: a global array has no range atom of a part, and a narrowed test reads the dummy for an element that is held (a wrong
+    program then verifies)."""
+    squashed = _squash(code)
+    for g, n in lengths.items():
+        for m in re.finditer(rf"=={re.escape(g)}\)&&\((?P<k>[0-9]+)<=offset_of\(", squashed):
+            start = m.end() - 1
+            end = _group_end(squashed, start)
+            if end < 0:
+                continue
+            slot = squashed[start + 1:end]
+            upper = re.match(rf"\)\)&&\(offset_of\({re.escape(slot)}\)<", squashed[end + 1:])
+            if upper is None:
+                continue
+            if m.group("k") != "0" or re.match(rf"{n}\)", squashed[end + 1 + upper.end():]) is None:
+                return (f"a test of the slot `{slot}` against the block `{g}` is not over the whole array `0 <= offset_of(..) && offset_of(..) < {n}`: a global array has no atom of a part, and "
+                        "a narrowed test reads the dummy for an element that is held (record 0082 items 6 and 11 (5))")
+    return None
+
+
+def lint_block_site_bounds(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """`block_site_bounds_problem` over every line that holds a user quantifier or a ghost function of one."""
+    lengths: dict[str, int] = {}
+    for line in src.code:
+        for m in _BLOCK_LEN_RE.finditer(_squash(line)):
+            lengths.setdefault(m.group("g"), int(m.group("n")))
+    if not lengths:
+        return
+    for lineno, code in enumerate(src.code, start=1):
+        if USER_QUANT_RE.search(code) or "hvq_" in code:
+            if (why := block_site_bounds_problem(code, lengths)) is not None:
+                add(lineno, why)
+
+
 def lint_root_fields(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
     """Record 0082 item 11 (2), the field: the direct elements of one root have one cell field in one method (or function).  A root is the X of a trigger term `loc(block_of(X), q<j>)` of a user
     quantifier anywhere in the declaration; its direct elements are every `.v_<t>` and `.d_<t>` at `loc(block_of(X), e)` and at `X` itself (`*a` is `a[0]`), on every line of the declaration, and all
@@ -22701,7 +23100,10 @@ def lint_root_fields(src: Source, decls: list[Decl], add: Callable[[int, str], N
         if d.kind not in ("method", "function"):
             continue
         lines = range(d.line, d.end_line + 1)
-        roots = {m.group("root") for n in lines if USER_QUANT_RE.search(src.code[n - 1]) for m in HEAP_TERM_RE.finditer(src.code[n - 1]) if USER_BINDER_RE.match(m.group("binder"))}
+        # a variable bound to a global block, `ga := loc(GB_g(), 0)` (a loop or a `check` names the array so): its elements are the block's
+        aliases = {m.group("x"): m.group("g") for n in lines if (m := _BLOCK_ALIAS_RE.match(src.code[n - 1]))}
+        roots = {aliases.get(m.group("root"), m.group("root")) for n in lines if USER_QUANT_RE.search(src.code[n - 1]) for m in slot_finditer(src.code[n - 1])
+                 if USER_BINDER_RE.match(m.group("binder"))}
         if not roots:
             continue
         seen: dict[str, tuple[str, int]] = {}
@@ -22712,10 +23114,12 @@ def lint_root_fields(src: Source, decls: list[Decl], add: Callable[[int, str], N
                 if recv is None:
                     continue  # (a chain of fields: its receiver is no root)
                 rc = _squash(recv)
-                direct = re.match(rf"^loc\(block_of\((?P<x>{IDENT})\),", rc) or re.fullmatch(rf"(?P<x>{IDENT})", rc)
-                if direct is None or direct.group("x") not in roots:
+                direct = re.match(rf"^loc\(block_of\((?P<x>{IDENT})\),", rc) or re.fullmatch(rf"(?P<x>{IDENT})", rc) or re.match(r"^loc\((?P<x>GB_[\w$']*__[0-9]+\(\)),", rc)
+                if direct is None:
                     continue
-                root, typ = direct.group("x"), m.group("type")
+                root, typ = aliases.get(direct.group("x"), direct.group("x")), m.group("type")
+                if root not in roots:
+                    continue
                 first = seen.setdefault(root, (typ, lineno))
                 if first[0] != typ:
                     add(lineno, f"the elements of `{root}`, which a user quantifier reads, are read at the cell field of `{typ}` here and of `{first[0]}` on line {first[1]}: the direct elements of one "
@@ -22972,11 +23376,14 @@ def _callee_quantifier(qtext: str, info: PfInfo, args_raw: list[str], ctx: WfCon
     counts = {pname: cnt for pname, cnt, _field in info.atoms}
     failed = False
 
+    # a global array as the argument (record 0082 item 10): its ghost is the block's, and the clause's `p` slots count from 0
+    blocks = {pname: b.group("g")[:-2] for pname, arg in amap.items() if (b := _BLOCK_ARG_RE.fullmatch(norm_viper(arg))) is not None}
+
     def ghost(pointer: str) -> str:
         nonlocal failed
-        arg = amap.get(pointer, "")
+        arg = blocks.get(pointer) or amap.get(pointer, "")
         name = f"hvq_{ctx.method}__{arg}_{state}"
-        if re.fullmatch(IDENT, arg) is None or arg not in ctx.formals or name not in ctx.ghosts:
+        if (pointer not in blocks and (re.fullmatch(IDENT, arg) is None or arg not in ctx.formals)) or name not in ctx.ghosts:
             failed = True
         return name
 
@@ -22993,6 +23400,8 @@ def _callee_quantifier(qtext: str, info: PfInfo, args_raw: list[str], ctx: WfCon
     text = re.sub(rf"\{{loc\(block_of\(({IDENT})\),(q[0-9]+)\)\}}", lambda m: f"{{{ghost(m.group(1))}({m.group(2)})}}", text)
     if failed:
         return None
+    for p in blocks:
+        text = re.sub(rf"(q[0-9]+)-offset_of\({re.escape(p)}\)", r"\1", text)
     return norm_viper(_substitute(text, {pname: f"({a})" for pname, a in amap.items()}))
 
 
@@ -23822,6 +24231,9 @@ def body_root_types(src: Source, decls: list[Decl], d: Decl) -> dict[str, str]:
 def root_struct_type(src: Source, decls: list[Decl], d: Decl, lineno: int, slot: str, body: dict[str, str] | None = None) -> str | None:
     """The structure type of the elements at the location `slot` (no whitespace: a variable X or `loc(block_of(X), e)`), read on line `lineno` of method `d`: by the witness of `d` for a formal X,
     else by the witness of the callee's formal at the position of the next call where the slot (or X) is the actual argument (record 0082 item 11 (3)).  None: no positive answer."""
+    if (gb := re.fullmatch(r"loc\((?P<g>GB_[\w$']*__[0-9]+)\(\),.+\)", slot)) is not None:
+        # an element of a global array of structures (record 0082 item 7): typed on `program_start`'s head
+        return witness_global_types(src, decls).get(gb.group("g"))
     base = re.fullmatch(rf"loc\(block_of\((?P<x>{IDENT})\),.+\)", slot)
     x = base.group("x") if base is not None else (slot if re.fullmatch(IDENT, slot) else None)
     if x is None:
@@ -24002,10 +24414,12 @@ def lint_ghost_leaf_types(src: Source, decls: list[Decl], domains: dict[str, Dec
     for name, domain in domains.items():
         for lineno, fn in ghost_domain_functions(src, domain):
             for wf in wfs:
-                key = parse_ghost_key(fn, wf.name[:-len("__wf")], _ref_formals(src, wf))
+                key = parse_ghost_key(fn, wf.name[:-len("__wf")], ghost_roots(src, wf))
                 if key is None:
                     continue
                 t = dict(witness_entries(src, wf)).get(key.root)
+                if t is None and key.root in global_block_names(src):
+                    t = witness_global_types(src, decls).get(key.root)
                 if not key.path:
                     if t is not None:
                         add(lineno, f"the ghost function `{fn}` of `domain {name}` stands for the whole element of `{key.root}`, a structure `{t}`, which is read at its members alone (record 0082 item 5)")
@@ -25038,9 +25452,10 @@ LEMMA_MARKER_RE = re.compile(r"^// C/C\+\+ lemma `(?P<c>[A-Za-z_][A-Za-z0-9_]*)`
 LEMMA_MARKER_START_RE = re.compile(r"^\s*//\s*C/C\+\+ lemma")
 _LEMMA_FORMAL = r"p_[A-Za-z_][A-Za-z0-9_]*__[0-9]+: (?:Int|Ref|Seq\[Int\])"
 # the head of a lemma's method: one line, no result, every formal an integer, a pointer or a sequence (record 0074 item 16: a lemma takes nothing else and returns nothing)
-# and, after them, the ghost amounts `amt_<k>: Perm` of a contract with a permission amount (a lemma over a range of cells: the ordinary protocol of a call; `lint_ghost_amounts` reads the actuals)
+# and, after them, the ghost amounts `amt_<k>: Perm` of a contract with a permission amount (a lemma over a range of cells: the ordinary protocol of a call; `lint_ghost_amounts` reads the actuals); a lemma with no
+# parameter whose contract has one (`cerastes_reads(g)`) has the amounts alone
 _LEMMA_AMOUNT = r"amt_[0-9]+: Perm"
-LEMMA_HEAD_RE = re.compile(rf"^method (?P<n>f_(?P<c>[A-Za-z_][A-Za-z0-9_]*?)__[0-9]+)\((?P<formals>(?:{_LEMMA_FORMAL}(?:, {_LEMMA_FORMAL})*(?:, {_LEMMA_AMOUNT})*)?)\)$")
+LEMMA_HEAD_RE = re.compile(rf"^method (?P<n>f_(?P<c>[A-Za-z_][A-Za-z0-9_]*?)__[0-9]+)\((?P<formals>(?:{_LEMMA_FORMAL}(?:, {_LEMMA_FORMAL})*(?:, {_LEMMA_AMOUNT})*|{_LEMMA_AMOUNT}(?:, {_LEMMA_AMOUNT})*)?)\)$")
 EXHALE_WORD_RE = re.compile(r"(?<![\w$'])exhale(?![\w$'])")
 # record 0074 item 16 (f): a lemma holds no instance of a node predicate cerastes writes (`PL_<name>__<id>`).  The one line of a lemma's method that names one is the leak row the end of every method carries,
 # exactly as the lowering writes it in a lemma (no `ensures` instance: the exemption is `x == null`; `predicate_leak_rows`); a `requires`, `ensures`, `decreases`, `fold`, `unfold`, held row or any other line
@@ -25054,7 +25469,10 @@ LEMMA_POINTER_ARG_RE = re.compile(r"^v_[A-Za-z_][A-Za-z0-9_]*__[0-9]+$")
 # the one other target of a lemma's assignment: the method-entry snapshot `eb_<N>` of a `requires` place read through a pointer (decision 0045 item 14), and the lines that may stand in front of it at the
 # start of the body: the declarations, the parameters' copies and the other entry snapshots
 LEMMA_EB_ASSIGN_RE = re.compile(r"^\s+(?P<g>eb_[0-9]+) := (?P<rhs>\S.*)$")
-LEMMA_EB_PRELUDE_RE = re.compile(r"^\s*$|^  var [A-Za-z_][\w$']*: .+$|^  v_(?P<c>[A-Za-z_][A-Za-z0-9_]*__[0-9]+) := p_(?P=c)$|^  eb_[0-9]+ := \S.*$")
+LEMMA_EB_PRELUDE_RE = re.compile(r"^\s*$|^  var [A-Za-z_][\w$']*: .+$|^  v_(?P<c>[A-Za-z_][A-Za-z0-9_]*__[0-9]+) := p_(?P=c)$|^  eb_[0-9]+ := \S.*$"
+                                 r"|^  ga_(?P<a>[A-Za-z_][A-Za-z0-9_]*__[0-9]+) := loc\(GB_(?P=a)\(\), 0\)$")
+# the binding of a global array that the body names, `ga_g__0 := loc(GB_g__0(), 0)` (the same suffix): an address constant in a local, no memory
+LEMMA_GA_ASSIGN_RE = re.compile(r"^  ga_(?P<a>[A-Za-z_][A-Za-z0-9_]*__[0-9]+) := loc\(GB_(?P=a)\(\), 0\)$")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -25215,6 +25633,16 @@ def lemma_entry_snapshot_ok(src: Source, d: Decl, n: int) -> bool:
     return f"  var {m.group('g')}: Ref" in before and all(LEMMA_EB_PRELUDE_RE.match(c) is not None for c in before)
 
 
+def lemma_array_binding_ok(src: Source, d: Decl, n: int) -> bool:
+    """Whether line `n` of the lemma's method `d` binds a global array as an ordinary method does (record 0074 item 18 (ii): no memory is written): `ga_S := loc(GB_S(), 0)` of a declared global block, into a
+    `var ga_S: Ref` of the method, at the start of the body, behind nothing but declarations, parameters' copies, entry snapshots and other such bindings."""
+    m = LEMMA_GA_ASSIGN_RE.match(src.code[n - 1].rstrip())
+    if m is None or f"GB_{m.group('a')}" not in global_block_names(src):
+        return False
+    before = [src.code[k - 1].rstrip() for k in range(d.body_line + 1, n)]
+    return f"  var ga_{m.group('a')}: Ref" in before and all(LEMMA_EB_PRELUDE_RE.match(c) is not None for c in before)
+
+
 def lint_lemmas(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
     """Part L (record 0074 items 16 to 19): the rules of a lemma's method, each positive identification (`lemma_methods` reads the lemmas by the marker the lowering writes above them).
 
@@ -25273,9 +25701,10 @@ def lint_lemmas(src: Source, decls: list[Decl], add: Callable[[int, str], None])
             if ":=" in code:
                 am = LEMMA_ASSIGN_RE.match(code)
                 if am is None:
-                    if not lemma_entry_snapshot_ok(src, d, n):
+                    if not lemma_entry_snapshot_ok(src, d, n) and not lemma_array_binding_ok(src, d, n):
                         add(n, f"an assignment in the body of lemma `{d.name}` writes a local `v_<name>__<k>` or a temporary `t__<k>` and nothing else: a lemma writes no memory, parameter or result (record 0074 item 18 (ii)); "
-                               "the one other is, at the start of the body, the entry snapshot `eb_<N> := <a read of a pointer cell>` of a `var eb_<N>: Ref` (decision 0045 item 14)")
+                               "the others are, at the start of the body, the entry snapshot `eb_<N> := <a read of a pointer cell>` of a `var eb_<N>: Ref` (decision 0045 item 14) and the binding `ga_S := loc(GB_S(), 0)` of a "
+                               "global array")
                 else:
                     target = code.split(":=", 1)[0].strip()
                     if target.startswith("v_") and target in assigned:
@@ -33091,12 +33520,15 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
 
     if map_text is None:
         lint_quantified_rows(src, decls, None, add, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns | ro.marked_rows | freezes.rows | kept.marked)
+        lint_block_site_bounds(src, decls, add)
         problems.append(f"{name}: no position map ({map_name or name + MAP_SUFFIX})")
         return problems
     entries, map_problems = parse_map(map_text, map_name or name + MAP_SUFFIX)
     problems += map_problems
     # (the two marked rows of K2's script `fold` are pinned by `lint_kept_walks`, whose lines this rule does not read)
     lint_quantified_rows(src, decls, entries, add, map_name or name + MAP_SUFFIX, user=quantified, view_lines=view_lines, literal_rows=lits.marked_returns | ro.marked_rows | freezes.rows | kept.marked)
+    # (after the quantifier's own verdicts: a row that no rule of the shape reads is refused by its bounds, one that a rule refuses says so first)
+    lint_block_site_bounds(src, decls, add)
     lint_not_invalidating_rows(src, decls, entries, add)
     by_line: dict[int, list[MapEntry]] = {}
     for e in entries:

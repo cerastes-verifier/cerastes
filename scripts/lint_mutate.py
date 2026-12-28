@@ -471,6 +471,8 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "fq-leaf-frame-test", "fq-leaf-frame-site", "fq-leaf-frame-order", "fq-leaf-wf-witness",
            # record 0082 items 2, 4 and 11 (5) (Part F1b): the rows of a loop and of a `check` over a member of the element
            "fq-leaf-loop-test", "fq-leaf-loop-row", "fq-leaf-loop-flag", "fq-leaf-loop-bound", "fq-leaf-check-flag", "fq-leaf-check-reach", "fq-leaf-cover", "fq-leaf-old",
+           # record 0082 item 7 (Part F3): a global array as the pointer argument, its block `GB_g()` the root: another block or slot, another count, index or ghost
+           "fq-block-read", "fq-block-trigger", "fq-block-count", "fq-block-index", "fq-block-tie", "fq-block-keep", "fq-block-frame", "fq-block-ghost", "fq-block-fact-c",
            "loop-test-dropped",
            # record 0081 (M4.5e1f): the least statement; no slice below names these, `LEAST_CLASSES` takes them by their prefix
            "least-guard-dropped", "least-guard-weak", "least-bound-op", "least-witness-op", "least-witness-range", "least-witness-field", "least-inner-bound", "least-split",
@@ -4673,6 +4675,102 @@ _FQ_LEAF_GHOST = re.compile(r"(?P<stem>hvq_[\w$']+?__p_[\w$']*?__[0-9]+)(?P<step
 _FQ_LEAF_WORD = re.compile(r"(?P<type>struct_[0-9]+_[A-Za-z0-9_]+)=(?P<leaves>[0-9_]+:[\w$']+(?:,[0-9_]+:[\w$']+)*)")
 
 
+_FQ_BLOCK = re.compile(r"GB_[\w$']*__[0-9]+\(\)")
+_FQ_BLOCK_DECL = re.compile(r"^\s*unique\s+function\s+(?P<g>GB_[\w$']+)\(\)\s*:\s*Block\s*$")
+_FQ_BLOCK_TRIGGER = re.compile(r"\{ (?:loc\(member\()*loc\((?P<g>GB_[\w$']*__[0-9]+\(\)), (?P<q>q[0-9]+)\)")
+_FQ_BLOCK_GHOST = re.compile(r"hvq_[\w$']*__(?P<g>GB_[\w$']*?__[0-9]+)(?:_m[0-9]+)*_(?:pre|post)")
+
+
+def kw_of(line: str) -> str:
+    return line.split()[0] if line.split() else ""
+
+
+def _fq_block_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """Record 0082 item 7 (Part F3): a quantifier over a global array, its slot `loc(GB_g(), q)`: a read or a trigger at another block or slot, a site test over part of the array, the antecedent's
+    index spelled as a pointer's, the framing row widened, the keep fact's bounds, a ghost renamed to another block's, its tie to another state, a fact between two blocks."""
+    out: list[Mutant] = []
+    blocks = [f"{m.group('g')}()" for line in lines if (m := _FQ_BLOCK_DECL.match(line))]
+    meth = ""
+
+    def add(cls: str, n: int, desc: str, new: str) -> None:
+        if cls in classes and new != lines[n - 1]:
+            out.append(Mutant(cls, n, f"{meth}: {desc}", edits={n: new}))
+
+    for n, line in enumerate(lines, start=1):
+        if (h := _FQ_HEAD.match(line)) is not None:
+            meth = h.group("name")
+            continue
+        wf = meth.endswith("__wf")
+        stripped = line.strip()
+        if wf and stripped.startswith("requires ") and (hv := re.search(r"\) == (?P<name>hv_e[0-9]+(?:_m[0-9]+)*_(?P<state>pre|post))$", line)):
+            other = "post" if hv.group("state") == "pre" else "pre"
+            add("fq-block-tie", n, "the tie to the other state's scalar ghost", line[:hv.start("state")] + other)
+            add("fq-block-tie", n, "the tie to a formal's own place", line[:hv.start("name")] + "hv_0" + hv.group("name")[hv.group("name").index("_", 4):])
+        if wf and stripped.startswith("requires ") and (kp := re.search(r"\(\(0 <= s\) && \(s < (?P<n>[0-9]+)\)\) ==>", line)):
+            add("fq-block-keep", n, "the keep fact over one slot more", line[:kp.start("n")] + str(int(kp.group("n")) + 1) + line[kp.end("n"):])
+            add("fq-block-keep", n, "the keep fact from slot 1", line.replace("((0 <= s) &&", "((1 <= s) &&", 1))
+        q = re.search(r"forall (?P<q>q[0-9]+): Int", line)
+        if q is None:
+            continue
+        b = _fq_body_at(line)
+        if b < 0:
+            continue
+        head, body = line[:b], line[b:]
+        if (trig := _FQ_BLOCK_TRIGGER.search(head)) is not None:
+            g = trig.group("g")
+            for other in (x for x in blocks if x != g):
+                add("fq-block-trigger", n, "the trigger term over another block", line[:trig.start("g")] + other + line[trig.end("g"):])
+                break
+            add("fq-block-trigger", n, "the trigger term over a pointer's block", line[:trig.start("g") - len("loc(")] + "loc(block_of(p_zz__97)" + line[trig.end("g"):])
+            for read in re.finditer(rf"\? (?P<r>(?:loc\(member\()*loc\({re.escape(g)}, (?P<q>q[0-9]+)\)(?:, [0-9]+\), 0\))*\.[vd]_[\w$']+)", body):
+                r, name = read.group("r"), read.group("q")
+                for label, new in (("at another slot", r.replace(f"loc({g}, {name})", f"loc({g}, {name} + 1)", 1)),
+                                   ("over a pointer's block", r.replace(f"loc({g}, {name})", f"loc(block_of(p_zz__97), {name})", 1)),
+                                   *(("over another block", r.replace(g, x, 1)) for x in blocks if x != g)):
+                    add("fq-block-read", n, f"a read of the body {label}", line[:b + read.start("r")] + new + line[b + read.end("r"):])
+        if kw_of(line) in ("requires", "ensures") and (own := _FQ_BLOCK_TRIGGER.search(head)) is not None:
+            for test in re.finditer(rf"== (?P<g>{re.escape(own.group('g'))})\) && \(0 <= offset_of\(loc\({re.escape(own.group('g'))}, q[0-9]+\)\)\)", line):
+                add("fq-block-read", n, "the read's own test over another block", line[:test.start("g")] + next((x for x in blocks if x != own.group("g")), "GB_zz__97()") + line[test.end("g"):])
+        for site in re.finditer(r"== (?P<g>GB_[\w$']*__[0-9]+\(\))\) && \(0 <= offset_of\((?P<slot>loc\((?:block_of\([\w$']+\)|GB_[\w$']*__[0-9]+\(\)), q[0-9]+\))\)\)\) && \(offset_of\((?P=slot)\) < (?P<n>[0-9]+)\)", line):
+            add("fq-block-count", n, "a site test over one element fewer", line[:site.start("n")] + str(int(site.group("n")) - 1) + line[site.end("n"):])
+            low = line[site.start():site.end()].replace("(0 <= ", "(1 <= ", 1)
+            add("fq-block-count", n, "a site test from slot 1", line[:site.start()] + low + line[site.end():])
+        if (idx := re.search(rf"\(\(\(-?[0-9]+\) <= (?P<q>{q.group('q')})\) && \((?P=q) <= [0-9]+\)\)", body)) is not None and _FQ_BLOCK_TRIGGER.search(head) is not None:
+            g = _FQ_BLOCK_TRIGGER.search(head).group("g")
+            spelled = body[idx.start():idx.end()].replace(f" {idx.group('q')})", f" ({idx.group('q')} - offset_of({g})))").replace(f"({idx.group('q')} <=", f"(({idx.group('q')} - offset_of({g})) <=")
+            add("fq-block-index", n, "the range of the bound variable spelled as a pointer's index", head + body[:idx.start()] + spelled + body[idx.end():])
+        if wf and stripped.startswith("assert "):
+            test = re.search(r"\(\(\(block_of\((?P<slot>loc\((?:block_of\([\w$']+\)|GB_[\w$']*__[0-9]+\(\)), q[0-9]+\))\) == (?P<g>GB_[\w$']*__[0-9]+\(\))\) && "
+                             r"\(0 <= offset_of\((?P=slot)\)\)\) && \(offset_of\((?P=slot)\) < [0-9]+\)\)", line)
+            if test is not None and _FQ_BLOCK_GHOST.search(head) is not None:
+                add("fq-block-frame", n, "a framing test without its interval", line[:test.start()] + f"(block_of({test.group('slot')}) == {test.group('g')})" + line[test.end():])
+                add("fq-block-frame", n, "a framing test without its block", line[:test.start()] + f"(0 <= offset_of({test.group('slot')}))" + line[test.end():])
+    names = sorted({m.group() for line in lines for m in _FQ_BLOCK_GHOST.finditer(line)})
+    for name in names[:2]:
+        m = _FQ_BLOCK_GHOST.fullmatch(name)
+        others = [x[:-2] for x in blocks if x[:-2] != m.group("g")] + ["GB_zz__97"]
+        for cls_new in others[:1]:
+            new = name.replace(m.group("g"), cls_new)
+            edits = _fq_renamed(lines, name, new)
+            if "fq-block-ghost" in classes and edits and new not in names:
+                out.append(Mutant("fq-block-ghost", min(edits), f"{name}: the ghost function renamed to `{new}`", edits=edits))
+    if "fq-block-fact-c" in classes:
+        heads = [i for i, t in enumerate(lines, start=1) if t.startswith("method ") and "__wf(" in t]
+        for name in (x for x in names if x.endswith("_pre")):
+            g = _FQ_BLOCK_GHOST.fullmatch(name).group("g")
+            other = next((x[:-2] for x in blocks if x[:-2] != g), None)
+            declared_at = next((i for i, t in enumerate(lines, start=1) if t.lstrip().startswith(f"function {name}(")), None)
+            at = None if not heads else next((i for i in range(heads[0], len(lines) + 1) if lines[i - 1].lstrip().startswith("requires forall s: Int")), None)
+            if other is None or declared_at is None or at is None:
+                continue
+            twin = name.replace(g, other)
+            inserts = [] if twin in names else [(declared_at, lines[declared_at - 1].replace(name, twin), declared_at)]
+            inserts.append((at, f"  requires {g}() == {other}() ==> forall s: Int :: {{ {name}(s) }} {{ {twin}(s) }} {name}(s) == {twin}(s)", at))
+            out.append(Mutant("fq-block-fact-c", at, f"{name}: a fact between two blocks", inserts=inserts))
+            break
+    return out
+
+
 def _fq_close(text: str, start: int) -> int:
     """The index of the `)` matching the `(` at `start`, or -1."""
     depth = 0
@@ -4687,9 +4785,10 @@ def _fq_old_mutants(lines: list[str], add: "Callable") -> None:
     """Record 0082 item 9 (Part A2): the reads under `old(..)` of a member in a loop's invariant, and the framing rows they stand on: an `old` dropped or added on a value or a flag, the tests or the
     dummy of the read under it changed, one of two tests dropped, the old flag line dropped, every copy of a framing row of a run dropped."""
     meth = ""
+    head = 1
     for n, line in enumerate(lines, start=1):
         if (h := _FQ_HEAD.match(line)) is not None:
-            meth = h.group("name")
+            meth, head = h.group("name"), n
             continue
         if meth.endswith("__wf") or "forall q" not in line:
             continue
@@ -4703,6 +4802,19 @@ def _fq_old_mutants(lines: list[str], add: "Callable") -> None:
         if not stripped.startswith("invariant "):
             continue
         cut = line.rfind("forall q")
+        # a clause stands again as the prior of later lines: every copy of its quantifier in the method is changed with it, or an older rule (the prior names no earlier clause) refuses the mutant
+        quantifier_end = _fq_close(line, cut - 1) if line[cut - 1:cut] == "(" else len(line)
+        stop = next((m for m in range(n + 1, len(lines) + 1) if _FQ_HEAD.match(lines[m - 1])), len(lines) + 1)
+
+        def everywhere(changed: str, at: int = n, old_line: str = line, start: int = cut, end: int = quantifier_end) -> dict[int, str]:
+            old_text = old_line[start:end]
+            new_text = changed[start:end + len(changed) - len(old_line)]
+            edits = {at: changed}
+            for m in range(head, stop):
+                if m != at and old_text and old_text in lines[m - 1]:
+                    edits[m] = lines[m - 1].replace(old_text, new_text)
+            return edits
+
         spans: list[tuple[int, int, str]] = []  # (the `old(`, its `)`, the term read under it)
         for m in re.finditer(r"(?<![\w$'])old\(", line[cut:]):
             at = cut + m.start()
@@ -4716,10 +4828,10 @@ def _fq_old_mutants(lines: list[str], add: "Callable") -> None:
             inner = line[at + 4:close]
             outer_flag = line[:at].rstrip().endswith("==>")
             if read_old.count(term) == 1 and not (twin and outer_flag):
-                add("fq-leaf-old", n, f"{meth}: an `old` dropped from a read", {n: line[:at] + line[at + 3:]})
+                add("fq-leaf-old", n, f"{meth}: an `old` dropped from a read", everywhere(line[:at] + line[at + 3:]))
 
-            def put(new: str, what: str) -> None:
-                add("fq-leaf-old", n, f"{meth}: {what}", {n: line[:at + 4] + new + line[close:]})
+            def put(new: str, what: str, at: int = at, close: int = close) -> None:
+                add("fq-leaf-old", n, f"{meth}: {what}", everywhere(line[:at + 4] + new + line[close:]))
             if "<= offset_of(loc(" in inner:
                 put(inner.replace("<= offset_of(loc(", "< offset_of(loc(", 1), "the lower end of a test under `old` moved")
             if (base := re.search(r"== block_of\((?P<p>[\w$']+)\)\)", inner)) is not None:
@@ -4740,7 +4852,7 @@ def _fq_old_mutants(lines: list[str], add: "Callable") -> None:
                     break
         # an `old` added: a flag line of the current state read at the entry
         if (flag := re.search(r" ==> (?P<body>\(\(.* \? loc\(member\(.*\.d_[\w$']+ : false\))\)$", line)) is not None and "old(" not in line[flag.start():] and not twin:
-            add("fq-leaf-old", n, f"{meth}: an `old` put around a flag line's read", {n: line[:flag.start("body")] + "old" + line[flag.start("body"):]})
+            add("fq-leaf-old", n, f"{meth}: an `old` put around a flag line's read", everywhere(line[:flag.start("body")] + "old" + line[flag.start("body"):]))
 
 
 def _fq_step(chain: str, other: int) -> str | None:
@@ -6744,7 +6856,7 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
     if classes & DEEP_CLASSES and scope == "contracts":
         out += deep_mutants(lines, meths, classes)
     if classes & FQ_CLASSES and scope == "contracts":
-        out += fq_mutants(lines, classes) + fq_leaf_mutants(lines, classes) + fq_leaf_frame_mutants(lines, classes, map_text) + fq_leaf_row_mutants(lines, classes, map_text)
+        out += fq_mutants(lines, classes) + fq_leaf_mutants(lines, classes) + fq_leaf_frame_mutants(lines, classes, map_text) + fq_leaf_row_mutants(lines, classes, map_text) + _fq_block_mutants(lines, classes)
     if "loop-test-dropped" in classes and scope == "contracts":
         out += loop_test_mutants(lines, meths, classes)
     if "list-unit-dropped" in classes and scope == "contracts":

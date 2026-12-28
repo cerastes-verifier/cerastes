@@ -1354,6 +1354,29 @@ element:
 include::example$memory/forall_max.c[tag=source]
 ----
 
+A global array may be the argument too, in a contract, a loop invariant and a `check`. In a contract it is written by
+its name, and `cerastes_owns` or `cerastes_reads` of the array says that the function may read its elements. Here
+`share` divides by an element of a global array, which the `requires` says is positive:
+
+[source,c]
+----
+include::example$memory/forall_global.c[tag=source]
+----
+
+Without the quantified `requires` nothing says that `limit[k]` is not zero, and the division is reported
+(xref:error-messages.adoc#_division_by_zero[`division-by-zero`]):
+
+[source,c]
+----
+include::example$memory/forall_global_error.c[tag=bad]
+----
+
+A caller that has not established the fact is reported at the call
+(xref:error-messages.adoc#_precondition[`precondition`]); a contract that states it without the atom reads the array
+without permission (xref:error-messages.adoc#_permission[`permission`]). In a contract the array is passed whole: `&limit[1]`
+and `limit + 1` are rejected there, and so are a `const` array, everywhere, and a global array in the contract of a
+pure function.
+
 Under `ensures`, `cerastes_old(a[i])` in the body of `f` reads each element's value on entry, so a
 function can say which elements it leaves alone:
 
@@ -1393,9 +1416,9 @@ dimension and of owning pointers; a variable length; a range of elements
 in a loop invariant, a range or an element whose pointer is not a parameter; and in a
 `forall`, an index other than `i`, `i + c` and `i - c`, arithmetic on reads
 of two arrays or two offsets (and, in loops and checks, on the second of two reads), a pointer
-argument other than a parameter (in a contract) or a pointer variable, local array or global
-array (in a loop or a `check`), or one of those at a constant offset that is not negative
-(`p + 1`, `&a[2]`; `p - 1` and `p + k` are rejected), the shapes a loop invariant or a `check` does not accept yet
+argument other than a parameter or a global array (in a contract) or a pointer variable, local array or global
+array (in a loop or a `check`), or one of those, but for a global array in a contract, at a constant offset that is
+not negative (`p + 1`, `&a[2]`; `p - 1` and `p + k` are rejected), the shapes a loop invariant or a `check` does not accept yet
 (above), an array member under the quantifier or as its argument, and the positions
 xref:annotations.adoc#forall[forall] lists.
 
@@ -1508,8 +1531,9 @@ What `cerastes verify` does not compute by itself:
   per element (`check(sum_to(a, 1) == a[0])` before `check(sum_to(a, 2) == a[0] + a[1])`).
 * One range of the caller must hold every element a call reads: a call over elements held by two different
   ranges is reported as `permission`.
-* A pointer argument of a call, for a parameter that the callee reads through, is a parameter (in a contract) or a
-  pointer variable or a local array (in a loop invariant or a `check`), or one of those at a constant offset
+* A pointer argument of a call, for a parameter that the callee reads through, is a parameter or a global array (in a
+  contract) or a pointer variable, a local or a global array (in a loop invariant or a `check`), or one of those, but for a
+  global array in a contract, at a constant offset
   that is not negative (`sum_to(a + 1, n - 1)`, `sum_to(&p[2], m)`: the call then reads from that element on, and
   forming the argument is checked like any `p + 1`); `p - 1` and an offset that is a variable (`p + k`) are
   rejected. A function whose own contract holds a `cerastes_forall` cannot be called on a pointer at an
@@ -3983,8 +4007,8 @@ These are rejected with a diagnostic, never approximated
   than 24 values in all; part of a
   global array or of an array member in a contract (`cerastes_owns_range(table,
   n)`, `&table[2]`, `table + i`), one element of either as an atom; an array member as
-  the argument of a quantifier or a `pure` function anywhere, and a global array as
-  one in a contract; a structure value holding more than 7 array
+  the argument of a quantifier or a `pure` function anywhere, and a `const` array as
+  one; a structure value holding more than 7 array
   elements passed or returned by value; an array compound literal in pass:[C++];
 * false alarms listed for array members (<<array-members>>): a loop that writes a
   member of a structure by name (an element of an array member, or a member of the

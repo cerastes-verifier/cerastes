@@ -1,0 +1,114 @@
+30	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst`
+31	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst`
+32	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst`
+33	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst`
+34	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst`
+35	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst`
+36	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst`
+37	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst`
+38	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst`
+39	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst`
+40	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst`
+41	postcondition.violated	postcondition	callee_two_ranges.c	10	16	`posfirst` may return a value that its postcondition does not allow	callee_two_ranges.c:8:this is the postcondition
+41	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst`
+49	not.wellformed	internal	callee_two_ranges.c	13	6	internal check: well-formedness of the contract of `apps`
+50	not.wellformed	internal	callee_two_ranges.c	13	6	internal check: well-formedness of the contract of `apps`
+51	not.wellformed	internal	callee_two_ranges.c	13	6	internal check: well-formedness of the contract of `apps`
+52	not.wellformed	internal	callee_two_ranges.c	13	6	internal check: well-formedness of the contract of `apps`
+53	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+54	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+55	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+56	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+57	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+58	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+59	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+60	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+61	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+62	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+63	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+64	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+65	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+66	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+67	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+68	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+69	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+70	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+71	not.wellformed	internal	callee_two_ranges.c	14	5	internal check: well-formedness of the contract of `apps`
+72	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+72	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+73	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+73	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+74	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+74	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+75	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+75	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+76	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+76	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+77	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+77	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+78	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+78	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+79	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+79	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+80	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+80	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+81	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+81	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+82	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+82	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+83	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+83	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+84	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+84	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+85	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+85	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+86	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+86	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+87	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+87	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+88	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+88	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+89	not.wellformed	internal	callee_two_ranges.c	15	5	internal check: well-formedness of the contract of `apps`
+89	postcondition.violated	internal	callee_two_ranges.c	15	5	internal check: Silicon's own check of the postcondition of `apps`
+98	assert.failed	null-dereference	callee_two_ranges.c	17	8	dereferences `q`, which may be null
+99	assert.failed	lifetime	callee_two_ranges.c	17	8	uses `q` after the object it points to may have ended
+100	assert.failed	out-of-bounds	callee_two_ranges.c	17	8	writes `q[0]` outside the object `q` points into
+102	assert.failed	permission	callee_two_ranges.c	17	8	writes `q[0]` without owning it: the object it points to may have ended
+105	assert.failed[insufficient.permission]	permission	callee_two_ranges.c	18	1	returns without the permission to read `p[0..4)` it borrowed	callee_two_ranges.c:15:this is the postcondition
+106	assert.failed[insufficient.permission]	permission	callee_two_ranges.c	18	1	returns without the permission to read `p[0..4)` it borrowed	callee_two_ranges.c:15:this is the postcondition
+107	assert.failed	permission	callee_two_ranges.c	18	1	returns without the permission to read `p[0..4)` it borrowed	callee_two_ranges.c:15:this is the postcondition
+108	assert.failed	permission	callee_two_ranges.c	18	1	returns without the permission to read `p[0..4)` it borrowed	callee_two_ranges.c:15:this is the postcondition
+109	assert.failed	permission	callee_two_ranges.c	18	1	returns without the permission to read `p[0..4)` it borrowed	callee_two_ranges.c:15:this is the postcondition
+110	assert.failed	permission	callee_two_ranges.c	18	1	returns without the permission to read `p[0..4)` it borrowed	callee_two_ranges.c:15:this is the postcondition
+111	assert.failed[insufficient.permission]	permission	callee_two_ranges.c	18	1	returns without owning `q[0..4)`, which its contract promises	callee_two_ranges.c:15:this is the postcondition
+112	assert.failed[insufficient.permission]	permission	callee_two_ranges.c	18	1	returns without owning `q[0..4)`, which its contract promises	callee_two_ranges.c:15:this is the postcondition
+113	assert.failed	permission	callee_two_ranges.c	18	1	returns without owning `q[0..4)`, which its contract promises	callee_two_ranges.c:15:this is the postcondition
+114	assert.failed	permission	callee_two_ranges.c	18	1	returns without owning `q[0..4)`, which its contract promises	callee_two_ranges.c:15:this is the postcondition
+115	assert.failed	permission	callee_two_ranges.c	18	1	returns without owning `q[0..4)`, which its contract promises	callee_two_ranges.c:15:this is the postcondition
+116	assert.failed	permission	callee_two_ranges.c	18	1	returns without owning `q[0..4)`, which its contract promises	callee_two_ranges.c:15:this is the postcondition
+127	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst (well-formedness)`
+128	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst (well-formedness)`
+129	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst (well-formedness)`
+130	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst (well-formedness)`
+131	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst (well-formedness)`
+132	not.wellformed	internal	callee_two_ranges.c	6	19	internal check: well-formedness of the contract of `posfirst (well-formedness)`
+135	assert.failed	permission	callee_two_ranges.c	7	87	in `nonneg`: the contract of `posfirst` reads `a[i]` without owning it	callee_two_ranges.c:4:this is the operation in `nonneg`
+136	assert.failed	permission	callee_two_ranges.c	10	19	in `posfirst`: reads `a[0]`, which its `requires` does not own
+147	not.wellformed	internal	callee_two_ranges.c	13	6	internal check: well-formedness of the contract of `apps (well-formedness)`
+148	not.wellformed	internal	callee_two_ranges.c	13	6	internal check: well-formedness of the contract of `apps (well-formedness)`
+149	not.wellformed	internal	callee_two_ranges.c	13	6	internal check: well-formedness of the contract of `apps (well-formedness)`
+150	not.wellformed	internal	callee_two_ranges.c	13	6	internal check: well-formedness of the contract of `apps (well-formedness)`
+151	not.wellformed	internal	callee_two_ranges.c	13	6	internal check: well-formedness of the contract of `apps (well-formedness)`
+152	not.wellformed	internal	callee_two_ranges.c	13	6	internal check: well-formedness of the contract of `apps (well-formedness)`
+153	not.wellformed	internal	callee_two_ranges.c	13	6	internal check: well-formedness of the contract of `apps (well-formedness)`
+156	assert.failed	permission	callee_two_ranges.c	14	90	in `nonneg`: the contract of `apps` reads `a[i]` without owning it	callee_two_ranges.c:4:this is the operation in `nonneg`
+157	assert.failed	permission	callee_two_ranges.c	14	90	the contract of `apps` calls `posfirst`, which reads `p[0..4)`, without owning it	callee_two_ranges.c:7:this is the `reads` of `posfirst`
+158	assert.failed	internal	callee_two_ranges.c	14	90	internal check: an argument of the application of `posfirst` is a value of its parameter's type
+159	assert.failed	internal	callee_two_ranges.c	14	90	internal check: an argument of the application of `posfirst` is a value of its parameter's type
+160	assert.failed	precondition	callee_two_ranges.c	14	90	the contract of `apps` calls `posfirst`, whose `requires` may not hold	callee_two_ranges.c:7:this is the `requires` of `posfirst`
+161	assert.failed	precondition	callee_two_ranges.c	14	90	the contract of `apps` calls `posfirst`, whose `requires` may not hold	callee_two_ranges.c:7:this is the `requires` of `posfirst`
+162	assert.failed	precondition	callee_two_ranges.c	14	90	the contract of `apps` calls `posfirst`, whose `requires` may not hold: `p[0..4)` needs a pointer that is not null and a count that is not negative and within the object	callee_two_ranges.c:7:this is the `reads` of `posfirst`
+163	assert.failed	precondition	callee_two_ranges.c	14	90	the contract of `apps` calls `posfirst`, whose `requires` may not hold: `p[0..4)` needs a pointer that is not null and a count that is not negative and within the object	callee_two_ranges.c:7:this is the `reads` of `posfirst`
+164	assert.failed	precondition	callee_two_ranges.c	14	90	the contract of `apps` calls `posfirst`, whose `requires` may not hold: `p[0..4)` needs a pointer that is not null and a count that is not negative and within the object	callee_two_ranges.c:7:this is the `reads` of `posfirst`
+165	assert.failed	precondition	callee_two_ranges.c	14	90	the contract of `apps` calls `posfirst`, whose `requires` may not hold: `p[0..4)` needs a pointer that is not null and a count that is not negative and within the object	callee_two_ranges.c:7:this is the `reads` of `posfirst`
+166	assert.failed	precondition	callee_two_ranges.c	14	90	the contract of `apps` calls `posfirst`, whose `requires` may not hold: `forall(nonneg, a, n)`	callee_two_ranges.c:7:this is the `requires` of `posfirst`

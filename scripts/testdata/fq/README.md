@@ -46,3 +46,19 @@ Viper the lowering wrote at M4.5e3 session 3 (Part F1b, the same in loop invaria
 - leaf_old_guard.vpr, leaf_old_only.vpr, leaf_old_two.vpr, leaf_old_mixed.vpr, leaf_old_clauses.vpr: the tool's text for C programs (maps' paths cut): a guarded range atom (`p == NULL ||
   owns_range(p, n)`); a clause that reads members under `old` alone; two ranges of one structure type, so that the tests under `old` are two; a scalar `old(a[k])` beside a member; two clauses
   that each read `old` of one member.
+
+Viper the lowering wrote at abeeeb3ef8 (M4.5e3 session 4: three texts that the lint refused and the tool accepts), the tool's text (`--keep-vpr`) for C files, the map's path cut to the file's name:
+
+- app_beside_clause.vpr: a loop's invariant that holds a user quantifier over a named array and an application of a `pure` function beside it (the obligation line's prior names both).
+- callee_two_ranges.vpr: a call of a `pure` function whose `requires` holds a quantifier, at a site with two range atoms (each read of the quantifier in a guard is a chain of two membership tests).
+- len_four_levels.vpr: a read of an element of a member of a member of a global structure (a `len(..) == N` whose block term has four levels of parentheses).
+
+M4.5e3 session 4, Part F3 (a global array `g` as the pointer argument, its block `GB_g()` the root), copied from the VIR self-test's cases of the same name (`fqg_*`; the cases are hand-built VIR, the text
+is the lowering's):
+
+- block_contract.vpr: fqg_count_three; block_two.vpr: fqg_two_globals (two global blocks); block_struct.vpr: fqg_struct_unindexed (a global array of structures); block_formal.vpr: fqg_not_formal_zero
+  (a formal's atom beside the global's); block_app.vpr: fqg_app_requires; block_keep.vpr: fqg_keep_reads; block_struct_two.vpr: fqg_struct_two_globals.
+- block_app_quantified.vpr: the tool's text (`--keep-vpr`) for a C file, the map's path cut to the file's name: a `pure` function with a quantified `requires` applied at a global array, in a contract and
+  in `f__wf` (record 0082 item 10).
+- block_lemma.vpr: the tool's text for tests/memory/forall_global_contract_forms.c (C23), the map's path cut: lemmas with no parameter that quantify over a global array (the head `(amt_0: Perm)`, the body's
+  `ga_g__0 := loc(GB_g__0(), 0)`), a function without a body, and a function pointer's contract.

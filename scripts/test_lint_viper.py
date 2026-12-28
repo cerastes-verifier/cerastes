@@ -10526,8 +10526,10 @@ class UserQuantifierTermTests(unittest.TestCase):
     def test_the_one_trigger_parser(self):
         self.assertEqual(lv.parse_trigger_term("loc(block_of(v_p), q0)", ["q0"], None)[:2], ("q0", "v_p"))
         self.assertEqual(lv.parse_trigger_term("hvq_m__1__a_pre(q0)", ["q0"], {"hvq_m__1__a_pre"})[:2], ("q0", "hvq_m__1__a_pre"))
+        # (record 0082 item 7: the slot of a global array's block)
+        self.assertEqual(lv.parse_trigger_term("loc(GB_g__0(), q0)", ["q0"], None)[:2], ("q0", "GB_g__0()"))
         for term, ghosts in (("loc(v_p, q0)", None), ("loc(block_of(v_p), q0 + 1)", None), ("loc(block_of(v_p), q1)", None), ("loc(member(v_p, 0), q0)", None),
-                             ("loc(GB_g__0(), q0)", None), ("hvq_m__1__a_pre(q0)", None), ("loc(block_of(v_p), q0)", {"hvq_m__1__a_pre"}), ("hvq_m__1__b_pre(q0)", {"hvq_m__1__a_pre"})):
+                             ("loc(GB_g__0(), q0 + 1)", None), ("loc(GB_g__0(), q1)", None), ("hvq_m__1__a_pre(q0)", None), ("loc(block_of(v_p), q0)", {"hvq_m__1__a_pre"}), ("hvq_m__1__b_pre(q0)", {"hvq_m__1__a_pre"})):
             with self.subTest(term=term, wf=ghosts is not None):
                 self.assertIsNone(lv.parse_trigger_term(term, ["q0"], ghosts))
         self.assertIsNone(lv.trigger_terms([["loc(block_of(v_p), q0)"]], ["q0", "q1"], None))  # a binder with no term
@@ -11044,8 +11046,11 @@ class LeafQuantifierTests(unittest.TestCase):
             t = lv.parse_trigger_term(self.leaf(path=path), ["q0"], None)
             self.assertEqual((t.binder, t.root, t.path), ("q0", "p_p__0", path))
         self.assertEqual(lv.parse_trigger_term("loc(block_of(v_p), q0)", ["q0"], None).path, ())
+        # (record 0082 item 7: a leaf of an element of a global array of structures)
+        block = lv.parse_trigger_term("loc(member(loc(GB_g__0(), q0), 0), 0)", ["q0"], None)
+        self.assertEqual((block.binder, block.root, block.path), ("q0", "GB_g__0()", (0,)))
         for term in ("loc(member(loc(block_of(v_p), q0), 0), 1)", "loc(member(loc(block_of(v_p), q0 + 1), 0), 0)", "loc(member(loc(block_of(v_p), q0), q0), 0)", "loc(member(v_p, 0), 0)",
-                     "loc(member(loc(GB_g__0(), q0), 0), 0)", "member(loc(block_of(v_p), q0), 0)", "loc(member(loc(block_of(v_p), q1), 0), 0)", "loc(member(loc(block_of(v_p), q0), 0), 0).v_int"):
+                     "member(loc(block_of(v_p), q0), 0)", "loc(member(loc(block_of(v_p), q1), 0), 0)", "loc(member(loc(block_of(v_p), q0), 0), 0).v_int"):
             with self.subTest(term=term):
                 self.assertIsNone(lv.parse_trigger_term(term, ["q0"], None))
 
@@ -12750,6 +12755,13 @@ class KeepFactTests(unittest.TestCase):
         for label, (keep, guard) in cases.items():
             with self.subTest(case=label):
                 self.refused(self.program(keep=keep, guard=guard), label)
+
+    def test_a_block_term_as_the_argument_has_no_keep_fact(self):
+        """Record 0082 items 5 and 7: the keep fact (iii) is written for a variable argument alone; a global array's or a member's block term has none."""
+        for arg in ("loc(GB_g__0(), 0)", "loc(member(a, 0), 0)"):
+            keep = f"(((block_of({arg}) == block_of(a)) && (offset_of(a) <= offset_of({arg}))) && ((offset_of({arg}) + v_n) <= (offset_of(a) + v_n))) ==> ({self.POST}({arg}, v_n) == {self.PRE}({arg}, v_n))"
+            with self.subTest(arg):
+                self.refused(self.program(keep=keep), arg)
 
     def test_a_method_with_no_reads_range_atom_has_no_keep_fact(self):
         lines = self.program()
@@ -33596,6 +33608,17 @@ class LemmaTests(unittest.TestCase):
             with self.subTest(what):
                 self.refused("lemma_seq_len", [("set", 46, head)], self.MARKER, 45)
 
+    def test_a_lemma_with_no_parameter_has_its_amounts_alone_on_its_head(self):
+        """A lemma over a global array (`cerastes_reads(g)`) has no formal and the amount of its `reads`: `(amt_0: Perm)`.  Nothing else may stand without a formal, and no formal behind an amount."""
+        for head, admitted in (("method f_lem__0(amt_0: Perm)", True), ("method f_lem__0(amt_0: Perm, amt_1: Perm)", True), ("method f_lem__0()", True),
+                               ("method f_lem__0(amt_0: Perm, p_a__0: Int)", False), ("method f_lem__0(amt_0: Perm, x: Int)", False), ("method f_lem__0(x: Int)", False),
+                               ("method f_lem__0(hv_0_pre: Int)", False), ("method f_lem__0(amt_0: Int)", False), ("method f_lem__0(amt_0: Perm,)", False),
+                               ("method f_lem__0(amt_0: Perm) returns (r: Int)", False)):
+            with self.subTest(head):
+                self.assertEqual(lv.LEMMA_HEAD_RE.match(head) is not None, admitted)
+        # and in a file: a stray argument behind the amount is no lemma's head
+        self.refused("lemma_seq_len", [("set", 46, "method f_lem__0(amt_0: Perm, x: Int)")], self.MARKER, 45)
+
     def test_a_lemmas_wf_method_has_the_lemmas_formals_and_no_others(self):
         for what, head in (("an extra formal", "method f_lem__0__wf(p_a__0: Seq[Int], p_b__1: Seq[Int])"), ("another name", "method f_lem__0__wf(p_b__0: Seq[Int])"),
                            ("an integer formal", "method f_lem__0__wf(p_a__0: Seq[Int], p_n__1: Int)")):
@@ -49804,6 +49827,206 @@ class KeepRowOwnerTests(unittest.TestCase):
         for text in (f"(x == {read})", f"f(x, {cover} ? loc(GB_T__0(), i).v_int : ((k) ? loc(GB_T__0(), j).v_int : 0))", f"f(x, (true) ? loc(GB_T__0(), i).v_int : ((k) ? loc(GB_T__0(), i).v_int : 0))"):
             with self.subTest(text[:60]):
                 self.assertEqual(lv.ro_paren_other_arguments(text), text)
+
+
+class ThreeTextsTheToolAcceptsTests(unittest.TestCase):
+    """M4.5e3 session 4: three texts the lint refused and the tool accepts (testdata/fq/app_beside_clause, callee_two_ranges, len_four_levels; the lowering's own text).  Each has a twin."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "fq"
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, text, mp):
+        return [p for p in lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map") if "decision 0061" in p or "`forall`" in p]
+
+    def line(self, text, *needles):
+        return next(i for i, t in enumerate(text.split("\n")) if all(n in t for n in needles))
+
+    def edited(self, name, n, old, new):
+        text, mp = self.load(name)
+        lines = text.split("\n")
+        self.assertIn(old, lines[n])
+        lines[n] = lines[n].replace(old, new, 1)
+        return self.problems("\n".join(lines), mp)
+
+    def test_the_three_are_clean(self):
+        for name in ("app_beside_clause", "callee_two_ranges", "len_four_levels"):
+            with self.subTest(name):
+                text, mp = self.load(name)
+                self.assertEqual(lv.lint_vpr(text, mp, "t.vpr", "t.vpr.map"), [])
+
+    def test_a_quantifier_beside_an_application_is_an_earlier_clause_of_the_loop_and_a_conjunct_of_the_prior(self):
+        text, _mp = self.load("app_beside_clause")
+        n = self.line(text, "invariant ((((", "pf_sum__0", "forall q0", "(4 - v_i__0)")
+        # the quantifier of the prior is no clause of the loop any more: its bound is another number than the clause's
+        self.assertTrue(self.edited("app_beside_clause", n, "< v_i__0) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || ", "< (v_i__0 + 1)) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || "))
+        # under a `!` it is no conjunct of the prior
+        self.assertTrue(self.edited("app_beside_clause", n, "&& (forall q0: Int ::", "&& !(forall q0: Int ::"))
+
+    def test_a_read_of_a_chain_of_two_membership_tests_holds_two_atoms_of_the_site(self):
+        text, _mp = self.load("callee_two_ranges")
+        n = self.line(text, "requires ((((", "pf_posfirst__0(p_p__0, 4)")
+        # the outer test is no atom's interval: a longer one
+        self.assertTrue(self.edited("callee_two_ranges", n, "(offset_of(p_p__0) + 4))) ? loc(block_of(p_p__0), q0).v_int", "(offset_of(p_p__0) + 5))) ? loc(block_of(p_p__0), q0).v_int"))
+        # the inner one likewise
+        self.assertTrue(self.edited("callee_two_ranges", n, "(offset_of(p_q__1) + 4))) ? loc(block_of(p_p__0), q0).v_int", "(offset_of(p_q__1) + 5))) ? loc(block_of(p_p__0), q0).v_int"))
+        # and the dummy behind the chain stays `0`
+        self.assertTrue(self.edited("callee_two_ranges", n, ".v_int : 0)", ".v_int : 1)"))
+
+    def test_a_count_is_read_through_any_depth_of_parentheses(self):
+        text, mp = self.load("len_four_levels")
+        fact = "len(member(loc(member(loc(GB_gs__0(), 0), 0), 0), 0)) == 4"
+        self.assertEqual(lv.len_facts_in(lv.norm_viper(fact)), [("member(loc(member(loc(GB_gs__0(),0),0),0),0)", 4)])
+        self.assertEqual(lv.len_facts_in("len(a)<len(block_of(p))==>len(member(p,0))==4"), [("member(p,0)", 4)])
+        # no count stated in a `requires` or an `ensures`: the rows of the member are refused again
+        changed = text.replace(fact, "true")
+        self.assertNotEqual(changed, text)
+        self.assertTrue(self.problems(changed, mp))
+
+
+class GlobalArrayArgumentTests(unittest.TestCase):
+    """Record 0082 item 7 (Part F3): a global array as the pointer argument of a quantifier, its block `GB_g()` the root, over the lowering's own text (testdata/fq/block_*: the VIR self-test's
+    `fqg_*` cases).  Each twin changes one thing of a clean file and is refused."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "fq"
+    FILES = ("block_contract", "block_two", "block_struct", "block_formal", "block_app", "block_keep", "block_struct_two", "block_lemma")
+    SLOT = "loc(GB_g__0(), q0)"
+    SITE = "((block_of(loc(GB_g__0(), q0)) == GB_g__0()) && (0 <= offset_of(loc(GB_g__0(), q0)))) && (offset_of(loc(GB_g__0(), q0)) < 3)"
+    Q = "decision 0061"
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    def lines_with(self, lines, *needles, without=()):
+        return [i for i, l in enumerate(lines) if all(n in l for n in needles) and not any(n in l for n in without)]
+
+    def twin(self, name, needles, old, new, fragment, without=()):
+        lines, mp = self.load(name)
+        n = self.lines_with(lines, *needles, without=without)[0]
+        self.assertIn(old, lines[n])
+        lines[n] = lines[n].replace(old, new, 1)
+        found = self.problems(lines, mp)
+        self.assertTrue(any(fragment in p for p in found), (old, new, [p[:300] for p in found]))
+
+    def test_the_lowerings_text_is_clean(self):
+        for name in self.FILES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(*self.load(name)), [])
+
+    def test_a_site_test_over_part_of_the_array_is_refused(self):
+        row = ("requires forall q0",)
+        self.twin("block_contract", row, "< 3)) ? loc(GB_g__0()", "< 2)) ? loc(GB_g__0()", "not over the whole array")
+        self.twin("block_contract", row, "(0 <= offset_of(loc(GB_g__0(), q0)))", "(1 <= offset_of(loc(GB_g__0(), q0)))", "not over the whole array")
+        self.twin("block_contract", row, "< 3)) ? loc(GB_g__0()", "< 4)) ? loc(GB_g__0()", "not over the whole array")
+
+    def test_a_read_chain_of_a_held_array_holds_the_arrays_own_test(self):
+        row = ("requires forall q0",)
+        for name, other in (("block_contract", "GB_zz__9()"), ("block_two", "GB_h__1()"), ("block_struct", "GB_zz__9()")):
+            with self.subTest(name):
+                self.twin(name, row, "== GB_g__0()", f"== {other}", "a read that drops its own block reads the dummy")
+
+    def test_the_index_over_a_block_is_the_bound_variable(self):
+        self.twin("block_contract", ("requires forall q0",), "(((-2147483648) <= q0) && (q0 <= 2147483647))",
+                  "(((-2147483648) <= (q0 - offset_of(GB_g__0()))) && ((q0 - offset_of(GB_g__0())) <= 2147483647))", "not an index the lowering writes")
+
+    def test_the_index_over_a_pointer_is_not_read_over_a_block(self):
+        self.twin("block_formal", ("requires forall q0", "{ loc(GB_g__0(), q0) }"), "(q0 >= 0)", "((q0 - offset_of(GB_g__0())) >= 0)", self.Q)
+
+    def test_a_read_of_the_body_at_another_slot_or_block_is_refused(self):
+        self.twin("block_contract", ("requires forall q0",), "? loc(GB_g__0(), q0).v_int", "? loc(GB_g__0(), q0 + 1).v_int", "is no trigger term")
+        self.twin("block_two", ("requires forall q0",), "? loc(GB_g__0(), q0).v_int", "? loc(GB_h__1(), q0).v_int", "is no trigger term")
+        self.twin("block_two", ("requires forall q0",), "{ loc(GB_g__0(), q0) }", "{ loc(GB_h__1(), q0) }", "is no trigger term")
+
+    def test_a_trigger_over_an_undeclared_block_is_refused(self):
+        lines, mp = self.load("block_contract")
+        n = self.lines_with(lines, "requires forall q0")[0]
+        lines[n] = lines[n].replace("loc(GB_g__0(), q0)", "loc(GB_zz__97(), q0)")
+        found = self.problems(lines, mp)
+        self.assertTrue(any("declares no `unique function" in p for p in found), [p[:200] for p in found])
+
+    def test_a_global_block_is_no_root_in_a_loop_invariant(self):
+        lines, mp = self.load("block_contract")
+        n = self.lines_with(lines, "requires forall q0")[0]
+        lines[n] = lines[n].replace("requires forall", "invariant forall")
+        found = self.problems(lines, mp)
+        self.assertTrue(any("names a global array `ga_g`" in p for p in found), [p[:200] for p in found])
+
+    def test_a_framing_row_of_a_block_is_the_exact_test_of_the_slot(self):
+        row = ("assert true ==>", "hvq_f_f__0__GB_g__0_pre(q0) }")
+        frag = "is not the test of the slot"
+        self.twin("block_keep", row, self.SITE, "block_of(loc(GB_g__0(), q0)) == GB_g__0()", frag)
+        self.twin("block_keep", row, self.SITE, "(0 <= offset_of(loc(GB_g__0(), q0))) && (offset_of(loc(GB_g__0(), q0)) < 3)", frag)
+        self.twin("block_keep", row, self.SITE, "block_of(loc(GB_g__0(), q0)) == block_of(loc(GB_g__0(), q0))", frag)
+
+    def test_a_framing_row_over_a_formals_atom_is_its_range(self):
+        row = ("assert (((((p_p__0 != null)",)
+        self.twin("block_formal", row, "(offset_of(p_p__0) <= offset_of(loc(GB_g__0(), q0)))", "(0 <= offset_of(loc(GB_g__0(), q0)))", "is not the test of the slot")
+        self.twin("block_formal", row, "< (offset_of(p_p__0) + 3)))", "< (offset_of(p_p__0) + 4)))", "is not the test of the slot")
+
+    def test_a_keep_fact_of_a_block_is_from_slot_0_over_the_arrays_count(self):
+        row = ("requires forall s", "{ hvq_f_f__0__GB_g__0_post(s) } { hvq_f_f__0__GB_g__0_pre(s) }")
+        for new in ("((0 <= s) && (s < 4))", "((1 <= s) && (s < 3))", "((0 <= s) && (s <= 3))"):
+            with self.subTest(new):
+                self.twin("block_keep", row, "((0 <= s) && (s < 3))", new, "keep-its-value fact of a global array")
+
+    def test_a_blocks_ghost_is_tied_to_an_element_reads_scalar_in_the_same_state(self):
+        row = ("requires hvq_f_f__0__GB_g__0_m0_pre(2) == hv_e0_m0_pre",)
+        self.twin("block_struct", row, "== hv_e0_m0_pre", "== hv_e0_m0_post", "ONE state")
+        self.twin("block_struct", row, "== hv_e0_m0_pre", "== hv_0_m0_pre", self.Q)
+        self.twin("block_struct", row, "_pre(2)", "_pre(offset_of(GB_g__0()) + 2)", "from 0")
+
+    def test_the_two_blocks_ghosts_are_related_to_no_other(self):
+        g, h = "hvq_f_f__0__GB_g__0_pre", "hvq_f_f__0__GB_h__1_pre"
+        ctx = lv.WfContext({g: "Int", h: "Int"}, frozenset(), [], "f_f__0", ref_formals=frozenset({"GB_g__0", "GB_h__1"}))
+        fact = f"GB_g__0() == GB_h__1() ==> forall s: Int :: {{ {g}(s) }} {{ {h}(s) }} {g}(s) == {h}(s)"
+        self.assertIn("related to no other ghost", lv.wf_fact_verdict(fact, ctx))
+
+    def test_the_elements_of_a_block_have_one_cell_field(self):
+        self.twin("block_contract", ("requires forall q0",), "? loc(GB_g__0(), q0).v_int", "? loc(GB_g__0(), q0).v_uint", "one cell field")
+
+    def test_a_framing_row_of_a_global_array_of_structures_is_the_exact_test_of_the_element(self):
+        row = ("assert true ==>", "hvq_f_f__0__GB_g__0_m0_pre(q0) }", self.SITE)
+        frag = "for the leaf [0]"
+        self.twin("block_struct", row, self.SITE, "block_of(loc(GB_g__0(), q0)) == GB_g__0()", frag)
+        self.twin("block_struct", row, self.SITE, "(0 <= offset_of(loc(GB_g__0(), q0))) && (offset_of(loc(GB_g__0(), q0)) < 3)", frag)
+
+    def test_a_lemma_binds_a_global_array_as_a_method_does_and_in_no_other_form(self):
+        """testdata/fq/block_lemma: lemmas over a global array, the head `(amt_0: Perm)` and the body's `ga_g__0 := loc(GB_g__0(), 0)` at its start."""
+        lines, mp = self.load("block_lemma")
+        self.assertEqual(self.problems(lines, mp), [])
+        n = self.lines_with(lines, "ga_g__0 := loc(GB_g__0(), 0)")[0]
+        frag = "in the body of lemma"
+        for new in ("ga_g__0 := loc(GB_g__0(), 1)", "ga_g__0 := loc(GB_zz__97(), 0)", "ga_h__1 := loc(GB_g__0(), 0)", "p_a__0 := loc(GB_g__0(), 0)", "ga_g__0 := null"):
+            with self.subTest(new):
+                out = list(lines)
+                out[n] = f"  {new}"
+                self.assertTrue(any(frag in p for p in self.problems(out, mp)), new)
+        # behind a statement of the body it is no binding at the start
+        out = list(lines)
+        out.insert(n + 2, out[n])
+        self.assertTrue(any(frag in p for p in lv.lint_vpr("\n".join(out), None, "t.vpr", None)))
+
+    def test_a_quantified_clause_of_a_callee_at_a_global_array_is_the_clause_at_the_block(self):
+        """Record 0082 item 10: `block_of(p)` is `GB_g()` and the slots count from 0, in the guard of an application and, over the block's ghosts, in the `f__wf` fact."""
+        self.assertEqual(self.problems(*self.load("block_app_quantified")), [])
+        site = ("ensures res == ",)
+        frag = "a quantifier of a line is the quantified clause"
+        self.twin("block_app_quantified", site, "(q0 < 4)", "(q0 < 3)", frag)
+        self.twin("block_app_quantified", site, ".v_int : 0)", ".v_int : 1)", frag)
+        self.twin("block_app_quantified", site, ".v_int : 0) >= 0)", ".v_int : 0) >= 1)", frag)
+        fact = ("requires ((((", "hva_f_head__1__pf_firstnn__0_post", "hvq_f_head__1__GB_g__0_post")
+        self.twin("block_app_quantified", fact, "hvq_f_head__1__GB_g__0_post(q0) >= 0", "hvq_f_head__1__GB_g__0_pre(q0) >= 0", "guard of fact (ii)")
+        self.twin("block_app_quantified", fact, "(q0 < 4)", "(q0 < 3)", "guard of fact (ii)")
+
+    def test_a_leaf_read_of_a_global_array_of_structures_has_its_type_from_the_globals_witness(self):
+        lines, mp = self.load("block_struct")
+        head = self.lines_with(lines, "method program_start()")[0]
+        lines[head] = lines[head].replace("GB_g__0=struct_0_P", "GB_g__0=struct_9_Z")
+        self.assertTrue(any(self.Q in p or "witness" in p for p in self.problems(lines, mp)))
 
 
 if __name__ == "__main__":
