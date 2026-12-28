@@ -575,3 +575,14 @@ From M5b session 2: [before a rule that lists bad forms is built, try whether th
 From S15 session 4: [a read-only object is no wall for a rule about what another file can reach: ask of every new carrier of an address who else can start there]; [measure a pin's new outcome before you ask the owner about it]; [a shard runner that returns 0 on a failed test hides it: read the summary lines, and fix the exit status]; [two parts in one tree: each agent keeps one patch per part, and the first part lands while the second is repaired]; [never write that the owner has answered before he has: the draft of a passage says OPEN].
 
 From the C++ library row's session 1: [probe with the driver up to the encoder, the front end alone passes what a rule for verified files refuses]; [`#undef` before an include matters as much as `#define`, and pairs of them more]; [a list of dangerous shapes that grows in every audit: compare two results instead, and compare with what the compiler sees, not with a third reading of ours]; [ask of a fix that names an entity what happens where it is not declared]; [an agent's probes write where they are started: look for stray files before every cut]; [run every lint over a page before the check, not the docs build alone].
+
+## From M4.5e3 session 4 (2026-12-28)
+
+- **A repair that works on the program of the finding can miss its most ordinary form.** The line that ended an internal error did nothing where the function held nothing at all; the auditor of the re-read tried exactly that, and had the better line ready.
+- **A mutation run over a commit's tests found a hole that two reads of the lint had not:** a row whose loss made a wrong program verify, seen by no test and no rule. Start the lane as soon as the tests are landed, on the frozen snapshot, and let it name gaps at once.
+- **An audit of the lint in two halves,** the committed part first, while the second is written: its first blocking point was shared by both, so the second part was built with it.
+- **Read an agent's state file for lines meant for you** each time you wait: one held a question for the owner for 40 minutes. An agent at work cannot send a message.
+- **A figure copied from a report that is still being written is wrong an hour later.** Wait for the hand-back.
+- **`/tmp` is memory and has a limit** (24 GB for our user): `TMPDIR` on the disk for every run; two empty files compare as "same".
+- **Write the next part in a worktree of its own from the snapshot under audit** (`snapx.sh`): Part F2's sources stood when Part F3's commit was cut.
+- **Counsel before each commit** found 14 and 17 points, five of them blocking each time (a false sentence, a missing pin, evidence cited but not in the tree, a run without a log), and 15 before the close; the texts were written by the one who knew the session best.

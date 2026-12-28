@@ -1,0 +1,113 @@
+g_app                        ok     exp[verified] seen[verified] 13.12s
+g_app_fail                   ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 13.21s
+g_appq                       ok     exp[verified] seen[verified] 17.18s
+g_appq_fail                  ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 19.52s
+g_appq_row_planted           ok     exp[verified] seen[verified] 14.13s
+g_appq_row_right             ok     exp[errors 1 @ PRE] seen[errors 1 @ PRE] 13.56s
+g_apps_caller                ok     exp[verified] seen[verified] 17.31s
+g_apps_caller_fail           ok     exp[errors 1 @ PRE] seen[errors 1 @ PRE] 19.49s
+g_apps_noatom_one            ok     exp[errors 1 @ FRAME] seen[errors 1 @ FRAME] 10.38s
+g_apps_own                   ok     exp[verified] seen[verified] 14.87s
+g_apps_own_fail              ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 13.34s
+g_apps_reads                 ok     exp[verified] seen[verified] 10.57s
+g_apps_reads_fail            ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 12.40s
+g_caller                     ok     exp[verified] seen[verified] 11.29s
+g_caller_fail                ok     exp[errors 1 @ PRE] seen[errors 1 @ PRE] 14.65s
+g_formal_method              ok     exp[verified] seen[verified] 9.775s
+g_formal_method_fail         ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 13.85s
+g_formal_wf_limit            ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 11.44s
+g_old_nochange               ok     exp[verified] seen[verified] 10.30s
+g_old_write_fail             ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 11.24s
+g_own_both                   ok     exp[verified] seen[verified] 10.80s
+g_own_both_ens_fail          ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 11.07s
+g_own_write_fail             ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 12.21s
+g_own_write_ok               ok     exp[verified] seen[verified] 13.70s
+g_reads_both                 ok     exp[verified] seen[verified] 14.30s
+g_reads_both_ens_fail        ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 12.22s
+g_wf_keep_d                  ok     exp[verified] seen[verified] 10.42s
+g_wf_keep_d_fail             ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 10.48s
+g_wf_keep_d_owns_fail        ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 11.97s
+g_wf_old                     ok     exp[verified] seen[verified] 10.62s
+g_wf_old_fail                ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 11.55s
+g_wf_pre_use                 ok     exp[verified] seen[verified] 10.63s
+g_wf_pre_use_fail            ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 13.95s
+gs_own_both                  ok     exp[verified] seen[verified] 13.44s
+gs_own_both_ens_fail         ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 15.74s
+gs_reads_both                ok     exp[verified] seen[verified] 15.97s
+gs_write_fail                ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 15.24s
+gv_leaf_own                  ok     exp[verified] seen[verified] 15.40s
+gv_leaf_own_fail             ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 14.64s
+gv_leaf_reads                ok     exp[verified] seen[verified] 13.51s
+gv_leaf_reads_fail           ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 16.72s
+gv_leaf_write_fail           ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 16.58s
+m_app_check                  ok     exp[verified] seen[verified] 14.14s
+m_app_check_fail             ok     exp[errors 1 @ CHK] seen[errors 1 @ CHK] 19.03s
+m_app_contract               ok     exp[verified] seen[verified] 14.71s
+m_app_contract_fail          ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 14.33s
+m_app_loop                   ok     exp[verified] seen[verified] 10.49s
+m_app_loop_fail              ok     exp[errors 1 @ USER] seen[errors 1 @ USER] 22.13s
+m_app_wf                     ok     exp[verified] seen[verified] 9.328s
+m_app_wf_fail                ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 8.693s
+m_app_wf_post_free           ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 9.226s
+m_appq_check                 ok     exp[verified] seen[verified] 10.61s
+m_appq_check_fail            ok     exp[errors 1 @ PRE] seen[errors 1 @ PRE] 14.44s
+m_appq_contract              ok     exp[verified] seen[verified] 17.44s
+m_appq_contract_fail         ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 23.63s
+m_appq_noclause              ok     exp[verified] seen[verified] 18.96s
+m_appq_noclause_strong_fail  ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 21.77s
+m_appq_wf                    ok     exp[verified] seen[verified] 13.39s
+m_appq_wf_fail               ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 13.04s
+m_check_pa                   ok     exp[verified] seen[verified] 9.343s
+m_check_pa_fail              ok     exp[errors 1 @ CHK] seen[errors 1 @ CHK] 12.30s
+m_check_pa_past              ok     exp[errors 1 @ BOUND] seen[errors 1 @ BOUND] 18.25s
+m_loop_pa_fill               ok     exp[verified] seen[verified] 7.900s
+m_loop_pa_fill_fail          ok     exp[errors 1 @ USER] seen[errors 1 @ USER] 10.06s
+m_loop_pa_past               ok     exp[errors 2 @ BOUND FRAME] seen[errors 2 @ BOUND FRAME] 13.55s
+m_loop_sa_fill               ok     exp[verified] seen[verified] 10.37s
+m_loop_sa_fill_fail          ok     exp[errors 1 @ USER] seen[errors 1 @ USER] 12.43s
+m_own_both                   ok     exp[verified] seen[verified] 10.59s
+m_own_both_ens_fail          ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 11.08s
+m_own_write_fail             ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 11.12s
+m_own_write_ok               ok     exp[verified] seen[verified] 8.930s
+m_reads_both                 ok     exp[verified] seen[verified] 12.91s
+m_reads_both_fail            ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 16.60s
+m_sum_loop_pa                ok     exp[verified] seen[verified] 13.40s
+m_sum_loop_pa_past           ok     exp[errors 1 @ FRAME] seen[errors 1 @ FRAME] 12.44s
+m_sum_loop_pa_write_fail     ok     exp[errors 1 @ USER] seen[errors 1 @ USER] 16.92s
+m_sum_loop_sa                ok     exp[verified] seen[verified] 13.00s
+m_sum_loop_sa_past           ok     exp[errors 1 @ FRAME] seen[errors 1 @ FRAME] 13.60s
+m_sum_loop_sa_write_fail     ok     exp[errors 1 @ USER] seen[errors 1 @ USER] 16.69s
+m_wf_keep_d                  ok     exp[verified] seen[verified] 9.107s
+m_wf_keep_d_fail             ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 9.132s
+m_wf_keep_d_owns_fail        ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 10.71s
+m_wf_pre_use                 ok     exp[verified] seen[verified] 9.778s
+m_wf_pre_use_fail            ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 8.691s
+main_app                     ok     exp[errors 1 @ FRAME] seen[errors 1 @ FRAME] 8.652s
+main_app_framed              ok     exp[errors 2 @ SHAPE COUNT] seen[errors 2 @ SHAPE COUNT] 11.45s
+main_fq                      ok     exp[errors 1 @ FRAME] seen[errors 1 @ FRAME] 11.86s
+main_fq_framed               ok     exp[verified] seen[verified] 8.962s
+x_appkeep_planted            ok     exp[verified] seen[verified] 8.802s
+x_appkeep_right              ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 9.335s
+x_appqrow_planted            ok     exp[verified] seen[verified] 17.51s
+x_appqrow_right              ok     exp[errors 1 @ PRE] seen[errors 1 @ PRE] 18.81s
+x_c_mf_planted               ok     exp[verified] seen[verified] 9.464s
+x_c_mf_right                 ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 9.280s
+x_c_mm_planted               ok     exp[verified] seen[verified] 9.202s
+x_c_mm_right                 ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 8.060s
+x_celld_planted              ok     exp[verified] seen[verified] 8.415s
+x_celld_right                ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 8.117s
+x_formal_planted             ok     exp[verified] seen[verified] 7.710s
+x_formal_right               ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 9.558s
+x_global_planted             ok     exp[verified] seen[verified] 9.692s
+x_global_right               ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 11.34s
+x_noatom_method_planted      ok     exp[errors 1] seen[errors 1 @ L60] 10.30s
+x_noatom_planted             ok     exp[verified] seen[verified] 10.59s
+x_noatom_right               ok     exp[errors 1 @ FRAME] seen[errors 1 @ FRAME] 10.44s
+x_p1a_planted                ok     exp[verified] seen[verified] 8.705s
+x_p1a_right                  ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 9.402s
+x_range_d_planted            ok     exp[verified] seen[verified] 10.75s
+x_range_d_right              ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 10.89s
+x_twostruct_planted          ok     exp[verified] seen[verified] 8.734s
+x_twostruct_right            ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 9.273s
+x_wide_planted               ok     exp[errors 1 @ FRAME] seen[errors 1 @ FRAME] 8.521s
+x_wide_right                 ok     exp[errors 1 @ FRAME] seen[errors 1 @ FRAME] 11.42s

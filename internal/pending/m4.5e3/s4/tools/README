@@ -1,0 +1,38 @@
+M4.5e3 session 4 tools. Those of session 3 (its README below, still true but for the paths) are re-pointed at $S = build/m4.5e3/s4; new or changed:
+snapx.sh <name> <parent> [paths]   a snapshot commit of the SECOND worktree $S/f2-wt over <parent>'s tree (the next part written while the last commit is audited: it saved about two hours)
+cmpjoin2.py              the join by ownership where the merge base's own regeneration is not kept
+gen_ts4.py, ts_check.py  T-S's fixtures for a global array and a member array, 113 with their expected outcomes; the planted faults x_*
+plant_f3.py, plant_f2.py, plant_final.py     the carriers' plants of record 0082 item 11, Commits 5 and 6
+lane_driver5.py, sample.py, wfgap6.py, lint_survivors.py    the mutation lane (f__wf rows and facts first), its sample of weakenings, its reading of survivors, the lint's verdict on them
+battery_par.py           the lint's mutation battery over chosen fixtures in parallel
+tally.py                 every line marked as wrong in an auditor's programs against the tool's output
+Paths of $S/<agent>/ stand inside most of them: re-point before use.
+Pitfalls of this session:
+- export TMPDIR to a directory on the disk for every run: /tmp was full once (24 GB for our user) and files came out empty; a comparison of two empty files says "same".
+- lint_shards.py: 8 shards of test_lint_viper take 20 to 45 minutes at a load of 100; start them only on the final file.
+- mkwt.sh builds in 90 seconds to 3 minutes; proof.sh <name> <worktree> <frozen> 5 10 takes about 75 minutes at a load of 100.
+- an agent that waits in the foreground gets a message only when its wait ends (up to 10 minutes); its state file can hold a question for you.
+
+M4.5e3 session 4 tools: session 3's (internal/pending/m4.5e3/s3/tools/) re-pointed to S = W/build/m4.5e3/s4; refs refs/tmp/e3-*, slice
+cerastes-e3.slice, box lane ~/cerastes-e3 and container e3-check as before. Call them by absolute path; never cd into a worktree.
+
+memrun <cmd...>          every verifier run goes through it: slice cerastes-e3.slice (16 GB for all runs of the session, no swap), 10 GB a run (MEM_ONE);
+                         a whole runner with its workers: MEM_ONE=16G memrun python3 ... . Exit 137: too much memory; report it.
+watchdog.sh [seconds]    orphaned z3/Silicon of this worktree only (parent systemd/init); logs watchdog.log, memory.log. Running for 14 h (edg-backend's state
+                         file has the pid). A script that times a prover reads its exit status.
+sil.sh <file.vpr>        one Silicon run, output <file>.out and <file>.time (call it through memrun)
+mkwt.sh <dir> <rev> <name>        detached worktree $S/<dir> of <rev>, frozen binaries $S/frozen/<name> (README last)
+mklive.sh <dir> <rev> <name>      the same with a live build (nothing frozen)
+baseline.sh <name> <rev> <regen jobs> [verifier jobs=2]   FROZEN=<n> names the frozen directory (default <name>); SKIP_BUILD=1 after mkwt.sh
+proof.sh <name> <checkout> <frozen name> <jobs>    the same over a checkout's tests with a frozen binary (REJ=0 leaves rejections out)
+cmpreg.py cmpvpr.py cmprej.sh cmptexts.py rejtexts.py errs.py vac.py bothsides.py lint_battery.py   comparisons and checks, as before
+snap.sh <name>           snapshot commit of the working tree through a temporary index, ref refs/tmp/e3-<name> (edg-backend only)
+static-stages.sh         check.sh's stages that need no Silicon and no self-test
+log.sh <text>            the orchestrator's state log (the orchestrator only)
+flake.sh                 the lost test of question 1978 alone, three runs one after another (from the root of a built tree)
+boxcheck-alone.sh        look|prep|boot|update|run|status|fetch|clean on clang4
+lint_shards.py lint_weaken.py plant.py verdict.py mut_partial.py classify.py lane_driver2.py lane_driver4.py z3seeds.py run_frozen.py cmprejbase.py
+                         as in session 3's README; lint_weaken.py still names a lint-owner2/weaken directory and run_frozen.py two paths: re-point before use.
+Pitfalls (session 3): a worktree that reuses another build's frozen binaries: its build/env.sh must name THAT build's include/ (compiled in), or every
+annotation is refused; doc/node_modules linked for build_docs.sh. With symlinked third_party `git status` fails there. lint_viper.py on a self-test directory:
+pass the .vpr files. Not to be copied into internal/: *.log. cerastes-vir-selftest takes ANY word as an output directory (`--help` wrote 11,000 files).

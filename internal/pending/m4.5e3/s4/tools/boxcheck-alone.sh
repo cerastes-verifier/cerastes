@@ -1,0 +1,241 @@
+#!/usr/bin/env bash
+# boxcheck.sh look|prep|boot|update|run|status|fetch|clean: the full check of M4.5e3 on the box, detached, in our lane
+# ~/cerastes-e3/base and our container e3-check.  After the script of the same name of the session before (see the README).
+#   look                             read only: load, memory, disk, containers, zombies, lanes
+#   prep   [ref]                     the lane (a clone from GitHub, made if absent) at <ref>'s commit, brought over in a bundle; no container yet
+#   boot   [build-jobs] [memory]     starts the container e3-check and the FULL scripts/bootstrap.sh in it (24 build jobs, 160g); returns at once
+#   update [ref]                     the lane at <ref>'s new commit, with the container idle
+#   run    [ref] [jobs] [maxload]    CERASTES_LONG=1 scripts/check.sh in the container (24 jobs; not above load <maxload>, 100); returns at once.
+#                                    check.sh's own build stage runs `bootstrap.sh --build-only`, so what changed since `boot` is built there.
+#   status                           where things stand (read only)
+#   fetch                            copies the logs and the exit files to $S/box/
+#   clean                            removes the container e3-check, the lane ~/cerastes-e3 and the local bundle (run fetch first)
+# <ref> is a branch of $W (default refs/heads/m4.5e3); the bundle needs a ref's name, and nothing is written to $W's git.
+set -euo pipefail
+
+W=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e3
+S=$W/build/m4.5e3/s4
+B=matt@clang4.cpp.al
+SSH=(ssh -o BatchMode=yes -o ConnectTimeout=20 -i /home/matt/.ssh/id_rsa)
+SCP=(scp -q -o BatchMode=yes -o ConnectTimeout=20 -i /home/matt/.ssh/id_rsa)
+NAME=e3-check
+IMAGE=cerastes-e1d:26.04
+
+die() { printf 'boxcheck.sh: %s\n' "$*" >&2; exit 1; }
+box() { "${SSH[@]}" "$B" bash -s -- "$@"; }
+
+full_ref() { git -C "$W" rev-parse --verify --symbolic-full-name "${1:-refs/heads/m4.5e3}"; }
+commit_of() { git -C "$W" rev-parse --verify "$1^{commit}"; }
+
+# What every step that changes the lane or starts work needs, on the box: the container is ours and does nothing but sleep.
+# (positive identification: every process in it is docker's init or `sleep infinity`)
+# shellcheck disable=SC2016
+IDLE='
+ours_and_idle() {
+  local src others
+  src=$(docker inspect -f "{{range .Mounts}}{{.Source}}{{end}}" e3-check)
+  [[ "$src" == "$HOME/cerastes-e3/base" ]] || { echo "e3-check mounts $src, not our lane" >&2; return 1; }
+  [[ "$(docker inspect -f "{{.State.Running}} {{.HostConfig.Init}}" e3-check)" == "true true" ]] || { echo "e3-check is not running with an init" >&2; return 1; }
+  others=$(docker top e3-check -eo pid,args | tail -n +2 | grep -Ev "^ *[0-9]+ +(/sbin/docker-init -- sleep infinity|sleep infinity)\$" || true)
+  [[ -z "$others" ]] || { echo "e3-check is busy:" >&2; head -10 <<<"$others" >&2; return 1; }
+}
+'
+
+# The bundle of $1 (a full ref) at commit $2, copied into the lane's directory; none when origin/main already holds the commit.
+send_bundle() {
+  local ref=$1 C=$2 sub pin
+  mkdir -p "$S/box"
+  # a submodule pin that no remote branch holds would need a bundle of its own: not done here, stop
+  for sub in third_party/edg third_party/vlibc third_party/silicon; do
+    pin=$(git -C "$W" ls-tree "$C" "$sub" | awk '{print $3}')
+    [[ -n "$(git -C "$W/$sub" branch -r --contains "$pin")" ]] || die "$sub: the pin $pin is on no remote branch"
+  done
+  "${SSH[@]}" "$B" 'mkdir -p ~/cerastes-e3 && rm -f ~/cerastes-e3/e3.bundle'
+  rm -f "$S/box/e3.bundle"
+  if ! git -C "$W" merge-base --is-ancestor "$C" refs/remotes/origin/main; then
+    git -C "$W" bundle create -q "$S/box/e3.bundle" '^refs/remotes/origin/main' "$ref"
+    "${SCP[@]}" "$S/box/e3.bundle" "$B:cerastes-e3/e3.bundle"
+  fi
+}
+
+# Run on the box: $1 ref, $2 commit.  Leaves the lane detached at the commit, clean, submodules at their pins.
+# shellcheck disable=SC2016
+CHECKOUT='
+checkout_lane() {
+  local ref=$1 C=$2 D=$HOME/cerastes-e3 L=$HOME/cerastes-e3/base
+  [[ -d $L/.git ]] || git clone -q https://github.com/cerastes-verifier/cerastes "$L"
+  git -C "$L" fetch -q origin
+  if [[ -e $D/e3.bundle ]]; then git -C "$L" fetch -q "$D/e3.bundle" "+$ref:refs/heads/e3-check"; fi
+  git -C "$L" checkout -q --detach "$C"
+  git -C "$L" submodule sync -q --recursive
+  git -C "$L" submodule update -q --init --recursive
+  rm -f "$D/e3.bundle"
+  git -C "$L" log -1 --oneline
+  git -C "$L" submodule status --recursive
+  [[ "$(git -C "$L" rev-parse HEAD)" == "$C" ]] || { echo "HEAD is not $C" >&2; return 1; }
+  [[ -z "$(git -C "$L" status --porcelain)" ]] || { git -C "$L" status --short | head; echo "the lane is not clean" >&2; return 1; }
+  if git -C "$L" submodule status --recursive | grep -q "^[-+U]"; then echo "a submodule is not at its pin" >&2; return 1; fi
+  echo "lane ready at $C"
+}
+'
+
+cmd=${1:-}
+case $cmd in
+look)
+  box <<'EOF'
+set -u
+date -u; cat /proc/sys/kernel/random/boot_id; uptime; nproc; free -g; df -h ~
+docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
+docker ps -a --filter name='^e3-check$' --format 'ours: {{.Names}} {{.Status}}'
+printf 'zombies %s, of user matt %s\n' "$(ps -eo stat=,user= | awk '$1 ~ /^Z/' | wc -l)" "$(ps -eo stat=,user= | awk '$1 ~ /^Z/ && $2 == "matt"' | wc -l)"
+ls -d ~/cerastes*
+EOF
+  ;;
+
+prep)
+  ref=$(full_ref "${2:-}"); C=$(commit_of "$ref")
+  send_bundle "$ref" "$C"
+  box "$ref" "$C" <<EOF
+set -euo pipefail
+$CHECKOUT
+[[ -z "\$(docker ps -aq --filter name='^e3-check\$')" ]] || { echo "e3-check exists: use update" >&2; exit 1; }
+checkout_lane "\$1" "\$2"
+EOF
+  ;;
+
+boot)
+  J=${2:-24}; M=${3:-160g}
+  box "$J" "$M" "$NAME" "$IMAGE" <<'EOF'
+set -euo pipefail
+J=$1 M=$2 NAME=$3 IMAGE=$4 L=$HOME/cerastes-e3/base
+[[ -d $L/.git ]] || { echo "no lane: run prep" >&2; exit 1; }
+[[ -z "$(git -C "$L" status --porcelain)" ]] || { echo "the lane is not clean" >&2; exit 1; }
+[[ -z "$(docker ps -aq --filter name="^$NAME\$")" ]] || { echo "a container $NAME exists already" >&2; exit 1; }
+date -u; uptime; free -g; df -h ~; docker ps --format '{{.Names}}\t{{.Status}}'
+mkdir -p "$L/build"
+rm -f "$L"/build/e3-*
+cat /proc/sys/kernel/random/boot_id > "$L/build/e3-boot-id"
+docker run -d --init --memory "$M" --name "$NAME" -v "$L:/work/cerastes" -e CERASTES_CI_PROFILE=ubuntu-26.04 "$IMAGE" sleep infinity
+[[ "$(docker inspect -f '{{.HostConfig.Init}}' "$NAME")" == true ]] || { echo "$NAME has no init" >&2; exit 1; }
+# a new lane has no tools: the full bootstrap
+docker exec -d -e CERASTES_BUILD_JOBS="$J" "$NAME" bash -c 'cd /work/cerastes && { date -u +%FT%TZ > build/e3-boot-start; scripts/bootstrap.sh > build/e3-boot.log 2>&1; }; echo $? > build/e3-boot.exit; date -u +%FT%TZ >> build/e3-boot.exit'
+echo "started $NAME: full bootstrap, $J build jobs, $M"
+EOF
+  ;;
+
+update)
+  ref=$(full_ref "${2:-}"); C=$(commit_of "$ref")
+  send_bundle "$ref" "$C"
+  box "$ref" "$C" <<EOF
+set -euo pipefail
+$IDLE
+$CHECKOUT
+ours_and_idle
+checkout_lane "\$1" "\$2"
+EOF
+  ;;
+
+run)
+  ref=$(full_ref "${2:-}"); C=$(commit_of "$ref")
+  J=${3:-24}; MAXLOAD=${4:-100}
+  box "$C" "$J" "$MAXLOAD" <<EOF
+set -euo pipefail
+$IDLE
+C=\$1 J=\$2 MAXLOAD=\$3 L=\$HOME/cerastes-e3/base
+[[ "\$(git -C "\$L" rev-parse HEAD)" == "\$C" ]] || { echo "the lane is not at \$C: run update" >&2; exit 1; }
+[[ -z "\$(git -C "\$L" status --porcelain)" ]] || { echo "the lane is not clean" >&2; exit 1; }
+[[ "\$(head -1 "\$L/build/e3-boot.exit" 2>/dev/null)" == 0 ]] || { echo "the bootstrap has not ended with 0" >&2; exit 1; }
+[[ ! -e "\$L/build/e3-check.log" ]] || { echo "a check ran already (build/e3-check.log): fetch it and move it away first" >&2; exit 1; }
+ours_and_idle
+date -u; uptime; free -g; df -h ~; docker ps --format '{{.Names}}\t{{.Status}}'
+load=\$(cut -d. -f1 /proc/loadavg)
+(( load <= MAXLOAD )) || { echo "load \$load is above \$MAXLOAD: not started" >&2; exit 1; }
+hour=\$((10#\$(date -u +%H)))
+if (( J > 24 && hour >= 5 && hour < 21 )); then echo "more than 24 jobs outside 21:00 to 05:00 UTC: not started" >&2; exit 1; fi
+cat > "\$L/build/e3-stamp.py" <<'PY'
+"""e3-stamp.py: copies stdin to stdout line by line; a stage line of check.sh (\`==== name\`) gets the time (UTC) at its end."""
+import datetime
+import sys
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime('%H:%M:%S')
+
+for line in sys.stdin:
+    if line.startswith('==== '):
+        line = line.rstrip('\\n') + '  [' + now() + ']\\n'
+    sys.stdout.write(line)
+    sys.stdout.flush()
+print('END [' + now() + ']')
+PY
+cat /proc/sys/kernel/random/boot_id > "\$L/build/e3-boot-id"
+docker exec -d -e CERASTES_CHECK_KEEP_GOING=1 -e CERASTES_JOBS="\$J" e3-check bash -c 'cd /work/cerastes && { date -u +%FT%TZ > build/e3-start; set -o pipefail; CERASTES_LONG=1 scripts/check.sh 2>&1 | python3 -u build/e3-stamp.py > build/e3-check.log; }; echo \$? > build/e3-check.exit; date -u +%FT%TZ >> build/e3-check.exit'
+echo "started the check at \$C with \$J jobs"
+EOF
+  ;;
+
+status)
+  box <<'EOF'
+set -u
+L=$HOME/cerastes-e3/base
+date -u; uptime; free -g | head -2
+[[ -d $L ]] || { echo "no lane"; exit 0; }
+git -C "$L" log -1 --oneline
+printf 'boot id at start %s, now %s\n' "$(cat "$L/build/e3-boot-id" 2>/dev/null)" "$(cat /proc/sys/kernel/random/boot_id)"
+docker ps --format '{{.Names}}\t{{.Status}}'
+if [[ -n "$(docker ps -aq --filter name='^e3-check$')" ]]; then
+  docker stats --no-stream --format '{{.Name}} cpu {{.CPUPerc}} mem {{.MemUsage}} pids {{.PIDs}}' e3-check
+  docker inspect -f 'init {{.HostConfig.Init}} running {{.State.Running}} oom-killed {{.State.OOMKilled}}' e3-check
+  # the cgroup's own count of kills for memory: a child killed inside the container does not set docker's flag
+  docker exec e3-check sh -c 'grep -E "^oom" /sys/fs/cgroup/memory.events; printf "memory peak "; cat /sys/fs/cgroup/memory.peak' | tr '\n' ' '; echo
+else
+  echo "no container e3-check"
+fi
+for k in boot check; do
+  [[ -e $L/build/e3-$k.exit ]] && printf '%s: exit and end %s\n' "$k" "$(tr '\n' ' ' < "$L/build/e3-$k.exit")"
+done
+[[ -e $L/build/e3-boot-start ]] && printf 'boot started %s\n' "$(cat "$L/build/e3-boot-start")"
+[[ -e $L/build/e3-start ]] && printf 'check started %s\n' "$(cat "$L/build/e3-start")"
+log=$L/build/e3-check.log
+if [[ -e $log ]]; then
+  grep '^==== ' "$log"
+  printf 'PASS lines %s, FAIL lines %s\n' "$(grep -c '^PASS' "$log")" "$(grep -c '^FAIL' "$log")"
+  # every FAIL block: the FAIL line and the indented lines after it
+  awk '/^FAIL/ { on = 1; print; next } on && /^      / { print; next } { on = 0 }' "$log"
+  grep -E 'passed, [0-9]+ failed|check\.sh:|^END ' "$log" | tail -20
+  echo '--- tail'; tail -5 "$log"
+elif [[ -e $L/build/e3-boot.log ]]; then
+  echo '--- boot log tail'; tail -15 "$L/build/e3-boot.log"
+fi
+EOF
+  ;;
+
+fetch)
+  mkdir -p "$S/box"
+  for f in boot.log boot.exit boot-start check.log check.exit boot-id start; do
+    "${SCP[@]}" "$B:cerastes-e3/base/build/e3-$f" "$S/box/e3-$f" || printf 'boxcheck.sh: e3-%s was not copied\n' "$f" >&2
+  done
+  ls -l "$S/box"
+  ;;
+
+clean)
+  box <<'EOF'
+set -euo pipefail
+D=$HOME/cerastes-e3
+if [[ -n "$(docker ps -aq --filter name='^e3-check$')" ]]; then
+  src=$(docker inspect -f '{{range .Mounts}}{{.Source}}{{end}}' e3-check)
+  [[ "$src" == "$D/base" ]] || { echo "e3-check mounts $src, not our lane: not removed" >&2; exit 1; }
+  docker rm -f e3-check
+fi
+rm -rf "$D"
+docker ps -a --filter name='^e3-check$' --format 'left: {{.Names}}'
+ls -d ~/cerastes*
+printf 'zombies %s, of user matt %s\n' "$(ps -eo stat=,user= | awk '$1 ~ /^Z/' | wc -l)" "$(ps -eo stat=,user= | awk '$1 ~ /^Z/ && $2 == "matt"' | wc -l)"
+df -h ~
+EOF
+  rm -f "$S"/box/*.bundle
+  ;;
+
+*)
+  die "usage: boxcheck.sh look|prep|boot|update|run|status|fetch|clean"
+  ;;
+esac

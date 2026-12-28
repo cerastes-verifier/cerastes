@@ -10,5 +10,4 @@ fi
 rm -rf -- /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e3/build/m4.5e3/s1/auditor-k2
 rm -rf -- /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e3/build/m4.5e3/s3/o2-v0
 rm -rf -- /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e3/build/m4.5e3/s3/frozen/o2
-git -C "$W" worktree prune
 echo "removed: s1/auditor-k2, s3/o2-wt, s3/o2-v0, s3/frozen/o2"
