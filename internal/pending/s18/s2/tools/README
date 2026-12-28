@@ -1,0 +1,22 @@
+S18 session 1 tools (from internal/pending/s15/s2/tools/; sidecut.sh, land.sh, cmpvpr.py, unnest.py from internal/pending/s14/s1/tools/),
+re-pointed at this worktree: S = build/s18/s2, refs refs/tmp/s18-s2-*, the slice cerastes-s18.slice, builds under flock build/s18/build.lock.
+
+memrun <cmd...>        every verifier run goes through it: slice cerastes-s18.slice (20 GB the session, no swap), 10 GB a run (MEM_ONE); a whole runner MEM_ONE=16G
+watchdog.sh [seconds]  orphaned z3/Silicon of this worktree only (args or cwd under W), memory brake; watchdog.log, memory.log. --list: what counts as ours, signals nothing.
+                       A z3 of this worktree started by anything but java is killed: do not run z3 by hand.
+baseline.sh <name> <rev> <regen jobs> [verifier jobs=2]   frozen worktree+build of <rev> (mkwt.sh), self-test files, regeneration, rejections and raw texts -> S/<name>
+proof.sh <name> <checkout> <frozen name> <jobs>   self-test, regeneration, rejections and texts of a frozen binary over a checkout's tests (REJ=0: no rejections). Use the
+                       binary's OWN checkout (S/<frozen name>-wt): the vlibc_source_fixture tests read no other.
+mkwt.sh <dir> <rev> <name>   a detached worktree of <rev> built and frozen into S/frozen/<name> (README written last = ready)
+mklive.sh <dir> <rev> <name> the same with a live build (nothing frozen), for editing away from W
+snap.sh <name>         a snapshot commit of the working tree, ref refs/tmp/s18-s2-<name>
+sidecut.sh <name> <parent> <msg file> <patch|-> <install dir|->   a commit object made in a scratch checkout; W is not touched
+land.sh <commit>       (orchestrator) checks a cut commit in a detached checkout and moves s18 to it
+log.sh <text>          (orchestrator) one line in S/orchestrator-state.md
+static-stages.sh       check.sh's stages that need no Silicon and no self-test, in W
+cmpvpr.py a b          two regeneration trees, checkout paths normalized
+cmpreg.py a b          two directories byte for byte (the self-test files)
+cmprej.sh <base> <new> raw rejection outputs of two baseline/proof names, paths normalized (waits for <new>)
+cmptexts.py a b        refusal texts of two rej-out directories
+rejtexts.py <out> <bin-dir> [-j N]   the raw output of every rejection run (from a checkout's root)
+unnest.py              S14's inverse transform, the model for Part U's (session 2); not run as it is
