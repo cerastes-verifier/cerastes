@@ -81,6 +81,9 @@ Three facts from this session's planning (the surveys behind the plan; P71 confi
 
 ## Decision
 
+*Items 2 to 4 are amended by record 0083 item 4 (the C++ library row, part P): the shim directory holds `cstdlib` too, the
+headers do their `#include_next` before their guard and take only `size_t` and `NULL` from `<stddef.h>`.*
+
 1. **The pin.** `third_party/vlibc` is a git submodule, URL `https://github.com/cerastes-verifier/vlibc.git`, pinned to
    `5962865`; record 0001 lists it beside the EDG fork and Silicon. `scripts/vlibc_tree.py check` is its guard (run by
    `check.sh` after the EDG tree): the submodule is clean, its `HEAD` is the gitlink, the pinned commit is on vlibc's
