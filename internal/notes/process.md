@@ -522,3 +522,13 @@ Finished sessions: `plan.md`'s Done table has a row each, `.claude/plans/` their
 - **Every limit of the lint gets the search for a test that turns red on the fault:** each search of this session ended in an existing test, a new one, or the finding that the lint refuses the text anyway. Read the emitted text of a must-fail before you believe its header: two pins failed for another reason than the header's (`keep_head`, the 9-sets row).
 - **An environment made for an auditor is tried before the auditor gets it** (one file with annotations through the frozen binary): its `env.sh` named another include path.
 - **A figure in a message to another session is checked like one to the owner:** one was made up in passing and had to be taken back.
+
+## From M4.5e3 session 3 (2026-12-27)
+
+- **Try the sentence that explains an example by taking away the thing it explains.** The tutorial's text said why the second invariant is needed; without it the program verified (a `bool` and an `int`): the example was wrong for its text. The page's own spelling of a guarded fact had given a false alarm that no test had met.
+- **An audit of a rule that compares rows with one another asks which row serves which read.** Three rounds on the lint found the same root: presence was asked for a member, then for each clause, and never against the clause itself. Where a comparison stops, the rest is a limit with a test, not a silence.
+- **Give a long suite its shards before it is started,** and look at how many run: one of ours ran with one for ten minutes.
+- **A checkpoint by counsel before each commit read the texts against the logs four times and found something each time:** a number doubled (files and maps counted together), a limit without a test, a refusal ascribed to a stage that does not make it, a mutation lane that nobody had started. Tell whoever was told the wrong number.
+- **Another session's final sources can be built on before its merge commit exists,** if it names them by hash: `git checkout <hash> -- src`, and `git reset --mixed <merge>` when it lands, then every path but `src` checked out. It saved about an hour.
+- **When a long check is shared, say what is in it by hash,** also after the last commit: Commit 4 missed it by an hour, and only the hashes say so.
+
