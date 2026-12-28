@@ -203,7 +203,8 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   `sizeof` operand is `side_effect_not_evaluated` (record 0020 item 5); inside a bound, in C++, it is accepted where every callee is
   named directly and declared in a verified file, nothing in the operand names a function or a class of the C++ library (its
   return type or the overload would be the library's), no type in it has a run-time size, and no other effect stands in it
-  (`x++`, also as an argument). Nothing runs the call, and its type is the language's to say.
+  (`x++`, also as an argument), **and the callee's name has one declaration in the whole program and no type of the library stands in the operand, an alias or an enumeration either:** where a name is overloaded, compilers can pick another one
+  (`g(std::ios_base::openmode{})`, `g((long)0, 1)`; Audit B, B1). Nothing runs the call, and its type is then the declaration's to say.
 - **C5. Pragma operators.** An event is the platform's only when its chain is not empty, **the operator itself does not stand
   outside every macro** (its two places differ: record 0074 item 18's refusal, which an empty chain said before the chain held
   the operand's macros too), every macro in it is a system file's, **the operator's own position and every invocation in the chain stand in system files, as today,** and the three
@@ -233,7 +234,7 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   can see another type: `sizeof(*(1 ? (void *)(0 && a) : p))` is 4 for the front end and 1 for both compilers. **The operand is accepted only when it is on the
   list below; everything else is refused,** `unsupported_expression`, at the operator, "the type of the operand of ..., which GCC and Clang may compute otherwise".
   The list is read on the written tree: a constant is followed to its expression, the scope's reference first (C1 (a)); a conversion that the front end made is walked through.
-  (i) *Leaves.* A literal of a standard arithmetic type (none with a bit-precise, `_Float`*N*, decimal or imaginary type); `nullptr`; `__null`; a string literal,
+  (i) *Leaves.* A literal of a standard arithmetic type (none with a bit-precise, `_Float`*N*, decimal or imaginary type; in C++ no decimal integer above 2^63 - 1 without a `u`, which g++ gives the type `__int128`: refused wherever it is written, question 2038); `nullptr`; `__null`; a string literal,
   but in C a `u8` one only as the whole operand of `sizeof` (its elements are `char` for the front end, `unsigned char` for both compilers); the name of a variable,
   of a parameter, `this`; in a contract its own names too (a parameter as the contract refers to it, the result, a quantified variable); an enumerator of an enumeration of a verified file (record 0018);
   `sizeof` and `_Alignof` themselves (`size_t`; what stands in them is judged by itself). In C++ no name of the library's (C6's test).
@@ -247,11 +248,11 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   pointers to one type apart from the pointee's outermost qualifiers (a pointer to an array: the same type), or, where the arms' types differ, **one arm a null pointer as written:** under parentheses only, the literal `0`, `(void *)` over that
   literal (in C), `nullptr` or `__null`. A cast, an operator or a name in such an arm is refused: which spellings are a null pointer *constant* is what the compilers disagree about. The condition has no say in the type, but in GNU's `a ?: b` the first operand is an arm too.
   (v) *What writes its type ends the walk:* a cast, `T(e)`, `T{e}`, a compound literal: the type written there is judged, the expression under it has no say in it.
-  (vi) *A call* of a function that is named directly and declared in a file (no builtin): in C any, and its arguments are not asked; in C++ one of a verified file or of `<cerastes.h>`, its arguments on the list too, because they pick the
+  (vi) *A call* of a function that is named directly and declared in a file (no builtin): in C any whose name has one declaration and that is not `overloadable` (clang's `<tgmath.h>` is built of such functions: `sqrt(e)` picks its type by `e`; re-read T2), and its arguments are not asked; in C++ one of a verified file or of `<cerastes.h>`, its arguments on the list too, because they pick the
   overload. Its type is the declared one. Where a call may stand under `sizeof` at all is record 0020's and C4's to say.
   (vii) *A function's name* only as the whole operand of `__typeof__` or `decltype`, under `&` or decayed to its address; a pointer to a function stands under `==`, `!=`, `!`, `&&`, `||` (the result is `int` or `bool` whatever the operands are) and as both arms of
   a `?:` over one function type, or beside a written null.
-  (viii) *What `<cerastes.h>`'s own macros write:* a comma whose left operand is a direct call of its `cerastes_unfolding_` has its right operand's type; a call through an operand of a sequence type (`cerastes_seq_at`) has the element's.
+  (viii) *What `<cerastes.h>`'s own macros write, in an annotation or the body of a `pure` function alone:* a comma whose left operand is a direct call of its `cerastes_unfolding_` has its right operand's type; a call through an operand of a sequence type (`cerastes_seq_at`) has the element's.
   (ix) *A statement expression,* in C and as the operand of `sizeof` only, whose last statement is an expression on the list with an arithmetic type that is no enumeration (question 1611 kept it), **and whose block declares nothing but variables written with an integer or floating type:** no reader judges a declaration there, and
   `({ __auto_type t = (1 ? (void *)((void)0, 0) : p); *t; })` was measured with the front end's type (Audit T, B2).
   *Never, outside what a cast, a written type or a C call's argument hides:* a result of type `void`, a function type under `sizeof`, a vector, `_BitInt`, `_Complex`, `_Atomic`, a type with a run-time size; `_Generic`, `__builtin_choose_expr` and
@@ -264,7 +265,9 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   binary. Refused where the operand's node has a qualifier (an array's elements counted; `const`, `volatile`, `restrict`) that the typeref's type lacks (the node's type is that of both compilers in about 200 forms; lvalue or not: a member of a
   returned structure keeps its own), and where a member is named through an anonymous structure or union that is qualified itself (gcc adds its qualifier, the node does not show it); not inside an annotation, where no
   object is made (`cerastes_old(*p)` is written with it). Only the typeref that `cerastes_old`, `cerastes_old_value` or `cerastes_whole` writes is passed over, known by its operand, which is the very argument of that call; never a typeref below it, which is
-  the program's own type (Audit T, B1: one `cerastes_old(x)` let every `const` object of `x`'s typedef through). `typeof_unqual`, which drops them rightly, cannot be told from it in the IL and is refused with it.
+  the program's own type (Audit T, B1: one `cerastes_old(x)` let every `const` object of `x`'s typedef through); and only where the cast stands in an annotation or the body of a `pure` function and its type is itself the unnamed pointer that the macro writes (re-read T2: one
+  macro's text used twice has one written position). **In code, `cerastes_old`, `cerastes_old_value`, `cerastes_whole` and `cerastes_unfolding` are refused in a type too** (`spec_call_in_code`, as the sequence macros were: `__typeof__(cerastes_old(*gp)) x` is no `const` object
+  for the front end and one for both compilers, and the compilers read `cerastes_unfolding(P, e)` as `(e)`, an array that does not decay). `typeof_unqual`, which drops them rightly, cannot be told from it in the IL and is refused with it.
   **`sizeof` and `_Alignof` of a type are accepted only by a positive sign that a type was written:** inside a function the front end dropped the operand of a `sizeof` in a local
   enumeration or structure and kept its type, field for field like `sizeof(int)`. The fork keeps the operand there now (question 2030), and the node says when its type was written; a node that holds a type
   without that sign is refused.
