@@ -1291,8 +1291,8 @@ chapter M4.5e1c, with P80's IL facts). No Viper function is emitted for `f`: its
   type other than `bool` and the enumerations; the other parameters are `bool`, integers, enumerations or pointers to them, or a pointer to a structure that
   0064 item 2 accepts as a range's element (record 0082, below). In `E` the first parameter is `Bound(id, type)` and every
   other parameter `ForallArg(id, k)`, with the encoded arguments in `Forall::args`; each argument is **evaluated once, at the site, before the binder**: `forall_expr` lowers the
-  `args` first, so an argument's own obligations (an overflow in `n + 1`, a division, a conversion) are rows of the site that exist whether or not `f` uses the parameter, and
-  an argument reads no memory. `check.cpp` (`forall_node`, `forall_shape`) re-checks what the encoder refuses, so the backstop is never a user's message.
+  `args` first, so an argument's own obligations (an overflow in `n + 1`, a division, a conversion) are rows of the site that exist whether or not `f` uses the parameter. A
+  pointer argument reads no memory; an argument whose parameter is no pointer may (record 0082 item 8, below). `check.cpp` (`forall_node`, `forall_shape`) re-checks what the encoder refuses, so the backstop is never a user's message.
 - **Read classes, binders, triggers.** A *read class* is a pair (pointer argument, constant `c`) of the reads `p[i + c]` of `E` (`fq_collect`; the index is exactly `i`, `i + c` or
   `i - c`, no conversion). The first class's binder is `q0`, the absolute slot, with `i = q0 - offset_of(base_0) - c_0`; a further class `j` gets a binder `q<j>` with
   `q<j> == offset_of(base_j) + i + c_j` in the antecedent (T2); the antecedent also holds the bound variable's type range. The quantifier has **one trigger set with one term per
@@ -1337,7 +1337,7 @@ chapter M4.5e1c, with P80's IL facts). No Viper function is emitted for `f`: its
 - **Listed limits.** Left to M4.8 (but for the one position of the paragraph below, record 0075 item 14): a quantifier under `!`, as an operand of `==` or arithmetic, in a `?:` condition, an atom's guard, a measure, a `do ... while (0)` invariant or on the left
   of `||` (questions 249, 255); in a loop invariant or a `check`, a quantifier that is not a top-level `&&` conjunct (under `||`, in a `?:` arm: question 262). Left to M4.5e2: a body with no read indexed `i`, `i + c`, `i - c`, an index of another form or under a conversion; in a multi-class quantifier a guard that
   reads memory and arithmetic over two classes' reads (255); in a loop invariant or a `check`, arithmetic over the read of a class other than the first (261); `&a[1]`, `p + 1`, a loaded or address-taken pointer as the base; in a loop or a `check`, `*p` of an array argument and a pointer
-  argument used as a value; in a `check`, a read the binder does not index and pointer elements (259); an argument that reads memory; `cerastes_old` in a loop invariant (cut 1, question 260)
+  argument used as a value; in a `check`, a read the binder does not index and pointer elements (259); a pointer argument that reads memory (`p->q`, `*pp`; record 0082 item 8); `cerastes_old` in a loop invariant (cut 1, question 260)
   and in a `check`; member arrays of structures or of arrays under the binder (M8 and record 0082 item 6). A `pure` function with a contract or a `predicate` named by `cerastes_forall` is e1d's and M4.5f1's.
 - **Member reads of an element (record 0082 items 2 to 5, Part F1a: `requires` and `ensures` of a function that is no `pure` function and no predicate).** The accepted read is
   `p[i ± c].m_1…m_k` (or `p[r].m`, `p->m`, `p` unindexed) ending at a leaf (`bool`, integer, enumeration, pointer), `cerastes_old` of it in an `ensures`. The encoder
@@ -1397,6 +1397,27 @@ chapter M4.5e1c, with P80's IL facts). No Viper function is emitted for `f`: its
   `emit_member_ground`; `c` the class's constant): a truth by `loc_inv` that gives Silicon a term of the clause's trigger, so that its own check of the clause does not fail
   beside the user's errors as an internal one. In a loop and a `check` the bound is a row
   (`out-of-bounds`); a `pure` application's frame admits the array part of the aggregate site.
+- **A trailing argument that reads memory (record 0082 item 8, Part A1: a count from memory).** `cerastes_forall(nonneg, s->items, s->top)`: an argument whose parameter is no
+  pointer may read memory through reads the site's mode accepts outside a quantifier (`s->top`, `*n`, `a[0]`, a global scalar), in an ordinary function's `requires`
+  and `ensures` (a lemma, a trusted and a bodiless one too), in a loop invariant (not `CERASTES_KEEPS`, not of a `do ... while (0)`) and in a `check`. It is evaluated once, at
+  the site, in the site's state (an `ensures`: the post-state), outside the binder, so its framing, arithmetic, bound and flag rows are rows of the site before the quantifier's.
+  Refused, in the encoder (`forall_argument_ok`, `indexes_or_olds_argument`) and in `check.cpp`: a pointer argument that reads memory; `cerastes_old`, an application, a
+  quantifier or an atom in such an argument; a read through a pointer that is itself read from memory (`s->hdr->len`, `*s->np`, a global pointer's `gp->n`, a pointer
+  variable whose address is taken: question 1987; the address of every read is reached from a pointer parameter or local pointer variable, the result or a named object by
+  member and element steps); a read of a read-only object (a `const` object of static storage, question 1971; a named constant folded to its value is no
+  read); a memory-reading argument whose parameter `E` uses in an index or under `cerastes_old` (no place, tie, trigger or `old` is formed over its value); any of it in a
+  `pure` function's contract or body, a predicate, a value clause or a function-pointer type's contract. *The count from memory, by mode* (no new VIR node: `Forall::args[k]`
+  is the read's expression, and `ForallArg(k)` in `E` is its value):
+  - *a method's `requires` and `ensures`:* the framed read is written into `E`, repeated wherever the parameter is used (a plain read where the atom holds that very place,
+    else the chain over the framing disjuncts of the state); no extra line.
+  - *`f__wf`:* the parameter is the read's scalar ghost (`hv_<root>_m<k>_<pre|post>`), a formal of `f__wf` with its type range and today's ties; the read's framing and
+    arithmetic rows stand before the class rows, whose `prior` and antecedent hold the ghost.
+  - *a call and a return:* the framed read through the actual, in the caller's state before the call or the callee's state at the return; after the permission rows, in
+    clause order; no ghost and no row of its own.
+  - *a loop invariant:* the plain invariant read, a chain over the loop's places; its framing assert and flag line stand before the class's lines, so a count that the loop does
+    not hold is `permission` there.
+  - *a `check`:* a fresh local `t__<n>` is assigned the value after the argument's own rows and before the quantifier's (under a guard: the value or a dummy), and the rows and the
+    fact read the local. `fq_check_rows` drops heap-reading conjuncts from a row's reach, so without the local `q < t__<n>` would be lost and every `int` asked.
 - **A negated quantifier in a read `pure` function's `ensures` (record 0075 item 14, question 597).** The clause is exactly `L || !cerastes_forall(f, ...)`: the WHOLE `ensures` clause is the `||` (`r || c || !F` is the `||` of `(r || c)` and `!F`), `L` holds no `cerastes_forall` call, the right operand is one `!` over the call (generated casts peeled, an explicit cast never). `mark_forall_positions` marks it at the clause root only (`depth == 0`, never through `&&`, a nested `||` or a `?:` arm) into `forall_negated_`, when `negated_forall_context()` holds: `cx_.pure_fn` is the routine (a read `pure` function that is no predicate and no lemma), `cx_.annot == Annot::ensures`, not the function's body (`pure_body`, read under `requires_`), a loop invariant, a `check`, the function of a quantifier, `old` or an `owning` count, and the function's `requires` holds no instance (a getter's `ensures` has its own rule). `forall_site_read` accepts a marked call only where the context test still holds. Nothing else changes: the clause is encoded by the ordinary `||` and `!` cases and the quantifier is the same `Forall`, so VIR holds `LOr(L, Not(Forall))`, and `check.cpp` re-identifies the same single position from the tree. Every other position keeps its message (the generic position text, the left-of-`||` text, the loop and `check` text); no text was added.
 
 **Pure functions (M4.5e1d, record 0062).** A `pure` function that an annotation applies, or that carries a `requires`, an `ensures` or a `decreases`, is **read** (record item 2) and
@@ -2272,7 +2293,10 @@ and a `restrict` parameter are `unsupported_annotation`; the parameter types are
 of its one `return E;`, and `first_forall_effect` (a call, write or increment in `E` is refused before `E` is read: a body is encoded at every site that names `f`, and an effect is
 encoded once per function). *Arguments:* one per parameter after the first; the written type after **one** generated cast (C's promotion; a written cast is never peeled) must match
 (`forall_argument_type_ok`); a `&a[1]` pointer argument is refused where it is encoded, a global array too, a named local array in a loop or a `check` is collapsed to `AddrOf(a)`
-(`array_variable`), and an argument that reads memory or names `cerastes_old` is refused (`index_reads_memory` catches a cell read by name). *The body:* `Ctx::forall` (a `ForallSite`: id, site, `slot`
+(`array_variable`). `forall_argument_ok` then refuses `cerastes_old`, and accepts an argument that reads no memory (`reads_memory`: `vir::reads_heap` or `vir::reads_cell`, a cell read by
+name) as before; one that reads is refused where its parameter is a pointer, where the position takes none (`member_argument_position`, record 0082
+item 8), where its tree holds anything but reads, values and addresses (a positive list of node kinds, `memory_argument_kinds_ok`), where it names a read-only object
+(`names_read_only_object`) and where a read goes through a pointer read from memory (`reads_through_loaded_pointer`, a positive list of address shapes); after `forall_body_ok`, `indexes_or_olds_argument` refuses it where `E` uses the parameter in an index or under `cerastes_old`. *The body:* `Ctx::forall` (a `ForallSite`: id, site, `slot`
 map from the parameter variable, names, types, encoded arguments, `read_classes`) makes `variable()` return `Bound` / `ForallArg` (`forall_parameter`); `report_position` makes every report inside the
 body come out at the site; `contract_element_address` (contracts) and `subscript_address` / `indirect_read` (loops, checks) accept a `ForallArg` base after `forall_base_ok` (a contract: a bare
 `Formal`; a loop or a `check`: a `Local` pointer that is not address-taken, or `AddrOf` of a local array) and `forall_deref_ok` for `*p`; `bound_index_form` classifies each index (`forall_index_form`
@@ -2293,7 +2317,8 @@ those or pointers to them (to a pointer at any depth), no `restrict`, `check_sig
 parameters, framing, R1-R13, the conversion at the `return`) with `Ctx::pure_fn` and `Ctx::pure_body` set (`encode_pure_body`; an assignment or `++` in `E` is `annotation_side_effect`, found by `first_pure_write`). *The contract*
 (`encode_contract` sets `Ctx::pure_fn`; `pure_clause_ok` checks each clause): value clauses that read no memory (`value_reads_memory`), `reads`/`reads_range` of a parameter as top-level conjuncts, no atom and no `old` in the `ensures`, no
 memory in the measure, no read through a pointer loaded from memory (`loaded_read`). *Applications* (`application()`, from `call()` when the callee is `pure`): `unsupported_annotation` under `old`, in a `decreases`, in a
-position that reads no memory (`Ctx::no_read` is raised around an atom's count, an index and a `cerastes_forall`'s trailing arguments), in the guard of an atom (`application_in_guard`); `call_in_annotation` under a quantifier's
+position that reads no memory (`Ctx::no_read` is raised around an atom's count, an index and a `cerastes_forall`'s trailing arguments; in the last it switches off applications and `p + i` values, not the
+site's plain reads, record 0082 item 8), in the guard of an atom (`application_in_guard`); `call_in_annotation` under a quantifier's
 binder; an application is accepted in a `check`, a loop invariant (the `do ... while (0)` one included), a contract and a `pure` function; otherwise `Builder::apply` after reading the callee. An argument is `expr()` of the site expression with the one generated qualifier conversion of a pointer peeled
 (P81 (d)); a named local array in a `check` is `AddrOf(array local)`, as `cerastes_forall` takes it; a pointer a callee's atom or quantifier names must be a bare parameter (a contract, a `pure` body) or a pointer variable
 that is not address-taken or a named local array (a `check`), `&a[1]` and `&x` are `unsupported_annotation`, and an argument for a parameter a callee's quantifier names reads no memory. *The graph* (`check_pure_cycles`, item 10):

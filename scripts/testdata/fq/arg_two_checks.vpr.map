@@ -1,0 +1,64 @@
+32	not.wellformed	internal	t.c	7	24	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	t.c	7	24	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	t.c	7	24	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	t.c	7	24	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	t.c	7	24	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	t.c	7	24	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	t.c	7	24	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+36	not.wellformed	internal	t.c	7	24	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+36	postcondition.violated	internal	t.c	7	24	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+37	not.wellformed	internal	t.c	7	24	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+37	postcondition.violated	internal	t.c	7	24	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+42	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+42	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+43	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+43	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+44	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+44	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+45	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+45	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+46	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+46	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+47	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+47	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+48	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+48	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+68	call.precondition	internal	t.c	7	24	internal check: Silicon's own check of the allocation of `a`
+69	call.precondition	internal	t.c	8	32	internal check: Silicon's own check of the allocation of `x`
+70	call.precondition	internal	t.c	9	32	internal check: Silicon's own check of the allocation of `y`
+71	assert.failed	out-of-bounds	t.c	7	32	writes `a[0]`, whose index may be outside `a`
+73	assert.failed	permission	t.c	7	32	writes `a[0]` without owning it: a callee may have kept its object
+76	assert.failed	out-of-bounds	t.c	7	35	writes `a[1]`, whose index may be outside `a`
+78	assert.failed	permission	t.c	7	35	writes `a[1]` without owning it: a callee may have kept its object
+81	assert.failed	out-of-bounds	t.c	7	38	writes `a[2]`, whose index may be outside `a`
+83	assert.failed	permission	t.c	7	38	writes `a[2]` without owning it: a callee may have kept its object
+86	assert.failed	out-of-bounds	t.c	7	41	writes `a[3]`, whose index may be outside `a`
+88	assert.failed	permission	t.c	7	41	writes `a[3]` without owning it: a callee may have kept its object
+92	assert.failed	permission	t.c	10	8	writes `x.on` without owning it: the object it points to may have ended
+96	assert.failed	null-dereference	t.c	12	47	dereferences `q`, which may be null
+97	assert.failed	permission	t.c	12	47	reads `q->on` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+98	assert.failed	uninitialized	t.c	12	47	`q->on` may be read here before it is given a value
+100	assert.failed	out-of-bounds	t.c	12	33	in `flagged`: reads `a[i]`, whose index may be outside `a`	t.c:4:this is the operation in `flagged`
+101	assert.failed[insufficient.permission]	permission	t.c	12	33	in `flagged`: reads `a[i]` without owning it: a callee may have kept its object	t.c:4:this is the operation in `flagged`
+102	assert.failed[insufficient.permission]	permission	t.c	12	33	in `flagged`: reads `a[i]` without owning it: a callee may have kept its object	t.c:4:this is the operation in `flagged`
+103	assert.failed	uninitialized	t.c	12	33	in `flagged`: `a[i]` may be read here before it is given a value	t.c:4:this is the operation in `flagged`
+104	assert.failed	check	t.c	12	53	this `check` may not hold
+106	assert.failed	null-dereference	t.c	14	47	dereferences `q`, which may be null
+107	assert.failed	permission	t.c	14	47	reads `q->on` without owning it: the object it points to may have ended, or `q` may be one past the end of its object
+108	assert.failed	uninitialized	t.c	14	47	`q->on` may be read here before it is given a value
+110	assert.failed	out-of-bounds	t.c	14	33	in `flagged`: reads `a[i]`, whose index may be outside `a`	t.c:4:this is the operation in `flagged`
+111	assert.failed[insufficient.permission]	permission	t.c	14	33	in `flagged`: reads `a[i]` without owning it: a callee may have kept its object	t.c:4:this is the operation in `flagged`
+112	assert.failed[insufficient.permission]	permission	t.c	14	33	in `flagged`: reads `a[i]` without owning it: a callee may have kept its object	t.c:4:this is the operation in `flagged`
+113	assert.failed	uninitialized	t.c	14	33	in `flagged`: `a[i]` may be read here before it is given a value	t.c:4:this is the operation in `flagged`
+114	assert.failed	check	t.c	14	53	this `check` may not hold
+115	assert.failed	lifetime	t.c	15	1	the address of `y.on` may still be in use when its lifetime ends
+117	assert.failed[insufficient.permission]	lifetime	t.c	15	1	the address of an element of `y.items` may still be in use when its lifetime ends
+118	assert.failed[insufficient.permission]	lifetime	t.c	15	1	the address of an element of `y.items` may still be in use when its lifetime ends
+119	assert.failed	lifetime	t.c	15	1	the address of `y` may still be in use when its lifetime ends
+124	assert.failed	lifetime	t.c	15	1	the address of `x.on` may still be in use when its lifetime ends
+126	assert.failed[insufficient.permission]	lifetime	t.c	15	1	the address of an element of `x.items` may still be in use when its lifetime ends
+127	assert.failed[insufficient.permission]	lifetime	t.c	15	1	the address of an element of `x.items` may still be in use when its lifetime ends
+128	assert.failed	lifetime	t.c	15	1	the address of `x` may still be in use when its lifetime ends
+133	assert.failed[insufficient.permission]	lifetime	t.c	15	1	the address of an element of `a` may still be in use when its lifetime ends
+134	assert.failed[insufficient.permission]	lifetime	t.c	15	1	the address of an element of `a` may still be in use when its lifetime ends
+135	assert.failed	lifetime	t.c	15	1	the address of `a` may still be in use when its lifetime ends

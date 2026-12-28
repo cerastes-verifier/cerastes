@@ -2806,7 +2806,7 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, e->position,
-                    "an array member in the function of a quantifier (`p->a` as the argument of a quantifier or a `pure` function: M4.5e1e2, decision 0063 item 1)");
+                    "an array member in the function of a quantifier (a member is not named inside the function: pass the array as the argument; M8, decision 0082 item 1)");
                 return nullptr;
             }
             if (contract_value_root(mn))
@@ -36363,6 +36363,8 @@ private:
         }
         // the arguments: evaluated once, here, outside the binder (item 3)
         std::vector<const Expr*> args;
+        // the arguments that read memory (record 0082 item 8), with their positions: what the function does with their parameters is asked after its body is read
+        std::vector<std::pair<int, a_source_position>> memory_args;
         for (size_t k {0U}; k < nargs; ++k)
         {
             an_expr_node_ptr written {ops[k + 2U]};
@@ -36489,7 +36491,8 @@ private:
             }
             else
             {
-                ++cx_.no_read; // record 0062 item 4: a trailing argument of a quantifier reads no memory
+                // record 0062 item 4, record 0082 item 8: under `no_read` no application and no `p + i` value is read in an argument; its plain reads are the site's own
+                ++cx_.no_read;
                 cx_.pointer_argument +=
                     pm.type.is_ptr() ? 1 : 0; // record 0065 item 10: `p + c` inside the argument stays refused
                 an_expr_node_ptr saved_top {cx_.argument_top};
@@ -36519,12 +36522,13 @@ private:
             {
                 return nullptr;
             }
-            if (mentions_old(x) || vir::reads_heap(*x) || index_reads_memory(x))
+            if (!forall_argument_ok(x, pm.type.is_ptr(), written->position))
             {
-                reject(
-                    Diag::unsupported_annotation, written->position,
-                    "an argument of a quantifier that reads memory or names `cerastes_old` (the read is written inside the function: M8, decision 0061 item 3, question 248)");
                 return nullptr;
+            }
+            if (reads_memory(x))
+            {
+                memory_args.emplace_back(static_cast<int>(k), written->position);
             }
             spell_formals(x);
             args.push_back(x);
@@ -36577,6 +36581,17 @@ private:
         truth_context(fn.body);
         const Expr* body {clause_bool(expr(fn.body), at)};
         bool ok {body != nullptr && forall_body_ok(*body, at)};
+        // record 0082 item 8: no place, trigger or `old` is formed over the value of an argument that reads memory
+        for (const auto& [k, position] : memory_args)
+        {
+            if (ok && indexes_or_olds_argument(body, k, false))
+            {
+                reject(
+                    Diag::unsupported_annotation, position,
+                    "an argument of a quantifier that reads memory for a parameter its function uses in an index or under `cerastes_old` (M8, decision 0082 item 8)");
+                ok = false;
+            }
+        }
         if (ok && !cx_.contract)
         {
             ok = forall_loop_body_ok(*body, q.id, cx_.check_clause, at);
@@ -36637,11 +36652,270 @@ private:
                                  : a->kind == Expr::Kind::GlobalAddr && a->global != nullptr && cx_.contract
                                      ? a->global->c_name
                                  : a->kind == Expr::Kind::MemberAddr ? vir::place_text(*a)
+                                 : reads_memory(a)                   ? argument_text(a)
                                                                      : count_text(a)};
             text += ", " + (t.empty() ? std::string("...") : t);
         }
         text += ")";
         return b_.forall(q.id, q.bound_type, body, std::move(args), std::move(text), fn.name, loc_of(at));
+    }
+
+    // ---- an argument of a quantifier that reads memory (record 0082 item 8, M4.5e3 Part A1) --------------------------------------------------------------------------
+    // Whether the value `x` reads memory: a dereference, an atom, an application, an instance or a cell read by name.
+    static bool reads_memory(const Expr* x)
+    {
+        return vir::reads_heap(*x) || vir::reads_cell(*x);
+    }
+    // Whether `x`, an argument that reads memory, is made of reads, values and addresses only.  Positive identification: every other kind is refused (an application,
+    // an atom, an instance, a sequence, `cerastes_strlen`, a quantifier, a write).
+    static bool memory_argument_kinds_ok(const Expr* x)
+    {
+        if (x == nullptr)
+        {
+            return true;
+        }
+        switch (x->kind)
+        {
+            case Expr::Kind::Const:
+            case Expr::Kind::Local:
+            case Expr::Kind::Formal:
+            case Expr::Kind::Result:
+            case Expr::Kind::Unary:
+            case Expr::Kind::Binary:
+            case Expr::Kind::Cond:
+            case Expr::Kind::Convert:
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+            case Expr::Kind::ReportAt:
+            case Expr::Kind::Field:
+            case Expr::Kind::Deref:
+            case Expr::Kind::MemberAddr:
+            case Expr::Kind::ElemAddr:
+            case Expr::Kind::AddrOf:
+            case Expr::Kind::GlobalAddr:
+            case Expr::Kind::Null:
+                break;
+            default:
+                return false;
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            if (!memory_argument_kinds_ok(y))
+            {
+                return false;
+            }
+        }
+        for (const Expr* y : x->args)
+        {
+            if (!memory_argument_kinds_ok(y))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Whether `x` names a read-only object (a `const` object of static storage, question 1971): an argument that reads memory holds no address of one.
+    static bool names_read_only_object(const Expr* x)
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        if (x->kind == Expr::Kind::GlobalAddr && x->global != nullptr && x->global->read_only)
+        {
+            return true;
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            if (names_read_only_object(y))
+            {
+                return true;
+            }
+        }
+        for (const Expr* y : x->args)
+        {
+            if (names_read_only_object(y))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Whether `a`, the address of a read, is reached without reading a pointer from memory: a pointer parameter's value, a pointer variable whose address is not taken,
+    // the result, a named object (global, `static` or local), and the member and element steps from one of these (the arms of a `?:` alike).  Positive
+    // identification: every other shape is a loaded pointer (question 1987).
+    static bool unloaded_address(const Expr* a)
+    {
+        if (a == nullptr)
+        {
+            return false;
+        }
+        switch (a->kind)
+        {
+            case Expr::Kind::Formal:
+            case Expr::Kind::Result:
+            case Expr::Kind::AddrOf:
+            case Expr::Kind::GlobalAddr:
+                return true;
+            case Expr::Kind::Local:
+                return a->var != nullptr && !a->var->address_taken;
+            case Expr::Kind::ReportAt:
+            case Expr::Kind::MemberAddr:
+            case Expr::Kind::ElemAddr:
+                return unloaded_address(a->a);
+            case Expr::Kind::Cond:
+                return unloaded_address(a->b) && unloaded_address(a->c);
+            default:
+                return false;
+        }
+    }
+    // Whether a read in `x` goes through a pointer that is itself read from memory.
+    static bool reads_through_loaded_pointer(const Expr* x)
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        if (x->kind == Expr::Kind::Deref && !unloaded_address(x->a))
+        {
+            return true;
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            if (reads_through_loaded_pointer(y))
+            {
+                return true;
+            }
+        }
+        for (const Expr* y : x->args)
+        {
+            if (reads_through_loaded_pointer(y))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // The tests of one argument of a quantifier once it is read, in this order: `cerastes_old`; an argument that reads no memory is accepted; a pointer; the position;
+    // what it is made of; a read-only object; a pointer read from memory on the way.  The read itself is the site's own, with the rows and the refusals that the same read has outside a quantifier.  False
+    // when reported.
+    bool forall_argument_ok(const Expr* x, bool pointer, const a_source_position& at)
+    {
+        auto refuse = [&](const char* why)
+        {
+            reject(Diag::unsupported_annotation, at, std::string("an argument of a quantifier that ") + why);
+            return false;
+        };
+        if (mentions_old(x))
+        {
+            return refuse("names `cerastes_old` (M8, decision 0082 item 8)");
+        }
+        if (!reads_memory(x))
+        {
+            return true;
+        }
+        if (pointer)
+        {
+            return refuse(
+                "is a pointer and reads memory (`p->q`, `*pp`: only an argument that is no pointer may read it: M8, decision 0082 item 8)");
+        }
+        if (!member_argument_position())
+        {
+            return refuse(
+                "reads memory where it may not (it may only in the `requires` and `ensures` of a function that is no `pure` function, in a loop invariant and in a `check`, not in a `pure` function's contract or body, a predicate, a value clause, a function pointer type's contract or `CERASTES_KEEPS`: M8, decision 0082 item 8)");
+        }
+        if (!memory_argument_kinds_ok(x))
+        {
+            return refuse(
+                "reads memory and holds more than reads, values and addresses (an application, an atom, `cerastes_strlen`, a quantifier or a write: M8, decision 0082 item 8)");
+        }
+        if (names_read_only_object(x))
+        {
+            return refuse(
+                "reads a read-only object (a `const` object of static storage or its member: write the value or a named constant; M8, decision 0082 item 8)");
+        }
+        if (reads_through_loaded_pointer(x))
+        {
+            return refuse(
+                cx_.contract
+                    ? "reads through a pointer that is itself read from memory (`s->hdr->len`, `*s->np`, a global pointer's `gp->n`: make the count a parameter and state its value beside the quantifier, `n == s->hdr->len`; M8, decision 0082 item 8)"
+                    : "reads through a pointer that is itself read from memory (`s->hdr->len`, `*s->np`, a global pointer's `gp->n`: copy the count into a local variable; M8, decision 0082 item 8)");
+        }
+        return true;
+    }
+    // Whether the function's body uses its parameter `k` in an index or under `cerastes_old` (`bad`: `x` already stands in one).
+    static bool indexes_or_olds_argument(const Expr* x, int k, bool bad)
+    {
+        if (x == nullptr)
+        {
+            return false;
+        }
+        if (x->kind == Expr::Kind::ForallArg && x->arg_index == k)
+        {
+            return bad;
+        }
+        const bool below {bad || x->kind == Expr::Kind::Old};
+        if (x->kind == Expr::Kind::ElemAddr)
+        {
+            return indexes_or_olds_argument(x->a, k, below) || indexes_or_olds_argument(x->b, k, true);
+        }
+        for (const Expr* y : {x->a, x->b, x->c})
+        {
+            if (indexes_or_olds_argument(y, k, below))
+            {
+                return true;
+            }
+        }
+        for (const Expr* y : x->args)
+        {
+            if (indexes_or_olds_argument(y, k, below))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // The source spelling of an argument that reads memory, for messages: a read's own text, or `+`, `-`, `*` of such and of what count_text spells (empty otherwise).
+    static std::string argument_text(const Expr* x, int depth = 0)
+    {
+        if (x == nullptr || depth > 4)
+        {
+            return "";
+        }
+        switch (x->kind)
+        {
+            case Expr::Kind::Deref:
+                return !x->c_text.empty() || x->a == nullptr ? x->c_text : vir::place_text(*x->a);
+            case Expr::Kind::Local:
+                return x->var != nullptr ? x->var->name : std::string();
+            case Expr::Kind::ReportAt:
+                return argument_text(x->a, depth + 1);
+            case Expr::Kind::Convert:
+                return x->explicit_cast ? "" : argument_text(x->a, depth + 1);
+            case Expr::Kind::Binary:
+            {
+                const char* op {x->bop == vir::BinaryOp::Add   ? "+"
+                                : x->bop == vir::BinaryOp::Sub ? "-"
+                                : x->bop == vir::BinaryOp::Mul ? "*"
+                                                               : nullptr};
+                // an operand that is itself an operation keeps its parentheses: `s->top - (n + 1)`, `(a + b) * c`
+                auto operand = [depth](const Expr* y)
+                {
+                    const std::string text {argument_text(y, depth + 1)};
+                    while (y != nullptr &&
+                           (y->kind == Expr::Kind::ReportAt || (y->kind == Expr::Kind::Convert && !y->explicit_cast)))
+                    {
+                        y = y->a;
+                    }
+                    return y != nullptr && y->kind == Expr::Kind::Binary && !text.empty() ? "(" + text + ")" : text;
+                };
+                const std::string l {operand(x->a)};
+                const std::string r {operand(x->b)};
+                return op == nullptr || l.empty() || r.empty() ? std::string() : l + " " + op + " " + r;
+            }
+            default:
+                return count_text(x, depth);
+        }
     }
 
     // Decision 0052 item 2a: whether `x` reads the result or a place reached from it (a member, a load): `r`, `r->q`,

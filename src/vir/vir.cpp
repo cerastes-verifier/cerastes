@@ -2599,6 +2599,29 @@ bool reads_heap(const Expr& e)
     return false;
 }
 
+bool reads_cell(const Expr& e)
+{
+    if (e.kind == Expr::Kind::Local && e.var != nullptr && e.var->address_taken)
+    {
+        return true;
+    }
+    for (const Expr* x : {e.a, e.b, e.c})
+    {
+        if (x != nullptr && reads_cell(*x))
+        {
+            return true;
+        }
+    }
+    for (const Expr* x : e.args)
+    {
+        if (x != nullptr && reads_cell(*x))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 namespace {
 
 bool same_pure_operand(const Expr* a, const Expr* b)

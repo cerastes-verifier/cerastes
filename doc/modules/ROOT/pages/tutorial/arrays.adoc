@@ -382,6 +382,41 @@ arrays_items_clear_error.c:28: error: invariant-preserved: this loop invariant m
 
 xref:memory.adoc#quantifiers-structures[Structures in an array] has the details.
 
+== An array that is filled in part
+
+A stack in an array is a structure with the elements and their number. Its contracts say something about the elements
+that are on the stack, and nothing about the others. The quantifier takes the count from the structure:
+
+[source,c]
+----
+include::example$tutorial/arrays_stack.c[tag=source]
+----
+
+[source,console]
+----
+arrays_stack.c: verified (3 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)
+----
+
+In a `requires`, `s->top` is the count on entry, and in an `ensures` the count on return: `push` takes a stack whose
+elements are not negative and gives back one that holds an element more, of which the same is true. The caller learns
+this from the contracts alone, so the value that `pop` returns to it is not negative. `pop` also states how large the count
+is on return: without `+0 <= s->top && s->top < 4+` nothing would say that the quantifier after it reads elements of the array.
+
+A `push` that accepts any value does not keep the promise about the new element:
+
+[source,c]
+----
+include::example$tutorial/arrays_stack_error.c[tag=source]
+----
+
+[source,console]
+----
+arrays_stack_error.c:25: error: postcondition: the postcondition of `push` may not hold
+arrays_stack_error.c:21: note: this is the postcondition
+----
+
+xref:memory.adoc#quantifiers-count[A count read from memory] has the details.
+
 == An array on the heap
 
 `malloc` can also give a function room for several integers at once: `malloc(n * sizeof(int))`

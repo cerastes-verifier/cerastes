@@ -17840,6 +17840,129 @@ private:
         }
         return element != nullptr && element->is_struct() ? element->struct_type : nullptr;
     }
+    // Record 0082 item 8: whether the argument of a quantifier reads memory, by a dereference, an application or an instance (`reads_heap`) or by a cell's name (`reads_cell`)
+    static bool fq_reads_memory(const Expr& a)
+    {
+        return reads_heap(a) || reads_cell(a);
+    }
+    // Record 0082 item 8: whether the argument holds a form that no memory-reading argument takes: an application, `cerastes_old`, a quantifier or a resource
+    static bool fq_argument_form_refused(const Expr* e)
+    {
+        if (e == nullptr)
+        {
+            return false;
+        }
+        if (e->kind == Expr::Kind::Apply || e->kind == Expr::Kind::Old || e->kind == Expr::Kind::OldValue ||
+            e->kind == Expr::Kind::Forall || e->kind == Expr::Kind::Atom || e->kind == Expr::Kind::Instance ||
+            e->kind == Expr::Kind::Unfolding)
+        {
+            return true;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (fq_argument_form_refused(x))
+            {
+                return true;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (fq_argument_form_refused(x))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Record 0082 item 8, question 1987 (a): whether the address `a` of a read is computed from a value the site has without a load: a pointer parameter's own value, the own value of a pointer
+    // variable whose address is not taken, the result or a named object, under member and element steps, or a `?:` between two such.  Anything else is taken for a load (check.cpp's `own_address`)
+    static bool fq_own_address(const Expr* a)
+    {
+        while (a != nullptr && (a->kind == Expr::Kind::MemberAddr || a->kind == Expr::Kind::ElemAddr ||
+                                a->kind == Expr::Kind::ReportAt))
+        {
+            a = a->a;
+        }
+        if (a == nullptr)
+        {
+            return false;
+        }
+        switch (a->kind)
+        {
+            case Expr::Kind::Cond:
+                return fq_own_address(a->b) && fq_own_address(a->c);
+            case Expr::Kind::Formal:
+            case Expr::Kind::Result:
+            case Expr::Kind::AddrOf:
+            case Expr::Kind::GlobalAddr:
+                return true;
+            case Expr::Kind::Local:
+                return a->var != nullptr && !a->var->address_taken;
+            default:
+                return false;
+        }
+    }
+    // Record 0082 item 8, question 1987 (a): whether a read in `e` goes through a loaded pointer (`s->hdr->len`, `*s->np`, `**pp`, a global pointer's `gp->n`): check.cpp and the encoder refuse such an
+    // argument
+    static bool fq_reads_through_load(const Expr* e)
+    {
+        if (e == nullptr)
+        {
+            return false;
+        }
+        if (e->kind == Expr::Kind::Deref && !fq_own_address(e->a))
+        {
+            return true;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (fq_reads_through_load(x))
+            {
+                return true;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (fq_reads_through_load(x))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Record 0082 item 8: whether the body uses argument `k` of the quantifier `bound_id` in the index of an element address or under `cerastes_old` (`inside`: this node is in one).  check.cpp refuses
+    // both for an argument that reads memory: a place, a tie or an `old` over it would be formed over a read
+    static bool fq_argument_misused(const Expr* e, int bound_id, int k, bool inside)
+    {
+        if (e == nullptr)
+        {
+            return false;
+        }
+        if (e->kind == Expr::Kind::ForallArg)
+        {
+            return inside && e->bound_id == bound_id && e->arg_index == k;
+        }
+        if (e->kind == Expr::Kind::ElemAddr)
+        {
+            return fq_argument_misused(e->a, bound_id, k, inside) || fq_argument_misused(e->b, bound_id, k, true);
+        }
+        const bool in {inside || e->kind == Expr::Kind::Old};
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (fq_argument_misused(x, bound_id, k, in))
+            {
+                return true;
+            }
+        }
+        for (const Expr* x : e->args)
+        {
+            if (fq_argument_misused(x, bound_id, k, in))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
     // A member read under a quantifier through the pointer root `root` (lowered to `value`) of the structure `st`: the structure is in the leaf table of the method's head line, and a pointer local is named
     // there with it (a parameter, its copy and a named array are typed by the method's own lines)
     void fq_note_leaf_root(const Expr& root, const StructType& st)
@@ -17850,6 +17973,39 @@ private:
             fq_leaf_roots_.insert(var_name(*root.var) + ":" + struct_suffix(st));
         }
     }
+    // Record 0082 item 11 (3): the structure of a member read at the address `address` that stands in a quantifier's text at no binder goes into the method's leaf table
+    void fq_note_member_read(const Expr* address)
+    {
+        std::vector<int> mpath;
+        if (const Expr* const mroot {member_root(address, &mpath)}; mroot != nullptr && !mpath.empty())
+        {
+            const Expr* const base {mroot->kind == Expr::Kind::ElemAddr ? mroot->a : mroot};
+            if (const StructType* const st {base != nullptr ? fq_elem_struct(*base) : nullptr})
+            {
+                fq_note_leaf_root(*base, *st);
+            }
+        }
+    }
+    // The same for every member read in an argument that reads memory (record 0082 item 8): its text stands in the quantifier's body
+    void fq_note_argument_reads(const Expr* e)
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (e->kind == Expr::Kind::Deref)
+        {
+            fq_note_member_read(e->a);
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            fq_note_argument_reads(x);
+        }
+        for (const Expr* x : e->args)
+        {
+            fq_note_argument_reads(x);
+        }
+    }
     // Record 0082 item 3: whether the address `a` of a read under the active quantifier names the bound variable and is no class read (a second index, a load in the chain, a member chain under an
     // index the binder does not take).  Such a read is never an unindexed one: its address moves with the binder, so no place of the site's own expressions is it
     bool fq_binder_dependent(const Expr& a) const
@@ -17857,8 +18013,8 @@ private:
         const BoundRead::Kind kind {bound_read_at(a, fq_->node->bound_id).kind};
         return kind != BoundRead::Kind::None && kind != BoundRead::Kind::Unindexed;
     }
-    // A place of the body with every argument of the quantifier replaced by the site's own expression (item 4: an argument reads no memory, so a place over it is a
-    // place over the formals): the element address of a read the binder does not index, or `*p` of a pointer argument.
+    // A place of the body with every argument of the quantifier replaced by the site's own expression (record 0061 item 4; record 0082 item 8: a pointer argument reads no memory and no argument that
+    // reads memory is used in an index, so a place over it is a place over the formals): the element address of a read the binder does not index, or `*p` of a pointer argument.
     const Expr* fq_resolve(const Expr* e)
     {
         if (e == nullptr || fq_ == nullptr)
@@ -18128,6 +18284,16 @@ private:
         Deps adep;
         for (const Expr* a : e.args)
         {
+            // record 0082 item 8: only an argument that is no pointer reads memory, in no `pure` function's contract or body, holding no application, `cerastes_old` or quantifier, through no loaded
+            // pointer (question 1987), and never for a parameter the body uses in an index or under `cerastes_old`.  check.cpp and the encoder refuse the rest; this is their backstop
+            if (fq_reads_memory(*a) && (a->type.is_ptr() || (cf_ != nullptr && cf_->pure) ||
+                                        fq_argument_form_refused(a) || fq_reads_through_load(a) ||
+                                        fq_argument_misused(e.a, e.bound_id, static_cast<int>(q.args.size()), false)))
+            {
+                internal_error(a->loc, "an argument of a quantifier that reads memory in a form or a position that "
+                                       "takes none reached lowering (record 0082 item 8)");
+                return {low::bool_lit(true), {}};
+            }
             // record 0065 item 10 (Part C4): a pointer argument at an offset (`p + 1`, `&p[1]`) is lowered whole for its own rows (the null and the bound of the address) and again by its ROOT
             // for the classes, whose slots are `offset_of(root) + offset + i + c`; its value as written is `vals`
             long long ac {0};
@@ -18140,6 +18306,21 @@ private:
                 return {low::bool_lit(true), {}};
             }
             LV whole {lower(*a, env, guard, gdep, full)};
+            if (fq_reads_memory(*a))
+            {
+                fq_note_argument_reads(a);
+            }
+            // record 0082 item 8: in a `check` a value that reads memory is bound to a fresh local, after the argument's own rows and before the quantifier's, since `fq_check_rows` leaves what
+            // reads the heap out of a row's reach (`i < n` would be lost).  Where the argument is not evaluated (`guard`) the local takes a dummy
+            if (cmode_ == CMode::None && !a->type.is_ptr() && lreads_heap(whole.e))
+            {
+                const std::string name {new_temp(ltype(a->type))};
+                E value {guard ? low::ite(guard, whole.e, inv_dummy(a->type)) : whole.e};
+                obl(full, nullptr, gdep, low::bool_lit(true), whole.dep,
+                    meta("internal", a->loc, "internal check: the value of an argument of a quantifier"));
+                assign(full.obls.back().stmts, name, std::move(value));
+                whole.e = low::var(name);
+            }
             if (root != a)
             {
                 Full root_scratch; // the root's own rows are the whole address's (null, liveness, the bound)
@@ -18751,15 +18932,7 @@ private:
             Expr* copy {&fq_arena_.back()};
             copy->a = fq_resolve(e.a);
             // a member read the binder does not index (`p[r].m`, `p->m`): its structure is in the method's leaf table too (record 0082 item 11 (3))
-            std::vector<int> mpath;
-            if (const Expr* const mroot {member_root(copy->a, &mpath)}; mroot != nullptr && !mpath.empty())
-            {
-                const Expr* const base {mroot->kind == Expr::Kind::ElemAddr ? mroot->a : mroot};
-                if (const StructType* const st {base != nullptr ? fq_elem_struct(*base) : nullptr})
-                {
-                    fq_note_leaf_root(*base, *st);
-                }
-            }
+            fq_note_member_read(copy->a);
             const size_t reads_before {inv_reads_.size()};
             const size_t obls_before {full.obls.size()};
             LV r {inv_deref(*copy, env, guard, gdep, full)};
@@ -41653,6 +41826,13 @@ private:
         for (const Expr* x : forall.args)
         {
             args.push_back(subst_formals(x, app.args));
+            // record 0082 item 8, record 0062 item 7: an application's argument for a parameter the callee's quantified clause names reads no memory (check.cpp's `apply`); this is its backstop
+            if (fq_reads_memory(*args.back()))
+            {
+                internal_error(
+                    app.loc,
+                    "a quantified clause of a callee instantiated at an application with an argument that reads memory reached lowering (record 0082 item 8)");
+            }
         }
         fq_arena_.push_back(forall);
         Expr* n {&fq_arena_.back()};

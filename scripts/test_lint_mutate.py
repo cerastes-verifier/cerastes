@@ -442,6 +442,12 @@ class FqClassTests(unittest.TestCase):
              "fq/block_contract.vpr", "fq/block_two.vpr", "fq/block_struct.vpr", "fq/block_formal.vpr", "fq/block_app.vpr", "fq/block_keep.vpr", "fq/block_struct_two.vpr", "fq/block_app_quantified.vpr",
              # Part F2: a member array as the argument
              "fq/member_two.vpr", "fq/member_keep.vpr", "fq/member_loop.vpr", "fq/member_check.vpr", "fq/member_app_quantified.vpr", "fq/member_global.vpr", "fq/member_nested.vpr")
+    # record 0082 items 8 and 11 (Part A1): a count read from memory.  Its classes (`fq-arg-*`) are asked of these files alone: a member count's row that another row of the run repeats, and a
+    # leaf table that a binder-free read of a `check` does not need, are no fault that the older classes can ask of them
+    ARG_FILES = ("fq/arg_global.vpr", "fq/arg_check.vpr", "fq/arg_check_global.vpr", "fq/arg_loop.vpr", "fq/arg_guard.vpr",
+                 # Audit CL's holes: an assignment before a check's rows, two checks around one and a call, a count read by a loop's first clause, chains of a pointer's and a global's count
+                 "fq/arg_stale.vpr", "fq/arg_two_checks.vpr", "fq/arg_call.vpr", "fq/arg_loop_first.vpr", "fq/arg_loop_first_local.vpr", "fq/arg_loop_arm.vpr", "fq/arg_loop_global.vpr",
+                 "fq/arg_loop_own_member.vpr")
 
     def read(self, name):
         path = self.DATA / name
@@ -463,7 +469,7 @@ class FqClassTests(unittest.TestCase):
             out.append((mut, problems(new, new_map) - base))
         return out
 
-    def test_the_classes_are_the_fifty_one_of_record_0082(self):
+    def test_the_classes_are_the_sixty_five_of_record_0082(self):
         self.assertEqual(sorted(lm.FQ_CLASSES), sorted(["fq-read-root", "fq-read-slot", "fq-read-member-index", "fq-read-leaf", "fq-read-crossed", "fq-read-field", "fq-free-receiver",
                                                         "fq-wf-slot-root", "fq-ghost-suffix", "fq-ghost-root", "fq-trigger-root", "fq-false-guard", "fq-false-prior", "fq-true-consequent",
                                                         "fq-false-consequent", "fq-false-condition", "fq-cover-moved", "fq-leaf-read", "fq-leaf-trigger", "fq-leaf-binder-member",
@@ -471,18 +477,31 @@ class FqClassTests(unittest.TestCase):
                                                         "fq-leaf-ghost", "fq-leaf-tie", "fq-leaf-fact-c", "fq-leaf-fact-d",
                                                         "fq-leaf-frame-test", "fq-leaf-frame-site", "fq-leaf-frame-order", "fq-leaf-wf-witness",
                                                         "fq-leaf-loop-test", "fq-leaf-loop-row", "fq-leaf-loop-flag", "fq-leaf-loop-bound", "fq-leaf-check-flag", "fq-leaf-check-reach", "fq-leaf-cover", "fq-leaf-old",
-                                                        "fq-block-read", "fq-block-trigger", "fq-block-count", "fq-block-index", "fq-block-tie", "fq-block-keep", "fq-block-frame", "fq-block-ghost", "fq-block-fact-c"]))
-        self.assertEqual(len(lm.FQ_CLASSES), 51)
+                                                        "fq-block-read", "fq-block-trigger", "fq-block-count", "fq-block-index", "fq-block-tie", "fq-block-keep", "fq-block-frame", "fq-block-ghost", "fq-block-fact-c",
+                                                        "fq-arg-local-src", "fq-arg-local-never", "fq-arg-local-twice", "fq-arg-local-late", "fq-arg-local-early", "fq-arg-local-stale",
+                                                        "fq-arg-fact-heap", "fq-arg-perm-row", "fq-arg-flag-row", "fq-arg-loop-flag", "fq-arg-loop-framing", "fq-arg-receiver", "fq-arg-arm", "fq-arg-dummy"]))
+        self.assertEqual(len(lm.FQ_CLASSES), 65)
         self.assertTrue(lm.FQ_CLASSES <= set(lm.CLASSES))
 
     def test_every_class_has_a_mutant_and_the_lint_refuses_every_one(self):
+        older = {c for c in lm.FQ_CLASSES if not c.startswith("fq-arg-")}
         seen = set()
         for name in self.FILES:
-            for mut, fresh in self.fresh(name, lm.FQ_CLASSES):
+            for mut, fresh in self.fresh(name, older):
                 seen.add(mut.cls)
                 with self.subTest(file=name, cls=mut.cls, line=mut.line):
                     self.assertTrue(fresh, mut.desc)
-        self.assertEqual(seen, set(lm.FQ_CLASSES))
+        self.assertEqual(seen, older)
+
+    def test_every_class_of_a_count_read_from_memory_has_a_mutant_and_the_lint_refuses_every_one(self):
+        classes = {c for c in lm.FQ_CLASSES if c.startswith("fq-arg-")}
+        seen = set()
+        for name in self.ARG_FILES:
+            for mut, fresh in self.fresh(name, classes):
+                seen.add(mut.cls)
+                with self.subTest(file=name, cls=mut.cls, line=mut.line):
+                    self.assertTrue(fresh, mut.desc)
+        self.assertEqual(seen, classes)
 
     def test_a_mutant_of_an_old_changes_every_copy_of_its_clause(self):
         """A clause stands again as the prior of later lines: a mutant of one copy alone is refused by the older rule that a prior names an earlier clause, which would hide whether the rule for
