@@ -784,7 +784,7 @@ replaces like `=`; a file of the user's with the name of a header that a system 
 configuration of the build: under optimization (`__OPTIMIZE__`) glibc's `<libintl.h>` includes `<locale.h>` and `<string.h>` includes
 `<bits/string_fortified.h>`, and for gcc `<error.h>` includes `<bits/error.h>` (Audit Q3, N3: of 302 C headers and 242 of the two C++
 libraries `locale.h` is the only public name). The front end has no such reading. A pipe with a header's name in a `-I` directory holds the reading until its time limit, then exit status 3.
-**The front end's, open (question 2143):** a header that is a character device (a link to `/dev/null`): the compilers read it as empty, the front end
+**The front end's, until the next change of the EDG fork (question 2143, the owner's (a)):** a header that is a character device (a link to `/dev/null`): the compilers read it as empty, the front end
 passes it by in every reading.
-**Not this rule's, open (question 2142):** `#include_next` in a file of the program that was not found through a searched directory (beside the
+**Not this rule's; refused from the C++ library row's session 2 on (question 2142, the owner's (a)):** `#include_next` in a file of the program that was not found through a searched directory (beside the
 program, or by quotes beside another header): gcc and the front end begin the search at its start, clang 21 goes on from the includer's place.

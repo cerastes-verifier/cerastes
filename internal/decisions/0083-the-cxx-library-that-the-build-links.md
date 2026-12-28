@@ -146,6 +146,11 @@ and a success line that names it.
    verified with vlibc's function in its place. Item 10's recognition of the program's own include closes it.
    *Not closed, stated (question 2130):* a program that defines the platform's own guard itself (`#define _STRING_H`, a
    reserved name) has the shim's part and its build does not.
+   *Not closed, stated until session 2 refuses such a declaration (question 2149, the owner's (a)):* after a program's own `extern "C" void abort(void);` in C++ g++ takes `noexcept` out of
+   the function's type, clang keeps it, and the front end does the one or the other by function and order. (e) is about vlibc's
+   declarations, not the program's.
+   *Not closed, stated (question 2150; not the shim's):* `__GNUC_PREREQ` defined as 0 by the program and `<sys/cdefs.h>` read again: the
+   platform's own `noexcept` is then another one for the front end than for g++ (Audit P3, item 2; Commit 1 does the same).
    **The property, kept by a check in `check.sh`** (`scripts/shim_fingerprint.py`): after each way of including the header
    cerastes sees what g++ and clang see with only `-I <vlibc>/include`, plus the contracts. The check compares three
    things, in C23 and C++20, over every row of the table: (i) the fingerprint of overloads, guards and the types of every

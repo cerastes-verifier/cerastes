@@ -173,3 +173,15 @@ The owner's words: **"a, but we should add a task somewhere to fix this bug, ups
 Planned on 2026-12-26: `.claude/plans/cxx-library.md` (four sessions, likely five; record 0083; questions 2100 to 2124).
 What later sessions need: `internal/notes/cxx-library.md`. The planning's measurements and tools:
 `internal/pending/cxx-library/planning/README.md`.
+
+## macOS on GitHub, read on 2026-12-28 by the C++ library row's session 1 (nobody has these)
+
+The nightly run 52121151387 (2026-12-27, `1d95a36f9e`, before S18, S15's session 3 and half B were in `main`); three of its jobs were cancelled, so the list may be longer:
+- `tests/memory/negative/register_asm_label_macos.c` [c23]: "expected error cerastes-unsupported_declaration @ L13, got bad_reg_name @ L13: unknown register name "x19"", the same at L14. Two `expect:` lines; pre-registered (question 160), the owner's word.
+- `tests/memory/negative/register_asm_label_unread_body.c` [c23]: the same at L10 with "ebx", an x86 name that no Apple silicon has.
+- `tests/scalar/negative/pragma_gcc_target.c` [c23]: "unexpected warning: unrecognized_target_attribute @ L8: target attribute not recognized".
+- `tests/viper-smoke/memory/s61_c_memcmp_vacuity_fail.vpr`: "Silicon timed out after 7200s".
+- `test_check_parts.KeepGoingSandboxTests.test_a_report_lost_before_the_end_runs_nothing_alone`: the command `python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr` is not in the list that the test reads (also in the run of 2026-12-26, 51961067587).
+
+The push of 2026-12-28 (run 52225027239, `5ce420dd50`): macOS does not build. `src/backend/encode.cpp:28464`, `std::to_string(t->variant.array.variant.number_of_elements)`: "call to 'to_string' is
+ambiguous" (`a_targ_size_t` is no exact match of an overload of Apple's libc++; the other places cast to `unsigned long long`). From `c64f820526`; M5b's session b2 has the fix.
