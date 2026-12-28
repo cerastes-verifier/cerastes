@@ -1,0 +1,64 @@
+The joint full check of f7956220ce on clang4, 2026-12-27, 20:05:15Z to 01:55Z (stopped); 24 jobs, 160 GB, CERASTES_LONG=1, CERASTES_CHECK_KEEP_GOING=1
+==== edg tree  [20:05:15]
+==== vlibc tree  [20:05:16]
+==== build  [20:05:16]
+==== lint  [20:06:42]
+==== edg configuration  [20:07:40]
+==== harness self-test  [20:07:48]
+==== tests  [20:18:49]
+==== viper lint  [01:09:14]
+==== vir self-test  [01:17:29]
+FAIL  tests/memory/pred_addr_two.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--
+FAIL  tests/memory/ptr_arith_copy_cond.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--
+FAIL  tests/memory/str_compare_two.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--
+FAIL  tests/memory/str_compare_two.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--
+FAIL  tests/run_contracts/atoms_ranges.cpp [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--
+FAIL  tests/scalar/array_bound_accepted_forms.cpp [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--
+FAIL  tests/scalar/constant_written_literals.cpp [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--
+FAIL  tests/scalar/negative/constant_written_literals_wrong.cpp [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--
+FAIL  tests/vlibc/negative/string_n_src_strncmp_past_n.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--
+FAIL  tests/vlibc/string_n_src.c [c23]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--
+FAIL  tests/vlibc/string_strcmp_same.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--
+FAIL  tests/vlibc/string_strncmp_call.c [c++20]
+      cerastes verify failed (exit status 3, a tool failure; it fails whatever the test expects): cerastes: error: Silicon did not finish within 300 seconds (--
+43459 passed, 12 failed, 13 skipped, native-ok runs: clang 8342, GCC 8342
+check.sh: 12 test run(s) lost to the Silicon time limit in the tests stage; the later stages run all the same, and the check will end red
+lint_viper: 18336 files clean (run 20261227T201922Z-a4789778)
+cerastes-vir-selftest: 5867 lowering cases written to build/vir-selftest, 1841 rejection cases checked, 0 problems
+vir self-test stage through Silicon: 2055 passed, 0 failed, then stopped
+
+The lost tests alone on the workstation (run_tests.py -j 3, every mode):
+build/s15lost/vpr: run 20261228T010112Z-f47187ab, 16 files expected
+PASS  canary native-ok [clang, c]
+PASS  canary native-ok [clang, c++]
+PASS  canary native-ok [GCC, c]
+PASS  canary native-ok [GCC, c++]
+PASS  tests/run_contracts/atoms_ranges.cpp [c++20]
+PASS  tests/scalar/array_bound_accepted_forms.cpp [c++20]
+PASS  tests/scalar/constant_written_literals.cpp [c++20]
+PASS  tests/scalar/negative/constant_written_literals_wrong.cpp [c++20]
+PASS  tests/vlibc/negative/string_n_src_strncmp_past_n.c [c23]
+PASS  tests/vlibc/string_n_src.c [c23]
+PASS  tests/vlibc/string_strcmp_same.c [c23]
+PASS  tests/vlibc/string_strcmp_same.c [c++20]
+PASS  tests/vlibc/string_strncmp_call.c [c23]
+PASS  tests/vlibc/string_strncmp_call.c [c++20]
+PASS  tests/memory/pred_addr_two.c [c23]
+PASS  tests/memory/pred_addr_two.c [c++20]
+PASS  tests/memory/ptr_arith_copy_cond.c [c23]
+PASS  tests/memory/ptr_arith_copy_cond.c [c++20]
+PASS  tests/memory/str_compare_two.c [c23]
+PASS  tests/memory/str_compare_two.c [c++20]
+48 passed, 0 failed, 0 skipped, native-ok runs: clang 14, GCC 14
+48 passed, 0 failed, 0 skipped, native-ok runs: clang 14, GCC 14
