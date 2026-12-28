@@ -1,0 +1,46 @@
+32	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+40	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+40	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+41	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+41	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+55	call.precondition	internal	t.c	5	3	internal check: Silicon's own check of the allocation of `a`
+56	assert.failed	out-of-bounds	t.c	12	3	writes `a[0]`, whose index may be outside `a`
+58	assert.failed	permission	t.c	12	3	writes `a[0].x` without owning it: the object it points to may have ended
+61	assert.failed	out-of-bounds	t.c	18	3	writes `a[0]`, whose index may be outside `a`
+63	assert.failed	permission	t.c	18	3	writes `a[0].y` without owning it: the object it points to may have ended
+66	assert.failed	out-of-bounds	t.c	24	3	writes `a[1]`, whose index may be outside `a`
+68	assert.failed	permission	t.c	24	3	writes `a[1].x` without owning it: the object it points to may have ended
+71	assert.failed	out-of-bounds	t.c	30	3	writes `a[1]`, whose index may be outside `a`
+73	assert.failed	permission	t.c	30	3	writes `a[1].y` without owning it: the object it points to may have ended
+76	assert.failed	out-of-bounds	t.c	36	3	writes `a[2]`, whose index may be outside `a`
+78	assert.failed	permission	t.c	36	3	writes `a[2].x` without owning it: the object it points to may have ended
+81	assert.failed	out-of-bounds	t.c	42	3	writes `a[2]`, whose index may be outside `a`
+83	assert.failed	permission	t.c	42	3	writes `a[2].y` without owning it: the object it points to may have ended
+86	assert.failed	out-of-bounds	t.c	61	3	in `all`: reads `x[i].x`, whose index may be outside `a`	t.c:55:this is the operation in `all`
+87	assert.failed[insufficient.permission]	permission	t.c	61	3	in `all`: reads `x[i].x` without owning it: a callee may have kept its object	t.c:55:this is the operation in `all`
+88	assert.failed[insufficient.permission]	permission	t.c	61	3	in `all`: reads `x[i].x` without owning it: a callee may have kept its object	t.c:55:this is the operation in `all`
+89	assert.failed	uninitialized	t.c	61	3	in `all`: `x[i].x` may be read here before it is given a value	t.c:55:this is the operation in `all`
+90	assert.failed	out-of-bounds	t.c	61	3	in `all`: reads `x[i].y`, whose index may be outside `a`	t.c:58:this is the operation in `all`
+91	assert.failed[insufficient.permission]	permission	t.c	61	3	in `all`: reads `x[i].y` without owning it: a callee may have kept its object	t.c:58:this is the operation in `all`
+92	assert.failed[insufficient.permission]	permission	t.c	61	3	in `all`: reads `x[i].y` without owning it: a callee may have kept its object	t.c:58:this is the operation in `all`
+93	assert.failed	uninitialized	t.c	61	3	in `all`: `x[i].y` may be read here before it is given a value	t.c:58:this is the operation in `all`
+94	assert.failed	check	t.c	62	3	this `check` may not hold
+95	assert.failed[insufficient.permission]	lifetime	t.c	64	3	the address of an element of `a` may still be in use when its lifetime ends
+96	assert.failed[insufficient.permission]	lifetime	t.c	64	3	the address of an element of `a` may still be in use when its lifetime ends
+97	assert.failed[insufficient.permission]	lifetime	t.c	64	3	the address of an element of `a` may still be in use when its lifetime ends
+98	assert.failed[insufficient.permission]	lifetime	t.c	64	3	the address of an element of `a` may still be in use when its lifetime ends
+99	assert.failed	lifetime	t.c	64	3	the address of `a` may still be in use when its lifetime ends

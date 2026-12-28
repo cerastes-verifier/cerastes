@@ -407,3 +407,5 @@ its decision table, and the item it revised. An outcome outside its table stops 
 *2026-11-25, amended by 0063 (M4.5e1e1): item 1 — a named global array is an argument of `cerastes_forall` in a loop invariant and a `check`; in a contract it and array members stay rejected (M4.5e1e2; 0063 item 1).*
 
 *2026-12-27, amended by 0082 (M4.5e3), each from the commit of its part: items 1, 3, 4 and 6 to 12 — a quantifier may read members of the indexed element, with one trigger set per leaf and one ghost per root, root path, leaf path and state (0082 items 2 to 5); a member array and, in a contract, a global array as the argument (items 6 and 7); a count that reads memory (item 8); `cerastes_old` of a member in a loop invariant (item 9); the lint (item 11).*
+
+*2026-12-27, amended by 0082 item 4 (M4.5e3, Commit 3): item 10, for scalar elements too: the reach of a `check`'s rows keeps the parts of the read's guard that read no memory, a negated disjunction taken apart.*

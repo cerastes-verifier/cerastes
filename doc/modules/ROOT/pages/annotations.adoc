@@ -1591,7 +1591,7 @@ What `f` must be, for `cerastes verify`:
   a lambda, `*f`, a comma or a `?:` is not accepted.
 * Its first parameter has an integer type other than `bool` and the enumerations. Every
   other parameter is a `bool`, an integer, an enumeration, a pointer to one of those or to
-  a pointer, or, for a quantifier in a contract, a pointer to a structure
+  a pointer, or a pointer to a structure
   whose elements a range may have (xref:memory.adoc#ranges-of-structures[Ranges of structures]).
 * `E` may compare and compute (with the usual checks) and read elements through the
   pointer parameters of `f`, at an index that is the quantified variable `i`, `i + c` or `i - c` for
@@ -1610,7 +1610,7 @@ What `f` must be, for `cerastes verify`:
   `p[i].lo + p[i].len`, and a condition may read one of them (`!p[i].used || p[i].value >= 0`).
 
 A function that reads members (`p[i].x`) may be named by a quantifier in the `requires` and `ensures` of a
-function; a loop invariant and a `check` do not take one yet, nor does the contract of a pure function. Not
+function, in a loop invariant and in a `check`; the contract of a pure function does not take one yet. Not
 accepted yet either: an element of an array member (`p[i].a[j]`); the address of an element or of its member as a
 value (`&p[i]`, `&p[i].x`, `p + i`), or the whole element; a read through a pointer that the element holds
 (`+p[i].next->x+`); and a function over structures that is also called as a pure function. One clause reads at most

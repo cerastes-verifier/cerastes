@@ -1,0 +1,82 @@
+32	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+40	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+40	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+41	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+41	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+58	call.precondition	internal	t.c	5	3	internal check: Silicon's own check of the allocation of `a`
+59	assert.failed	out-of-bounds	t.c	31	3	writes `a[0]`, whose index may be outside `a`
+61	assert.failed	permission	t.c	31	3	writes `a[0].x` without owning it: the object it points to may have ended
+64	assert.failed	out-of-bounds	t.c	37	3	writes `a[0]`, whose index may be outside `a`
+66	assert.failed	permission	t.c	37	3	writes `a[0].y` without owning it: the object it points to may have ended
+69	assert.failed	out-of-bounds	t.c	43	3	writes `a[1]`, whose index may be outside `a`
+71	assert.failed	permission	t.c	43	3	writes `a[1].x` without owning it: the object it points to may have ended
+74	assert.failed	out-of-bounds	t.c	49	3	writes `a[1]`, whose index may be outside `a`
+76	assert.failed	permission	t.c	49	3	writes `a[1].y` without owning it: the object it points to may have ended
+79	assert.failed	out-of-bounds	t.c	55	3	writes `a[2]`, whose index may be outside `a`
+81	assert.failed	permission	t.c	55	3	writes `a[2].x` without owning it: the object it points to may have ended
+84	assert.failed	out-of-bounds	t.c	61	3	writes `a[2]`, whose index may be outside `a`
+86	assert.failed	permission	t.c	61	3	writes `a[2].y` without owning it: the object it points to may have ended
+90	assert.failed[insufficient.permission]	permission	t.c	85	3	this loop begins without the permission to the member `x` of every element of `a`
+91	assert.failed[insufficient.permission]	permission	t.c	85	3	this loop begins without the permission to the member `x` of every element of `a`
+93	assert.failed[insufficient.permission]	permission	t.c	85	3	this loop begins without the permission to the member `y` of every element of `a`
+94	assert.failed[insufficient.permission]	permission	t.c	85	3	this loop begins without the permission to the member `y` of every element of `a`
+95	assert.failed	permission	t.c	23	3	in `all`: this loop invariant reads `x[i].x`, which this loop does not hold	t.c:19:this is the operation in `all`
+98	invariant.not.established	internal	t.c	85	3	internal check: automatic range invariant of `i`
+98	invariant.not.preserved	internal	t.c	85	3	internal check: automatic range invariant of `i`
+99	invariant.not.established	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.preserved	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.established	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.preserved	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.established	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.preserved	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.established	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.preserved	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.established	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.preserved	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.established	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.preserved	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.established	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.preserved	internal	t.c	85	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.established	invariant-entry	t.c	79	3	this loop invariant may not hold on entry
+108	invariant.not.preserved	invariant-preserved	t.c	79	3	this loop invariant may not be preserved by an iteration
+109	invariant.not.established	out-of-bounds	t.c	23	3	in `all`: this loop invariant reads `x[i].x`, whose index may be outside `a`	t.c:19:this is the operation in `all`
+109	invariant.not.preserved	out-of-bounds	t.c	23	3	in `all`: this loop invariant reads `x[i].x`, whose index may be outside `a`	t.c:19:this is the operation in `all`
+110	invariant.not.established	uninitialized	t.c	23	3	in `all`: this loop invariant reads `x[i].x` before it is given a value	t.c:19:this is the operation in `all`
+110	invariant.not.preserved	uninitialized	t.c	23	3	in `all`: this loop invariant reads `x[i].x` before it is given a value	t.c:19:this is the operation in `all`
+111	invariant.not.established	invariant-entry	t.c	24	3	this loop invariant may not hold on entry
+111	invariant.not.preserved	invariant-preserved	t.c	24	3	this loop invariant may not be preserved by an iteration
+112	invariant.not.established	overflow	t.c	82	3	signed `int` subtraction may overflow
+112	invariant.not.preserved	overflow	t.c	82	3	signed `int` subtraction may overflow
+113	termination.failed	termination	t.c	83	3	the measure of this loop may not decrease, or may not be bounded below by zero
+115	assert.failed	out-of-bounds	t.c	67	3	writes `a[1]`, whose index may be outside `a`
+117	assert.failed	permission	t.c	67	3	writes `a[1].x` without owning it: the object it points to may have ended
+120	assert.failed	overflow	t.c	68	3	signed `int` addition may overflow
+122	assert.failed[insufficient.permission]	permission	t.c	85	3	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+123	assert.failed[insufficient.permission]	permission	t.c	85	3	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+124	assert.failed	permission	t.c	85	3	an iteration of this loop ends without the permission to the member `x` of every element of `a` that it began with
+125	assert.failed[insufficient.permission]	permission	t.c	85	3	an iteration of this loop ends without the permission to the member `y` of every element of `a` that it began with
+126	assert.failed[insufficient.permission]	permission	t.c	85	3	an iteration of this loop ends without the permission to the member `y` of every element of `a` that it began with
+127	assert.failed	permission	t.c	23	3	in `all`: this loop invariant reads `x[i].x`, which this loop does not hold	t.c:19:this is the operation in `all`
+129	assert.failed[insufficient.permission]	lifetime	t.c	89	3	the address of an element of `a` may still be in use when its lifetime ends
+130	assert.failed[insufficient.permission]	lifetime	t.c	89	3	the address of an element of `a` may still be in use when its lifetime ends
+131	assert.failed[insufficient.permission]	lifetime	t.c	89	3	the address of an element of `a` may still be in use when its lifetime ends
+132	assert.failed[insufficient.permission]	lifetime	t.c	89	3	the address of an element of `a` may still be in use when its lifetime ends
+133	assert.failed	lifetime	t.c	89	3	the address of `a` may still be in use when its lifetime ends

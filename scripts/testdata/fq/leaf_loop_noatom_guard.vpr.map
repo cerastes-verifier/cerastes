@@ -1,0 +1,104 @@
+34	not.wellformed	internal	forall_struct_loop_global_unheld.c	30	10	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+34	postcondition.violated	internal	forall_struct_loop_global_unheld.c	30	10	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+35	not.wellformed	internal	forall_struct_loop_global_unheld.c	30	10	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+35	postcondition.violated	internal	forall_struct_loop_global_unheld.c	30	10	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+36	not.wellformed	internal	forall_struct_loop_global_unheld.c	30	10	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+36	postcondition.violated	internal	forall_struct_loop_global_unheld.c	30	10	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+37	not.wellformed	internal	forall_struct_loop_global_unheld.c	30	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+37	postcondition.violated	internal	forall_struct_loop_global_unheld.c	30	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+38	not.wellformed	internal	forall_struct_loop_global_unheld.c	30	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+38	postcondition.violated	internal	forall_struct_loop_global_unheld.c	30	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+39	not.wellformed	internal	forall_struct_loop_global_unheld.c	30	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+39	postcondition.violated	internal	forall_struct_loop_global_unheld.c	30	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+40	not.wellformed	internal	forall_struct_loop_global_unheld.c	30	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+40	postcondition.violated	internal	forall_struct_loop_global_unheld.c	30	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+41	not.wellformed	internal	forall_struct_loop_global_unheld.c	30	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+41	postcondition.violated	internal	forall_struct_loop_global_unheld.c	30	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+42	not.wellformed	internal	forall_struct_loop_global_unheld.c	30	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+42	postcondition.violated	internal	forall_struct_loop_global_unheld.c	30	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+43	not.wellformed	internal	forall_struct_loop_global_unheld.c	30	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+43	postcondition.violated	internal	forall_struct_loop_global_unheld.c	30	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+44	not.wellformed	internal	forall_struct_loop_global_unheld.c	30	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+44	postcondition.violated	internal	forall_struct_loop_global_unheld.c	30	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+45	not.wellformed	internal	forall_struct_loop_global_unheld.c	30	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+45	postcondition.violated	internal	forall_struct_loop_global_unheld.c	30	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+46	not.wellformed	internal	forall_struct_loop_global_unheld.c	31	10	internal check: well-formedness of the trusted contract of program_start for `gu`
+46	postcondition.violated	internal	forall_struct_loop_global_unheld.c	31	10	internal check: Silicon's own check of the trusted contract of program_start for `gu`
+47	not.wellformed	internal	forall_struct_loop_global_unheld.c	31	10	internal check: well-formedness of the trusted contract of program_start for `gu`
+47	postcondition.violated	internal	forall_struct_loop_global_unheld.c	31	10	internal check: Silicon's own check of the trusted contract of program_start for `gu`
+48	not.wellformed	internal	forall_struct_loop_global_unheld.c	31	10	internal check: well-formedness of the trusted contract of program_start for `gu`
+48	postcondition.violated	internal	forall_struct_loop_global_unheld.c	31	10	internal check: Silicon's own check of the trusted contract of program_start for `gu`
+49	not.wellformed	internal	forall_struct_loop_global_unheld.c	31	10	internal check: well-formedness of the trusted contract of program_start for `gu`
+49	postcondition.violated	internal	forall_struct_loop_global_unheld.c	31	10	internal check: Silicon's own check of the trusted contract of program_start for `gu`
+50	not.wellformed	internal	forall_struct_loop_global_unheld.c	31	10	internal check: well-formedness of the trusted contract of program_start for `gu`
+50	postcondition.violated	internal	forall_struct_loop_global_unheld.c	31	10	internal check: Silicon's own check of the trusted contract of program_start for `gu`
+51	not.wellformed	internal	forall_struct_loop_global_unheld.c	31	10	internal check: well-formedness of the trusted contract of program_start for `gu`
+51	postcondition.violated	internal	forall_struct_loop_global_unheld.c	31	10	internal check: Silicon's own check of the trusted contract of program_start for `gu`
+52	not.wellformed	internal	forall_struct_loop_global_unheld.c	31	10	internal check: well-formedness of the trusted contract of program_start for `gu`
+52	postcondition.violated	internal	forall_struct_loop_global_unheld.c	31	10	internal check: Silicon's own check of the trusted contract of program_start for `gu`
+53	not.wellformed	internal	forall_struct_loop_global_unheld.c	31	10	internal check: well-formedness of the trusted contract of program_start for `gu`
+53	postcondition.violated	internal	forall_struct_loop_global_unheld.c	31	10	internal check: Silicon's own check of the trusted contract of program_start for `gu`
+58	not.wellformed	internal	forall_struct_loop_global_unheld.c	33	5	internal check: well-formedness of the contract of `fact`
+59	not.wellformed	internal	forall_struct_loop_global_unheld.c	33	5	internal check: well-formedness of the contract of `fact`
+60	not.wellformed	internal	forall_struct_loop_global_unheld.c	33	5	internal check: well-formedness of the contract of `fact`
+61	not.wellformed	internal	forall_struct_loop_global_unheld.c	33	5	internal check: well-formedness of the contract of `fact`
+61	postcondition.violated	internal	forall_struct_loop_global_unheld.c	33	5	internal check: Silicon's own check of the postcondition of `fact`
+62	not.wellformed	internal	forall_struct_loop_global_unheld.c	34	5	internal check: well-formedness of the contract of `fact`
+62	postcondition.violated	internal	forall_struct_loop_global_unheld.c	34	5	internal check: Silicon's own check of the postcondition of `fact`
+71	assert.failed	permission	forall_struct_loop_global_unheld.c	37	57	in `x_small`: this loop invariant reads `p[k].x`, which this loop does not hold	forall_struct_loop_global_unheld.c:22:this is the operation in `x_small`
+73	invariant.not.established	internal	forall_struct_loop_global_unheld.c	39	3	internal check: automatic range invariant of `i`
+73	invariant.not.preserved	internal	forall_struct_loop_global_unheld.c	39	3	internal check: automatic range invariant of `i`
+74	invariant.not.established	invariant-entry	forall_struct_loop_global_unheld.c	37	3	this loop invariant may not hold on entry
+74	invariant.not.preserved	invariant-preserved	forall_struct_loop_global_unheld.c	37	3	this loop invariant may not be preserved by an iteration
+75	invariant.not.established	out-of-bounds	forall_struct_loop_global_unheld.c	37	57	in `x_small`: this loop invariant reads `p[k].x`, whose index may be outside `ga`	forall_struct_loop_global_unheld.c:22:this is the operation in `x_small`
+75	invariant.not.preserved	out-of-bounds	forall_struct_loop_global_unheld.c	37	57	in `x_small`: this loop invariant reads `p[k].x`, whose index may be outside `ga`	forall_struct_loop_global_unheld.c:22:this is the operation in `x_small`
+76	invariant.not.established	uninitialized	forall_struct_loop_global_unheld.c	37	57	in `x_small`: this loop invariant reads `p[k].x` before it is given a value	forall_struct_loop_global_unheld.c:22:this is the operation in `x_small`
+76	invariant.not.preserved	uninitialized	forall_struct_loop_global_unheld.c	37	57	in `x_small`: this loop invariant reads `p[k].x` before it is given a value	forall_struct_loop_global_unheld.c:22:this is the operation in `x_small`
+77	invariant.not.established	invariant-entry	forall_struct_loop_global_unheld.c	37	3	this loop invariant may not hold on entry
+77	invariant.not.preserved	invariant-preserved	forall_struct_loop_global_unheld.c	37	3	this loop invariant may not be preserved by an iteration
+78	invariant.not.established	overflow	forall_struct_loop_global_unheld.c	38	24	signed `int` subtraction may overflow
+78	invariant.not.preserved	overflow	forall_struct_loop_global_unheld.c	38	24	signed `int` subtraction may overflow
+79	termination.failed	termination	forall_struct_loop_global_unheld.c	38	3	the measure of this loop may not decrease, or may not be bounded below by zero
+81	assert.failed	overflow	forall_struct_loop_global_unheld.c	40	11	signed `int` addition may overflow
+83	assert.failed	permission	forall_struct_loop_global_unheld.c	37	57	in `x_small`: this loop invariant reads `p[k].x`, which this loop does not hold	forall_struct_loop_global_unheld.c:22:this is the operation in `x_small`
+86	assert.failed	postcondition	forall_struct_loop_global_unheld.c	42	3	the postcondition of `fact` may not hold	forall_struct_loop_global_unheld.c:34:this is the postcondition
+88	assert.failed	missing-return	forall_struct_loop_global_unheld.c	43	1	control may reach the end of `fact` without returning a value
+94	not.wellformed	internal	forall_struct_loop_global_unheld.c	45	5	internal check: well-formedness of the contract of `guarded`
+95	not.wellformed	internal	forall_struct_loop_global_unheld.c	45	5	internal check: well-formedness of the contract of `guarded`
+96	not.wellformed	internal	forall_struct_loop_global_unheld.c	45	5	internal check: well-formedness of the contract of `guarded`
+97	not.wellformed	internal	forall_struct_loop_global_unheld.c	45	5	internal check: well-formedness of the contract of `guarded`
+97	postcondition.violated	internal	forall_struct_loop_global_unheld.c	45	5	internal check: Silicon's own check of the postcondition of `guarded`
+98	not.wellformed	internal	forall_struct_loop_global_unheld.c	46	5	internal check: well-formedness of the contract of `guarded`
+98	postcondition.violated	internal	forall_struct_loop_global_unheld.c	46	5	internal check: Silicon's own check of the postcondition of `guarded`
+107	assert.failed	permission	forall_struct_loop_global_unheld.c	49	57	in `used_small`: this loop invariant reads `p[k].used`, which this loop does not hold	forall_struct_loop_global_unheld.c:27:this is the operation in `used_small`
+108	assert.failed	permission	forall_struct_loop_global_unheld.c	49	57	in `used_small`: this loop invariant reads `p[k].v`, which this loop does not hold	forall_struct_loop_global_unheld.c:27:this is the operation in `used_small`
+110	invariant.not.established	internal	forall_struct_loop_global_unheld.c	51	3	internal check: automatic range invariant of `i`
+110	invariant.not.preserved	internal	forall_struct_loop_global_unheld.c	51	3	internal check: automatic range invariant of `i`
+111	invariant.not.established	invariant-entry	forall_struct_loop_global_unheld.c	49	3	this loop invariant may not hold on entry
+111	invariant.not.preserved	invariant-preserved	forall_struct_loop_global_unheld.c	49	3	this loop invariant may not be preserved by an iteration
+112	invariant.not.established	out-of-bounds	forall_struct_loop_global_unheld.c	49	57	in `used_small`: this loop invariant reads `p[k].used`, whose index may be outside `gu`	forall_struct_loop_global_unheld.c:27:this is the operation in `used_small`
+112	invariant.not.preserved	out-of-bounds	forall_struct_loop_global_unheld.c	49	57	in `used_small`: this loop invariant reads `p[k].used`, whose index may be outside `gu`	forall_struct_loop_global_unheld.c:27:this is the operation in `used_small`
+113	invariant.not.established	uninitialized	forall_struct_loop_global_unheld.c	49	57	in `used_small`: this loop invariant reads `p[k].used` before it is given a value	forall_struct_loop_global_unheld.c:27:this is the operation in `used_small`
+113	invariant.not.preserved	uninitialized	forall_struct_loop_global_unheld.c	49	57	in `used_small`: this loop invariant reads `p[k].used` before it is given a value	forall_struct_loop_global_unheld.c:27:this is the operation in `used_small`
+114	invariant.not.established	out-of-bounds	forall_struct_loop_global_unheld.c	49	57	in `used_small`: this loop invariant reads `p[k].v`, whose index may be outside `gu`	forall_struct_loop_global_unheld.c:27:this is the operation in `used_small`
+114	invariant.not.preserved	out-of-bounds	forall_struct_loop_global_unheld.c	49	57	in `used_small`: this loop invariant reads `p[k].v`, whose index may be outside `gu`	forall_struct_loop_global_unheld.c:27:this is the operation in `used_small`
+115	invariant.not.established	uninitialized	forall_struct_loop_global_unheld.c	49	57	in `used_small`: this loop invariant reads `p[k].v` before it is given a value	forall_struct_loop_global_unheld.c:27:this is the operation in `used_small`
+115	invariant.not.preserved	uninitialized	forall_struct_loop_global_unheld.c	49	57	in `used_small`: this loop invariant reads `p[k].v` before it is given a value	forall_struct_loop_global_unheld.c:27:this is the operation in `used_small`
+116	invariant.not.established	invariant-entry	forall_struct_loop_global_unheld.c	49	3	this loop invariant may not hold on entry
+116	invariant.not.preserved	invariant-preserved	forall_struct_loop_global_unheld.c	49	3	this loop invariant may not be preserved by an iteration
+117	invariant.not.established	overflow	forall_struct_loop_global_unheld.c	50	24	signed `int` subtraction may overflow
+117	invariant.not.preserved	overflow	forall_struct_loop_global_unheld.c	50	24	signed `int` subtraction may overflow
+118	termination.failed	termination	forall_struct_loop_global_unheld.c	50	3	the measure of this loop may not decrease, or may not be bounded below by zero
+120	assert.failed	overflow	forall_struct_loop_global_unheld.c	52	11	signed `int` addition may overflow
+122	assert.failed	permission	forall_struct_loop_global_unheld.c	49	57	in `used_small`: this loop invariant reads `p[k].used`, which this loop does not hold	forall_struct_loop_global_unheld.c:27:this is the operation in `used_small`
+123	assert.failed	permission	forall_struct_loop_global_unheld.c	49	57	in `used_small`: this loop invariant reads `p[k].v`, which this loop does not hold	forall_struct_loop_global_unheld.c:27:this is the operation in `used_small`
+126	assert.failed	postcondition	forall_struct_loop_global_unheld.c	54	3	the postcondition of `guarded` may not hold	forall_struct_loop_global_unheld.c:46:this is the postcondition
+128	assert.failed	missing-return	forall_struct_loop_global_unheld.c	55	1	control may reach the end of `guarded` without returning a value
+134	not.wellformed	internal	forall_struct_loop_global_unheld.c	33	5	internal check: well-formedness of the contract of `fact (well-formedness)`
+135	not.wellformed	internal	forall_struct_loop_global_unheld.c	33	5	internal check: well-formedness of the contract of `fact (well-formedness)`
+136	not.wellformed	internal	forall_struct_loop_global_unheld.c	33	5	internal check: well-formedness of the contract of `fact (well-formedness)`
+137	not.wellformed	internal	forall_struct_loop_global_unheld.c	33	5	internal check: well-formedness of the contract of `fact (well-formedness)`
+145	not.wellformed	internal	forall_struct_loop_global_unheld.c	45	5	internal check: well-formedness of the contract of `guarded (well-formedness)`
+146	not.wellformed	internal	forall_struct_loop_global_unheld.c	45	5	internal check: well-formedness of the contract of `guarded (well-formedness)`
+147	not.wellformed	internal	forall_struct_loop_global_unheld.c	45	5	internal check: well-formedness of the contract of `guarded (well-formedness)`
+148	not.wellformed	internal	forall_struct_loop_global_unheld.c	45	5	internal check: well-formedness of the contract of `guarded (well-formedness)`

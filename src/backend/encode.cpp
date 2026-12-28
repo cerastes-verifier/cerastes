@@ -3101,7 +3101,7 @@ private:
             // struct_element_pointee_reason's
             if (base_expr->type.pointee->is_struct())
             {
-                if (cx_.forall != nullptr)
+                if (cx_.forall != nullptr && !member_reads_under_binder())
                 {
                     reject(Diag::unsupported_expression, e->position, kMemberReadInCodeQuantifierText);
                     return false;
@@ -3185,10 +3185,20 @@ private:
         {
             const vir::Type& pe {*base_expr->type.pointee};
             const vir::Type& el {pe.is_array() && pe.element != nullptr ? *pe.element : pe};
-            if (el.is_struct())
+            // record 0082 items 2 and 4: under a binder the base is the quantifier's argument, and what the loop carries is asked of the argument's root (forall_base_ok
+            // tested it, in element_base).  A named array of the function is one place of the loop as `v[e].x` is; any other root follows the rule of the plain read
+            const Expr* root {base_expr};
+            if (base_expr->kind == Expr::Kind::ForallArg)
+            {
+                const Expr* const arg {cx_.forall->args[static_cast<size_t>(base_expr->arg_index)]};
+                root = kPointerArithmeticAnnotations ? argument_root(arg) : arg;
+            }
+            const bool named_argument {base_expr->kind == Expr::Kind::ForallArg &&
+                                       (root->kind == Expr::Kind::AddrOf || root->kind == Expr::Kind::GlobalAddr)};
+            if (el.is_struct() && !named_argument)
             {
                 bool structure_atom {false};
-                if (!struct_range_carried(*base_expr, &structure_atom))
+                if (!struct_range_carried(*root, &structure_atom))
                 {
                     reject(
                         Diag::unsupported_expression, e->position,
@@ -33477,12 +33487,16 @@ private:
         return true;
     }
 
-    // Record 0082 items 1 and 2: whether the quantifier being read may read a member of an element: one in a `requires` or an `ensures` of a function that is no `pure`
-    // function and no predicate (check.cpp's forall_member_read, mirrored).
+    // Record 0082 items 1 and 2: whether the quantifier being read may read a member of an element: one in a `requires` or an `ensures`, a loop invariant or a
+    // `cerastes::check` of a function that is no `pure` function and no predicate (check.cpp's forall_member_read, mirrored).  Not in a `CERASTES_KEEPS` condition,
+    // a measure or a ghost value.
     bool member_reads_under_binder() const
     {
-        return cx_.contract && (cx_.annot == Annot::requires_ || cx_.annot == Annot::ensures) &&
-               cx_.pure_fn == nullptr && cx_.fn != nullptr && !cx_.fn->pure && !cx_.fn->predicate;
+        const bool in_contract {cx_.contract && (cx_.annot == Annot::requires_ || cx_.annot == Annot::ensures)};
+        const bool in_code {!cx_.contract &&
+                            (cx_.check_statement || (cx_.loop_clause && cx_.loop_invariant && !cx_.keeps_clause))};
+        return (in_contract || in_code) && cx_.pure_fn == nullptr && cx_.fn != nullptr && !cx_.fn->pure &&
+               !cx_.fn->predicate;
     }
     static constexpr const char* kMemberReadInCodeQuantifierText {
         "a member read in the function of a quantifier in a loop invariant or a `check` (`p[i].x`, `p->x`: not built yet, decision 0082 item 2)"};
@@ -33648,6 +33662,22 @@ private:
             if (in_check && x.type.is_ptr())
             {
                 return refuse("an element of pointer type read in a `check`");
+            }
+            // record 0082 item 2: a leaf member of an element, or of the structure a pointer argument points to; the tests of `a[r]` and `*p` in a `check` stand
+            // below the member steps (`p[r].x`, `p->x`)
+            const Expr* member_index {nullptr};
+            const Expr* member_arg {nullptr};
+            if (forall_member_address(x.a, &member_index, &member_arg))
+            {
+                if (in_check && member_index == nullptr)
+                {
+                    return refuse("a read the quantified variable does not index (`*p`) in a `check`");
+                }
+                if (in_check && !mentions_bound(member_index, id))
+                {
+                    return refuse("a read the quantified variable does not index (`a[r]`) in a `check`");
+                }
+                return member_index == nullptr || forall_loop_body_ok(*member_index, id, in_check, at);
             }
             const Expr* addr {x.a};
             if (addr->kind == Expr::Kind::ElemAddr)
@@ -34171,7 +34201,7 @@ private:
                     ", beside reads of several classes (`p[i]` and `p[i + 1]`, or two pointers): each obligation row is over one class's binder (M8, decision 0061 item 7)");
             }
         }
-        if (cx_.contract && !forall_trigger_sets_ok(*body, q, at))
+        if (!forall_trigger_sets_ok(*body, q, at))
         {
             return nullptr;
         }
@@ -40301,6 +40331,16 @@ private:
         if (a == nullptr)
         {
             return nullptr;
+        }
+        // record 0082 item 2: `p->m` and `(*p).m` of a quantifier's pointer argument pass no subscript, so element_base's test of the argument is made here: they read
+        // where `*p` of a scalar argument does (in a contract, contract_place_address makes it)
+        if (cx_.forall != nullptr && member_reads_under_binder())
+        {
+            if (const Expr* const root {vir::member_root(a)};
+                root != nullptr && root->kind == Expr::Kind::ForallArg && !forall_deref_ok(*root, e->position))
+            {
+                return nullptr;
+            }
         }
         return finish(e, b_.deref(a, loc_of(e->position)));
     }

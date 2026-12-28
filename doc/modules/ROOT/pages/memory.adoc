@@ -1396,15 +1396,14 @@ of two arrays or two offsets (and, in loops and checks, on the second of two rea
 argument other than a parameter (in a contract) or a pointer variable, local array or global
 array (in a loop or a `check`), or one of those at a constant offset that is not negative
 (`p + 1`, `&a[2]`; `p - 1` and `p + k` are rejected), the shapes a loop invariant or a `check` does not accept yet
-(above), a member of a structure under the quantifier in a loop invariant or a `check`, an array member under the
-quantifier or as its argument, and the positions
+(above), an array member under the quantifier or as its argument, and the positions
 xref:annotations.adoc#forall[forall] lists.
 
 [#quantifiers-structures]
 ==== Structures in an array
 
-In a function's contract, `f` may read the members of the structures in a range: `p[i].used`,
-`p[i].pos.x`. Here every item of a table that is in use holds a value that is not negative:
+`f` may read the members of the structures in an array: `p[i].used`, `p[i].pos.x`. In this contract every item
+of a table that is in use holds a value that is not negative:
 
 [source,c]
 ----
@@ -1432,7 +1431,43 @@ leaves alone:
 include::example$memory/forall_struct.c[tag=old]
 ----
 
-A loop invariant and a `check` do not take such a function yet; xref:annotations.adoc#forall[forall] lists what it may read.
+A loop invariant and a `check` take such a function too: an invariant over a pointer parameter with a range of
+structures, a local array or a global one, a `check` over any pointer variable that points to such structures as
+well. A loop that writes one member of every item says how far it has come:
+
+[source,c]
+----
+include::example$memory/forall_struct_loop.c[tag=source]
+----
+
+This version writes the other member and leaves `used` as it was, so nothing makes the invariant hold after the first
+iteration (xref:error-messages.adoc#_invariant_preserved[`invariant-preserved`]):
+
+[source,c]
+----
+include::example$memory/forall_struct_loop_error.c[tag=bad]
+----
+
+In a loop invariant, as in a contract, the function may read a member only where the loop holds it: the range of the
+parameter, or the array. An invariant over a pointer variable that is not a parameter is rejected.
+
+A `check` reads the array as code does, element by element:
+
+[source,c]
+----
+include::example$memory/forall_struct_loop.c[tag=check]
+----
+
+Every member that the function reads must hold a value. In a loop invariant a condition over another member excuses it:
+`item_ok` asks nothing of the `value` of a free item. In a `check` it does not yet (a known limit, for a later
+milestone): without `t[0].value = 0;` this `check` is reported as
+xref:error-messages.adoc#_uninitialized[`uninitialized`], although item 0 is free.
+
+An array of structures takes longer to check the more members the structure has, with a quantifier or without. For a
+local array of structures with about eight members `cerastes verify` may end without an answer (exit status 3), also
+when the program is correct (a known limit, for a later milestone).
+
+xref:annotations.adoc#forall[forall] lists what the function may read.
 
 [#array-values]
 === A value computed from an array

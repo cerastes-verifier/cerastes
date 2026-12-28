@@ -1241,37 +1241,6 @@ void define_fqm_cases()
            f->body = k.blk({});
            k.done(f);
        });
-    // loop invariants and `check`s over a member read keep their refusal
-    const auto at_site = [=](const char* name, bool loop)
-    {
-        rc(name, "members and globals under a binder",
-           [=](Kit& k)
-           {
-               const StructType* P {pair_type(k)};
-               Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(P))}, {"n", k.i32}})};
-               k.req(f, k.land(rrange(k, f, 0, 1, 0), k.eq(fx(k, f, 1), N(k, 3))));
-               k.ens(f, rrange(k, f, 0, 1, 0));
-               const Expr* q {over(k, 0, k.pn(f->param_var(0)), k.pv(f, 1),
-                                   [&](Kit& kk, const Expr* x, const Expr* i)
-                                   {
-                                       return kk.ge_c(mr(kk, x, i, {0}), kk.i32, "0");
-                                   })};
-               if (loop)
-               {
-                   Var* i {k.local(f, "i", k.i32)};
-                   const Stmt* lp {
-                       k.whl(k.lt(k.v(i), N(k, 3)), {k.cl(q)}, {k.cl(k.sub(N(k, 3), k.v(i)))}, k.blk({k.incS(i)}))};
-                   f->body = k.blk({k.decl(i, N(k, 0)), lp});
-               }
-               else
-               {
-                   f->body = k.blk({k.chk(q)});
-               }
-               k.done(f);
-           });
-    };
-    at_site("fqm_rej_loop_invariant", true);
-    at_site("fqm_rej_check", false);
     rc("fqm_rej_pure_own_requires", "members and globals under a binder",
        [=](Kit& k)
        {
