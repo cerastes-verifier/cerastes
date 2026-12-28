@@ -1,0 +1,95 @@
+32	not.wellformed	internal	t.c	22	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pos`
+32	postcondition.violated	internal	t.c	22	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pos`
+33	not.wellformed	internal	t.c	22	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pos`
+33	postcondition.violated	internal	t.c	22	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pos`
+34	not.wellformed	internal	t.c	22	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pos`
+34	postcondition.violated	internal	t.c	22	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pos`
+35	not.wellformed	internal	t.c	22	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct pos`
+35	postcondition.violated	internal	t.c	22	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct pos`
+40	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `two`
+41	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `two`
+42	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `two`
+43	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `two`
+44	not.wellformed	internal	t.c	12	3	internal check: well-formedness of the contract of `two`
+45	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `two`
+45	postcondition.violated	internal	t.c	18	3	internal check: Silicon's own check of the postcondition of `two`
+53	assert.failed	internal	t.c	4	3	internal check: two places the contract of `two` owns are different
+54	assert.failed	permission	t.c	20	3	returns `*p` and `*q` as owned places, but they may be the same object	t.c:18:this is the postcondition
+55	assert.failed	permission	t.c	20	3	returns without owning `*p`, which its contract promises	t.c:18:this is the postcondition
+56	assert.failed	internal	t.c	20	3	internal check: WF of a pointer parameter
+57	assert.failed	internal	t.c	20	3	internal check: a pointer parameter points into its block
+58	assert.failed	permission	t.c	20	3	returns without owning `*p`, which its contract promises	t.c:18:this is the postcondition
+59	assert.failed	permission	t.c	20	3	returns without owning `*p`, which its contract promises	t.c:18:this is the postcondition
+60	assert.failed	permission	t.c	20	3	returns without owning `*p`, which its contract promises	t.c:18:this is the postcondition
+61	assert.failed	permission	t.c	20	3	returns without owning `*p`, which its contract promises	t.c:18:this is the postcondition
+62	assert.failed	permission	t.c	20	3	returns without owning `*p`, which its contract promises	t.c:18:this is the postcondition
+63	assert.failed	permission	t.c	20	3	returns without owning `*p`, which its contract promises	t.c:18:this is the postcondition
+64	assert.failed	permission	t.c	20	3	returns without owning `*p`, which its contract promises	t.c:18:this is the postcondition
+65	assert.failed	permission	t.c	20	3	returns without owning `*p`, which its contract promises	t.c:18:this is the postcondition
+66	assert.failed	permission	t.c	20	3	returns without owning `*p`, which its contract promises	t.c:18:this is the postcondition
+67	assert.failed	permission	t.c	20	3	returns without owning `*q`, which its contract promises	t.c:18:this is the postcondition
+68	assert.failed	internal	t.c	20	3	internal check: WF of a pointer parameter
+69	assert.failed	internal	t.c	20	3	internal check: a pointer parameter points into its block
+70	assert.failed	permission	t.c	20	3	returns without owning `*q`, which its contract promises	t.c:18:this is the postcondition
+71	assert.failed	permission	t.c	20	3	returns without owning `*q`, which its contract promises	t.c:18:this is the postcondition
+72	assert.failed	permission	t.c	20	3	returns without owning `*q`, which its contract promises	t.c:18:this is the postcondition
+73	assert.failed	permission	t.c	20	3	returns without owning `*q`, which its contract promises	t.c:18:this is the postcondition
+74	assert.failed	permission	t.c	20	3	returns without owning `*q`, which its contract promises	t.c:18:this is the postcondition
+75	assert.failed	permission	t.c	20	3	returns without owning `*q`, which its contract promises	t.c:18:this is the postcondition
+76	assert.failed	permission	t.c	20	3	returns without owning `*q`, which its contract promises	t.c:18:this is the postcondition
+77	assert.failed	permission	t.c	20	3	returns without owning `*q`, which its contract promises	t.c:18:this is the postcondition
+78	assert.failed	permission	t.c	20	3	returns without owning `*q`, which its contract promises	t.c:18:this is the postcondition
+92	call.precondition	internal	t.c	22	3	internal check: Silicon's own check of the allocation of `s`
+93	call.precondition	internal	t.c	23	3	internal check: Silicon's own check of the allocation of `t`
+95	assert.failed	permission	t.c	28	3	writes `s.x` without owning it: the object it points to may have ended
+99	assert.failed	permission	t.c	32	3	writes `s.y` without owning it: the object it points to may have ended
+102	assert.failed	internal	t.c	22	3	internal check: `s.x` of the `const` members of `s` is held whole where its initialization ends
+103	assert.failed	internal	t.c	22	3	internal check: `s.y` of the `const` members of `s` is held whole where its initialization ends
+107	assert.failed	permission	t.c	37	3	writes `t.x` without owning it: the object it points to may have ended
+111	assert.failed	permission	t.c	41	3	writes `t.y` without owning it: the object it points to may have ended
+114	assert.failed	internal	t.c	23	3	internal check: `t.x` of the `const` members of `t` is held whole where its initialization ends
+115	assert.failed	internal	t.c	23	3	internal check: `t.y` of the `const` members of `t` is held whole where its initialization ends
+118	assert.failed	permission	t.c	44	3	passes `&s`, which may point outside the structures this function holds
+119	assert.failed	permission	t.c	44	3	passes `&t`, which may point outside the structures this function holds
+120	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+121	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+122	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+123	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+124	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+125	assert.failed	uninitialized	t.c	44	3	passes `&s` to `two`, whose parameter `p` needs `s.x` to have a value; it may not have one here
+126	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+127	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+128	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+129	assert.failed	uninitialized	t.c	44	3	passes `&s` to `two`, whose parameter `p` needs `s.y` to have a value; it may not have one here
+130	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+131	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+132	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+133	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+134	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+135	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+136	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+137	assert.failed	uninitialized	t.c	44	3	passes `&t` to `two`, whose parameter `q` needs `t.x` to have a value; it may not have one here
+138	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+139	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+140	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+141	assert.failed	uninitialized	t.c	44	3	passes `&t` to `two`, whose parameter `q` needs `t.y` to have a value; it may not have one here
+142	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+143	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+144	assert.failed	permission	t.c	44	3	passes `s` to `two` twice, but one of the two places is to be owned and they may be the same object
+146	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+147	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+148	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+149	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+150	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `s`, without owning it
+151	assert.failed	permission	t.c	44	3	calls `two`, which needs to own `t`, without owning it
+152	call.precondition	internal	t.c	44	3	internal check: Silicon's own check of the precondition of `two`
+153	assert.failed	lifetime	t.c	47	3	the address of `t.x` may still be in use when its lifetime ends
+154	assert.failed	lifetime	t.c	47	3	the address of `t.y` may still be in use when its lifetime ends
+155	assert.failed	lifetime	t.c	47	3	the address of `t` may still be in use when its lifetime ends
+157	assert.failed	lifetime	t.c	47	3	the address of `s.x` may still be in use when its lifetime ends
+158	assert.failed	lifetime	t.c	47	3	the address of `s.y` may still be in use when its lifetime ends
+159	assert.failed	lifetime	t.c	47	3	the address of `s` may still be in use when its lifetime ends
+166	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `two (well-formedness)`
+167	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `two (well-formedness)`
+168	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `two (well-formedness)`
+169	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `two (well-formedness)`

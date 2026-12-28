@@ -1,0 +1,164 @@
+36	not.wellformed	internal	ro_gp_two_statements.c	2	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+36	postcondition.violated	internal	ro_gp_two_statements.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+37	not.wellformed	internal	ro_gp_two_statements.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	ro_gp_two_statements.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	ro_gp_two_statements.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	ro_gp_two_statements.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+39	not.wellformed	internal	ro_gp_two_statements.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	ro_gp_two_statements.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	ro_gp_two_statements.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	ro_gp_two_statements.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+41	not.wellformed	internal	ro_gp_two_statements.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+41	postcondition.violated	internal	ro_gp_two_statements.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	ro_gp_two_statements.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+42	postcondition.violated	internal	ro_gp_two_statements.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	ro_gp_two_statements.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+43	postcondition.violated	internal	ro_gp_two_statements.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+44	not.wellformed	internal	ro_gp_two_statements.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+44	postcondition.violated	internal	ro_gp_two_statements.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+45	not.wellformed	internal	ro_gp_two_statements.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+45	postcondition.violated	internal	ro_gp_two_statements.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+46	not.wellformed	internal	ro_gp_two_statements.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+46	postcondition.violated	internal	ro_gp_two_statements.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+47	not.wellformed	internal	ro_gp_two_statements.c	3	20	internal check: well-formedness of the trusted contract of program_start for `M`
+47	postcondition.violated	internal	ro_gp_two_statements.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for `M`
+48	not.wellformed	internal	ro_gp_two_statements.c	3	23	internal check: well-formedness of the trusted contract of program_start for `M`
+48	postcondition.violated	internal	ro_gp_two_statements.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `M`
+49	not.wellformed	internal	ro_gp_two_statements.c	3	26	internal check: well-formedness of the trusted contract of program_start for `M`
+49	postcondition.violated	internal	ro_gp_two_statements.c	3	26	internal check: Silicon's own check of the trusted contract of program_start for `M`
+50	not.wellformed	internal	ro_gp_two_statements.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+50	postcondition.violated	internal	ro_gp_two_statements.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+51	not.wellformed	internal	ro_gp_two_statements.c	4	19	internal check: well-formedness of the trusted contract of program_start for `gp`
+51	postcondition.violated	internal	ro_gp_two_statements.c	4	19	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+56	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+57	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+58	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+59	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+60	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+61	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+62	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+63	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+64	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+65	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+66	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+67	not.wellformed	internal	ro_gp_two_statements.c	6	5	internal check: well-formedness of the contract of `rng`
+68	not.wellformed	internal	ro_gp_two_statements.c	6	5	internal check: well-formedness of the contract of `rng`
+69	not.wellformed	internal	ro_gp_two_statements.c	6	5	internal check: well-formedness of the contract of `rng`
+70	not.wellformed	internal	ro_gp_two_statements.c	6	5	internal check: well-formedness of the contract of `rng`
+71	not.wellformed	internal	ro_gp_two_statements.c	6	5	internal check: well-formedness of the contract of `rng`
+72	not.wellformed	internal	ro_gp_two_statements.c	6	5	internal check: well-formedness of the contract of `rng`
+73	not.wellformed	internal	ro_gp_two_statements.c	6	5	internal check: well-formedness of the contract of `rng`
+74	not.wellformed	internal	ro_gp_two_statements.c	6	5	internal check: well-formedness of the contract of `rng`
+75	not.wellformed	internal	ro_gp_two_statements.c	6	5	internal check: well-formedness of the contract of `rng`
+76	not.wellformed	internal	ro_gp_two_statements.c	6	5	internal check: well-formedness of the contract of `rng`
+77	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+77	postcondition.violated	internal	ro_gp_two_statements.c	5	12	internal check: Silicon's own check of the postcondition of `rng`
+78	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+78	postcondition.violated	internal	ro_gp_two_statements.c	5	12	internal check: Silicon's own check of the postcondition of `rng`
+79	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+79	postcondition.violated	internal	ro_gp_two_statements.c	5	12	internal check: Silicon's own check of the postcondition of `rng`
+80	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+80	postcondition.violated	internal	ro_gp_two_statements.c	5	12	internal check: Silicon's own check of the postcondition of `rng`
+81	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+81	postcondition.violated	internal	ro_gp_two_statements.c	5	12	internal check: Silicon's own check of the postcondition of `rng`
+82	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+82	postcondition.violated	internal	ro_gp_two_statements.c	5	12	internal check: Silicon's own check of the postcondition of `rng`
+83	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+83	postcondition.violated	internal	ro_gp_two_statements.c	5	12	internal check: Silicon's own check of the postcondition of `rng`
+84	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng`
+84	postcondition.violated	internal	ro_gp_two_statements.c	5	12	internal check: Silicon's own check of the postcondition of `rng`
+85	not.wellformed	internal	ro_gp_two_statements.c	7	5	internal check: well-formedness of the contract of `rng`
+85	postcondition.violated	internal	ro_gp_two_statements.c	7	5	internal check: Silicon's own check of the postcondition of `rng`
+86	not.wellformed	internal	ro_gp_two_statements.c	7	5	internal check: well-formedness of the contract of `rng`
+86	postcondition.violated	internal	ro_gp_two_statements.c	7	5	internal check: Silicon's own check of the postcondition of `rng`
+87	not.wellformed	internal	ro_gp_two_statements.c	7	5	internal check: well-formedness of the contract of `rng`
+87	postcondition.violated	internal	ro_gp_two_statements.c	7	5	internal check: Silicon's own check of the postcondition of `rng`
+88	not.wellformed	internal	ro_gp_two_statements.c	7	5	internal check: well-formedness of the contract of `rng`
+88	postcondition.violated	internal	ro_gp_two_statements.c	7	5	internal check: Silicon's own check of the postcondition of `rng`
+89	not.wellformed	internal	ro_gp_two_statements.c	7	5	internal check: well-formedness of the contract of `rng`
+89	postcondition.violated	internal	ro_gp_two_statements.c	7	5	internal check: Silicon's own check of the postcondition of `rng`
+90	not.wellformed	internal	ro_gp_two_statements.c	7	5	internal check: well-formedness of the contract of `rng`
+90	postcondition.violated	internal	ro_gp_two_statements.c	7	5	internal check: Silicon's own check of the postcondition of `rng`
+91	not.wellformed	internal	ro_gp_two_statements.c	7	5	internal check: well-formedness of the contract of `rng`
+91	postcondition.violated	internal	ro_gp_two_statements.c	7	5	internal check: Silicon's own check of the postcondition of `rng`
+92	not.wellformed	internal	ro_gp_two_statements.c	7	5	internal check: well-formedness of the contract of `rng`
+92	postcondition.violated	internal	ro_gp_two_statements.c	7	5	internal check: Silicon's own check of the postcondition of `rng`
+93	not.wellformed	internal	ro_gp_two_statements.c	7	5	internal check: well-formedness of the contract of `rng`
+93	postcondition.violated	internal	ro_gp_two_statements.c	7	5	internal check: Silicon's own check of the postcondition of `rng`
+94	not.wellformed	internal	ro_gp_two_statements.c	7	5	internal check: well-formedness of the contract of `rng`
+94	postcondition.violated	internal	ro_gp_two_statements.c	7	5	internal check: Silicon's own check of the postcondition of `rng`
+105	assert.failed	lifetime	ro_gp_two_statements.c	9	9	uses `p` after the object it points to may have ended
+106	assert.failed	out-of-bounds	ro_gp_two_statements.c	10	11	reads `K[1]`, whose index may be outside `K`
+107	assert.failed	permission	ro_gp_two_statements.c	10	11	reads `K[1]` without owning it: `rng` needs `reads(K)` or `owns(K)` in its contract
+108	assert.failed	uninitialized	ro_gp_two_statements.c	10	11	`K[1]` may be read here before it is given a value
+110	assert.failed[insufficient.permission]	permission	ro_gp_two_statements.c	10	3	`rng` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+111	assert.failed[insufficient.permission]	permission	ro_gp_two_statements.c	10	3	`rng` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+112	assert.failed	permission	ro_gp_two_statements.c	10	3	`rng` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+113	assert.failed[insufficient.permission]	permission	ro_gp_two_statements.c	10	3	returns without the permission to read `p[0..n)` it borrowed	ro_gp_two_statements.c:7:this is the postcondition
+114	assert.failed[insufficient.permission]	permission	ro_gp_two_statements.c	10	3	returns without the permission to read `p[0..n)` it borrowed	ro_gp_two_statements.c:7:this is the postcondition
+115	assert.failed	permission	ro_gp_two_statements.c	10	3	returns without the permission to read `p[0..n)` it borrowed	ro_gp_two_statements.c:7:this is the postcondition
+116	assert.failed	permission	ro_gp_two_statements.c	10	3	returns without the permission to read `p[0..n)` it borrowed	ro_gp_two_statements.c:7:this is the postcondition
+117	assert.failed	permission	ro_gp_two_statements.c	10	3	returns without the permission to read `p[0..n)` it borrowed	ro_gp_two_statements.c:7:this is the postcondition
+118	assert.failed	permission	ro_gp_two_statements.c	10	3	returns without the permission to read `p[0..n)` it borrowed	ro_gp_two_statements.c:7:this is the postcondition
+119	assert.failed	postcondition	ro_gp_two_statements.c	10	3	the postcondition of `rng` may not hold	ro_gp_two_statements.c:7:this is the postcondition
+121	assert.failed	missing-return	ro_gp_two_statements.c	11	1	control may reach the end of `rng` without returning a value
+127	not.wellformed	internal	ro_gp_two_statements.c	12	5	internal check: well-formedness of the contract of `main`
+127	postcondition.violated	internal	ro_gp_two_statements.c	12	5	internal check: Silicon's own check of the postcondition of `main`
+147	call.precondition	internal	ro_gp_two_statements.c	12	5	internal check: Silicon's own check of the call of program_start
+150	assert.failed	out-of-bounds	ro_gp_two_statements.c	14	18	forms `&M[0]` beyond one past the end of `M`
+152	assert.failed	lifetime	ro_gp_two_statements.c	15	8	uses `t` after the object it points to may have ended
+154	assert.failed	null-dereference	ro_gp_two_statements.c	15	6	dereferences `&gp`, which may be null
+155	assert.failed	permission	ro_gp_two_statements.c	15	6	writes `gp` without owning it: `main` needs `owns(gp)` in its contract
+158	assert.failed	null-dereference	ro_gp_two_statements.c	16	15	dereferences `&gp`, which may be null
+159	assert.failed	permission	ro_gp_two_statements.c	16	15	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+160	assert.failed	uninitialized	ro_gp_two_statements.c	16	15	`gp` may be read here before it is given a value
+164	assert.failed[insufficient.permission]	permission	ro_gp_two_statements.c	16	14	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+165	assert.failed[insufficient.permission]	permission	ro_gp_two_statements.c	16	14	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+166	assert.failed	permission	ro_gp_two_statements.c	16	14	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+169	assert.failed	permission	ro_gp_two_statements.c	16	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+170	assert.failed	permission	ro_gp_two_statements.c	16	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+171	assert.failed	permission	ro_gp_two_statements.c	16	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+172	assert.failed	permission	ro_gp_two_statements.c	16	14	lends `gp`'s object to `rng`, which also holds the `const` object `K` that `gp` points to: write `gp == K` in its contract instead
+174	assert.failed	permission	ro_gp_two_statements.c	16	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+175	assert.failed	permission	ro_gp_two_statements.c	16	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+176	assert.failed[insufficient.permission]	permission	ro_gp_two_statements.c	16	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+177	assert.failed[insufficient.permission]	permission	ro_gp_two_statements.c	16	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+178	assert.failed	uninitialized	ro_gp_two_statements.c	16	14	passes `gp` to `rng`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+179	assert.failed	permission	ro_gp_two_statements.c	16	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+180	assert.failed	permission	ro_gp_two_statements.c	16	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+181	assert.failed	lifetime	ro_gp_two_statements.c	16	15	uses `gp` after the object it points to may have ended
+182	assert.failed	precondition	ro_gp_two_statements.c	16	14	the precondition of `rng` may not hold	ro_gp_two_statements.c:6:this is the requirement of `rng`
+183	call.precondition	internal	ro_gp_two_statements.c	16	14	internal check: Silicon's own check of the precondition of `rng`
+185	assert.failed	null-dereference	ro_gp_two_statements.c	17	10	adds to `t`, which may be null
+186	assert.failed	lifetime	ro_gp_two_statements.c	17	10	uses `t` after the object it points to may have ended
+187	assert.failed	out-of-bounds	ro_gp_two_statements.c	17	10	forms `t + 1` before the start or beyond one past the end of the object `t` points into
+188	assert.failed	lifetime	ro_gp_two_statements.c	17	10	uses `t + 1` after the object it points to may have ended
+190	assert.failed	null-dereference	ro_gp_two_statements.c	17	6	dereferences `&gp`, which may be null
+191	assert.failed	permission	ro_gp_two_statements.c	17	6	writes `gp` without owning it: `main` needs `owns(gp)` in its contract
+194	assert.failed	null-dereference	ro_gp_two_statements.c	18	15	dereferences `&gp`, which may be null
+195	assert.failed	permission	ro_gp_two_statements.c	18	15	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+196	assert.failed	uninitialized	ro_gp_two_statements.c	18	15	`gp` may be read here before it is given a value
+200	assert.failed[insufficient.permission]	permission	ro_gp_two_statements.c	18	14	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+201	assert.failed[insufficient.permission]	permission	ro_gp_two_statements.c	18	14	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+202	assert.failed	permission	ro_gp_two_statements.c	18	14	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+205	assert.failed	permission	ro_gp_two_statements.c	18	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+206	assert.failed	permission	ro_gp_two_statements.c	18	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+207	assert.failed	permission	ro_gp_two_statements.c	18	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+208	assert.failed	permission	ro_gp_two_statements.c	18	14	lends `gp`'s object to `rng`, which also holds the `const` object `K` that `gp` points to: write `gp == K` in its contract instead
+210	assert.failed	permission	ro_gp_two_statements.c	18	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+211	assert.failed	permission	ro_gp_two_statements.c	18	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+212	assert.failed[insufficient.permission]	permission	ro_gp_two_statements.c	18	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+213	assert.failed[insufficient.permission]	permission	ro_gp_two_statements.c	18	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+214	assert.failed	uninitialized	ro_gp_two_statements.c	18	14	passes `gp` to `rng`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+215	assert.failed	permission	ro_gp_two_statements.c	18	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+216	assert.failed	permission	ro_gp_two_statements.c	18	14	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+217	assert.failed	lifetime	ro_gp_two_statements.c	18	15	uses `gp` after the object it points to may have ended
+218	assert.failed	precondition	ro_gp_two_statements.c	18	14	the precondition of `rng` may not hold	ro_gp_two_statements.c:6:this is the requirement of `rng`
+219	call.precondition	internal	ro_gp_two_statements.c	18	14	internal check: Silicon's own check of the precondition of `rng`
+221	assert.failed	overflow	ro_gp_two_statements.c	19	12	signed `int` subtraction may overflow
+224	assert.failed	missing-return	ro_gp_two_statements.c	20	1	control may reach the end of `main` without returning a value
+230	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+231	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+232	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+233	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+234	not.wellformed	internal	ro_gp_two_statements.c	5	12	internal check: well-formedness of the contract of `rng (well-formedness)`

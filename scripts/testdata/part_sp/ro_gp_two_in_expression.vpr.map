@@ -1,0 +1,716 @@
+38	not.wellformed	internal	blocks2.c	2	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+38	postcondition.violated	internal	blocks2.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+39	not.wellformed	internal	blocks2.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	blocks2.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	blocks2.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	blocks2.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+41	not.wellformed	internal	blocks2.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+41	postcondition.violated	internal	blocks2.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	blocks2.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+42	postcondition.violated	internal	blocks2.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	blocks2.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+43	postcondition.violated	internal	blocks2.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+44	not.wellformed	internal	blocks2.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+44	postcondition.violated	internal	blocks2.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+45	not.wellformed	internal	blocks2.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+45	postcondition.violated	internal	blocks2.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+46	not.wellformed	internal	blocks2.c	3	18	internal check: well-formedness of the trusted contract of program_start for `J`
+46	postcondition.violated	internal	blocks2.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `J`
+47	not.wellformed	internal	blocks2.c	3	18	internal check: well-formedness of the trusted contract of program_start for `J`
+47	postcondition.violated	internal	blocks2.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `J`
+48	not.wellformed	internal	blocks2.c	3	18	internal check: well-formedness of the trusted contract of program_start for `J`
+48	postcondition.violated	internal	blocks2.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `J`
+49	not.wellformed	internal	blocks2.c	3	18	internal check: well-formedness of the trusted contract of program_start for `J`
+49	postcondition.violated	internal	blocks2.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `J`
+50	not.wellformed	internal	blocks2.c	3	18	internal check: well-formedness of the trusted contract of program_start for `J`
+50	postcondition.violated	internal	blocks2.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `J`
+51	not.wellformed	internal	blocks2.c	3	18	internal check: well-formedness of the trusted contract of program_start for `J`
+51	postcondition.violated	internal	blocks2.c	3	18	internal check: Silicon's own check of the trusted contract of program_start for `J`
+52	not.wellformed	internal	blocks2.c	4	12	internal check: well-formedness of the trusted contract of program_start for `M`
+52	postcondition.violated	internal	blocks2.c	4	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+53	not.wellformed	internal	blocks2.c	4	12	internal check: well-formedness of the trusted contract of program_start for `M`
+53	postcondition.violated	internal	blocks2.c	4	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+54	not.wellformed	internal	blocks2.c	4	12	internal check: well-formedness of the trusted contract of program_start for `M`
+54	postcondition.violated	internal	blocks2.c	4	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+55	not.wellformed	internal	blocks2.c	4	20	internal check: well-formedness of the trusted contract of program_start for `M`
+55	postcondition.violated	internal	blocks2.c	4	20	internal check: Silicon's own check of the trusted contract of program_start for `M`
+56	not.wellformed	internal	blocks2.c	4	23	internal check: well-formedness of the trusted contract of program_start for `M`
+56	postcondition.violated	internal	blocks2.c	4	23	internal check: Silicon's own check of the trusted contract of program_start for `M`
+57	not.wellformed	internal	blocks2.c	4	26	internal check: well-formedness of the trusted contract of program_start for `M`
+57	postcondition.violated	internal	blocks2.c	4	26	internal check: Silicon's own check of the trusted contract of program_start for `M`
+58	not.wellformed	internal	blocks2.c	4	12	internal check: well-formedness of the trusted contract of program_start for `M`
+58	postcondition.violated	internal	blocks2.c	4	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+59	not.wellformed	internal	blocks2.c	5	19	internal check: well-formedness of the trusted contract of program_start for `gp`
+59	postcondition.violated	internal	blocks2.c	5	19	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+64	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+65	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+66	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+67	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+68	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+69	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+70	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+71	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+72	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+73	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+74	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+75	not.wellformed	internal	blocks2.c	7	5	internal check: well-formedness of the contract of `rng`
+76	not.wellformed	internal	blocks2.c	7	5	internal check: well-formedness of the contract of `rng`
+77	not.wellformed	internal	blocks2.c	7	5	internal check: well-formedness of the contract of `rng`
+78	not.wellformed	internal	blocks2.c	7	5	internal check: well-formedness of the contract of `rng`
+79	not.wellformed	internal	blocks2.c	7	5	internal check: well-formedness of the contract of `rng`
+80	not.wellformed	internal	blocks2.c	7	5	internal check: well-formedness of the contract of `rng`
+81	not.wellformed	internal	blocks2.c	7	5	internal check: well-formedness of the contract of `rng`
+82	not.wellformed	internal	blocks2.c	7	5	internal check: well-formedness of the contract of `rng`
+83	not.wellformed	internal	blocks2.c	7	5	internal check: well-formedness of the contract of `rng`
+84	not.wellformed	internal	blocks2.c	7	5	internal check: well-formedness of the contract of `rng`
+85	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+85	postcondition.violated	internal	blocks2.c	6	12	internal check: Silicon's own check of the postcondition of `rng`
+86	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+86	postcondition.violated	internal	blocks2.c	6	12	internal check: Silicon's own check of the postcondition of `rng`
+87	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+87	postcondition.violated	internal	blocks2.c	6	12	internal check: Silicon's own check of the postcondition of `rng`
+88	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+88	postcondition.violated	internal	blocks2.c	6	12	internal check: Silicon's own check of the postcondition of `rng`
+89	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+89	postcondition.violated	internal	blocks2.c	6	12	internal check: Silicon's own check of the postcondition of `rng`
+90	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+90	postcondition.violated	internal	blocks2.c	6	12	internal check: Silicon's own check of the postcondition of `rng`
+91	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+91	postcondition.violated	internal	blocks2.c	6	12	internal check: Silicon's own check of the postcondition of `rng`
+92	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng`
+92	postcondition.violated	internal	blocks2.c	6	12	internal check: Silicon's own check of the postcondition of `rng`
+93	not.wellformed	internal	blocks2.c	8	5	internal check: well-formedness of the contract of `rng`
+93	postcondition.violated	internal	blocks2.c	8	5	internal check: Silicon's own check of the postcondition of `rng`
+94	not.wellformed	internal	blocks2.c	8	5	internal check: well-formedness of the contract of `rng`
+94	postcondition.violated	internal	blocks2.c	8	5	internal check: Silicon's own check of the postcondition of `rng`
+95	not.wellformed	internal	blocks2.c	8	5	internal check: well-formedness of the contract of `rng`
+95	postcondition.violated	internal	blocks2.c	8	5	internal check: Silicon's own check of the postcondition of `rng`
+96	not.wellformed	internal	blocks2.c	8	5	internal check: well-formedness of the contract of `rng`
+96	postcondition.violated	internal	blocks2.c	8	5	internal check: Silicon's own check of the postcondition of `rng`
+97	not.wellformed	internal	blocks2.c	8	5	internal check: well-formedness of the contract of `rng`
+97	postcondition.violated	internal	blocks2.c	8	5	internal check: Silicon's own check of the postcondition of `rng`
+98	not.wellformed	internal	blocks2.c	8	5	internal check: well-formedness of the contract of `rng`
+98	postcondition.violated	internal	blocks2.c	8	5	internal check: Silicon's own check of the postcondition of `rng`
+99	not.wellformed	internal	blocks2.c	8	5	internal check: well-formedness of the contract of `rng`
+99	postcondition.violated	internal	blocks2.c	8	5	internal check: Silicon's own check of the postcondition of `rng`
+100	not.wellformed	internal	blocks2.c	8	5	internal check: well-formedness of the contract of `rng`
+100	postcondition.violated	internal	blocks2.c	8	5	internal check: Silicon's own check of the postcondition of `rng`
+101	not.wellformed	internal	blocks2.c	8	5	internal check: well-formedness of the contract of `rng`
+101	postcondition.violated	internal	blocks2.c	8	5	internal check: Silicon's own check of the postcondition of `rng`
+102	not.wellformed	internal	blocks2.c	8	5	internal check: well-formedness of the contract of `rng`
+102	postcondition.violated	internal	blocks2.c	8	5	internal check: Silicon's own check of the postcondition of `rng`
+115	assert.failed	lifetime	blocks2.c	9	9	uses `p` after the object it points to may have ended
+116	assert.failed	out-of-bounds	blocks2.c	9	29	reads `K[1]`, whose index may be outside `K`
+117	assert.failed	permission	blocks2.c	9	29	reads `K[1]` without owning it: `rng` needs `reads(K)` or `owns(K)` in its contract
+118	assert.failed	uninitialized	blocks2.c	9	29	`K[1]` may be read here before it is given a value
+120	assert.failed[insufficient.permission]	permission	blocks2.c	9	21	`rng` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+121	assert.failed[insufficient.permission]	permission	blocks2.c	9	21	`rng` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+122	assert.failed	permission	blocks2.c	9	21	`rng` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+123	assert.failed[insufficient.permission]	permission	blocks2.c	9	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:8:this is the postcondition
+124	assert.failed[insufficient.permission]	permission	blocks2.c	9	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:8:this is the postcondition
+125	assert.failed	permission	blocks2.c	9	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:8:this is the postcondition
+126	assert.failed	permission	blocks2.c	9	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:8:this is the postcondition
+127	assert.failed	permission	blocks2.c	9	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:8:this is the postcondition
+128	assert.failed	permission	blocks2.c	9	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:8:this is the postcondition
+129	assert.failed	postcondition	blocks2.c	9	21	the postcondition of `rng` may not hold	blocks2.c:8:this is the postcondition
+131	assert.failed	missing-return	blocks2.c	9	34	control may reach the end of `rng` without returning a value
+137	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+138	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+139	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+140	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+141	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+142	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+143	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+144	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+145	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+146	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+147	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+148	not.wellformed	internal	blocks2.c	11	5	internal check: well-formedness of the contract of `rn`
+149	not.wellformed	internal	blocks2.c	11	5	internal check: well-formedness of the contract of `rn`
+150	not.wellformed	internal	blocks2.c	11	5	internal check: well-formedness of the contract of `rn`
+151	not.wellformed	internal	blocks2.c	11	5	internal check: well-formedness of the contract of `rn`
+152	not.wellformed	internal	blocks2.c	11	5	internal check: well-formedness of the contract of `rn`
+153	not.wellformed	internal	blocks2.c	11	5	internal check: well-formedness of the contract of `rn`
+154	not.wellformed	internal	blocks2.c	11	5	internal check: well-formedness of the contract of `rn`
+155	not.wellformed	internal	blocks2.c	11	5	internal check: well-formedness of the contract of `rn`
+156	not.wellformed	internal	blocks2.c	11	5	internal check: well-formedness of the contract of `rn`
+157	not.wellformed	internal	blocks2.c	11	5	internal check: well-formedness of the contract of `rn`
+158	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+158	postcondition.violated	internal	blocks2.c	10	12	internal check: Silicon's own check of the postcondition of `rn`
+159	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+159	postcondition.violated	internal	blocks2.c	10	12	internal check: Silicon's own check of the postcondition of `rn`
+160	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+160	postcondition.violated	internal	blocks2.c	10	12	internal check: Silicon's own check of the postcondition of `rn`
+161	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+161	postcondition.violated	internal	blocks2.c	10	12	internal check: Silicon's own check of the postcondition of `rn`
+162	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+162	postcondition.violated	internal	blocks2.c	10	12	internal check: Silicon's own check of the postcondition of `rn`
+163	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+163	postcondition.violated	internal	blocks2.c	10	12	internal check: Silicon's own check of the postcondition of `rn`
+164	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+164	postcondition.violated	internal	blocks2.c	10	12	internal check: Silicon's own check of the postcondition of `rn`
+165	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn`
+165	postcondition.violated	internal	blocks2.c	10	12	internal check: Silicon's own check of the postcondition of `rn`
+166	not.wellformed	internal	blocks2.c	12	5	internal check: well-formedness of the contract of `rn`
+166	postcondition.violated	internal	blocks2.c	12	5	internal check: Silicon's own check of the postcondition of `rn`
+167	not.wellformed	internal	blocks2.c	12	5	internal check: well-formedness of the contract of `rn`
+167	postcondition.violated	internal	blocks2.c	12	5	internal check: Silicon's own check of the postcondition of `rn`
+168	not.wellformed	internal	blocks2.c	12	5	internal check: well-formedness of the contract of `rn`
+168	postcondition.violated	internal	blocks2.c	12	5	internal check: Silicon's own check of the postcondition of `rn`
+169	not.wellformed	internal	blocks2.c	12	5	internal check: well-formedness of the contract of `rn`
+169	postcondition.violated	internal	blocks2.c	12	5	internal check: Silicon's own check of the postcondition of `rn`
+170	not.wellformed	internal	blocks2.c	12	5	internal check: well-formedness of the contract of `rn`
+170	postcondition.violated	internal	blocks2.c	12	5	internal check: Silicon's own check of the postcondition of `rn`
+171	not.wellformed	internal	blocks2.c	12	5	internal check: well-formedness of the contract of `rn`
+171	postcondition.violated	internal	blocks2.c	12	5	internal check: Silicon's own check of the postcondition of `rn`
+172	not.wellformed	internal	blocks2.c	12	5	internal check: well-formedness of the contract of `rn`
+172	postcondition.violated	internal	blocks2.c	12	5	internal check: Silicon's own check of the postcondition of `rn`
+173	not.wellformed	internal	blocks2.c	12	5	internal check: well-formedness of the contract of `rn`
+173	postcondition.violated	internal	blocks2.c	12	5	internal check: Silicon's own check of the postcondition of `rn`
+174	not.wellformed	internal	blocks2.c	12	5	internal check: well-formedness of the contract of `rn`
+174	postcondition.violated	internal	blocks2.c	12	5	internal check: Silicon's own check of the postcondition of `rn`
+175	not.wellformed	internal	blocks2.c	12	5	internal check: well-formedness of the contract of `rn`
+175	postcondition.violated	internal	blocks2.c	12	5	internal check: Silicon's own check of the postcondition of `rn`
+176	not.wellformed	internal	blocks2.c	12	5	internal check: well-formedness of the contract of `rn`
+176	postcondition.violated	internal	blocks2.c	12	5	internal check: Silicon's own check of the postcondition of `rn`
+189	assert.failed	lifetime	blocks2.c	13	9	uses `p` after the object it points to may have ended
+190	assert.failed	out-of-bounds	blocks2.c	13	29	reads `K[1]`, whose index may be outside `K`
+191	assert.failed	permission	blocks2.c	13	29	reads `K[1]` without owning it: `rn` needs `reads(K)` or `owns(K)` in its contract
+192	assert.failed	uninitialized	blocks2.c	13	29	`K[1]` may be read here before it is given a value
+194	assert.failed[insufficient.permission]	permission	blocks2.c	13	21	`rn` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+195	assert.failed[insufficient.permission]	permission	blocks2.c	13	21	`rn` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+196	assert.failed	permission	blocks2.c	13	21	`rn` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+198	assert.failed[insufficient.permission]	permission	blocks2.c	13	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:12:this is the postcondition
+199	assert.failed[insufficient.permission]	permission	blocks2.c	13	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:12:this is the postcondition
+201	assert.failed	permission	blocks2.c	13	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:12:this is the postcondition
+202	assert.failed	permission	blocks2.c	13	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:12:this is the postcondition
+203	assert.failed	permission	blocks2.c	13	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:12:this is the postcondition
+204	assert.failed	permission	blocks2.c	13	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:12:this is the postcondition
+205	assert.failed	postcondition	blocks2.c	13	21	the postcondition of `rn` may not hold	blocks2.c:12:this is the postcondition
+207	assert.failed	missing-return	blocks2.c	13	34	control may reach the end of `rn` without returning a value
+213	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+214	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+215	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+216	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+217	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+218	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+219	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+220	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+221	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+222	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+223	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+224	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+225	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+226	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+227	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+228	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+229	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+230	not.wellformed	internal	blocks2.c	15	5	internal check: well-formedness of the contract of `two`
+231	not.wellformed	internal	blocks2.c	15	5	internal check: well-formedness of the contract of `two`
+232	not.wellformed	internal	blocks2.c	15	5	internal check: well-formedness of the contract of `two`
+233	not.wellformed	internal	blocks2.c	15	5	internal check: well-formedness of the contract of `two`
+234	not.wellformed	internal	blocks2.c	15	5	internal check: well-formedness of the contract of `two`
+235	not.wellformed	internal	blocks2.c	15	5	internal check: well-formedness of the contract of `two`
+236	not.wellformed	internal	blocks2.c	15	5	internal check: well-formedness of the contract of `two`
+237	not.wellformed	internal	blocks2.c	15	5	internal check: well-formedness of the contract of `two`
+238	not.wellformed	internal	blocks2.c	15	5	internal check: well-formedness of the contract of `two`
+239	not.wellformed	internal	blocks2.c	15	5	internal check: well-formedness of the contract of `two`
+240	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+240	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+241	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+241	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+242	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+242	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+243	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+243	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+244	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+244	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+245	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+245	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+246	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+246	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+247	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+247	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+248	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+248	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+249	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+249	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+250	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+250	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+251	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+251	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+252	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+252	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+253	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two`
+253	postcondition.violated	internal	blocks2.c	14	12	internal check: Silicon's own check of the postcondition of `two`
+254	not.wellformed	internal	blocks2.c	16	5	internal check: well-formedness of the contract of `two`
+254	postcondition.violated	internal	blocks2.c	16	5	internal check: Silicon's own check of the postcondition of `two`
+255	not.wellformed	internal	blocks2.c	16	5	internal check: well-formedness of the contract of `two`
+255	postcondition.violated	internal	blocks2.c	16	5	internal check: Silicon's own check of the postcondition of `two`
+256	not.wellformed	internal	blocks2.c	16	5	internal check: well-formedness of the contract of `two`
+256	postcondition.violated	internal	blocks2.c	16	5	internal check: Silicon's own check of the postcondition of `two`
+257	not.wellformed	internal	blocks2.c	16	5	internal check: well-formedness of the contract of `two`
+257	postcondition.violated	internal	blocks2.c	16	5	internal check: Silicon's own check of the postcondition of `two`
+258	not.wellformed	internal	blocks2.c	16	5	internal check: well-formedness of the contract of `two`
+258	postcondition.violated	internal	blocks2.c	16	5	internal check: Silicon's own check of the postcondition of `two`
+259	not.wellformed	internal	blocks2.c	16	5	internal check: well-formedness of the contract of `two`
+259	postcondition.violated	internal	blocks2.c	16	5	internal check: Silicon's own check of the postcondition of `two`
+260	not.wellformed	internal	blocks2.c	16	5	internal check: well-formedness of the contract of `two`
+260	postcondition.violated	internal	blocks2.c	16	5	internal check: Silicon's own check of the postcondition of `two`
+261	not.wellformed	internal	blocks2.c	16	5	internal check: well-formedness of the contract of `two`
+261	postcondition.violated	internal	blocks2.c	16	5	internal check: Silicon's own check of the postcondition of `two`
+262	not.wellformed	internal	blocks2.c	16	5	internal check: well-formedness of the contract of `two`
+262	postcondition.violated	internal	blocks2.c	16	5	internal check: Silicon's own check of the postcondition of `two`
+263	not.wellformed	internal	blocks2.c	16	5	internal check: well-formedness of the contract of `two`
+263	postcondition.violated	internal	blocks2.c	16	5	internal check: Silicon's own check of the postcondition of `two`
+276	assert.failed	lifetime	blocks2.c	17	9	uses `p` after the object it points to may have ended
+277	assert.failed	out-of-bounds	blocks2.c	17	29	reads `K[1]`, whose index may be outside `K`
+278	assert.failed	permission	blocks2.c	17	29	reads `K[1]` without owning it: `two` needs `reads(K)` or `owns(K)` in its contract
+279	assert.failed	uninitialized	blocks2.c	17	29	`K[1]` may be read here before it is given a value
+280	assert.failed	out-of-bounds	blocks2.c	17	36	reads `J[0]`, whose index may be outside `J`
+281	assert.failed	permission	blocks2.c	17	36	reads `J[0]` without owning it: `two` needs `reads(J)` or `owns(J)` in its contract
+282	assert.failed	uninitialized	blocks2.c	17	36	`J[0]` may be read here before it is given a value
+283	assert.failed	overflow	blocks2.c	17	33	signed `int` addition may overflow
+285	assert.failed[insufficient.permission]	permission	blocks2.c	17	21	`two` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+286	assert.failed[insufficient.permission]	permission	blocks2.c	17	21	`two` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+287	assert.failed	permission	blocks2.c	17	21	`two` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+288	assert.failed[insufficient.permission]	permission	blocks2.c	17	21	`two` does not give back the share of the read-only array `J` it holds (record 0075 item 9)
+289	assert.failed[insufficient.permission]	permission	blocks2.c	17	21	`two` does not give back the share of the read-only array `J` it holds (record 0075 item 9)
+290	assert.failed	permission	blocks2.c	17	21	`two` does not give back the share of the read-only array `J` it holds (record 0075 item 9)
+291	assert.failed[insufficient.permission]	permission	blocks2.c	17	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:16:this is the postcondition
+292	assert.failed[insufficient.permission]	permission	blocks2.c	17	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:16:this is the postcondition
+293	assert.failed	permission	blocks2.c	17	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:16:this is the postcondition
+294	assert.failed	permission	blocks2.c	17	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:16:this is the postcondition
+295	assert.failed	permission	blocks2.c	17	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:16:this is the postcondition
+296	assert.failed	permission	blocks2.c	17	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:16:this is the postcondition
+297	assert.failed	postcondition	blocks2.c	17	21	the postcondition of `two` may not hold	blocks2.c:16:this is the postcondition
+299	assert.failed	missing-return	blocks2.c	17	41	control may reach the end of `two` without returning a value
+305	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+306	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+307	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+308	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+309	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+310	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+311	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+312	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+313	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+314	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+315	not.wellformed	internal	blocks2.c	19	5	internal check: well-formedness of the contract of `onlyj`
+316	not.wellformed	internal	blocks2.c	19	5	internal check: well-formedness of the contract of `onlyj`
+317	not.wellformed	internal	blocks2.c	19	5	internal check: well-formedness of the contract of `onlyj`
+318	not.wellformed	internal	blocks2.c	19	5	internal check: well-formedness of the contract of `onlyj`
+319	not.wellformed	internal	blocks2.c	19	5	internal check: well-formedness of the contract of `onlyj`
+320	not.wellformed	internal	blocks2.c	19	5	internal check: well-formedness of the contract of `onlyj`
+321	not.wellformed	internal	blocks2.c	19	5	internal check: well-formedness of the contract of `onlyj`
+322	not.wellformed	internal	blocks2.c	19	5	internal check: well-formedness of the contract of `onlyj`
+323	not.wellformed	internal	blocks2.c	19	5	internal check: well-formedness of the contract of `onlyj`
+324	not.wellformed	internal	blocks2.c	19	5	internal check: well-formedness of the contract of `onlyj`
+325	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+325	postcondition.violated	internal	blocks2.c	18	12	internal check: Silicon's own check of the postcondition of `onlyj`
+326	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+326	postcondition.violated	internal	blocks2.c	18	12	internal check: Silicon's own check of the postcondition of `onlyj`
+327	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+327	postcondition.violated	internal	blocks2.c	18	12	internal check: Silicon's own check of the postcondition of `onlyj`
+328	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+328	postcondition.violated	internal	blocks2.c	18	12	internal check: Silicon's own check of the postcondition of `onlyj`
+329	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+329	postcondition.violated	internal	blocks2.c	18	12	internal check: Silicon's own check of the postcondition of `onlyj`
+330	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+330	postcondition.violated	internal	blocks2.c	18	12	internal check: Silicon's own check of the postcondition of `onlyj`
+331	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj`
+331	postcondition.violated	internal	blocks2.c	18	12	internal check: Silicon's own check of the postcondition of `onlyj`
+332	not.wellformed	internal	blocks2.c	20	5	internal check: well-formedness of the contract of `onlyj`
+332	postcondition.violated	internal	blocks2.c	20	5	internal check: Silicon's own check of the postcondition of `onlyj`
+333	not.wellformed	internal	blocks2.c	20	5	internal check: well-formedness of the contract of `onlyj`
+333	postcondition.violated	internal	blocks2.c	20	5	internal check: Silicon's own check of the postcondition of `onlyj`
+334	not.wellformed	internal	blocks2.c	20	5	internal check: well-formedness of the contract of `onlyj`
+334	postcondition.violated	internal	blocks2.c	20	5	internal check: Silicon's own check of the postcondition of `onlyj`
+335	not.wellformed	internal	blocks2.c	20	5	internal check: well-formedness of the contract of `onlyj`
+335	postcondition.violated	internal	blocks2.c	20	5	internal check: Silicon's own check of the postcondition of `onlyj`
+336	not.wellformed	internal	blocks2.c	20	5	internal check: well-formedness of the contract of `onlyj`
+336	postcondition.violated	internal	blocks2.c	20	5	internal check: Silicon's own check of the postcondition of `onlyj`
+337	not.wellformed	internal	blocks2.c	20	5	internal check: well-formedness of the contract of `onlyj`
+337	postcondition.violated	internal	blocks2.c	20	5	internal check: Silicon's own check of the postcondition of `onlyj`
+338	not.wellformed	internal	blocks2.c	20	5	internal check: well-formedness of the contract of `onlyj`
+338	postcondition.violated	internal	blocks2.c	20	5	internal check: Silicon's own check of the postcondition of `onlyj`
+339	not.wellformed	internal	blocks2.c	20	5	internal check: well-formedness of the contract of `onlyj`
+339	postcondition.violated	internal	blocks2.c	20	5	internal check: Silicon's own check of the postcondition of `onlyj`
+340	not.wellformed	internal	blocks2.c	20	5	internal check: well-formedness of the contract of `onlyj`
+340	postcondition.violated	internal	blocks2.c	20	5	internal check: Silicon's own check of the postcondition of `onlyj`
+341	not.wellformed	internal	blocks2.c	20	5	internal check: well-formedness of the contract of `onlyj`
+341	postcondition.violated	internal	blocks2.c	20	5	internal check: Silicon's own check of the postcondition of `onlyj`
+354	assert.failed	lifetime	blocks2.c	21	9	uses `p` after the object it points to may have ended
+355	assert.failed	out-of-bounds	blocks2.c	21	29	reads `J[0]`, whose index may be outside `J`
+356	assert.failed	permission	blocks2.c	21	29	reads `J[0]` without owning it: `onlyj` needs `reads(J)` or `owns(J)` in its contract
+357	assert.failed	uninitialized	blocks2.c	21	29	`J[0]` may be read here before it is given a value
+359	assert.failed[insufficient.permission]	permission	blocks2.c	21	21	`onlyj` does not give back the share of the read-only array `J` it holds (record 0075 item 9)
+360	assert.failed[insufficient.permission]	permission	blocks2.c	21	21	`onlyj` does not give back the share of the read-only array `J` it holds (record 0075 item 9)
+361	assert.failed	permission	blocks2.c	21	21	`onlyj` does not give back the share of the read-only array `J` it holds (record 0075 item 9)
+362	assert.failed[insufficient.permission]	permission	blocks2.c	21	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:20:this is the postcondition
+363	assert.failed[insufficient.permission]	permission	blocks2.c	21	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:20:this is the postcondition
+364	assert.failed	permission	blocks2.c	21	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:20:this is the postcondition
+365	assert.failed	permission	blocks2.c	21	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:20:this is the postcondition
+366	assert.failed	permission	blocks2.c	21	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:20:this is the postcondition
+367	assert.failed	permission	blocks2.c	21	21	returns without the permission to read `p[0..n)` it borrowed	blocks2.c:20:this is the postcondition
+368	assert.failed	postcondition	blocks2.c	21	21	the postcondition of `onlyj` may not hold	blocks2.c:20:this is the postcondition
+370	assert.failed	missing-return	blocks2.c	21	34	control may reach the end of `onlyj` without returning a value
+376	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+377	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+378	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+379	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+380	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+381	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+382	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+383	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+384	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+385	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+386	not.wellformed	internal	blocks2.c	23	5	internal check: well-formedness of the contract of `cell`
+387	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+387	postcondition.violated	internal	blocks2.c	22	12	internal check: Silicon's own check of the postcondition of `cell`
+388	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+388	postcondition.violated	internal	blocks2.c	22	12	internal check: Silicon's own check of the postcondition of `cell`
+389	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+389	postcondition.violated	internal	blocks2.c	22	12	internal check: Silicon's own check of the postcondition of `cell`
+390	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+390	postcondition.violated	internal	blocks2.c	22	12	internal check: Silicon's own check of the postcondition of `cell`
+391	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+391	postcondition.violated	internal	blocks2.c	22	12	internal check: Silicon's own check of the postcondition of `cell`
+392	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+392	postcondition.violated	internal	blocks2.c	22	12	internal check: Silicon's own check of the postcondition of `cell`
+393	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+393	postcondition.violated	internal	blocks2.c	22	12	internal check: Silicon's own check of the postcondition of `cell`
+394	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell`
+394	postcondition.violated	internal	blocks2.c	22	12	internal check: Silicon's own check of the postcondition of `cell`
+395	not.wellformed	internal	blocks2.c	24	5	internal check: well-formedness of the contract of `cell`
+395	postcondition.violated	internal	blocks2.c	24	5	internal check: Silicon's own check of the postcondition of `cell`
+406	assert.failed	lifetime	blocks2.c	25	9	uses `p` after the object it points to may have ended
+407	assert.failed	out-of-bounds	blocks2.c	25	20	reads `K[1]`, whose index may be outside `K`
+408	assert.failed	permission	blocks2.c	25	20	reads `K[1]` without owning it: `cell` needs `reads(K)` or `owns(K)` in its contract
+409	assert.failed	uninitialized	blocks2.c	25	20	`K[1]` may be read here before it is given a value
+411	assert.failed[insufficient.permission]	permission	blocks2.c	25	12	`cell` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+412	assert.failed[insufficient.permission]	permission	blocks2.c	25	12	`cell` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+413	assert.failed	permission	blocks2.c	25	12	`cell` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+414	assert.failed	permission	blocks2.c	25	12	returns without the permission to read `*p`, which it borrowed	blocks2.c:24:this is the postcondition
+415	assert.failed	internal	blocks2.c	25	12	internal check: WF of a pointer parameter
+416	assert.failed	internal	blocks2.c	25	12	internal check: a pointer parameter points into its block
+417	assert.failed	permission	blocks2.c	25	12	returns without the permission to read `*p`, which it borrowed	blocks2.c:24:this is the postcondition
+418	assert.failed	permission	blocks2.c	25	12	returns without the permission to read `*p`, which it borrowed	blocks2.c:24:this is the postcondition
+419	assert.failed	permission	blocks2.c	25	12	returns without the permission to read `*p`, which it borrowed	blocks2.c:24:this is the postcondition
+420	assert.failed	permission	blocks2.c	25	12	returns without the permission to read `*p`, which it borrowed	blocks2.c:24:this is the postcondition
+421	assert.failed	permission	blocks2.c	25	12	returns without the permission to read `*p`, which it borrowed	blocks2.c:24:this is the postcondition
+422	assert.failed	postcondition	blocks2.c	25	12	the postcondition of `cell` may not hold	blocks2.c:24:this is the postcondition
+424	assert.failed	missing-return	blocks2.c	25	25	control may reach the end of `cell` without returning a value
+430	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+431	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+432	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+433	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+434	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+435	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+436	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+437	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+438	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+439	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+440	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+441	not.wellformed	internal	blocks2.c	27	5	internal check: well-formedness of the contract of `grd`
+442	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+442	postcondition.violated	internal	blocks2.c	26	12	internal check: Silicon's own check of the postcondition of `grd`
+443	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+443	postcondition.violated	internal	blocks2.c	26	12	internal check: Silicon's own check of the postcondition of `grd`
+444	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+444	postcondition.violated	internal	blocks2.c	26	12	internal check: Silicon's own check of the postcondition of `grd`
+445	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+445	postcondition.violated	internal	blocks2.c	26	12	internal check: Silicon's own check of the postcondition of `grd`
+446	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+446	postcondition.violated	internal	blocks2.c	26	12	internal check: Silicon's own check of the postcondition of `grd`
+447	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+447	postcondition.violated	internal	blocks2.c	26	12	internal check: Silicon's own check of the postcondition of `grd`
+448	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+448	postcondition.violated	internal	blocks2.c	26	12	internal check: Silicon's own check of the postcondition of `grd`
+449	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd`
+449	postcondition.violated	internal	blocks2.c	26	12	internal check: Silicon's own check of the postcondition of `grd`
+450	not.wellformed	internal	blocks2.c	28	5	internal check: well-formedness of the contract of `grd`
+450	postcondition.violated	internal	blocks2.c	28	5	internal check: Silicon's own check of the postcondition of `grd`
+464	assert.failed	out-of-bounds	blocks2.c	29	20	reads `K[1]`, whose index may be outside `K`
+465	assert.failed	permission	blocks2.c	29	20	reads `K[1]` without owning it: `grd` needs `reads(K)` or `owns(K)` in its contract
+466	assert.failed	uninitialized	blocks2.c	29	20	`K[1]` may be read here before it is given a value
+468	assert.failed[insufficient.permission]	permission	blocks2.c	29	12	`grd` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+469	assert.failed[insufficient.permission]	permission	blocks2.c	29	12	`grd` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+470	assert.failed	permission	blocks2.c	29	12	`grd` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+471	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `gp`, which it borrowed	blocks2.c:28:this is the postcondition
+472	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `gp`, which it borrowed	blocks2.c:28:this is the postcondition
+473	assert.failed	internal	blocks2.c	29	12	internal check: WF of a pointer parameter
+474	assert.failed	internal	blocks2.c	29	12	internal check: a pointer parameter points into its block
+475	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `gp`, which it borrowed	blocks2.c:28:this is the postcondition
+476	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `gp`, which it borrowed	blocks2.c:28:this is the postcondition
+477	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `gp`, which it borrowed	blocks2.c:28:this is the postcondition
+478	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `gp`, which it borrowed	blocks2.c:28:this is the postcondition
+479	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `gp`, which it borrowed	blocks2.c:28:this is the postcondition
+480	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `*gp`, which it borrowed	blocks2.c:28:this is the postcondition
+481	assert.failed	internal	blocks2.c	29	12	internal check: WF of a pointer parameter
+482	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `*gp`, which it borrowed	blocks2.c:28:this is the postcondition
+483	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `*gp`, which it borrowed	blocks2.c:28:this is the postcondition
+484	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `*gp`, which it borrowed	blocks2.c:28:this is the postcondition
+485	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `*gp`, which it borrowed	blocks2.c:28:this is the postcondition
+486	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `*gp`, which it borrowed	blocks2.c:28:this is the postcondition
+487	assert.failed	permission	blocks2.c	29	12	returns without the permission to read `*gp`, which it borrowed	blocks2.c:28:this is the postcondition
+488	assert.failed	postcondition	blocks2.c	29	12	the postcondition of `grd` may not hold	blocks2.c:28:this is the postcondition
+490	assert.failed	missing-return	blocks2.c	29	25	control may reach the end of `grd` without returning a value
+496	not.wellformed	internal	blocks2.c	31	5	internal check: well-formedness of the contract of `main`
+496	postcondition.violated	internal	blocks2.c	31	5	internal check: Silicon's own check of the postcondition of `main`
+555	call.precondition	internal	blocks2.c	31	5	internal check: Silicon's own check of the call of program_start
+559	assert.failed	out-of-bounds	blocks2.c	33	18	forms `&M[0]` beyond one past the end of `M`
+561	assert.failed	lifetime	blocks2.c	34	8	uses `t` after the object it points to may have ended
+563	assert.failed	null-dereference	blocks2.c	34	6	dereferences `&gp`, which may be null
+564	assert.failed	permission	blocks2.c	34	6	writes `gp` without owning it: `main` needs `owns(gp)` in its contract
+567	assert.failed	null-dereference	blocks2.c	35	15	dereferences `&gp`, which may be null
+568	assert.failed	permission	blocks2.c	35	15	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+569	assert.failed	uninitialized	blocks2.c	35	15	`gp` may be read here before it is given a value
+574	assert.failed[insufficient.permission]	permission	blocks2.c	35	14	the call of `two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+575	assert.failed[insufficient.permission]	permission	blocks2.c	35	14	the call of `two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+576	assert.failed	permission	blocks2.c	35	14	the call of `two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+577	assert.failed[insufficient.permission]	permission	blocks2.c	35	14	the call of `two` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+578	assert.failed[insufficient.permission]	permission	blocks2.c	35	14	the call of `two` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+579	assert.failed	permission	blocks2.c	35	14	the call of `two` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+582	assert.failed	permission	blocks2.c	35	14	calls `two`, which needs to read `gp[0..2)`, without the permission to read it
+583	assert.failed	permission	blocks2.c	35	14	calls `two`, which needs to read `gp[0..2)`, without the permission to read it
+584	assert.failed	permission	blocks2.c	35	14	calls `two`, which needs to read `gp[0..2)`, without the permission to read it
+585	assert.failed	permission	blocks2.c	35	14	lends `gp`'s object to `two`, which also holds the `const` objects `K`, `J`, one of which `gp` may point to: write which object `gp` points to in its contract instead
+587	assert.failed	permission	blocks2.c	35	14	calls `two`, which needs to read `gp[0..2)`, without the permission to read it
+588	assert.failed	permission	blocks2.c	35	14	calls `two`, which needs to read `gp[0..2)`, without the permission to read it
+589	assert.failed[insufficient.permission]	permission	blocks2.c	35	14	calls `two`, which needs to read `gp[0..2)`, without the permission to read it
+590	assert.failed[insufficient.permission]	permission	blocks2.c	35	14	calls `two`, which needs to read `gp[0..2)`, without the permission to read it
+591	assert.failed	uninitialized	blocks2.c	35	14	passes `gp` to `two`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+592	assert.failed	permission	blocks2.c	35	14	calls `two`, which needs to read `gp[0..2)`, without the permission to read it
+593	assert.failed	permission	blocks2.c	35	14	calls `two`, which needs to read `gp[0..2)`, without the permission to read it
+594	assert.failed	lifetime	blocks2.c	35	15	uses `gp` after the object it points to may have ended
+595	assert.failed	precondition	blocks2.c	35	14	the precondition of `two` may not hold	blocks2.c:15:this is the requirement of `two`
+596	call.precondition	internal	blocks2.c	35	14	internal check: Silicon's own check of the precondition of `two`
+598	assert.failed	null-dereference	blocks2.c	36	11	dereferences `&gp`, which may be null
+599	assert.failed	permission	blocks2.c	36	11	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+600	assert.failed	uninitialized	blocks2.c	36	11	`gp` may be read here before it is given a value
+605	assert.failed[insufficient.permission]	permission	blocks2.c	36	10	the call of `two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+606	assert.failed[insufficient.permission]	permission	blocks2.c	36	10	the call of `two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+607	assert.failed	permission	blocks2.c	36	10	the call of `two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+608	assert.failed[insufficient.permission]	permission	blocks2.c	36	10	the call of `two` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+609	assert.failed[insufficient.permission]	permission	blocks2.c	36	10	the call of `two` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+610	assert.failed	permission	blocks2.c	36	10	the call of `two` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+613	assert.failed	permission	blocks2.c	36	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+614	assert.failed	permission	blocks2.c	36	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+615	assert.failed	permission	blocks2.c	36	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+616	assert.failed	permission	blocks2.c	36	10	lends `gp`'s object to `two`, which also holds the `const` objects `K`, `J`, one of which `gp` may point to: write which object `gp` points to in its contract instead
+618	assert.failed	permission	blocks2.c	36	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+619	assert.failed	permission	blocks2.c	36	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+620	assert.failed[insufficient.permission]	permission	blocks2.c	36	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+621	assert.failed[insufficient.permission]	permission	blocks2.c	36	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+622	assert.failed	uninitialized	blocks2.c	36	10	passes `gp` to `two`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+623	assert.failed	permission	blocks2.c	36	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+624	assert.failed	permission	blocks2.c	36	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+625	assert.failed	lifetime	blocks2.c	36	11	uses `gp` after the object it points to may have ended
+626	assert.failed	precondition	blocks2.c	36	10	the precondition of `two` may not hold	blocks2.c:15:this is the requirement of `two`
+627	call.precondition	internal	blocks2.c	36	10	internal check: Silicon's own check of the precondition of `two`
+629	assert.failed	null-dereference	blocks2.c	37	13	dereferences `&gp`, which may be null
+630	assert.failed	permission	blocks2.c	37	13	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+631	assert.failed	uninitialized	blocks2.c	37	13	`gp` may be read here before it is given a value
+636	assert.failed[insufficient.permission]	permission	blocks2.c	37	12	the call of `onlyj` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+637	assert.failed[insufficient.permission]	permission	blocks2.c	37	12	the call of `onlyj` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+638	assert.failed	permission	blocks2.c	37	12	the call of `onlyj` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+641	assert.failed	permission	blocks2.c	37	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+642	assert.failed	permission	blocks2.c	37	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+643	assert.failed	permission	blocks2.c	37	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+644	assert.failed	permission	blocks2.c	37	12	lends `gp`'s object to `onlyj`, which also holds the `const` object `J`, which `gp` may point to: write which object `gp` points to in its contract instead
+646	assert.failed	permission	blocks2.c	37	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+647	assert.failed	permission	blocks2.c	37	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+648	assert.failed[insufficient.permission]	permission	blocks2.c	37	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+649	assert.failed[insufficient.permission]	permission	blocks2.c	37	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+650	assert.failed	uninitialized	blocks2.c	37	12	passes `gp` to `onlyj`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+651	assert.failed	permission	blocks2.c	37	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+652	assert.failed	permission	blocks2.c	37	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+653	assert.failed	lifetime	blocks2.c	37	13	uses `gp` after the object it points to may have ended
+654	assert.failed	precondition	blocks2.c	37	12	the precondition of `onlyj` may not hold	blocks2.c:19:this is the requirement of `onlyj`
+655	call.precondition	internal	blocks2.c	37	12	internal check: Silicon's own check of the precondition of `onlyj`
+657	assert.failed	null-dereference	blocks2.c	38	11	dereferences `&gp`, which may be null
+658	assert.failed	permission	blocks2.c	38	11	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+659	assert.failed	uninitialized	blocks2.c	38	11	`gp` may be read here before it is given a value
+664	assert.failed[insufficient.permission]	permission	blocks2.c	38	10	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+665	assert.failed[insufficient.permission]	permission	blocks2.c	38	10	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+666	assert.failed	permission	blocks2.c	38	10	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+669	assert.failed	permission	blocks2.c	38	10	calls `rng`, which needs to read `gp[0..1)`, without the permission to read it
+670	assert.failed	permission	blocks2.c	38	10	calls `rng`, which needs to read `gp[0..1)`, without the permission to read it
+671	assert.failed	permission	blocks2.c	38	10	calls `rng`, which needs to read `gp[0..1)`, without the permission to read it
+672	assert.failed	permission	blocks2.c	38	10	lends `gp`'s object to `rng`, which also holds the `const` object `K` that `gp` points to: write `gp == K` in its contract instead
+674	assert.failed	permission	blocks2.c	38	10	calls `rng`, which needs to read `gp[0..1)`, without the permission to read it
+675	assert.failed	permission	blocks2.c	38	10	calls `rng`, which needs to read `gp[0..1)`, without the permission to read it
+676	assert.failed[insufficient.permission]	permission	blocks2.c	38	10	calls `rng`, which needs to read `gp[0..1)`, without the permission to read it
+677	assert.failed[insufficient.permission]	permission	blocks2.c	38	10	calls `rng`, which needs to read `gp[0..1)`, without the permission to read it
+678	assert.failed	uninitialized	blocks2.c	38	10	passes `gp` to `rng`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+679	assert.failed	permission	blocks2.c	38	10	calls `rng`, which needs to read `gp[0..1)`, without the permission to read it
+680	assert.failed	permission	blocks2.c	38	10	calls `rng`, which needs to read `gp[0..1)`, without the permission to read it
+681	assert.failed	lifetime	blocks2.c	38	11	uses `gp` after the object it points to may have ended
+682	assert.failed	precondition	blocks2.c	38	10	the precondition of `rng` may not hold	blocks2.c:7:this is the requirement of `rng`
+683	call.precondition	internal	blocks2.c	38	10	internal check: Silicon's own check of the precondition of `rng`
+685	assert.failed	null-dereference	blocks2.c	39	11	dereferences `&gp`, which may be null
+686	assert.failed	permission	blocks2.c	39	11	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+687	assert.failed	uninitialized	blocks2.c	39	11	`gp` may be read here before it is given a value
+692	assert.failed[insufficient.permission]	permission	blocks2.c	39	10	the call of `two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+693	assert.failed[insufficient.permission]	permission	blocks2.c	39	10	the call of `two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+694	assert.failed	permission	blocks2.c	39	10	the call of `two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+695	assert.failed[insufficient.permission]	permission	blocks2.c	39	10	the call of `two` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+696	assert.failed[insufficient.permission]	permission	blocks2.c	39	10	the call of `two` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+697	assert.failed	permission	blocks2.c	39	10	the call of `two` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+700	assert.failed	permission	blocks2.c	39	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+701	assert.failed	permission	blocks2.c	39	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+702	assert.failed	permission	blocks2.c	39	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+703	assert.failed	permission	blocks2.c	39	10	lends `gp`'s object to `two`, which also holds the `const` objects `K`, `J`, one of which `gp` may point to: write which object `gp` points to in its contract instead
+705	assert.failed	permission	blocks2.c	39	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+706	assert.failed	permission	blocks2.c	39	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+707	assert.failed[insufficient.permission]	permission	blocks2.c	39	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+708	assert.failed[insufficient.permission]	permission	blocks2.c	39	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+709	assert.failed	uninitialized	blocks2.c	39	10	passes `gp` to `two`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+710	assert.failed	permission	blocks2.c	39	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+711	assert.failed	permission	blocks2.c	39	10	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+712	assert.failed	lifetime	blocks2.c	39	11	uses `gp` after the object it points to may have ended
+713	assert.failed	precondition	blocks2.c	39	10	the precondition of `two` may not hold	blocks2.c:15:this is the requirement of `two`
+714	assert.failed	null-dereference	blocks2.c	39	24	dereferences `&gp`, which may be null
+715	assert.failed	permission	blocks2.c	39	24	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+716	assert.failed	uninitialized	blocks2.c	39	24	`gp` may be read here before it is given a value
+721	assert.failed[insufficient.permission]	permission	blocks2.c	39	23	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+722	assert.failed[insufficient.permission]	permission	blocks2.c	39	23	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+723	assert.failed	permission	blocks2.c	39	23	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+726	assert.failed	permission	blocks2.c	39	23	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+727	assert.failed	permission	blocks2.c	39	23	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+728	assert.failed	permission	blocks2.c	39	23	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+729	assert.failed	permission	blocks2.c	39	23	lends `gp`'s object to `rng`, which also holds the `const` object `K` that `gp` points to: write `gp == K` in its contract instead
+731	assert.failed	permission	blocks2.c	39	23	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+732	assert.failed	permission	blocks2.c	39	23	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+733	assert.failed[insufficient.permission]	permission	blocks2.c	39	23	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+734	assert.failed[insufficient.permission]	permission	blocks2.c	39	23	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+735	assert.failed	uninitialized	blocks2.c	39	23	passes `gp` to `rng`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+736	assert.failed	permission	blocks2.c	39	23	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+737	assert.failed	permission	blocks2.c	39	23	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+738	assert.failed	lifetime	blocks2.c	39	24	uses `gp` after the object it points to may have ended
+739	assert.failed	precondition	blocks2.c	39	23	the precondition of `rng` may not hold	blocks2.c:7:this is the requirement of `rng`
+740	call.precondition	internal	blocks2.c	39	10	internal check: Silicon's own check of the precondition of `two`
+741	call.precondition	internal	blocks2.c	39	23	internal check: Silicon's own check of the precondition of `rng`
+742	assert.failed	overflow	blocks2.c	39	18	signed `int` addition may overflow
+743	assert.failed	overflow	blocks2.c	39	31	signed `int` subtraction may overflow
+745	assert.failed	null-dereference	blocks2.c	40	13	dereferences `&gp`, which may be null
+746	assert.failed	permission	blocks2.c	40	13	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+747	assert.failed	uninitialized	blocks2.c	40	13	`gp` may be read here before it is given a value
+752	assert.failed[insufficient.permission]	permission	blocks2.c	40	12	the call of `onlyj` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+753	assert.failed[insufficient.permission]	permission	blocks2.c	40	12	the call of `onlyj` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+754	assert.failed	permission	blocks2.c	40	12	the call of `onlyj` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+757	assert.failed	permission	blocks2.c	40	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+758	assert.failed	permission	blocks2.c	40	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+759	assert.failed	permission	blocks2.c	40	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+760	assert.failed	permission	blocks2.c	40	12	lends `gp`'s object to `onlyj`, which also holds the `const` object `J`, which `gp` may point to: write which object `gp` points to in its contract instead
+762	assert.failed	permission	blocks2.c	40	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+763	assert.failed	permission	blocks2.c	40	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+764	assert.failed[insufficient.permission]	permission	blocks2.c	40	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+765	assert.failed[insufficient.permission]	permission	blocks2.c	40	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+766	assert.failed	uninitialized	blocks2.c	40	12	passes `gp` to `onlyj`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+767	assert.failed	permission	blocks2.c	40	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+768	assert.failed	permission	blocks2.c	40	12	calls `onlyj`, which needs to read `gp[0..2)`, without the permission to read it
+769	assert.failed	lifetime	blocks2.c	40	13	uses `gp` after the object it points to may have ended
+770	assert.failed	precondition	blocks2.c	40	12	the precondition of `onlyj` may not hold	blocks2.c:19:this is the requirement of `onlyj`
+771	assert.failed	null-dereference	blocks2.c	40	26	dereferences `&gp`, which may be null
+772	assert.failed	permission	blocks2.c	40	26	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+773	assert.failed	uninitialized	blocks2.c	40	26	`gp` may be read here before it is given a value
+778	assert.failed[insufficient.permission]	permission	blocks2.c	40	25	the call of `two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+779	assert.failed[insufficient.permission]	permission	blocks2.c	40	25	the call of `two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+780	assert.failed	permission	blocks2.c	40	25	the call of `two` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+781	assert.failed[insufficient.permission]	permission	blocks2.c	40	25	the call of `two` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+782	assert.failed[insufficient.permission]	permission	blocks2.c	40	25	the call of `two` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+783	assert.failed	permission	blocks2.c	40	25	the call of `two` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+786	assert.failed	permission	blocks2.c	40	25	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+787	assert.failed	permission	blocks2.c	40	25	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+788	assert.failed	permission	blocks2.c	40	25	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+789	assert.failed	permission	blocks2.c	40	25	lends `gp`'s object to `two`, which also holds the `const` objects `K`, `J`, one of which `gp` may point to: write which object `gp` points to in its contract instead
+791	assert.failed	permission	blocks2.c	40	25	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+792	assert.failed	permission	blocks2.c	40	25	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+793	assert.failed[insufficient.permission]	permission	blocks2.c	40	25	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+794	assert.failed[insufficient.permission]	permission	blocks2.c	40	25	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+795	assert.failed	uninitialized	blocks2.c	40	25	passes `gp` to `two`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+796	assert.failed	permission	blocks2.c	40	25	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+797	assert.failed	permission	blocks2.c	40	25	calls `two`, which needs to read `gp[0..1)`, without the permission to read it
+798	assert.failed	lifetime	blocks2.c	40	26	uses `gp` after the object it points to may have ended
+799	assert.failed	precondition	blocks2.c	40	25	the precondition of `two` may not hold	blocks2.c:15:this is the requirement of `two`
+800	call.precondition	internal	blocks2.c	40	12	internal check: Silicon's own check of the precondition of `onlyj`
+801	call.precondition	internal	blocks2.c	40	25	internal check: Silicon's own check of the precondition of `two`
+802	assert.failed	overflow	blocks2.c	40	20	signed `int` addition may overflow
+803	assert.failed	overflow	blocks2.c	40	33	signed `int` subtraction may overflow
+805	assert.failed	null-dereference	blocks2.c	41	11	dereferences `&gp`, which may be null
+806	assert.failed	permission	blocks2.c	41	11	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+807	assert.failed	uninitialized	blocks2.c	41	11	`gp` may be read here before it is given a value
+812	assert.failed[insufficient.permission]	permission	blocks2.c	41	10	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+813	assert.failed[insufficient.permission]	permission	blocks2.c	41	10	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+814	assert.failed	permission	blocks2.c	41	10	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+817	assert.failed	permission	blocks2.c	41	10	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+818	assert.failed	permission	blocks2.c	41	10	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+819	assert.failed	permission	blocks2.c	41	10	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+820	assert.failed	permission	blocks2.c	41	10	lends `gp`'s object to `rng`, which also holds the `const` object `K` that `gp` points to: write `gp == K` in its contract instead
+822	assert.failed	permission	blocks2.c	41	10	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+823	assert.failed	permission	blocks2.c	41	10	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+824	assert.failed[insufficient.permission]	permission	blocks2.c	41	10	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+825	assert.failed[insufficient.permission]	permission	blocks2.c	41	10	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+826	assert.failed	uninitialized	blocks2.c	41	10	passes `gp` to `rng`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+827	assert.failed	permission	blocks2.c	41	10	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+828	assert.failed	permission	blocks2.c	41	10	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+829	assert.failed	lifetime	blocks2.c	41	11	uses `gp` after the object it points to may have ended
+830	assert.failed	precondition	blocks2.c	41	10	the precondition of `rng` may not hold	blocks2.c:7:this is the requirement of `rng`
+831	assert.failed	null-dereference	blocks2.c	41	26	dereferences `&gp`, which may be null
+832	assert.failed	permission	blocks2.c	41	26	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+833	assert.failed	uninitialized	blocks2.c	41	26	`gp` may be read here before it is given a value
+838	assert.failed[insufficient.permission]	permission	blocks2.c	41	25	the call of `onlyj` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+839	assert.failed[insufficient.permission]	permission	blocks2.c	41	25	the call of `onlyj` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+840	assert.failed	permission	blocks2.c	41	25	the call of `onlyj` needs the share of the read-only array `J` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+843	assert.failed	permission	blocks2.c	41	25	calls `onlyj`, which needs to read `gp[0..1)`, without the permission to read it
+844	assert.failed	permission	blocks2.c	41	25	calls `onlyj`, which needs to read `gp[0..1)`, without the permission to read it
+845	assert.failed	permission	blocks2.c	41	25	calls `onlyj`, which needs to read `gp[0..1)`, without the permission to read it
+846	assert.failed	permission	blocks2.c	41	25	lends `gp`'s object to `onlyj`, which also holds the `const` object `J`, which `gp` may point to: write which object `gp` points to in its contract instead
+848	assert.failed	permission	blocks2.c	41	25	calls `onlyj`, which needs to read `gp[0..1)`, without the permission to read it
+849	assert.failed	permission	blocks2.c	41	25	calls `onlyj`, which needs to read `gp[0..1)`, without the permission to read it
+850	assert.failed[insufficient.permission]	permission	blocks2.c	41	25	calls `onlyj`, which needs to read `gp[0..1)`, without the permission to read it
+851	assert.failed[insufficient.permission]	permission	blocks2.c	41	25	calls `onlyj`, which needs to read `gp[0..1)`, without the permission to read it
+852	assert.failed	uninitialized	blocks2.c	41	25	passes `gp` to `onlyj`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+853	assert.failed	permission	blocks2.c	41	25	calls `onlyj`, which needs to read `gp[0..1)`, without the permission to read it
+854	assert.failed	permission	blocks2.c	41	25	calls `onlyj`, which needs to read `gp[0..1)`, without the permission to read it
+855	assert.failed	lifetime	blocks2.c	41	26	uses `gp` after the object it points to may have ended
+856	assert.failed	precondition	blocks2.c	41	25	the precondition of `onlyj` may not hold	blocks2.c:19:this is the requirement of `onlyj`
+857	call.precondition	internal	blocks2.c	41	10	internal check: Silicon's own check of the precondition of `rng`
+858	call.precondition	internal	blocks2.c	41	25	internal check: Silicon's own check of the precondition of `onlyj`
+859	assert.failed	overflow	blocks2.c	41	18	signed `int` addition may overflow
+860	assert.failed	overflow	blocks2.c	41	33	signed `int` subtraction may overflow
+862	assert.failed	overflow	blocks2.c	42	12	signed `int` subtraction may overflow
+865	assert.failed	missing-return	blocks2.c	43	1	control may reach the end of `main` without returning a value
+871	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+872	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+873	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+874	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+875	not.wellformed	internal	blocks2.c	6	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+883	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn (well-formedness)`
+884	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn (well-formedness)`
+885	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn (well-formedness)`
+886	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn (well-formedness)`
+887	not.wellformed	internal	blocks2.c	10	12	internal check: well-formedness of the contract of `rn (well-formedness)`
+895	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two (well-formedness)`
+896	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two (well-formedness)`
+897	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two (well-formedness)`
+898	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two (well-formedness)`
+899	not.wellformed	internal	blocks2.c	14	12	internal check: well-formedness of the contract of `two (well-formedness)`
+907	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj (well-formedness)`
+908	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj (well-formedness)`
+909	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj (well-formedness)`
+910	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj (well-formedness)`
+911	not.wellformed	internal	blocks2.c	18	12	internal check: well-formedness of the contract of `onlyj (well-formedness)`
+919	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell (well-formedness)`
+920	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell (well-formedness)`
+921	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell (well-formedness)`
+922	not.wellformed	internal	blocks2.c	22	12	internal check: well-formedness of the contract of `cell (well-formedness)`
+930	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+931	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+932	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+933	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+934	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+935	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+936	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+937	not.wellformed	internal	blocks2.c	26	12	internal check: well-formedness of the contract of `grd (well-formedness)`

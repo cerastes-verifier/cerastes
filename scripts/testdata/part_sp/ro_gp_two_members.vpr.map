@@ -1,0 +1,219 @@
+36	not.wellformed	internal	ro_gp_two_members.c	3	23	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+36	postcondition.violated	internal	ro_gp_two_members.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+37	not.wellformed	internal	ro_gp_two_members.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	ro_gp_two_members.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	ro_gp_two_members.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	ro_gp_two_members.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+39	not.wellformed	internal	ro_gp_two_members.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	ro_gp_two_members.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	ro_gp_two_members.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	ro_gp_two_members.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+41	not.wellformed	internal	ro_gp_two_members.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+41	postcondition.violated	internal	ro_gp_two_members.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	ro_gp_two_members.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+42	postcondition.violated	internal	ro_gp_two_members.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	ro_gp_two_members.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+43	postcondition.violated	internal	ro_gp_two_members.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+44	not.wellformed	internal	ro_gp_two_members.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+44	postcondition.violated	internal	ro_gp_two_members.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+45	not.wellformed	internal	ro_gp_two_members.c	3	23	internal check: well-formedness of the trusted contract of program_start for `K`
+45	postcondition.violated	internal	ro_gp_two_members.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `K`
+46	not.wellformed	internal	ro_gp_two_members.c	4	17	internal check: well-formedness of the trusted contract of program_start for `M`
+46	postcondition.violated	internal	ro_gp_two_members.c	4	17	internal check: Silicon's own check of the trusted contract of program_start for `M`
+47	not.wellformed	internal	ro_gp_two_members.c	5	24	internal check: well-formedness of the trusted contract of program_start for `gp`
+47	postcondition.violated	internal	ro_gp_two_members.c	5	24	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+52	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+53	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+54	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+55	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+56	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+57	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+58	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+59	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+60	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+61	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+62	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+63	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+64	not.wellformed	internal	ro_gp_two_members.c	7	5	internal check: well-formedness of the contract of `grd`
+65	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+65	postcondition.violated	internal	ro_gp_two_members.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+66	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+66	postcondition.violated	internal	ro_gp_two_members.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+67	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+67	postcondition.violated	internal	ro_gp_two_members.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+68	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+68	postcondition.violated	internal	ro_gp_two_members.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+69	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+69	postcondition.violated	internal	ro_gp_two_members.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+70	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+70	postcondition.violated	internal	ro_gp_two_members.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+71	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+71	postcondition.violated	internal	ro_gp_two_members.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+72	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+72	postcondition.violated	internal	ro_gp_two_members.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+73	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+73	postcondition.violated	internal	ro_gp_two_members.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+74	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd`
+74	postcondition.violated	internal	ro_gp_two_members.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+75	not.wellformed	internal	ro_gp_two_members.c	8	5	internal check: well-formedness of the contract of `grd`
+75	postcondition.violated	internal	ro_gp_two_members.c	8	5	internal check: Silicon's own check of the postcondition of `grd`
+80	assert.failed	lifetime	ro_gp_two_members.c	10	9	uses `p` after the object it points to may have ended
+81	assert.failed	permission	ro_gp_two_members.c	11	11	reads `K.b` without owning it: `grd` needs `reads(K.b)` or `owns(K.b)` in its contract
+82	assert.failed	uninitialized	ro_gp_two_members.c	11	11	`K.b` may be read here before it is given a value
+84	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	11	3	`grd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+85	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	11	3	`grd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+86	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	11	3	`grd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+87	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	11	3	`grd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+88	assert.failed	permission	ro_gp_two_members.c	11	3	`grd` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+89	assert.failed	permission	ro_gp_two_members.c	11	3	returns without the permission to read `p->a`, which it borrowed	ro_gp_two_members.c:8:this is the postcondition
+90	assert.failed	internal	ro_gp_two_members.c	11	3	internal check: WF of a pointer parameter
+91	assert.failed	internal	ro_gp_two_members.c	11	3	internal check: a pointer parameter points into its block
+92	assert.failed	permission	ro_gp_two_members.c	11	3	returns without the permission to read `p->a`, which it borrowed	ro_gp_two_members.c:8:this is the postcondition
+93	assert.failed	permission	ro_gp_two_members.c	11	3	returns without the permission to read `p->a`, which it borrowed	ro_gp_two_members.c:8:this is the postcondition
+94	assert.failed	permission	ro_gp_two_members.c	11	3	returns without the permission to read `p->a`, which it borrowed	ro_gp_two_members.c:8:this is the postcondition
+95	assert.failed	permission	ro_gp_two_members.c	11	3	returns without the permission to read `p->a`, which it borrowed	ro_gp_two_members.c:8:this is the postcondition
+96	assert.failed	permission	ro_gp_two_members.c	11	3	returns without the permission to read `p->a`, which it borrowed	ro_gp_two_members.c:8:this is the postcondition
+97	assert.failed	postcondition	ro_gp_two_members.c	11	3	the postcondition of `grd` may not hold	ro_gp_two_members.c:8:this is the postcondition
+99	assert.failed	missing-return	ro_gp_two_members.c	12	1	control may reach the end of `grd` without returning a value
+105	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+106	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+107	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+108	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+109	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+110	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+111	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+112	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+113	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+114	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+115	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+116	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+117	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+118	not.wellformed	internal	ro_gp_two_members.c	14	5	internal check: well-formedness of the contract of `gr2`
+119	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+119	postcondition.violated	internal	ro_gp_two_members.c	13	12	internal check: Silicon's own check of the postcondition of `gr2`
+120	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+120	postcondition.violated	internal	ro_gp_two_members.c	13	12	internal check: Silicon's own check of the postcondition of `gr2`
+121	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+121	postcondition.violated	internal	ro_gp_two_members.c	13	12	internal check: Silicon's own check of the postcondition of `gr2`
+122	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+122	postcondition.violated	internal	ro_gp_two_members.c	13	12	internal check: Silicon's own check of the postcondition of `gr2`
+123	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+123	postcondition.violated	internal	ro_gp_two_members.c	13	12	internal check: Silicon's own check of the postcondition of `gr2`
+124	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+124	postcondition.violated	internal	ro_gp_two_members.c	13	12	internal check: Silicon's own check of the postcondition of `gr2`
+125	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+125	postcondition.violated	internal	ro_gp_two_members.c	13	12	internal check: Silicon's own check of the postcondition of `gr2`
+126	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+126	postcondition.violated	internal	ro_gp_two_members.c	13	12	internal check: Silicon's own check of the postcondition of `gr2`
+127	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+127	postcondition.violated	internal	ro_gp_two_members.c	13	12	internal check: Silicon's own check of the postcondition of `gr2`
+128	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2`
+128	postcondition.violated	internal	ro_gp_two_members.c	13	12	internal check: Silicon's own check of the postcondition of `gr2`
+129	not.wellformed	internal	ro_gp_two_members.c	15	5	internal check: well-formedness of the contract of `gr2`
+129	postcondition.violated	internal	ro_gp_two_members.c	15	5	internal check: Silicon's own check of the postcondition of `gr2`
+134	assert.failed	lifetime	ro_gp_two_members.c	17	9	uses `p` after the object it points to may have ended
+135	assert.failed	permission	ro_gp_two_members.c	18	11	reads `K.b` without owning it: `gr2` needs `reads(K.b)` or `owns(K.b)` in its contract
+136	assert.failed	uninitialized	ro_gp_two_members.c	18	11	`K.b` may be read here before it is given a value
+138	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	18	3	`gr2` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+139	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	18	3	`gr2` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+140	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	18	3	`gr2` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+141	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	18	3	`gr2` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+142	assert.failed	permission	ro_gp_two_members.c	18	3	`gr2` does not give back the share of the `const` object `K` it holds (record 0075 item 9)
+143	assert.failed	permission	ro_gp_two_members.c	18	3	returns without the permission to read `p->a`, which it borrowed	ro_gp_two_members.c:15:this is the postcondition
+144	assert.failed	internal	ro_gp_two_members.c	18	3	internal check: WF of a pointer parameter
+145	assert.failed	internal	ro_gp_two_members.c	18	3	internal check: a pointer parameter points into its block
+146	assert.failed	permission	ro_gp_two_members.c	18	3	returns without the permission to read `p->a`, which it borrowed	ro_gp_two_members.c:15:this is the postcondition
+147	assert.failed	permission	ro_gp_two_members.c	18	3	returns without the permission to read `p->a`, which it borrowed	ro_gp_two_members.c:15:this is the postcondition
+148	assert.failed	permission	ro_gp_two_members.c	18	3	returns without the permission to read `p->a`, which it borrowed	ro_gp_two_members.c:15:this is the postcondition
+149	assert.failed	permission	ro_gp_two_members.c	18	3	returns without the permission to read `p->a`, which it borrowed	ro_gp_two_members.c:15:this is the postcondition
+150	assert.failed	permission	ro_gp_two_members.c	18	3	returns without the permission to read `p->a`, which it borrowed	ro_gp_two_members.c:15:this is the postcondition
+151	assert.failed	permission	ro_gp_two_members.c	18	3	returns without the permission to read `p->b`, which it borrowed	ro_gp_two_members.c:15:this is the postcondition
+152	assert.failed	internal	ro_gp_two_members.c	18	3	internal check: WF of a pointer parameter
+153	assert.failed	internal	ro_gp_two_members.c	18	3	internal check: a pointer parameter points into its block
+154	assert.failed	permission	ro_gp_two_members.c	18	3	returns without the permission to read `p->b`, which it borrowed	ro_gp_two_members.c:15:this is the postcondition
+155	assert.failed	permission	ro_gp_two_members.c	18	3	returns without the permission to read `p->b`, which it borrowed	ro_gp_two_members.c:15:this is the postcondition
+156	assert.failed	permission	ro_gp_two_members.c	18	3	returns without the permission to read `p->b`, which it borrowed	ro_gp_two_members.c:15:this is the postcondition
+157	assert.failed	permission	ro_gp_two_members.c	18	3	returns without the permission to read `p->b`, which it borrowed	ro_gp_two_members.c:15:this is the postcondition
+158	assert.failed	permission	ro_gp_two_members.c	18	3	returns without the permission to read `p->b`, which it borrowed	ro_gp_two_members.c:15:this is the postcondition
+159	assert.failed	postcondition	ro_gp_two_members.c	18	3	the postcondition of `gr2` may not hold	ro_gp_two_members.c:15:this is the postcondition
+161	assert.failed	missing-return	ro_gp_two_members.c	19	1	control may reach the end of `gr2` without returning a value
+167	not.wellformed	internal	ro_gp_two_members.c	20	5	internal check: well-formedness of the contract of `main`
+167	postcondition.violated	internal	ro_gp_two_members.c	20	5	internal check: Silicon's own check of the postcondition of `main`
+177	call.precondition	internal	ro_gp_two_members.c	20	5	internal check: Silicon's own check of the call of program_start
+179	assert.failed	lifetime	ro_gp_two_members.c	23	8	uses `t` after the object it points to may have ended
+181	assert.failed	null-dereference	ro_gp_two_members.c	23	6	dereferences `&gp`, which may be null
+182	assert.failed	permission	ro_gp_two_members.c	23	6	writes `gp` without owning it: `main` needs `owns(gp)` in its contract
+185	assert.failed	null-dereference	ro_gp_two_members.c	24	15	dereferences `&gp`, which may be null
+186	assert.failed	permission	ro_gp_two_members.c	24	15	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+187	assert.failed	uninitialized	ro_gp_two_members.c	24	15	`gp` may be read here before it is given a value
+191	assert.failed	permission	ro_gp_two_members.c	24	14	passes `gp`, which may point outside the structures this function holds
+192	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	24	14	the call of `grd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+193	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	24	14	the call of `grd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+194	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	24	14	the call of `grd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+195	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	24	14	the call of `grd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+196	assert.failed	permission	ro_gp_two_members.c	24	14	the call of `grd` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+197	assert.failed	permission	ro_gp_two_members.c	24	14	calls `grd`, which needs to read `gp->a`, without the permission to read it
+198	assert.failed	permission	ro_gp_two_members.c	24	14	calls `grd`, which needs to read `gp->a`, without the permission to read it
+199	assert.failed	permission	ro_gp_two_members.c	24	14	calls `grd`, which needs to read `gp->a`, without the permission to read it
+200	assert.failed	permission	ro_gp_two_members.c	24	14	calls `grd`, which needs to read `gp->a`, without the permission to read it
+201	assert.failed	permission	ro_gp_two_members.c	24	14	calls `grd`, which needs to read `gp->a`, without the permission to read it
+202	assert.failed	uninitialized	ro_gp_two_members.c	24	14	passes `gp` to `grd`, whose parameter `p` needs `p->a` to have a value; it may not have one here
+203	assert.failed	permission	ro_gp_two_members.c	24	14	calls `grd`, which needs to read `gp->a`, without the permission to read it
+204	assert.failed	permission	ro_gp_two_members.c	24	14	calls `grd`, which needs to read `gp->a`, without the permission to read it
+207	assert.failed	permission	ro_gp_two_members.c	24	14	calls `grd`, which needs to read `gp->a`, without the permission to read it
+208	assert.failed	permission	ro_gp_two_members.c	24	14	calls `grd`, which needs to read `gp->a`, without the permission to read it
+209	assert.failed	permission	ro_gp_two_members.c	24	14	calls `grd`, which needs to read `gp->a`, without the permission to read it
+210	assert.failed	permission	ro_gp_two_members.c	24	14	calls `grd`, which needs to read `gp->a`, without the permission to read it
+211	assert.failed	permission	ro_gp_two_members.c	24	14	calls `grd`, which needs to read `gp->a`, without the permission to read it
+212	assert.failed	lifetime	ro_gp_two_members.c	24	15	uses `gp` after the object it points to may have ended
+213	call.precondition	internal	ro_gp_two_members.c	24	14	internal check: Silicon's own check of the precondition of `grd`
+215	assert.failed	null-dereference	ro_gp_two_members.c	25	11	dereferences `&gp`, which may be null
+216	assert.failed	permission	ro_gp_two_members.c	25	11	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+217	assert.failed	uninitialized	ro_gp_two_members.c	25	11	`gp` may be read here before it is given a value
+221	assert.failed	permission	ro_gp_two_members.c	25	10	passes `gp`, which may point outside the structures this function holds
+222	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	25	10	the call of `gr2` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+223	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	25	10	the call of `gr2` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+224	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	25	10	the call of `gr2` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+225	assert.failed[insufficient.permission]	permission	ro_gp_two_members.c	25	10	the call of `gr2` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+226	assert.failed	permission	ro_gp_two_members.c	25	10	the call of `gr2` needs the share of the `const` object `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+227	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->a`, without the permission to read it
+228	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->a`, without the permission to read it
+229	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->a`, without the permission to read it
+230	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->a`, without the permission to read it
+231	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->a`, without the permission to read it
+232	assert.failed	uninitialized	ro_gp_two_members.c	25	10	passes `gp` to `gr2`, whose parameter `p` needs `p->a` to have a value; it may not have one here
+233	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->a`, without the permission to read it
+234	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->a`, without the permission to read it
+235	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->b`, without the permission to read it
+236	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->b`, without the permission to read it
+237	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->b`, without the permission to read it
+238	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->b`, without the permission to read it
+239	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->b`, without the permission to read it
+240	assert.failed	uninitialized	ro_gp_two_members.c	25	10	passes `gp` to `gr2`, whose parameter `p` needs `p->b` to have a value; it may not have one here
+241	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->b`, without the permission to read it
+242	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->b`, without the permission to read it
+247	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->a`, without the permission to read it
+248	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->a`, without the permission to read it
+249	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->b`, without the permission to read it
+250	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->b`, without the permission to read it
+251	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->a`, without the permission to read it
+252	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->a`, without the permission to read it
+253	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->a`, without the permission to read it
+254	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->b`, without the permission to read it
+255	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->b`, without the permission to read it
+256	assert.failed	permission	ro_gp_two_members.c	25	10	calls `gr2`, which needs to read `gp->b`, without the permission to read it
+257	assert.failed	lifetime	ro_gp_two_members.c	25	11	uses `gp` after the object it points to may have ended
+258	call.precondition	internal	ro_gp_two_members.c	25	10	internal check: Silicon's own check of the precondition of `gr2`
+259	assert.failed	overflow	ro_gp_two_members.c	25	15	signed `int` addition may overflow
+260	assert.failed	overflow	ro_gp_two_members.c	25	19	signed `int` subtraction may overflow
+262	assert.failed	overflow	ro_gp_two_members.c	26	12	signed `int` subtraction may overflow
+265	assert.failed	missing-return	ro_gp_two_members.c	27	1	control may reach the end of `main` without returning a value
+271	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+272	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+273	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+274	not.wellformed	internal	ro_gp_two_members.c	6	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+282	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2 (well-formedness)`
+283	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2 (well-formedness)`
+284	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2 (well-formedness)`
+285	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2 (well-formedness)`
+286	not.wellformed	internal	ro_gp_two_members.c	13	12	internal check: well-formedness of the contract of `gr2 (well-formedness)`

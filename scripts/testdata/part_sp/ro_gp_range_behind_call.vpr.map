@@ -1,0 +1,153 @@
+36	not.wellformed	internal	ro_gp_range_behind_call.c	2	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+36	postcondition.violated	internal	ro_gp_range_behind_call.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+37	not.wellformed	internal	ro_gp_range_behind_call.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	ro_gp_range_behind_call.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	ro_gp_range_behind_call.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	ro_gp_range_behind_call.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+39	not.wellformed	internal	ro_gp_range_behind_call.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	ro_gp_range_behind_call.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	ro_gp_range_behind_call.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	ro_gp_range_behind_call.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+41	not.wellformed	internal	ro_gp_range_behind_call.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+41	postcondition.violated	internal	ro_gp_range_behind_call.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	ro_gp_range_behind_call.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+42	postcondition.violated	internal	ro_gp_range_behind_call.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	ro_gp_range_behind_call.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+43	postcondition.violated	internal	ro_gp_range_behind_call.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+44	not.wellformed	internal	ro_gp_range_behind_call.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+44	postcondition.violated	internal	ro_gp_range_behind_call.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+45	not.wellformed	internal	ro_gp_range_behind_call.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+45	postcondition.violated	internal	ro_gp_range_behind_call.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+46	not.wellformed	internal	ro_gp_range_behind_call.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+46	postcondition.violated	internal	ro_gp_range_behind_call.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+47	not.wellformed	internal	ro_gp_range_behind_call.c	3	20	internal check: well-formedness of the trusted contract of program_start for `M`
+47	postcondition.violated	internal	ro_gp_range_behind_call.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for `M`
+48	not.wellformed	internal	ro_gp_range_behind_call.c	3	23	internal check: well-formedness of the trusted contract of program_start for `M`
+48	postcondition.violated	internal	ro_gp_range_behind_call.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `M`
+49	not.wellformed	internal	ro_gp_range_behind_call.c	3	26	internal check: well-formedness of the trusted contract of program_start for `M`
+49	postcondition.violated	internal	ro_gp_range_behind_call.c	3	26	internal check: Silicon's own check of the trusted contract of program_start for `M`
+50	not.wellformed	internal	ro_gp_range_behind_call.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+50	postcondition.violated	internal	ro_gp_range_behind_call.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+51	not.wellformed	internal	ro_gp_range_behind_call.c	4	19	internal check: well-formedness of the trusted contract of program_start for `gp`
+51	postcondition.violated	internal	ro_gp_range_behind_call.c	4	19	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+56	not.wellformed	internal	ro_gp_range_behind_call.c	5	12	internal check: well-formedness of the contract of `id`
+57	not.wellformed	internal	ro_gp_range_behind_call.c	5	12	internal check: well-formedness of the contract of `id`
+58	not.wellformed	internal	ro_gp_range_behind_call.c	6	5	internal check: well-formedness of the contract of `id`
+59	not.wellformed	internal	ro_gp_range_behind_call.c	5	12	internal check: well-formedness of the contract of `id`
+59	postcondition.violated	internal	ro_gp_range_behind_call.c	5	12	internal check: Silicon's own check of the postcondition of `id`
+60	not.wellformed	internal	ro_gp_range_behind_call.c	7	5	internal check: well-formedness of the contract of `id`
+60	postcondition.violated	internal	ro_gp_range_behind_call.c	7	5	internal check: Silicon's own check of the postcondition of `id`
+70	assert.failed	postcondition	ro_gp_range_behind_call.c	9	3	the postcondition of `id` may not hold	ro_gp_range_behind_call.c:7:this is the postcondition
+72	assert.failed	missing-return	ro_gp_range_behind_call.c	10	1	control may reach the end of `id` without returning a value
+78	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+79	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+80	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+81	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+82	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+83	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+84	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+85	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+86	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+87	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+88	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+89	not.wellformed	internal	ro_gp_range_behind_call.c	12	5	internal check: well-formedness of the contract of `rng`
+90	not.wellformed	internal	ro_gp_range_behind_call.c	12	5	internal check: well-formedness of the contract of `rng`
+91	not.wellformed	internal	ro_gp_range_behind_call.c	12	5	internal check: well-formedness of the contract of `rng`
+92	not.wellformed	internal	ro_gp_range_behind_call.c	12	5	internal check: well-formedness of the contract of `rng`
+93	not.wellformed	internal	ro_gp_range_behind_call.c	12	5	internal check: well-formedness of the contract of `rng`
+94	not.wellformed	internal	ro_gp_range_behind_call.c	12	5	internal check: well-formedness of the contract of `rng`
+95	not.wellformed	internal	ro_gp_range_behind_call.c	12	5	internal check: well-formedness of the contract of `rng`
+96	not.wellformed	internal	ro_gp_range_behind_call.c	12	5	internal check: well-formedness of the contract of `rng`
+97	not.wellformed	internal	ro_gp_range_behind_call.c	12	5	internal check: well-formedness of the contract of `rng`
+98	not.wellformed	internal	ro_gp_range_behind_call.c	12	5	internal check: well-formedness of the contract of `rng`
+99	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+99	postcondition.violated	internal	ro_gp_range_behind_call.c	11	12	internal check: Silicon's own check of the postcondition of `rng`
+100	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+100	postcondition.violated	internal	ro_gp_range_behind_call.c	11	12	internal check: Silicon's own check of the postcondition of `rng`
+101	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+101	postcondition.violated	internal	ro_gp_range_behind_call.c	11	12	internal check: Silicon's own check of the postcondition of `rng`
+102	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+102	postcondition.violated	internal	ro_gp_range_behind_call.c	11	12	internal check: Silicon's own check of the postcondition of `rng`
+103	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+103	postcondition.violated	internal	ro_gp_range_behind_call.c	11	12	internal check: Silicon's own check of the postcondition of `rng`
+104	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+104	postcondition.violated	internal	ro_gp_range_behind_call.c	11	12	internal check: Silicon's own check of the postcondition of `rng`
+105	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+105	postcondition.violated	internal	ro_gp_range_behind_call.c	11	12	internal check: Silicon's own check of the postcondition of `rng`
+106	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng`
+106	postcondition.violated	internal	ro_gp_range_behind_call.c	11	12	internal check: Silicon's own check of the postcondition of `rng`
+107	not.wellformed	internal	ro_gp_range_behind_call.c	13	5	internal check: well-formedness of the contract of `rng`
+107	postcondition.violated	internal	ro_gp_range_behind_call.c	13	5	internal check: Silicon's own check of the postcondition of `rng`
+108	not.wellformed	internal	ro_gp_range_behind_call.c	13	5	internal check: well-formedness of the contract of `rng`
+108	postcondition.violated	internal	ro_gp_range_behind_call.c	13	5	internal check: Silicon's own check of the postcondition of `rng`
+109	not.wellformed	internal	ro_gp_range_behind_call.c	13	5	internal check: well-formedness of the contract of `rng`
+109	postcondition.violated	internal	ro_gp_range_behind_call.c	13	5	internal check: Silicon's own check of the postcondition of `rng`
+110	not.wellformed	internal	ro_gp_range_behind_call.c	13	5	internal check: well-formedness of the contract of `rng`
+110	postcondition.violated	internal	ro_gp_range_behind_call.c	13	5	internal check: Silicon's own check of the postcondition of `rng`
+111	not.wellformed	internal	ro_gp_range_behind_call.c	13	5	internal check: well-formedness of the contract of `rng`
+111	postcondition.violated	internal	ro_gp_range_behind_call.c	13	5	internal check: Silicon's own check of the postcondition of `rng`
+112	not.wellformed	internal	ro_gp_range_behind_call.c	13	5	internal check: well-formedness of the contract of `rng`
+112	postcondition.violated	internal	ro_gp_range_behind_call.c	13	5	internal check: Silicon's own check of the postcondition of `rng`
+113	not.wellformed	internal	ro_gp_range_behind_call.c	13	5	internal check: well-formedness of the contract of `rng`
+113	postcondition.violated	internal	ro_gp_range_behind_call.c	13	5	internal check: Silicon's own check of the postcondition of `rng`
+114	not.wellformed	internal	ro_gp_range_behind_call.c	13	5	internal check: well-formedness of the contract of `rng`
+114	postcondition.violated	internal	ro_gp_range_behind_call.c	13	5	internal check: Silicon's own check of the postcondition of `rng`
+115	not.wellformed	internal	ro_gp_range_behind_call.c	13	5	internal check: well-formedness of the contract of `rng`
+115	postcondition.violated	internal	ro_gp_range_behind_call.c	13	5	internal check: Silicon's own check of the postcondition of `rng`
+116	not.wellformed	internal	ro_gp_range_behind_call.c	13	5	internal check: well-formedness of the contract of `rng`
+116	postcondition.violated	internal	ro_gp_range_behind_call.c	13	5	internal check: Silicon's own check of the postcondition of `rng`
+127	assert.failed	lifetime	ro_gp_range_behind_call.c	15	9	uses `p` after the object it points to may have ended
+128	assert.failed	out-of-bounds	ro_gp_range_behind_call.c	16	11	reads `K[1]`, whose index may be outside `K`
+129	assert.failed	permission	ro_gp_range_behind_call.c	16	11	reads `K[1]` without owning it: `rng` needs `reads(K)` or `owns(K)` in its contract
+130	assert.failed	uninitialized	ro_gp_range_behind_call.c	16	11	`K[1]` may be read here before it is given a value
+132	assert.failed[insufficient.permission]	permission	ro_gp_range_behind_call.c	16	3	`rng` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+133	assert.failed[insufficient.permission]	permission	ro_gp_range_behind_call.c	16	3	`rng` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+134	assert.failed	permission	ro_gp_range_behind_call.c	16	3	`rng` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+135	assert.failed[insufficient.permission]	permission	ro_gp_range_behind_call.c	16	3	returns without the permission to read `p[0..n)` it borrowed	ro_gp_range_behind_call.c:13:this is the postcondition
+136	assert.failed[insufficient.permission]	permission	ro_gp_range_behind_call.c	16	3	returns without the permission to read `p[0..n)` it borrowed	ro_gp_range_behind_call.c:13:this is the postcondition
+137	assert.failed	permission	ro_gp_range_behind_call.c	16	3	returns without the permission to read `p[0..n)` it borrowed	ro_gp_range_behind_call.c:13:this is the postcondition
+138	assert.failed	permission	ro_gp_range_behind_call.c	16	3	returns without the permission to read `p[0..n)` it borrowed	ro_gp_range_behind_call.c:13:this is the postcondition
+139	assert.failed	permission	ro_gp_range_behind_call.c	16	3	returns without the permission to read `p[0..n)` it borrowed	ro_gp_range_behind_call.c:13:this is the postcondition
+140	assert.failed	permission	ro_gp_range_behind_call.c	16	3	returns without the permission to read `p[0..n)` it borrowed	ro_gp_range_behind_call.c:13:this is the postcondition
+141	assert.failed	postcondition	ro_gp_range_behind_call.c	16	3	the postcondition of `rng` may not hold	ro_gp_range_behind_call.c:13:this is the postcondition
+143	assert.failed	missing-return	ro_gp_range_behind_call.c	17	1	control may reach the end of `rng` without returning a value
+149	not.wellformed	internal	ro_gp_range_behind_call.c	18	5	internal check: well-formedness of the contract of `main`
+149	postcondition.violated	internal	ro_gp_range_behind_call.c	18	5	internal check: Silicon's own check of the postcondition of `main`
+163	call.precondition	internal	ro_gp_range_behind_call.c	18	5	internal check: Silicon's own check of the call of program_start
+166	assert.failed	out-of-bounds	ro_gp_range_behind_call.c	20	18	forms `&M[0]` beyond one past the end of `M`
+168	assert.failed	lifetime	ro_gp_range_behind_call.c	21	8	uses `t` after the object it points to may have ended
+170	assert.failed	null-dereference	ro_gp_range_behind_call.c	21	6	dereferences `&gp`, which may be null
+171	assert.failed	permission	ro_gp_range_behind_call.c	21	6	writes `gp` without owning it: `main` needs `owns(gp)` in its contract
+174	assert.failed	precondition	ro_gp_range_behind_call.c	22	13	the precondition of `id` may not hold	ro_gp_range_behind_call.c:6:this is the requirement of `id`
+175	assert.failed	null-dereference	ro_gp_range_behind_call.c	22	23	dereferences `&gp`, which may be null
+176	assert.failed	permission	ro_gp_range_behind_call.c	22	23	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+177	assert.failed	uninitialized	ro_gp_range_behind_call.c	22	23	`gp` may be read here before it is given a value
+181	assert.failed[insufficient.permission]	permission	ro_gp_range_behind_call.c	22	22	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+182	assert.failed[insufficient.permission]	permission	ro_gp_range_behind_call.c	22	22	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+183	assert.failed	permission	ro_gp_range_behind_call.c	22	22	the call of `rng` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+186	assert.failed	permission	ro_gp_range_behind_call.c	22	22	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+187	assert.failed	permission	ro_gp_range_behind_call.c	22	22	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+188	assert.failed	permission	ro_gp_range_behind_call.c	22	22	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+189	assert.failed	permission	ro_gp_range_behind_call.c	22	22	lends `gp`'s object to `rng`, which also holds the `const` object `K` that `gp` points to: write `gp == K` in its contract instead
+191	assert.failed	permission	ro_gp_range_behind_call.c	22	22	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+192	assert.failed	permission	ro_gp_range_behind_call.c	22	22	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+193	assert.failed[insufficient.permission]	permission	ro_gp_range_behind_call.c	22	22	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+194	assert.failed[insufficient.permission]	permission	ro_gp_range_behind_call.c	22	22	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+195	assert.failed	uninitialized	ro_gp_range_behind_call.c	22	22	passes `gp` to `rng`, whose parameter `p` needs every element of `p[0..n)` to have a value; it may not have one here
+196	assert.failed	permission	ro_gp_range_behind_call.c	22	22	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+197	assert.failed	permission	ro_gp_range_behind_call.c	22	22	calls `rng`, which needs to read `gp[0..2)`, without the permission to read it
+198	assert.failed	lifetime	ro_gp_range_behind_call.c	22	23	uses `gp` after the object it points to may have ended
+199	assert.failed	precondition	ro_gp_range_behind_call.c	22	22	the precondition of `rng` may not hold	ro_gp_range_behind_call.c:12:this is the requirement of `rng`
+200	call.precondition	internal	ro_gp_range_behind_call.c	22	13	internal check: Silicon's own check of the precondition of `id`
+201	call.precondition	internal	ro_gp_range_behind_call.c	22	22	internal check: Silicon's own check of the precondition of `rng`
+202	assert.failed	overflow	ro_gp_range_behind_call.c	22	17	signed `int` addition may overflow
+204	assert.failed	overflow	ro_gp_range_behind_call.c	23	12	signed `int` subtraction may overflow
+207	assert.failed	missing-return	ro_gp_range_behind_call.c	24	1	control may reach the end of `main` without returning a value
+213	not.wellformed	internal	ro_gp_range_behind_call.c	5	12	internal check: well-formedness of the contract of `id (well-formedness)`
+214	not.wellformed	internal	ro_gp_range_behind_call.c	5	12	internal check: well-formedness of the contract of `id (well-formedness)`
+215	not.wellformed	internal	ro_gp_range_behind_call.c	5	12	internal check: well-formedness of the contract of `id (well-formedness)`
+223	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+224	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+225	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+226	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng (well-formedness)`
+227	not.wellformed	internal	ro_gp_range_behind_call.c	11	12	internal check: well-formedness of the contract of `rng (well-formedness)`

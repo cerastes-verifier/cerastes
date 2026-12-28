@@ -1,0 +1,28 @@
+32	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct outer`
+32	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct outer`
+33	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct outer`
+33	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct outer`
+34	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct outer`
+34	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct outer`
+35	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct outer`
+35	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct outer`
+36	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct outer`
+36	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct outer`
+37	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct outer`
+37	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct outer`
+38	not.wellformed	internal	t.c	8	3	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct outer`
+38	postcondition.violated	internal	t.c	8	3	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct outer`
+51	call.precondition	internal	t.c	8	3	internal check: Silicon's own check of the allocation of `o`
+53	assert.failed	permission	t.c	14	3	writes `o.in.id` without owning it: the object it points to may have ended
+57	assert.failed	permission	t.c	19	3	writes `o.in.count` without owning it: the object it points to may have ended
+61	assert.failed	permission	t.c	23	3	writes `o.m` without owning it: the object it points to may have ended
+64	assert.failed	internal	t.c	8	3	internal check: `o.in.id` of the `const` members of `o` is held whole where its initialization ends
+67	assert.failed	permission	t.c	27	3	writes `o.m` without owning it: the object it points to may have ended
+71	assert.failed	permission	t.c	32	3	writes `o.in.count` without owning it: the object it points to may have ended
+74	assert.failed	permission	t.c	36	3	reads `o.in.id` without owning it: the object it points to may have ended
+75	assert.failed	uninitialized	t.c	36	3	`o.in.id` may be read here before it is given a value
+76	assert.failed	check	t.c	39	3	this `check` may not hold
+77	assert.failed	lifetime	t.c	41	3	the address of `o.in.id` may still be in use when its lifetime ends
+78	assert.failed	lifetime	t.c	41	3	the address of `o.in.count` may still be in use when its lifetime ends
+79	assert.failed	lifetime	t.c	41	3	the address of `o.m` may still be in use when its lifetime ends
+80	assert.failed	lifetime	t.c	41	3	the address of `o` may still be in use when its lifetime ends

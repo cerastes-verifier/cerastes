@@ -1,0 +1,120 @@
+30	not.wellformed	internal	disp.c	4	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct item`
+30	postcondition.violated	internal	disp.c	4	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct item`
+31	not.wellformed	internal	disp.c	4	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct item`
+31	postcondition.violated	internal	disp.c	4	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct item`
+32	not.wellformed	internal	disp.c	4	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct item`
+32	postcondition.violated	internal	disp.c	4	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct item`
+33	not.wellformed	internal	disp.c	4	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct item`
+33	postcondition.violated	internal	disp.c	4	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct item`
+38	not.wellformed	internal	disp.c	4	12	internal check: well-formedness of the contract of `first`
+39	not.wellformed	internal	disp.c	4	12	internal check: well-formedness of the contract of `first`
+40	not.wellformed	internal	disp.c	4	12	internal check: well-formedness of the contract of `first`
+40	postcondition.violated	internal	disp.c	4	12	internal check: Silicon's own check of the postcondition of `first`
+46	call.precondition	internal	disp.c	4	12	internal check: Silicon's own check of the allocation of `s`
+48	assert.failed	internal	disp.c	4	12	internal check: the entry copy of `s` is writable
+52	assert.failed	internal	disp.c	4	12	internal check: the entry copy of `s` is writable
+55	assert.failed	internal	disp.c	4	12	internal check: `s.id` of the `const` members of `s` is held whole where its initialization ends
+57	assert.failed	permission	disp.c	4	43	reads `s.id` without owning it: the object it points to may have ended
+58	assert.failed	uninitialized	disp.c	4	43	`s.id` may be read here before it is given a value
+60	assert.failed	lifetime	disp.c	4	35	the address of `s.id` may still be in use when its lifetime ends
+61	assert.failed	lifetime	disp.c	4	35	the address of `s.count` may still be in use when its lifetime ends
+62	assert.failed	lifetime	disp.c	4	35	the address of `s` may still be in use when its lifetime ends
+65	assert.failed	missing-return	disp.c	4	48	control may reach the end of `first` without returning a value
+71	not.wellformed	internal	disp.c	5	12	internal check: well-formedness of the contract of `second`
+72	not.wellformed	internal	disp.c	5	12	internal check: well-formedness of the contract of `second`
+73	not.wellformed	internal	disp.c	5	12	internal check: well-formedness of the contract of `second`
+73	postcondition.violated	internal	disp.c	5	12	internal check: Silicon's own check of the postcondition of `second`
+79	call.precondition	internal	disp.c	5	12	internal check: Silicon's own check of the allocation of `s`
+81	assert.failed	internal	disp.c	5	12	internal check: the entry copy of `s` is writable
+85	assert.failed	internal	disp.c	5	12	internal check: the entry copy of `s` is writable
+88	assert.failed	internal	disp.c	5	12	internal check: `s.id` of the `const` members of `s` is held whole where its initialization ends
+90	assert.failed	permission	disp.c	5	44	reads `s.count` without owning it: the object it points to may have ended
+91	assert.failed	uninitialized	disp.c	5	44	`s.count` may be read here before it is given a value
+93	assert.failed	lifetime	disp.c	5	36	the address of `s.id` may still be in use when its lifetime ends
+94	assert.failed	lifetime	disp.c	5	36	the address of `s.count` may still be in use when its lifetime ends
+95	assert.failed	lifetime	disp.c	5	36	the address of `s` may still be in use when its lifetime ends
+98	assert.failed	missing-return	disp.c	5	52	control may reach the end of `second` without returning a value
+104	not.wellformed	internal	disp.c	6	12	internal check: well-formedness of the contract of `run`
+105	not.wellformed	internal	disp.c	6	12	internal check: well-formedness of the contract of `run`
+106	not.wellformed	internal	disp.c	6	12	internal check: well-formedness of the contract of `run`
+106	postcondition.violated	internal	disp.c	6	12	internal check: Silicon's own check of the postcondition of `run`
+115	call.precondition	internal	disp.c	6	12	internal check: Silicon's own check of the allocation of `s`
+117	assert.failed	internal	disp.c	6	12	internal check: the entry copy of `s` is writable
+121	assert.failed	internal	disp.c	6	12	internal check: the entry copy of `s` is writable
+124	assert.failed	internal	disp.c	6	12	internal check: `s.id` of the `const` members of `s` is held whole where its initialization ends
+126	assert.failed	permission	disp.c	6	48	reads `s.id` without owning it: the object it points to may have ended
+127	assert.failed	uninitialized	disp.c	6	48	`s.id` may be read here before it is given a value
+128	assert.failed	permission	disp.c	6	48	reads `s.count` without owning it: the object it points to may have ended
+129	assert.failed	uninitialized	disp.c	6	48	`s.count` may be read here before it is given a value
+130	assert.failed	null-dereference	disp.c	6	47	calls `f`, which may be null	disp.c:6:a call through a function pointer needs it to be non-null
+131	call.precondition	internal	disp.c	6	47	internal check: Silicon's own check of the precondition of `int (struct item)`
+133	assert.failed	lifetime	disp.c	6	39	the address of `s.id` may still be in use when its lifetime ends
+134	assert.failed	lifetime	disp.c	6	39	the address of `s.count` may still be in use when its lifetime ends
+135	assert.failed	lifetime	disp.c	6	39	the address of `s` may still be in use when its lifetime ends
+138	assert.failed	missing-return	disp.c	6	52	control may reach the end of `run` without returning a value
+144	not.wellformed	internal	disp.c	7	5	internal check: well-formedness of the contract of `main`
+144	postcondition.violated	internal	disp.c	7	5	internal check: Silicon's own check of the postcondition of `main`
+157	call.precondition	internal	disp.c	8	15	internal check: Silicon's own check of the allocation of `a`
+159	assert.failed	permission	disp.c	8	20	writes `a.id` without owning it: the object it points to may have ended
+163	assert.failed	permission	disp.c	8	23	writes `a.count` without owning it: the object it points to may have ended
+166	assert.failed	internal	disp.c	8	15	internal check: `a.id` of the `const` members of `a` is held whole where its initialization ends
+168	assert.failed	permission	disp.c	9	22	reads `a.id` without owning it: the object it points to may have ended
+169	assert.failed	uninitialized	disp.c	9	22	`a.id` may be read here before it is given a value
+170	assert.failed	permission	disp.c	9	22	reads `a.count` without owning it: the object it points to may have ended
+171	assert.failed	uninitialized	disp.c	9	22	`a.count` may be read here before it is given a value
+172	call.precondition	internal	disp.c	9	14	internal check: Silicon's own check of the precondition of `run`
+174	assert.failed	permission	disp.c	10	23	reads `a.id` without owning it: the object it points to may have ended
+175	assert.failed	uninitialized	disp.c	10	23	`a.id` may be read here before it is given a value
+176	assert.failed	permission	disp.c	10	23	reads `a.count` without owning it: the object it points to may have ended
+177	assert.failed	uninitialized	disp.c	10	23	`a.count` may be read here before it is given a value
+178	call.precondition	internal	disp.c	10	14	internal check: Silicon's own check of the precondition of `run`
+181	assert.failed	permission	disp.c	12	13	reads `a.id` without owning it: the object it points to may have ended
+182	assert.failed	uninitialized	disp.c	12	13	`a.id` may be read here before it is given a value
+183	assert.failed	permission	disp.c	12	13	reads `a.count` without owning it: the object it points to may have ended
+184	assert.failed	uninitialized	disp.c	12	13	`a.count` may be read here before it is given a value
+185	assert.failed	null-dereference	disp.c	12	12	calls `g`, which may be null	disp.c:12:a call through a function pointer needs it to be non-null
+186	call.precondition	internal	disp.c	12	12	internal check: Silicon's own check of the precondition of `int (struct item)`
+189	assert.failed	lifetime	disp.c	13	3	the address of `a.id` may still be in use when its lifetime ends
+190	assert.failed	lifetime	disp.c	13	3	the address of `a.count` may still be in use when its lifetime ends
+191	assert.failed	lifetime	disp.c	13	3	the address of `a` may still be in use when its lifetime ends
+194	assert.failed	lifetime	disp.c	14	1	the address of `a.id` may still be in use when its lifetime ends
+195	assert.failed	lifetime	disp.c	14	1	the address of `a.count` may still be in use when its lifetime ends
+196	assert.failed	lifetime	disp.c	14	1	the address of `a` may still be in use when its lifetime ends
+198	assert.failed	missing-return	disp.c	14	1	control may reach the end of `main` without returning a value
+205	not.wellformed	internal	disp.c	6	12	internal check: well-formedness of the contract of `int (struct item)`
+206	not.wellformed	internal	disp.c	6	12	internal check: well-formedness of the contract of `int (struct item)`
+207	not.wellformed	internal	disp.c	6	12	internal check: well-formedness of the contract of `int (struct item)`
+207	postcondition.violated	internal	disp.c	6	12	internal check: Silicon's own check of the postcondition of `int (struct item)`
+212	not.wellformed	internal	disp.c	6	12	internal check: well-formedness of the contract of `int (struct item)`
+213	not.wellformed	internal	disp.c	6	12	internal check: well-formedness of the contract of `int (struct item)`
+214	not.wellformed	internal	disp.c	6	12	internal check: well-formedness of the contract of `int (struct item)`
+215	not.wellformed	internal	disp.c	6	12	internal check: well-formedness of the contract of `int (struct item)`
+215	postcondition.violated	internal	disp.c	6	12	internal check: Silicon's own check of the postcondition of `int (struct item)`
+225	call.precondition	internal	disp.c	6	12	internal check: Silicon's own check of the allocation of `arg0`
+227	assert.failed	internal	disp.c	6	12	internal check: the entry copy of `arg0` is writable
+231	assert.failed	internal	disp.c	6	12	internal check: the entry copy of `arg0` is writable
+236	assert.failed	function-type	disp.c	9	15	`first` does not satisfy `int (struct item)`: [permission] reads `arg0.id` without owning it: the object it points to may have ended	disp.c:4:`first` is declared here
+237	assert.failed	function-type	disp.c	9	15	`first` does not satisfy `int (struct item)`: [uninitialized] `arg0.id` may be read here before it is given a value	disp.c:4:`first` is declared here
+238	assert.failed	function-type	disp.c	9	15	`first` does not satisfy `int (struct item)`: [permission] reads `arg0.count` without owning it: the object it points to may have ended	disp.c:4:`first` is declared here
+239	assert.failed	function-type	disp.c	9	15	`first` does not satisfy `int (struct item)`: [uninitialized] `arg0.count` may be read here before it is given a value	disp.c:4:`first` is declared here
+240	call.precondition	internal	disp.c	9	15	internal check: Silicon's own check of the precondition of `first`
+242	assert.failed	function-type	disp.c	9	15	`first` does not satisfy `int (struct item)`: [lifetime] the address of `arg0.id` may still be in use when its lifetime ends	disp.c:4:`first` is declared here
+243	assert.failed	function-type	disp.c	9	15	`first` does not satisfy `int (struct item)`: [lifetime] the address of `arg0.count` may still be in use when its lifetime ends	disp.c:4:`first` is declared here
+244	assert.failed	function-type	disp.c	9	15	`first` does not satisfy `int (struct item)`: [lifetime] the address of `arg0` may still be in use when its lifetime ends	disp.c:4:`first` is declared here
+249	assert.failed	function-type	disp.c	10	15	`second` does not satisfy `int (struct item)`: [permission] reads `arg0.id` without owning it: the object it points to may have ended	disp.c:5:`second` is declared here
+250	assert.failed	function-type	disp.c	10	15	`second` does not satisfy `int (struct item)`: [uninitialized] `arg0.id` may be read here before it is given a value	disp.c:5:`second` is declared here
+251	assert.failed	function-type	disp.c	10	15	`second` does not satisfy `int (struct item)`: [permission] reads `arg0.count` without owning it: the object it points to may have ended	disp.c:5:`second` is declared here
+252	assert.failed	function-type	disp.c	10	15	`second` does not satisfy `int (struct item)`: [uninitialized] `arg0.count` may be read here before it is given a value	disp.c:5:`second` is declared here
+253	call.precondition	internal	disp.c	10	15	internal check: Silicon's own check of the precondition of `second`
+255	assert.failed	function-type	disp.c	10	15	`second` does not satisfy `int (struct item)`: [lifetime] the address of `arg0.id` may still be in use when its lifetime ends	disp.c:5:`second` is declared here
+256	assert.failed	function-type	disp.c	10	15	`second` does not satisfy `int (struct item)`: [lifetime] the address of `arg0.count` may still be in use when its lifetime ends	disp.c:5:`second` is declared here
+257	assert.failed	function-type	disp.c	10	15	`second` does not satisfy `int (struct item)`: [lifetime] the address of `arg0` may still be in use when its lifetime ends	disp.c:5:`second` is declared here
+261	assert.failed	internal	disp.c	6	12	reads `arg0.id` without owning it: the object it points to may have ended
+262	assert.failed	internal	disp.c	6	12	`arg0.id` may be read here before it is given a value
+263	assert.failed	internal	disp.c	6	12	reads `arg0.count` without owning it: the object it points to may have ended
+264	assert.failed	internal	disp.c	6	12	`arg0.count` may be read here before it is given a value
+265	call.precondition	internal	disp.c	6	12	internal check: Silicon's own check of the precondition of `int (struct item)`
+267	assert.failed	internal	disp.c	6	12	the address of `arg0.id` may still be in use when its lifetime ends
+268	assert.failed	internal	disp.c	6	12	the address of `arg0.count` may still be in use when its lifetime ends
+269	assert.failed	internal	disp.c	6	12	the address of `arg0` may still be in use when its lifetime ends
+272	assert.failed	internal	disp.c	6	12	control may reach the end of `int (struct item)` without returning a value

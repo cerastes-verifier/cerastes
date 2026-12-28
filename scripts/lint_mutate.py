@@ -368,6 +368,26 @@ two binders, over a leaf of an element, or over a `bool`, enumeration or pointer
   ro-gp-range-row            the range row of such a lend dropped, at one element, or over another block
   ro-gp-designation          `gp == K` in a clause with another block's address or `K`'s next cell
   ro-gp-address-stored       a pointer field's store of a mutable array's address turned into one of a `const` array's (record 0078 item 13, Audit PL SF5)
+  ro-gp-address-spelled      the same store with the `const` array's address as a second element step, under `member`, through `block_of` or a conditional, or through a temporary that holds it (Audit L1 S1)
+  ro-gp-guard                the guard of a lend through such a pointer replaced by `(false)` or its negation in the holding rows, the amounts, the call's argument alone, the range row or the `if` of its rows (Audit L1 S2)
+  ro-gp-other-call           the place, the range count or the guard of one call's rows of such a lend put into the rows of the next call of the method (Audit L2 B1)
+  ro-gp-between-calls        between two calls of one expression, the second call's amount temporary assigned again without its held-group terms (Audit L3 SF-A)
+  ro-guard-rows-hidden       the rows a holder asserts of a `const` block moved into the `if (G) { .. }` of the guarded rows of a range place behind them, so that they are checked under `G` only
+  ro-guard-cover             the guard of a pointer's cover beside a framed read replaced by a read of the block's cell
+  ro-guard-cover-atom        that guard replaced by `(true)`, `(false)`, its negation or the guard of another atom of the method, in a clause, a row or a definition check (Audit L2 SF1)
+  wf-own-tie                 a definition check's tie of a formal's own scalar ghost at the next slot, or to another number's ghost (record 0082 item 5 (b))
+  cm-word-dropped            the `cerastes:const-leaves` word of one method head (record 0078 item 10; all contracts, as every `cm-` class below)
+  cm-word-leaf               one leaf of a type's `const-leaves` word taken out of every head (the word with it, when it was the last)
+  cm-word-renamed            the path of one leaf of a type's `const-leaves` word renamed to the next member index on every head
+  cm-freeze-pair             a method's freeze of a local with `const` members AND the share of its exits and rows turned to `write`: the pair Silicon does not see
+  cm-freeze-leaf             one scalar leaf's freeze dropped with its share of the exits and their rows (the other leaves stay frozen)
+  cm-object-leaf             of a `const` object's whole freeze, the freeze of a leaf that no word names dropped with its share: the object is left as a members-only one (Audit ML B1)
+  cm-block-half              in a list that holds a block's liveness cell in full (`free`, `owns_block`), a `const` leaf of the block given `write / 2` (Audit ML S1)
+  cm-global-write            a `const` leaf of `program_start` at `write` (Silicon does not see it: the silent site)
+  cm-global-half             a leaf of `program_start` that stands at `write` given `write / 2`
+  cm-atom-write              a `requires` atom's `const` leaf at `write` where the `ensures` still states the half
+  cm-atom-half               a contract atom's leaf that is not `const` given `write / 2`
+  cm-row-ge                  a caller's or a return row of a leaf that is not `const` asking `>= (write / 2)` for `== write`
   ro-arr-lend-term           the bound of a term a lend or a snapshot subtracts for a held element
   ro-arr-body-member         a body naming a cell of an element by another member index
 (A clause that reads `L.v_T` is a user's `*&K` as much as the lowering's.  `ro-clause-value-added` covers a scalar block and a structure's leaf in a holder's `requires` only, where the lint refuses a value
@@ -541,7 +561,9 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "ro-arr-share", "ro-arr-row-dropped", "ro-arr-row-doubled", "ro-arr-value-type", "ro-arr-length-changed", "ro-arr-lens-dropped", "ro-arr-lens-doubled", "ro-arr-length-widened", "ro-arr-witness-lost",
            "ro-arr-frame-changed", "ro-arr-unframed", "ro-arr-ghost-value", "ro-arr-tie-changed", "ro-arr-tie-index", "ro-arr-lend-term", "ro-arr-body-member", "ro-arr-copy-flags", "ro-arr-keep-condition", "ro-arr-hvq-tie",
            "ro-arr-ghost-exchange",
-           "ro-gp-value-row", "ro-gp-term-dropped", "ro-gp-range-row", "ro-gp-designation", "ro-gp-address-stored",
+           "ro-gp-value-row", "ro-gp-term-dropped", "ro-gp-range-row", "ro-gp-designation", "ro-gp-address-stored", "ro-gp-address-spelled", "ro-gp-guard", "ro-gp-other-call", "ro-gp-between-calls",
+           "ro-guard-rows-hidden", "ro-guard-cover", "ro-guard-cover-atom", "wf-own-tie",
+           "cm-word-dropped", "cm-word-leaf", "cm-word-renamed", "cm-freeze-pair", "cm-freeze-leaf", "cm-object-leaf", "cm-block-half", "cm-global-write", "cm-global-half", "cm-atom-write", "cm-atom-half", "cm-row-ge",
            "freeze-dropped", "freeze-doubled", "freeze-quarter", "freeze-whole", "freeze-none", "freeze-field-dropped", "freeze-exit-whole",
            "freeze-exit-liveness-half", "freeze-exit-half-early", "freeze-loop-row-amount",
            "freeze-edge-dropped", "freeze-edge-late", "freeze-exact-row-dropped",
@@ -650,6 +672,8 @@ RO_LV_CLASSES = frozenset(CLASSES[CLASSES.index("ro-lv-row-dropped"):CLASSES.ind
 RO_ST_CLASSES = frozenset(CLASSES[CLASSES.index("ro-st-share-whole"):CLASSES.index("ro-arr-share")])
 RO_GP_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-gp-"))
 RO_ARR_CLASSES = frozenset(CLASSES[CLASSES.index("ro-arr-share"):CLASSES.index("ro-gp-value-row")])
+RO_GUARD_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-guard-"))
+CM_CLASSES = frozenset(c for c in CLASSES if c.startswith("cm-"))
 FREEZE_CLASSES = frozenset(CLASSES[CLASSES.index("freeze-dropped"):CLASSES.index("ch-zero-dropped")])
 # those of a frozen array of rows or of structures: they generate only where such an array is frozen
 FREEZE_SARR_CLASSES = frozenset(c for c in FREEZE_CLASSES if c.startswith(("freeze-sarr-", "freeze-cells-")))
@@ -6620,9 +6644,9 @@ def gp_term_spans(text: str) -> list[tuple[int, int]]:
     return out
 
 
-def ro_gp_stored_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
+def ro_gp_stored_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
     """`ro-gp-address-stored`: a store `X.v_ptr_T := loc(block_of(ga_M), offset_of(ga_M) + 0)` (`M` not tagged) in a method that sets up the address local `ga_K` of a tagged block `K` stores `K`'s address instead, in
-    code's own spellings (Audit PL SF5)."""
+    code's own spellings (Audit PL SF5); `ro-gp-address-spelled`: in the other spellings that reach the same address (Audit L1 S1)."""
     tagged = {m.group("g") for text in lines if (m := RO_TAG.match(text))}
     store = re.compile(r"^(?P<i>\s*[\w$']+\.v_ptr_[\w$']+ := )loc\(block_of\((?P<a>ga_[\w$']+)\), offset_of\((?P=a)\) \+ 0\)$")
     heads = sorted(m.line for m in meths)
@@ -6639,8 +6663,128 @@ def ro_gp_stored_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
                 continue
             for k in ks[:1]:
                 a = f"ga_{k[3:]}"
-                for what, value in (("its first element's", f"loc(block_of({a}), offset_of({a}) + 0)"), ("its second element's", f"loc(block_of({a}), offset_of({a}) + 1)"), ("the address local's", a)):
-                    out.append(Mutant("ro-gp-address-stored", n, f"{meth.name}: the pointer stored at {n} is `{k}`'s, {what}", {n: m.group("i") + value}))
+                if "ro-gp-address-stored" in classes:
+                    for what, value in (("its first element's", f"loc(block_of({a}), offset_of({a}) + 0)"), ("its second element's", f"loc(block_of({a}), offset_of({a}) + 1)"), ("the address local's", a)):
+                        out.append(Mutant("ro-gp-address-stored", n, f"{meth.name}: the pointer stored at {n} is `{k}`'s, {what}", {n: m.group("i") + value}))
+                if "ro-gp-address-spelled" in classes:
+                    step = f"loc(block_of({a}), offset_of({a}) + 1)"
+                    for what, value in (("a second element step", f"loc(block_of({step}), offset_of({step}) + 1)"), ("an element under `member`", f"loc(member({a}, 0), 0)"),
+                                        ("under `block_of` of the block's own term", f"loc(block_of(loc({k}(), 0)), 0)"), ("an arm of a conditional", f"loc(block_of((true ? {a} : {m.group('a')})), 0)")):
+                        out.append(Mutant("ro-gp-address-spelled", n, f"{meth.name}: the pointer stored at {n} is `{k}`'s, {what}", {n: m.group("i") + value}))
+                    indent = m.group("i")[:len(m.group("i")) - len(m.group("i").lstrip())]
+                    for what, value in (("a temporary that holds it", "t__990"), ("a step from a temporary that holds it", "loc(block_of(t__990), offset_of(t__990) + 1)")):
+                        out.append(Mutant("ro-gp-address-spelled", n, f"{meth.name}: the pointer stored at {n} is `{k}`'s, {what}", {n: m.group("i") + value},
+                                          inserts=[(n - 1, f"{indent}t__990 := loc(block_of({a}), offset_of({a}) + 0)", 0)]))
+    return out
+
+
+def ro_gp_guard_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
+    """`ro-gp-guard` (Audit L1 S2): a lend through a `gp` behind a guard `G` (the antecedent of a `G ==> (perm(..) > none)` row of a method with a body, and the condition of a `(G ? .. : write)` amount) with `(false)`,
+    or `!G`, in the place of `G`: in the holding rows, in the amounts, in the call's argument alone, in the range row, or as the condition of the `if` of the range's rows."""
+    reads = tuple(f"loc({m.group('g')}(), 0).v_ptr_" for text in lines if (m := GP_VALUE_ROW.match(text)))
+    if not reads:
+        return []
+    out: list[Mutant] = []
+    heads = sorted((m.line, m) for m in meths)
+    for idx, (ln, meth) in enumerate(heads):
+        end = heads[idx + 1][0] if idx + 1 < len(heads) else len(lines) + 1
+        if not meth.has_body:
+            continue
+        body = range(ln, end)
+        if not any(r in lines[n - 1] for n in body for r in reads):
+            continue
+        guards = list(dict.fromkeys(m.group("g") for n in body if (m := re.match(r"^\s*assert (?P<g>\(.*?\)) ==> \(perm\(.*\) > none\)$", lines[n - 1]))))
+        for g in guards:
+            holding = [n for n in body if lines[n - 1].lstrip().startswith(f"assert {g} ==> (perm(") and " >= " in lines[n - 1]]
+            amounts = [n for n in body if f"({g} ? " in lines[n - 1] and ": write)" in lines[n - 1]]
+            if not amounts:
+                continue
+            calls = [n for n in amounts if re.match(r"^\s*(?:[\w$']+ := )?f_[\w$']+\(", lines[n - 1])]
+            ranged = [n for n in body if lines[n - 1].lstrip().startswith(f"assert {g} ==> ((") and " <= 0) || " in lines[n - 1]]
+            opened = [n for n in body if lines[n - 1].strip() == f"if {g} {{"]
+            for g2, word in (("(false)", "false"), (f"(!{g})", "its negation")):
+                def put(rows: "list[int]", old: str, new: str) -> "dict[int, str]":
+                    return {n: lines[n - 1].replace(old, new) for n in rows}
+
+                for what, edits in (("the holding rows", put(holding, f"assert {g} ==>", f"assert {g2} ==>")),
+                                    ("the amounts", put(amounts, f"({g} ? ", f"({g2} ? ")),
+                                    ("the call's argument alone", put(calls[:1], f"({g} ? ", f"({g2} ? ")),
+                                    ("the range row", put(ranged, f"assert {g} ==>", f"assert {g2} ==>")),
+                                    ("the `if` of the range's rows", put(opened, f"if {g} {{", f"if {g2} {{"))):
+                    if edits:
+                        first = min(edits)
+                        out.append(Mutant("ro-gp-guard", first, f"{meth.name}: the guard of the lend through a `gp` is {word} in {what}", edits))
+    return out
+
+
+def ro_gp_other_call_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
+    """`ro-gp-other-call` (Audit L2 B1): in a method whose calls of holders each take one liveness row of a `const` block, the k-th row and the k-th call, what belongs to the rows of a call stands in the rows of the next:
+    its place (the temporary formed from the `gp`) in the next call's amounts and argument, its range count in the next call's quantified rows, its guard in the next call's argument, holding rows or both."""
+    if not any(GP_VALUE_ROW.match(text) for text in lines):
+        return []
+    tagged = {m.group("g") for text in lines if (m := RO_TAG.match(text))}
+    live = re.compile(r"^\s*assert perm\(lvloc\((?P<g>GB_[\w$']+)\(\)\)\.lv\) >= \(write / 2\)$")
+    heads = sorted((m.line, m) for m in meths)
+    out: list[Mutant] = []
+    for idx, (ln, meth) in enumerate(heads):
+        end = heads[idx + 1][0] if idx + 1 < len(heads) else len(lines) + 1
+        if not meth.has_body:
+            continue
+        rows = [n for n in range(ln, end) if (m := live.match(lines[n - 1])) and m.group("g") in tagged]
+        calls = [n for n in range(ln, end) if re.match(r"^\s*(?:[\w$']+ := )?f_[\w$']+\(", lines[n - 1])]
+        if len(rows) < 2 or len(rows) != len(calls):
+            continue
+
+        def section(k: int) -> "list[int]":
+            stop = min([n for n in rows[k + 1:k + 2]] + [c for c in calls if c > rows[k]])
+            return [*range(rows[k], stop), calls[k]]
+
+        def first(k: int, pattern: str) -> "str | None":
+            return next((m.group(1) for n in section(k) if (m := re.search(pattern, lines[n - 1]))), None)
+
+        for k in range(1, len(rows)):
+            sec = section(k)
+
+            def mutant(what: str, edits: "dict[int, str]") -> None:
+                edits = {n: t for n, t in edits.items() if t != lines[n - 1]}
+                if edits:
+                    out.append(Mutant("ro-gp-other-call", min(edits), f"{meth.name}: {what} of call {k} stands in the rows of call {k + 1}", edits))
+
+            place = r"perm\(lvloc\(block_of\((t__[0-9]+)\)\)\.lv\) > none"
+            a, b = first(k - 1, place), first(k, place)
+            if a and b and a != b:
+                mutant("the place", {n: re.sub(rf"(?<![\w$']){b}(?![\w$'])", a, lines[n - 1]) for n in sec if "write" in lines[n - 1] and lines[n - 1].lstrip().startswith(("t__", "assert none <", "assert ((", "assert ("))})
+            count = r"\(k < \(offset_of\(t__[0-9]+\) \+ (t__[0-9]+)\)\)\) ==> acc\("
+            a, b = first(k - 1, count), first(k, count)
+            if a and b and a != b:
+                mutant("the count", {n: lines[n - 1].replace(f" + {b}))) ==> acc(", f" + {a}))) ==> acc(") for n in sec if ") ==> acc(" in lines[n - 1]})
+            guard = r"^\s*assert (\(.*?\)) ==> \(perm\(.*\) > none\)$"
+            a, b = first(k - 1, guard), first(k, guard)
+            if a and b and a != b:
+                mutant("the guard, in the argument,", {calls[k]: lines[calls[k] - 1].replace(f"({b} ? ", f"({a} ? ")})
+                mutant("the guard, in the holding rows,", {n: lines[n - 1].replace(f"assert {b} ==>", f"assert {a} ==>") for n in sec if " >= " in lines[n - 1]})
+                # (in the `> none` rows too it would be one wrong guard in all the call's rows, which only the callee's `requires` could tell)
+                mutant("the guard, everywhere but in the `> none` rows,", {n: lines[n - 1].replace(b, a) for n in sec if not lines[n - 1].endswith(" > none)")})
+    return out
+
+
+def ro_gp_between_calls_mutants(lines: list[str]) -> list[Mutant]:
+    """`ro-gp-between-calls` (Audit L3 SF-A): between two calls on adjacent lines (the calls of one expression), an amount temporary of the second call assigned again, to half of its block's liveness amount without the
+    held groups' terms."""
+    if not any(GP_VALUE_ROW.match(text) for text in lines):
+        return []
+    call = re.compile(r"^\s*(?:[\w$']+ := )?f_[\w$']+\((?P<args>.*)\)$")
+    out: list[Mutant] = []
+    for n in range(2, len(lines) + 1):
+        a, b = call.match(lines[n - 2]), call.match(lines[n - 1])
+        if a is None or b is None:
+            continue
+        for temp in re.findall(r"(?<![\w$'.])t__[0-9]+(?![\w$'])", b.group("args")):
+            defs = [lines[k - 1] for k in range(n - 1, 0, -1) if lines[k - 1].lstrip().startswith(f"{temp} := ")]
+            if defs and (m := re.search(r"perm\(lvloc\(block_of\((?P<x>[\w$']+)\)\)\.lv\)", defs[0])) is not None:
+                indent = lines[n - 2][:len(lines[n - 2]) - len(lines[n - 2].lstrip())]
+                out.append(Mutant("ro-gp-between-calls", n - 1, f"`{temp}` assigned again between the calls of one expression",
+                                  inserts=[(n - 1, f"{indent}{temp} := perm(lvloc(block_of({m.group('x')})).lv) / 2", 0)]))
     return out
 
 
@@ -6649,10 +6793,16 @@ def ro_gp_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
     `gp` without its held-group terms, the range row dropped, weakened or short of a block, a designation that names another object (contracts)."""
     tagged = [m.group("g") for text in lines if (m := RO_TAG.match(text))]
     values = [(n, m) for n, text in enumerate(lines, start=1) if (m := GP_VALUE_ROW.match(text)) is not None and m.group("k") in tagged and m.group("g") not in tagged]
-    stored = ro_gp_stored_mutants(lines, meths) if scope == "contracts" and "ro-gp-address-stored" in classes else []
+    stored = ro_gp_stored_mutants(lines, meths, classes) if scope == "contracts" and classes & {"ro-gp-address-stored", "ro-gp-address-spelled"} else []
     if not values:
         return stored
     out: list[Mutant] = stored
+    if scope == "contracts" and "ro-gp-guard" in classes:
+        out += ro_gp_guard_mutants(lines, meths)
+    if scope == "contracts" and "ro-gp-other-call" in classes:
+        out += ro_gp_other_call_mutants(lines, meths)
+    if scope == "contracts" and "ro-gp-between-calls" in classes:
+        out += ro_gp_between_calls_mutants(lines)
     if scope == "trusted" and "ro-gp-value-row" in classes:
         for n, m in values:
             old = f"== loc({m.group('k')}(), 0)"
@@ -6712,6 +6862,247 @@ def ro_gp_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
     return out
 
 
+def ro_guard_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """Record 0078 item 13 (S15 session 5), the texts beside a guarded range place (contracts): a holder's run of rows of its `const` blocks moved into the `if` of assert rows behind it (`ro-guard-rows-hidden`); in a
+    clause or a row of a method with a body that is no definition check, the guard of a pointer's cover beside a framed read replaced by a read of the block's cell (`ro-guard-cover`)."""
+    tagged = {m.group("g") for text in lines if (m := RO_TAG.match(text))}
+    if not tagged:
+        return []
+    heads = sorted((m.line, m) for m in meths)
+    owner: dict[int, Method] = {}
+    for idx, (ln, meth) in enumerate(heads):
+        for n in range(ln, (heads[idx + 1][0] if idx + 1 < len(heads) else len(lines) + 1)):
+            owner[n] = meth
+    out: list[Mutant] = []
+    if "ro-guard-rows-hidden" in classes:
+        for run in ro_runs(lines, owner):
+            rows = [n for n, _g, _k in run]
+            # the block behind the rows: at a `return` behind `assert` rows, before a call also behind the statements that compute the lend
+            n = rows[-1] + 1
+            while n <= len(lines) and owner.get(n) is owner.get(rows[0]) and not (stops := lines[n - 1].strip()).startswith(("if (", "goto ", "label ", "}", "{", "while ")) and " := f_" not in stops:
+                n += 1
+            if n > len(lines) or not (lines[n - 1].lstrip().startswith("if (") and lines[n - 1].endswith(") {")) or rows[0] not in owner:
+                continue
+            out.append(Mutant("ro-guard-rows-hidden", rows[0], f"{owner[rows[0]].name}: the rows of the `const` blocks at {rows[0]} stand under the guard of the block at {n}",
+                              drops=set(rows), inserts=[(n, "  " + lines[r - 1], r) for r in rows], carry=True))
+    if "ro-guard-cover" in classes:
+        guard = re.compile(r"\(!\(\(\([\w$']+ == null\) \? 1 : 0\) != 0\)\)(?= && \(\(\(block_of\(loc\((?P<k>GB_[\w$']+)\(\), )")
+        for n, text in enumerate(lines, start=1):
+            meth = owner.get(n)
+            if meth is None or meth.name == "program_start" or not meth.has_body or meth.name.endswith("__wf"):
+                continue
+            if not text.strip().startswith(("requires ", "ensures ", "invariant ", "assert ")):
+                continue
+            m = guard.search(text)
+            if m is None or m.group("k") not in tagged or (f := re.search(rf"loc\({re.escape(m.group('k'))}\(\), [0-9]+\)\.(v_[a-z]+)", text)) is None:
+                continue
+            out.append(Mutant("ro-guard-cover", n, f"{meth.name}: the guard of the cover at {n} reads a cell of `{m.group('k')}`",
+                              {n: text[:m.start()] + f"(loc({m.group('k')}(), 0).{f.group(1)} == 1)" + text[m.end():]}))
+    if "ro-guard-cover-atom" in classes:
+        atom = r"\(!\(\(\([\w$']+ == null\) \? 1 : 0\) != 0\)\)"
+        covered = re.compile(rf"(?P<g>{atom})(?= && \(\(\(block_of\(loc\(GB_[\w$']+\(\), )|(?P<g2>{atom})(?= && \([\w$']+ == loc\(GB_)")
+        for n, text in enumerate(lines, start=1):
+            meth = owner.get(n)
+            if meth is None or meth.name == "program_start" or not meth.has_body or not text.strip().startswith(("requires ", "ensures ", "invariant ", "assert ")):
+                continue
+            m = covered.search(text)
+            if m is None:
+                continue
+            g = m.group("g") or m.group("g2")
+            body = [x for x in range(meth.line, n + 1)] if not meth.name.endswith("__wf") else list(range(1, len(lines) + 1))
+            others = [h for x in body for h in re.findall(rf"(?:requires|ensures) ({atom}) ==> ", lines[x - 1]) if h != g]
+            for what, new in (("`(true)`", "(true)"), ("`(false)`", "(false)"), ("its negation", f"(!{g})"), *([("another atom's guard", others[0])] if others else [])):
+                out.append(Mutant("ro-guard-cover-atom", n, f"{meth.name}: the guard of the cover at {n} is {what}", {n: text[:m.start()] + new + text[m.end():]}))
+    return out
+
+
+CM_WORDS = re.compile(r"(?P<head>// cerastes:const-leaves)(?P<words>(?: struct_[0-9]+_[\w$']+=[\w$':,]+)+)(?P<rest>.*)$")
+CM_HALF_ACC = re.compile(r"(?P<acc>acc\((?P<r>[^;]*?)\.(?P<f>[vd]_[\w$']+), )write / 2\)")
+
+
+def cm_words(line: str) -> list[tuple[str, list[str]]]:
+    """[(type, [path:suffix])] of the `cerastes:const-leaves` words of a head line."""
+    m = CM_WORDS.search(line)
+    return [] if m is None else [(w.split("=")[0], w.split("=")[1].split(",")) for w in m.group("words").split()]
+
+
+def cm_rewrite(line: str, types: dict[str, list[str]]) -> str:
+    """The head line with the words of `types` replaced (a type with no entry left loses its word; no word left loses the token)."""
+    m = CM_WORDS.search(line)
+    assert m is not None
+    words = [f"{t}={','.join(types.get(t, entries))}" for t, entries in cm_words(line) if types.get(t, entries)]
+    head = line[:m.start()]
+    if not words:
+        rest = m.group("rest").strip()
+        return head + "// " + rest if rest else head.rstrip()
+    return head + m.group("head") + " " + " ".join(words) + m.group("rest")
+
+
+def cm_accs(line: str):
+    """Every `acc(R.v_T[, a])` of a line: (start, end, R, field, amount) with `[start, end)` the `, a` (empty span at the `)` when there is none)."""
+    for m in re.finditer(r"(?<![\w$'.])acc\(", line):
+        depth, i = 1, m.end()
+        while i < len(line) and depth:
+            depth += {"(": 1, ")": -1}.get(line[i], 0)
+            i += 1
+        body = line[m.end():i - 1]
+        depth, cut = 0, -1
+        for k, c in enumerate(body):
+            depth += {"(": 1, ")": -1}.get(c, 0)
+            if c == "," and depth == 0:
+                cut = k
+        target, amount = (body, None) if cut < 0 else (body[:cut], body[cut + 1:].strip())
+        fm = re.search(r"\.(?P<f>[vd]_[\w$']+)$", target)
+        if fm is None:
+            continue
+        start = m.end() + len(target)
+        yield start, i - 1, target[:fm.start()], fm.group("f"), amount
+
+
+def cm_judged(recv: str, tagged: set[str]) -> bool:
+    return "LIT_" not in recv and "p_argv__" not in recv and not any(g + "(" in recv for g in tagged)
+
+
+def cm_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The `cm-` classes (record 0078 item 10): the words, the freeze of a local with `const` members, `program_start`, the atoms and the rows."""
+    out: list[Mutant] = []
+    heads = {n: cm_words(text) for n, text in enumerate(lines, start=1) if text.startswith("method ") and cm_words(text)}
+    if not heads:
+        return out
+    tagged = {m.group("g") for text in lines if (m := RO_TAG.match(text))}
+    types = {t: entries for words in heads.values() for t, entries in words}
+    if "cm-word-dropped" in classes:
+        for n, words in heads.items():
+            out.append(Mutant("cm-word-dropped", n, f"the const-leaves word of the head at {n} dropped", {n: cm_rewrite(lines[n - 1], {t: [] for t, _e in words})}))
+    for t, entries in types.items():
+        mine = [n for n, words in heads.items() if any(x == t for x, _e in words)]
+        for k, entry in enumerate(entries):
+            path, suffix = entry.split(":")
+            if "cm-word-leaf" in classes:
+                rest = [e for e in entries if e != entry]
+                out.append(Mutant("cm-word-leaf", mine[0], f"leaf {entry} of {t} taken out of every word", {n: cm_rewrite(lines[n - 1], {t: rest}) for n in mine}))
+            if "cm-word-renamed" in classes:
+                steps = path.split("_")
+                steps[-1] = str(int(steps[-1]) + 1)
+                other = "_".join(steps) + ":" + suffix
+                if other not in entries:
+                    new = [other if e == entry else e for e in entries]
+                    out.append(Mutant("cm-word-renamed", mine[0], f"leaf {entry} of {t} renamed to {other}", {n: cm_rewrite(lines[n - 1], {t: new}) for n in mine}))
+
+    bodies = [(m.line, next((o.line for o in meths if o.line > m.line), len(lines) + 1), m) for m in meths]
+    for first, end, meth in bodies:
+        span = range(first, end)
+        if meth.name.startswith("fz_"):
+            continue
+        # the locals of a type with a word: the only ones these classes' freezes are about
+        worded = {m.group("x"): m.group("t") for n in span if (m := re.match(r"\s*(?P<x>v_[\w$']+) := alloc_(?P<t>struct_[0-9]+_[\w$']+)\(\)$", lines[n - 1])) and m.group("t") in types}
+        mine = lambda text: any(re.search(rf"(?<![\w$']){re.escape(x)}(?![\w$'])", text) for x in worded)
+        freezes = [n for n in span if lines[n - 1].strip().startswith("exhale acc(") and "write / 2" in lines[n - 1] and "lvloc(" not in lines[n - 1] and mine(lines[n - 1])]
+        calls = [n for n in span if re.match(r"\s*fz_(?:arr|sarr)_", lines[n - 1]) and worded]
+
+        def whole(n: int, recv: str | None = None) -> str:
+            text = lines[n - 1]
+            if recv is None:
+                return re.sub(r"(!=|==) \(write / 2\)", r"\1 write", text).replace(", write / 2)", ")")
+            for f in ("v_", "d_"):
+                text = re.sub(rf"(perm\({re.escape(recv)}\.{f}[\w$']+\) (?:!=|==)) \(write / 2\)", r"\1 write", text)
+                text = re.sub(rf"(acc\({re.escape(recv)}\.{f}[\w$']+), write / 2\)", r"\1)", text)
+            return text
+
+        if (freezes or calls) and "cm-freeze-pair" in classes and not meth.name.startswith("program_start"):
+            drops = set(freezes) | set(calls)
+            edits = {n: new for n in span if n not in drops and (new := whole(n)) != lines[n - 1] and not lines[n - 1].strip().startswith(("requires ", "ensures "))}
+            out.append(Mutant("cm-freeze-pair", min(drops), f"{meth.name}: the freeze and the half of every exit dropped", edits, drops=drops))
+        if "cm-freeze-leaf" in classes:
+            for n in freezes:
+                m = re.match(r"\s*exhale acc\((?P<r>.+?)\.v_[\w$']+, write / 2\) && acc\(", lines[n - 1])
+                if m is None or len(freezes) < 2 and not calls:
+                    continue
+                recv = m.group("r")
+                edits = {k: new for k in span if k != n and not lines[k - 1].strip().startswith(("requires ", "ensures ")) and (new := whole(k, recv)) != lines[k - 1]}
+                out.append(Mutant("cm-freeze-leaf", n, f"{meth.name}: the freeze of the leaf at {n} and its share of the exits dropped", edits, drops={n}))
+        if "cm-object-leaf" in classes:
+            for n in freezes:
+                m = re.match(r"\s*exhale acc\((?P<r>loc\(member\((?P<x>v_[\w$']+), (?P<k>[0-9]+)\), 0\))\.v_[\w$']+, write / 2\) && acc\(", lines[n - 1])
+                if m is None or m.group("x") not in worded or any(e.split(":")[0].split("_")[0] == m.group("k") for e in types[worded[m.group("x")]]):
+                    continue
+                recv = m.group("r")
+                edits = {k: new for k in span if k != n and not lines[k - 1].strip().startswith(("requires ", "ensures ")) and (new := whole(k, recv)) != lines[k - 1]}
+                out.append(Mutant("cm-object-leaf", n, f"{meth.name}: of a `const` object the freeze of `{recv}` and its share of the exits dropped", edits, drops={n}))
+        if meth.name == "program_start":
+            done: set[str] = set()
+            for n in span:
+                for start, stop, recv, field, amount in cm_accs(lines[n - 1]):
+                    if not cm_judged(recv, tagged) or "GB_" not in recv or (recv, field) in done:
+                        continue
+                    done.add((recv, field))
+                    if amount == "write / 2" and "cm-global-write" in classes:
+                        out.append(Mutant("cm-global-write", n, f"program_start at {n}: {recv}.{field} at `write`", {n: lines[n - 1][:start] + lines[n - 1][stop:]}))
+                    elif amount is None and "cm-global-half" in classes:
+                        out.append(Mutant("cm-global-half", n, f"program_start at {n}: {recv}.{field} at the half", {n: lines[n - 1][:start] + ", write / 2" + lines[n - 1][stop:]}))
+            continue
+        # the atoms: the `requires` and `ensures` of a method
+        contract = [n for n in span if lines[n - 1].strip().startswith(("requires ", "ensures "))]
+        stated: dict[str, list[tuple[int, int, int, str, str, str | None]]] = {"requires": [], "ensures": []}
+        for n in contract:
+            for start, stop, recv, field, amount in cm_accs(lines[n - 1]):
+                if cm_judged(recv, tagged):
+                    stated[lines[n - 1].split()[0]].append((n, start, stop, recv, field, amount))
+        if "cm-block-half" in classes:
+            witness = dict(re.findall(r"(?<![\w$'])([\w$']+)=(struct_[0-9]+_[\w$']+)(?![\w$',:])", lines[meth.line - 1]))
+            done: set[tuple[str, str]] = set()
+            for n, start, stop, recv, field, amount in [r for rows in stated.values() for r in rows]:
+                m = re.match(r"loc\(member\((?P<x>[\w$']+), (?P<k>[0-9]+)\), 0\)$", recv)
+                if m is None or amount is not None or (m.group("x"), field) in done:
+                    continue
+                kind = lines[n - 1].split()[0]
+                if f"acc(lvloc(block_of({m.group('x')})).lv)" not in "".join(lines[k - 1] for k in contract if lines[k - 1].split()[0] == kind):
+                    continue
+                entries = types.get(witness.get(m.group("x"), ""), [])
+                if not any(e.split(":")[0] == m.group("k") for e in entries):
+                    continue
+                done.add((m.group("x"), field))
+                out.append(Mutant("cm-block-half", n, f"{meth.name}: {recv}.{field} at the half beside the block's full liveness", {n: lines[n - 1][:start] + ", write / 2" + lines[n - 1][stop:]}))
+        halves = {(r, f) for rows in stated.values() for _n, _a, _b, r, f, amount in rows if amount == "write / 2"}
+        if not halves:
+            continue
+        if "cm-atom-write" in classes:
+            for n, start, stop, recv, field, amount in stated["requires"]:
+                if amount == "write / 2" and any(r == recv and f == field and a == "write / 2" for _n, _x, _y, r, f, a in stated["ensures"]):
+                    out.append(Mutant("cm-atom-write", n, f"{meth.name}: {recv}.{field} of the requires at `write`", {n: lines[n - 1][:start] + lines[n - 1][stop:]}))
+        if "cm-atom-half" in classes:
+            for rows in stated.values():
+                for n, start, stop, recv, field, amount in rows:
+                    if amount is None:
+                        out.append(Mutant("cm-atom-half", n, f"{meth.name}: {recv}.{field} at the half", {n: lines[n - 1][:start] + ", write / 2" + lines[n - 1][stop:]}))
+                        break
+    if "cm-row-ge" in classes:
+        for first, end, meth in bodies:
+            span = range(first, end)
+            if not any(">= (write / 2)" in lines[n - 1] for n in span):
+                continue
+            for n in span:
+                text = lines[n - 1]
+                m = re.match(r"^(?P<i>\s*assert perm\(loc\(member\(.*\)\.[vd]_[\w$']+\)) == write$", text)
+                if m is not None:
+                    out.append(Mutant("cm-row-ge", n, f"{meth.name}: the row at {n} asks the half", {n: m.group("i") + " >= (write / 2)"}))
+    return out
+
+
+def wf_own_tie_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
+    """`wf-own-tie` (record 0082 item 5 (b); contracts): in a definition check, the tie `hvq_..(offset_of(p) + 0) == hv_n_st` of the formal's own place at `offset_of(p) + 1`, and to `hv_<n+1>_st`."""
+    tie = re.compile(r"^(?P<a>\s*requires hvq_[\w$']+\(offset_of\([\w$']+\)) \+ 0(?P<b>\) == hv_)(?P<n>[0-9]+)(?P<c>(?:_m[0-9]+)*_(?:pre|post))$")
+    out: list[Mutant] = []
+    for n, text in enumerate(lines, start=1):
+        if (m := tie.match(text)) is None:
+            continue
+        out.append(Mutant("wf-own-tie", n, f"the tie at {n} is at the next slot", {n: f"{m.group('a')} + 1{m.group('b')}{m.group('n')}{m.group('c')}"}))
+        out.append(Mutant("wf-own-tie", n, f"the tie at {n} is to another number's ghost", {n: f"{m.group('a')} + 0{m.group('b')}{int(m.group('n')) + 1}{m.group('c')}"}))
+        head, rest = m.group("a").split("requires ", 1)
+        out.append(Mutant("wf-own-tie", n, f"the tie at {n} is at the next slot, in parentheses", {n: f"{head}requires ({rest} + 1{m.group('b')}{m.group('n')}{m.group('c')})"}))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -6761,6 +7152,12 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += ro_copy_mutants(lines, classes) if scope == "contracts" else []
     if classes & RO_GP_CLASSES:
         out += ro_gp_mutants(lines, meths, classes, scope)
+    if "wf-own-tie" in classes and scope == "contracts":
+        out += wf_own_tie_mutants(lines, meths)
+    if classes & CM_CLASSES and scope == "contracts":
+        out += cm_mutants(lines, meths, classes)
+    if classes & RO_GUARD_CLASSES and scope == "contracts":
+        out += ro_guard_mutants(lines, meths, classes)
     if classes & FREEZE_CLASSES and scope == "contracts":
         out += freeze_mutants(lines, classes, map_text)
     if classes & RO_CAST_CLASSES and scope == "contracts":

@@ -3503,7 +3503,9 @@ class RoGpClassTests(unittest.TestCase):
     """Record 0078 item 11 (b) (S15 Part P): the classes over a pointer global whose initial value is a read-only block's address, on `testdata/part_sp/ro_gp_*.vpr`."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
-    NAMES = ("ro_gp_holder", "ro_gp_only", "ro_gp_designation", "ro_gp_reversed", "ro_gp_scalar", "ro_gp_lend_range", "ro_gp_lend_argument", "ro_gp_lend_own_place", "ro_gp_lend_member", "ro_gp_leaf", "ro_gp_kinds", "ro_gp_lend_two", "ro_gp_guarded", "ro_gp_wf")
+    NAMES = ("ro_gp_holder", "ro_gp_only", "ro_gp_designation", "ro_gp_reversed", "ro_gp_scalar", "ro_gp_lend_range", "ro_gp_lend_argument", "ro_gp_lend_own_place", "ro_gp_lend_member", "ro_gp_leaf", "ro_gp_kinds", "ro_gp_lend_two", "ro_gp_guarded", "ro_gp_wf",
+             "ro_gp_guarded_range", "ro_gp_two_guarded", "ro_gp_two_members", "ro_gp_two_calls", "ro_gp_range_behind_call", "ro_gp_three_calls",
+             "ro_gp_two_statements", "ro_gp_two_guards", "ro_gp_two_ranges", "ro_gp_two_in_expression")
 
     def mutants(self, name, classes, scope):
         import lint_viper as lv
@@ -3520,7 +3522,7 @@ class RoGpClassTests(unittest.TestCase):
         return out
 
     def test_the_classes(self):
-        self.assertEqual(sorted(lm.RO_GP_CLASSES), ["ro-gp-address-stored", "ro-gp-designation", "ro-gp-range-row", "ro-gp-term-dropped", "ro-gp-value-row"])
+        self.assertEqual(sorted(lm.RO_GP_CLASSES), ["ro-gp-address-spelled", "ro-gp-address-stored", "ro-gp-between-calls", "ro-gp-designation", "ro-gp-guard", "ro-gp-other-call", "ro-gp-range-row", "ro-gp-term-dropped", "ro-gp-value-row"])
         self.assertFalse(lm.RO_GP_CLASSES & lm.RO_ARR_CLASSES)
 
     def test_every_class_has_mutants_and_the_lint_refuses_them(self):
@@ -3542,6 +3544,80 @@ class RoGpClassTests(unittest.TestCase):
         self.assertEqual(len(muts), 3, [m.desc for m, _l, _f in muts])
         for m, _line, found in muts:
             self.assertTrue(any("stores the address" in x for x in found), (m.desc, [x[:200] for x in found]))
+
+
+class RoGuardClassTests(unittest.TestCase):
+    """Record 0078 item 13 (S15 session 5): the classes over the texts beside a guarded range place, on `testdata/part_sp/ro_guard_*.vpr`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
+    NAMES = ("ro_guard_rows", "ro_guard_framed", "ro_guard_two")
+
+    mutants = RoGpClassTests.mutants
+
+    def test_the_classes(self):
+        self.assertEqual(sorted(lm.RO_GUARD_CLASSES), ["ro-guard-cover", "ro-guard-cover-atom", "ro-guard-rows-hidden"])
+        self.assertFalse(lm.RO_GUARD_CLASSES & (lm.RO_ARR_CLASSES | lm.RO_GP_CLASSES | lm.FREEZE_CLASSES))
+
+    def test_every_class_has_mutants_and_the_lint_refuses_them(self):
+        seen = {c: 0 for c in lm.RO_GUARD_CLASSES}
+        for name in self.NAMES:
+            for m, _line, found in self.mutants(name, lm.RO_GUARD_CLASSES, "contracts"):
+                seen[m.cls] += 1
+                self.assertTrue(found, (name, m.cls, m.desc))
+                self.assertTrue(any("read-only" in x for x in found), (name, m.cls, m.desc, [x[:200] for x in found]))
+        for c, n in seen.items():
+            self.assertGreater(n, 0, c)
+
+    def test_the_rows_are_hidden_at_the_return_and_at_the_call(self):
+        muts = self.mutants("ro_guard_rows", {"ro-guard-rows-hidden"}, "contracts")
+        self.assertEqual(sorted({m.desc.split(":")[0] for m, _l, _f in muts}), ["f_grd__0", "f_main__1"])
+
+    def test_the_cover_mutant_reads_the_block(self):
+        muts = self.mutants("ro_guard_framed", {"ro-guard-cover"}, "contracts")
+        self.assertGreaterEqual(len(muts), 2)
+        for m, _line, _found in muts:
+            self.assertIn("(loc(GB_K__0(), 0).v_int == 1) && (((block_of(", m.edits[m.line])
+
+
+class WfOwnTieClassTests(unittest.TestCase):
+    """Record 0082 item 5 (b): the class over the tie of a formal's own scalar ghost, on `testdata/part_sp/wf_own_tie.vpr`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
+
+    mutants = RoGpClassTests.mutants
+
+    def test_the_mutants_are_refused(self):
+        muts = self.mutants("wf_own_tie", {"wf-own-tie"}, "contracts")
+        self.assertEqual(len(muts), 3, [m.desc for m, _l, _f in muts])
+        for m, _line, found in muts:
+            self.assertTrue(any("a tie of a scalar ghost that is no element's" in x for x in found), (m.desc, [x[:200] for x in found]))
+
+
+class CmClassTests(unittest.TestCase):
+    """Record 0078 item 10 (S15 session 5, Part M): the classes over the words, the freezes, `program_start`, the atoms and the rows of members that are `const`, on `testdata/part_sp/cm_*.vpr`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
+    NAMES = ("cm_local", "cm_two", "cm_array", "cm_global", "cm_heap", "cm_object")
+
+    mutants = RoGpClassTests.mutants
+
+    def test_the_classes(self):
+        self.assertEqual(sorted(lm.CM_CLASSES), ["cm-atom-half", "cm-atom-write", "cm-block-half", "cm-freeze-leaf", "cm-freeze-pair", "cm-global-half", "cm-global-write", "cm-object-leaf", "cm-row-ge", "cm-word-dropped",
+                                                  "cm-word-leaf", "cm-word-renamed"])
+
+    def test_every_class_has_mutants_and_the_lint_refuses_them(self):
+        seen = set()
+        for name in self.NAMES:
+            with self.subTest(name):
+                muts = self.mutants(name, lm.CM_CLASSES, "contracts")
+                self.assertTrue(muts)
+                for m, _line, found in muts:
+                    seen.add(m.cls)
+                    # a word changed in a file whose only freezes are of `const` objects (frozen whole whatever the word says) states no amount the text relies on: the word has no other witness
+                    if name == "cm_object" and m.cls.startswith("cm-word-"):
+                        continue
+                    self.assertTrue(found, (name, m.cls, m.desc))
+        self.assertEqual(sorted(seen), sorted(lm.CM_CLASSES))
 
 
 if __name__ == "__main__":

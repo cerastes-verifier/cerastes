@@ -1,0 +1,176 @@
+36	not.wellformed	internal	ro_gp_three_calls.c	2	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+36	postcondition.violated	internal	ro_gp_three_calls.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+37	not.wellformed	internal	ro_gp_three_calls.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	ro_gp_three_calls.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	ro_gp_three_calls.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	ro_gp_three_calls.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+39	not.wellformed	internal	ro_gp_three_calls.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	ro_gp_three_calls.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	ro_gp_three_calls.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	ro_gp_three_calls.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+41	not.wellformed	internal	ro_gp_three_calls.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+41	postcondition.violated	internal	ro_gp_three_calls.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	ro_gp_three_calls.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+42	postcondition.violated	internal	ro_gp_three_calls.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	ro_gp_three_calls.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+43	postcondition.violated	internal	ro_gp_three_calls.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+44	not.wellformed	internal	ro_gp_three_calls.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+44	postcondition.violated	internal	ro_gp_three_calls.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+45	not.wellformed	internal	ro_gp_three_calls.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+45	postcondition.violated	internal	ro_gp_three_calls.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+46	not.wellformed	internal	ro_gp_three_calls.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+46	postcondition.violated	internal	ro_gp_three_calls.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+47	not.wellformed	internal	ro_gp_three_calls.c	3	20	internal check: well-formedness of the trusted contract of program_start for `M`
+47	postcondition.violated	internal	ro_gp_three_calls.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for `M`
+48	not.wellformed	internal	ro_gp_three_calls.c	3	23	internal check: well-formedness of the trusted contract of program_start for `M`
+48	postcondition.violated	internal	ro_gp_three_calls.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `M`
+49	not.wellformed	internal	ro_gp_three_calls.c	3	26	internal check: well-formedness of the trusted contract of program_start for `M`
+49	postcondition.violated	internal	ro_gp_three_calls.c	3	26	internal check: Silicon's own check of the trusted contract of program_start for `M`
+50	not.wellformed	internal	ro_gp_three_calls.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+50	postcondition.violated	internal	ro_gp_three_calls.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+51	not.wellformed	internal	ro_gp_three_calls.c	4	19	internal check: well-formedness of the trusted contract of program_start for `gp`
+51	postcondition.violated	internal	ro_gp_three_calls.c	4	19	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+56	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+57	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+58	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+59	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+60	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+61	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+62	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+63	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+64	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+65	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+66	not.wellformed	internal	ro_gp_three_calls.c	6	5	internal check: well-formedness of the contract of `grd`
+67	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+67	postcondition.violated	internal	ro_gp_three_calls.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+68	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+68	postcondition.violated	internal	ro_gp_three_calls.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+69	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+69	postcondition.violated	internal	ro_gp_three_calls.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+70	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+70	postcondition.violated	internal	ro_gp_three_calls.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+71	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+71	postcondition.violated	internal	ro_gp_three_calls.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+72	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+72	postcondition.violated	internal	ro_gp_three_calls.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+73	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+73	postcondition.violated	internal	ro_gp_three_calls.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+74	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd`
+74	postcondition.violated	internal	ro_gp_three_calls.c	5	12	internal check: Silicon's own check of the postcondition of `grd`
+75	not.wellformed	internal	ro_gp_three_calls.c	7	5	internal check: well-formedness of the contract of `grd`
+75	postcondition.violated	internal	ro_gp_three_calls.c	7	5	internal check: Silicon's own check of the postcondition of `grd`
+84	assert.failed	lifetime	ro_gp_three_calls.c	9	9	uses `p` after the object it points to may have ended
+85	assert.failed	out-of-bounds	ro_gp_three_calls.c	10	11	reads `K[1]`, whose index may be outside `K`
+86	assert.failed	permission	ro_gp_three_calls.c	10	11	reads `K[1]` without owning it: `grd` needs `reads(K)` or `owns(K)` in its contract
+87	assert.failed	uninitialized	ro_gp_three_calls.c	10	11	`K[1]` may be read here before it is given a value
+89	assert.failed[insufficient.permission]	permission	ro_gp_three_calls.c	10	3	`grd` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+90	assert.failed[insufficient.permission]	permission	ro_gp_three_calls.c	10	3	`grd` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+91	assert.failed	permission	ro_gp_three_calls.c	10	3	`grd` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+92	assert.failed	permission	ro_gp_three_calls.c	10	3	returns without the permission to read `*p`, which it borrowed	ro_gp_three_calls.c:7:this is the postcondition
+93	assert.failed	internal	ro_gp_three_calls.c	10	3	internal check: WF of a pointer parameter
+94	assert.failed	internal	ro_gp_three_calls.c	10	3	internal check: a pointer parameter points into its block
+95	assert.failed	permission	ro_gp_three_calls.c	10	3	returns without the permission to read `*p`, which it borrowed	ro_gp_three_calls.c:7:this is the postcondition
+96	assert.failed	permission	ro_gp_three_calls.c	10	3	returns without the permission to read `*p`, which it borrowed	ro_gp_three_calls.c:7:this is the postcondition
+97	assert.failed	permission	ro_gp_three_calls.c	10	3	returns without the permission to read `*p`, which it borrowed	ro_gp_three_calls.c:7:this is the postcondition
+98	assert.failed	permission	ro_gp_three_calls.c	10	3	returns without the permission to read `*p`, which it borrowed	ro_gp_three_calls.c:7:this is the postcondition
+99	assert.failed	permission	ro_gp_three_calls.c	10	3	returns without the permission to read `*p`, which it borrowed	ro_gp_three_calls.c:7:this is the postcondition
+100	assert.failed	postcondition	ro_gp_three_calls.c	10	3	the postcondition of `grd` may not hold	ro_gp_three_calls.c:7:this is the postcondition
+102	assert.failed	missing-return	ro_gp_three_calls.c	11	1	control may reach the end of `grd` without returning a value
+108	not.wellformed	internal	ro_gp_three_calls.c	12	12	internal check: well-formedness of the contract of `peek`
+109	not.wellformed	internal	ro_gp_three_calls.c	12	12	internal check: well-formedness of the contract of `peek`
+110	not.wellformed	internal	ro_gp_three_calls.c	12	12	internal check: well-formedness of the contract of `peek`
+111	not.wellformed	internal	ro_gp_three_calls.c	13	5	internal check: well-formedness of the contract of `peek`
+112	not.wellformed	internal	ro_gp_three_calls.c	12	12	internal check: well-formedness of the contract of `peek`
+112	postcondition.violated	internal	ro_gp_three_calls.c	12	12	internal check: Silicon's own check of the postcondition of `peek`
+113	not.wellformed	internal	ro_gp_three_calls.c	14	5	internal check: well-formedness of the contract of `peek`
+113	postcondition.violated	internal	ro_gp_three_calls.c	14	5	internal check: Silicon's own check of the postcondition of `peek`
+122	assert.failed	lifetime	ro_gp_three_calls.c	16	9	uses `p` after the object it points to may have ended
+124	assert.failed	permission	ro_gp_three_calls.c	17	3	returns without the permission to read `*p`, which it borrowed	ro_gp_three_calls.c:14:this is the postcondition
+125	assert.failed	internal	ro_gp_three_calls.c	17	3	internal check: WF of a pointer parameter
+126	assert.failed	internal	ro_gp_three_calls.c	17	3	internal check: a pointer parameter points into its block
+127	assert.failed	permission	ro_gp_three_calls.c	17	3	returns without the permission to read `*p`, which it borrowed	ro_gp_three_calls.c:14:this is the postcondition
+128	assert.failed	permission	ro_gp_three_calls.c	17	3	returns without the permission to read `*p`, which it borrowed	ro_gp_three_calls.c:14:this is the postcondition
+129	assert.failed	permission	ro_gp_three_calls.c	17	3	returns without the permission to read `*p`, which it borrowed	ro_gp_three_calls.c:14:this is the postcondition
+130	assert.failed	permission	ro_gp_three_calls.c	17	3	returns without the permission to read `*p`, which it borrowed	ro_gp_three_calls.c:14:this is the postcondition
+131	assert.failed	permission	ro_gp_three_calls.c	17	3	returns without the permission to read `*p`, which it borrowed	ro_gp_three_calls.c:14:this is the postcondition
+132	assert.failed	postcondition	ro_gp_three_calls.c	17	3	the postcondition of `peek` may not hold	ro_gp_three_calls.c:14:this is the postcondition
+134	assert.failed	missing-return	ro_gp_three_calls.c	18	1	control may reach the end of `peek` without returning a value
+140	not.wellformed	internal	ro_gp_three_calls.c	19	5	internal check: well-formedness of the contract of `main`
+140	postcondition.violated	internal	ro_gp_three_calls.c	19	5	internal check: Silicon's own check of the postcondition of `main`
+154	call.precondition	internal	ro_gp_three_calls.c	19	5	internal check: Silicon's own check of the call of program_start
+157	assert.failed	out-of-bounds	ro_gp_three_calls.c	21	18	forms `&M[0]` beyond one past the end of `M`
+159	assert.failed	lifetime	ro_gp_three_calls.c	22	8	uses `t` after the object it points to may have ended
+161	assert.failed	null-dereference	ro_gp_three_calls.c	22	6	dereferences `&gp`, which may be null
+162	assert.failed	permission	ro_gp_three_calls.c	22	6	writes `gp` without owning it: `main` needs `owns(gp)` in its contract
+165	assert.failed	null-dereference	ro_gp_three_calls.c	23	15	dereferences `&gp`, which may be null
+166	assert.failed	permission	ro_gp_three_calls.c	23	15	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+167	assert.failed	uninitialized	ro_gp_three_calls.c	23	15	`gp` may be read here before it is given a value
+171	assert.failed[insufficient.permission]	permission	ro_gp_three_calls.c	23	14	the call of `grd` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+172	assert.failed[insufficient.permission]	permission	ro_gp_three_calls.c	23	14	the call of `grd` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+173	assert.failed	permission	ro_gp_three_calls.c	23	14	the call of `grd` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+174	assert.failed	permission	ro_gp_three_calls.c	23	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+175	assert.failed	permission	ro_gp_three_calls.c	23	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+176	assert.failed	permission	ro_gp_three_calls.c	23	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+177	assert.failed	permission	ro_gp_three_calls.c	23	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+178	assert.failed	permission	ro_gp_three_calls.c	23	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+179	assert.failed	uninitialized	ro_gp_three_calls.c	23	14	passes `gp` to `grd`, whose parameter `p` needs `*p` to have a value; it may not have one here
+180	assert.failed	permission	ro_gp_three_calls.c	23	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+181	assert.failed	permission	ro_gp_three_calls.c	23	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+182	assert.failed	permission	ro_gp_three_calls.c	23	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+183	assert.failed	permission	ro_gp_three_calls.c	23	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+184	assert.failed	permission	ro_gp_three_calls.c	23	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+185	assert.failed	permission	ro_gp_three_calls.c	23	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+186	assert.failed	permission	ro_gp_three_calls.c	23	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+187	assert.failed	lifetime	ro_gp_three_calls.c	23	15	uses `gp` after the object it points to may have ended
+188	assert.failed	null-dereference	ro_gp_three_calls.c	23	26	dereferences `&gp`, which may be null
+189	assert.failed	permission	ro_gp_three_calls.c	23	26	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+190	assert.failed	uninitialized	ro_gp_three_calls.c	23	26	`gp` may be read here before it is given a value
+194	assert.failed	permission	ro_gp_three_calls.c	23	25	calls `peek`, which needs to read `*gp`, without the permission to read it
+195	assert.failed	permission	ro_gp_three_calls.c	23	25	calls `peek`, which needs to read `*gp`, without the permission to read it
+196	assert.failed	permission	ro_gp_three_calls.c	23	25	calls `peek`, which needs to read `*gp`, without the permission to read it
+197	assert.failed	permission	ro_gp_three_calls.c	23	25	calls `peek`, which needs to read `*gp`, without the permission to read it
+198	assert.failed	permission	ro_gp_three_calls.c	23	25	calls `peek`, which needs to read `*gp`, without the permission to read it
+199	assert.failed	uninitialized	ro_gp_three_calls.c	23	25	passes `gp` to `peek`, whose parameter `p` needs `*p` to have a value; it may not have one here
+200	assert.failed	permission	ro_gp_three_calls.c	23	25	calls `peek`, which needs to read `*gp`, without the permission to read it
+201	assert.failed	permission	ro_gp_three_calls.c	23	25	calls `peek`, which needs to read `*gp`, without the permission to read it
+202	assert.failed	permission	ro_gp_three_calls.c	23	25	calls `peek`, which needs to read `*gp`, without the permission to read it
+203	assert.failed	permission	ro_gp_three_calls.c	23	25	calls `peek`, which needs to read `*gp`, without the permission to read it
+204	assert.failed	permission	ro_gp_three_calls.c	23	25	calls `peek`, which needs to read `*gp`, without the permission to read it
+205	assert.failed	permission	ro_gp_three_calls.c	23	25	calls `peek`, which needs to read `*gp`, without the permission to read it
+206	assert.failed	permission	ro_gp_three_calls.c	23	25	calls `peek`, which needs to read `*gp`, without the permission to read it
+207	assert.failed	lifetime	ro_gp_three_calls.c	23	26	uses `gp` after the object it points to may have ended
+208	assert.failed	null-dereference	ro_gp_three_calls.c	23	36	dereferences `&gp`, which may be null
+209	assert.failed	permission	ro_gp_three_calls.c	23	36	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+210	assert.failed	uninitialized	ro_gp_three_calls.c	23	36	`gp` may be read here before it is given a value
+214	assert.failed[insufficient.permission]	permission	ro_gp_three_calls.c	23	35	the call of `grd` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+215	assert.failed[insufficient.permission]	permission	ro_gp_three_calls.c	23	35	the call of `grd` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+216	assert.failed	permission	ro_gp_three_calls.c	23	35	the call of `grd` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+217	assert.failed	permission	ro_gp_three_calls.c	23	35	calls `grd`, which needs to read `*gp`, without the permission to read it
+218	assert.failed	permission	ro_gp_three_calls.c	23	35	calls `grd`, which needs to read `*gp`, without the permission to read it
+219	assert.failed	permission	ro_gp_three_calls.c	23	35	calls `grd`, which needs to read `*gp`, without the permission to read it
+220	assert.failed	permission	ro_gp_three_calls.c	23	35	calls `grd`, which needs to read `*gp`, without the permission to read it
+221	assert.failed	permission	ro_gp_three_calls.c	23	35	calls `grd`, which needs to read `*gp`, without the permission to read it
+222	assert.failed	uninitialized	ro_gp_three_calls.c	23	35	passes `gp` to `grd`, whose parameter `p` needs `*p` to have a value; it may not have one here
+223	assert.failed	permission	ro_gp_three_calls.c	23	35	calls `grd`, which needs to read `*gp`, without the permission to read it
+224	assert.failed	permission	ro_gp_three_calls.c	23	35	calls `grd`, which needs to read `*gp`, without the permission to read it
+225	assert.failed	permission	ro_gp_three_calls.c	23	35	calls `grd`, which needs to read `*gp`, without the permission to read it
+226	assert.failed	permission	ro_gp_three_calls.c	23	35	calls `grd`, which needs to read `*gp`, without the permission to read it
+227	assert.failed	permission	ro_gp_three_calls.c	23	35	calls `grd`, which needs to read `*gp`, without the permission to read it
+228	assert.failed	permission	ro_gp_three_calls.c	23	35	calls `grd`, which needs to read `*gp`, without the permission to read it
+229	assert.failed	permission	ro_gp_three_calls.c	23	35	calls `grd`, which needs to read `*gp`, without the permission to read it
+230	assert.failed	lifetime	ro_gp_three_calls.c	23	36	uses `gp` after the object it points to may have ended
+231	call.precondition	internal	ro_gp_three_calls.c	23	14	internal check: Silicon's own check of the precondition of `grd`
+232	call.precondition	internal	ro_gp_three_calls.c	23	25	internal check: Silicon's own check of the precondition of `peek`
+233	assert.failed	overflow	ro_gp_three_calls.c	23	19	signed `int` addition may overflow
+234	call.precondition	internal	ro_gp_three_calls.c	23	35	internal check: Silicon's own check of the precondition of `grd`
+235	assert.failed	overflow	ro_gp_three_calls.c	23	30	signed `int` addition may overflow
+237	assert.failed	overflow	ro_gp_three_calls.c	24	12	signed `int` subtraction may overflow
+240	assert.failed	missing-return	ro_gp_three_calls.c	25	1	control may reach the end of `main` without returning a value
+246	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+247	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+248	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+249	not.wellformed	internal	ro_gp_three_calls.c	5	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+257	not.wellformed	internal	ro_gp_three_calls.c	12	12	internal check: well-formedness of the contract of `peek (well-formedness)`
+258	not.wellformed	internal	ro_gp_three_calls.c	12	12	internal check: well-formedness of the contract of `peek (well-formedness)`
+259	not.wellformed	internal	ro_gp_three_calls.c	12	12	internal check: well-formedness of the contract of `peek (well-formedness)`
+260	not.wellformed	internal	ro_gp_three_calls.c	12	12	internal check: well-formedness of the contract of `peek (well-formedness)`

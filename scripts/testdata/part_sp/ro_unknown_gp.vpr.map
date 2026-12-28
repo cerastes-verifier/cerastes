@@ -1,0 +1,49 @@
+36	not.wellformed	internal	t.cpp	2	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+36	postcondition.violated	internal	t.cpp	2	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+37	not.wellformed	internal	t.cpp	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	t.cpp	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	t.cpp	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	t.cpp	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+39	not.wellformed	internal	t.cpp	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	t.cpp	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	t.cpp	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	t.cpp	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+41	not.wellformed	internal	t.cpp	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+41	postcondition.violated	internal	t.cpp	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	t.cpp	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+42	postcondition.violated	internal	t.cpp	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	t.cpp	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+43	postcondition.violated	internal	t.cpp	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+44	not.wellformed	internal	t.cpp	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+44	postcondition.violated	internal	t.cpp	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+45	not.wellformed	internal	t.cpp	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+45	postcondition.violated	internal	t.cpp	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+46	not.wellformed	internal	t.cpp	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+46	postcondition.violated	internal	t.cpp	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+47	not.wellformed	internal	t.cpp	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+47	postcondition.violated	internal	t.cpp	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+48	not.wellformed	internal	t.cpp	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+48	postcondition.violated	internal	t.cpp	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+49	not.wellformed	internal	t.cpp	4	6	internal check: well-formedness of the trusted contract of program_start for `xp`
+49	postcondition.violated	internal	t.cpp	4	6	internal check: Silicon's own check of the trusted contract of program_start for `xp`
+54	not.wellformed	internal	t.cpp	6	5	internal check: well-formedness of the contract of `main`
+54	postcondition.violated	internal	t.cpp	6	5	internal check: Silicon's own check of the postcondition of `main`
+63	call.precondition	internal	t.cpp	6	5	internal check: Silicon's own check of the call of program_start
+66	assert.failed	null-dereference	t.cpp	8	12	dereferences `&xp`, which may be null
+67	assert.failed	permission	t.cpp	8	12	reads `xp` without owning it: `main` needs `reads(xp)` or `owns(xp)` in its contract
+68	assert.failed	uninitialized	t.cpp	8	12	`xp` may be read here before it is given a value
+72	assert.failed	lifetime	t.cpp	8	12	uses `xp` after the object it points to may have ended
+74	assert.failed	null-dereference	t.cpp	9	12	dereferences `q`, which may be null
+75	assert.failed	lifetime	t.cpp	9	12	uses `q` after the object it points to may have ended
+76	assert.failed	out-of-bounds	t.cpp	9	12	reads `q[1]` outside the object `q` points into
+77	assert.failed	permission	t.cpp	9	12	reads `q[1]` without owning it: the object it points to may have ended
+78	assert.failed	uninitialized	t.cpp	9	12	`q[1]` may be read here before it is given a value
+80	assert.failed	null-dereference	t.cpp	10	8	dereferences `q`, which may be null
+81	assert.failed	lifetime	t.cpp	10	8	uses `q` after the object it points to may have ended
+82	assert.failed	out-of-bounds	t.cpp	10	8	writes `q[0]` outside the object `q` points into
+83	assert.failed	out-of-bounds	t.cpp	10	11	reads `K[1]`, whose index may be outside `K`
+84	assert.failed	permission	t.cpp	10	11	reads `K[1]` without owning it: `main` needs `reads(K)` or `owns(K)` in its contract
+85	assert.failed	uninitialized	t.cpp	10	11	`K[1]` may be read here before it is given a value
+87	assert.failed	permission	t.cpp	10	8	writes `q[0]` without owning it: the object it points to may have ended
+90	assert.failed	overflow	t.cpp	11	12	signed `int` subtraction may overflow
+93	assert.failed	missing-return	t.cpp	12	1	control may reach the end of `main` without returning a value

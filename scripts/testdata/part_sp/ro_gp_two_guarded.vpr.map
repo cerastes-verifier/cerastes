@@ -1,0 +1,147 @@
+37	not.wellformed	internal	ro_gp_two_guarded.c	2	18	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+37	postcondition.violated	internal	ro_gp_two_guarded.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+38	not.wellformed	internal	ro_gp_two_guarded.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	ro_gp_two_guarded.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+39	not.wellformed	internal	ro_gp_two_guarded.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	ro_gp_two_guarded.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	ro_gp_two_guarded.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	ro_gp_two_guarded.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+41	not.wellformed	internal	ro_gp_two_guarded.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+41	postcondition.violated	internal	ro_gp_two_guarded.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	ro_gp_two_guarded.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+42	postcondition.violated	internal	ro_gp_two_guarded.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	ro_gp_two_guarded.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+43	postcondition.violated	internal	ro_gp_two_guarded.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+44	not.wellformed	internal	ro_gp_two_guarded.c	2	18	internal check: well-formedness of the trusted contract of program_start for `K`
+44	postcondition.violated	internal	ro_gp_two_guarded.c	2	18	internal check: Silicon's own check of the trusted contract of program_start for `K`
+45	not.wellformed	internal	ro_gp_two_guarded.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+45	postcondition.violated	internal	ro_gp_two_guarded.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+46	not.wellformed	internal	ro_gp_two_guarded.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+46	postcondition.violated	internal	ro_gp_two_guarded.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+47	not.wellformed	internal	ro_gp_two_guarded.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+47	postcondition.violated	internal	ro_gp_two_guarded.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+48	not.wellformed	internal	ro_gp_two_guarded.c	3	20	internal check: well-formedness of the trusted contract of program_start for `M`
+48	postcondition.violated	internal	ro_gp_two_guarded.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for `M`
+49	not.wellformed	internal	ro_gp_two_guarded.c	3	23	internal check: well-formedness of the trusted contract of program_start for `M`
+49	postcondition.violated	internal	ro_gp_two_guarded.c	3	23	internal check: Silicon's own check of the trusted contract of program_start for `M`
+50	not.wellformed	internal	ro_gp_two_guarded.c	3	26	internal check: well-formedness of the trusted contract of program_start for `M`
+50	postcondition.violated	internal	ro_gp_two_guarded.c	3	26	internal check: Silicon's own check of the trusted contract of program_start for `M`
+51	not.wellformed	internal	ro_gp_two_guarded.c	3	12	internal check: well-formedness of the trusted contract of program_start for `M`
+51	postcondition.violated	internal	ro_gp_two_guarded.c	3	12	internal check: Silicon's own check of the trusted contract of program_start for `M`
+52	not.wellformed	internal	ro_gp_two_guarded.c	4	19	internal check: well-formedness of the trusted contract of program_start for `gp`
+52	postcondition.violated	internal	ro_gp_two_guarded.c	4	19	internal check: Silicon's own check of the trusted contract of program_start for `gp`
+53	not.wellformed	internal	ro_gp_two_guarded.c	5	19	internal check: well-formedness of the trusted contract of program_start for `gq`
+53	postcondition.violated	internal	ro_gp_two_guarded.c	5	19	internal check: Silicon's own check of the trusted contract of program_start for `gq`
+58	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+59	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+60	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+61	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+62	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+63	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+64	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+65	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+66	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+67	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+68	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+69	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+70	not.wellformed	internal	ro_gp_two_guarded.c	7	5	internal check: well-formedness of the contract of `grd`
+71	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+71	postcondition.violated	internal	ro_gp_two_guarded.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+72	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+72	postcondition.violated	internal	ro_gp_two_guarded.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+73	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+73	postcondition.violated	internal	ro_gp_two_guarded.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+74	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+74	postcondition.violated	internal	ro_gp_two_guarded.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+75	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+75	postcondition.violated	internal	ro_gp_two_guarded.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+76	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+76	postcondition.violated	internal	ro_gp_two_guarded.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+77	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+77	postcondition.violated	internal	ro_gp_two_guarded.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+78	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd`
+78	postcondition.violated	internal	ro_gp_two_guarded.c	6	12	internal check: Silicon's own check of the postcondition of `grd`
+79	not.wellformed	internal	ro_gp_two_guarded.c	8	5	internal check: well-formedness of the contract of `grd`
+79	postcondition.violated	internal	ro_gp_two_guarded.c	8	5	internal check: Silicon's own check of the postcondition of `grd`
+91	assert.failed	lifetime	ro_gp_two_guarded.c	10	9	uses `p` after the object it points to may have ended
+92	assert.failed	lifetime	ro_gp_two_guarded.c	10	18	uses `q` after the object it points to may have ended
+93	assert.failed	out-of-bounds	ro_gp_two_guarded.c	11	11	reads `K[1]`, whose index may be outside `K`
+94	assert.failed	permission	ro_gp_two_guarded.c	11	11	reads `K[1]` without owning it: `grd` needs `reads(K)` or `owns(K)` in its contract
+95	assert.failed	uninitialized	ro_gp_two_guarded.c	11	11	`K[1]` may be read here before it is given a value
+97	assert.failed[insufficient.permission]	permission	ro_gp_two_guarded.c	11	3	`grd` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+98	assert.failed[insufficient.permission]	permission	ro_gp_two_guarded.c	11	3	`grd` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+99	assert.failed	permission	ro_gp_two_guarded.c	11	3	`grd` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+100	assert.failed	permission	ro_gp_two_guarded.c	11	3	returns without the permission to read `*p`, which it borrowed	ro_gp_two_guarded.c:8:this is the postcondition
+101	assert.failed	internal	ro_gp_two_guarded.c	11	3	internal check: WF of a pointer parameter
+102	assert.failed	internal	ro_gp_two_guarded.c	11	3	internal check: a pointer parameter points into its block
+103	assert.failed	permission	ro_gp_two_guarded.c	11	3	returns without the permission to read `*p`, which it borrowed	ro_gp_two_guarded.c:8:this is the postcondition
+104	assert.failed	permission	ro_gp_two_guarded.c	11	3	returns without the permission to read `*p`, which it borrowed	ro_gp_two_guarded.c:8:this is the postcondition
+105	assert.failed	permission	ro_gp_two_guarded.c	11	3	returns without the permission to read `*p`, which it borrowed	ro_gp_two_guarded.c:8:this is the postcondition
+106	assert.failed	permission	ro_gp_two_guarded.c	11	3	returns without the permission to read `*p`, which it borrowed	ro_gp_two_guarded.c:8:this is the postcondition
+107	assert.failed	permission	ro_gp_two_guarded.c	11	3	returns without the permission to read `*p`, which it borrowed	ro_gp_two_guarded.c:8:this is the postcondition
+108	assert.failed	permission	ro_gp_two_guarded.c	11	3	returns without the permission to read `*q`, which it borrowed	ro_gp_two_guarded.c:8:this is the postcondition
+109	assert.failed	internal	ro_gp_two_guarded.c	11	3	internal check: WF of a pointer parameter
+110	assert.failed	internal	ro_gp_two_guarded.c	11	3	internal check: a pointer parameter points into its block
+111	assert.failed	permission	ro_gp_two_guarded.c	11	3	returns without the permission to read `*q`, which it borrowed	ro_gp_two_guarded.c:8:this is the postcondition
+112	assert.failed	permission	ro_gp_two_guarded.c	11	3	returns without the permission to read `*q`, which it borrowed	ro_gp_two_guarded.c:8:this is the postcondition
+113	assert.failed	permission	ro_gp_two_guarded.c	11	3	returns without the permission to read `*q`, which it borrowed	ro_gp_two_guarded.c:8:this is the postcondition
+114	assert.failed	permission	ro_gp_two_guarded.c	11	3	returns without the permission to read `*q`, which it borrowed	ro_gp_two_guarded.c:8:this is the postcondition
+115	assert.failed	permission	ro_gp_two_guarded.c	11	3	returns without the permission to read `*q`, which it borrowed	ro_gp_two_guarded.c:8:this is the postcondition
+116	assert.failed	postcondition	ro_gp_two_guarded.c	11	3	the postcondition of `grd` may not hold	ro_gp_two_guarded.c:8:this is the postcondition
+118	assert.failed	missing-return	ro_gp_two_guarded.c	12	1	control may reach the end of `grd` without returning a value
+124	not.wellformed	internal	ro_gp_two_guarded.c	13	5	internal check: well-formedness of the contract of `main`
+124	postcondition.violated	internal	ro_gp_two_guarded.c	13	5	internal check: Silicon's own check of the postcondition of `main`
+136	call.precondition	internal	ro_gp_two_guarded.c	13	5	internal check: Silicon's own check of the call of program_start
+139	assert.failed	out-of-bounds	ro_gp_two_guarded.c	15	18	forms `&M[0]` beyond one past the end of `M`
+141	assert.failed	lifetime	ro_gp_two_guarded.c	16	8	uses `t` after the object it points to may have ended
+143	assert.failed	null-dereference	ro_gp_two_guarded.c	16	6	dereferences `&gp`, which may be null
+144	assert.failed	permission	ro_gp_two_guarded.c	16	6	writes `gp` without owning it: `main` needs `owns(gp)` in its contract
+147	assert.failed	lifetime	ro_gp_two_guarded.c	17	8	uses `t` after the object it points to may have ended
+149	assert.failed	null-dereference	ro_gp_two_guarded.c	17	6	dereferences `&gq`, which may be null
+150	assert.failed	permission	ro_gp_two_guarded.c	17	6	writes `gq` without owning it: `main` needs `owns(gq)` in its contract
+153	assert.failed	null-dereference	ro_gp_two_guarded.c	18	15	dereferences `&gp`, which may be null
+154	assert.failed	permission	ro_gp_two_guarded.c	18	15	reads `gp` without owning it: `main` needs `reads(gp)` or `owns(gp)` in its contract
+155	assert.failed	uninitialized	ro_gp_two_guarded.c	18	15	`gp` may be read here before it is given a value
+159	assert.failed	null-dereference	ro_gp_two_guarded.c	18	19	dereferences `&gq`, which may be null
+160	assert.failed	permission	ro_gp_two_guarded.c	18	19	reads `gq` without owning it: `main` needs `reads(gq)` or `owns(gq)` in its contract
+161	assert.failed	uninitialized	ro_gp_two_guarded.c	18	19	`gq` may be read here before it is given a value
+165	assert.failed[insufficient.permission]	permission	ro_gp_two_guarded.c	18	14	the call of `grd` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+166	assert.failed[insufficient.permission]	permission	ro_gp_two_guarded.c	18	14	the call of `grd` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+167	assert.failed	permission	ro_gp_two_guarded.c	18	14	the call of `grd` needs the share of the read-only array `K` that `main` holds, but a callee may have kept part of it (record 0075 item 9)
+168	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+169	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+170	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+171	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+172	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+173	assert.failed	uninitialized	ro_gp_two_guarded.c	18	14	passes `gp` to `grd`, whose parameter `p` needs `*p` to have a value; it may not have one here
+174	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+175	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+176	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gq`, without the permission to read it
+177	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gq`, without the permission to read it
+178	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gq`, without the permission to read it
+179	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gq`, without the permission to read it
+180	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gq`, without the permission to read it
+181	assert.failed	uninitialized	ro_gp_two_guarded.c	18	14	passes `gq` to `grd`, whose parameter `q` needs `*q` to have a value; it may not have one here
+182	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gq`, without the permission to read it
+183	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gq`, without the permission to read it
+186	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+187	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+188	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gq`, without the permission to read it
+189	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gq`, without the permission to read it
+190	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+191	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+192	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gp`, without the permission to read it
+193	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gq`, without the permission to read it
+194	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gq`, without the permission to read it
+195	assert.failed	permission	ro_gp_two_guarded.c	18	14	calls `grd`, which needs to read `*gq`, without the permission to read it
+196	assert.failed	lifetime	ro_gp_two_guarded.c	18	15	uses `gp` after the object it points to may have ended
+197	assert.failed	lifetime	ro_gp_two_guarded.c	18	19	uses `gq` after the object it points to may have ended
+198	call.precondition	internal	ro_gp_two_guarded.c	18	14	internal check: Silicon's own check of the precondition of `grd`
+200	assert.failed	overflow	ro_gp_two_guarded.c	19	12	signed `int` subtraction may overflow
+203	assert.failed	missing-return	ro_gp_two_guarded.c	20	1	control may reach the end of `main` without returning a value
+209	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+210	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+211	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+212	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+213	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd (well-formedness)`
+214	not.wellformed	internal	ro_gp_two_guarded.c	6	12	internal check: well-formedness of the contract of `grd (well-formedness)`
