@@ -1,0 +1,624 @@
+0	remove_const	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+1	remove_const	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+2	remove_const	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+3	remove_const	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+4	remove_const	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+5	remove_const	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+6	remove_const	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+7	remove_const	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+8	remove_const	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+9	remove_const	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+10	remove_const	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+11	remove_const	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+12	remove_const	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+13	remove_const_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+14	remove_const_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+15	remove_const_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+16	remove_const_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+17	remove_const_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+18	remove_const_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+19	remove_const_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+20	remove_const_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+21	remove_const_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+22	remove_const_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+23	remove_const_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+24	remove_const_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+25	remove_const_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+26	remove_volatile	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+27	remove_volatile	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+28	remove_volatile	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+29	remove_volatile	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+30	remove_volatile	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+31	remove_volatile	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+32	remove_volatile	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+33	remove_volatile	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+34	remove_volatile	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+35	remove_volatile	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+36	remove_volatile	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+37	remove_volatile	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+38	remove_volatile	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+39	remove_volatile_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+40	remove_volatile_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+41	remove_volatile_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+42	remove_volatile_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+43	remove_volatile_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+44	remove_volatile_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+45	remove_volatile_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+46	remove_volatile_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+47	remove_volatile_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+48	remove_volatile_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+49	remove_volatile_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+50	remove_volatile_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+51	remove_volatile_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+52	remove_cv	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+53	remove_cv	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+54	remove_cv	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+55	remove_cv	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+56	remove_cv	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+57	remove_cv	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+58	remove_cv	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+59	remove_cv	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+60	remove_cv	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+61	remove_cv	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+62	remove_cv	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+63	remove_cv	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+64	remove_cv	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+65	remove_cv_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+66	remove_cv_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+67	remove_cv_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+68	remove_cv_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+69	remove_cv_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+70	remove_cv_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+71	remove_cv_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+72	remove_cv_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+73	remove_cv_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+74	remove_cv_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+75	remove_cv_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+76	remove_cv_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+77	remove_cv_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+78	remove_reference	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+79	remove_reference	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+80	remove_reference	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+81	remove_reference	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+82	remove_reference	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+83	remove_reference	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+84	remove_reference	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+85	remove_reference	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+86	remove_reference	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+87	remove_reference	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+88	remove_reference	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+89	remove_reference	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+90	remove_reference	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+91	remove_reference_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+92	remove_reference_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+93	remove_reference_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+94	remove_reference_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+95	remove_reference_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+96	remove_reference_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+97	remove_reference_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+98	remove_reference_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+99	remove_reference_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+100	remove_reference_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+101	remove_reference_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+102	remove_reference_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+103	remove_reference_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+104	remove_cvref	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+105	remove_cvref	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+106	remove_cvref	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+107	remove_cvref	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+108	remove_cvref	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+109	remove_cvref	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+110	remove_cvref	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+111	remove_cvref	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+112	remove_cvref	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+113	remove_cvref	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+114	remove_cvref	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+115	remove_cvref	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+116	remove_cvref	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+117	remove_cvref_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+118	remove_cvref_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+119	remove_cvref_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+120	remove_cvref_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+121	remove_cvref_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+122	remove_cvref_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+123	remove_cvref_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+124	remove_cvref_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+125	remove_cvref_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+126	remove_cvref_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+127	remove_cvref_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+128	remove_cvref_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+129	remove_cvref_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+130	add_const	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+131	add_const	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+132	add_const	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+133	add_const	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+134	add_const	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+135	add_const	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+136	add_const	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+137	add_const	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+138	add_const	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+139	add_const	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+140	add_const	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+141	add_const	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+142	add_const	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+143	add_const_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+144	add_const_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+145	add_const_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+146	add_const_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+147	add_const_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+148	add_const_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+149	add_const_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+150	add_const_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+151	add_const_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+152	add_const_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+153	add_const_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+154	add_const_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+155	add_const_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+156	add_volatile	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+157	add_volatile	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+158	add_volatile	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+159	add_volatile	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+160	add_volatile	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+161	add_volatile	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+162	add_volatile	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+163	add_volatile	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+164	add_volatile	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+165	add_volatile	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+166	add_volatile	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+167	add_volatile	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+168	add_volatile	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+169	add_volatile_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+170	add_volatile_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+171	add_volatile_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+172	add_volatile_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+173	add_volatile_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+174	add_volatile_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+175	add_volatile_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+176	add_volatile_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+177	add_volatile_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+178	add_volatile_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+179	add_volatile_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+180	add_volatile_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+181	add_volatile_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+182	add_cv	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+183	add_cv	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+184	add_cv	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+185	add_cv	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+186	add_cv	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+187	add_cv	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+188	add_cv	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+189	add_cv	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+190	add_cv	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+191	add_cv	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+192	add_cv	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+193	add_cv	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+194	add_cv	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+195	add_cv_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+196	add_cv_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+197	add_cv_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+198	add_cv_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+199	add_cv_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+200	add_cv_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+201	add_cv_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+202	add_cv_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+203	add_cv_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+204	add_cv_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+205	add_cv_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+206	add_cv_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+207	add_cv_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+208	decay	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+209	decay	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+210	decay	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+211	decay	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+212	decay	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+213	decay	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+214	decay	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+215	decay	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+216	decay	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+217	decay	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+218	decay	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+219	decay	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+220	decay	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+221	decay_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+222	decay_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+223	decay_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+224	decay_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+225	decay_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+226	decay_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+227	decay_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+228	decay_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+229	decay_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+230	decay_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+231	decay_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+232	decay_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+233	decay_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+234	type_identity	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+235	type_identity	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+236	type_identity	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+237	type_identity	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+238	type_identity	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+239	type_identity	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+240	type_identity	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+241	type_identity	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+242	type_identity	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+243	type_identity	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+244	type_identity	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+245	type_identity	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+246	type_identity	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+247	type_identity_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+248	type_identity_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+249	type_identity_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+250	type_identity_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+251	type_identity_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+252	type_identity_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+253	type_identity_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+254	type_identity_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+255	type_identity_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+256	type_identity_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+257	type_identity_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+258	type_identity_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+259	type_identity_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+260	add_lvalue_reference	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+261	add_lvalue_reference	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+262	add_lvalue_reference	T S::*	err	err	-	-
+263	add_lvalue_reference	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+264	add_lvalue_reference	T(&)[2]	err	err	-	-
+265	add_lvalue_reference	T*	err	err	-	-
+266	add_lvalue_reference	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+267	add_lvalue_reference	T[3]	err	err	-	-
+268	add_lvalue_reference	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+269	add_lvalue_reference	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+270	add_lvalue_reference	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+271	add_lvalue_reference	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+272	add_lvalue_reference	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+273	add_lvalue_reference_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+274	add_lvalue_reference_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+275	add_lvalue_reference_t	T S::*	err	err	-	-
+276	add_lvalue_reference_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+277	add_lvalue_reference_t	T(&)[2]	err	err	-	-
+278	add_lvalue_reference_t	T*	err	err	-	-
+279	add_lvalue_reference_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+280	add_lvalue_reference_t	T[3]	err	err	-	-
+281	add_lvalue_reference_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+282	add_lvalue_reference_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+283	add_lvalue_reference_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+284	add_lvalue_reference_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+285	add_lvalue_reference_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+286	add_rvalue_reference	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+287	add_rvalue_reference	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+288	add_rvalue_reference	T S::*	err	err	-	-
+289	add_rvalue_reference	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+290	add_rvalue_reference	T(&)[2]	err	err	-	-
+291	add_rvalue_reference	T*	err	err	-	-
+292	add_rvalue_reference	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+293	add_rvalue_reference	T[3]	err	err	-	-
+294	add_rvalue_reference	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+295	add_rvalue_reference	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+296	add_rvalue_reference	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+297	add_rvalue_reference	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+298	add_rvalue_reference	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+299	add_rvalue_reference_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+300	add_rvalue_reference_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+301	add_rvalue_reference_t	T S::*	err	err	-	-
+302	add_rvalue_reference_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+303	add_rvalue_reference_t	T(&)[2]	err	err	-	-
+304	add_rvalue_reference_t	T*	err	err	-	-
+305	add_rvalue_reference_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+306	add_rvalue_reference_t	T[3]	err	err	-	-
+307	add_rvalue_reference_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+308	add_rvalue_reference_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+309	add_rvalue_reference_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+310	add_rvalue_reference_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+311	add_rvalue_reference_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+312	make_unsigned	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+313	make_unsigned	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+314	make_unsigned	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+315	make_unsigned	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+316	make_unsigned	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+317	make_unsigned	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+318	make_unsigned	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+319	make_unsigned	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+320	make_unsigned	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+321	make_unsigned	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+322	make_unsigned	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+323	make_unsigned	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+324	make_unsigned	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+325	make_unsigned_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+326	make_unsigned_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+327	make_unsigned_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+328	make_unsigned_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+329	make_unsigned_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+330	make_unsigned_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+331	make_unsigned_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+332	make_unsigned_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+333	make_unsigned_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+334	make_unsigned_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+335	make_unsigned_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+336	make_unsigned_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+337	make_unsigned_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+338	make_signed	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+339	make_signed	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+340	make_signed	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+341	make_signed	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+342	make_signed	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+343	make_signed	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+344	make_signed	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+345	make_signed	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+346	make_signed	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+347	make_signed	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+348	make_signed	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+349	make_signed	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+350	make_signed	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+351	make_signed_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+352	make_signed_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+353	make_signed_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+354	make_signed_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+355	make_signed_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+356	make_signed_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+357	make_signed_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+358	make_signed_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+359	make_signed_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+360	make_signed_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+361	make_signed_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+362	make_signed_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+363	make_signed_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+364	remove_pointer	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+365	remove_pointer	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+366	remove_pointer	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+367	remove_pointer	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+368	remove_pointer	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+369	remove_pointer	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+370	remove_pointer	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+371	remove_pointer	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+372	remove_pointer	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+373	remove_pointer	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+374	remove_pointer	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+375	remove_pointer	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+376	remove_pointer	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+377	remove_pointer_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+378	remove_pointer_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+379	remove_pointer_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+380	remove_pointer_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+381	remove_pointer_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+382	remove_pointer_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+383	remove_pointer_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+384	remove_pointer_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+385	remove_pointer_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+386	remove_pointer_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+387	remove_pointer_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+388	remove_pointer_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+389	remove_pointer_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+390	remove_extent	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+391	remove_extent	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+392	remove_extent	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+393	remove_extent	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+394	remove_extent	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+395	remove_extent	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+396	remove_extent	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+397	remove_extent	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+398	remove_extent	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+399	remove_extent	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+400	remove_extent	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+401	remove_extent	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+402	remove_extent	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+403	remove_extent_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+404	remove_extent_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+405	remove_extent_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+406	remove_extent_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+407	remove_extent_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+408	remove_extent_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+409	remove_extent_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+410	remove_extent_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+411	remove_extent_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+412	remove_extent_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+413	remove_extent_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+414	remove_extent_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+415	remove_extent_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+416	remove_all_extents	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+417	remove_all_extents	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+418	remove_all_extents	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+419	remove_all_extents	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+420	remove_all_extents	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+421	remove_all_extents	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+422	remove_all_extents	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+423	remove_all_extents	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+424	remove_all_extents	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+425	remove_all_extents	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+426	remove_all_extents	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+427	remove_all_extents	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+428	remove_all_extents	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+429	remove_all_extents_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+430	remove_all_extents_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+431	remove_all_extents_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+432	remove_all_extents_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+433	remove_all_extents_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+434	remove_all_extents_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+435	remove_all_extents_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+436	remove_all_extents_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+437	remove_all_extents_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+438	remove_all_extents_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+439	remove_all_extents_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+440	remove_all_extents_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+441	remove_all_extents_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+442	common_type	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+443	common_type	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+444	common_type	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+445	common_type	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+446	common_type	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+447	common_type	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+448	common_type	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+449	common_type	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+450	common_type	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+451	common_type	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+452	common_type	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+453	common_type	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+454	common_type	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+455	common_type_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+456	common_type_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+457	common_type_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+458	common_type_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+459	common_type_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+460	common_type_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+461	common_type_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+462	common_type_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+463	common_type_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+464	common_type_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+465	common_type_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+466	common_type_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+467	common_type_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+468	remove_const(of const&)	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+469	remove_const(of const&)	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+470	remove_const(of const&)	T S::*	err	err	-	-
+471	remove_const(of const&)	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+472	remove_const(of const&)	T(&)[2]	err	err	-	-
+473	remove_const(of const&)	T*	err	err	-	-
+474	remove_const(of const&)	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+475	remove_const(of const&)	T[3]	err	err	-	-
+476	remove_const(of const&)	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+477	remove_const(of const&)	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+478	remove_const(of const&)	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+479	remove_const(of const&)	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+480	remove_const(of const&)	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+481	remove_reference(of const&)	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+482	remove_reference(of const&)	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+483	remove_reference(of const&)	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+484	remove_reference(of const&)	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+485	remove_reference(of const&)	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+486	remove_reference(of const&)	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+487	remove_reference(of const&)	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+488	remove_reference(of const&)	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+489	remove_reference(of const&)	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+490	remove_reference(of const&)	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+491	remove_reference(of const&)	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+492	remove_reference(of const&)	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+493	remove_reference(of const&)	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+494	add_pointer	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+495	add_pointer	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+496	add_pointer	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+497	add_pointer	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+498	add_pointer	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+499	add_pointer	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+500	add_pointer	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+501	add_pointer	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+502	add_pointer	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+503	add_pointer	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+504	add_pointer	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+505	add_pointer	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+506	add_pointer	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+507	add_pointer_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+508	add_pointer_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+509	add_pointer_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+510	add_pointer_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+511	add_pointer_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+512	add_pointer_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+513	add_pointer_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+514	add_pointer_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+515	add_pointer_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+516	add_pointer_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+517	add_pointer_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+518	add_pointer_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+519	add_pointer_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+520	remove_pointer(X*)	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+521	remove_pointer(X*)	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+522	remove_pointer(X*)	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+523	remove_pointer(X*)	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+524	remove_pointer(X*)	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+525	remove_pointer(X*)	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+526	remove_pointer(X*)	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+527	remove_pointer(X*)	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+528	remove_pointer(X*)	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+529	remove_pointer(X*)	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+530	remove_pointer(X*)	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+531	remove_pointer(X*)	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+532	remove_pointer(X*)	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+533	remove_extent(X[3])	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+534	remove_extent(X[3])	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+535	remove_extent(X[3])	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+536	remove_extent(X[3])	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+537	remove_extent(X[3])	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+538	remove_extent(X[3])	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+539	remove_extent(X[3])	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+540	remove_extent(X[3])	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+541	remove_extent(X[3])	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+542	remove_extent(X[3])	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+543	remove_extent(X[3])	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+544	remove_extent(X[3])	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+545	remove_extent(X[3])	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+546	conditional	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+547	conditional	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+548	conditional	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+549	conditional	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+550	conditional	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+551	conditional	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+552	conditional	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+553	conditional	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+554	conditional	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+555	conditional	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+556	conditional	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+557	conditional	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+558	conditional	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+559	conditional_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+560	conditional_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+561	conditional_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+562	conditional_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+563	conditional_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+564	conditional_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+565	conditional_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+566	conditional_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+567	conditional_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+568	conditional_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+569	conditional_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+570	conditional_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+571	conditional_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+572	enable_if	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+573	enable_if	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+574	enable_if	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+575	enable_if	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+576	enable_if	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+577	enable_if	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+578	enable_if	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+579	enable_if	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+580	enable_if	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+581	enable_if	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+582	enable_if	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+583	enable_if	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+584	enable_if	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+585	enable_if_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+586	enable_if_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+587	enable_if_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+588	enable_if_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+589	enable_if_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+590	enable_if_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+591	enable_if_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+592	enable_if_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+593	enable_if_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+594	enable_if_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+595	enable_if_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+596	enable_if_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+597	enable_if_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+598	underlying_type	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+599	underlying_type	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+600	underlying_type	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+601	underlying_type	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+602	underlying_type	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+603	underlying_type	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+604	underlying_type	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+605	underlying_type	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+606	underlying_type	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+607	underlying_type	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+608	underlying_type	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+609	underlying_type	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+610	underlying_type	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+611	underlying_type_t	int(*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+612	underlying_type_t	T(*)(int)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+613	underlying_type_t	T S::*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+614	underlying_type_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+615	underlying_type_t	T(&)[2]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+616	underlying_type_t	T*	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+617	underlying_type_t	T const&	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+618	underlying_type_t	T[3]	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+619	underlying_type_t	int(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+620	underlying_type_t	int(&)(T)	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+621	underlying_type_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+622	underlying_type_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+623	underlying_type_t	int(*)(T) in a trait	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression

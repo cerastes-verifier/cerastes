@@ -1,0 +1,7 @@
+tests/differential/verifast/function_template_general_contract.cpp	header: no `// expect:` line in the leading comment block
+tests/differential/verifast/generic_body.cpp	header: no `// expect:` line in the leading comment block
+tests/differential/verifast/integral.cpp	header: no `// expect:` line in the leading comment block
+tests/differential/verifast/integral_fallback.cpp	header: no `// expect:` line in the leading comment block
+tests/differential/verifast/integral_per_instantiation.cpp	header: no `// expect:` line in the leading comment block
+tests/differential/verifast/integral_wrong_spec.cpp	header: no `// expect:` line in the leading comment block
+ran 12758, differing 0, bad headers 6

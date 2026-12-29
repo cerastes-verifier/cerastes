@@ -1,0 +1,624 @@
+0	remove_const	plain	4 4	4 1	ACCEPTED	cerastes-unsupported_expression
+1	remove_const	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+2	remove_const	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+3	remove_const	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+4	remove_const	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+5	remove_const	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+6	remove_const	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+7	remove_const	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+8	remove_const	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+9	remove_const	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+10	remove_const	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+11	remove_const	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+12	remove_const	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+13	remove_const_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+14	remove_const_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+15	remove_const_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+16	remove_const_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+17	remove_const_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+18	remove_const_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+19	remove_const_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+20	remove_const_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+21	remove_const_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+22	remove_const_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+23	remove_const_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+24	remove_const_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+25	remove_const_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+26	remove_volatile	plain	4 4	4 1	ACCEPTED	cerastes-unsupported_expression
+27	remove_volatile	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+28	remove_volatile	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+29	remove_volatile	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+30	remove_volatile	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+31	remove_volatile	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+32	remove_volatile	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+33	remove_volatile	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+34	remove_volatile	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+35	remove_volatile	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+36	remove_volatile	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+37	remove_volatile	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+38	remove_volatile	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+39	remove_volatile_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+40	remove_volatile_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+41	remove_volatile_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+42	remove_volatile_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+43	remove_volatile_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+44	remove_volatile_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+45	remove_volatile_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+46	remove_volatile_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+47	remove_volatile_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+48	remove_volatile_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+49	remove_volatile_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+50	remove_volatile_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+51	remove_volatile_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+52	remove_cv	plain	4 4	4 1	ACCEPTED	cerastes-unsupported_expression
+53	remove_cv	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+54	remove_cv	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+55	remove_cv	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+56	remove_cv	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+57	remove_cv	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+58	remove_cv	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+59	remove_cv	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+60	remove_cv	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+61	remove_cv	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+62	remove_cv	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+63	remove_cv	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+64	remove_cv	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+65	remove_cv_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+66	remove_cv_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+67	remove_cv_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+68	remove_cv_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+69	remove_cv_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+70	remove_cv_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+71	remove_cv_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+72	remove_cv_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+73	remove_cv_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+74	remove_cv_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+75	remove_cv_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+76	remove_cv_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+77	remove_cv_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+78	remove_reference	plain	4 4	4 1	ACCEPTED	cerastes-unsupported_expression
+79	remove_reference	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+80	remove_reference	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+81	remove_reference	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+82	remove_reference	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+83	remove_reference	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+84	remove_reference	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+85	remove_reference	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+86	remove_reference	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+87	remove_reference	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+88	remove_reference	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+89	remove_reference	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+90	remove_reference	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+91	remove_reference_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+92	remove_reference_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+93	remove_reference_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+94	remove_reference_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+95	remove_reference_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+96	remove_reference_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+97	remove_reference_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+98	remove_reference_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+99	remove_reference_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+100	remove_reference_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+101	remove_reference_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+102	remove_reference_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+103	remove_reference_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+104	remove_cvref	plain	4 4	4 1	ACCEPTED	cerastes-unsupported_expression
+105	remove_cvref	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+106	remove_cvref	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+107	remove_cvref	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+108	remove_cvref	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+109	remove_cvref	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+110	remove_cvref	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+111	remove_cvref	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+112	remove_cvref	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+113	remove_cvref	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+114	remove_cvref	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+115	remove_cvref	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+116	remove_cvref	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+117	remove_cvref_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+118	remove_cvref_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+119	remove_cvref_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+120	remove_cvref_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+121	remove_cvref_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+122	remove_cvref_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+123	remove_cvref_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+124	remove_cvref_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+125	remove_cvref_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+126	remove_cvref_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+127	remove_cvref_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+128	remove_cvref_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+129	remove_cvref_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+130	add_const	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+131	add_const	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+132	add_const	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+133	add_const	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+134	add_const	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+135	add_const	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+136	add_const	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+137	add_const	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+138	add_const	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+139	add_const	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+140	add_const	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+141	add_const	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+142	add_const	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+143	add_const_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+144	add_const_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+145	add_const_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+146	add_const_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+147	add_const_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+148	add_const_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+149	add_const_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+150	add_const_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+151	add_const_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+152	add_const_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+153	add_const_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+154	add_const_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+155	add_const_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+156	add_volatile	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+157	add_volatile	int(*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+158	add_volatile	T(*)(int)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+159	add_volatile	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+160	add_volatile	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+161	add_volatile	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+162	add_volatile	T*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+163	add_volatile	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+164	add_volatile	T[3]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+165	add_volatile	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+166	add_volatile	int(T) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+167	add_volatile	T(int) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+168	add_volatile	template argument: T in conditional	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+169	add_volatile_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+170	add_volatile_t	int(*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+171	add_volatile_t	T(*)(int)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+172	add_volatile_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+173	add_volatile_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+174	add_volatile_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+175	add_volatile_t	T*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+176	add_volatile_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+177	add_volatile_t	T[3]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+178	add_volatile_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+179	add_volatile_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+180	add_volatile_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+181	add_volatile_t	template argument: T in conditional	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+182	add_cv	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+183	add_cv	int(*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+184	add_cv	T(*)(int)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+185	add_cv	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+186	add_cv	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+187	add_cv	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+188	add_cv	T*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+189	add_cv	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+190	add_cv	T[3]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+191	add_cv	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+192	add_cv	int(T) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+193	add_cv	T(int) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+194	add_cv	template argument: T in conditional	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+195	add_cv_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+196	add_cv_t	int(*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+197	add_cv_t	T(*)(int)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+198	add_cv_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+199	add_cv_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+200	add_cv_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+201	add_cv_t	T*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+202	add_cv_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+203	add_cv_t	T[3]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+204	add_cv_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+205	add_cv_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+206	add_cv_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+207	add_cv_t	template argument: T in conditional	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+208	decay	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+209	decay	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+210	decay	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+211	decay	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+212	decay	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+213	decay	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+214	decay	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+215	decay	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+216	decay	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+217	decay	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+218	decay	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+219	decay	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+220	decay	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+221	decay_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+222	decay_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+223	decay_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+224	decay_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+225	decay_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+226	decay_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+227	decay_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+228	decay_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+229	decay_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+230	decay_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+231	decay_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+232	decay_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+233	decay_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+234	type_identity	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+235	type_identity	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+236	type_identity	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+237	type_identity	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+238	type_identity	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+239	type_identity	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+240	type_identity	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+241	type_identity	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+242	type_identity	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+243	type_identity	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+244	type_identity	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+245	type_identity	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+246	type_identity	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+247	type_identity_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+248	type_identity_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+249	type_identity_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+250	type_identity_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+251	type_identity_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+252	type_identity_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+253	type_identity_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+254	type_identity_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+255	type_identity_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+256	type_identity_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+257	type_identity_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+258	type_identity_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+259	type_identity_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+260	add_lvalue_reference	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+261	add_lvalue_reference	int(*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+262	add_lvalue_reference	T(*)(int)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+263	add_lvalue_reference	T S::*	err	err	-	-
+264	add_lvalue_reference	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+265	add_lvalue_reference	T(&)[2]	err	err	-	-
+266	add_lvalue_reference	T*	err	err	-	-
+267	add_lvalue_reference	T const&	err	err	-	-
+268	add_lvalue_reference	T[3]	err	err	-	-
+269	add_lvalue_reference	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+270	add_lvalue_reference	int(T) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+271	add_lvalue_reference	T(int) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+272	add_lvalue_reference	template argument: T in conditional	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+273	add_lvalue_reference_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+274	add_lvalue_reference_t	int(*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+275	add_lvalue_reference_t	T(*)(int)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+276	add_lvalue_reference_t	T S::*	err	err	-	-
+277	add_lvalue_reference_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+278	add_lvalue_reference_t	T(&)[2]	err	err	-	-
+279	add_lvalue_reference_t	T*	err	err	-	-
+280	add_lvalue_reference_t	T const&	err	err	-	-
+281	add_lvalue_reference_t	T[3]	err	err	-	-
+282	add_lvalue_reference_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+283	add_lvalue_reference_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+284	add_lvalue_reference_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+285	add_lvalue_reference_t	template argument: T in conditional	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+286	add_rvalue_reference	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+287	add_rvalue_reference	int(*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+288	add_rvalue_reference	T(*)(int)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+289	add_rvalue_reference	T S::*	err	err	-	-
+290	add_rvalue_reference	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+291	add_rvalue_reference	T(&)[2]	err	err	-	-
+292	add_rvalue_reference	T*	err	err	-	-
+293	add_rvalue_reference	T const&	err	err	-	-
+294	add_rvalue_reference	T[3]	err	err	-	-
+295	add_rvalue_reference	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+296	add_rvalue_reference	int(T) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+297	add_rvalue_reference	T(int) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+298	add_rvalue_reference	template argument: T in conditional	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+299	add_rvalue_reference_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+300	add_rvalue_reference_t	int(*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+301	add_rvalue_reference_t	T(*)(int)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+302	add_rvalue_reference_t	T S::*	err	err	-	-
+303	add_rvalue_reference_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+304	add_rvalue_reference_t	T(&)[2]	err	err	-	-
+305	add_rvalue_reference_t	T*	err	err	-	-
+306	add_rvalue_reference_t	T const&	err	err	-	-
+307	add_rvalue_reference_t	T[3]	err	err	-	-
+308	add_rvalue_reference_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+309	add_rvalue_reference_t	int(T) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+310	add_rvalue_reference_t	T(int) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+311	add_rvalue_reference_t	template argument: T in conditional	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+312	make_unsigned	plain	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_expression
+313	make_unsigned	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+314	make_unsigned	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+315	make_unsigned	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+316	make_unsigned	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+317	make_unsigned	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+318	make_unsigned	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+319	make_unsigned	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+320	make_unsigned	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+321	make_unsigned	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+322	make_unsigned	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+323	make_unsigned	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+324	make_unsigned	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+325	make_unsigned_t	plain	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_expression
+326	make_unsigned_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+327	make_unsigned_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+328	make_unsigned_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+329	make_unsigned_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+330	make_unsigned_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+331	make_unsigned_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+332	make_unsigned_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+333	make_unsigned_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+334	make_unsigned_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+335	make_unsigned_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+336	make_unsigned_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+337	make_unsigned_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+338	make_signed	plain	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_expression
+339	make_signed	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+340	make_signed	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+341	make_signed	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+342	make_signed	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+343	make_signed	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+344	make_signed	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+345	make_signed	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+346	make_signed	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+347	make_signed	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+348	make_signed	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+349	make_signed	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+350	make_signed	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+351	make_signed_t	plain	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_expression
+352	make_signed_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+353	make_signed_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+354	make_signed_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+355	make_signed_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+356	make_signed_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+357	make_signed_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+358	make_signed_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+359	make_signed_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+360	make_signed_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+361	make_signed_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+362	make_signed_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+363	make_signed_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+364	remove_pointer	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+365	remove_pointer	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+366	remove_pointer	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+367	remove_pointer	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+368	remove_pointer	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+369	remove_pointer	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+370	remove_pointer	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+371	remove_pointer	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+372	remove_pointer	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+373	remove_pointer	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+374	remove_pointer	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+375	remove_pointer	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+376	remove_pointer	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+377	remove_pointer_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+378	remove_pointer_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+379	remove_pointer_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+380	remove_pointer_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+381	remove_pointer_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+382	remove_pointer_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+383	remove_pointer_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+384	remove_pointer_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+385	remove_pointer_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+386	remove_pointer_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+387	remove_pointer_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+388	remove_pointer_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+389	remove_pointer_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+390	remove_extent	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+391	remove_extent	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+392	remove_extent	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+393	remove_extent	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+394	remove_extent	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+395	remove_extent	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+396	remove_extent	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+397	remove_extent	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+398	remove_extent	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+399	remove_extent	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+400	remove_extent	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+401	remove_extent	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+402	remove_extent	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+403	remove_extent_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+404	remove_extent_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+405	remove_extent_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+406	remove_extent_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+407	remove_extent_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+408	remove_extent_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+409	remove_extent_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+410	remove_extent_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+411	remove_extent_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+412	remove_extent_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+413	remove_extent_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+414	remove_extent_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+415	remove_extent_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+416	remove_all_extents	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+417	remove_all_extents	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+418	remove_all_extents	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+419	remove_all_extents	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+420	remove_all_extents	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+421	remove_all_extents	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+422	remove_all_extents	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+423	remove_all_extents	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+424	remove_all_extents	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+425	remove_all_extents	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+426	remove_all_extents	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+427	remove_all_extents	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+428	remove_all_extents	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+429	remove_all_extents_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+430	remove_all_extents_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+431	remove_all_extents_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+432	remove_all_extents_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+433	remove_all_extents_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+434	remove_all_extents_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+435	remove_all_extents_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+436	remove_all_extents_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+437	remove_all_extents_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+438	remove_all_extents_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+439	remove_all_extents_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+440	remove_all_extents_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+441	remove_all_extents_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+442	common_type	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+443	common_type	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+444	common_type	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+445	common_type	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+446	common_type	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+447	common_type	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+448	common_type	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+449	common_type	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+450	common_type	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+451	common_type	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+452	common_type	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+453	common_type	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+454	common_type	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+455	common_type_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+456	common_type_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+457	common_type_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+458	common_type_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+459	common_type_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+460	common_type_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+461	common_type_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+462	common_type_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+463	common_type_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+464	common_type_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+465	common_type_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+466	common_type_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+467	common_type_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+468	remove_const(of const&)	plain	4 4	4 1	ACCEPTED	cerastes-unsupported_expression
+469	remove_const(of const&)	int(*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+470	remove_const(of const&)	T(*)(int)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+471	remove_const(of const&)	T S::*	err	err	-	-
+472	remove_const(of const&)	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+473	remove_const(of const&)	T(&)[2]	err	err	-	-
+474	remove_const(of const&)	T*	err	err	-	-
+475	remove_const(of const&)	T const&	err	err	-	-
+476	remove_const(of const&)	T[3]	err	err	-	-
+477	remove_const(of const&)	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+478	remove_const(of const&)	int(T) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+479	remove_const(of const&)	T(int) in a trait	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+480	remove_const(of const&)	template argument: T in conditional	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+481	remove_reference(of const&)	plain	4 4	4 1	ACCEPTED	cerastes-unsupported_expression
+482	remove_reference(of const&)	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+483	remove_reference(of const&)	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+484	remove_reference(of const&)	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+485	remove_reference(of const&)	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+486	remove_reference(of const&)	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+487	remove_reference(of const&)	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+488	remove_reference(of const&)	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+489	remove_reference(of const&)	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+490	remove_reference(of const&)	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+491	remove_reference(of const&)	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+492	remove_reference(of const&)	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+493	remove_reference(of const&)	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+494	add_pointer	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+495	add_pointer	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+496	add_pointer	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+497	add_pointer	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+498	add_pointer	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+499	add_pointer	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+500	add_pointer	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+501	add_pointer	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+502	add_pointer	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+503	add_pointer	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+504	add_pointer	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+505	add_pointer	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+506	add_pointer	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+507	add_pointer_t	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+508	add_pointer_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+509	add_pointer_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+510	add_pointer_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+511	add_pointer_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+512	add_pointer_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+513	add_pointer_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+514	add_pointer_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+515	add_pointer_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+516	add_pointer_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+517	add_pointer_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+518	add_pointer_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+519	add_pointer_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+520	remove_pointer(X*)	plain	4 4	4 1	cerastes-unsupported_expression	cerastes-unsupported_expression
+521	remove_pointer(X*)	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+522	remove_pointer(X*)	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+523	remove_pointer(X*)	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+524	remove_pointer(X*)	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+525	remove_pointer(X*)	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+526	remove_pointer(X*)	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+527	remove_pointer(X*)	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+528	remove_pointer(X*)	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+529	remove_pointer(X*)	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+530	remove_pointer(X*)	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+531	remove_pointer(X*)	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+532	remove_pointer(X*)	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+533	remove_extent(X[3])	plain	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+534	remove_extent(X[3])	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+535	remove_extent(X[3])	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+536	remove_extent(X[3])	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+537	remove_extent(X[3])	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+538	remove_extent(X[3])	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+539	remove_extent(X[3])	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+540	remove_extent(X[3])	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+541	remove_extent(X[3])	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+542	remove_extent(X[3])	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+543	remove_extent(X[3])	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+544	remove_extent(X[3])	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+545	remove_extent(X[3])	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+546	conditional	plain	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+547	conditional	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+548	conditional	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+549	conditional	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+550	conditional	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+551	conditional	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+552	conditional	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+553	conditional	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+554	conditional	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+555	conditional	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+556	conditional	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+557	conditional	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+558	conditional	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+559	conditional_t	plain	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+560	conditional_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+561	conditional_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+562	conditional_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+563	conditional_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+564	conditional_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+565	conditional_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+566	conditional_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+567	conditional_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+568	conditional_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+569	conditional_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+570	conditional_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+571	conditional_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+572	enable_if	plain	4 4	4 1	ACCEPTED	cerastes-unsupported_type
+573	enable_if	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+574	enable_if	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+575	enable_if	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+576	enable_if	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+577	enable_if	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+578	enable_if	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+579	enable_if	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+580	enable_if	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+581	enable_if	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+582	enable_if	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+583	enable_if	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+584	enable_if	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+585	enable_if_t	plain	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+586	enable_if_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+587	enable_if_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+588	enable_if_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+589	enable_if_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+590	enable_if_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+591	enable_if_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+592	enable_if_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+593	enable_if_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+594	enable_if_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+595	enable_if_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+596	enable_if_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+597	enable_if_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+598	underlying_type	plain	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+599	underlying_type	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+600	underlying_type	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+601	underlying_type	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+602	underlying_type	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+603	underlying_type	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+604	underlying_type	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+605	underlying_type	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+606	underlying_type	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+607	underlying_type	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+608	underlying_type	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+609	underlying_type	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+610	underlying_type	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+611	underlying_type_t	plain	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_expression
+612	underlying_type_t	int(*)(T)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+613	underlying_type_t	T(*)(int)	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+614	underlying_type_t	T S::*	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+615	underlying_type_t	int(S::*)(T)	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+616	underlying_type_t	T(&)[2]	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+617	underlying_type_t	T*	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+618	underlying_type_t	T const&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+619	underlying_type_t	T[3]	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+620	underlying_type_t	int(T)&	4 4	4 1	cerastes-unsupported_type	cerastes-unsupported_type
+621	underlying_type_t	int(T) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+622	underlying_type_t	T(int) in a trait	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated
+623	underlying_type_t	template argument: T in conditional	4 4	4 1	cerastes-side_effect_not_evaluated	cerastes-side_effect_not_evaluated

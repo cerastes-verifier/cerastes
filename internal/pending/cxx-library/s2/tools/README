@@ -1,0 +1,15 @@
+Tools of the C++ library row's session 2. They name this session's directories (S = build/cxx-library/s2): copy and re-point.
+memrun, watchdog.sh   the memory slice cerastes-cxxlib.slice; orphaned provers
+mkwt.sh, snap.sh      a detached worktree with its own frozen build; a snapshot commit of W
+cut.sh                cuts one commit out of a worktree that holds several (by path, and by hunk through a saved diff)
+proof-t1.sh <frozen>  regeneration and raw refusal texts of the base and of a frozen driver over the SAME tests; run the vlibc_source tests from the driver's own checkout
+cmpfinal2.py          the differences of such a proof against a closed list of allowed kinds (names of parameters, columns in vlibc's headers)
+cmptexts2.py          refusal texts, paths normalized;  rejtexts.py  their capture
+mergecheck.py         every line that either side added is in the merged document
+save-handback.py      an agent's hand-back out of its transcript, for agents that cannot write
+session 2 adds:
+cut-c2.sh, cut-j1.sh  a commit out of the working tree without named files; the joined commit of two branches with src/, scripts/, tests/ from a merge worktree and one page by a script (../join/pagejoin.py)
+mkwt-j.sh             mkwt.sh for a tree on another EDG pin (linked to the merge worktree's submodules)
+static.sh, meas.sh    every static stage of check.sh in a given tree; the fingerprint and the macros there
+frozenclass.py, frozenrun.py   self-test classes and tests on a frozen binary
+../join/scan.py       every C++ or C test through the hook silicon_timeout against its expect: lines (13,433 and 12,758 runs)
