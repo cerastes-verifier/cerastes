@@ -139,3 +139,103 @@ Rows 5 and 6 of "The order of what is left" (M4), as they stood:
 |---|---|---|---|
 | 5 | **S12 A `return` inside a loop** | done sessions only | **done** (2026-12-23; its full check, joined with M4.7's: the full check green but for one Silicon time limit under load, which passes alone): 1 session of the planned 1 |
 | 6 | **S13 Deeper automatic folds** | done sessions only | **done** (2026-12-24; its full check, the joint one with M4.7 and S17: `8680fa92`, green): 1 session of the planned 1; one Fable read of its diff is owed before row 9 (`m4.8.md`) |
+
+## Moved from `plan.md` by the planning of S15's session 6 (2026-12-29)
+
+Word for word, to bring `plan.md` to its budget of about 45 KB (it had 51 KB).
+
+**The section "Done" (the finished milestones in short), as it stood:**
+
+The finished milestones in short; the full table with each result is `internal/notes/done.md`, each session's result
+`internal/status.md`, each plan `.claude/plans/`.
+
+| Milestone | Dates | Records |
+|---|---|---|
+| Before M0 | 2026-10 | — |
+| M0 Bootstrap and toolchain | 2026-10-13 | 0001 |
+| M1 EDG IL inventory · **Gate G1** | 2026-10-13 | 0002, 0003 |
+| M1.5 User documentation (Antora) | 2026-10-14 | 0004 |
+| M2 Annotation layer | 2026-10-14/15 | 0005–0009 |
+| M3 Scalar encoder and driver | 2026-10-16/20 | 0010–0013 |
+| S1 EDG upstream merge · S2 CI · S3 mutation triage | 2026-10-21 | 0016 |
+| M4.1 Control flow | 2026-10-20 | 0014 |
+| M4.2a Jumps and ends | 2026-10-21 | 0015 |
+| M4.2b1 Named constants · M4.2b2 Enumerations | 2026-10-21/22 | 0017, 0018 |
+| M4.2c Locals without an initializer | 2026-10-22 | 0019 |
+| M4.3a Side effects · M4.3b Calls in expressions | 2026-10-22/23 | 0020, 0021 |
+| M4.4a No wrapping | 2026-10-23 | 0022 |
+| M4.4b1 Bitwise operators · M4.4b2 Values the front end computes | 2026-10-23/26 | 0023, 0024 |
+| M4.4c Writes outside the chain, `void` `?:`, `-Wall` shapes | 2026-10-26 | 0025 |
+| S4 CI tiers | 2026-10-27 | 0016 (item 14) |
+| M4.4d Exact sets, constant masks | 2026-10-27 | 0026 |
+| M4.5a Memory-model design · `\ | `/`^` masks | 2026-10-27 |
+| S5 Linux CI | 2026-10-28 | 0031 |
+| M4.5b1a The model, address-taken locals | 2026-10-28 | 0032–0036 |
+| M4.5b1b Pointer parameters and contracts | 2026-10-28/29 | 0037 |
+| M4.5b1c1 Loops and jumps | 2026-10-29 | 0038 |
+| M4.5b1c3 Pointers to pointers, owning parameters, `*result` | 2026-10-30 | 0040 |
+| M4.5b1c2 Sequencing and placement | 2026-10-29 | 0039 |
+| M4.5b2a Globals and `static` locals | 2026-10-30 | 0041 |
+| M4.5b2b Initialization through pointers | 2026-11-02 | 0042 |
+| M4.5c1 Struct objects | 2026-11-02 | 0043 |
+| M4.5c2a Struct values and struct storage | 2026-11-02/03 | 0044 |
+| M4.5c2b Places through a heap read | 2026-11-03 | 0045 |
+| M4.5d1 vlibc in cerastes | 2026-11-03 | 0046 |
+| M4.5d2a The heap | 2026-11-03/04 | 0047 |
+| S6 Tutorial and developer guide | 2026-11-04 | 0049 |
+| M4.5d2v vlibc's allocator | 2026-11-04/05 | 0050 |
+| S7 Code style | 2026-11-05 | 0051 |
+| M4.5d2b1 Partnerless results, owning locals, marked locals | 2026-11-05 | 0052 |
+| S8 CI toolchain profiles | 2026-11-06 | 0053 |
+| M4.5d2b2a Owners in memory | 2026-11-09 | 0054 |
+| M4.5d2b2b Owning fields | 2026-11-09/10 | 0055 |
+| M4.5d2b2c Loop limits, long-running tests | 2026-11-10 | 0056, 0057 |
+| M4.5d2b2d `not_invalidating`, `--strict-owner`, marked fields | 2026-11-10 | 0058 |
+| M4.5e1a Arrays inside one function | 2026-11-11 | 0059 |
+| M4.5e1b Ranges in contracts | 2026-11-11/12 | 0060 |
+| M4.5e1c Quantifiers | 2026-11-23/24 | 0061 |
+| M4.5e1d Pure functions and the exact sum | 2026-11-24/25 | 0062 |
+| M4.5e1e1 Arrays of scalars in structures and static storage | 2026-11-25 | 0063 |
+| M4.5e1e2 Arrays of structures and arrays of arrays | 2026-11-25/12-02 | 0064 |
+| M4.5e2 Pointer arithmetic and heap arrays (five sessions) | 2026-12-02/05 | 0065, 0067 |
+| M4.5f1 Predicates (two sessions) | 2026-12-05/06 | 0069, 0067 item 17 |
+| M4.5f2 Recursive predicates (two sessions) | 2026-12-06/07 | 0070 |
+| M4.5f4 Recursive owning fields (three sessions) | 2026-12-07/08 | 0071 |
+| M4.5f5 Owning trees and mutual cycles (four sessions) | 2026-12-08/10 | 0073 |
+| M4.5f3 Lemmas and ghost sequences (six sessions) | 2026-12-10/15 | 0074 |
+| M4.6 Chars and strings (eleven sessions) | 2026-12-15/22 | 0075 |
+| S11 The loop place of a pointer into a heap structure's member, the loop place's guard residuals (one session) | 2026-12-21/22 | 0065 item 19 amended |
+| S16 Three older holes: a leak beside an `owning` parameter, a loop beside a null structure pointer, the category of a lend (two sessions) | 2026-12-22/23 | 0054 item 7, 0055 item 3, 0065 item 19, 0075 item 9 amended |
+| S12 A `return` inside a loop (one session) | 2026-12-23 | 0038 items 3, 7 and 9 amended |
+| S17 Contracts that also run: an opt-in turns the contract macros into C++26 contracts that g++ checks while the program runs (one session) | 2026-12-24 | 0008 amended (0006, 0016 pointed) |
+
+**Rows 11 to 13 of M4 and M5b "keep what was written", as they stood:**
+
+**Row 11, M5b's pin move** (the owner, question 1001): **done** (2026-12-26, `.claude/plans/m5b-pin-move.md`): 1 session of the planned 1 (likely 2); EDG `9a224d16f2`, vlibc `3d992b4`; Commits R, 1 to 4 (`9e83b3fe0d`, `5408be799f`, `9ee8ac2ba2`, `53dd9983f8`);
+older wrong verifications closed on the way (questions 1607 to 1615), two gaps stated (1616, 1617). **Done when the joint full check with S15's session 2 is green.** Rows 3 and 9 needed it.
+
+**Row 12, S17 Contracts that also run** (the owner, 2026-12-24): **done** (2026-12-24; its full check, joined with M4.7's and S13's: `8680fa92`, green): 1 session of the planned 1; record 0008, "Amended by S17".
+
+**Row 13, S18** (the owner, 2026-12-25, questions 842 (b) and 1210 (b)): **done** (2026-12-27/28, `.claude/plans/s18-header-contracts-and-guarded-links.md`): 2 sessions of the planned 2 (likely 3); nothing of a `.c` file reaches a header's
+contract (records 0076 items 25 to 30; `61148e34f8`, `3c79f25573`), a link read under a flag is opened under that flag (record 0073 item 19; `6c152508db`). **Its full check is the joint one of the tree `67c4f6525e`, with S15's session 3, half B of "keep what was written" and M4.5e3's session 3 (its Commit 3 only): green (2026-12-27, 23:28 New York; 44,574 results, none lost).**
+
+**M5b "keep what was written"** (owner, 2026-12-26, questions 1610, 1616 and 2000 to 2010; `.claude/plans/m5b-keep-written.md`, record 0084): 2 (4), 3 used. **Half A, the EDG fork, is done (2026-12-27):** a mark on every constant written as a literal, the expressions that upstream dropped, seven bug branches for the owner to file. **Half B, session b1 (2026-12-27; in `main`):** the pin `27b2162025`, the acceptance rule, the 62 must-fail tests; closed too: 2011, 2013, 2014, 2018, 2020, 2025, 2027, 2033. **Session b2 (2026-12-28; branch `m5b-keep-written`, checked joined with the C++ library row and S15): the row is done:** the pin `9613577df0`, the operand of `sizeof` and its kin (2026), literals (2029), C4, C5; closed too: 2030, 2034 to 2039, 2143.
+
+**Three rows of the scope table of M4, as they stood:**
+
+| Session | Scope (the full lists: `internal/notes/<session>.md`) |
+|---|---|
+| **M4.6 Chars and strings** (record 0075) | **done** (2026-12-22); what it built: `internal/notes/done.md`; not built, with homes (M8, S15): its plan's §1 |
+| **M4.5e1f Range call rows** (record 0081) | **done** (2026-12-29): 2 sessions of the planned 2 (likely 3); what it built: `internal/notes/done.md`; not built, with homes: `m8.md`, `m4.8.md`, "From M4.5e1f session 1" and "session 2" |
+| **S14 Walks that keep their structure (magic wands)** (record 0077) | **built** (2026-12-25); what it built: `internal/notes/done.md`; not built, with homes (M8): `m8.md`, "From S14 session 1" and "session 2" |
+
+**Rows 7 and 8 of "The order of what is left" (M4), as they stood:**
+
+| # | Session | Needs | Estimate (likely) |
+|---|---|---|---|
+| 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only (any time before row 9) | **built** (2026-12-25): 2 sessions of the planned 2 (likely 3); record 0077 and question 1421 (`.claude/plans/s14-kept-walks.md`); its full check, the joint one with row 8's session 1 and the CI side session (`994d35924b`): **not green**, 12 runs of its seven long tests at their own time limits, every other result green; the seven pass with limits set by record 0057 item 5 (question 1524). Accepted by the owner on 2026-12-26 (question 1525): done |
+| 8 | **S15 `const` objects** | M4.6 (before row 9) | **sessions 1 to 5 of 5 (likely 6) are built** (2026-12-25 to 12-28; `.claude/plans/s15-const-objects.md`, record 0078): `const` locals, the pointer conversions, `const` scalars, function pointers, structures and arrays of static storage, `sizeof("abc")`, a string atom on a result (`strchr`'s contract), a `const` object's address as a pointer's initial value, `const` members of structures, the tutorial chapter "Constant objects". **Left: session 6** (question 1546, the owner, 2026-12-28): arrays of structures with `const` members, and `cerastes_owns(*c)` over such a structure in a loop; then the row closes |
+
+**The sentence on the last change in the head, as it stood:**
+
+The last change is the opening of the lane MF (2026-12-27, documents only), after the close of S15's session 2 and of M5b's pin move (2026-12-26), after the planning of MA and its rows A1 and A2; 
