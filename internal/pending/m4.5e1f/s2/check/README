@@ -1,0 +1,41 @@
+The full check in ten parts for M4.5e1f session 2.  Prepared 2026-12-29 05:00-05:10 UTC at 0f18625216 (both lanes bootstrapped, no test run).
+C = the final commit, on branch m4.5e1f.  D = this directory (absolute: /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e1f/build/m4.5e1f/s2/check).
+
+Commands, in order
+  D/box.sh start C                 clang4: lane ~/cerastes-e1f/base, container e1f-check; 24 jobs; static long libcxx tests-{1,2,4,5}-of-7
+  D/local.sh start C               here: D/wt, slice cerastes-e1fcheck.slice (36 GB); 12 jobs; tests-{3,6,7}-of-7
+  D/wait.sh                        in the background: exit 0 all ten green at C; 1 at a new FAIL line, red part or dead runner; 2 after 5 h.
+                                   After exit 1, start it again to go on (what it told is in D/seen).
+  D/box.sh status | D/local.sh status
+  D/box.sh fetch                   clang4's logs to D/logs/box/ (here they are in D/logs/local/)
+  python3 D/table.py D/logs/local/{tests,static,long,libcxx}*.log D/logs/box/{tests,static,long,libcxx}*.log
+                                   (only the files that exist; libcxx's harness columns: read its log)
+  D/box.sh clean ; D/local.sh clean
+Each `start` moves the checkout or lane to C itself; nothing else is needed.  Commit everything first: a lane runs C, not the tree.
+The second lane refuses another commit than the first (D/commit; remove it to start both again at a new one; old logs are moved aside).
+Run `start` again only when that lane's runner has ended (red stops it) or after `touch D/logs/local/stop`
+(clang4: ~/cerastes-e1f/base/build/e1f-parts/stop), which stops before the next part.
+
+local.sh start refuses when: a unit of ours runs, a run_tests.py of this session runs outside D/wt, java + 12 > 20,
+under 36 GB available, or /tmp holds 12 GB or more.  Then `D/local.sh start C 8` (34 GB), or stop what is in the way.
+At 05:05 UTC: 43-46 GB available, /tmp 7.6 GB.
+
+Estimate (from 2026-12-28's checks: fastest-full-check, S15's ten parts in 3 h 9 min)
+  clang4, 24 jobs, load ~8 (day rule until 21:00 UTC): static ~25 min, long ~47, libcxx ~5, a tests part ~30: ~3 h 20 min
+  here, 12 jobs: a tests part 55-70 min: ~3 h to 3 h 30 min
+  together about 3 h 15 min to 3 h 30 min; a few minutes of build at the start of each lane's first part.
+Rebalance while running (only a part not yet started): D/local.sh drop tests-7-of-7 && D/box.sh add tests-7-of-7
+(or the other way round with `box.sh drop` / `local.sh add`; long is clang4 only).
+
+Test files per part at 0f18625216: tests-1..7: 2346 2387 2368 2207 2383 2371 2332; long 48; libcxx (second pass) 245.
+Parts (record 0016 item 15, scripts/check_parts.py): static, long (needs CERASTES_LONG=1; the runner sets it), libcxx, tests-K-of-7.
+Pins at 0f18625216: EDG 9613577df0 and Silicon 6b540aa45e on their remotes; vlibc 8034236ed6 NOT on GitHub: it goes to
+clang4 in a bundle and is a "NOT YET PUSHED" warning in every part.
+
+Not exercised: start, queue, add, drop, clean and smoke on the real lanes (dry runs: the remote scripts parse, the
+waiter's green and red ends on made-up logs).
+
+After the run (2026-12-29): start, status, fetch and clean worked on both lanes; ten parts green in 3 h 21 min.
+One thing to mend before the next use: `local.sh prep` makes D/wt without the remote `local` in D/wt/third_party/vlibc.
+While vlibc's pin is not on GitHub the first part then ends at once ("vlibc tree"). By hand, before `start`:
+  git -C D/wt/third_party/vlibc remote add local /home/matt/Documents/cerastes/vlibc && git -C D/wt/third_party/vlibc fetch local

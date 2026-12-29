@@ -610,3 +610,14 @@ From the C++ library row's session 1: [probe with the driver up to the encoder, 
 - **`/tmp` is memory and has a limit** (24 GB for our user): `TMPDIR` on the disk for every run; two empty files compare as "same".
 - **Write the next part in a worktree of its own from the snapshot under audit** (`snapx.sh`): Part F2's sources stood when Part F3's commit was cut.
 - **Counsel before each commit** found 14 and 17 points, five of them blocking each time (a false sentence, a missing pin, evidence cited but not in the tree, a run without a log), and 15 before the close; the texts were written by the one who knew the session best.
+
+## From M4.5e1f session 2 (2026-12-29)
+
+- **Decide a time rule by the hardest wrong program of several hands.** The session's own programs beside one read cell took 16 s, the auditor's 105 s; the rule changed three times in an hour, each time after another hand had written a program. Ask the auditor for slow wrong programs as an item of its own.
+- **Ask first whether a form has a correct program at all.** Two plans carried "read-only blocks after a kept share"; one read of the function's `ensures` showed that such a function cannot return, but for `main`. The survey of a part begins with that question.
+- **A prototype of the lowering, frozen as a binary, is the measuring tool:** 100 programs in 40 minutes, where edited Viper took a session.
+- **Put the correct program without the cause beside each slow one** (here: without the keeping call): the base ends early in a false error and is no measure.
+- **An inverse tool also proves the position maps,** or the proof says so: counsel found that the first one read `.vpr` files only.
+- **A checkout made for a test suite needs `build/tools`, `build/edg` and the tools' environment** (`. build/env.sh`): two reruns went into finding that out; the first explanation named only half of it.
+- **An agent that has not handed back may have finished its work:** the code was read from disk, frozen and proved while it still ran a test set nobody had asked for. Say in a briefing which runs are not wanted.
+- **The full check's lanes are prepared while the audit runs:** they start within a minute of the last commit. A checkout of our own needs vlibc's remote `local` while the pin is not on GitHub (`git -C <checkout>/third_party/vlibc remote add local <clone> && git -C ... fetch local`): the local lane's first start ended in one second for it.
