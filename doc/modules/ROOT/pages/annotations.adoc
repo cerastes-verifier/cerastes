@@ -1498,7 +1498,7 @@ owns entirely, everything `free` needs; on a pointer parameter or, in an
 | `owns_range(p, n)`
 | `cerastes_owns_range(p, n)`
 | `p` is not null and the function may read and write the `n` elements `p[0]` to `p[n
-- 1]`, each of which holds a value (unless the parameter is marked `must_init` or
+- 1]` (a `const` member of a structure for reading only: xref:memory.adoc#const-members[`const` members]), each of which holds a value (unless the parameter is marked `must_init` or
 `ref_to_uninit`); on a pointer parameter, with a count over the
 parameters (xref:memory.adoc#ranges[Ranges in contracts]). The range may start
 inside the array: `owns_range(p + k, n)` and `owns_range(&p[k], n)` name the

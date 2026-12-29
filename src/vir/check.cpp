@@ -3210,7 +3210,7 @@ private:
     }
 
     // Record 0078 item 10, the member kinds a `const` member may have (positive identification): a bool, an integer (an enumeration and a pointer to a function included), a pointer, an array of
-    // these of one dimension or of rows (an array of structures as item 7's freeze takes its element), and a structure by value.  A `const` member that is itself, or holds by value, an `owning`
+    // these of one dimension or of rows, and a structure by value.  A `const` member that is, or holds by value, an array of structures is none; one that is itself, or holds by value, an `owning`
     // or `ref_to_uninit` member is none; a `ref_to_uninit` member may not point to a type with a `const` leaf.  The other refusals (`volatile`, `_Atomic`, a bit-field, a reference, a union, C++'s
     // class features) have no spelling in the VIR.
     void const_member_rules(const StructMember& m, const std::string& name)
@@ -3233,6 +3233,10 @@ private:
         if (!kind_ok)
         {
             err(m.loc, who + " has a type that no `const` member has" + item);
+        }
+        if (holds_struct_array(m.type))
+        {
+            err(m.loc, who + " is, or holds, an array of structures" + item);
         }
         if (m.owning || m.ref_to_uninit || holds_marked(m.type))
         {
@@ -3488,11 +3492,11 @@ private:
             err(g.loc, "a global without a name");
         }
         const_object_rules(g.type, g.loc, name);
-        if (!g.read_only && has_const_element_array(g.type, false))
+        if (!g.read_only && !const_element_arrays_accepted(g.type, false))
         {
-            err(g.loc,
-                "internal: " + name +
-                    " holds an array of structures with a `const` member and is not `const` (record 0078 item 10)");
+            err(g.loc, "internal: " + name +
+                           " holds an array of structures with a `const` member of a form that is not built (record "
+                           "0078 item 10)");
         }
         if (g.ref_to_uninit && g.type.is_ptr() && g.type.pointee != nullptr && has_const_leaf(*g.type.pointee))
         {
@@ -5901,6 +5905,23 @@ private:
         {
             return;
         }
+        // record 0078 item 10 (question 1552): such a contract holds no `owns` over a `const` member of an element of an array of structures, since no `ensures` can say of every element
+        // that it kept its value.  The encoder refuses first, `unsupported_annotation`
+        bool element_refused {false};
+        for (const AtomSite& s : contract_atoms(f))
+        {
+            if (!s.in_ensures && owns_const_element(*s.atom))
+            {
+                err(s.atom->loc,
+                    "internal: the `requires` of '" + f.c_name +
+                        "', a function without a body, holds `owns` over a `const` member of an element of an array of structures (record 0078 item 10)");
+                element_refused = true;
+            }
+        }
+        if (element_refused)
+        {
+            return;
+        }
         const_restated_rule(f);
         std::set<const StructType*> held;
         for (const AtomSite& s : contract_atoms(f))
@@ -6087,9 +6108,11 @@ private:
         }
     }
 
-    // Record 0078 item 10: a permission atom over a type with a `const` leaf that the record refuses: a range over such elements, a heap block of more than one of them, and any atom over a
-    // type that holds an array of structures with a `const` leaf
-    void const_atom_rule(const AtomSite& s)
+    // Record 0078 item 10: a permission atom over elements, or over a type that holds an array of structures, with a `const` leaf.  Accepted: in a contract, where the elements
+    // pass `const_element_supported` (a range atom, an element atom, the whole-array atom of a global, an `owns` or `reads` over a type that holds such an array).  Refused: a heap
+    // block of more than one element or of a structure that holds such an array (no such block is built for any element type: question 1560), and in a loop clause every one of
+    // these atoms
+    void const_atom_rule(const AtomSite& s, bool in_loop)
     {
         const Expr* a {s.atom->a};
         if (a == nullptr || !a->type.is_ptr() || a->type.pointee == nullptr)
@@ -6100,7 +6123,13 @@ private:
         const std::string item {" (record 0078 item 10)"};
         if (is_range_atom(s.atom->atom) && has_const_leaf(pointee))
         {
-            err(s.atom->loc, "internal: a range permission atom over elements with a `const` member" + item);
+            // the pointee of a global's whole-array atom is the array's type; of every other range atom, the element
+            const bool accepted {global_array_base(a) ? const_element_arrays_accepted(pointee, false)
+                                                      : const_element_supported(pointee)};
+            if (in_loop || !accepted)
+            {
+                err(s.atom->loc, "internal: a range permission atom over elements with a `const` member" + item);
+            }
         }
         else if (s.atom->atom == AtomKind::OwnsBlock && s.atom->b != nullptr && has_const_leaf(pointee))
         {
@@ -6108,8 +6137,27 @@ private:
         }
         else if (s.atom->atom != AtomKind::Live && has_const_element_array(pointee, false))
         {
-            err(s.atom->loc, "internal: a permission atom over an array of structures with a `const` member" + item);
+            if (in_loop || s.atom->atom == AtomKind::OwnsBlock || !const_element_arrays_accepted(pointee, false))
+            {
+                err(s.atom->loc,
+                    "internal: a permission atom over an array of structures with a `const` member" + item);
+            }
         }
+    }
+
+    // Record 0078 item 10 (question 1552): whether `atom` is an `owns` over a `const` leaf of an element of an array of structures, decided by the pointee's type and not by the
+    // spelling: an `OwnsRange` atom (a range, an element, a global's whole array) whose element has a `const` leaf, or an `Owns` atom whose pointee is an array of such elements or
+    // a structure that holds one.  `owns(*p)` over one structure with a `const` scalar member is none
+    static bool owns_const_element(const Expr& atom)
+    {
+        const Expr* a {atom.a};
+        if (a == nullptr || !a->type.is_ptr() || a->type.pointee == nullptr)
+        {
+            return false;
+        }
+        const Type& pointee {*a->type.pointee};
+        return (atom.atom == AtomKind::OwnsRange && has_const_leaf(pointee)) ||
+               (atom.atom == AtomKind::Owns && has_const_element_array(pointee, false));
     }
 
     void const_member_function_rules(const Function& f)
@@ -6146,11 +6194,11 @@ private:
         }
         for (const AtomSite& s : contract_atoms(f))
         {
-            const_atom_rule(s);
+            const_atom_rule(s, false);
         }
         for (const AtomSite& s : contract_block_atoms(f))
         {
-            const_atom_rule(s);
+            const_atom_rule(s, false);
         }
         std::vector<FreezePlace> all;
         freeze_places(f.body, nullptr, 0U, all);
@@ -6162,11 +6210,11 @@ private:
             }
             for (const AtomSite& s : loop_atoms(*p.stmt))
             {
-                const_atom_rule(s);
+                const_atom_rule(s, true);
             }
             for (const AtomSite& s : loop_block_atoms(*p.stmt))
             {
-                const_atom_rule(s);
+                const_atom_rule(s, true);
             }
         }
         const_contract_rule(f);
@@ -6190,11 +6238,13 @@ private:
     // The shapes whose every cell the lowering gives up (record 0078 items 2 and 7): a scalar; a one-dimensional array of scalars, of rows of scalars or of element structures; a structure of scalar
     // members and of such arrays.  An element structure has scalar members and one-dimensional arrays of scalars without pointers to functions.  A structure with an `owning` or `ref_to_uninit`
     // member at any depth is none of them: its leaf has an owner's ghost or a marker's closure that no freeze rule covers (record 0078 item 3 keeps such a `const` structure refused).  Empty when `t`
-    // is such a shape, else what the message says about it.  `members_only` (record 0078 item 10; Var::frozen_members): only the `const` leaves of a structure are given up, so only they are judged
+    // is such a shape, else what the message says about it.  `members_only` (record 0078 item 10; Var::frozen_members): only the `const` leaves of a structure, or of an array of
+    // structures, are given up.  In a structure only they are judged, a member array of structures by its elements' `const` leaves; in an array of structures every leaf of the element
+    // is, `const` or not
     static std::string frozen_type_problem(const Type& t, bool members_only)
     {
         const std::string other {"has a type whose const share is not given up"};
-        if (members_only && !t.is_struct())
+        if (members_only && !t.is_struct() && !(t.is_array() && t.element != nullptr && t.element->is_struct()))
         {
             return other;
         }
@@ -6212,7 +6262,8 @@ private:
         }
         for (const StructLeaf& leaf : struct_object_leaves(*t.struct_type))
         {
-            if (members_only && !leaf.is_const)
+            // a member array of structures has one leaf, whose `is_const` names only the members down to the array: the elements' own are asked beside it
+            if (members_only && !leaf.is_const && !(leaf.aggregate_element && has_const_leaf(leaf.element)))
             {
                 continue;
             }
@@ -6416,17 +6467,19 @@ private:
                 continue;
             }
             frozen.insert(&v);
-            if (v.frozen_members && (!v.type.is_struct() || !has_const_leaf(v.type)))
+            if (v.frozen_members && (!(v.type.is_struct() || (v.type.is_array() && v.type.element != nullptr &&
+                                                              v.type.element->is_struct())) ||
+                                     !has_const_leaf(v.type)))
             {
                 err(v.loc,
                     "internal: '" + v.name +
-                        "' is frozen in its members and is no structure with a `const` member (record 0078 item 10)");
+                        "' is frozen in its members and is no structure with a `const` member, nor an array of such structures (record 0078 item 10)");
             }
-            else if (v.frozen_members && has_const_element_array(v.type, false))
+            else if (v.frozen_members && !const_element_arrays_accepted(v.type, false))
             {
                 err(v.loc,
                     "internal: '" + v.name +
-                        "' is frozen in its members and holds an array of structures with a `const` member (record 0078 item 10)");
+                        "' holds an array of structures with a `const` member of a form that is not built (record 0078 item 10)");
             }
             if (!v.address_taken)
             {
@@ -8686,6 +8739,21 @@ private:
         const Type& element {*a.type.pointee->element};
         return element.is_bool() || element.is_int() || accepted_pointer(element) ? &*a.type.pointee : nullptr;
     }
+    // A named global or local array, not `const` as a whole, of structures with a `const` leaf (record 0078 item 10): the forms Part E opens.  A `const` array is none
+    bool mutable_const_member_array(const Expr& a) const
+    {
+        const Type* t {array_of_named(&a)};
+        if (t == nullptr || t->element == nullptr || !t->element->is_struct() || !has_const_leaf(*t->element))
+        {
+            return false;
+        }
+        if (a.kind == Expr::Kind::GlobalAddr)
+        {
+            return a.global != nullptr && !a.global->read_only;
+        }
+        return a.var != nullptr && (!a.var->frozen || a.var->frozen_members);
+    }
+
     // Record 0082 item 6: whether `root`, the node under the member steps of an array member, is an object whose member array a contract or a loop invariant and a
     // `check` (`contract` false) takes.  Each root by name: a loaded pointer, the result, an element of an array and any other node is none.
     static bool member_array_root(const Expr& root, bool contract)
@@ -12620,6 +12688,66 @@ private:
         return false;
     }
 
+    // Record 0078 item 10, the element of an array of structures with a `const` leaf that is accepted (positive identification): a structure every leaf of which, `const` or not,
+    // is a cell or lies in a one-dimensional array member of cells, with no `owning` or `ref_to_uninit` member and no array of function pointers
+    static bool const_element_supported(const Type& e)
+    {
+        return e.is_struct() && e.struct_type != nullptr && frozen_element_problem(e).empty();
+    }
+    // Whether every array of structures at any depth of `t` whose cells include a `const` leaf is of the accepted form: one dimension, under no `const` member, its element
+    // `const_element_supported`.  `under_const`: a member above `t` is `const`
+    static bool const_element_arrays_accepted(const Type& t, bool under_const, int depth = 0)
+    {
+        if (depth > 64)
+        {
+            return false; // a by-value cycle is a check_program error
+        }
+        if (t.is_array())
+        {
+            if (held_struct(t) == nullptr || (!under_const && !has_const_leaf(t)))
+            {
+                return true;
+            }
+            return !under_const && t.element != nullptr && t.count != 0U && const_element_supported(*t.element);
+        }
+        if (!t.is_struct() || t.struct_type == nullptr)
+        {
+            return true;
+        }
+        for (const StructMember& m : t.struct_type->members)
+        {
+            if (!const_element_arrays_accepted(m.type, under_const || m.is_const, depth + 1))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Whether `t` is, or holds by value, an array of structures
+    static bool holds_struct_array(const Type& t, int depth = 0)
+    {
+        if (depth > 64)
+        {
+            return true; // a by-value cycle is a check_program error
+        }
+        if (t.is_array())
+        {
+            return held_struct(t) != nullptr;
+        }
+        if (!t.is_struct() || t.struct_type == nullptr)
+        {
+            return false;
+        }
+        for (const StructMember& m : t.struct_type->members)
+        {
+            if (holds_struct_array(m.type, depth + 1))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // The address of a global or `static` array (decision 0063 item 5): the named base of an element, `GlobalAddr` of a global of an array type.
     static bool global_array_base(const Expr* a)
     {
@@ -16174,6 +16302,12 @@ private:
             // record 0082 items 6, 7 and 10: a whole array for a parameter the callee names (`array_argument`; a getter takes none)
             const bool array_arg {!getter && !in_old_value_ && named.count(static_cast<int>(k)) != 0U &&
                                   array_argument(*a, ctx)};
+            // record 0078 item 10: a whole array of structures with a `const` member, mutable otherwise, is no argument of an application (a `pure` function over structures is M8)
+            if (named.count(static_cast<int>(k)) != 0U && mutable_const_member_array(*a))
+            {
+                err(a->loc,
+                    "internal: a whole array of structures with a `const` member as the argument of an application (record 0078 item 10)");
+            }
             if (array_arg)
             {
                 array_addr_ok_.insert(a);

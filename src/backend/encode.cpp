@@ -1404,10 +1404,14 @@ private:
             }
             if (!const_ok && vir::has_const_leaf(se.t))
             {
-                // record 0078 item 10 (question 1546): only an array that is `const` as a whole holds every leaf at the const share
-                r.name +=
-                    " (an array of structures with a `const` member that is not itself `const`: M8, record 0078 item 10)";
-                return r;
+                // record 0078 item 10 (question 1546): an array that is not `const` as a whole holds each `const` leaf of its elements at the const share, so
+                // every leaf of the element must be a cell or lie in a one-dimensional array member of cells (item 7's positive test of an element structure)
+                if (const std::string why {const_element_struct_reason(*se.t.struct_type)}; !why.empty())
+                {
+                    r.name += " (an array of structures with a `const` member that is not itself `const`, and " + why +
+                              ": M8, record 0078 item 10)";
+                    return r;
+                }
             }
             r.ok = true;
             r.t = prog_.array_of(se.t, static_cast<unsigned long long>(arr.variant.number_of_elements));
@@ -9827,7 +9831,7 @@ private:
                 reject(
                     Diag::unsupported_annotation, ns[0U]->position,
                     "\"" + an + "\" with a count on parameter " + pname +
-                        " (its elements are structures with a `const` member: an array of such structures is M8, record 0078 item 10)");
+                        " (its elements are structures with a `const` member: an owned range over them is M8, record 0078 item 10)");
                 ok = false;
             }
             else if (kind == Annot::owning)
@@ -16812,10 +16816,90 @@ private:
         }
     }
 
+    // Whether the type `t` is, or holds by value at any depth, an array of structures with a `const` leaf.
+    static bool holds_const_element_array(const vir::Type& t, int depth = 0)
+    {
+        if (depth > 32)
+        {
+            return true;
+        }
+        if (t.is_array() && t.element != nullptr)
+        {
+            return (t.element->is_struct() && vir::has_const_leaf(*t.element)) ||
+                   holds_const_element_array(*t.element, depth + 1);
+        }
+        if (!t.is_struct() || t.struct_type == nullptr)
+        {
+            return false;
+        }
+        for (const vir::StructMember& m : t.struct_type->members)
+        {
+            if (holds_const_element_array(m.type, depth + 1))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Record 0078 item 10 (question 1552): in a contract that nothing checks, the `requires` holds no `owns` over a `const` leaf of an element of an array of
+    // structures.  Such an atom gives the callee the const share of the leaf alone, so the owner of a heap block would keep the old value, and no `ensures` can
+    // restate the elements one by one.  Decided by the pointee's type, not by the spelling: a range or element atom whose element has a `const` leaf, and an `owns`
+    // whose pointee is an array of such elements or a structure that holds one (`owns(*p)` over one structure with a `const` scalar member keeps the restatement
+    // rule below).  `reads` and `reads_range` say that nothing is written.  True: an atom was refused.
+    bool reject_unchecked_const_element_owns(const vir::Function& f)
+    {
+        bool refused {false};
+        for (const vir::AtomSite& s : vir::contract_atoms(f))
+        {
+            const Expr* base {s.atom->a};
+            if (s.in_ensures || base == nullptr || !base->type.is_ptr() || base->type.pointee == nullptr)
+            {
+                continue;
+            }
+            const vir::Type& p {*base->type.pointee};
+            const bool range {s.atom->atom == vir::AtomKind::OwnsRange};
+            const bool held {range ? vir::has_const_leaf(p)
+                                   : s.atom->atom == vir::AtomKind::Owns &&
+                                         (p.is_array() ? vir::has_const_leaf(p) : holds_const_element_array(p))};
+            if (!held)
+            {
+                continue;
+            }
+            refused = true;
+            // the atom that reads in its place: a range of elements through a pointer is `reads_range`; an object, a global's whole array among them, is `reads` of it
+            const std::string pointer {base->c_text.empty() ? std::string("p") : base->c_text};
+            const bool global {base->kind == Expr::Kind::GlobalAddr && base->global != nullptr};
+            const bool member {base->kind == Expr::Kind::MemberAddr};
+            const std::string reads {global   ? "cerastes_reads(" + base->global->c_name + ")"
+                                     : member ? "cerastes_reads(" + vir::place_text(*base) + ")"
+                                     : range  ? "cerastes_reads_range(" + pointer + ", n)"
+                                              : "cerastes_reads(*" + pointer + ")"};
+            auto at {atom_pos_.find(s.atom)};
+            reject(
+                Diag::unsupported_annotation, at != atom_pos_.end() ? at->second : cx_.stmt_pos,
+                std::string(
+                    "an `owns` of elements that are structures with a `const` member in a contract that nothing checks: it holds only the read half of "
+                    "such a member, the owner of a heap block keeps the other half with its old value, and an `ensures` that says of each element that the "
+                    "value was kept is not read yet.  Where nothing is written, name `") +
+                    reads +
+                    "` instead; to write the other members, take one element, `cerastes_owns(*p)` with an `ensures` that its `const` members kept their "
+                    "values" +
+                    (cx_.fn_contract_type != nullptr ? "" : ", or give the function a body, which is checked") +
+                    " (record 0078 item 10)");
+        }
+        return refused;
+    }
+
     void reject_unchecked_const_reads(const vir::Function& f,
                                       const std::vector<std::pair<const Expr*, a_source_position>>& ensures_at,
                                       bool ensures_dropped)
     {
+        // one message for one mistake: an atom that is refused here holds the leaf that the tests below would name again
+        if (reject_unchecked_const_element_owns(f))
+        {
+            return;
+        }
         ConstAtoms atoms;
         for (const vir::Clause& c : f.requires_)
         {
@@ -24699,8 +24783,8 @@ private:
         return true;
     }
     // Whether `v`, of the VIR type `t`, is an object with pointer cells that only item 7 accepts: a `const` array (but a one-dimensional table of function
-    // pointers written with an array declarator, record 0076 item 10), or a `const` structure the base refused.  (An array of integers or characters has no
-    // pointer cell.)
+    // pointers written with an array declarator, record 0076 item 10), a `const` structure the base refused, or (item 10) a structure or an array of structures
+    // with a `const` leaf.  (An array of integers or characters has no pointer cell.)
     static bool has_new_pointer_cells(a_variable_ptr v, const vir::Type& t, bool static_storage)
     {
         if (t.is_struct())
@@ -24710,9 +24794,14 @@ private:
                    (vir::has_const_leaf(t) ||
                     (is_const_object(v) && !base_held_const_struct(*t.struct_type, static_storage)));
         }
-        if (!t.is_array() || !is_const_array_any_depth(v))
+        if (!t.is_array())
         {
             return false;
+        }
+        if (!is_const_array_any_depth(v))
+        {
+            // record 0078 item 10: an array of structures with a `const` leaf is new in every storage too
+            return vir::has_const_leaf(t);
         }
         a_type_ptr a {skip_typerefs(v->type)};
         return !(written_as_array_declarator(v->type) && il_fn_depth(a->variant.array.element_type) == 0);
@@ -34946,12 +35035,19 @@ private:
     {
         if (pf != nullptr && pf->type.is_ptr() && pf->type.pointee != nullptr && vir::has_const_leaf(*pf->type.pointee))
         {
-            // record 0078 item 10: an array of structures with a `const` leaf that is not itself `const` is not built
-            reject(
-                Diag::unsupported_annotation, at,
-                std::string("`") + (kind == vir::AtomKind::OwnsRange ? "owns_range" : "reads_range") +
-                    "` over elements that are structures with a `const` member (an array of such structures: M8, record 0078 item 10)");
-            return nullptr;
+            // record 0078 item 10: a range over elements with a `const` leaf is built where the elements are of the form that an array of them may have (a positive
+            // test, item 7's)
+            const vir::Type& elem {*pf->type.pointee};
+            const std::string why {elem.is_struct() && elem.struct_type != nullptr
+                                       ? const_element_struct_reason(*elem.struct_type)
+                                       : std::string("elements that are not structures (M8, record 0078 item 10)")};
+            if (!why.empty())
+            {
+                reject(Diag::unsupported_annotation, at,
+                       std::string("`") + (kind == vir::AtomKind::OwnsRange ? "owns_range" : "reads_range") +
+                           "` over elements with a `const` member: " + why + "; record 0078 item 10");
+                return nullptr;
+            }
         }
         const Expr* atom {b_.range_atom(kind, pf, count, -1, loc_of(at), offset_is_zero(offset) ? nullptr : offset)};
         atom_pos_[atom] = at;
@@ -50521,7 +50617,7 @@ private:
                     reject(
                         Diag::unsupported_expression, call->position,
                         "`" + name +
-                            "` of more than one element of a structure with a `const` member (an array of such structures: M8, record 0078 item 10)");
+                            "` of more than one element of a structure with a `const` member (a heap block of several structures: M8, record 0078 item 10)");
                     return nullptr;
                 }
                 if (sp.count != nullptr)

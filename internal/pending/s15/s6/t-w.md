@@ -44,13 +44,35 @@ Two things to say in the record or on the page:
   an array place is Part E's (il-analyst-L, `lower.cpp` 36036). The written atom's own row keeps it under
   `av < write`, but that row is reached only where no place of the loop holds the array.
 
-## Item 8: programs whose Viper changes (whole-tree regeneration, `S/il-analyst-W/vpr` against `S/base/vpr`)
-Exactly three programs, five files, all in `tests/memory/`; no map changes, no doc example, no other test:
-- `const_mem_loop_owns_block.c` (c23)
-- `negative/const_mem_loop_owns_local.c` (c23, c++20)
-- `negative/const_mem_loop_owns_param.c` (c23, c++20)
-The changed lines are same-line replacements: `aw_v := write` becomes `perm(..)`; the entry's `== write` becomes
-`>= (write / 2)`; the place's `hold` row the same. Block stays `verified`; the two pins become `verified` (the flips).
-Not compared: the 25 files of the `vlibc_source_fixture` tests, which only a binary built in the checkout that is
-regenerated can write (no loop clause over a `const` member there; Commit 11's proof covers them).
-Self-test files: every base file is byte-identical; 10 new cases `const_mem_written_*` (`selftest_cases118.inc`).
+## Item 8: programs whose Viper changes (final patch)
+Exactly three programs, five `.vpr` and their five `.map`; no doc example, no other test (checked: whole-tree regeneration with the first patch,
+and these three again with the final one, `S/il-analyst-W/vpr2` against `S/base/vpr`; what the fixes below add stands only under `is_const`):
+1. `tests/memory/const_mem_loop_owns_block.c.c23.vpr`
+2. `tests/memory/negative/const_mem_loop_owns_local.c.c23.vpr`
+3. `tests/memory/negative/const_mem_loop_owns_local.c.c++20.vpr`
+4. `tests/memory/negative/const_mem_loop_owns_param.c.c23.vpr`
+5. `tests/memory/negative/const_mem_loop_owns_param.c.c++20.vpr`
+Per `.vpr`, against the base: 6 lines replaced (`aw_v`, `aw_d` := `perm(..)`; the entry's two `== write` become `>= (write / 2)`; the place's two
+`hold` rows the same) and 2 lines added (the back edge's `perm(..) >= (write / 2)` for value and flag). Block stays `verified`; the two pins
+become `verified` (the flips). Every map's line numbers move with the added rows.
+Not compared: the 25 files of the `vlibc_source_fixture` tests, which only a binary built in the checkout that is regenerated can write (no loop
+clause over a `const` member there; Commit 11's proof covers them).
+Self-test files: every base file (12402) is byte-identical; 14 new cases `const_mem_written_*` (`selftest_cases118.inc`).
+
+## Fixes to the first patch (found against the filed record; probes `S/il-analyst-W/n2/`, `n3/`)
+| Program | First patch | Base | Final |
+|---|---|---|---|
+| `reads_guard.c`, `reads_guard_mixed.c`: `i == 0 \|\| owns(*c)`, held by `reads` | exit 3 internal (hold row) | permission at the back edge | permission at the back edge |
+| `null_arr.c`: `c == NULL \|\| owns(*c)`, `const` array member, null moved onto a local | exit 3 `not.wellformed` | permission | permission at the back edge |
+| `null_local.c`: the same over a `const` scalar leaf | verified | permission | verified (the local's place holds the half) |
+
+## N2 and S5 (advisor), run with the final patch (`S/il-analyst-W/n2/`)
+- Clause in a loop inside a loop: `nested.c`, `nested_two.c`, `nested_heap.c` verified; `nested_bad.c` fails at its `check`.
+- `c == NULL \|\| owns(*c)`, null at entry, moved onto a local: `null_local.c` verified, `null_local_bad.c` fails at its `check`; onto the heap block
+  the function owns: `null_heap.c` verified (base too).
+- `break` behind `c = &b`: `break.c` verified, `break_bad.c` fails at its `check`, `break_store.c` (write of `c->id` after) permission.
+- `owns(c->id)`, `owns(c->tag)`: the same outcome on base and patch (local: permission at entry; heap block: verified).
+- `owns(c->inner)`, `inner` a `const` structure member whose type has a `const` member (`member_inner.c`): permission on the base, **verified** with
+  the patch; the contract form `owns(p->inner)` is verified on the base already (`member_inner_contract.c`).
+- `unsaid` through an inner loop (`S/il-analyst-W/n3/n3_inner.c`): postcondition fails (value forgotten), no exit 3; a call by a function pointer
+  must restate the member (the contract-that-nothing-checks rule), and `n3_ptr.c` with that clause is verified.

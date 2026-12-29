@@ -1040,8 +1040,9 @@ public:
 private:
     // Record 0078 item 13, "The nets": the lint reads which leaves of a structure type are `const` from the type's entry, written from the member's declaration and never from an amount the
     // lowering states.  One word per structure type with such a leaf, `<type>=<path>:<suffix>,...` (the grammar of `cerastes:struct-leaves`: the object view, an array member one leaf, its
-    // element cell's suffix, or the element structure's name), before every other word on the head line of the type's allocation and of each method whose witness names the type.  A program
-    // without such a type changes by no byte
+    // element cell's suffix, or the element structure's name), before every other word on the head line of the type's allocation and of each method whose witness names the type.  The allocation
+    // of an array of the type carries it too where some function declares a local array of the type that is not `const` as a whole: that array is frozen in those leaves, and the word stands
+    // whether or not the freeze does.  A program without such a type changes by no byte
     void const_leaf_words()
     {
         std::vector<std::pair<std::string, std::string>> words; // the type's name, its word
@@ -1050,19 +1051,44 @@ private:
             std::string leaves;
             for (const StructLeaf& l : struct_object_leaves(st))
             {
-                if (!l.is_const)
-                {
-                    continue;
-                }
                 Type t {l.array ? l.element : l.type};
                 while (t.is_array() && t.element != nullptr)
                 {
                     t = *t.element;
                 }
+                if (!l.is_const && !(l.array && t.is_struct() && has_const_leaf(t)))
+                {
+                    continue;
+                }
                 std::string path;
                 for (const int k : l.path)
                 {
                     path += (path.empty() ? "" : "_") + std::to_string(k);
+                }
+                // the `const` leaves of the elements of a member array of structures are listed through the member (no other line says of which type those elements are): the member's path, then
+                // the leaf's path in the element
+                if (l.array && !l.is_const && t.is_struct())
+                {
+                    for (const StructLeaf& el : struct_object_leaves(*t.struct_type))
+                    {
+                        if (!el.is_const)
+                        {
+                            continue;
+                        }
+                        Type et {el.array ? el.element : el.type};
+                        while (et.is_array() && et.element != nullptr)
+                        {
+                            et = *et.element;
+                        }
+                        std::string epath {path};
+                        for (const int k : el.path)
+                        {
+                            epath += "_" + std::to_string(k);
+                        }
+                        leaves += (leaves.empty() ? "" : ",") + epath + ":" +
+                                  (et.is_struct() ? struct_suffix(*et.struct_type) : cell_suffix(et));
+                    }
+                    continue;
                 }
                 leaves += (leaves.empty() ? "" : ",") + path + ":" +
                           (t.is_struct() ? struct_suffix(*t.struct_type) : cell_suffix(t));
@@ -1076,6 +1102,19 @@ private:
         {
             return;
         }
+        // the element types of the local arrays of structures that are not `const` as a whole, read from the declarations
+        std::set<std::string> local_elements;
+        for (const Function& f : prog_.functions())
+        {
+            for (const auto& v : f.locals())
+            {
+                const bool whole_const {v->frozen && !v->frozen_members};
+                if (v->type.is_array() && v->type.element != nullptr && v->type.element->is_struct() && !whole_const)
+                {
+                    local_elements.insert(struct_suffix(*v->type.element->struct_type));
+                }
+            }
+        }
         for (low::LMethod& m : out_.methods)
         {
             std::string add;
@@ -1084,7 +1123,9 @@ private:
                 // a witness entry `<ref>=<type>` ends a word of the head line
                 const std::string entry {"=" + name};
                 const std::string head {m.head_comment + " "};
-                if (m.name == "alloc_" + name || head.find(entry + " ") != std::string::npos)
+                if (m.name == "alloc_" + name || m.name == "fz_carr_" + name ||
+                    (m.name == "alloc_arr_" + name && local_elements.count(name) != 0U) ||
+                    head.find(entry + " ") != std::string::npos)
                 {
                     add += " " + word;
                 }
@@ -1226,6 +1267,8 @@ private:
         bool copy {false}; // `copy_arr_<t>`, the trusted copy of decision 0063 item 13
         // `fz_arr_<t>`, the freeze of record 0078 item 2, or `fz_sarr_<E>` for rows and structures: the ones of these methods that have a body
         bool freeze {false};
+        // `fz_carr_<E>` (record 0078 item 10): the freeze of the `const` leaves alone of an array of structures
+        bool const_leaves {false};
     };
     // The trusted allocation of each cell type used (decision 0032 item 4; 0028 item 17), before every other method: a fresh one-slot block, its
     // cell uninitialized (full permission to the value and the flag, the flag false), and its liveness cell with `lvloc(b) == loc(b, -2)`.
@@ -1248,7 +1291,7 @@ private:
                 }
                 else if (aa->second.element.is_struct() || aa->second.element.is_array())
                 {
-                    methods.push_back(agg_freeze_method(aa->second.element, at));
+                    methods.push_back(agg_freeze_method(aa->second.element, at, aa->second.const_leaves));
                 }
                 else
                 {
@@ -1751,7 +1794,8 @@ private:
     // `fz_sarr_<E>(r, n)`, the freeze of an array of `n` ROWS of cells or of `n` STRUCTURES (record 0078 item 2): for every cell leaf of `E`, in the order in which `E`'s allocation lists them,
     // the six clauses of `fz_arr_<t>` over the leaf's cells of every element (a row and an array member have a second binder): all `requires`, then the halves, then the values.  It HAS A BODY
     // (empty), so nothing about it is trusted.  The leaf list here is the method's own; an exit of such an array names its leaves itself
-    low::LMethod agg_freeze_method(const Type& element, const SrcLoc& at)
+    // `fz_carr_<E>(r, n)` (`const_leaves`, record 0078 item 10) is the same over the `const` leaves of `E` alone: no clause for another leaf
+    low::LMethod agg_freeze_method(const Type& element, const SrcLoc& at, bool const_leaves)
     {
         using low::BinOp;
         const E r {low::var("r")};
@@ -1772,7 +1816,10 @@ private:
                         "the freeze of an array of structures with a matrix member reached lowering (record 0078 item 2)");
                     continue;
                 }
-                leaves.push_back(en.leaf);
+                if (!const_leaves || en.leaf.is_const)
+                {
+                    leaves.push_back(en.leaf);
+                }
             }
         }
         else
@@ -1795,7 +1842,8 @@ private:
                 m.loc = at;
                 m.message = std::string("internal check: ") +
                             (std::string(id) == "not.wellformed" ? "well-formedness of" : "Silicon's own check of") +
-                            " the contract of the method that ends the initialization of a `const` array of `" +
+                            " the contract of the method that ends the initialization of " +
+                            (const_leaves ? "the `const` members of an array of `" : "a `const` array of `") +
                             element.str() + "`";
                 c.checks.push_back(low::Check {id, std::move(m)});
             }
@@ -1814,7 +1862,7 @@ private:
                                 low::bin(BinOp::Implies, low::bin(BinOp::And, in, in_j), std::move(body)));
         };
         low::LMethod m;
-        m.name = "fz_sarr_" + sfx;
+        m.name = (const_leaves ? "fz_carr_" : "fz_sarr_") + sfx;
         m.formals.push_back(low::LVar {"r", low::LType::Ref});
         m.formals.push_back(low::LVar {"n", low::LType::Int});
         for (const ElemLeaf& l : leaves)
@@ -2216,16 +2264,8 @@ private:
         const bool const_members {std::any_of(prog_.globals().begin(), prog_.globals().end(),
                                               [&](const Global& g)
                                               {
-                                                  if (g.read_only || !g.type.is_struct())
-                                                  {
-                                                      return false;
-                                                  }
-                                                  const std::vector<StructLeaf> ls {object_leaves(*g.type.struct_type)};
-                                                  return std::any_of(ls.begin(), ls.end(),
-                                                                     [](const StructLeaf& l)
-                                                                     {
-                                                                         return l.is_const;
-                                                                     });
+                                                  // (a structure's `const` leaf, or one of the elements of an array, its own or a member of it)
+                                                  return !g.read_only && has_const_leaf(g.type);
                                               })};
         if (const_members)
         {
@@ -2483,7 +2523,7 @@ private:
     {
         if (g.type.element->is_struct())
         {
-            if (refuse_const_elements(*g.type.element, false, g.loc))
+            if (refuse_const_elements(*g.type.element, false, false, g.loc))
             {
                 return;
             }
@@ -2517,7 +2557,7 @@ private:
         const E given {owns_share(al.is_const)};
         if (al.element.is_struct())
         {
-            if (refuse_const_elements(al.element, al.is_const, g.loc))
+            if (refuse_const_elements(al.element, false, al.is_const, g.loc))
             {
                 return;
             }
@@ -2575,8 +2615,10 @@ private:
         {
             const E recv {recv_in(l)};
             const std::string sfx {use_cell_type(l.type)};
-            m.ensures_.push_back(clause(quant(l, 0, acc_share(recv, "v_" + sfx, share)), gloc, what));
-            m.ensures_.push_back(clause(quant(l, 0, acc_share(recv, "d_" + sfx, share)), gloc, what));
+            // record 0078 item 10: a `const` leaf of the elements starts at the const share (`share`: the whole array's, where one is given)
+            const E given {share != nullptr ? share : owns_share(l.is_const)};
+            m.ensures_.push_back(clause(quant(l, 0, acc_share(recv, "v_" + sfx, given)), gloc, what));
+            m.ensures_.push_back(clause(quant(l, 0, acc_share(recv, "d_" + sfx, given)), gloc, what));
             m.ensures_.push_back(clause(quant(l, 0, cell_flag(recv, l.type)), gloc, what));
         }
         if (rest == ArrayRest::Unknown)
@@ -4214,6 +4256,11 @@ private:
         }
         return element.is_array() ? "fz_sarr_" + row_suffix(element) : "fz_arr_" + use_cell_type(element);
     }
+    // The name of the method that freezes the `const` leaves of an array of structures (record 0078 item 10)
+    std::string const_freeze_method_name(const Type& element)
+    {
+        return "fz_carr_" + struct_suffix(*element.struct_type);
+    }
     // The elements that a freeze takes, positively: a cell; a row of cells; a structure whose leaves are all cells or arrays of cells (no matrix member)
     bool freezable_element(const Type& element)
     {
@@ -4234,10 +4281,11 @@ private:
     }
     // The freeze method for the arrays of `element`s that some freeze gives up (record 0078 item 2; a key of alloc_at_ like the allocations, so that it stands with them); its rows are at its first
     // freeze
-    void array_freeze_site(const Type& element, const SrcLoc& at)
+    // (`const_leaves`: `fz_carr_<E>`, of an element structure with a `const` leaf)
+    void array_freeze_site(const Type& element, const SrcLoc& at, bool const_leaves)
     {
-        const std::string key {freeze_method_name(element)};
-        array_alloc_[key] = ArrayAlloc {element, false, false, true};
+        const std::string key {const_leaves ? const_freeze_method_name(element) : freeze_method_name(element)};
+        array_alloc_[key] = ArrayAlloc {element, false, false, true, const_leaves};
         const auto it {alloc_at_.find(key)};
         const bool earlier {it == alloc_at_.end() || (at.file == it->second.file &&
                                                       (at.line < it->second.line ||
@@ -6404,15 +6452,31 @@ private:
     {
         return is_const ? const_share() : E();
     }
-    // Record 0078 item 10: an array of structures with a `const` leaf that is not itself `const` is refused where it is declared or named; a walk that would give it an amount stops here
-    bool refuse_const_elements(const Type& element, bool whole_const, const SrcLoc& at)
+    // Record 0078 item 10, "Which arrays": the elements with a `const` leaf whose leaves the rows of this file state each at its own amount, positively: a structure whose leaves are all cells or
+    // one-dimensional arrays of cells
+    bool const_element_form(const Type& element)
     {
-        if (whole_const || !has_const_leaf(element))
+        if (!element.is_struct() || element.struct_type == nullptr)
         {
             return false;
         }
-        internal_error(at, "an array of structures with a `const` member that is not itself `const` reached lowering "
-                           "(record 0078 item 10)");
+        const std::vector<StructLeaf> ls {object_leaves(*element.struct_type)};
+        return std::none_of(ls.begin(), ls.end(),
+                            [](const StructLeaf& l)
+                            {
+                                return l.array && (l.element.is_struct() || l.element.is_array());
+                            });
+    }
+    // The net: any other array of structures with a `const` leaf that is not `const` as a whole, and one under a `const` member, is refused where it is declared or named; a walk that would give
+    // it an amount stops here.  An object that is `const` as a whole (`whole_const`) is item 7's, every leaf at the half
+    bool refuse_const_elements(const Type& element, bool whole_const, bool under_const, const SrcLoc& at)
+    {
+        if (whole_const || !has_const_leaf(element) || (!under_const && const_element_form(element)))
+        {
+            return false;
+        }
+        internal_error(at, "an array of structures with a `const` member in a form that this version does not support "
+                           "reached lowering (record 0078 item 10)");
         return true;
     }
     // `acc(recv.field)`, or `acc(recv.field, share)` for a share that is not null
@@ -6536,8 +6600,9 @@ private:
             calls; // one call of `fz_arr_<t>` or `fz_sarr_<E>` for each array leaf, after the `exhale`s
         // the marked rows over every cell of an array of `count` elements at `block` (a local array, or a structure's array member by its first slot), and the call that gives its halves up
         // `allocated`: the slots of the allocation.  A call over fewer would leave the last elements at `write`, which no row of an exit sees
+        // (`const_leaves`: the `const` leaves of the elements alone, record 0078 item 10)
         const auto array_rows = [&](const E& block, const Type& element, unsigned long long count,
-                                    unsigned long long allocated, const std::string& of)
+                                    unsigned long long allocated, const std::string& of, bool const_leaves)
         {
             if (count == 0U || count != allocated)
             {
@@ -6561,7 +6626,10 @@ private:
                 {
                     for (const ElemEntry& en : elem_leaves_deep(element))
                     {
-                        leaves.push_back(en.leaf);
+                        if (!const_leaves || en.leaf.is_const)
+                        {
+                            leaves.push_back(en.leaf);
+                        }
                     }
                 }
                 else
@@ -6585,10 +6653,10 @@ private:
                     held_row(range_perm(block, low::int_lit("0"), low::int_lit(std::to_string(count)), f + sfx), f);
                 }
             }
-            array_freeze_site(element, x.loc);
+            array_freeze_site(element, x.loc, const_leaves);
             low::LStmt c;
             c.kind = low::LStmt::Kind::Call;
-            c.name = freeze_method_name(element);
+            c.name = const_leaves ? const_freeze_method_name(element) : freeze_method_name(element);
             c.args.push_back(block);
             c.args.push_back(low::int_lit(std::to_string(count)));
             // its `requires` cannot fail behind the two rows
@@ -6606,12 +6674,14 @@ private:
             const std::string sfx {cell_suffix(t)};
             halves.push_back(low::and_(low::acc(recv, "v_" + sfx, share), low::acc(recv, "d_" + sfx, share)));
         };
-        // record 0078 item 10: a members-only freeze is a structure's
-        if (x.frozen_members && (!x.type.is_struct() || !has_const_leaf(x.type)))
+        // record 0078 item 10: a members-only freeze is a structure's, or an array of structures'
+        if (x.frozen_members &&
+            (!has_const_leaf(x.type) ||
+             !(x.type.is_struct() || (x.type.is_array() && x.type.element != nullptr && x.type.element->is_struct()))))
         {
-            internal_error(
-                x.loc, "a freeze of the `const` members of '" + x.name +
-                           "', which is no structure with a `const` member, reached lowering (record 0078 item 10)");
+            internal_error(x.loc, "a freeze of the `const` members of '" + x.name +
+                                      "', which is no structure with a `const` member and no array of them, reached "
+                                      "lowering (record 0078 item 10)");
             return;
         }
         if (x.type.is_array())
@@ -6624,8 +6694,13 @@ private:
                                    "', an array of structures or of arrays, reached lowering (record 0078 item 2)");
                 return;
             }
+            if (refuse_const_elements(*x.type.element, !x.frozen_members, false, x.loc))
+            {
+                return;
+            }
             const auto slots {fn_.alloc_slots.find(&x)};
-            array_rows(r, *x.type.element, x.type.count, slots != fn_.alloc_slots.end() ? slots->second : 0U, object);
+            array_rows(r, *x.type.element, x.type.count, slots != fn_.alloc_slots.end() ? slots->second : 0U, object,
+                       x.frozen_members);
         }
         else if (x.type.is_struct())
         {
@@ -6646,11 +6721,12 @@ private:
             std::vector<ArrLeaf> members;
             for (const ArrLeaf& al : leaf_arrays(r, *x.type.struct_type, x.name, false))
             {
-                if (refuse_const_elements(al.element, al.is_const || (x.frozen && !x.frozen_members), x.loc))
+                if (refuse_const_elements(al.element, x.frozen && !x.frozen_members, al.is_const, x.loc))
                 {
                     return;
                 }
-                if (!x.frozen_members || al.is_const)
+                // (a member array of structures with a `const` leaf gives up those leaves of its elements)
+                if (!x.frozen_members || al.is_const || has_const_leaf(al.element))
                 {
                     members.push_back(al);
                 }
@@ -6682,7 +6758,7 @@ private:
             {
                 const ArrLeaf& al {members[i]};
                 array_rows(firsts[i], al.element, al.count, member_bound(*x.type.struct_type, al.path),
-                           "`" + al.text + "` of " + object);
+                           "`" + al.text + "` of " + object, x.frozen_members && !al.is_const);
             }
         }
         else
@@ -7009,7 +7085,8 @@ private:
         const E r {low::var(var_name(x))};
         // record 0078 item 2: a frozen array's rows and `exhale`s at the const share (null: whole, the text of before)
         const E share {frozen_here(&x) ? const_share() : nullptr};
-        if (x.type.element != nullptr && refuse_const_elements(*x.type.element, x.frozen && !x.frozen_members, at))
+        if (x.type.element != nullptr &&
+            refuse_const_elements(*x.type.element, x.frozen && !x.frozen_members, false, at))
         {
             return;
         }
@@ -7033,8 +7110,10 @@ private:
                 const std::string lsfx {use_cell_type(en.is_mat ? en.mat.mat.type : en.leaf.type)};
                 for (const char* f : {"v_", "d_"})
                 {
+                    // record 0078 item 10: each leaf of the elements at its own amount (a members-only freeze gave up the `const` leaves alone)
                     const E perm {en.is_mat ? elem_mat_perm(r, 0, x.type.count, en.mat, f + lsfx)
-                                            : elem_leaf_perm(r, 0, x.type.count, en.leaf, f + lsfx, share)};
+                                            : elem_leaf_perm(r, 0, x.type.count, en.leaf, f + lsfx,
+                                                             local_share(&x, en.leaf.is_const))};
                     emit_marked_row(out, perm, meta("lifetime", at, message));
                     gone.push_back(perm);
                 }
@@ -7043,7 +7122,11 @@ private:
             {
                 for (const ElemEntry& en : entries)
                 {
-                    exit_leaf_share_row(out, r, x.type.count, en.leaf, "v_" + use_cell_type(en.leaf.type), x.name, at);
+                    if (local_share(&x, en.leaf.is_const) != nullptr)
+                    {
+                        exit_leaf_share_row(out, r, x.type.count, en.leaf, "v_" + use_cell_type(en.leaf.type), x.name,
+                                            at);
+                    }
                 }
             }
             emit_assert(
@@ -7180,7 +7263,7 @@ private:
                 // quantified permissions join the one `exhale`
                 for (const ArrLeaf& al : leaf_arrays(r, *x.type.struct_type, x.name, false))
                 {
-                    if (refuse_const_elements(al.element, al.is_const || (x.frozen && !x.frozen_members), at))
+                    if (refuse_const_elements(al.element, x.frozen && !x.frozen_members, al.is_const, at))
                     {
                         continue;
                     }
@@ -7190,7 +7273,9 @@ private:
                     const E tr {low::var(bt)};
                     const std::string amsg {"the address of an element of " + object_phrase(x, al.text) +
                                             " may still be in use when its lifetime ends"};
-                    if (held != nullptr && !freezable_element(al.element))
+                    // (a member array of structures with a `const` leaf has given those leaves up, record 0078 item 10)
+                    if ((held != nullptr || (frozen_here(&x) && has_const_leaf(al.element))) &&
+                        !freezable_element(al.element))
                     {
                         internal_error(
                             at, "the exit of the frozen structure '" + x.name +
@@ -7225,14 +7310,15 @@ private:
                             const std::string lsfx {use_cell_type(el.type)};
                             for (const char* f : {"v_", "d_"})
                             {
-                                const E perm {elem_leaf_perm(tr, 0, al.count, el, f + lsfx, held)};
+                                const E perm {elem_leaf_perm(tr, 0, al.count, el, f + lsfx,
+                                                             local_share(&x, al.is_const || el.is_const))};
                                 emit_marked_row(out, perm, meta("lifetime", at, amsg));
                                 gone_arrays.push_back(perm);
                             }
                         }
-                        if (held != nullptr)
+                        for (const ElemLeaf& el : leaves)
                         {
-                            for (const ElemLeaf& el : leaves)
+                            if (local_share(&x, al.is_const || el.is_const) != nullptr)
                             {
                                 exit_leaf_share_row(out, tr, al.count, el, "v_" + use_cell_type(el.type), al.text, at);
                             }
@@ -13801,15 +13887,56 @@ private:
     // atom over a structure, so what an `ensures` does not say of the leaf is gone; only a scalar leaf of which a conjunct says `L == cerastes_old(L)` is left out
     void unsaid_const_fields(const Function& callee, std::set<std::string>& out)
     {
+        // the `const` leaves of the elements of an array of structures (record 0078 item 10): no `ensures` says the values of all of them
+        const auto elements = [&](const Type& element)
+        {
+            if (element.is_struct() && element.struct_type != nullptr && has_const_leaf(element))
+            {
+                for (const StructLeaf& l : object_leaves(*element.struct_type))
+                {
+                    if (l.is_const)
+                    {
+                        leaf_fields(l, out);
+                    }
+                }
+            }
+        };
         for (const AtomSite& site : atoms_of(callee).sites)
         {
-            if (site.in_ensures || site.atom->atom != AtomKind::Owns || !site_takes_cell(site) ||
-                !site_pointee(site).is_struct())
+            if (site.in_ensures)
+            {
+                continue;
+            }
+            // `owns_range` and an element atom take the half of a `const` leaf of every element they name, and so does the whole-array atom of a global
+            if (site_is_range(site))
+            {
+                if (site.atom->atom == AtomKind::OwnsRange)
+                {
+                    elements(site_pointee(site));
+                }
+                continue;
+            }
+            if (site.atom->atom != AtomKind::Owns || !site_takes_cell(site))
+            {
+                continue;
+            }
+            // (the atom of a member array of structures)
+            if (site_pointee(site).is_array() && site_pointee(site).element != nullptr)
+            {
+                elements(*site_pointee(site).element);
+                continue;
+            }
+            if (!site_pointee(site).is_struct())
             {
                 continue;
             }
             for (const StructLeaf& l : object_leaves(*site_pointee(site).struct_type))
             {
+                if (l.array && l.element.is_struct() && !l.is_const)
+                {
+                    elements(l.element);
+                    continue;
+                }
                 if (!l.is_const)
                 {
                     continue;
@@ -14013,6 +14140,20 @@ private:
                                 std::vector<std::pair<bool, bool>>* consts = nullptr)
     {
         std::vector<E> out;
+        // record 0078 item 10: of two arrays of structures the two amounts fit into their cells only where they do for every leaf of the element
+        const auto all_const = [&](const ArrLeaf& al, const ElemLeaf& one)
+        {
+            if (!al.element.is_struct())
+            {
+                return one.is_const;
+            }
+            const std::vector<ElemLeaf> leaves {part_leaves_rows(al)};
+            return std::all_of(leaves.begin(), leaves.end(),
+                               [](const ElemLeaf& l)
+                               {
+                                   return l.is_const;
+                               });
+        };
         for (const ArrLeaf& la : aa)
         {
             for (const ElemLeaf& ea : part_leaves_rows(la))
@@ -14045,7 +14186,7 @@ private:
                                 low::bin(low::BinOp::Ne, chain_ref(la.first, ea.path), chain_ref(lb.first, eb.path)));
                             if (consts != nullptr)
                             {
-                                consts->emplace_back(ea.is_const, eb.is_const);
+                                consts->emplace_back(all_const(la, ea), all_const(lb, eb));
                             }
                         }
                     }
@@ -15141,13 +15282,14 @@ private:
             Type type;
             unsigned long long cells {0U};  // decision 0064 item 13: a row's one leaf is an array of `cells` cells
             unsigned long long cells2 {0U}; // "Three dimensions": a matrix's one leaf is `cells` rows of `cells2` cells
+            bool is_const {false};          // record 0078 item 10: a `const` leaf of the element
         };
         std::vector<RangeLeaf> leaves;
         if (t.is_struct())
         {
             for (const ElemLeaf& l : elem_leaves_ext(t))
             {
-                leaves.push_back(RangeLeaf {l.path, l.type, l.count, 0U});
+                leaves.push_back(RangeLeaf {l.path, l.type, l.count, 0U, l.is_const});
             }
         }
         else if (is_row(t))
@@ -15218,14 +15360,17 @@ private:
                                  root, n.e, off.e, l.path,
                                  [&](const E& recv)
                                  {
-                                     return owns ? low::acc(recv, "v_" + sfx) : low::acc(recv, "v_" + sfx, amount);
+                                     // record 0078 item 10: `owns_range` states the const share on a `const` leaf of the elements
+                                     return owns ? acc_share(recv, "v_" + sfx, owns_share(l.is_const))
+                                                 : low::acc(recv, "v_" + sfx, amount);
                                  },
                                  l.cells, l.cells2));
             r = low::and_(r, range_quant(
                                  root, n.e, off.e, l.path,
                                  [&](const E& recv)
                                  {
-                                     return owns ? low::acc(recv, "d_" + sfx) : low::acc(recv, "d_" + sfx, amount);
+                                     return owns ? acc_share(recv, "d_" + sfx, owns_share(l.is_const))
+                                                 : low::acc(recv, "d_" + sfx, amount);
                                  },
                                  l.cells, l.cells2));
             if (plain)
@@ -15629,7 +15774,7 @@ private:
                 // decision 0064 items 3 and 7 (Part C2): a member that is an array of structures takes the four lines per leaf of its element, each over the leaf's receiver; an
                 // array of scalars is the one leaf with the empty path (the text of before)
                 // decision 0064 item 13 (Part E, slice 3b): a matrix member is the one leaf of its rows (`row_leaf`, path {0}, `count` M cells: the quantifiers have two bound variables)
-                if (refuse_const_elements(al.element, al.is_const, e.loc))
+                if (refuse_const_elements(al.element, false, al.is_const, e.loc))
                 {
                     continue;
                 }
@@ -15638,7 +15783,8 @@ private:
                 {
                     const Type& et {pl.type};
                     const std::string asfx {use_cell_type(et)};
-                    const E part_amount {owns ? owns_share(al.is_const) : amount};
+                    // (the leaf's own: its array's member or a member inside the element is `const`)
+                    const E part_amount {owns ? owns_share(pl.is_const) : amount};
                     put_perm(arr_quant(
                         al.first, al.count, pl.path,
                         [&](const E& slot)
@@ -23131,7 +23277,7 @@ private:
                 {
                     continue;
                 }
-                if (refuse_const_elements(al.element, al.is_const, e.loc))
+                if (refuse_const_elements(al.element, false, al.is_const, e.loc))
                 {
                     continue;
                 }
@@ -23358,7 +23504,8 @@ private:
                 {
                     for (const RLeaf& l : leaves_of(x))
                     {
-                        leaf_marked_rows(x, l, E(), leaf_text(x, l, m));
+                        // record 0078 item 10: of a `const` leaf of the elements the const share
+                        leaf_marked_rows(x, l, owns_share(l.is_const), leaf_text(x, l, m));
                     }
                 }
                 // record 0060 item 8: the shape row (a null pointer, a negative count and a range too long for its object end the path here, one error), then for a
@@ -24139,7 +24286,7 @@ private:
             // Audit round 3, B1: where another `reads_range` of the field in this call may cover a slot of this one, the row asks for the sum of the two amounts there, as a return's
             // does (`range_returns`, S44 (e)): each atom's own amount would pass where the callee kept a fraction of a slot that two of them meet at, and Silicon's own check of the
             // precondition, which takes the sum, would fail.  Elsewhere the row is the atom's amount alone.
-            E marked_amount {owns ? (x.synth ? owns_share(x.is_const) : E()) : amt(amounts, i)};
+            E marked_amount {owns ? E() : amt(amounts, i)};
             if (!owns)
             {
                 const E kv {low::var("k")};
@@ -24194,7 +24341,8 @@ private:
             {
                 // Decision 0064 item 7 (Form P, the amounts): another read range of a DIFFERENT element type (a structure or a scalar) that holds the leaf's field adds its amount where its
                 // leaves cover this leaf's slot `k`, per leaf (the same element type's is the sum above: one path, the same slot)
-                E leaf_amount {marked_amount};
+                // record 0078 item 10: an `owns` atom asks each leaf's own amount (an array part of a `const` member, or a `const` leaf of the elements)
+                E leaf_amount {owns ? owns_share(x.is_const || l.is_const) : marked_amount};
                 if (!owns)
                 {
                     const E kv {low::var("k")};
@@ -29714,7 +29862,7 @@ private:
                 {
                     continue;
                 }
-                if (refuse_const_elements(al.element, al.is_const, at))
+                if (refuse_const_elements(al.element, false, al.is_const, at))
                 {
                     continue;
                 }
@@ -29752,8 +29900,8 @@ private:
                     {
                         emit_assert(out, gk ? low::implies(gk, std::move(cond)) : std::move(cond), meta_k);
                     };
-                    // (record 0078 item 10: an `owns` atom's `const` array member at the const share; null: `write`)
-                    E amount {owns ? owns_share(al.is_const) : E()};
+                    // (record 0078 item 10: an `owns` atom's `const` array member, and a `const` leaf of its elements, at the const share; null: `write`)
+                    E amount {owns ? owns_share(el.is_const) : E()};
                     if (!owns)
                     {
                         amount = amt_of(k);
@@ -30012,7 +30160,8 @@ private:
                     const std::string sfx {use_cell_type(l.type)};
                     // Decision 0064 item 7 (Form P, the amounts): another read atom of a DIFFERENT element type that holds the leaf's field adds its amount where it covers the slot `k`
                     // of this leaf: a range over a structure or a scalar by its leaves' membership, a cell atom of the field (a leaf of a structure atom) by the cell
-                    E leaf_amount {amount};
+                    // record 0078 item 10: of a `const` leaf of the elements an `owns_range` atom returns the const share
+                    E leaf_amount {owns ? owns_share(l.is_const) : amount};
                     if (!owns)
                     {
                         const E kv {low::var("k")};
@@ -31425,8 +31574,12 @@ private:
         // record 0082 item 4: the structure of the elements where this place frames a read of a leaf under a quantifier's binder (a local array of structures, a global one that `main` holds); null
         // for every other place
         const StructType* elem_st {nullptr};
-        // record 0078 item 10: the place is a `const` array member of a structure local or parameter's copy (ArrLeaf::is_const)
+        // record 0078 item 10: the place is a `const` array member of a structure local or parameter's copy (ArrLeaf::is_const), or a `const` leaf of the elements of an array of structures
         bool is_const {false};
+        // record 0078 item 10: a `const` leaf of the elements of an array of structures that is not `const` as a whole: held at the const share, so its values are kept though a write reaches the
+        // field; `unsaid`: a call of the loop may take that half and does not say the values (unsaid_const_fields)
+        bool const_leaf {false};
+        bool unsaid {false};
     };
 
     // The cell of the place at slot `k` (and, for a place of rows, cell `j` of that slot's row): `loc(block_of(r), k)` for an array of scalars, the leaf's receiver
@@ -31573,6 +31726,9 @@ private:
         // record 0082 item 4: the structure of the elements of a range atom over structures, a parameter's or a global array's: what a read of a leaf under a quantifier's binder is framed by; null for
         // every other place
         const StructType* elem_st {nullptr};
+        // record 0078 item 10: as ArrayPlace's
+        bool const_leaf {false};
+        bool unsaid {false};
     };
 
     // The cell of the range place at slot `k` (cell `j` of that slot's row for a range over rows): `loc(block_of(base), k)` for a range of scalars, the leaf's receiver for a leaf of a
@@ -31966,12 +32122,7 @@ private:
                     {
                         rp.amount = low::var(amount_name(site.atom->amount));
                     }
-                    else
-                    {
-                        // record 0078 item 10: an `owns` atom took the half of a `const` array member, and so does the loop's place of it
-                        rp.amount = owns_share(al.is_const);
-                    }
-                    if (refuse_const_elements(al.element, al.is_const, site.atom->loc))
+                    if (refuse_const_elements(al.element, false, al.is_const, site.atom->loc))
                     {
                         continue;
                     }
@@ -31986,6 +32137,14 @@ private:
                         lp.cmp = elem_cell_suffix(lp.element);
                         lp.reach =
                             writes.fields.count(lp.cmp) != 0U || !writes.globals.empty() || !writes.gleaves.empty();
+                        if (rp.owns)
+                        {
+                            // record 0078 item 10: an `owns` atom took the half of a `const` array member, or of a `const` leaf of its elements, and so does the loop's place of it; the values
+                            // of such a leaf of the elements are kept (unless a call takes them)
+                            lp.amount = owns_share(pl.is_const);
+                            lp.const_leaf = al.element.is_struct() && !al.is_const && pl.is_const;
+                            lp.unsaid = writes.unsaid.count(lp.cmp) != 0U;
+                        }
                         if (al.element.is_struct() || is_row(al.element))
                         {
                             // (a matrix member's leaf is the row's array of cells: `cells`, decision 0064 item 13, Part E slice 3b)
@@ -32077,6 +32236,13 @@ private:
                     lp.leaf = l.path;
                     lp.leaf_text = l.text;
                     lp.cells = l.count;
+                    if (rp.owns && l.is_const)
+                    {
+                        // record 0078 item 10: a `const` leaf of the elements stays at the const share, its values kept
+                        lp.amount = const_share();
+                        lp.const_leaf = true;
+                        lp.unsaid = writes.unsaid.count(lp.cmp) != 0U;
+                    }
                     out.push_back(std::move(lp));
                 }
                 continue;
@@ -34823,6 +34989,10 @@ private:
                         ap.agg = true;
                         ap.leaf = l.path;
                         ap.leaf_text = l.text;
+                        // record 0078 item 10: a `const` leaf of the elements, behind a freeze of the `const` leaves alone
+                        ap.is_const = !en.is_mat && en.leaf.is_const;
+                        ap.const_leaf = ap.is_const && cell->frozen_members;
+                        ap.unsaid = ap.const_leaf && writes.unsaid.count(elem_cell_suffix(ap.element)) != 0U;
                         // decision 0064 items 10 and 13 (Part E, slice 3c-1): an array leaf of the element (`v[i].a[j]`) is an array place whose cells are over two bound variables
                         ap.cells = l.count;
                         if (en.is_mat)
@@ -34916,7 +35086,9 @@ private:
                     {
                         ArrayPlace ap;
                         ap.var = cell;
-                        ap.is_const = al.is_const;
+                        ap.is_const = pl.is_const;
+                        ap.const_leaf = al.element.is_struct() && !al.is_const && pl.is_const && cell->frozen_members;
+                        ap.unsaid = ap.const_leaf && writes.unsaid.count(elem_cell_suffix(pl.type)) != 0U;
                         ap.element = pl.type;
                         ap.count = al.count;
                         ap.loc_name = bound;
@@ -34958,7 +35130,9 @@ private:
                         {
                             ArrayPlace ap;
                             ap.element = pl.type;
-                            ap.is_const = al.is_const;
+                            ap.is_const = pl.is_const;
+                            ap.const_leaf = al.element.is_struct() && !al.is_const && pl.is_const;
+                            ap.unsaid = ap.const_leaf && writes.unsaid.count(elem_cell_suffix(pl.type)) != 0U;
                             ap.count = al.count;
                             ap.loc_name = bound;
                             ap.phrase = al.text;
@@ -35019,6 +35193,9 @@ private:
                         ap.leaf_text = l.text;
                         ap.cells =
                             l.count; // slice 3c-3: an array member of the element has `count` cells over two bound variables
+                        ap.is_const = l.is_const;
+                        ap.const_leaf = l.is_const;
+                        ap.unsaid = ap.const_leaf && writes.unsaid.count(elem_cell_suffix(ap.element)) != 0U;
                         ap.live = first;
                         first = false;
                         ap.kl = "kl_" + garr_name(g) + "_e" + std::to_string(arrays.size()) + "__" +
@@ -36031,8 +36208,8 @@ private:
                                                                }),
                                                       s.loc));
             }
-            // the values kept, when no write in the loop can reach the array
-            if (!ap.reach)
+            // the values kept, when no write in the loop can reach the array, and those of a `const` leaf of the elements, which no write of the field reaches (record 0078 item 10)
+            if (!ap.reach || (ap.const_leaf && !ap.unsaid))
             {
                 w.invariants.push_back(auto_invariant(
                     ap_quant(ap,
@@ -36085,7 +36262,7 @@ private:
                                              })),
                         s.loc));
                 }
-                if (!rp.reach || !rp.owns)
+                if (!rp.reach || !rp.owns || (rp.const_leaf && !rp.unsaid))
                 {
                     w.invariants.push_back(auto_invariant(
                         guarded(rp, rp_quant(rp,

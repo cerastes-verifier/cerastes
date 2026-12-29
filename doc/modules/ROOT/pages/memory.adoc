@@ -773,7 +773,8 @@ memory (<<loops>>). A write to a member of an element (`v[i].x = 0;`) can reach
 every member of the same type in the function's arrays of structures and
 structure locals, so the loop does not keep by itself what was known about
 `v[k].y` when `x` and `y` are both `int`; a member of another type is not
-reached. A loop invariant or measure may read a member of an element of a local
+reached, and a `const` member of an element keeps its value unless the loop holds a
+call that may take it (<<const-members>>). A loop invariant or measure may read a member of an element of a local
 array (`v[i].x`, `v[i].t.x`), with the checks code has: the index is inside the
 array and the member has a value. Two accesses to the same member of the same element in one expression,
 one of them a write, are rejected or reported as
@@ -958,8 +959,8 @@ the cells, a loop invariant or measure may read `c[i][j][l]`, and two accesses t
 cell in one expression, one of them a write, are rejected or reported as for any
 array. The cells may be of any type a matrix's cells may have.
 
-The elements of a local array of structures may have a matrix member:
-`+struct tile { int n; int m[2][2]; } v[2];+`. `v[i].m[j][l]` is checked like
+The elements of a local array of structures may have a matrix member (not together
+with a `const` member yet): `+struct tile { int n; int m[2][2]; } v[2];+`. `v[i].m[j][l]` is checked like
 `v[i].a[j]` (<<element-array-members,above>>), with the element's index first, then the
 two of the member. The message counts the member's own indexes: the first index may be
 outside `v[i].m`, the second outside `m[j]`. A pointer to one element
@@ -1269,8 +1270,9 @@ A loop in such a function carries each member of every element of the range as
 it carries a range of integers, and its invariant and measure may read
 `p[i].x`. A write to a member reaches every member of that type in the ranges
 and structures the function holds, so the loop does not keep by itself what
-was known about another `int` member; a member of another type is kept.
-`cerastes::owning(n)` and the markers of <<initialization>> apply to a range of
+was known about another `int` member; a member of another type is kept, and so
+is a `const` member of an element, unless the loop holds a call that may take it
+(<<const-members>>). `cerastes::owning(n)` and the markers of <<initialization>> apply to a range of
 structures member by member: `cerastes::must_init` promises every member of
 every element a value on return, and the message names the member a path
 leaves out ("returns without initializing the member `y` of every element of
@@ -2383,8 +2385,9 @@ const_member_error.c:16: error: permission: writes `a->number` without owning it
 ----
 
 When a function takes `cerastes_owns(*a)` of a local, a global or an object that the caller itself holds that way, the caller knows the `const` member afterwards only if the
-`ensures` says that it kept its value, as the one of `deposit` does. It is the same for every other member. A loop that holds a call without such a clause forgets the values of the
-`const` members of that type, unless its invariant states them. A contract that names the members,
+`ensures` says that it kept its value, as the one of `deposit` does. It is the same for every other member. A loop that holds a call without such a clause forgets the values of all
+`const` members of the same type as that one (`int` here), in other structures too, unless its invariant states them. A `const` array member of a structure outside an array (`a->tag`) is also forgotten by a loop that writes an element or a member
+of its type; the invariant can state it. A contract that names the members,
 `+cerastes_owns(a->balance) && cerastes_reads(a->number)+`, needs no such clause.
 
 A loop invariant does not say `cerastes_owns(*a)` of such a structure, unless the function holds the whole block: it is reported as `permission`. Leave it out, since a loop carries what
@@ -2393,7 +2396,27 @@ the function holds, or name the members.
 The `const` member of a global that is not `const` itself is known as the other members are: to `main` by the rules of <<globals>>, and to another function only when its contract
 says it (`g.number == 7`).
 
-In C a block from `malloc` has no declared type, so whoever holds the whole block, after `malloc` or with `cerastes_owns_block`, may write the member, and must do it
+An array may hold such structures, as a local, a global or a member, and each element is treated as above. But a contract cannot ask for one member of an element alone
+(`cerastes_owns(p[i].count)`), so a function that wants to name the members takes a pointer to one element; and a loop invariant cannot say `cerastes_owns_range`, since a loop carries the range by itself:
+
+[source,c]
+----
+include::example$memory/const_member_array.c[tag=source]
+----
+
+`cerastes_owns_range(p, n)` lets `sell` write the `count` of every item and the `id` of none. After the call `main` knows `stock[1].id`, because the `ensures` says that it kept its value, and
+nothing of the other items: to keep them all, say it of every item with `cerastes_forall` and `cerastes_old` (xref:annotations.adoc#forall[`cerastes_forall`]). With `cerastes_reads_range(p, n)`, which
+promises that nothing is written, the caller keeps every value.
+
+The loop writes a `count` in every element and still knows each `id`. A loop that holds a call like `sell` forgets the `id` of every element, and every other `const` member of type `int` that the
+function holds: its invariant must state those that it needs, and of those in the range that it is given, the `ensures` of the called function must say that they were kept. A function that takes one element
+(`+cerastes_owns(*a)+` with the clause that `a->id` kept its value, called with `&stock[i]`) needs no such invariant (written `+cerastes_owns(*a)+`: after a call that takes `cerastes_owns(p[i])` the loop
+forgets every `id`, also with the clause).
+
+Keep the arrays of one function few and their structures small: with four or more arrays of structures in it, or with one whose structure has many members, with a `const` member or without, the
+verifier may reach its time limit, in which case nothing is reported as verified.
+
+In C a block from `malloc` that holds one structure has no declared type, so whoever holds the whole block, after `malloc` or with `cerastes_owns_block`, may write the member, and must do it
 through a cast, since the compiler refuses `+a->number = number+`:
 
 [source,c]
@@ -2404,12 +2427,17 @@ include::example$memory/const_member_heap.c[tag=source]
 cerastes never sees what a function without a body does, and such a function may write the member of a block from `malloc`. So its contract, and a contract on a function type, must say which it is. If the
 function may write the member, it asks for `cerastes_owns_block(a)` (of a block whose members have values already: write them first, or use `calloc`). If it asks for `cerastes_owns(*a)`, its `ensures` says for each
 `const` member that it kept its value, `+a->number == cerastes_old(a->number)+`, and says nothing else of the value it has at the return; a contract that does not is rejected. (A `const` array member cannot be
-restated: name the members instead, `+cerastes_owns(a->balance) && cerastes_reads(a->tag)+`.) A function whose body cerastes verifies needs no such clause: a write to the member is reported in it.
+restated: name the members instead, `+cerastes_owns(a->balance) && cerastes_reads(a->tag)+`.) For an array of such structures there is no such clause, not even with
+`cerastes_forall`: a function without a body, or a contract on a function type, may ask for `cerastes_reads_range(p, n)`, but not for `cerastes_owns_range(p, n)`, `cerastes_owns(p[i])`, or `cerastes_owns` of a
+global array, of a member array or of a structure that holds one. So a header cannot declare a function like `sell` for other files: each file that includes it and does not define the function is
+rejected at the contract, even if it never calls it. Put the function with its body into the header, as `static inline`, or let it take one element, `+cerastes_owns(*a)+` with the clause above, and pass `&stock[i]`. A function whose body cerastes verifies needs none of this: a write
+to the member is reported in it.
 
 A node of a list or a tree may have `const` members in C too. In pass:[C++] a `const` member is a `const` object wherever it lives, so a structure that has one cannot be
 used in a block from `malloc` there.
 
-Not supported yet: an array of structures with a `const` member, unless the array itself is `const`; `cerastes_owns_range` and `cerastes_reads_range` over such structures, also of a `const` array; a
+Not supported yet: a `const` member that is an array of structures or a structure that holds one; an array of structures that have a `const` member and also a matrix member or an array of function
+pointers; `cerastes::owning(n)` over such structures; an array of them, or a structure that holds one, on the heap (as of every structure); a
 local or a global whose structure has a `const` member and an owning one; `cerastes::must_init` and `cerastes::ref_to_uninit` over such a structure; the address of a compound literal of
 such a type; a `const` array member as the argument of `cerastes_forall` or of a `pure` function.
 
@@ -2485,7 +2513,7 @@ not further down (<<pointers-to-pointers>>), and not `volatile` or `_Atomic`.
 In pass:[C++] a `const` object or member is not supported yet as one arm of `?:` when the other is a variable of the same type that is not `const` (`x < l\->low ? l\->low : x`): copy the value into a
 variable first, or write an `if`.
 
-A `goto` or a `case` label may not jump past the declaration of a `const` array or structure, of a structure with a `const` member, or of a `const` variable whose address the
+A `goto` or a `case` label may not jump past the declaration of a `const` array or structure, of a structure with a `const` member or an array of such structures, or of a `const` variable whose address the
 program takes, not even where the declaration has no initializer; and an initializer may not take the address of the object it initializes.
 
 [[const-arrays]]

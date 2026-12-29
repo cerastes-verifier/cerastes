@@ -683,10 +683,16 @@ def unmutated_walks(lines: list[str], classes: frozenset[str]) -> list[str]:
 # ----------------------------------------------------------------------------------------------------------------------
 
 FREEZE_SCALAR_RE = re.compile(r"^\s*exhale acc\((?P<place>.+)\.v_(?P<type>\w+), write / 2\) && acc\((?P=place)\.d_(?P=type), write / 2\)$")
-FREEZE_ARRAY_RE = re.compile(r"^\s*fz_arr_\w+\((?P<array>\w+), \d+\)$")
+# the freeze of an array's elements: `fz_arr_` of a scalar array, `fz_sarr_` and `fz_carr_` of an array of structures (the last one a `const` member's, record 0078 item 10)
+FREEZE_ARRAY_RE = re.compile(r"^\s*(?P<method>fz_(?P<kind>arr|sarr|carr)_\w+)\((?P<array>\w+), \d+\)$")
+# a freeze method's head, and the leaves of an element that its `ensures` give back at the half: `, F), 0)` behind the element's `k`
+FREEZE_METHOD_RE = re.compile(r"^method (?P<method>fz_(?:sarr|carr)_\w+)\(")
+FREEZE_LEAF_RE = re.compile(r"^\s*ensures forall k\d*: Int :: .* ==> acc\(loc\(member\(loc\(block_of\(r\), k\d*\)(?P<leaf>, .*\))\.v_\w+, write / 2\)$")
 # the exit rows of a frozen local: a scalar leaf's (with or without the liveness conjunct) and an array leaf's
 EXIT_SCALAR_RE = re.compile(r"^\s*assert !\(+perm\((?P<place>.+?)\.v_\w+\) != \(write / 2\)\)")
 EXIT_ARRAY_RE = re.compile(r"^\s*assert perm\(loc\(block_of\((?P<array>[tv]_\w+)\), 0\)\.v_\w+\) == \(write / 2\)$")
+# the exit row of an array of structures at the half, under a `forall` over the elements: one for each `const` leaf
+EXIT_ELEMENTS_RE = re.compile(r"^\s*assert forall k\d*: Int :: .* ==> \(perm\(loc\(member\(loc\(block_of\((?P<array>[tv]_\w+)\), k\d*\), \w+\), 0\)\.v_\w+\) == \(write / 2\)\)$")
 ASSIGNED_RE = re.compile(r"^\s*(?P<name>(?:t|fz)__\d+) := (?P<place>loc\(.*\))$")
 STORE_RE = re.compile(r"^\s*(?P<place>.+?)\.v_\w+ := ")
 
@@ -714,11 +720,25 @@ def behind_a_jump(code: list[str], i: int) -> bool:
     return False
 
 
+def frozen_leaves(code: list[str]) -> dict[str, set[str]]:
+    """For each freeze method of an array of structures the places of an element it freezes, as their text behind the element: a store into another leaf is no store into a frozen place."""
+    out: dict[str, set[str]] = {}
+    method = None
+    for line in code:
+        if line.startswith("method ") or line == "{":
+            m = FREEZE_METHOD_RE.match(line)
+            method = m.group("method") if m else None
+        elif method and (m := FREEZE_LEAF_RE.match(line)):
+            out.setdefault(method, set()).add(m.group("leaf"))
+    return out
+
+
 def freeze_shapes(lines: list[str]) -> Freezes:
     """The freezes of a text and the exit rows of the frozen places, method by method.  A temporary (`t__N`, `fz__N`) is read as the place last
     assigned to it; an array's elements are the places below the array's `block_of`, or below the base of the temporary's own `loc`."""
     out = Freezes([], [])
     code = [code_of(x) for x in lines]
+    leaves = frozen_leaves(code)
     for a, b in method_spans(code):
         names: dict[str, str] = {}
         stores: list[tuple[int, str]] = []  # (line, resolved place)
@@ -743,14 +763,17 @@ def freeze_shapes(lines: list[str]) -> Freezes:
                 arrays.add(array)
                 base = names.get(array)
                 prefix = base.rsplit(", ", 1)[0] + ", " if base else f"loc(block_of({array}), "
-                out.freezes.append(Freeze(n, next((s for s, at in reversed(stores) if at.startswith(prefix)), None)))
+                if m.group("kind") != "arr":
+                    prefix = "loc(member(" + prefix  # an element of an array of structures is stored leaf by leaf
+                ends = tuple(leaves.get(m.group("method"), ()))
+                out.freezes.append(Freeze(n, next((s for s, at in reversed(stores) if at.startswith(prefix) and (not ends or at.endswith(ends))), None)))
         for n in range(a, b + 1):
             line = code[n - 1]
             if behind_a_jump(code, n - 1):
                 continue  # no run reaches it: the mutant would be the same program
             if (m := EXIT_SCALAR_RE.match(line)) and m.group("place") in places:
                 out.exits.append(n)
-            elif (m := EXIT_ARRAY_RE.match(line)) and arrays and (m.group("array") in arrays or m.group("array").startswith("t__")):
+            elif (m := EXIT_ARRAY_RE.match(line) or EXIT_ELEMENTS_RE.match(line)) and arrays and (m.group("array") in arrays or m.group("array").startswith("t__")):
                 out.exits.append(n)
     return out
 

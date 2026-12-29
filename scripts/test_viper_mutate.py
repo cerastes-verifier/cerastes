@@ -713,6 +713,64 @@ FREEZE = """method fz_arr_int(r: Ref, n: Int)
 """
 
 
+# the freeze of an array of structures with a `const` leaf (record 0078 item 10): the method, whose `ensures` name the leaves it halves (field 0), a local array and a
+# member array through `fz__0`, stores into both leaves of an element before the call, the exit rows under a `forall`, and decoys: a `forall` row that states
+# the permission of the share in an `acc` (the lifetime row), one over an array that no freeze names, and a method that stores into another array's element
+ELEMENTS = """method fz_carr_struct_0_item(r: Ref, n: Int) // cerastes:const-leaves struct_0_item=0:int
+  requires forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } ((0 <= k) && (k < n)) ==> acc(loc(member(loc(block_of(r), k), 0), 0).v_int)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } ((0 <= k) && (k < n)) ==> acc(loc(member(loc(block_of(r), k), 0), 0).v_int, write / 2)
+  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } ((0 <= k) && (k < n)) ==> (loc(member(loc(block_of(r), k), 0), 0).v_int == old(loc(member(loc(block_of(r), k), 0), 0).v_int))
+{
+}
+method f_a()
+{
+  t__0 := loc(member(loc(block_of(v_a__0), offset_of(v_a__0) + 0), 0), 0)
+  t__0.v_int := 1
+  t__1 := loc(member(loc(block_of(v_a__0), offset_of(v_a__0) + 0), 1), 0)
+  t__1.v_int := 2
+  fz_carr_struct_0_item(v_a__0, 2)
+  assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 0), 0).v_int, write / 2)
+  assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 0), 0) } ((0 <= k) && (k < 2)) ==> (perm(loc(member(loc(block_of(v_a__0), k), 0), 0).v_int) == (write / 2))
+  assert forall k: Int :: { loc(member(loc(block_of(v_b__1), k), 0), 0) } ((0 <= k) && (k < 2)) ==> (perm(loc(member(loc(block_of(v_b__1), k), 0), 0).v_int) == (write / 2))
+}
+method f_s()
+{
+  fz__0 := loc(member(v_s__0, 0), 0)
+  t__2 := loc(member(loc(member(v_s__0, 0), 1), 0), 0)
+  t__2.v_int := 3
+  fz_carr_struct_0_item(fz__0, 2)
+  t__3 := loc(member(v_s__0, 0), 0)
+  assert forall k: Int :: { loc(member(loc(block_of(t__3), k), 0), 0) } ((0 <= k) && (k < 2)) ==> (perm(loc(member(loc(block_of(t__3), k), 0), 0).v_int) == (write / 2))
+}
+"""
+
+
+class ElementFreezeTests(unittest.TestCase):
+    def setUp(self):
+        self.lines = ELEMENTS.split("\n")
+
+    def at(self, text):
+        return next(i for i, x in enumerate(self.lines, 1) if x.strip().startswith(text))
+
+    def test_the_store_of_a_freeze_of_structure_elements_is_one_into_a_frozen_leaf(self):
+        shapes = vm.freeze_shapes(self.lines)
+        # the local array: the store into field 1 (the mutable leaf) is nearer the call than the one into field 0, and only field 0 is frozen
+        local = self.at("fz_carr_struct_0_item(v_a__0")
+        member = self.at("fz_carr_struct_0_item(fz__0")
+        self.assertEqual([(f.line, f.store) for f in shapes.freezes], [(local, self.at("t__0.v_int := 1")), (member, self.at("t__2.v_int := 3"))])
+
+    def test_the_exit_rows_under_a_forall_are_the_permission_rows_of_a_frozen_array(self):
+        shapes = vm.freeze_shapes(self.lines)
+        local_row = next(i for i, x in enumerate(self.lines, 1) if "(perm(loc(member(loc(block_of(v_a__0)" in x)
+        member_row = next(i for i, x in enumerate(self.lines, 1) if "(perm(loc(member(loc(block_of(t__3)" in x)
+        self.assertEqual(shapes.exits, [local_row, member_row])
+        muts = [m for m in vm.generate(self.lines, [], frozenset({"freeze-exit-write"}))]
+        self.assertEqual([m.line for m in muts], [local_row, member_row])
+        text, _ = vm.apply_mutant(self.lines, "", muts[0])
+        self.assertNotIn("write / 2", text.split("\n")[local_row - 1])
+        self.assertTrue(text.split("\n")[local_row - 1].endswith(".v_int) == write)"))
+
+
 class FreezeTests(unittest.TestCase):
     def setUp(self):
         self.lines = FREEZE.split("\n")

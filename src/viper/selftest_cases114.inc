@@ -10,6 +10,13 @@ StructType* cm_item(Kit& k)
     s->members[0U].is_const = true;
     return s;
 }
+// `struct cube { const int id; int m[2][3]; }`: an element that no array of structures with a `const` member may have
+StructType* cm_cube(Kit& k)
+{
+    StructType* s {k.strukt("cube", {{"id", k.i32}, {"m", k.prog.array_of(k.prog.array_of(k.i32, 3U), 2U)}})};
+    s->members[0U].is_const = true;
+    return s;
+}
 // `struct pos { const int x; const int y; }`
 StructType* cm_pos(Kit& k)
 {
@@ -1031,7 +1038,7 @@ void define_const_mem_cases()
     rc("const_mem_rej_array_of_structs", "holds an array of structures",
        [](Kit& k)
        {
-           StructType* E {cm_item(k)};
+           StructType* E {cm_cube(k)};
            StructType* S {k.strukt("w", {{"v", k.prog.array_of(k.st(E), 2U)}})};
            Function* f {k.fn("f", k.vd)};
            Var* v {cm_local(k, f, "s", S)};
@@ -1161,7 +1168,7 @@ void define_const_mem_cases()
     rc("const_mem_rej_range", "a range permission atom over elements with a `const` member",
        [](Kit& k)
        {
-           StructType* S {cm_item(k)};
+           StructType* S {cm_cube(k)};
            Function* g {k.fn("g", k.vd, {{"p", k.ptr(k.st(S))}, {"n", k.i32}})};
            k.req(g, k.b.range_atom(AtomKind::OwnsRange, k.F(g, 0), k.F(g, 1), 0, k.at()));
            k.ens(g, k.b.range_atom(AtomKind::OwnsRange, k.F(g, 0), k.F(g, 1), 0, k.at()));
@@ -1171,7 +1178,7 @@ void define_const_mem_cases()
     rc("const_mem_rej_array_member_atom", "a permission atom over an array of structures",
        [](Kit& k)
        {
-           StructType* E {cm_item(k)};
+           StructType* E {cm_cube(k)};
            StructType* S {k.strukt("w", {{"v", k.prog.array_of(k.st(E), 2U)}})};
            Function* g {k.fn("g", k.vd, {{"p", k.ptr(k.st(S))}})};
            k.req(g, cm_owns(k, g, 0, 0));

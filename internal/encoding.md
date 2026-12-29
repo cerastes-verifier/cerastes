@@ -3524,13 +3524,23 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   structure still in progress too); `vir::has_const_leaf` over VIR types.
 - **The accepted forms**, positively (`const_member_form`): `bool`, integers (enumerations, function pointers), pointers; arrays of these of one dimension or rows (`array_vtype`'s `const_ok`); a
   structure of such members, nested by value. An `owning` or marked member that is `const` or lies inside a `const` member, and an array of structures inside one, are refused.
-- **An array of structures with a `const` leaf that is not `const` as a whole** is refused where its type is read (`array_vtype`: locals, globals, `static` locals, members), by `make_range_atom`
-  (`owns_range`, `reads_range`, `owns(p[i])` over such elements) and in the heap view of more than one (question 1546: session 6).
+- **An array of structures with a `const` leaf that is not `const` as a whole** (record 0078 item 10, "Clarified in session 6"; question 1546) is accepted where the element passes
+  `const_element_struct_reason` (item 7's positive test: every leaf a cell or in a one-dimensional array member of cells; no `owning` or marked member, no array of structures or rows, no array of function
+  pointers): `array_vtype` (locals, globals, `static` locals, members) and `make_range_atom` (`owns_range`, `reads_range`, `owns(p[i])` over such elements, also over the elements of a `const` array) ask it.
+  Every other element keeps the refusal. A `const` member that is or holds an array of structures stays refused (`const_member_form`). No heap form opens: `malloc` of a structure with such a member and the
+  counted view of more than one are refused as before (the older heap rules, and the counted view's own net), and `cerastes_owning(n)` over such elements stays refused (question 1561). The freeze of such a
+  local, the pointer constants of its elements (`has_new_pointer_cells` asks `has_const_leaf` of an array too: question 2018) and the value readers of read-only objects need nothing more: a read of an
+  element or member of an object that is not `const` as a whole is never folded (`folded_const_path`, `folded_const_element` and `folded_const_member_element` require a read-only block).
+- **An `owns` of elements in a contract that nothing checks** (question 1552; `reject_unchecked_const_element_owns`, ahead of `reject_unchecked_const_reads`' own tests, the checker's
+  `owns_const_element` alike): refused at the atom (`unsupported_annotation`) in the `requires` of a contract type and of a function without a body: a range or element atom (`OwnsRange`) over elements with a
+  `const` leaf, a global's whole-array atom among them, and an `owns` whose pointee is an array of such elements or a structure that holds one by value. `owns(*p)` over one structure with a `const` scalar
+  member keeps the restatement rule below; `reads` and `reads_range` are the way out. A bodiless function with no structure pointer parameter whose contract names only a global is read when it is called
+  (`function_of` is lazy), so an uncalled prototype draws no refusal, as for every other rule of its contract.
 - **An object** of static or automatic storage whose type has both a `const` leaf and an `owning` or marked member (`const_and_owned`) is refused at the local, the by-value parameter's copy and the
   global or `static` local (`make_global`); a heap node or payload of such a type is not (C). C++ refuses the type itself at the `const` member, an `owning` or marked pointer to a type with a `const`
   leaf, and every heap view, `free`, `owns_block` and predicate parameter over one (`cxx_const_leaf`): a `const` member there is a `const` object in any storage. `must_init` and `ref_to_uninit` over
   a type with a `const` leaf are refused in both languages. A compound literal whose address is used is refused over a type with a `const` leaf.
-- **The freeze** (`declaration()`, the parameter's copy-in): a cell that is not `const` as a whole and has a `const` leaf is `mark_frozen(var, true)` (`Var::frozen_members`); it is placed where a
+- **The freeze** (`declaration()`, the parameter's copy-in): a cell that is not `const` as a whole and has a `const` leaf (an array of structures with one included) is `mark_frozen(var, true)` (`Var::frozen_members`); it is placed where a
   `const` local's is (`place_freeze`). A `const` object is frozen whole, once.
 - **Pointer and null constants** of a structure with a `const` leaf are taken only as written (`has_new_pointer_cells`; question 2018).
 - **C++ special members** (`collect_class_features`): the deleted implicit copy or move assignment of a class with a `const` leaf is accepted; every other deleted or non-trivial one stays refused.
@@ -3555,18 +3565,36 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   as a whole is `frozen` only. It is set by `mark_frozen(v, true)`, judged by `check.cpp`'s frozen rules (default deny: every local and parameter copy with a `const` leaf in a body is frozen) and read by the lowering.
 - **The shares.** `local_share(var, is_const)`: what an automatic object holds of a leaf behind its freeze, `write / 2` when frozen whole or when the leaf is `const`, else `write`. `owns_share(is_const)`:
   what an `owns` atom states of a leaf of its place, and its caller's and a `return`'s rows ask: `write / 2` for a `const` leaf. Freeze, scope exits and loop array places go leaf by leaf through the first.
+  Over an array of structures the leaf is the element's (a member array of the element too), so a `const` leaf is one under a `const` member of the element or of the outer structure.
+- **Arrays of structures** (locals, parameters' copies, globals, members). A local, or a parameter's copy, that is not `const` as a whole and is `frozen_members` calls `fz_carr_<E>(r, n)` in place of
+  `fz_sarr_<E>`: the same method (it has a body, so nothing about it is trusted) with clauses for the `const` leaves of `E` alone. A member array of structures with a `const` leaf is frozen the same way
+  beside the structure's other members. A scope exit states each leaf of the elements at its own amount, and asks the share row of a `const` leaf alone.
 - **The atom.** `acc(L, write / 2)` for a `const` leaf's value and flag cells and for a `const` array part; `reads` keeps its amount and `owns_block` `write`. The rows of a call and of a `return` are then
   `perm(L) >= write / 2` (`==` for other leaves), since a C heap block's owner holds `write`. A loop invariant's written atom asks `write`.
-- **`program_start`** gives `write / 2` of a `const` leaf of a structure global that is not `const` (its trusted text says so only where there is one). No other place creates permission of such a cell.
+- **`program_start`** gives `write / 2` of a `const` leaf of a global that is not `const` as a whole, the elements' leaves of an array or member array of structures included (`has_const_leaf` of the
+  global's type; its trusted text says so only where there is one). No other place creates permission of such a cell.
 - **Two atoms of one contract.** Two amounts that fit into one cell no longer make Viper say that the places differ (`amounts_fit`: two halves, a half and a read share). The `requires` states it as a conjunct,
   over the pairs of two `requires` atoms that the caller's rows name, in the function and both synthesized carriers; `f__wf` takes no fact from such a pair of the `ensures`. No `const` leaf: no new text.
+  Of two arrays of structures, the amounts fit into one cell only where they do for every leaf of the element (a side counts as `const` only where every leaf of its element is).
+- **The atoms over elements** (`owns_range`, `owns(p[i])`, the whole-array `owns` of a global, `owns` of a structure with a member array of structures): `write / 2` of each `const` leaf of the elements,
+  `write` of the others; the rows of a call and of a `return` ask and return the same per leaf. `reads` and `reads_range` keep their amounts.
 - **A loop that lends** (`LoopWrites::unsaid`, `unsaid_const_fields`): by field, the `const` leaves of every `owns` atom of the `requires` of every callee in the loop lose their value rows, except a scalar
   leaf of which an unguarded conjunct of that `ensures` says `L == cerastes_old(L)` (`says_kept`, `reads_leaf`). Heap places, written atoms and heap array parts go by the field alone; a parameter's cell held by
   `reads` alone keeps its row. Permission, flag, range and liveness rows stay. `says_kept` passes any `Convert` (not `ToBool`): a row it keeps is a loop invariant, so it is proved, never assumed.
-- **Internal stops** (`refuse_const_elements`): an array of structures with a `const` leaf that is not `const` as a whole, wherever a walk would give it an amount (the encoder refuses it first: session 6).
+  The `const` leaves of elements of arrays of structures are in `unsaid` too (an `owns_range`, element, whole-array or member-array `owns` of a callee in the loop), with no restating test.
+- **A loop's places of an array of structures** (`ArrayPlace` and `RangePlace`, `const_leaf` and `unsaid`): of a `const` leaf of the elements the invariant states the const share (an `owns_range`
+  place too) and, unless `unsaid`, the values kept, although a write in the loop reaches the field (a store of another element's other members): no write reaches that leaf. Where some call of the loop
+  may take the half, the kept-value row is left out, also where its `ensures` restates the value: a false alarm, never a pass. A loop clause holds no atom over such elements (`check.cpp`'s
+  `const_atom_rule`).
+- **Internal stops** (`refuse_const_elements`, positive: `const_element_form`): an array of structures with a `const` leaf that is not `const` as a whole is lowered only where its element is a structure
+  whose leaves are all cells or one-dimensional arrays of cells and no member above the array is `const`; any other stops wherever a walk would give it an amount (the encoder refuses it first).
+  `check.cpp` judges the same: `const_element_arrays_accepted` (program globals, `frozen_members` variables), `const_atom_rule` (no heap block of more than one element, no atom in a loop clause),
+  `owns_const_element` (contracts that nothing checks) and `mutable_const_member_array` (no argument of a `pure` application).
 - **The map word** (`const_leaf_words`; read by the lint's `lint_const_leaves`, so that its amounts are judged by the declaration and not by the lowering):
   `cerastes:const-leaves <type>=<path>:<suffix>[,<path>:<suffix>]... [<type>=...]`, `<path>` the member indices joined by `_` (an array member is one leaf, with its element cell's suffix or element structure's
-  name), only the leaves under a `const` member. It stands first of the words at the end of the head line of `alloc_<type>` and of each method whose witness names the type. No other program changes.
+  name), only the leaves under a `const` member; the `const` leaves of the elements of a member array of structures that is not itself `const` are listed through the member (the member's path, then the
+  leaf's path in the element). It stands first of the words at the end of the head line of `alloc_<type>`, of `fz_carr_<type>`, of each method whose witness names the type, and of `alloc_arr_<type>` where
+  some function declares a local array of the type that is not `const` as a whole (whether or not the freeze stands). No other program changes.
 - **Contracts that nothing checks** (the two bullets above). 1547, what such an `ensures` reads of a `const` leaf: `reject_unchecked_const_reads` in the encoder, `const_contract_rule` in `check.cpp`. 1549,
   that it says of every `const` leaf that it kept its value: `reject_unrestated_const_leaves`, `const_restated_rule`. The checker's are internal errors behind the encoder's. A restatement is
   `L == cerastes_old(L)`, either side first, with nothing between `==` and the read but, on both sides alike, `ReportAt`, `bool` as 0 or 1 and a `Convert` that holds every value of the operand's
