@@ -17,6 +17,13 @@ the cost lines of 35 transcripts, so the shares are approximate; the token count
 - **Expired caches.** An agent's cache lives five minutes, the main session's an hour. 302 times a context was written again whole after a
   pause or a resume, 94 of the 191 million tokens written. By the fitted prices, one such write for a Sonnet agent costs
   as much as 25 looks at the same context; so waiting in slices of four minutes is cheaper up to about an hour and a half.
+- **By task,** 43 execution sessions since 12-22: the orchestrator 24 %, building the tool 20 %, audits of the tool, pages and
+  joins 19 %, the lint (rules, tests, audits) 13 %, tests and pages 9 %, setup, proofs, joins and checks 7 %, advisor and
+  counsel 6 %, mutation lanes 2 %. Planning and side sessions came to about an eighth of what the execution sessions cost.
+- **Small calls.** Four of five agent calls ran one tool. The orchestrators' turns without any tool (a status line after
+  being woken) were 4 to 5 % of the cost; turns begun by another session's message, with what followed, about 4 % in the ten sessions.
+- **Context limits, replayed over the recorded calls** with each restart's cost: replacing agents at 300,000 tokens saves about 7 %,
+  the same as at 250,000 with 40 % fewer hand-overs; compacting the orchestrator at 500,000 instead of 1,000,000 about 6.5 %.
 - **The lint.** `lint_viper.py` had 12,887 lines on 2026-12-05 and 35,680 on 12-28, its test file 20,932 and 49,437. The last
   six code commits of S15 and M4.5e3 added 5,022 lines to `src/` (without the self-test's cases) and 6,112 to the lint and its tests.
 

@@ -547,8 +547,8 @@ Opus, and so is `counsel`, the advisor of the orchestrator's checkpoints and of 
   recommended fail-closed answer, built and logged; never the question dialog, which blocks the whole session).
 - **The whole-tree proof** (regeneration and refusals) runs at most twice for a commit: when the code first stands and
   on its final source (2026-12-28).
-- **Contexts and waits** (2026-12-28): an agent is replaced at about 250,000 tokens and never waits more than four
-  minutes in one call (its cache lives five).
+- **Contexts and waits** (2026-12-28): an agent is replaced at about 300,000 tokens, never waits more than four
+  minutes in one call (its cache lives five), and puts independent steps in one call.
 - **Mutation tables** run at a part's end in a background lane, not on the lowering lane; each lane has its own build
   directory.
 - **Tests** run on this workstation or the box, whichever is faster (owner, 2026-12-04); `check.sh` once, after the

@@ -49,7 +49,7 @@ this answer is not finished.
 it again, and that is most of what a session costs. This limits how you read,
 never what you check. In a large source, find the place with `grep -n` and read
 that function; send long output to a file outside the repository and read the
-part you need. At about 250,000 tokens, hand back what you found and list what
+part you need. Put independent steps in one call. At about 300,000 tokens, hand back what you found and list what
 you have not read yet, so that a fresh auditor can go on.
 
 **Never wait more than four minutes in one call:** your cache lives five, and

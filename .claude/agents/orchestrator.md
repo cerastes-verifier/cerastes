@@ -118,7 +118,7 @@ work at once.
   (`build/<session>/<role>-report-<n>.md`, as well as the hand-back).
 - **Agents' contexts are the largest cost of a session** (measured
   2026-12-28): every call reads the whole context again. Each agent keeps a
-  state file. Replace it at about 250,000 tokens with a fresh one that starts
+  state file. Replace it at about 300,000 tokens with a fresh one that starts
   from that file and the part of the briefing still open. Do not resume an
   agent that has been idle for more than five minutes with more than about
   200,000 tokens: its cache is gone, and the resume writes all of it again.
@@ -127,6 +127,15 @@ work at once.
   and does other work meanwhile where it has any. A run of more than about an
   hour is yours: the agent hands back the command, you start it in the
   background, and a fresh agent reads the result.
+- **Every turn of yours reads your whole context too:** about a quarter of a
+  session's cost is yours, most of it reading. So wake up less often. One
+  waiter for a run, which ends at its result or its first failure; none for
+  the states between, and no polling: a background command wakes you when it
+  ends. Write the state log in the same call as your next command. A turn that
+  changes nothing ends in one short line.
+- **Messages to other sessions** wake them the same way. Send one when they
+  need a hash, a cut-off, a change in what they build on or a finding in their
+  code; put everything in it, and send no acknowledgement.
 - **The whole-tree proof** (the regeneration of all Viper files and the
   refusal texts) runs at most twice for a commit: when the code first stands,
   and on the final source, which is always proved. Between the two, a fix is

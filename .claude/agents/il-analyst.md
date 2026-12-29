@@ -16,8 +16,10 @@ Rules:
   it again, and that is most of what a session costs. Read what your briefing
   names, not whole records or logs. In a large source, find the place with
   `grep -n` and read that function (about 200 lines at a time); send long
-  output to a file and read its end. At about 250,000 tokens, bring your state
-  file up to date and hand back, so that a fresh agent goes on.
+  output to a file and read its end. Put independent steps in one call: several
+  searches and reads, or the state file's update with the next command. At about
+  300,000 tokens, bring your state file up to date and hand back, so that a
+  fresh agent goes on.
 - **Never wait more than four minutes in one call:** your cache lives five, and
   after that the whole context is written again. Look, wait again, and do other
   work meanwhile if you have any. A run of more than about an hour goes back to
