@@ -1,0 +1,9 @@
+# Gates and join proof on J = c33f817a17 (refs/tmp/s15-s5-j), 2026-12-28 23:27-23:50Z. NO FINDING.
+Gates (logs/gates-c33f817a/): driver `--selftest` 2284; VIR 6126 + 1989, 0 problems; rows 1378, 86 accepted (20 + the 66); forms 44, 0 differences; hook const_*, str_result_*, forall_*, pure_*: 1742 files, 3236 runs, 0 findings. [R]
+(a) sweep identical (468 rows); (b) values identical; (c) shim 6365 runs, 0 differences, 0 stale; (d) macros 903 runs, 0 differences; token table OK; all static stages green (check_paths now clean; contracts 103/0, walker 146 goldens, docs, html). [R]
+Proof $S/j (README there; binaries $S/frozen/j) against J2's: self-test 12,252 files identical. Viper: 38,660 same; 20 differ (10 files and maps: C++ library readers), identical to J2's under `--stdlib=libc++`, so the default library. [R]
+382 new: 165+1 files of J1's tests and doc example, 25 of J2's own `const_mem_forall_*` added after J2's proof (no J2 build left to compare). 4 gone: J1's changed `exit_redeclared_after*`. [R]
+Rejections: record (tag, line) of the unchanged tests identical. Texts: 17 unchanged tests differ: 9 by the default library (equal under libc++), the rest M5b's and J1's rules and texts (0084 C7, pragma operator, system enumerator, config macro, one caret). New/gone texts are all J1's tests. [R]
+clang4: lane at J, `boot 24 160g` exit 0 at 23:30:27Z, library table libstdc++ libc++ -15 -16; container idle; no part started, no queue written. [R]
+Queue (box first, then local): `box.sh queue 24 static long libcxx tests-7-of-7 tests-6-of-7 tests-5-of-7 tests-4-of-7 tests-3-of-7 tests-2-of-7 tests-1-of-7`; `local.sh queue 12 34`; `wait.sh`. table.py reads by stage now. [R]
+Increment (M4.5e3's commit): `box.sh update C'`, `box.sh boot` (or let check.sh's build stage do it), `local.sh update C'; local.sh boot`, `gates.sh`. While local parts run: no `tools/memrun`. [R]
