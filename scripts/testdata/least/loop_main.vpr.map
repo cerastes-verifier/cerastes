@@ -1,0 +1,113 @@
+31	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+31	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+32	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+32	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+33	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+33	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+34	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+34	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+35	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+35	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+36	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+36	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+37	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+37	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+38	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+38	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+39	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+39	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+40	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+40	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+41	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+41	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+42	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+42	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+43	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the trusted contract of program_start for the arguments of `main`
+43	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the trusted contract of program_start for the arguments of `main`
+48	not.wellformed	internal	least/loop_main.c	4	5	internal check: well-formedness of the contract of `take`
+49	not.wellformed	internal	least/loop_main.c	4	5	internal check: well-formedness of the contract of `take`
+50	not.wellformed	internal	least/loop_main.c	4	5	internal check: well-formedness of the contract of `take`
+51	not.wellformed	internal	least/loop_main.c	5	5	internal check: well-formedness of the contract of `take`
+52	not.wellformed	internal	least/loop_main.c	5	5	internal check: well-formedness of the contract of `take`
+53	not.wellformed	internal	least/loop_main.c	5	5	internal check: well-formedness of the contract of `take`
+54	not.wellformed	internal	least/loop_main.c	5	5	internal check: well-formedness of the contract of `take`
+55	not.wellformed	internal	least/loop_main.c	5	5	internal check: well-formedness of the contract of `take`
+56	not.wellformed	internal	least/loop_main.c	5	5	internal check: well-formedness of the contract of `take`
+57	not.wellformed	internal	least/loop_main.c	5	5	internal check: well-formedness of the contract of `take`
+58	not.wellformed	internal	least/loop_main.c	5	5	internal check: well-formedness of the contract of `take`
+59	not.wellformed	internal	least/loop_main.c	5	5	internal check: well-formedness of the contract of `take`
+60	not.wellformed	internal	least/loop_main.c	5	5	internal check: well-formedness of the contract of `take`
+61	not.wellformed	internal	least/loop_main.c	4	5	internal check: well-formedness of the contract of `take`
+61	postcondition.violated	internal	least/loop_main.c	4	5	internal check: Silicon's own check of the postcondition of `take`
+68	assert.failed	lifetime	least/loop_main.c	7	9	uses `v` after the object it points to may have ended
+71	assert.failed	missing-return	least/loop_main.c	9	1	control may reach the end of `take` without returning a value
+77	not.wellformed	internal	least/loop_main.c	11	5	internal check: well-formedness of the contract of `main`
+77	postcondition.violated	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the postcondition of `main`
+95	call.precondition	internal	least/loop_main.c	11	5	internal check: Silicon's own check of the call of program_start
+105	assert.failed	permission	least/loop_main.c	16	15	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+106	assert.failed	permission	least/loop_main.c	16	15	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+107	assert.failed	permission	least/loop_main.c	16	15	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+115	assert.failed	permission	least/loop_main.c	16	15	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+116	assert.failed	permission	least/loop_main.c	16	15	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+117	assert.failed[insufficient.permission]	permission	least/loop_main.c	16	15	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+118	assert.failed[insufficient.permission]	permission	least/loop_main.c	16	15	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+119	assert.failed	uninitialized	least/loop_main.c	16	15	passes `argv` to `take`, whose parameter `v` needs every element of `v[0..n + 1)` to have a value; it may not have one here
+120	assert.failed	permission	least/loop_main.c	16	15	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+121	assert.failed	permission	least/loop_main.c	16	15	calls `take`, which needs to read the range the pointer points to, without the permission to read it
+122	assert.failed	lifetime	least/loop_main.c	16	16	uses `argv` after the object it points to may have ended
+123	assert.failed	precondition	least/loop_main.c	16	15	the precondition of `take` may not hold	least/loop_main.c:5:this is the requirement of `take`
+124	call.precondition	internal	least/loop_main.c	16	15	internal check: Silicon's own check of the precondition of `take`
+136	assert.failed	permission	least/loop_main.c	20	3	this loop begins without the permission to every element of `argv[0..argc + 1)`
+137	assert.failed[insufficient.permission]	permission	least/loop_main.c	20	3	this loop begins without the permission to every element of `argv[0..argc + 1)`
+138	assert.failed[insufficient.permission]	permission	least/loop_main.c	20	3	this loop begins without the permission to every element of `argv[0..argc + 1)`
+141	invariant.not.established	internal	least/loop_main.c	20	3	internal check: automatic range invariant of `r`
+141	invariant.not.preserved	internal	least/loop_main.c	20	3	internal check: automatic range invariant of `r`
+142	invariant.not.established	internal	least/loop_main.c	20	3	internal check: automatic range invariant of `i`
+142	invariant.not.preserved	internal	least/loop_main.c	20	3	internal check: automatic range invariant of `i`
+143	invariant.not.established	internal	least/loop_main.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.preserved	internal	least/loop_main.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.established	internal	least/loop_main.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.preserved	internal	least/loop_main.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.established	internal	least/loop_main.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.preserved	internal	least/loop_main.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.established	internal	least/loop_main.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.preserved	internal	least/loop_main.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.established	internal	least/loop_main.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.preserved	internal	least/loop_main.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.established	internal	least/loop_main.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.preserved	internal	least/loop_main.c	20	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.established	invariant-entry	least/loop_main.c	18	3	this loop invariant may not hold on entry
+149	invariant.not.preserved	invariant-preserved	least/loop_main.c	18	3	this loop invariant may not be preserved by an iteration
+150	invariant.not.established	overflow	least/loop_main.c	19	27	signed `int` subtraction may overflow
+150	invariant.not.preserved	overflow	least/loop_main.c	19	27	signed `int` subtraction may overflow
+151	termination.failed	termination	least/loop_main.c	19	3	the measure of this loop may not decrease, or may not be bounded below by zero
+153	assert.failed	null-dereference	least/loop_main.c	21	13	dereferences `argv`, which may be null
+154	assert.failed	lifetime	least/loop_main.c	21	13	uses `argv` after the object it points to may have ended
+155	assert.failed	out-of-bounds	least/loop_main.c	21	13	reads `argv[i]` outside the object `argv` points into
+156	assert.failed	permission	least/loop_main.c	21	13	reads `argv[i]` without owning it: the object it points to may have ended
+157	assert.failed	uninitialized	least/loop_main.c	21	13	`argv[i]` may be read here before it is given a value
+159	assert.failed	lifetime	least/loop_main.c	21	13	uses `argv[i]` after the object it points to may have ended
+163	assert.failed	null-dereference	least/loop_main.c	24	24	dereferences `argv`, which may be null
+164	assert.failed	lifetime	least/loop_main.c	24	24	uses `argv` after the object it points to may have ended
+165	assert.failed	out-of-bounds	least/loop_main.c	24	24	reads `argv[1]` outside the object `argv` points into
+166	assert.failed	permission	least/loop_main.c	24	24	reads `argv[1]` without owning it: the object it points to may have ended
+167	assert.failed	uninitialized	least/loop_main.c	24	24	`argv[1]` may be read here before it is given a value
+169	assert.failed	lifetime	least/loop_main.c	24	24	uses `argv[1]` after the object it points to may have ended
+170	assert.failed	check	least/loop_main.c	24	36	this `check` may not hold
+171	assert.failed	overflow	least/loop_main.c	25	6	signed `int` addition may overflow
+173	assert.failed	permission	least/loop_main.c	26	3	an iteration of this loop ends without the permission to `argv[0..argc + 1)` that it began with
+174	assert.failed[insufficient.permission]	permission	least/loop_main.c	26	3	an iteration of this loop ends without the permission to `argv[0..argc + 1)` that it began with
+175	assert.failed[insufficient.permission]	permission	least/loop_main.c	26	3	an iteration of this loop ends without the permission to `argv[0..argc + 1)` that it began with
+177	assert.failed	null-dereference	least/loop_main.c	27	22	dereferences `argv`, which may be null
+178	assert.failed	lifetime	least/loop_main.c	27	22	uses `argv` after the object it points to may have ended
+179	assert.failed	out-of-bounds	least/loop_main.c	27	22	reads `argv[1]` outside the object `argv` points into
+180	assert.failed	permission	least/loop_main.c	27	22	reads `argv[1]` without owning it: the object it points to may have ended
+181	assert.failed	uninitialized	least/loop_main.c	27	22	`argv[1]` may be read here before it is given a value
+183	assert.failed	lifetime	least/loop_main.c	27	22	uses `argv[1]` after the object it points to may have ended
+184	assert.failed	check	least/loop_main.c	27	34	this `check` may not hold
+187	assert.failed	missing-return	least/loop_main.c	29	1	control may reach the end of `main` without returning a value
+193	not.wellformed	internal	least/loop_main.c	4	5	internal check: well-formedness of the contract of `take (well-formedness)`
+194	not.wellformed	internal	least/loop_main.c	4	5	internal check: well-formedness of the contract of `take (well-formedness)`
+195	not.wellformed	internal	least/loop_main.c	4	5	internal check: well-formedness of the contract of `take (well-formedness)`
+196	not.wellformed	internal	least/loop_main.c	4	5	internal check: well-formedness of the contract of `take (well-formedness)`
+199	assert.failed	overflow	least/loop_main.c	5	71	signed `int` addition may overflow

@@ -1,0 +1,146 @@
+30	not.wellformed	internal	least/loop_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+30	postcondition.violated	internal	least/loop_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+31	not.wellformed	internal	least/loop_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+31	postcondition.violated	internal	least/loop_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+32	not.wellformed	internal	least/loop_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+32	postcondition.violated	internal	least/loop_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+33	not.wellformed	internal	least/loop_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+33	postcondition.violated	internal	least/loop_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+34	not.wellformed	internal	least/loop_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+34	postcondition.violated	internal	least/loop_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+35	not.wellformed	internal	least/loop_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+35	postcondition.violated	internal	least/loop_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+36	not.wellformed	internal	least/loop_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+36	postcondition.violated	internal	least/loop_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+37	not.wellformed	internal	least/loop_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+37	postcondition.violated	internal	least/loop_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+38	not.wellformed	internal	least/loop_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+38	postcondition.violated	internal	least/loop_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+39	not.wellformed	internal	least/loop_parts.c	4	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct B`
+39	postcondition.violated	internal	least/loop_parts.c	4	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct B`
+44	not.wellformed	internal	least/loop_parts.c	10	6	internal check: well-formedness of the contract of `keep_slot`
+45	not.wellformed	internal	least/loop_parts.c	10	6	internal check: well-formedness of the contract of `keep_slot`
+46	not.wellformed	internal	least/loop_parts.c	11	5	internal check: well-formedness of the contract of `keep_slot`
+47	not.wellformed	internal	least/loop_parts.c	10	6	internal check: well-formedness of the contract of `keep_slot`
+47	postcondition.violated	internal	least/loop_parts.c	10	6	internal check: Silicon's own check of the postcondition of `keep_slot`
+48	not.wellformed	internal	least/loop_parts.c	12	5	internal check: well-formedness of the contract of `keep_slot`
+48	postcondition.violated	internal	least/loop_parts.c	12	5	internal check: Silicon's own check of the postcondition of `keep_slot`
+53	assert.failed	lifetime	least/loop_parts.c	14	9	uses `x` after the object it points to may have ended
+56	assert.failed	permission	least/loop_parts.c	15	1	returns `x` pointing to an object without holding its liveness	least/loop_parts.c:12:this is the postcondition
+58	assert.failed	internal	least/loop_parts.c	15	1	internal check: WF of a pointer parameter
+59	assert.failed	permission	least/loop_parts.c	15	1	returns without `x` pointing to a live object, which its contract promises	least/loop_parts.c:12:this is the postcondition
+65	not.wellformed	internal	least/loop_parts.c	17	5	internal check: well-formedness of the contract of `f`
+66	not.wellformed	internal	least/loop_parts.c	17	5	internal check: well-formedness of the contract of `f`
+67	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+68	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+69	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+70	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+71	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+72	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+73	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+74	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+75	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+76	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+77	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+78	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+79	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+80	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+81	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+82	not.wellformed	internal	least/loop_parts.c	18	5	internal check: well-formedness of the contract of `f`
+83	not.wellformed	internal	least/loop_parts.c	17	5	internal check: well-formedness of the contract of `f`
+83	postcondition.violated	internal	least/loop_parts.c	17	5	internal check: Silicon's own check of the postcondition of `f`
+97	assert.failed	null-dereference	least/loop_parts.c	20	15	dereferences `s`, which may be null
+98	assert.failed	out-of-bounds	least/loop_parts.c	20	15	reads `s->a[2]`, whose index may be outside `s->a`
+99	assert.failed	permission	least/loop_parts.c	20	15	reads `s->a[2]` without owning it: the object it points to may have ended
+100	assert.failed	uninitialized	least/loop_parts.c	20	15	`s->a[2]` may be read here before it is given a value
+104	assert.failed	null-dereference	least/loop_parts.c	23	15	forms `&s->a`, but `s` may be null or point past the end of its object
+105	assert.failed	lifetime	least/loop_parts.c	23	15	uses `s` after the object it points to may have ended
+106	assert.failed	out-of-bounds	least/loop_parts.c	23	18	forms `&s->a[1]` beyond one past the end of `s->a`
+107	assert.failed	permission	least/loop_parts.c	23	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+108	assert.failed	permission	least/loop_parts.c	23	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+109	assert.failed	permission	least/loop_parts.c	23	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+110	assert.failed	permission	least/loop_parts.c	23	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+111	assert.failed	permission	least/loop_parts.c	23	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+112	assert.failed	uninitialized	least/loop_parts.c	23	12	passes `&s->a[1]` to `keep_slot`, whose parameter `x` needs `*x` to have a value; it may not have one here
+113	assert.failed	permission	least/loop_parts.c	23	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+114	assert.failed	permission	least/loop_parts.c	23	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+115	assert.failed	permission	least/loop_parts.c	23	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+116	assert.failed	permission	least/loop_parts.c	23	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+117	assert.failed	permission	least/loop_parts.c	23	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+118	assert.failed	permission	least/loop_parts.c	23	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+119	assert.failed	permission	least/loop_parts.c	23	12	calls `keep_slot`, which needs to read `s->a[1]`, without the permission to read it
+120	call.precondition	internal	least/loop_parts.c	23	12	internal check: Silicon's own check of the precondition of `keep_slot`
+133	assert.failed	permission	least/loop_parts.c	24	102	this loop begins without the permission to every element of `s->a`
+141	assert.failed	permission	least/loop_parts.c	24	102	this loop begins without the permission to every element of `s->b`
+142	assert.failed[insufficient.permission]	permission	least/loop_parts.c	24	102	this loop begins without the permission to every element of `s->a`
+143	assert.failed[insufficient.permission]	permission	least/loop_parts.c	24	102	this loop begins without the permission to every element of `s->a`
+144	assert.failed[insufficient.permission]	permission	least/loop_parts.c	24	102	this loop begins without the permission to every element of `s->b`
+145	assert.failed[insufficient.permission]	permission	least/loop_parts.c	24	102	this loop begins without the permission to every element of `s->b`
+146	assert.failed	permission	least/loop_parts.c	24	71	this loop invariant reads `s->a[2]`, which this loop does not hold
+149	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: automatic range invariant of `t`
+149	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: automatic range invariant of `t`
+150	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: automatic range invariant of `i`
+150	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: automatic range invariant of `i`
+151	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.established	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.preserved	internal	least/loop_parts.c	24	102	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.established	out-of-bounds	least/loop_parts.c	24	71	this loop invariant reads `s->a[2]`, whose index may be outside `s->a`
+162	invariant.not.preserved	out-of-bounds	least/loop_parts.c	24	71	this loop invariant reads `s->a[2]`, whose index may be outside `s->a`
+163	invariant.not.established	uninitialized	least/loop_parts.c	24	71	this loop invariant reads `s->a[2]` before it is given a value
+163	invariant.not.preserved	uninitialized	least/loop_parts.c	24	71	this loop invariant reads `s->a[2]` before it is given a value
+164	invariant.not.established	invariant-entry	least/loop_parts.c	24	3	this loop invariant may not hold on entry
+164	invariant.not.preserved	invariant-preserved	least/loop_parts.c	24	3	this loop invariant may not be preserved by an iteration
+165	invariant.not.established	overflow	least/loop_parts.c	24	97	signed `int` subtraction may overflow
+165	invariant.not.preserved	overflow	least/loop_parts.c	24	97	signed `int` subtraction may overflow
+166	termination.failed	termination	least/loop_parts.c	24	76	the measure of this loop may not decrease, or may not be bounded below by zero
+168	assert.failed	null-dereference	least/loop_parts.c	25	13	dereferences `s`, which may be null
+169	assert.failed	out-of-bounds	least/loop_parts.c	25	13	reads `s->a[i]`, whose index may be outside `s->a`
+170	assert.failed	permission	least/loop_parts.c	25	13	reads `s->a[i]` without owning it: the object it points to may have ended
+171	assert.failed	uninitialized	least/loop_parts.c	25	13	`s->a[i]` may be read here before it is given a value
+172	assert.failed	null-dereference	least/loop_parts.c	25	24	dereferences `s`, which may be null
+173	assert.failed	out-of-bounds	least/loop_parts.c	25	24	reads `s->b[i]`, whose index may be outside `s->b`
+174	assert.failed	permission	least/loop_parts.c	25	24	reads `s->b[i]` without owning it: the object it points to may have ended
+175	assert.failed	uninitialized	least/loop_parts.c	25	24	`s->b[i]` may be read here before it is given a value
+177	assert.failed	overflow	least/loop_parts.c	26	8	signed `int` addition may overflow
+180	assert.failed	null-dereference	least/loop_parts.c	28	29	dereferences `s`, which may be null
+181	assert.failed	out-of-bounds	least/loop_parts.c	28	29	reads `s->a[2]`, whose index may be outside `s->a`
+182	assert.failed	permission	least/loop_parts.c	28	29	reads `s->a[2]` without owning it: the object it points to may have ended
+183	assert.failed	uninitialized	least/loop_parts.c	28	29	`s->a[2]` may be read here before it is given a value
+184	assert.failed	check	least/loop_parts.c	28	33	this `check` may not hold
+185	assert.failed	overflow	least/loop_parts.c	29	6	signed `int` addition may overflow
+187	assert.failed	permission	least/loop_parts.c	30	3	an iteration of this loop ends without the permission to `*s` that it began with
+188	assert.failed[insufficient.permission]	permission	least/loop_parts.c	30	3	an iteration of this loop ends without the permission to `s->a` that it began with
+189	assert.failed[insufficient.permission]	permission	least/loop_parts.c	30	3	an iteration of this loop ends without the permission to `s->a` that it began with
+190	assert.failed[insufficient.permission]	permission	least/loop_parts.c	30	3	an iteration of this loop ends without the permission to `s->b` that it began with
+191	assert.failed[insufficient.permission]	permission	least/loop_parts.c	30	3	an iteration of this loop ends without the permission to `s->b` that it began with
+192	assert.failed	permission	least/loop_parts.c	24	71	this loop invariant reads `s->a[2]`, which this loop does not hold
+194	assert.failed	null-dereference	least/loop_parts.c	31	27	dereferences `s`, which may be null
+195	assert.failed	out-of-bounds	least/loop_parts.c	31	27	reads `s->a[2]`, whose index may be outside `s->a`
+196	assert.failed	permission	least/loop_parts.c	31	27	reads `s->a[2]` without owning it: the object it points to may have ended
+197	assert.failed	uninitialized	least/loop_parts.c	31	27	`s->a[2]` may be read here before it is given a value
+198	assert.failed	check	least/loop_parts.c	31	31	this `check` may not hold
+201	assert.failed	missing-return	least/loop_parts.c	33	1	control may reach the end of `f` without returning a value
+207	not.wellformed	internal	least/loop_parts.c	10	6	internal check: well-formedness of the contract of `keep_slot (well-formedness)`
+208	not.wellformed	internal	least/loop_parts.c	10	6	internal check: well-formedness of the contract of `keep_slot (well-formedness)`
+216	not.wellformed	internal	least/loop_parts.c	17	5	internal check: well-formedness of the contract of `f (well-formedness)`
+217	not.wellformed	internal	least/loop_parts.c	17	5	internal check: well-formedness of the contract of `f (well-formedness)`
+218	not.wellformed	internal	least/loop_parts.c	17	5	internal check: well-formedness of the contract of `f (well-formedness)`

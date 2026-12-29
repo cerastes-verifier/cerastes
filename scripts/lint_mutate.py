@@ -510,6 +510,9 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "least-guard-dropped", "least-guard-weak", "least-bound-op", "least-witness-op", "least-witness-range", "least-witness-field", "least-inner-bound", "least-split",
            "least-var-moved", "least-var-doubled", "least-var-dropped", "least-lm-assigned", "least-lm-other", "least-between", "least-doubled", "least-binding-first-slot",
            "least-reason", "least-bare-inhale", "least-marked-row", "least-in-wf",
+           # record 0081 items 6 and 7 (5b): a loop's snapshot `kr_..` and the rows it stands in; no slice below names these, `KR_CLASSES` takes them by their prefix
+           "kr-assigned-in-body", "kr-assigned-twice", "kr-binding", "kr-none-row", "kr-entry-row", "kr-conjunct", "kr-back-row", "kr-row-field", "kr-row-range", "kr-row-foreign",
+           "kr-conjunct-addend", "kr-elsewhere", "kr-var", "kr-label", "kr-between", "kr-kb", "kr-part",
            # record 0081 item 4 (order D): no slice below names it, `ORDERD_CLASSES` takes it by its prefix
            "orderd-row-behind-shape",
            "kept-step-guard-dropped", "kept-script-line-dropped", "kept-sides-swapped", "kept-wand-row-dropped", "kept-wand-row-weakened", "kept-giveback-line-dropped", "kept-giveback-fold-dropped",
@@ -694,6 +697,7 @@ HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.inde
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 RO_CAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-cast-"))
 LEAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("least-"))
+KR_CLASSES = frozenset(c for c in CLASSES if c.startswith("kr-"))
 ORDERD_CLASSES = frozenset(c for c in CLASSES if c.startswith("orderd-"))
 KEPT_CLASSES = frozenset(CLASSES[CLASSES.index("kept-step-guard-dropped"):CLASSES.index("deep-head-conjunct-dropped")])
 DEEP_CLASSES = frozenset(CLASSES[CLASSES.index("deep-head-conjunct-dropped"):CLASSES.index("chain-head-conjunct")])
@@ -1133,6 +1137,98 @@ def least_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]
         row = next((k for k in range(after + 1, stop) if lines[k - 1].strip().startswith("assert forall ") and f"acc({receiver.group('r')}.{receiver.group('f')}, " in lines[k - 1]), 0)
         if row:
             add("least-marked-row", "the marked row dropped", drops={row})
+    return out
+
+
+# Record 0081 items 6 and 7 (5b): a loop's least statements (`lint_least`), read here by patterns of its own, never by the lint's.  Every class is to be refused.
+_KR_BIND = re.compile(r"^(?P<ind>\s*)(?P<kr>kr_\d+__(?P<loop>\d+)) := .* \? .* : (?P<amt>[\w$']+)$")
+_PART_BIND = re.compile(r"^(?P<ind>\s*)(?P<kv>ka[vd]_\w+__(?P<loop>\d+)) := \(none < (?P<lm>lm__\d+)\) \? (?P=lm) : perm\((?P<first>.+)\)$")
+
+
+def kr_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """The loop classes (record 0081 items 6 and 7 (5b)): per snapshot, its one assignment, its `none` row, each row of the loop that names it, its `var` line, its label and the `kb__` locals; per
+    heap array part, its amount and its marked row."""
+    out: list[Mutant] = []
+    number = {i + 1: text for i, text in enumerate(lines)}
+    kr_of = {n: m for n, text in number.items() if (m := _KR_BIND.match(text))}
+    kv_of = {n: m for n, text in number.items() if (m := _PART_BIND.match(text))}
+    for bind, m in [*kr_of.items(), *kv_of.items()]:
+        ind, loop = m.group("ind"), m.group("loop")
+        name = m.group("kr") if bind in kr_of else m.group("kv")
+        end = next((n for n in range(bind, len(lines) + 1) if number[n] == "}"), len(lines))
+        start = next((n for n in range(bind, 0, -1) if number[n].startswith("method ")), 0)
+        head = next((n for n in range(bind, end) if number[n].strip().startswith("while (")), 0)
+        body = next((n for n in range(head, end) if number[n].strip() == "{"), 0) if head else 0
+        word = re.compile(rf"(?<![\w$']){name}(?![\w$'])")
+        uses = [n for n in range(bind + 1, end) if word.search(number[n])]
+        rows = [n for n in uses if number[n].strip().startswith("assert forall ")]
+        entry = [n for n in rows if n < head]
+        back = [n for n in rows if body and n > body]
+        conj = [n for n in uses if number[n].strip().startswith("invariant ")]
+
+        def add(cls: str, desc: str, at: int = bind, **kw) -> None:
+            if cls in classes:
+                out.append(Mutant(cls, at, f"`{name}`: {desc}", **kw))
+
+        def swapped(cls: str, desc: str, at: int, old: str, new: str) -> None:
+            if old in number[at]:
+                add(cls, desc, at, edits={at: number[at].replace(old, new, 1)})
+
+        if body:
+            add("kr-assigned-in-body", "assigned in the loop's body", inserts=[(body, f"{ind}  {name} := write", 0)])
+        label = next((n for n in range(bind, head) if number[n].strip() == f"label lh_{loop}"), 0)
+        if label:
+            add("kr-assigned-twice", "assigned again before the loop", inserts=[(label - 1, f"{ind}{name} := write", 0)])
+            add("kr-label", "the loop's label renamed", edits={label: number[label].replace(f"lh_{loop}", "lh_99")})
+            add("kr-between", "a jump between the binding and the loop", inserts=[(label - 1, f"{ind}goto l_end", 0)])
+        var = next((n for n in range(start, bind) if number[n].strip() == f"var {name}: Perm"), 0)
+        if var:
+            add("kr-var", "the `var` line dropped", var, drops={var})
+            add("kr-var", "the `var` line stated twice", var, double_after=var)
+        if bind in kv_of:
+            lm, first = m.group("lm"), m.group("first")
+            swapped("kr-part", "the test weakened", bind, f"(none < {lm})", f"(none <= {lm})")
+            swapped("kr-part", "the first slot kept", bind, f"? {lm} :", f"? perm({first}) :")
+            swapped("kr-part", "the other arm", bind, f": perm({first})", ": write")
+            for n in entry:
+                add("kr-part", "the marked row dropped", n, drops={n})
+                swapped("kr-part", "the marked row at the whole share", n, f", {name})", ", write)")
+            continue
+        amt = m.group("amt")
+        # (a part's `kav_..` is an older rules' snapshot, which a line may read; a `kr_..` stands in its own rows only)
+        if body:
+            add("kr-elsewhere", "read in the loop's body", inserts=[(body, f"{ind}  if ({name} < write) {{ }}", 0)])
+        swapped("kr-binding", "the test `<=`", bind, f" < {amt})", f" <= {amt})")
+        swapped("kr-binding", "the other arm", bind, f" : {amt}", " : write")
+        swapped("kr-binding", "the first arm the amount", bind, "? (", f"? {amt} : (")
+        none = next((n for n in range(bind + 1, min(end, bind + 4)) if number[n].strip() == f"assert none < {name}"), 0)
+        if none:
+            add("kr-none-row", "dropped", none, drops={none})
+            swapped("kr-none-row", "weakened", none, "none <", "none <=")
+        for cls, desc, which in (("kr-entry-row", "an entry row", entry), ("kr-back-row", "a back-edge row", back), ("kr-conjunct", "a conjunct", conj)):
+            for n in which:
+                add(cls, f"{desc} dropped", n, drops={n})
+                swapped(cls, f"{desc} at the whole share", n, name, "write")
+                swapped(cls, f"{desc} at the function's amount", n, name, amt)
+        for n in entry:
+            if fm := re.search(r"\.(?P<f>[vd])_[\w$']+, ", number[n]):
+                at = fm.start("f")
+                add("kr-row-field", "a row of the other field", n, edits={n: number[n][:at] + ("d" if number[n][at] == "v" else "v") + number[n][at + 1:]})
+            swapped("kr-row-range", "a row over a wider range", n, "(k < (", "(k < (1 + ")
+        others = [o.group("kr") for o in kr_of.values() if o.group("kr") != name and o.group("loop") == loop]
+        for other in others[:1]:
+            for n in (*entry, *back):
+                swapped("kr-row-foreign", "a row at another place's snapshot", n, f", {name}", f", {other}")
+            for n in conj:
+                swapped("kr-conjunct-addend", "a conjunct in the sum form", n, f", {name})", f", {name} + ((k >= 0) ? {other} : none))")
+        for kbm in set(re.findall(r"kb__\d+", " ".join(number[n] for n in range(start, bind) if number[n].strip().startswith("inhale ")))):
+            kbline = next((n for n in range(start, bind) if number[n].strip().startswith(f"{kbm} := ")), 0)
+            if kbline:
+                value = number[kbline].split(":= ", 1)[1]
+                add("kr-kb", f"`{kbm}` bound to another term", kbline, edits={kbline: f"{ind}{kbm} := ({value}) + 1"})
+                add("kr-kb", f"`{kbm}` assigned twice", kbline, inserts=[(kbline, f"{ind}{kbm} := {value}", 0)])
+                if body:
+                    add("kr-kb", f"`{kbm}` assigned in the body", kbline, inserts=[(body, f"{ind}  {kbm} := 0", 0)])
     return out
 
 
@@ -7749,6 +7845,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += scalar_tie_mutants(lines, classes)
     if classes & LEAST_CLASSES and scope == "contracts":
         out += least_mutants(lines, meths, classes)
+    if classes & KR_CLASSES and scope == "contracts":
+        out += kr_mutants(lines, classes)
     for meth in in_scope:
         for n in meth.rows:
             text = lines[n - 1]

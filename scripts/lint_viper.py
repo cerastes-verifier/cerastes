@@ -35310,7 +35310,8 @@ def _kept_jumps(k: KeptText, d: Decl, w: KeptWalkText, body: list[int], blocks: 
 # ---------------------------------------------------------------------------
 
 LEAST_TAG = "// cerastes:inhale-ok the least share over a range (record 0081 item 1)"
-LEAST_GATE_RE = re.compile(r"(?<![\w$'])(?:inhale|assume|(?:lm|lw|lwj|lwl)__)")
+LEAST_GATE_RE = re.compile(r"(?<![\w$'])(?:inhale|assume|(?:lm|lw|lwj|lwl)__|kr_[0-9]+__|kb__[0-9])")
+LEAST_KB_RE = re.compile(r"(?<![\w$'.])kb__[0-9]+(?![\w$'])")
 LEAST_WORD_RE = re.compile(r"(?<![\w$'.])(?:lm|lw|lwj|lwl)__[0-9]+(?![\w$'])")
 _LEAST_NAME = r"(?!(?:lm|lw|lwj|lwl)__)[A-Za-z_][A-Za-z0-9_]*__[0-9]+"
 _LEAST_NUM = r"(?:0|[1-9][0-9]*)"
@@ -35522,6 +35523,314 @@ def _least_rows(src: Source, d: Decl, methods: Container[str], inhales: Containe
     return "no call follows the binding over the lines of a call's rows: the marked row and the call stand in the statement's block"
 
 
+# Items 6 and 7 (5b), a loop's least statements.  A read range place takes two statements (the value field's, then the flag field's) bound at once as a snapshot of its own,
+#     kr_<i>__<loop> := ((G && (C > 0)) && (L < A)) ? L : A        (no `G` for a place with no guard; L the smaller of the two `lm__<n>`; A the place's own amount, a `Perm` formal or the entry's `amt_0`)
+# and `assert none < kr_..` right behind it (inside `if (G) { }` for a guarded place).  Before the `while` of loop <loop> (`label lh_<loop>`) stand the place's marked rows at `kr`, in its `invariant`s the
+# permission conjuncts at `kr`, in its body the back-edge rows at `kr`: each the row of the statement's leaf, field and range, the terms a statement holds in a `kb__<n>` local written out in the row.
+# Two array parts of one structure keep the rows' sum form: the sibling place's `kr` behind `+ ((<its guard> && the slot is its) ? kr_o : none)`, in entry and back-edge rows and nowhere else.
+# Each `kr` and `kb` is assigned once, before the `while` of the loop whose rows name it, has its `var` line in the method's declarations and stands in no other line.  From a place's first `kb__` or
+# statement line to that `while` stand no method call, no label but `lh_<loop>` and no assignment of a name that the statements or the rows read (`_least_entry`), so the rows are of the statements' range
+# in the statements' state.  A heap array part takes one statement and the one binding
+#     kav_..__<loop> := (none < lm__<n>) ? lm__<n> : perm(B.v_t)        (`kad_` and `d_t` for the flag)
+# with its marked row at `kav_..` before the `while`; its view is `perm(B.v_t)`, the snapshot `amount_snapshots` reads.
+# The view of a range place: statements, `kr` and `kb` lines blank, every `kr` of an accepted row read as `A`, so every older rule reads the base text.
+
+LOOP_WORD_RE = re.compile(r"(?<![\w$'.])(?:kr_[0-9]+__[0-9]+|kb__[0-9]+)(?![\w$'])")
+LOOP_RANGE_NAME_RE = re.compile(rf"kr_{_LEAST_NUM}__(?P<loop>{_LEAST_NUM})")
+LOOP_PART_NAME_RE = re.compile(rf"ka(?P<kind>[vd])_[A-Za-z0-9_]*?__(?P<loop>{_LEAST_NUM})")
+
+
+class LeastPlace(NamedTuple):
+    kr: str
+    loop: str
+    group: list[LeastStatement]  # the value field's statement, then the flag field's
+    binding: int
+    guard: str  # "" for a place with no guard
+    amount: str  # A
+    recv: str  # the rows' receiver, range and field names, the statements' `kb__` locals written out
+    bounds: str
+    base: str  # the rows' base term and count (the sum form of a sibling's rows tests them)
+    count: str
+    kbs: frozenset[int]  # the `var` and assignment lines of the `kb__` locals its statements read
+    first: int  # its first `kb__` assignment or statement line
+    reads: frozenset[str]  # the names its statements, snapshot and rows read
+
+
+def _assigned_on(src: Source, d: Decl, name: str) -> list[int]:
+    """The lines of `d` that assign `name` (one assignment of every target of a multi-target call)."""
+    pat = re.compile(r"(?<![\w$'.])" + re.escape(name) + r"\s*(?=(?:,\s*[A-Za-z_$][\w$']*\s*)*:=)")
+    return [n for n in range(d.body_line, d.end_line + 1) if pat.search(src.code[n - 1])]
+
+
+def _declared_on(src: Source, d: Decl, name: str, kind: str) -> list[int]:
+    """The lines of `d` that are exactly `var name: <kind>`."""
+    pat = re.compile(rf"var {re.escape(name)}: (?:{kind})")
+    return [n for n in range(d.body_line, d.end_line + 1) if pat.fullmatch(src.code[n - 1].strip())]
+
+
+def _least_amount(src: Source, d: Decl, name: str) -> bool:
+    """Whether `name` is an amount a loop's place may have: a `Perm` formal of the method, or the entry's `amt_0` (declared once and assigned once, `amt_0 := write / 2`)."""
+    if any(m.group("name") == name for f in method_formals(src, d) if (m := PERM_FORMAL_RE.match(f))):
+        return True
+    lines = _assigned_on(src, d, name)
+    return name == "amt_0" and len(_declared_on(src, d, name, "Perm")) == 1 and len(lines) == 1 and src.code[lines[0] - 1].strip() == ARGV_AMT_TEXT
+
+
+def _least_row_term(term: str) -> str:
+    """A `kb__` local's value as a row prints it inside another expression: in parentheses when it is an expression of operators."""
+    term = term.strip()
+    if _strip_wrap(term) != term:
+        return term
+    depth = 0
+    for ch in term:
+        depth += (ch in "([") - (ch in ")]")
+        if ch == " " and depth == 0:
+            return f"({term})"
+    return term
+
+
+def _same_conjuncts(text: str, want: list[str]) -> bool:
+    """Whether the `&&` chain `text` has exactly the conjuncts `want` (each compared without its outer parentheses and spaces)."""
+    try:
+        got = _flatten_and(text)
+    except ValueError:
+        return False
+    return [_sq(x) for x in got] == [_sq(x) for x in want]
+
+
+def _least_guard_conjuncts(guard: str) -> list[str]:
+    return _flatten_and(guard) if guard else []
+
+
+def _least_place(src: Source, d: Decl, blocks: dict[int, int], group: list[LeastStatement], binding: int, kr: str, rhs: str) -> LeastPlace | str:
+    """The binding of a range place's snapshot: the statements right above it, the `none < kr` row right behind it, the `kb__` locals the statements read."""
+    loop = LOOP_RANGE_NAME_RE.fullmatch(kr).group("loop")
+    if len(group) != 2:
+        return "a loop's range place takes two statements, the value field's then the flag field's"
+    v, f = group
+    if not (v.field.startswith("v_") and f.field == "d_" + v.field[2:] and (v.recv, v.bounds, v.binders, v.first, v.slot) == (f.recv, f.bounds, f.binders, f.first, f.slot) and not v.slot):
+        return "the two statements of a range place are one receiver and one range, over the value field and then its flag field"
+    declared_kr = _declared_on(src, d, kr, "Perm")
+    if len(declared_kr) != 1 or blocks.get(declared_kr[0]) != d.body_line or declared_kr[0] > group[0].lo or _assigned_on(src, d, kr) != [binding]:
+        return f"`{kr}` is one `Perm` local of the method, assigned once: by the line right behind its two statements (its `var` line stands in the method's declarations)"
+    ind = group[0].ind
+    code = [src.code[n - 1].rstrip() for n in range(binding + 1, min(binding + 4, d.end_line + 1))]
+    code += [""] * (3 - len(code))
+    if code[0] == f"{ind}assert none < {kr}":
+        guard = ""
+    elif (m := re.fullmatch(rf"{ind}if \((?P<g>.+)\) \{{", code[0])) and code[1] == f"{ind}  assert none < {kr}" and code[2] == f"{ind}}}":
+        guard = m.group("g")
+    else:
+        return f"right behind the binding stands `assert none < {kr}`, inside `if (g) {{ }}` for a guarded place"
+    try:
+        guards = _least_guard_conjuncts(guard)
+    except ValueError:
+        return f"the guard of the `assert none < {kr}` row is a conjunction, a mix of `&&` and `||` in parentheses"
+    split = _split_conditional(rhs)
+    least = f"((lm__{v.n} < lm__{f.n}) ? lm__{v.n} : lm__{f.n})"
+    if split is None:
+        return f"`{kr}` is bound as `((g && (n > 0)) && (least < amt)) ? least : amt`"
+    test, then, other = split
+    amount = _sq(other)
+    count = group[0].count or _least_count(src, group[0])
+    if not _least_amount(src, d, amount) or _sq(then) != _sq(least) or not _same_conjuncts(test, [*guards, f"{count} > 0", f"{least} < {amount}"]):
+        return f"`{kr}` is bound as `((g && (n > 0)) && (least < amt)) ? least : amt`, `g` the guard of its `none` row, `n` the statements' count, `least` the smaller of their two locals, `amt` a `Perm` formal or the entry's `amt_0`"
+    # the statements' terms: each `kb__<n>` is bound once, above the statements, in their block, as the row's own term
+    words = set(LEAST_KB_RE.findall(f"{v.recv} {v.bounds} {count}"))
+    values: dict[str, str] = {}
+    kbs: set[int] = set()
+    first = group[0].lo
+    for kb in sorted(words):
+        declared, assigned = _declared_on(src, d, kb, "Int|Ref"), _assigned_on(src, d, kb)
+        line = assigned[0] if len(assigned) == 1 else 0
+        m = re.fullmatch(rf"{ind}{kb} := (?P<v>.+)", src.code[line - 1].rstrip()) if line else None
+        if len(declared) != 1 or blocks.get(declared[0]) != d.body_line or m is None or declared[0] > line or line >= group[0].lo or blocks.get(line) != blocks.get(group[0].lo):
+            return f"`{kb}` is one local of the method, assigned once, above the statements of its place in their block (its `var` line stands in the method's declarations)"
+        values[kb] = m.group("v")
+        kbs.update((declared[0], line))
+        first = min(first, line)
+
+    def written(text: str) -> str:
+        return LEAST_KB_RE.sub(lambda w: _least_row_term(values[w.group(0)]), text)
+
+    base = re.match(r"loc\(block_of\(((?:[^()]|\([^()]*\))*?)\), k\)", v.recv)
+    reads = v.reads | f.reads | {amount, *(w for text in (*values.values(), guard) for w in re.findall(r"[A-Za-z_$][\w$']*", text))}
+    return LeastPlace(kr, loop, group, binding, guard, amount, written(v.recv), written(v.bounds), written(base.group(1)) if base else "", written(count), frozenset(kbs), first, frozenset(reads))
+
+
+def _least_count(src: Source, s: LeastStatement) -> str:
+    """The count of a statement, `(C > 0) ==> ..` (the accepted `inhale` line)."""
+    return re.match(rf"\s*inhale \((?P<c>{_LEAST_COUNT}) > 0\)", src.code[s.hi - 1]).group("c")
+
+
+def _least_entry(src: Source, d: Decl, methods: Container[str], inhales: Container[int], first: int, start: int, loop: str, reads: frozenset[str]) -> tuple[list[int], int] | str:
+    """The `while` of loop `loop` behind `first` (a place's first `kb__` or statement line) in the same block, and the lines from `start` to it.  Every line from `first` on is one a loop's entry is made of, with
+    `label lh_<loop>` the only label, no method call and no assignment of a name in `reads` (a `kb__` local's one assignment apart): else the rows would be of another range or state than the statements'."""
+    depth, lines, labelled = 0, [], False
+    for n in range(first, d.end_line + 1):
+        c = src.code[n - 1].strip()
+        if not c:
+            continue
+        if c.startswith("while ("):
+            if depth or not labelled:
+                break
+            return lines, n
+        split = c.startswith("if (") and ":=" not in c and (c.endswith(") {") or c.endswith(") { }"))
+        target = re.match(r"(?P<v>[A-Za-z_$][\w$']*) :=", c)
+        label = re.fullmatch(r"label (\w+)", c)
+        own = label is not None and label.group(1) == f"lh_{loop}"
+        if not (c.startswith("assert ") or target or split or c == "}" or n in inhales or re.fullmatch(r"var [\w$']+: [\w$' \[\]]+", c) or own):
+            break
+        labelled = labelled or (own and depth == 0)
+        if (call := CallStatement().match(c)) is not None and call.group("name") in methods:
+            return f"no method call stands between the statements and the `while` of loop {loop}"
+        if target and (v := target.group("v")) in reads and not LEAST_KB_RE.fullmatch(v):
+            return f"`{v}`, which the statements or the rows of loop {loop} read, is assigned between the statements and the `while`"
+        if n >= start:
+            lines.append(n)
+        for ch in c:
+            depth += (ch == "{") - (ch == "}")
+            if depth < 0:
+                break
+        if depth < 0:
+            break
+    return f"behind the statements' binding stands the `while` of loop {loop}, in the same block, with `label lh_{loop}` before it"
+
+
+def _least_body(src: Source, d: Decl, blocks: dict[int, int], head: int) -> tuple[list[int], int, list[int]] | None:
+    """(the `invariant` lines, the `{` line, the body's lines) of the `while` at `head`."""
+    invariants: list[int] = []
+    n = head + 1
+    while n <= d.end_line and src.code[n - 1].strip().startswith(("invariant ", "decreases ")):
+        invariants.append(n)
+        n += 1
+    if n > d.end_line or src.code[n - 1].strip() != "{":
+        return None
+    close = next((k for k in range(n + 1, d.end_line + 1) if blocks.get(k) == n and src.code[k - 1].strip() == "}"), 0)
+    return (invariants, n, list(range(n + 1, close))) if close else None
+
+
+def _guard_block(src: Source, blocks: dict[int, int], n: int, guard: str) -> bool:
+    """Whether the line `n` stands right inside `if (guard) {`."""
+    m = re.fullmatch(r"\s*if \((?P<g>.+)\) \{", src.code[blocks.get(n, 0) - 1]) if blocks.get(n) else None
+    return m is not None and _sq(m.group("g")) == _sq(guard)
+
+
+def _least_row_head(p: LeastPlace, f: str) -> str:
+    return f"assert forall {p.group[0].binders} :: {{ {p.recv} }} {p.bounds} ==> acc({p.recv}.{f}, "
+
+
+def _sibling_addend(p: LeastPlace, o: LeastPlace, term: str) -> bool:
+    """Whether `term` is `((g_o && (block_of(B_o) == block_of(B)) && (lo_o <= k) && (k < hi_o)) ? kr_o : none)`: the sum form of two array parts of one structure (record 0081 item 6)."""
+    if not (p.base and o.base and p.loop == o.loop and p.kr != o.kr and p.group[0].field == o.group[0].field and p.group[0].binders == o.group[0].binders == "k: Int"
+            and p.recv == f"loc(block_of({p.base}), k)" and o.recv == f"loc(block_of({o.base}), k)"):
+        return False
+    split = _split_conditional(term)
+    if split is None or _sq(split[1]) != o.kr or _sq(split[2]) != "none":
+        return False
+    lo = f"offset_of({o.base})"
+    return _same_conjuncts(split[0], [*_least_guard_conjuncts(o.guard), f"block_of({o.base}) == block_of({p.base})", f"{lo} <= k", f"k < ({lo} + {o.count})"])
+
+
+def _least_row_amount(p: LeastPlace, amount: str, places: list[LeastPlace]) -> list[str] | None:
+    """The `kr` words of the amount of a marked row of `p`: its own, or its own and its siblings' in the sum form."""
+    parts = [x.strip() for x in _split_top(amount, " + ")]
+    if parts[0] != p.kr:
+        return None
+    words = [p.kr]
+    for term in parts[1:]:
+        o = next((o for o in places if o.kr not in words and _sibling_addend(p, o, term)), None)
+        if o is None:
+            return None
+        words.append(o.kr)
+    return words
+
+
+def _least_loop_rows(src: Source, d: Decl, blocks: dict[int, int], methods: Container[str], inhales: Container[int], p: LeastPlace, places: list[LeastPlace]) -> tuple[dict[int, list[str]], int] | str:
+    """The rows of a range place: (each line that names a `kr`, with the names it may hold; the `while`), or why not."""
+    after = p.binding + 1 + (3 if p.guard else 1)
+    entry = _least_entry(src, d, methods, inhales, p.first, after, p.loop, p.reads)
+    if isinstance(entry, str):
+        return entry
+    lines, head = entry
+    body = _least_body(src, d, blocks, head)
+    if body is None:
+        return "the `while` of the loop has its `invariant`s and then its body"
+    invariants, open_, inside = body
+    top = blocks.get(p.binding)
+    out: dict[int, list[str]] = {p.binding: [p.kr]}
+    out[p.binding + (2 if p.guard else 1)] = [p.kr]
+    fields = (p.group[0].field, p.group[1].field)
+    for where, rows, what in (("entry", lines, "before the `while`"), ("back", inside, "in the loop's body")):
+        found: dict[str, list[list[str]]] = {f: [] for f in fields}
+        for n in rows:
+            c = src.code[n - 1].strip()
+            for f in fields:
+                start = _least_row_head(p, f)
+                if not (c.startswith(start) and c.endswith(")") and _closes_at_end(c, len(start) - len(f"({p.recv}.{f}, "))):
+                    continue
+                words = _least_row_amount(p, c[len(start):-1], places)
+                if where == "back" and p.kr not in LOOP_WORD_RE.findall(c):
+                    continue  # a callee's row in the body: at its own amount
+                if words is None:
+                    return f"a marked row of the place's leaf and range {what} is at `{p.kr}` (and, for an array part of the same structure, its sibling's snapshot in the sum form)"
+                # directly in the entry's block, or in the loop's body, or inside `if (g) {` there
+                base = top if where == "entry" else open_
+                if not (_guard_block(src, blocks, n, p.guard) and blocks.get(blocks[n]) == base if p.guard else blocks.get(n) == base):
+                    return f"a marked row of the place stands {what} as the place's guard has it"
+                found[f].append(words)
+                out[n] = words
+        if any(len(found[f]) != 1 for f in fields) if where == "entry" else any(not found[f] for f in fields):
+            return f"there is a marked row of the value field and of the flag field at `{p.kr}` {what}"
+    conj: dict[str, int] = {f: 0 for f in fields}
+    for n in invariants:
+        c = src.code[n - 1].strip()
+        if not c.startswith("invariant "):
+            continue
+        text = c[len("invariant "):]
+        for f in fields:
+            want = f"forall {p.group[0].binders} :: {{ {p.recv} }} {p.bounds} ==> acc({p.recv}.{f}, {p.kr})"
+            if p.guard:
+                parts = _split_top_implies(text)
+                ok = parts is not None and len(parts) == 2 and _sq(parts[0]) == _sq(p.guard) and _strip_wrap(parts[1]) == want
+            else:
+                ok = text == want
+            if ok:
+                conj[f] += 1
+                out[n] = [p.kr]
+            elif f"acc({p.recv}.{f}, " in text and p.bounds in text:
+                return f"a permission conjunct of the place's leaf and range is at `{p.kr}`, under its guard, once"
+    if any(x != 1 for x in conj.values()):
+        return f"there is one permission conjunct of the value field and one of the flag field at `{p.kr}`"
+    return out, head
+
+
+def _least_part(src: Source, d: Decl, blocks: dict[int, int], methods: Container[str], inhales: Container[int], group: list[LeastStatement], binding: int, name: str, rhs: str) -> tuple[str, list[int]] | str:
+    """A heap array part's binding `name := (none < lm__<n>) ? lm__<n> : perm(B.f)`: the view's right-hand side and the lines no kept walk may hold."""
+    m = LOOP_PART_NAME_RE.fullmatch(name)
+    s = group[0]
+    base = re.fullmatch(rf"loc\(block_of\((?P<b>{_LEAST_NAME})\), k\)", s.recv)
+    want_field = "v_" if m.group("kind") == "v" else "d_"
+    if len(group) != 1 or s.slot or base is None or s.binders != "k: Int" or not s.field.startswith(want_field):
+        return "a heap array part's binding follows its one statement, over the slots of its bound local, `kav_` for the value field and `kad_` for the flag field"
+    b, count = base.group("b"), _least_count(src, s)
+    split = _split_conditional(rhs)
+    if (split is None or not re.fullmatch(r"[1-9][0-9]*", count) or _sq(split[0]) != f"none<lm__{s.n}" or _sq(split[1]) != f"lm__{s.n}" or _sq(split[2]) != f"perm({b}.{s.field})"
+            or s.bounds != f"((offset_of({b}) <= k) && (k < (offset_of({b}) + {count})))"):
+        return f"a heap array part's amount is `(none < lm__<n>) ? lm__<n> : perm({b}.{s.field})`, over the literal count of the part"
+    if len(_declared_on(src, d, name, "Perm")) != 1 or _assigned_on(src, d, name) != [binding]:
+        return f"`{name}` is one `Perm` local of the method, assigned once"
+    entry = _least_entry(src, d, methods, inhales, s.lo, binding + 1, m.group("loop"), s.reads)
+    if isinstance(entry, str):
+        return entry
+    lines, head = entry
+    row = f"assert forall k: Int :: {{ {s.recv} }} {s.bounds} ==> acc({s.recv}.{s.field}, {name})"
+    rows = [n for n in lines if src.code[n - 1].strip() == row]
+    if len(rows) != 1:
+        return f"the loop's entry has one marked row of the part's slots at `{name}`"
+    return f"perm({b}.{s.field})", [binding, rows[0], head]
+
+
 def lint_least(text: str, src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> LeastView:
     """The rule above.  A group (statements on consecutive lines, the leaves and fields of one amount) that fails any check is accepted in no part."""
     if not any(LEAST_GATE_RE.search(c) for c in src.code):
@@ -35543,6 +35852,7 @@ def lint_least(text: str, src: Source, decls: list[Decl], add: Callable[[int, st
     accepted: set[int] = set()
     walked: dict[int, tuple[int, ...]] = {}
     bindings: dict[int, frozenset[str]] = {}
+    loop_words: dict[int, set[str]] = {}
     for d in decls:
         if d.kind != "method" or not d.has_body:
             continue
@@ -35558,12 +35868,15 @@ def lint_least(text: str, src: Source, decls: list[Decl], add: Callable[[int, st
                 groups[-1].append(s)
             else:
                 groups.append([s])
+        places: list[LeastPlace] = []
         for group in groups:
             binding = group[-1].hi + 1
             names = {f"lm__{s.n}" for s in group}
             code = src.code[binding - 1].rstrip() if binding <= d.end_line else ""
             m = re.fullmatch(rf"{group[0].ind}(?P<name>{_LEAST_NAME}) := (?P<rhs>.+)", code)
             rows: tuple[list[int], int] | str = ""
+            loop = m is not None and (LOOP_RANGE_NAME_RE.fullmatch(m.group("name")) or LOOP_PART_NAME_RE.fullmatch(m.group("name")) and names & set(LEAST_WORD_RE.findall(m.group("rhs"))))
+            part: tuple[str, list[int]] | str = ""
             if not LEAST_METHOD_RE.fullmatch(d.name) or not all(blocks.get(s.lo) for s in group):
                 reason = "a least statement stands in the body of the method of a C function, and in no `__wf`, `fnptr_call_`, trusted or prelude method"
             elif any(numbers.count(s.n) != 1 for s in group):
@@ -35572,6 +35885,15 @@ def lint_least(text: str, src: Source, decls: list[Decl], add: Callable[[int, st
                 reason = "the line right after the statements is the binding of a `Perm` local, the amount or a literal holder's dividend"
             elif set(LEAST_WORD_RE.findall(m.group("rhs"))) != names:
                 reason = "the binding holds the `lm__<n>` of each statement right above it and no other name of a least statement"
+            elif loop and m.group("name").startswith("kr_"):
+                place = _least_place(src, d, blocks, group, binding, m.group("name"), m.group("rhs"))
+                if not isinstance(place, str):
+                    places.append(place)
+                    continue
+                reason = place
+            elif loop:
+                part = _least_part(src, d, blocks, methods, inhales, group, binding, m.group("name"), m.group("rhs"))
+                reason = part if isinstance(part, str) else ""
             elif any(f"perm({s.first}.{s.field})" in m.group("rhs") for s in group):
                 reason = "the binding holds the first slot's `perm(..)` beside the least that stands for it"
             elif any(s.slot for s in group) and not _least_copy_group(group, m.group("rhs")):
@@ -35584,6 +35906,14 @@ def lint_least(text: str, src: Source, decls: list[Decl], add: Callable[[int, st
                     why.update(dict.fromkeys(range(s.lo, s.hi + 1), reason))
                 why.setdefault(binding, reason)  # the binding's line can be a refused statement's own: its reason stays
                 continue
+            if part:
+                rewritten[binding] = f"{group[0].ind}{m.group('name')} := {part[0]}"
+                bindings[binding] = frozenset(names)
+                for s in group:
+                    blank.update(range(s.lo, s.hi + 1))
+                    accepted.add(s.hi)
+                    walked[s.hi] = tuple(part[1])
+                continue
             new = code
             for s in group:
                 blank.update(range(s.lo, s.hi + 1))
@@ -35592,9 +35922,49 @@ def lint_least(text: str, src: Source, decls: list[Decl], add: Callable[[int, st
                 new = re.sub(rf"(?<![\w$'.])lm__{s.n}(?![\w$'])", lambda _m, s=s: f"perm({s.first}.{s.field})", new)
             rewritten[binding] = new
             bindings[binding] = frozenset(names)
+        # the range places of the method's loops: every one that fails a check is accepted in no part, and with it the places whose sum form named it
+        results: dict[str, tuple[dict[int, list[str]], int] | str] = {}
+        while True:
+            results = {p.kr: _least_loop_rows(src, d, blocks, methods, inhales, p, places) for p in places}
+            # all snapshots of a loop stand before its first entry row
+            for p in places:
+                out = results[p.kr]
+                if not isinstance(out, str):
+                    firsts = [min((n for n in results[o.kr][0] if o.binding + (2 if o.guard else 1) < n < results[o.kr][1]), default=0) for o in places if o.loop == p.loop and not isinstance(results[o.kr], str)]
+                    if any(x and p.binding > x for x in firsts):
+                        results[p.kr] = "every snapshot of a loop is bound before the loop's first entry row"
+            kept = [p for p in places if not isinstance(results[p.kr], str)]
+            if len(kept) == len(places):
+                break
+            for p in places:
+                if isinstance(results[p.kr], str):
+                    reason = results[p.kr]
+                    for s in p.group:
+                        why.update(dict.fromkeys(range(s.lo, s.hi + 1), reason))
+                    why.setdefault(p.binding, reason)
+            places = kept
+        for p in places:
+            out, head = results[p.kr]
+            for s in p.group:
+                blank.update(range(s.lo, s.hi + 1))
+                accepted.add(s.hi)
+                walked[s.hi] = (*out, head)
+            blank.update((p.binding, *_declared_on(src, d, p.kr, "Perm")))
+            blank.update(p.kbs)
+            for n, words in out.items():
+                loop_words.setdefault(n, set()).update(words)
+        amounts = {p.kr: p.amount for p in places}
+        for p in places:
+            for n in results[p.kr][0]:
+                if n != p.binding:
+                    rewritten[n] = LOOP_WORD_RE.sub(lambda w: amounts.get(w.group(0), w.group(0)), src.code[n - 1])
     for lineno, code in enumerate(src.code, start=1):
         if lineno in blank:
             continue
+        stray = set(LOOP_WORD_RE.findall(code)) - loop_words.get(lineno, set())
+        if stray:
+            add(lineno, f"`{min(stray)}`: a loop's snapshot `kr_..` or local `kb__..` stands in its `var` line, its one assignment and the rows of its own loop only (record 0081 items 6 and 7)"
+                        f"{': ' + why[lineno] if lineno in why else ''}")
         stray = set(LEAST_WORD_RE.findall(code)) - bindings.get(lineno, frozenset())
         if stray:
             add(lineno, f"`{min(stray)}`: a name of a least statement stands in its `var` line and its `inhale` only, `lm__<n>` also in the binding right after its group (record 0081 item 7)"

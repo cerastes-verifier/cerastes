@@ -1210,6 +1210,338 @@ class LeastStatementTests(unittest.TestCase):
                 self.assertTrue(lv.lint_vpr(text, "\n".join([*rows, "\t".join(moved)]) + "\n", "t.vpr", "t.vpr.map"))
 
 
+class LoopLeastTests(unittest.TestCase):
+    """Record 0081 item 6 and item 7 (5b): a loop's least statements, the snapshot `kr_<i>__<loop>` and the rows that name it (`lint_least`).  The fixtures are testdata/least (their README),
+    `loop_*`.  Every twin below changes one thing of an accepted file and must be refused with the reason of its clause."""
+
+    DIR = Path(__file__).resolve().parent / "testdata" / "least"
+    SHAPES = ("loop_guarded", "loop_parts", "loop_heap", "loop_main", "loop_nested")
+    PAIR = "takes two statements, the value field's then the flag field's"
+    ONE_RANGE = "are one receiver and one range"
+    ONCE = "is one `Perm` local of the method, assigned once"
+    NONE = "stands `assert none < "
+    BOUND = "is bound as `((g && (n > 0)) && (least < amt)) ? least : amt`"
+    KB = "assigned once, above the statements of its place"
+    WHILE = "in the same block, with `label lh_"
+    ROW_AT = "a marked row of the place's leaf and range"
+    ROW_GUARD = "as the place's guard has it"
+    ROWS = "there is a marked row of the value field and of the flag field"
+    CONJ = "a permission conjunct of the place's leaf and range is at"
+    CONJS = "there is one permission conjunct of the value field and one of the flag field"
+    ORDER = "every snapshot of a loop is bound before"
+    PART = "a heap array part's amount is `(none < lm__<n>) ? lm__<n> : perm("
+    PART_STMT = "follows its one statement"
+    PART_ROW = "one marked row of the part's slots"
+    SWEPT = "a loop's snapshot `kr_..` or local `kb__..` stands in"
+    NO_LOCAL = "the line right after the statements is the binding"
+    CALL = "no method call stands between the statements"
+    ASSIGNED = "is assigned between the statements and the `while`"
+    MIX = "a mix of `&&` and `||` in parentheses"
+
+    def load(self, name):
+        return (self.DIR / f"{name}.vpr").read_text(encoding="utf-8"), (self.DIR / f"{name}.vpr.map").read_text(encoding="utf-8")
+
+    def judged(self, text):
+        src, decls, _problems, _blocks = lv.masked_source(text)
+        problems = []
+        view = lv.lint_least(text, src, decls, lambda n, why: problems.append(f"{n}: {why}"))
+        return view, problems
+
+    @staticmethod
+    def at(lines, pattern, nth=0):
+        """The index of the `nth` line that `pattern` (a regular expression, searched) finds."""
+        return [k for k, line in enumerate(lines) if re.search(pattern, line)][nth]
+
+    def twin(self, shape, change, reason):
+        """`change(lines)` of the fixture `shape` is refused by `lint_least` for `reason` and by the whole lint."""
+        text, map_text = self.load(shape)
+        lines = text.split("\n")
+        new = change(list(lines))
+        self.assertNotEqual(new, lines)
+        _view, problems = self.judged("\n".join(new))
+        self.assertTrue(any(reason in p for p in problems), (shape, reason, [p[-300:] for p in problems[:6]]))
+        self.assertTrue(lv.lint_vpr("\n".join(new), map_text, "t.vpr", "t.vpr.map"), shape)
+
+    def replaced(self, shape, pattern, old, new, reason, nth=0, count=1):
+        def change(lines):
+            k = self.at(lines, pattern, nth)
+            self.assertIn(old, lines[k])
+            lines[k] = lines[k].replace(old, new, count)
+            return lines
+        with self.subTest(shape=shape, old=old, new=new, pattern=pattern):
+            self.twin(shape, change, reason)
+
+    def dropped(self, shape, pattern, reason, nth=0):
+        def change(lines):
+            del lines[self.at(lines, pattern, nth)]
+            return lines
+        with self.subTest(shape=shape, dropped=pattern, nth=nth):
+            self.twin(shape, change, reason)
+
+    def inserted(self, shape, pattern, line, reason, nth=0, behind=True):
+        def change(lines):
+            k = self.at(lines, pattern, nth)
+            lines.insert(k + (1 if behind else 0), line)
+            return lines
+        with self.subTest(shape=shape, line=line, pattern=pattern):
+            self.twin(shape, change, reason)
+
+    def in_the_body(self, shape, line, reason):
+        """`line` as the first statement of the loop's body (the `{` behind the first `decreases` line)."""
+        def change(lines):
+            k = next(k for k, l in enumerate(lines) if l.strip().startswith("decreases ") and lines[k + 1].strip() == "{")
+            lines.insert(k + 2, line)
+            return lines
+        with self.subTest(shape=shape, body=line):
+            self.twin(shape, change, reason)
+
+    def moved(self, shape, pattern, behind, reason):
+        """The line `pattern` finds, moved to behind the line `behind` finds."""
+        def change(lines):
+            line = lines.pop(self.at(lines, pattern))
+            lines.insert(self.at(lines, behind) + 1, line)
+            return lines
+        with self.subTest(shape=shape, moved=pattern, behind=behind):
+            self.twin(shape, change, reason)
+
+    def test_no_method_call_from_the_statements_to_the_while(self):
+        keep = r"t__0 := f_keep_slot__0\("
+        # between the snapshot and the loop's entry rows (the guarded place's `none` row stands in its `if`: behind the entry rows' block)
+        self.moved("loop_guarded", keep, r"acc\(.*\.v_int, kr_0__0\)$", self.CALL)
+        self.moved("loop_guarded", keep, r"label lh_0", self.CALL)
+        self.moved("loop_main", r"t__3 := f_take__0\(", r"assert none < kr_0__0", self.CALL)
+        self.moved("loop_main", r"t__3 := f_take__0\(", r"kb__0 :=", self.CALL)
+        self.moved("loop_heap", r"t__3 := f_keep_slot__0\(", r"kav_h1_0__0 :=", self.CALL)
+
+    def test_no_assignment_of_a_read_name_from_the_statements_to_the_while(self):
+        self.inserted("loop_parts", r"assert none < kr_1__0", "  t__1 := t__2", self.ASSIGNED)
+        self.inserted("loop_parts", r"assert none < kr_1__0", "  t__1 := null", self.ASSIGNED)
+        self.inserted("loop_parts", r"label lh_0", "  t__2 := t__1", self.ASSIGNED)
+        self.inserted("loop_heap", r"kav_h1_0__0 :=", "  t__4 := t__1", self.ASSIGNED)
+        self.inserted("loop_guarded", r"label lh_0", "  p_g__2 := 0", self.ASSIGNED, behind=False)
+        # the window starts at the `kb__` assignment: what its value reads
+        self.inserted("loop_main", r"kb__0 :=", "  p_argc__0 := 0", self.ASSIGNED)
+
+    def test_the_loops_own_label_only(self):
+        for shape, pattern in (("loop_guarded", r"label lh_0"), ("loop_parts", r"assert none < kr_1__0"), ("loop_heap", r"kav_h1_0__0 :=")):
+            self.inserted(shape, pattern, "  label l_x", self.WHILE)
+
+    def test_the_guard_of_the_none_row_parses(self):
+        def change(lines):
+            k = self.at(lines, r"assert none < kr_0__0") - 1
+            lines[k] = "  if (true || false && true) {"
+            return lines
+        self.twin("loop_guarded", change, self.MIX)
+
+    def test_the_locals_in_the_methods_declarations(self):
+        for shape, pattern, reason in (("loop_guarded", r"var kr_0__0:", self.ONCE), ("loop_main", r"var kb__0:", self.KB)):
+            def to_the_body(lines, pattern=pattern):
+                line = lines.pop(self.at(lines, pattern))
+                k = next(k for k, l in enumerate(lines) if l.strip().startswith("decreases ") and lines[k + 1].strip() == "{")
+                lines.insert(k + 2, line)
+                return lines
+
+            def behind_the_loop(lines, pattern=pattern):
+                line = lines.pop(self.at(lines, pattern))
+                k = next(k for k, l in enumerate(lines) if l.strip().startswith("decreases ") and lines[k + 1].strip() == "{")
+                close = next(j for j in range(k + 2, len(lines)) if lines[j] == "  }")
+                lines.insert(close + 1, line)
+                return lines
+            for change in (to_the_body, behind_the_loop):
+                with self.subTest(shape=shape, where=change.__name__):
+                    self.twin(shape, change, reason)
+
+    def test_the_fixtures_are_accepted_and_read_as_the_base_text(self):
+        for name in self.SHAPES:
+            with self.subTest(name):
+                text, map_text = self.load(name)
+                view, problems = self.judged(text)
+                self.assertEqual(problems, [])
+                self.assertEqual(lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map"), [])
+                seen = view.view(lv.masked_source(text)[0]).code
+                # no name of the form is left, and every `inhale` is read by the rule
+                self.assertFalse([line for line in seen if lv.LEAST_WORD_RE.search(line) or lv.LOOP_WORD_RE.search(line)])
+                self.assertEqual(view.inhales, frozenset(n for n, c in enumerate(lv.split_source(text).code, start=1) if c.lstrip().startswith("inhale ")))
+
+    def test_the_view_reads_the_places_own_amount(self):
+        text, _map = self.load("loop_parts")
+        view, _problems = self.judged(text)
+        seen = view.view(lv.masked_source(text)[0]).code
+        lines = text.split("\n")
+        # the snapshot's binding and `var` line are blank, the `none` row and every row at the snapshot read at `amt_0`, the sum form included
+        for n, line in enumerate(lines):
+            if re.match(r"\s*(var )?kr_[01]__0(: Perm| :=)", line):
+                self.assertEqual(seen[n], "")
+            elif re.search(r"kr_[01]__0", line):
+                self.assertEqual(seen[n], re.sub(r"kr_[01]__0", "amt_0", line))
+        self.assertTrue(any(") ? amt_0 : none))" in line for line in seen))
+        text, _map = self.load("loop_heap")
+        view, _problems = self.judged(text)
+        seen = view.view(lv.masked_source(text)[0]).code
+        self.assertIn("  kav_h1_0__0 := perm(t__4.v_int)", seen)
+        self.assertIn("  kad_h1_0__0 := perm(t__4.d_int)", seen)
+
+    def test_the_binding_of_a_range_place(self):
+        bind = r"kr_0__0 :="
+        for old, new in ((" < amt_0))", " <= amt_0))"), (" : amt_0", " : write"), ("? ((lm__0 < lm__1) ? lm__0 : lm__1) : ", "? amt_0 : "),
+                         ("? ((lm__0 < lm__1) ? lm__0 : lm__1) : ", "? lm__0 : "), (" && (p_n__1 > 0)", ""), ("(p_n__1 > 0)", "(p_n__1 >= 0)"),
+                         ("((!(((p_g__2 == 0) ? 1 : 0) != 0)) && (p_n__1 > 0))", "(p_n__1 > 0)"), ("(lm__0 < lm__1) ? lm__0 : lm__1) < amt_0", "(lm__0 < lm__1) ? lm__1 : lm__0) < amt_0")):
+            with self.subTest(old=old, new=new):
+                self.replaced("loop_guarded", bind, old, new, self.BOUND)
+        # one amount: a `Perm` local is none
+        self.replaced("loop_nested", bind, " : amt_0", " : kav_0__0", self.BOUND)
+        self.replaced("loop_nested", bind, "< amt_0))", "< p_n__1))", self.BOUND)
+
+    def test_one_assignment_and_one_declaration(self):
+        for shape in ("loop_guarded", "loop_nested"):
+            with self.subTest(shape):
+                # the trap: a second assignment in the loop's body, which the head forgets
+                self.in_the_body(shape, "    kr_0__0 := write", self.ONCE)
+                self.inserted(shape, r"label lh_0", "  kr_0__0 := write", self.ONCE, behind=False)
+                self.dropped(shape, r"var kr_0__0: Perm", self.NO_LOCAL)
+                self.inserted(shape, r"var kr_0__0: Perm", "  var kr_0__0: Perm", self.ONCE)
+        self.replaced("loop_nested", r"kr_0__1 :=", "kr_0__1 :=", "kr_0__0 :=", self.ONCE)
+
+    def test_the_none_row(self):
+        for shape in ("loop_guarded", "loop_nested"):
+            with self.subTest(shape):
+                self.dropped(shape, r"assert none < kr_0__0", self.NONE)
+                self.replaced(shape, r"assert none < kr_0__0", "none <", "none <=", self.NONE)
+        # a guarded place's row stands under the guard, an unguarded one's bare
+        self.replaced("loop_guarded", r"if \(!\(\(\(p_g__2", "if (!", "if (", self.BOUND)
+
+        def unguarded(lines):
+            k = self.at(lines, r"assert none < kr_0__0")
+            lines[k - 1:k + 2] = [lines[k][2:]]
+            return lines
+        self.twin("loop_guarded", unguarded, self.BOUND)
+
+    def test_the_entry_rows(self):
+        entry = r"assert forall .*v_int, kr_0__0\)"
+        flag = r"assert forall .*d_int, kr_0__0\)"
+        for shape in ("loop_guarded", "loop_nested"):
+            with self.subTest(shape):
+                self.dropped(shape, entry, self.ROWS)
+                self.dropped(shape, flag, self.ROWS)
+                self.replaced(shape, entry, "kr_0__0", "amt_0", self.ROW_AT)
+                self.replaced(shape, flag, "kr_0__0", "write", self.ROW_AT)
+                # another field, another range: then no row of the value field stands there
+                self.replaced(shape, entry, ".v_int, ", ".d_int, ", self.ROWS)
+                self.replaced(shape, entry, "(k < (offset_of(p_p__0) + p_n__1))", "(k < (offset_of(p_p__0) + 1))", self.ROWS)
+                self.replaced(shape, entry, "(offset_of(p_p__0) <= k)", "(0 <= k)", self.ROWS)
+        # a second row of the same leaf and range at another amount
+        self.inserted("loop_nested", entry, "  assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> acc(loc(block_of(p_p__0), k).v_int, amt_0)", self.ROW_AT)
+        # the guarded place's rows under the guard, and no other's
+        def outside(lines):
+            k = self.at(lines, entry)
+            row = lines.pop(k)
+            lines.insert(k - 1, row[2:])
+            return lines
+        self.twin("loop_guarded", outside, self.ROW_GUARD)
+
+    def test_the_back_edge_rows(self):
+        for shape in ("loop_guarded", "loop_nested", "loop_parts"):
+            with self.subTest(shape):
+                text, _map = self.load(shape)
+                lines = text.split("\n")
+                rows = [k for k, line in enumerate(lines) if re.search(r"assert forall .*v_int, kr_0__0", line)]
+                self.assertGreaterEqual(len(rows), 2)
+                last = r"assert forall .*v_int, kr_0__0"
+                self.dropped(shape, last, self.ROWS, nth=len(rows) - 1)
+                self.replaced(shape, last, "kr_0__0", "write", self.ROW_AT if shape == "loop_parts" else self.ROWS, nth=len(rows) - 1)
+
+    def test_the_conjuncts(self):
+        value = r"invariant .*==> acc\(.*v_int, kr_0__0\)"
+        for shape in ("loop_guarded", "loop_nested", "loop_parts"):
+            with self.subTest(shape):
+                self.dropped(shape, value, self.CONJS)
+                self.replaced(shape, value, "kr_0__0", "amt_0", self.CONJ)
+                self.replaced(shape, value, "kr_0__0", "write", self.CONJ)
+        self.inserted("loop_nested", value, "    invariant forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + p_n__1))) ==> acc(loc(block_of(p_p__0), k).v_int, kr_0__0)", self.CONJS)
+        # a guarded place's conjunct without its guard
+        self.replaced("loop_guarded", value, "invariant (!(((p_g__2 == 0) ? 1 : 0) != 0)) ==> (", "invariant (true) ==> (", self.CONJ)
+
+    def test_the_sum_form_of_two_array_parts(self):
+        entry = r"assert forall .*loc\(block_of\(t__1\), k\).v_int, kr_0__0"
+        # the sibling's snapshot in its own range's test and nowhere else
+        self.replaced("loop_parts", entry, "? kr_1__0 : none", "? kr_0__0 : none", self.ROW_AT)
+        self.replaced("loop_parts", entry, "? kr_1__0 : none", "? kr_1__0 : write", self.ROW_AT)
+        self.replaced("loop_parts", entry, "(block_of(t__2) == block_of(t__1))", "(block_of(t__1) == block_of(t__1))", self.ROW_AT)
+        self.replaced("loop_parts", entry, "(offset_of(t__2) <= k)", "(offset_of(t__1) <= k)", self.ROW_AT)
+        self.replaced("loop_parts", entry, "(k < (offset_of(t__2) + 4))", "(k < (offset_of(t__2) + 5))", self.ROW_AT)
+        self.replaced("loop_parts", entry, "kr_0__0 + ", "kr_1__0 + ", self.ROW_AT)
+        self.replaced("loop_parts", r"invariant .*v_int, kr_0__0\)$|invariant .*v_int, kr_0__0\)", "kr_0__0)", "kr_0__0 + ((k >= 0) ? kr_1__0 : none))", self.CONJ)
+
+    def test_every_snapshot_before_the_first_entry_row(self):
+        def behind(lines):
+            first = self.at(lines, r"assert forall .*t__1.*v_int, kr_0__0")
+            start = self.at(lines, r"var lm__2: Perm")
+            end = self.at(lines, r"assert none < kr_1__0")
+            block = lines[start:end + 1]
+            rest = lines[:start] + lines[end + 1:]
+            k = first - len(block) + 2
+            return rest[:k] + block + rest[k:]
+        self.twin("loop_parts", behind, self.ORDER)
+
+    def test_the_statements_of_a_range_place(self):
+        # one field's statement only, the two fields swapped, the statements of another range
+        def one(lines):
+            start, end = self.at(lines, r"var lm__0: Perm"), self.at(lines, r"inhale ", 0)
+            k = self.at(lines, r"kr_0__0 :=")
+            lines[k] = lines[k].replace("((lm__0 < lm__1) ? lm__0 : lm__1)", "lm__1")
+            del lines[start:end + 1]
+            return lines
+        self.twin("loop_nested", one, self.PAIR)
+        self.replaced("loop_nested", r"inhale ", "v_int", "d_int", self.ONE_RANGE, count=2)
+        self.replaced("loop_nested", r"inhale ", "p_n__1", "v_n__1", self.ONE_RANGE, count=99)
+
+    def test_the_kb_local(self):
+        line = r"kb__0 := p_argc__0 \+ 1"
+        self.replaced("loop_main", line, "+ 1", "+ 2", self.ROWS)
+        self.inserted("loop_main", line, "  kb__0 := p_argc__0 + 1", self.KB)
+        self.in_the_body("loop_main", "    kb__0 := 0", self.KB)
+        self.dropped("loop_main", r"var kb__0: Int", self.KB)
+        # a `kb__` local read by a line that is none of the form's
+        self.inserted("loop_main", r"label lh_0", "  if (kb__0 > 0) { }", self.SWEPT, behind=False)
+
+    def test_the_snapshot_nowhere_else(self):
+        for shape in ("loop_guarded", "loop_nested"):
+            with self.subTest(shape):
+                self.in_the_body(shape, "    if (kr_0__0 < write) { }", self.SWEPT)
+        self.inserted("loop_nested", r"label lh_0", "  if (kr_0__0 < write) { }", self.SWEPT, behind=False)
+        # an inner loop's snapshot in the outer loop's row
+        self.replaced("loop_nested", r"invariant .*v_int, kr_0__0", "kr_0__0", "kr_0__1", self.CONJ)
+
+    def test_the_loop_of_the_binding(self):
+        for shape in ("loop_guarded", "loop_nested"):
+            with self.subTest(shape):
+                self.replaced(shape, r"label lh_0", "lh_0", "lh_9", self.WHILE)
+                self.dropped(shape, r"label lh_0", self.WHILE)
+                self.inserted(shape, r"label lh_0", "  goto l_end", self.WHILE, behind=False)
+                self.inserted(shape, r"label lh_0", "  exhale true", self.WHILE, behind=False)
+
+    def test_the_heap_part(self):
+        bind = r"kav_h1_0__0 :="
+        self.replaced("loop_heap", bind, "(none < lm__0)", "(none <= lm__0)", self.PART)
+        self.replaced("loop_heap", bind, "(none < lm__0)", "(4 > 0)", self.PART)
+        self.replaced("loop_heap", bind, "? lm__0 : ", "? write : ", self.PART)
+        self.replaced("loop_heap", bind, "perm(t__4.v_int)", "perm(t__4.d_int)", self.PART)
+        self.replaced("loop_heap", bind, "perm(t__4.v_int)", "write", self.PART)
+        self.replaced("loop_heap", bind, "kav_h1_0__0 :=", "kad_h1_0__0 :=", self.PART_STMT)
+        self.in_the_body("loop_heap", "    kav_h1_0__0 := write", self.ONCE)
+        self.dropped("loop_heap", r"assert forall .*v_int, kav_h1_0__0", self.PART_ROW)
+        self.replaced("loop_heap", r"assert forall .*v_int, kav_h1_0__0", "kav_h1_0__0", "write", self.PART_ROW)
+        # a count that is no literal has no least here (record 0081 item 6)
+        self.replaced("loop_heap", r"inhale ", "(4 > 0)", "(v_i__2 > 0)", "inhale", count=1)
+
+    def test_no_loop_form_in_a_definedness_check(self):
+        def change(lines):
+            k = self.at(lines, r"^method f_f__")
+            lines[k] = lines[k].replace("f_f__1(", "f_f__1__wf(")
+            return lines
+        self.twin("loop_nested", change, "stands in the body of the method of a C function")
+
+
 class BodylessTests(unittest.TestCase):
     TAG = "// cerastes:trusted-contract defined in another unit"
     EXT = "method ext__1(n: Int) returns (res: Int)"
