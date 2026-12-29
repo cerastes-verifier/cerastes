@@ -1,0 +1,12 @@
+M4.5e3 session 5 tools. The others are session 4's (internal/pending/m4.5e3/s4/tools/, its README), re-pointed at build/m4.5e3/s5. Paths of that directory stand inside: re-point before use.
+gen_a1.py, vac.py     T-S's fixtures for a count read from memory (../table-fx.txt), the planted faults x_*, the vacuity probes
+assemble.sh           a side worktree's part (code written beside a session that still owns the base) onto the real tree, by a merge of commit objects; nothing staged
+proofJ.sh, cmpJ.py    the proof of an assembled tree against ANOTHER session's regeneration (read only): its worktree's paths in maps and command lines are taken out first
+joinJ.sh, jlists.py   merge a joined tree, link its baseline, check that it is complete
+stale_texts.py        the 32 stale homes in refusal texts (branch m4.5e3-texts), each old string found exactly once or nothing is written
+lane.py, kinds.py, kinds_own.py, pol.py    the mutation lane of Commit 7: which kinds of row a commit adds, and which no must-fail exercises
+Pitfalls:
+- run a side worktree's driver over the main worktree's tests and vlibc's 25 source fixtures are refused (a driver reads them only in its own worktree): regenerate tests/vlibc/negative there.
+- cerastes-vir-selftest takes ANY word as an output directory: `--help` wrote 12,172 files.
+- two agents gave the lint file's hash, one git's and one md5: say which.
+- waiting for a word in an agent's state file: the word stood there already, in the agent's own to-do line. Wait for a line of an agreed form.

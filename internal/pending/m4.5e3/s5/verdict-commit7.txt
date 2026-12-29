@@ -1,0 +1,149 @@
+vpr: 38684 baseline, 38822 new, 38684 compared, 0 differ, 0 only in the baseline, 138 only new
+  only new doc/modules/ROOT/examples/memory/forall_count.c.c++20.vpr
+  only new doc/modules/ROOT/examples/memory/forall_count.c.c++20.vpr.map
+  only new doc/modules/ROOT/examples/memory/forall_count.c.c23.vpr
+  only new doc/modules/ROOT/examples/memory/forall_count.c.c23.vpr.map
+  only new doc/modules/ROOT/examples/memory/forall_count_error.c.c++20.vpr
+  only new doc/modules/ROOT/examples/memory/forall_count_error.c.c++20.vpr.map
+  only new doc/modules/ROOT/examples/memory/forall_count_error.c.c23.vpr
+  only new doc/modules/ROOT/examples/memory/forall_count_error.c.c23.vpr.map
+  only new doc/modules/ROOT/examples/tutorial/arrays_stack.c.c++20.vpr
+  only new doc/modules/ROOT/examples/tutorial/arrays_stack.c.c++20.vpr.map
+  only new doc/modules/ROOT/examples/tutorial/arrays_stack.c.c23.vpr
+  only new doc/modules/ROOT/examples/tutorial/arrays_stack.c.c23.vpr.map
+  only new doc/modules/ROOT/examples/tutorial/arrays_stack_error.c.c++20.vpr
+  only new doc/modules/ROOT/examples/tutorial/arrays_stack_error.c.c++20.vpr.map
+  only new doc/modules/ROOT/examples/tutorial/arrays_stack_error.c.c23.vpr
+  only new doc/modules/ROOT/examples/tutorial/arrays_stack_error.c.c23.vpr.map
+  only new tests/memory/const_mem_forall_bodyless.c.c++20.vpr
+  only new tests/memory/const_mem_forall_bodyless.c.c++20.vpr.map
+  only new tests/memory/const_mem_forall_bodyless.c.c23.vpr
+  only new tests/memory/const_mem_forall_bodyless.c.c23.vpr.map
+  only new tests/memory/const_mem_forall_bodyless_reads.c.c++20.vpr
+  only new tests/memory/const_mem_forall_bodyless_reads.c.c++20.vpr.map
+  only new tests/memory/const_mem_forall_bodyless_reads.c.c23.vpr
+  only new tests/memory/const_mem_forall_bodyless_reads.c.c23.vpr.map
+  only new tests/memory/const_mem_forall_leaf.c.c++20.vpr
+  only new tests/memory/const_mem_forall_leaf.c.c++20.vpr.map
+  only new tests/memory/const_mem_forall_leaf.c.c23.vpr
+  only new tests/memory/const_mem_forall_leaf.c.c23.vpr.map
+  only new tests/memory/const_mem_forall_loop.c.c++20.vpr
+  only new tests/memory/const_mem_forall_loop.c.c++20.vpr.map
+  only new tests/memory/const_mem_forall_loop.c.c23.vpr
+  only new tests/memory/const_mem_forall_loop.c.c23.vpr.map
+  only new tests/memory/const_mem_forall_loop_param.c.c++20.vpr
+  only new tests/memory/const_mem_forall_loop_param.c.c++20.vpr.map
+  only new tests/memory/const_mem_forall_loop_param.c.c23.vpr
+  only new tests/memory/const_mem_forall_loop_param.c.c23.vpr.map
+  only new tests/memory/const_mem_forall_types.c.c++20.vpr
+  only new tests/memory/const_mem_forall_types.c.c++20.vpr.map
+  only new tests/memory/const_mem_forall_types.c.c23.vpr
+  only new tests/memory/const_mem_forall_types.c.c23.vpr.map
+  only new tests/memory/forall_argument_reads_check.c.c++20.vpr
+  only new tests/memory/forall_argument_reads_check.c.c++20.vpr.map
+  only new tests/memory/forall_argument_reads_check.c.c23.vpr
+  only new tests/memory/forall_argument_reads_check.c.c23.vpr.map
+  only new tests/memory/forall_argument_reads_forms.c.c++20.vpr
+  only new tests/memory/forall_argument_reads_forms.c.c++20.vpr.map
+  only new tests/memory/forall_argument_reads_forms.c.c23.vpr
+  only new tests/memory/forall_argument_reads_forms.c.c23.vpr.map
+  only new tests/memory/forall_argument_reads_loop.c.c++20.vpr
+  only new tests/memory/forall_argument_reads_loop.c.c++20.vpr.map
+  only new tests/memory/forall_argument_reads_loop.c.c23.vpr
+  only new tests/memory/forall_argument_reads_loop.c.c23.vpr.map
+  only new tests/memory/forall_argument_reads_roots.c.c++20.vpr
+  only new tests/memory/forall_argument_reads_roots.c.c++20.vpr.map
+  only new tests/memory/forall_argument_reads_roots.c.c23.vpr
+  only new tests/memory/forall_argument_reads_roots.c.c23.vpr.map
+  only new tests/memory/forall_argument_reads_stack.c.c++20.vpr
+  only new tests/memory/forall_argument_reads_stack.c.c++20.vpr.map
+  only new tests/memory/forall_argument_reads_stack.c.c23.vpr
+  only new tests/memory/forall_argument_reads_stack.c.c23.vpr.map
+st: 12252 baseline, 12330 new, 12252 compared, 0 differ, 0 only in the baseline, 78 only new
+  only new fq_argument_reads_memory.vpr
+  only new fq_argument_reads_memory.vpr.map
+  only new fq_argument_reads_memory_fail.vpr
+  only new fq_argument_reads_memory_fail.vpr.map
+  only new fqc_argument_sum.vpr
+  only new fqc_argument_sum.vpr.map
+  only new fqc_argument_sum_overflow_fail.vpr
+  only new fqc_argument_sum_overflow_fail.vpr.map
+  only new fqc_arithmetic.vpr
+  only new fqc_arithmetic.vpr.map
+  only new fqc_arithmetic_overflow_fail.vpr
+  only new fqc_arithmetic_overflow_fail.vpr.map
+  only new fqc_call.vpr
+  only new fqc_call.vpr.map
+  only new fqc_call_fail.vpr
+  only new fqc_call_fail.vpr.map
+  only new fqc_check.vpr
+  only new fqc_check.vpr.map
+  only new fqc_check_cell.vpr
+  only new fqc_check_cell.vpr.map
+  only new fqc_check_cell_uninitialized_fail.vpr
+  only new fqc_check_cell_uninitialized_fail.vpr.map
+  only new fqc_check_deref.vpr
+  only new fqc_check_deref.vpr.map
+  only new fqc_check_deref_unframed_fail.vpr
+  only new fqc_check_deref_unframed_fail.vpr.map
+  only new fqc_check_element.vpr
+  only new fqc_check_element.vpr.map
+  only new fqc_check_element_past_bound_fail.vpr
+  only new fqc_check_element_past_bound_fail.vpr.map
+  only new fqc_check_fail.vpr
+  only new fqc_check_fail.vpr.map
+  only new fqc_check_global.vpr
+  only new fqc_check_global.vpr.map
+  only new fqc_check_global_fail.vpr
+  only new fqc_check_global_fail.vpr.map
+  only new fqc_check_null_fail.vpr
+  only new fqc_check_null_fail.vpr.map
+  only new fqc_check_past_bound_fail.vpr
+  only new fqc_check_past_bound_fail.vpr.map
+  only new fqc_check_pointer.vpr
+  only new fqc_check_pointer.vpr.map
+  only new fqc_check_whole.vpr
+  only new fqc_check_whole.vpr.map
+  only new fqc_count_changed_fail.vpr
+  only new fqc_count_changed_fail.vpr.map
+  only new fqc_flag.vpr
+  only new fqc_flag.vpr.map
+  only new fqc_flag_fail.vpr
+  only new fqc_flag_fail.vpr.map
+  only new fqc_loop.vpr
+  only new fqc_loop.vpr.map
+  only new fqc_loop_count_up_fail.vpr
+  only new fqc_loop_count_up_fail.vpr.map
+  only new fqc_loop_entry_fail.vpr
+  only new fqc_loop_entry_fail.vpr.map
+  only new fqc_pop.vpr
+  only new fqc_pop.vpr.map
+  only new fqc_push.vpr
+  only new fqc_push.vpr.map
+rej-out: 7274 baseline, 7276 new, 7270 compared, 6 differ in text only (listed), 0 differ otherwise, 4 only in the baseline, 6 only new
+  text only tests__memory__negative__const_stat_struct_reject_quantifier.c.c++20.txt
+  text only tests__memory__negative__const_stat_struct_reject_quantifier.c.c23.txt
+  text only tests__memory__negative__forall_reject_base_loaded.c.c++20.txt
+  text only tests__memory__negative__forall_reject_base_loaded.c.c23.txt
+  text only tests__memory__negative__forall_reject_old_argument.c.c++20.txt
+  text only tests__memory__negative__forall_reject_old_argument.c.c23.txt
+  only new tests__memory__negative__forall_argument_reads_reject_forms.c.c++20.txt
+  only new tests__memory__negative__forall_argument_reads_reject_forms.c.c23.txt
+  only new tests__memory__negative__forall_argument_reads_reject_loaded.c.c++20.txt
+  only new tests__memory__negative__forall_argument_reads_reject_loaded.c.c23.txt
+  only new tests__memory__negative__forall_argument_reads_reject_use.c.c++20.txt
+  only new tests__memory__negative__forall_argument_reads_reject_use.c.c23.txt
+  retired tests__memory__negative__forall_reject_argument_cell_by_name.c.c++20.txt
+  retired tests__memory__negative__forall_reject_argument_cell_by_name.c.c23.txt
+  retired tests__memory__negative__forall_reject_argument_reads_memory.c.c++20.txt
+  retired tests__memory__negative__forall_reject_argument_reads_memory.c.c23.txt
+steps:
+  st rc=0 seconds=27 done=22:39:22Z
+  regen rc=0 seconds=714 done=22:51:16Z
+  # (old lint file) stlint rc=0 seconds=675 done=23:02:31Z
+  # (first run, old lint file, stopped by me) vlint rc=143 seconds=23 done=23:02:54Z
+  headers rc=0 seconds=40 done=23:05:04Z
+  rejtexts rc=0 seconds=297 done=23:10:01Z
+  stlint rc=0 seconds=333 done=23:26:19Z (lint-owner3's final lint_viper.py 16854e8e57, --jobs 6, over asm2/st: 6165 files clean)
+  vlint rc=0 seconds=794 done=23:33:59Z (same file, --jobs 10, over asm/vpr; the tests changed after the proof: asm3/vpr, 10 files clean)
+VERDICT: PASS

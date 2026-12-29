@@ -1,0 +1,54 @@
+# Audit C (Fable): M4.5e3 session 5, Commit 7, Part A1 (snapshot c1, f342c6c4a5 over 27a4e52605)
+
+**Verdict: no wrong program and no wrong contract verified. Nothing blocking. 2 should-fix (a record/code/test gap; three unpinned checker conjuncts), 5 notes.**
+
+Paths: W = /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.5e3, S = W/build/m4.5e3/s5, C = S/c1-wt/src, A = S/auditor-c.
+Binary under audit: S/frozen/c1/cerastes with S/c1-wt/build/env.sh. Base: W/build/m4.5e3/s4/frozen/m3 (its worktree's HEAD 6b0f58f55c has the same `src/` as the parent: `git diff 6b0f58f55c 27a4e52605 -- src` is empty).
+Every run through S/tools/memrun, TMPDIR=S/tmp, at most 2 at a time. Probes: A/p/, outputs and emitted Viper: A/out/, tools: A/run.sh, A/go.sh, A/tally.py, A/rej.py, A/v0.sh.
+Command of every row below: `A/run.sh <probe>` (`... base` for the base binary); `A/go.sh <probe>` adds the tally.
+
+## Counts
+- 79 probe files, each run with the frozen c1 binary (4 also with the base).
+- 188 functions marked wrong in the files the tool accepted: 180 reported at their own lines. The 8 without an error are accounted for: 6 are bodiless declarations that nothing calls and the tool does not emit (note 3, older, the same at base); 1 is the caller of a contract that is itself reported in the same run (note 5); 1 was my own wrong prediction (A/p/b8_rows.c `d15`: the program is right).
+- 39 functions marked right: all verify (no false alarm in them).
+- Refusals: 55 forms seen refused, each with a diagnostic at a C line and exit 2; no exit 3 and no "internal" in any output. (A/rej.py's "not at its line" counts are forms hidden behind another error of the same file; each was then run alone or is listed under "not covered".)
+- V-0: 74 of the 442 unchanged tests that hold `cerastes_forall` (every sixth): 69 emitted Viper texts byte-identical between base and c1 (paths normalised), 5 refused with identical output. A/v0/result.txt.
+
+## Issues
+
+1. **SHOULD-FIX: a count whose address holds a read index is accepted in a `check` and, over a named array, in a loop invariant; the record says no load, and no test pins it either way.**
+   Record 0082 item 8 (session 5): "the address of every read of the argument starts at ... and holds no load". The code refuses only a loaded *pointer*: C/backend/encode.cpp:35374 `unloaded_address` (the `ElemAddr` case at 35391 follows `a->a` only) and C/vir/check.cpp:8738 `own_address`, C/vir/lower.cpp:17476 `fq_own_address` (the same walk); the index is then judged by `reads_through_loaded_pointer` (35400), which accepts a read in it whose own address is unloaded.
+   Accepted: `CERASTES_CHECK(cerastes_forall(nonneg, b, a[a[0]]))` (A/p/i/i01_idx_check.c), the same in a loop invariant over local arrays (A/p/i/i02_idx_loop.c, A/p/b9_last.c `a4`), `cerastes_forall(nonneg, t->items, s->items[s->top])` in a `check` (A/p/i/i03_member_idx.c). In a contract the form is refused by an older rule (A/p/f/f01_idxload.c: "an index that reads memory in a contract").
+   The verdicts were right in every probe (the index moved between two checks: L26 of i01 fails; the body moves the index: i02 fails at L9; the right twins verify), so I do not report it as unsound. It is a rule that the record does not state and that no test in S/c1-wt/tests/memory/forall_argument_reads_*.c holds (invariants 2 and 6). Either refuse a read inside the index of a memory-reading argument's address, or amend the sentence and add the pair (i01 and i02 are ready).
+
+2. **SHOULD-FIX: three refusals of check.cpp have no hand-built VIR case (invariant 2, "in the checker alone").**
+   C/viper/selftest_cases115.inc has 15 refusal cases (`fqc_rej_*`: loaded pointer, pointer argument, application, old, atom, read-only, pure contract, function type, four index forms, two old forms, a write). None for: the `CERASTES_KEEPS` condition (C/vir/check.cpp:8686, `!in_keeps_`; in a keeps condition `in_invariant_` is true, so this conjunct alone refuses), a predicate (`fn_->predicate`, 8681), and the default branch of `memory_argument_uses` (8885, "whose uses of that argument are not judged"). The C tests reach `CERASTES_KEEPS` only through the encoder, which refuses first (tests/memory/negative/forall_argument_reads_reject_forms.c L167). Reasoned from the case list and the code; I ran no mutation (no build is possible read only). The lowering's backstop (C/vir/lower.cpp:17886-17891) tests neither the site nor the read-only object, so for these check.cpp is the only layer behind the encoder.
+
+3. NOTE (older, not this diff): a bodiless declaration that nothing calls is in some cases not emitted, and its contract is then not checked: `void u15(const int *a) REQUIRES(reads_range(a, 4)) ENSURES(reads_range(a, 4) && glen == 4);` with no atom on `glen` verifies at base and at c1 (A/p/b2f_plain.c, exit 0 both). The same with a count (A/p/b2d_glob_decl.c, A/p/b2e_decl.c `u13`, A/p/g/g02_ghosts.c `f1`: no method of that name in the .vpr). With a caller or a body the error is reported (A/p/b2c_glob.c L11, A/p/h/h01_a1.c L5); declarations with a structure pointer parameter were emitted and reported (A/p/b2_wf.c, `u14`). **Not determined:** the rule that decides which bodiless functions are emitted; reading where the driver turns a bodiless routine into a VIR function would settle it. No verdict of the unit rests on such a contract.
+
+4. NOTE (older, same at base): a call hidden by a macro in the argument is refused at the macro's definition line, not at the clause: A/p/r3_pure.c, diagnostic "line 7" (`#define CNT(n) rd(n)`), the clause is L24.
+
+5. NOTE: the caller of a function whose contract has an unheld count proves the call with the vacuous clause (A/p/b2_unframed.c `user`, L72-77: `u2(s, t)` with `t->top == 4 && s->items[3] == -1`, no error at the call); the error stands at `u2`'s contract (L12, `permission`: "reads `t->top` without owning it") in the same run. The dummy was beside an error in each of the 17 unheld forms tried.
+
+6. NOTE: rejection texts of existing refusals changed (C/backend/encode.cpp:2627, and the split of the old "reads memory or names `cerastes_old`" message at 35429-35470): texts only; V-0 above is about emitted Viper.
+
+7. NOTE: an argument's type must equal the parameter's (`forall_argument_mismatch`), so no promotion reaches the encoding: a `bool`, `unsigned char`, `short`, `long` count needs a parameter of that type or a cast. With casts the conversion rows stand (A/p/b5_types.c L69, L75, L81: `conversion`).
+
+## What held, by the briefing's points (each a wrong twin reported, right twins verified)
+1. State: b1_state.c (10), b1b_side.c (`need(s, s->top = 2)`), g06, f08 (actuals `&two[1]`, `&shared`, `p + 1`), k03 (return in a loop), b11 (the caller learns the return's count only).
+2. Index and `old`: r1_index.c, 17 disguises refused at their lines (`a[m]`, `a[i + m]`, `a[m - i]`, `a[i - m]`, `a[i * m]`, `p[m].x`, `(p + m)->y`, `*(a + m)`, `*(m + a)`, `*&a[m]`, `a[(long)m]`, `a[m > 0 ? 0 : 1]`, enumeration, `unsigned char`, `bool`, beside a second class, under `cerastes_old`); r6_argpos.c (the position of the parameter: the reading argument for the index parameter refused, for the guard parameter accepted and right, b11); an application inside the function is refused altogether (j01, j02); the parameter beside `cerastes_old(a[i])` as a value is accepted and right (j03).
+3. Unframed, stale, uninitialized: b2_unframed.c (member of another structure, before its atom, the atom in another arm of `||`, under another guard, given up before the `ensures`, null guard, `0 * t->top`, only `items` held, an arm of `?:`), b9 `a6`, `a7` (a later clause), b8 (`a[5]` one past, out of bounds in a `check`, null, never written in a loop), f12 (freed), f13 (ended block), f09, f10, m01 (marked places: refused by name), m02.
+4. `f__wf`: 14 pairs of different places or states never one ghost (b2_wf.c, g02, k02 `a[k]`/`a[j]`, `a[k]`/`a[k + 1]`, `p[k].top`/`p[j].top`, b8 `d1`-`d5`, f14), entry against return (w3, w4, d5, m03, m04, m05: the tie under `reads` is conditional on the atom), a contract without a body (b2_wf.c).
+5. Loops: b3_loops.c (10), g01 (do-while, for, the condition's side effect, goto), f04, f05, i05 (whole-structure copy), b10 (an address-taken parameter, a moved pointer, a freed cell), b9 `a1`-`a3` (a loop that touches no memory), b12 `c4`.
+6. `check`: b4_check.c (12), f06, f11, i08, k05, k06, b12; emitted text read for two cases (A/out/i08_twochecks_same.c.c1.vpr `f_g__1`: the null, permission and flag asserts, then `t__4 := v_p__0.v_int`, then the quantifier's rows).
+7. Front end: b5_types.c in C and in C++ (15 wrong each), k07 (C++ `static const`, `constexpr`, a `constexpr` structure's member: the folded value), comma, assignment, `++`, `true ? 2 : *n`, a bit-field, a `const` structure's member and array element in C: refused by name.
+8. Guards: b6_guards.c (7); `r || !cerastes_forall(nonneg, a, *n)` in a `pure` function's `ensures`: refused (r3_pure.c L14).
+9. Refusals in the encoder: r2b_forms.c (21 lines), r3, r5, i06, i07, f02, f07, k01. Checker alone: issue 2.
+10. V-0: the sample above; a range's count and an application's argument that read memory give the same output at base and c1 (A/p/v1_range_app.c).
+
+## Claims reproduced / not reproduced
+Reproduced by my own runs: the four sites accept the form; the count is read in the site's state (an `ensures`: the return's); the argument's rows (permission, bound, initialized, null, liveness, overflow, division, conversion) are reported on their own; the `check` local is assigned after the argument's rows and before the quantifier's (emitted text); every refusal of the claim's last sentence that I could write (pointer argument, application, `cerastes_old`, quantifier, read-only object, loaded pointer, `pure` contract and body, `CERASTES_KEEPS` and the function-pointer type by the suite's own test only, the callee's named parameter); V-0 on the sample.
+Not reproduced: the VIR self-test (not run: it writes thousands of files); the planted faults of S/mutator-ts-report-1.md (texts, not tool output); the lint (not mine).
+
+## Not covered
+Hand-built VIR against the checker (read only: no build); trusted functions and lemmas (my one attempt at the lemma syntax was refused by the front end); a function with such a contract converted to a function-pointer type; C++ member functions and references (refused as types before the rule); recursion; a library call that writes the count (`memcpy`); a predicate that takes a quantifier (the two I wrote were refused for other reasons); `do ... while (0)` by a C program (code read: `in_invariant_ = !once`, check.cpp:9882); timing and triggers beyond "no run timed out"; V-0 on the other five sixths of the tree; questions 2018 and 2020 (I did not find their text under S; folded values were probed as listed in point 7).
