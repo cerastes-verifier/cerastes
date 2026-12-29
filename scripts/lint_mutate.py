@@ -383,15 +383,21 @@ two binders, over a leaf of an element, or over a `bool`, enumeration or pointer
   cm-word-dropped            the `cerastes:const-leaves` word of one method head (record 0078 item 10; all contracts, as every `cm-` class below)
   cm-word-leaf               one leaf of a type's `const-leaves` word taken out of every head (the word with it, when it was the last)
   cm-word-renamed            the path of one leaf of a type's `const-leaves` word renamed to the next member index on every head
+  cm-array-freeze-gone       of a local array of structures, the freeze `fz_carr_<E>` gone whole: its method, its calls and the half of every exit and row turned to `write` (the word of `E` on the array's
+                             allocation is what is left to say that a freeze is owed)
+  cm-array-word-added        the word of `E` on the head of an `alloc_arr_<E>` none of whose arrays is frozen by `fz_carr_<E>`
   cm-freeze-pair             a method's freeze of a local with `const` members AND the share of its exits and rows turned to `write`: the pair Silicon does not see
   cm-freeze-leaf             one scalar leaf's freeze dropped with its share of the exits and their rows (the other leaves stay frozen)
   cm-object-leaf             of a `const` object's whole freeze, the freeze of a leaf that no word names dropped with its share: the object is left as a members-only one (Audit ML B1)
   cm-block-half              in a list that holds a block's liveness cell in full (`free`, `owns_block`), a `const` leaf of the block given `write / 2` (Audit ML S1)
   cm-global-write            a `const` leaf of `program_start` at `write` (Silicon does not see it: the silent site)
   cm-global-half             a leaf of `program_start` that stands at `write` given `write / 2`
+  cm-global-loop-write       a loop's row over a global's `const` leaf, by `ga_`, `GB_` or a temporary bound to one, at `write`
   cm-atom-write              a `requires` atom's `const` leaf at `write` where the `ensures` still states the half
   cm-atom-half               a contract atom's leaf that is not `const` given `write / 2`
   cm-row-ge                  a caller's or a return row of a leaf that is not `const` asking `>= (write / 2)` for `== write`
+  cm-row-temp                the temporary that a `>= (write / 2)` row's place starts from bound to no place, and to a member that no word names (the lend of an array member binds the structure's address),
+                             and the `ga_` pointer to a global array that a half row starts from bound to no place and to another global's block
   ro-arr-lend-term           the bound of a term a lend or a snapshot subtracts for a held element
   ro-arr-body-member         a body naming a cell of an element by another member index
 (A clause that reads `L.v_T` is a user's `*&K` as much as the lowering's.  `ro-clause-value-added` covers a scalar block and a structure's leaf in a holder's `requires` only, where the lint refuses a value
@@ -575,7 +581,7 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "ro-arr-ghost-exchange",
            "ro-gp-value-row", "ro-gp-term-dropped", "ro-gp-range-row", "ro-gp-designation", "ro-gp-address-stored", "ro-gp-address-spelled", "ro-gp-guard", "ro-gp-other-call", "ro-gp-between-calls",
            "ro-guard-rows-hidden", "ro-guard-cover", "ro-guard-cover-atom", "wf-own-tie",
-           "cm-word-dropped", "cm-word-leaf", "cm-word-renamed", "cm-freeze-pair", "cm-freeze-leaf", "cm-object-leaf", "cm-block-half", "cm-global-write", "cm-global-half", "cm-atom-write", "cm-atom-half", "cm-row-ge",
+           "cm-word-dropped", "cm-word-leaf", "cm-word-renamed", "cm-array-freeze-gone", "cm-array-word-added", "cm-freeze-pair", "cm-freeze-leaf", "cm-object-leaf", "cm-block-half", "cm-global-write", "cm-global-half", "cm-global-loop-write", "cm-atom-write", "cm-atom-half", "cm-row-ge", "cm-row-temp",
            "freeze-dropped", "freeze-doubled", "freeze-quarter", "freeze-whole", "freeze-none", "freeze-field-dropped", "freeze-exit-whole",
            "freeze-exit-liveness-half", "freeze-exit-half-early", "freeze-loop-row-amount",
            "freeze-edge-dropped", "freeze-edge-late", "freeze-exact-row-dropped",
@@ -2892,15 +2898,15 @@ FZ_EXACT_ROW = re.compile(r"^\s*assert perm\(loc\(block_of\([\w$']+\), 0\)\.v_[\
 FZ_PERM_NE = re.compile(rf"(?P<p>perm\({FZ_CELL}\.[vd]_[\w$']+\) != )write\)")
 
 
-FZ_CALL = re.compile(r"^(?P<i>\s*)fz_(?P<k>arr|sarr)_(?P<t>[\w$']+)\((?P<r>[\w$']+), (?P<n>[0-9]+)\)$")
-FZ_METHOD = re.compile(r"^method fz_(?P<k>arr|sarr)_(?P<t>[\w$']+)\(")
+FZ_CALL = re.compile(r"^(?P<i>\s*)fz_(?P<k>arr|sarr|carr)_(?P<t>[\w$']+)\((?P<r>[\w$']+), (?P<n>[0-9]+)\)$")
+FZ_METHOD = re.compile(r"^method fz_(?P<k>arr|sarr|carr)_(?P<t>[\w$']+)\(")
 # an exit's row of an array of rows or of structures: every cell of one value leaf at exactly the const share
 FZ_CELLS_ROW = re.compile(r"^\s*assert forall k: Int(?:, j: Int)? :: \{ .+ \} .+ ==> \(perm\(.+\.v_[\w$']+\) == \(write / 2\)\)$")
 FZ_TAG = "// cerastes:trusted-contract the freeze of an array"
 
 
 def fz_runs(lines: list[str]) -> tuple[list[list[int]], list[list[int]]]:
-    """(the freeze runs, the exit runs): the consecutive `exhale` lines and calls of `fz_arr_<t>` and `fz_sarr_E`; a run that gives a liveness cell up is an exit, one of amounts or calls alone a freeze."""
+    """(the freeze runs, the exit runs): the consecutive `exhale` lines and calls of `fz_arr_<t>`, `fz_sarr_E` and `fz_carr_E`; a run that gives a liveness cell up is an exit, one of amounts or calls alone a freeze."""
     runs: list[list[int]] = []
     for n, text in enumerate(lines, start=1):
         if not (text.lstrip().startswith("exhale ") or FZ_CALL.match(text)):
@@ -2963,10 +2969,10 @@ FZ_SARR_CLAUSE = re.compile(r"^  (?P<kw>requires|ensures) forall k: Int(?:, j: I
 
 
 def fz_sarr_mutants(lines: list[str], classes: frozenset[str], map_text: str | None) -> list[Mutant]:
-    """The method `fz_sarr_E` (one leaf's clauses, one leaf's flag clauses, a hole in every range, a second binder that ends early, two leaves' clauses swapped) and the exit's row over every cell of a value leaf."""
+    """The method `fz_sarr_E` or `fz_carr_E` (one leaf's clauses, one leaf's flag clauses, a hole in every range, a second binder that ends early, two leaves' clauses swapped) and the exit's row over every cell of a value leaf."""
     out: list[Mutant] = []
     for start, text in enumerate(lines, start=1):
-        if not text.startswith("method fz_sarr_"):
+        if not text.startswith(("method fz_sarr_", "method fz_carr_")):
             continue
         close = next(k for k in range(start, len(lines) + 1) if lines[k - 1] == "}")
         clauses = [(n, m) for n in range(start + 1, close) if (m := FZ_SARR_CLAUSE.match(lines[n - 1])) is not None]
@@ -3011,7 +3017,7 @@ def fz_sarr_mutants(lines: list[str], classes: frozenset[str], map_text: str | N
 
 
 def fz_call_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
-    """The freeze of an array by `fz_arr_<t>` or `fz_sarr_E`: one line of the method, or one call, changed at a time."""
+    """The freeze of an array by `fz_arr_<t>`, `fz_sarr_E` or `fz_carr_E`: one line of the method, or one call, changed at a time."""
     out: list[Mutant] = []
     types = [(m.group("k"), m.group("t")) for text in lines if (m := FZ_METHOD.match(text))]
     for start, text in enumerate(lines, start=1):
@@ -3282,6 +3288,23 @@ def fz_audit_mutants(lines: list[str], classes: frozenset[str], freezes: list[li
             used = next((k for k in range(run[-1] + 1, end) if k not in block and fz_uses(lines[k - 1], names)), None)
             if used is not None:
                 out.append(Mutant("freeze-moved-down", run[0], f"the freeze of the declaration at {run[0]} moved behind line {used}", drops=set(block), inserts=[(used, lines[k - 1], k) for k in block], carry=True))
+        # the same freeze behind every store that follows it: a freeze that stands too late hides the stores in front of it (the array has no zero fill, whose own order rule would judge them)
+        if "freeze-moved-down" in classes and not any(t.strip().startswith(("zero_arr_", "copy_arr_")) and re.search(rf"(?<![\w$']){re.escape(x)}(?![\w$'])", t) for t in lines[start - 1:end]):
+            bound = {m.group("t") for t in lines[start - 1:end] if (m := re.match(rf"\s*(?P<t>t__[0-9]+) := loc\(.*?(?:member|block_of)\({re.escape(x)}[,)]", t))}
+            receiver = "|".join(map(re.escape, sorted(bound | {x})))
+            stores = [k for k in range(run[-1] + 1, end) if k not in block and re.match(rf"\s*(?:(?:{receiver})\.[vd]_[\w$']+|loc\((?:block_of|member)\((?:{receiver})\b[^=]*\.[vd]_[\w$']+) := ", lines[k - 1])]
+            if stores:
+                last = max(stores)
+                out.append(Mutant("freeze-moved-down", run[0], f"the freeze of the declaration at {run[0]} moved behind every store, to line {last}", drops=set(block), inserts=[(last, lines[k - 1], k) for k in block], carry=True))
+        # the same freeze behind the first store that the program makes into a `const` object (the row's map entry says so): the freeze stands between the parts of one object, or behind stores into all of them
+        said = {int(e[0]) for line in (map_text or "").splitlines() if len(e := line.split("\t")) > 6 and e[0].isdigit() and "is a `const` object" in e[6]}
+        if "freeze-moved-down" in classes and said:
+            bound = {m.group("t") for t in lines[start - 1:end] if (m := re.match(rf"\s*(?P<t>t__[0-9]+) := loc\(.*?(?:member|block_of)\({re.escape(x)}[,)]", t))}
+            own = re.compile(rf"(?<![\w$'])(?:{'|'.join(map(re.escape, sorted(bound | {x})))})(?![\w$'])")
+            first = next((k for k in range(run[-1] + 1, end) if k in said and own.search(lines[k - 1])), None)
+            stored = [] if first is None else [k for k in range(first + 1, min(first + 3, end)) if re.search(r"\.[vd]_[\w$']+ := ", lines[k - 1])]
+            if stored:
+                out.append(Mutant("freeze-moved-down", run[0], f"the freeze of the declaration at {run[0]} moved behind the store into a `const` member, to line {stored[-1]}", drops=set(block), inserts=[(stored[-1], lines[k - 1], k) for k in block], carry=True))
         if "freeze-reassigned" in classes:
             out.append(Mutant("freeze-reassigned", run[0], f"`{x}` assigned behind its freeze at {run[0]}", inserts=[(run[-1], f"  {x} := null", 0)]))
         out += fz_late_mutants(lines, classes, x, start, end, run)
@@ -7594,6 +7617,42 @@ def cm_accs(line: str):
         yield start, i - 1, target[:fm.start()], fm.group("f"), amount
 
 
+def cm_whole(text: str, recv: str | None = None) -> str:
+    """The line with the half of the cells of `recv` (of every cell without one) turned to `write`."""
+    if recv is None:
+        return re.sub(r"(!=|==) \(write / 2\)", r"\1 write", text).replace(", write / 2)", ")")
+    for f in ("v_", "d_"):
+        text = re.sub(rf"(perm\({re.escape(recv)}\.{f}[\w$']+\) (?:!=|==)) \(write / 2\)", r"\1 write", text)
+        text = re.sub(rf"(acc\({re.escape(recv)}\.{f}[\w$']+), write / 2\)", r"\1)", text)
+    return text
+
+
+def cm_array_mutants(lines: list[str], meths: list[Method], classes: frozenset[str], types: dict[str, list[str]]) -> list[Mutant]:
+    """The two classes of record 0078 item 10 for the local arrays of structures: the freeze gone whole, and the word on an allocation that owes none."""
+    out: list[Mutant] = []
+    bodies = [(m.line, next((o.line for o in meths if o.line > m.line), len(lines) + 1), m) for m in meths]
+    for t, entries in types.items():
+        of_local = re.compile(rf"\s*fz_carr_{re.escape(t)}\(v_[\w$']+, [0-9]+\)$")
+        calls = [n for n, text in enumerate(lines, start=1) if text.strip().startswith(f"fz_carr_{t}(")]
+        local = [n for n in calls if of_local.match(lines[n - 1])]
+        if local and "cm-array-freeze-gone" in classes:
+            first = next(n for n, text in enumerate(lines, start=1) if text.startswith(f"method fz_carr_{t}("))
+            last = next(n for n in range(first, len(lines) + 1) if lines[n - 1] == "}")
+            drops = set(calls) | set(range(first, last + 1))
+            edits: dict[int, str] = {}
+            for a, b, meth in bodies:
+                if meth.name.startswith("fz_") or not any(a <= n < b for n in calls):
+                    continue
+                edits.update({n: new for n in range(a, b) if n not in drops and not lines[n - 1].strip().startswith(("requires ", "ensures ")) and (new := cm_whole(lines[n - 1])) != lines[n - 1]})
+            out.append(Mutant("cm-array-freeze-gone", local[0], f"the freeze of the local arrays of {t} gone, with the half of every exit and row", edits, drops=drops))
+        if not local and "cm-array-word-added" in classes:
+            head = f"method alloc_arr_{t}("
+            for n, text in enumerate(lines, start=1):
+                if text.startswith(head) and "//" not in text:
+                    out.append(Mutant("cm-array-word-added", n, f"the const-leaves word of {t} on the allocation of an array that owes no freeze", {n: f"{text} // cerastes:const-leaves {t}={','.join(entries)}"}))
+    return out
+
+
 def cm_judged(recv: str, tagged: set[str]) -> bool:
     return "LIT_" not in recv and "p_argv__" not in recv and not any(g + "(" in recv for g in tagged)
 
@@ -7624,6 +7683,7 @@ def cm_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -
                     new = [other if e == entry else e for e in entries]
                     out.append(Mutant("cm-word-renamed", mine[0], f"leaf {entry} of {t} renamed to {other}", {n: cm_rewrite(lines[n - 1], {t: new}) for n in mine}))
 
+    out += cm_array_mutants(lines, meths, classes, types)
     bodies = [(m.line, next((o.line for o in meths if o.line > m.line), len(lines) + 1), m) for m in meths]
     for first, end, meth in bodies:
         span = range(first, end)
@@ -7633,16 +7693,10 @@ def cm_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -
         worded = {m.group("x"): m.group("t") for n in span if (m := re.match(r"\s*(?P<x>v_[\w$']+) := alloc_(?P<t>struct_[0-9]+_[\w$']+)\(\)$", lines[n - 1])) and m.group("t") in types}
         mine = lambda text: any(re.search(rf"(?<![\w$']){re.escape(x)}(?![\w$'])", text) for x in worded)
         freezes = [n for n in span if lines[n - 1].strip().startswith("exhale acc(") and "write / 2" in lines[n - 1] and "lvloc(" not in lines[n - 1] and mine(lines[n - 1])]
-        calls = [n for n in span if re.match(r"\s*fz_(?:arr|sarr)_", lines[n - 1]) and worded]
+        calls = [n for n in span if re.match(r"\s*fz_(?:arr|sarr|carr)_", lines[n - 1]) and worded]
 
         def whole(n: int, recv: str | None = None) -> str:
-            text = lines[n - 1]
-            if recv is None:
-                return re.sub(r"(!=|==) \(write / 2\)", r"\1 write", text).replace(", write / 2)", ")")
-            for f in ("v_", "d_"):
-                text = re.sub(rf"(perm\({re.escape(recv)}\.{f}[\w$']+\) (?:!=|==)) \(write / 2\)", r"\1 write", text)
-                text = re.sub(rf"(acc\({re.escape(recv)}\.{f}[\w$']+), write / 2\)", r"\1)", text)
-            return text
+            return cm_whole(lines[n - 1], recv)
 
         if (freezes or calls) and "cm-freeze-pair" in classes and not meth.name.startswith("program_start"):
             drops = set(freezes) | set(calls)
@@ -7664,6 +7718,29 @@ def cm_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -
                 recv = m.group("r")
                 edits = {k: new for k in span if k != n and not lines[k - 1].strip().startswith(("requires ", "ensures ")) and (new := whole(k, recv)) != lines[k - 1]}
                 out.append(Mutant("cm-object-leaf", n, f"{meth.name}: of a `const` object the freeze of `{recv}` and its share of the exits dropped", edits, drops={n}))
+        if "cm-row-temp" in classes:
+            rooted = {m.group("t") for n in span if (m := re.match(r"\s*assert perm\(loc\(member\((?P<t>t__[0-9]+), [0-9]+\), 0\)\.[vd]_[\w$']+\) >= \(write / 2\)$", lines[n - 1]))}
+            for n in span:
+                if (m := re.match(r"(?P<head>\s*(?P<t>t__[0-9]+) := )(?P<e>.+)$", lines[n - 1])) and m.group("t") in rooted:
+                    out.append(Mutant("cm-row-temp", n, f"{meth.name}: {m.group('t')} bound to no place", {n: m.group("head") + "null"}))
+                    out.append(Mutant("cm-row-temp", n, f"{meth.name}: {m.group('t')} bound to a member that no word names", {n: m.group("head") + f"loc(member({m.group('e')}, 99), 0)"}))
+            # the pointer to a global array that a half row's place starts from, bound to no place and to another global's block
+            halved = {x for n in span if "write / 2" in lines[n - 1] and lines[n - 1].strip().startswith(("assert ", "invariant ")) for x in re.findall(r"(?<![\w$'])ga_[\w$']+", lines[n - 1])}
+            blocks = [m.group("g") for text in lines if (m := re.match(r"\s*unique function (?P<g>GB_[\w$']+)\(\): Block$", text))]
+            for n in span:
+                if (m := re.match(r"(?P<head>\s*(?P<t>ga_[\w$']+) := )loc\((?P<g>GB_[\w$']+)\(\), 0\)$", lines[n - 1])) and m.group("t") in halved:
+                    out.append(Mutant("cm-row-temp", n, f"{meth.name}: {m.group('t')} bound to no place", {n: m.group("head") + "null"}))
+                    for g in [g for g in blocks if g != m.group("g")] or ["GB_no_such_global__99"]:
+                        out.append(Mutant("cm-row-temp", n, f"{meth.name}: {m.group('t')} bound to the block of {g}", {n: m.group("head") + f"loc({g}(), 0)"}))
+        if "cm-global-loop-write" in classes:
+            of_global = lambda e: re.search(r"(?<![\w$'])(?:GB|ga)_", e) is not None
+            bound = {m.group("t") for n in span if (m := re.match(r"\s*(?P<t>t__[0-9]+) := (?P<e>.+)$", lines[n - 1])) and of_global(m.group("e"))}
+            for n in span:
+                if not lines[n - 1].strip().startswith("invariant "):
+                    continue
+                for start, stop, recv, field, amount in cm_accs(lines[n - 1]):
+                    if amount == "write / 2" and (of_global(recv) or bound & set(re.findall(r"(?<![\w$'])t__[0-9]+", recv))):
+                        out.append(Mutant("cm-global-loop-write", n, f"{meth.name}: the loop row at {n}, {recv}.{field} at `write`", {n: lines[n - 1][:start] + lines[n - 1][stop:]}))
         if meth.name == "program_start":
             done: set[str] = set()
             for n in span:
@@ -8091,7 +8168,7 @@ def run(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--new", required=True)
     parser.add_argument("--base")
-    parser.add_argument("--classes", default=",".join(CLASSES))
+    parser.add_argument("--classes", help="comma separated; each class named here must run at least one mutant (default: every class)")
     parser.add_argument("--scope", choices=("trusted", "contracts"), default="trusted")
     parser.add_argument("--expect-refused", default="")
     parser.add_argument("--max-per-class", type=int, default=0, help="per file and class: a deterministic sample of this many mutants (0: all)")
@@ -8102,11 +8179,18 @@ def run(argv: list[str] | None = None) -> int:
     parser.add_argument("--by-kind", action="store_true", help="also a row per (class, kind of method), the way the audits reported")
     parser.add_argument("paths", nargs="+")
     args = parser.parse_args(argv)
-    classes = frozenset(c for c in args.classes.split(",") if c)
+    asked = frozenset(c for c in (args.classes or "").split(",") if c)
+    classes = asked if args.classes is not None else frozenset(CLASSES)
     expect = frozenset(c for c in args.expect_refused.split(",") if c)
     unknown = (classes | expect) - set(CLASSES)
     if unknown:
         print(f"lint_mutate: unknown classes {sorted(unknown)}", file=sys.stderr)
+        return 2
+    if not classes:
+        print("lint_mutate: `--classes` names no class: the run would check nothing", file=sys.stderr)
+        return 2
+    if expect - classes:
+        print(f"lint_mutate: `--expect-refused` names classes that `--classes` does not ask for, so no mutant of them runs: {sorted(expect - classes)}", file=sys.stderr)
         return 2
     try:
         lintcmp.lint_path(args.new)
@@ -8142,6 +8226,10 @@ def run(argv: list[str] | None = None) -> int:
         if args.base:
             row += f"{t['base_clean']:>13}{t['regressions']:>13}"
         print(row + ("   (control)" if cls in CONTROLS else ""))
+    ran = {cls: table[cls]["mutants"] if cls in table else 0 for cls in CLASSES if cls in classes}
+    if asked:
+        print("lint_mutate: mutants run of each class asked for: " + ", ".join(f"{cls}={n}" for cls, n in ran.items()))
+    none_ran = [cls for cls, n in ran.items() if n == 0] if asked else []
     if args.by_kind:
         print(f"{'class':28}{'method kind':20}{'mutants':>9}{'clean(new)':>12}")
         for (cls, kind), t in sorted(by_kind.items()):
@@ -8156,7 +8244,9 @@ def run(argv: list[str] | None = None) -> int:
         for path, r in found[:args.show]:
             print(f"  {title}: {path}:{r['line']}: {r['cls']}: {r['desc']}")
     print(f"lint_mutate: regressions {len(regressions)}, clean mutants of expected classes {len(expected_clean)}")
-    return 1 if regressions or expected_clean else 0
+    if none_ran:
+        print(f"lint_mutate: NO MUTANT RAN of {', '.join(none_ran)}: a class asked for by name checked nothing (the scope is {args.scope})")
+    return 1 if regressions or expected_clean or none_ran else 0
 
 
 if __name__ == "__main__":

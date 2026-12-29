@@ -313,6 +313,25 @@ class VerdictTests(Base):
             if parts and parts[0] in lm.CLASSES:
                 self.assertLessEqual(int(parts[1]), 4, line)  # two files, at most 2 mutants per class in each
 
+    def test_a_class_asked_for_by_name_that_ran_no_mutant_fails_the_run(self):
+        # `row-dropped` has mutants in this text and `cm-row-temp` none: the count of each is printed and the second is a failure, not an empty table
+        rc, out = self.tool("--new", str(self.strict), "--classes", "row-dropped,cm-row-temp", str(self.corpus))
+        self.assertEqual(rc, 1, out)
+        self.assertIn("cm-row-temp=0", out)
+        self.assertRegex(out, r"row-dropped=[1-9]")
+        self.assertIn("NO MUTANT RAN of cm-row-temp", out)
+        rc, out = self.tool("--new", str(self.strict), "--classes", "row-dropped", str(self.corpus))
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("NO MUTANT RAN", out)
+
+    def test_an_empty_list_and_an_expected_class_that_is_not_asked_for_are_refused(self):
+        err = io.StringIO()
+        for argv in (["--classes", ""], ["--classes", ","], ["--classes", "row-dropped", "--expect-refused", "ensures-false"]):
+            with self.subTest(argv), contextlib.redirect_stderr(err):
+                self.assertEqual(lm.run(["--new", str(self.strict), *argv, str(self.corpus)]), 2)
+        self.assertIn("names no class", err.getvalue())
+        self.assertIn("ensures-false", err.getvalue())
+
     def test_by_kind_prints_a_row_per_class_and_method_kind(self):
         rc, out = self.tool("--new", str(self.accept), "--classes", "row-dropped", "--by-kind", str(self.corpus))
         rows = {tuple(x.split()[:2]): x.split()[2:] for x in out.splitlines() if x.startswith("row-dropped") and len(x.split()) == 4}
@@ -819,7 +838,7 @@ class CallClassTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             corpus = Path(tmp) / "corpus"
             corpus.mkdir()
-            for name in ("e2c3b2_call_owns_ok", "e2c3b2_sep_ranges_two_offsets_ok", "e2c3b2_struct_sep_ranges_ok"):
+            for name in ("e2c3b2_call_owns_ok", "e2c3b2_sep_ranges_two_offsets_ok", "e2c3b2_struct_sep_ranges_ok", "e2c3b2_reads_two_ranges_ok"):
                 for suffix in ("", ".map"):
                     (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
             classes = ",".join(self.CLASSES)
@@ -1832,9 +1851,11 @@ class ArgClassTests(unittest.TestCase):
             for name in self.FILES:
                 for suffix in ("", ".map"):
                     (corpus / f"{name}{suffix}").write_text((self.DATA / f"{name}{suffix}").read_text())
-            classes = ",".join(self.CLASSES)
-            expect = ",".join(c for c in self.CLASSES if c not in lm.CONTROLS)
             for scope in ("trusted", "contracts"):
+                # a class asked for by name must run in the scope, so each scope is asked for its own classes
+                mine = [c for c in self.CLASSES if c in (self.TRUSTED if scope == "trusted" else self.CONTRACTS)]
+                classes = ",".join(mine)
+                expect = ",".join(c for c in mine if c not in lm.CONTROLS)
                 out = io.StringIO()
                 with contextlib.redirect_stdout(out):
                     real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", scope, "--classes", classes, "--expect-refused", expect, "--max-per-class", "3", "--seed", "5", "--jobs", "1", str(corpus)])
@@ -3048,6 +3069,9 @@ class OrderDClassTests(unittest.TestCase):
             for name in self.FILES:
                 for suffix in ("", ".map"):
                     (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
+            # the text with a sum form's interval, the one site of `call-sum-interval`: a class asked for by name must run
+            for suffix in ("", ".map"):
+                (corpus / f"e2c3b2_reads_two_ranges_ok.vpr{suffix}").write_text((self.DATA.parent / "part_c" / f"e2c3b2_reads_two_ranges_ok.vpr{suffix}").read_text())
             classes = ",".join(sorted(lm.CALL_CLASSES | lm.ORDERD_CLASSES))
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
@@ -3686,12 +3710,12 @@ class CmClassTests(unittest.TestCase):
     """Record 0078 item 10 (S15 session 5, Part M): the classes over the words, the freezes, `program_start`, the atoms and the rows of members that are `const`, on `testdata/part_sp/cm_*.vpr`."""
 
     DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
-    NAMES = ("cm_local", "cm_two", "cm_array", "cm_global", "cm_heap", "cm_object")
+    NAMES = ("cm_local", "cm_two", "cm_array", "cm_global", "cm_heap", "cm_object", "cm_lend_member")
 
     mutants = RoGpClassTests.mutants
 
     def test_the_classes(self):
-        self.assertEqual(sorted(lm.CM_CLASSES), ["cm-atom-half", "cm-atom-write", "cm-block-half", "cm-freeze-leaf", "cm-freeze-pair", "cm-global-half", "cm-global-write", "cm-object-leaf", "cm-row-ge", "cm-word-dropped",
+        self.assertEqual(sorted(lm.CM_CLASSES), ["cm-array-freeze-gone", "cm-array-word-added", "cm-atom-half", "cm-atom-write", "cm-block-half", "cm-freeze-leaf", "cm-freeze-pair", "cm-global-half", "cm-global-loop-write", "cm-global-write", "cm-object-leaf", "cm-row-ge", "cm-row-temp", "cm-word-dropped",
                                                   "cm-word-leaf", "cm-word-renamed"])
 
     def test_every_class_has_mutants_and_the_lint_refuses_them(self):
@@ -3706,7 +3730,34 @@ class CmClassTests(unittest.TestCase):
                     if name == "cm_object" and m.cls.startswith("cm-word-"):
                         continue
                     self.assertTrue(found, (name, m.cls, m.desc))
-        self.assertEqual(sorted(seen), sorted(lm.CM_CLASSES))
+        # no local array of structures and no loop over a global here: `CmCarrClassTests` has them
+        self.assertEqual(sorted(seen), sorted(lm.CM_CLASSES - {"cm-array-freeze-gone", "cm-array-word-added", "cm-global-loop-write"}))
+
+
+class CmCarrClassTests(unittest.TestCase):
+    """Record 0078 item 10, "Clarified in session 6" (S15 session 6, Part E): the `cm-` and freeze classes over arrays of structures with a `const` member, on `testdata/part_sp/cm_carr_*.vpr`: each class
+    that has a text to change there generates a mutant, and the lint refuses every one."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
+    NAMES = ("cm_carr_local", "cm_carr_member", "cm_carr_global", "cm_carr_range", "cm_carr_loop", "cm_carr_gloop", "cm_carr_gmember", "cm_carr_mixed")
+    NETS = ("cm-array-freeze-gone", "cm-array-word-added", "cm-global-write", "cm-global-loop-write", "cm-atom-half", "cm-word-dropped", "cm-word-leaf", "cm-word-renamed", "freeze-call-dropped", "freeze-count-less", "freeze-count-more", "freeze-type-swapped",
+            "freeze-sarr-flag-dropped", "freeze-sarr-hole", "freeze-exit-whole", "freeze-exit-dropped", "freeze-loop-row-amount", "freeze-ensures-whole", "freeze-method-tagged", "cm-row-temp")
+
+    def test_every_mutant_is_refused(self):
+        import lint_viper as lv
+        seen = set()
+        for name in self.NAMES:
+            with self.subTest(name):
+                lines = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n")
+                map_text = (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+                self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [])
+                made = lm.generate(lines, frozenset(lm.CM_CLASSES | lm.FREEZE_CLASSES), "contracts", map_text)
+                self.assertTrue(made)
+                for m in made:
+                    seen.add(m.cls)
+                    text, mapped = lm.apply(lines, map_text, m)
+                    self.assertNotEqual(lv.lint_vpr(text, mapped, "F"), [], (name, m.cls, m.desc))
+        self.assertLessEqual(set(self.NETS), seen)
 
 
 if __name__ == "__main__":

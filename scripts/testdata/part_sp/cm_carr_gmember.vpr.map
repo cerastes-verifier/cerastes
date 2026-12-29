@@ -1,0 +1,231 @@
+31	not.wellformed	internal	/x/cm_carr_gmember.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `shelf`
+31	postcondition.violated	internal	/x/cm_carr_gmember.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `shelf`
+32	not.wellformed	internal	/x/cm_carr_gmember.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `shelf`
+32	postcondition.violated	internal	/x/cm_carr_gmember.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `shelf`
+33	not.wellformed	internal	/x/cm_carr_gmember.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `shelf`
+33	postcondition.violated	internal	/x/cm_carr_gmember.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `shelf`
+34	not.wellformed	internal	/x/cm_carr_gmember.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `shelf`
+34	postcondition.violated	internal	/x/cm_carr_gmember.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `shelf`
+35	not.wellformed	internal	/x/cm_carr_gmember.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `shelf`
+35	postcondition.violated	internal	/x/cm_carr_gmember.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `shelf`
+36	not.wellformed	internal	/x/cm_carr_gmember.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `shelf`
+36	postcondition.violated	internal	/x/cm_carr_gmember.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `shelf`
+37	not.wellformed	internal	/x/cm_carr_gmember.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `shelf`
+37	postcondition.violated	internal	/x/cm_carr_gmember.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `shelf`
+38	not.wellformed	internal	/x/cm_carr_gmember.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `shelf`
+38	postcondition.violated	internal	/x/cm_carr_gmember.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `shelf`
+39	not.wellformed	internal	/x/cm_carr_gmember.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `shelf`
+39	postcondition.violated	internal	/x/cm_carr_gmember.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `shelf`
+40	not.wellformed	internal	/x/cm_carr_gmember.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `shelf`
+40	postcondition.violated	internal	/x/cm_carr_gmember.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `shelf`
+41	not.wellformed	internal	/x/cm_carr_gmember.c	8	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `shelf`
+41	postcondition.violated	internal	/x/cm_carr_gmember.c	8	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `shelf`
+46	not.wellformed	internal	/x/cm_carr_gmember.c	13	21	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+46	postcondition.violated	internal	/x/cm_carr_gmember.c	13	21	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+47	not.wellformed	internal	/x/cm_carr_gmember.c	13	21	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+47	postcondition.violated	internal	/x/cm_carr_gmember.c	13	21	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+48	not.wellformed	internal	/x/cm_carr_gmember.c	13	21	internal check: well-formedness of the trusted contract of program_start for `gs`
+48	postcondition.violated	internal	/x/cm_carr_gmember.c	13	21	internal check: Silicon's own check of the trusted contract of program_start for `gs`
+49	not.wellformed	internal	/x/cm_carr_gmember.c	13	21	internal check: well-formedness of the trusted contract of program_start for `gs.stock`
+49	postcondition.violated	internal	/x/cm_carr_gmember.c	13	21	internal check: Silicon's own check of the trusted contract of program_start for `gs.stock`
+50	not.wellformed	internal	/x/cm_carr_gmember.c	13	21	internal check: well-formedness of the trusted contract of program_start for `gs.stock`
+50	postcondition.violated	internal	/x/cm_carr_gmember.c	13	21	internal check: Silicon's own check of the trusted contract of program_start for `gs.stock`
+51	not.wellformed	internal	/x/cm_carr_gmember.c	13	21	internal check: well-formedness of the trusted contract of program_start for `gs.stock`
+51	postcondition.violated	internal	/x/cm_carr_gmember.c	13	21	internal check: Silicon's own check of the trusted contract of program_start for `gs.stock`
+52	not.wellformed	internal	/x/cm_carr_gmember.c	13	21	internal check: well-formedness of the trusted contract of program_start for `gs.stock`
+52	postcondition.violated	internal	/x/cm_carr_gmember.c	13	21	internal check: Silicon's own check of the trusted contract of program_start for `gs.stock`
+53	not.wellformed	internal	/x/cm_carr_gmember.c	13	21	internal check: well-formedness of the trusted contract of program_start for `gs.stock`
+53	postcondition.violated	internal	/x/cm_carr_gmember.c	13	21	internal check: Silicon's own check of the trusted contract of program_start for `gs.stock`
+54	not.wellformed	internal	/x/cm_carr_gmember.c	13	21	internal check: well-formedness of the trusted contract of program_start for `gs.stock`
+54	postcondition.violated	internal	/x/cm_carr_gmember.c	13	21	internal check: Silicon's own check of the trusted contract of program_start for `gs.stock`
+55	not.wellformed	internal	/x/cm_carr_gmember.c	13	29	internal check: well-formedness of the trusted contract of program_start for `gs.stock`
+55	postcondition.violated	internal	/x/cm_carr_gmember.c	13	29	internal check: Silicon's own check of the trusted contract of program_start for `gs.stock`
+56	not.wellformed	internal	/x/cm_carr_gmember.c	13	32	internal check: well-formedness of the trusted contract of program_start for `gs.stock`
+56	postcondition.violated	internal	/x/cm_carr_gmember.c	13	32	internal check: Silicon's own check of the trusted contract of program_start for `gs.stock`
+57	not.wellformed	internal	/x/cm_carr_gmember.c	13	37	internal check: well-formedness of the trusted contract of program_start for `gs.stock`
+57	postcondition.violated	internal	/x/cm_carr_gmember.c	13	37	internal check: Silicon's own check of the trusted contract of program_start for `gs.stock`
+58	not.wellformed	internal	/x/cm_carr_gmember.c	13	40	internal check: well-formedness of the trusted contract of program_start for `gs.stock`
+58	postcondition.violated	internal	/x/cm_carr_gmember.c	13	40	internal check: Silicon's own check of the trusted contract of program_start for `gs.stock`
+63	not.wellformed	internal	/x/cm_carr_gmember.c	15	13	internal check: well-formedness of the contract of `use`
+64	not.wellformed	internal	/x/cm_carr_gmember.c	15	13	internal check: well-formedness of the contract of `use`
+65	not.wellformed	internal	/x/cm_carr_gmember.c	15	13	internal check: well-formedness of the contract of `use`
+66	not.wellformed	internal	/x/cm_carr_gmember.c	15	13	internal check: well-formedness of the contract of `use`
+67	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+68	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+69	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+70	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+71	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+72	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+73	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+74	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+75	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+76	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+77	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+78	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+79	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+80	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+81	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+82	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+83	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+84	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+85	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+86	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+87	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+88	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+89	not.wellformed	internal	/x/cm_carr_gmember.c	16	5	internal check: well-formedness of the contract of `use`
+90	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+90	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+91	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+91	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+92	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+92	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+93	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+93	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+94	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+94	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+95	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+95	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+96	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+96	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+97	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+97	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+98	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+98	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+99	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+99	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+100	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+100	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+101	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+101	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+102	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+102	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+103	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+103	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+104	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+104	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+105	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+105	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+106	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+106	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+107	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+107	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+108	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+108	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+109	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+109	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+110	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+110	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+111	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+111	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+112	not.wellformed	internal	/x/cm_carr_gmember.c	17	5	internal check: well-formedness of the contract of `use`
+112	postcondition.violated	internal	/x/cm_carr_gmember.c	17	5	internal check: Silicon's own check of the postcondition of `use`
+119	assert.failed	null-dereference	/x/cm_carr_gmember.c	19	21	dereferences `s`, which may be null
+120	assert.failed	out-of-bounds	/x/cm_carr_gmember.c	19	21	writes `s->stock[1]`, whose index may be outside `s->stock`
+122	assert.failed	permission	/x/cm_carr_gmember.c	19	21	writes `s->stock[1].count` without owning it: the object it points to may have ended
+125	assert.failed	permission	/x/cm_carr_gmember.c	20	1	returns without owning `*s`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+126	assert.failed	internal	/x/cm_carr_gmember.c	20	1	internal check: WF of a pointer parameter
+127	assert.failed	internal	/x/cm_carr_gmember.c	20	1	internal check: a pointer parameter points into its block
+128	assert.failed	permission	/x/cm_carr_gmember.c	20	1	returns without owning `*s`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+129	assert.failed	permission	/x/cm_carr_gmember.c	20	1	returns without owning `*s`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+130	assert.failed	permission	/x/cm_carr_gmember.c	20	1	returns without owning `*s`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+131	assert.failed	permission	/x/cm_carr_gmember.c	20	1	returns without owning `*s`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+132	assert.failed	permission	/x/cm_carr_gmember.c	20	1	returns without owning `*s`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+134	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	20	1	returns without owning `s->stock`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+135	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	20	1	returns without owning `s->stock`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+136	assert.failed	permission	/x/cm_carr_gmember.c	20	1	returns without owning `s->stock`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+137	assert.failed	permission	/x/cm_carr_gmember.c	20	1	returns without owning `s->stock`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+138	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	20	1	returns without owning `s->stock`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+139	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	20	1	returns without owning `s->stock`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+140	assert.failed	permission	/x/cm_carr_gmember.c	20	1	returns without owning `s->stock`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+141	assert.failed	permission	/x/cm_carr_gmember.c	20	1	returns without owning `s->stock`, which its contract promises	/x/cm_carr_gmember.c:17:this is the postcondition
+147	not.wellformed	internal	/x/cm_carr_gmember.c	22	5	internal check: well-formedness of the contract of `main`
+147	postcondition.violated	internal	/x/cm_carr_gmember.c	22	5	internal check: Silicon's own check of the postcondition of `main`
+162	call.precondition	internal	/x/cm_carr_gmember.c	22	5	internal check: Silicon's own check of the call of program_start
+163	assert.failed	out-of-bounds	/x/cm_carr_gmember.c	24	29	reads `gs.stock[1]`, whose index may be outside `gs.stock`
+164	assert.failed	permission	/x/cm_carr_gmember.c	24	29	reads `gs.stock[1].id` without owning it: the object it points to may have ended
+165	assert.failed	uninitialized	/x/cm_carr_gmember.c	24	29	`gs.stock[1].id` may be read here before it is given a value
+166	assert.failed	check	/x/cm_carr_gmember.c	24	3	this `check` may not hold
+181	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	28	3	this loop begins without the permission to the member `id` of every element of `gs.stock`
+182	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	28	3	this loop begins without the permission to the member `id` of every element of `gs.stock`
+183	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	28	3	this loop begins without the permission to the member `count` of every element of `gs.stock`
+184	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	28	3	this loop begins without the permission to the member `count` of every element of `gs.stock`
+187	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: automatic range invariant of `i`
+187	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: automatic range invariant of `i`
+188	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+188	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+189	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+189	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+190	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+190	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+191	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+191	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+192	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+192	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+193	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+193	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+194	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+194	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+195	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+195	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+196	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+196	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+197	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+197	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+198	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+198	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+199	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+199	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+200	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+200	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+201	invariant.not.established	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+201	invariant.not.preserved	internal	/x/cm_carr_gmember.c	26	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+202	invariant.not.established	invariant-entry	/x/cm_carr_gmember.c	26	3	this loop invariant may not hold on entry
+202	invariant.not.preserved	invariant-preserved	/x/cm_carr_gmember.c	26	3	this loop invariant may not be preserved by an iteration
+203	invariant.not.established	overflow	/x/cm_carr_gmember.c	27	24	signed `int` subtraction may overflow
+203	invariant.not.preserved	overflow	/x/cm_carr_gmember.c	27	24	signed `int` subtraction may overflow
+204	termination.failed	termination	/x/cm_carr_gmember.c	27	3	the measure of this loop may not decrease, or may not be bounded below by zero
+206	assert.failed	out-of-bounds	/x/cm_carr_gmember.c	29	23	writes `gs.stock[i]`, whose index may be outside `gs.stock`
+208	assert.failed	permission	/x/cm_carr_gmember.c	29	23	writes `gs.stock[i].count` without owning it: the object it points to may have ended
+211	assert.failed	overflow	/x/cm_carr_gmember.c	30	6	signed `int` addition may overflow
+213	assert.failed	permission	/x/cm_carr_gmember.c	31	3	an iteration of this loop ends without the permission to `gs.n` that it began with
+214	assert.failed	permission	/x/cm_carr_gmember.c	31	3	an iteration of this loop ends without the permission to `gs.n` that it began with
+215	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	31	3	an iteration of this loop ends without the permission to the member `id` of every element of `gs.stock` that it began with
+216	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	31	3	an iteration of this loop ends without the permission to the member `id` of every element of `gs.stock` that it began with
+217	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	31	3	an iteration of this loop ends without the permission to the member `count` of every element of `gs.stock` that it began with
+218	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	31	3	an iteration of this loop ends without the permission to the member `count` of every element of `gs.stock` that it began with
+220	assert.failed	out-of-bounds	/x/cm_carr_gmember.c	32	29	reads `gs.stock[1]`, whose index may be outside `gs.stock`
+221	assert.failed	permission	/x/cm_carr_gmember.c	32	29	reads `gs.stock[1].id` without owning it: the object it points to may have ended
+222	assert.failed	uninitialized	/x/cm_carr_gmember.c	32	29	`gs.stock[1].id` may be read here before it is given a value
+223	assert.failed	check	/x/cm_carr_gmember.c	32	3	this `check` may not hold
+225	assert.failed	permission	/x/cm_carr_gmember.c	33	6	passes `&gs`, which may point outside the structures this function holds
+228	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs`, without owning it
+229	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs`, without owning it
+230	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs`, without owning it
+231	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs`, without owning it
+232	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs`, without owning it
+233	assert.failed	uninitialized	/x/cm_carr_gmember.c	33	6	passes `&gs` to `use`, whose parameter `s` needs `gs.n` to have a value; it may not have one here
+234	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs`, without owning it
+235	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs`, without owning it
+237	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs`, without owning it
+238	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs`, without owning it
+239	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs.stock`, without owning it
+240	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs.stock`, without owning it (the member `id` of every element)
+241	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs.stock`, without owning it (the member `id` of every element)
+242	assert.failed	uninitialized	/x/cm_carr_gmember.c	33	6	calls `use`, which needs every element of `gs.stock` to have a value; it may not have one here
+243	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs.stock`, without owning it (the member `id` of every element)
+244	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs.stock`, without owning it (the member `count` of every element)
+245	assert.failed[insufficient.permission]	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs.stock`, without owning it (the member `count` of every element)
+246	assert.failed	uninitialized	/x/cm_carr_gmember.c	33	6	calls `use`, which needs every element of `gs.stock` to have a value; it may not have one here
+247	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs.stock`, without owning it (the member `count` of every element)
+248	assert.failed	permission	/x/cm_carr_gmember.c	33	6	calls `use`, which needs to own `gs`, without owning it
+249	call.precondition	internal	/x/cm_carr_gmember.c	33	6	internal check: Silicon's own check of the precondition of `use`
+250	assert.failed	permission	/x/cm_carr_gmember.c	34	20	reads `gs.n` without owning it: `main` needs `reads(gs.n)` or `owns(gs.n)` in its contract
+251	assert.failed	uninitialized	/x/cm_carr_gmember.c	34	20	`gs.n` may be read here before it is given a value
+252	assert.failed	permission	/x/cm_carr_gmember.c	34	33	reads `gs.n` without owning it: `main` needs `reads(gs.n)` or `owns(gs.n)` in its contract
+253	assert.failed	uninitialized	/x/cm_carr_gmember.c	34	33	`gs.n` may be read here before it is given a value
+254	assert.failed	check	/x/cm_carr_gmember.c	34	3	this `check` may not hold
+257	assert.failed	missing-return	/x/cm_carr_gmember.c	36	1	control may reach the end of `main` without returning a value
+263	not.wellformed	internal	/x/cm_carr_gmember.c	15	13	internal check: well-formedness of the contract of `use (well-formedness)`
+264	not.wellformed	internal	/x/cm_carr_gmember.c	15	13	internal check: well-formedness of the contract of `use (well-formedness)`
+265	not.wellformed	internal	/x/cm_carr_gmember.c	15	13	internal check: well-formedness of the contract of `use (well-formedness)`
+266	not.wellformed	internal	/x/cm_carr_gmember.c	15	13	internal check: well-formedness of the contract of `use (well-formedness)`

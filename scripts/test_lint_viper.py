@@ -48054,8 +48054,15 @@ class TestFrozenLocals(unittest.TestCase):
     def test_the_freeze_moved_behind_a_store_that_must_fail(self):
         _lines, _block, _store, reader = self.store_freeze()
         self.moved("where the local is an argument of a call")
-        # without the reader the second store alone shows it
-        self.moved("a second store into one cell of the local", reader)
+        # without the reader the second store alone shows it: by what its row says, and where the map does not say so, by the cell
+        self.moved("the row of a store into a `const` object", reader)
+        lines, block, store, _reader = self.store_freeze()
+        _lines, map_text = self.load("emitted_scalar_store")
+        silent = map_text.replace(lv.CONST_OBJECT_SAID, "is an object")
+        self.assertNotEqual(silent, map_text)
+        text, mapped = lm.apply(lines, silent, lm.Mutant("t", 0, "t", drops=set(block) | reader, inserts=[(store, lines[k - 1], k) for k in block], carry=True))
+        problems = lv.lint_vpr(text, mapped, "F")
+        self.assertTrue(any("a second store into one cell of the local" in p for p in problems), [p[:250] for p in problems[:5]])
 
     def before_the_freeze(self, why, *new, name="scalar_array", text="fz_arr_int(v_a__2, 3)"):
         n = self.at(name, text) - 3
@@ -50887,6 +50894,258 @@ class ConstMemberTests(unittest.TestCase):
         with self.subTest("the word of another leaf"):
             self.refused("cm_loop_param", self.swap("cm_loop_param", ("struct_0_tagged=0:int", "struct_0_tagged=1:int")), "no `// cerastes:const-leaves` word names")
         self.assertIn(old, self.text("cm_loop_param"))
+
+class ConstLeafTempRootTests(unittest.TestCase):
+    """Record 0078 item 10: a row of a `const` leaf whose place starts from a temporary (the lend of an array member binds the structure's address to one before the caller's rows).  Real output of the verifier,
+    `testdata/part_sp/cm_lend_member.vpr`: a global with a `const` member and an array member that a function other than `main` lends twice."""
+
+    DATA = ConstMemberTests.DATA
+    pair = PointerGlobalTests.pair
+    text = ConstMemberTests.text
+    probs = ConstMemberTests.probs
+    swap = ConstMemberTests.swap
+    refused = ConstMemberTests.refused
+    BOUND = "    t__0 := loc(GB_gv__0(), 0)\n"
+    ROW = "    assert perm(loc(member(t__0, 0), 0).v_int) >= (write / 2)\n"
+    WHY = "a cell that is not `const` is held at `write`"
+
+    def test_the_fixture_is_clean(self):
+        self.assertIn(self.ROW, self.text("cm_lend_member"))
+        self.assertEqual(self.probs("cm_lend_member", self.text("cm_lend_member")), [])
+
+    def test_the_temporary_is_read_as_its_one_assignment(self):
+        cases = (
+            ("bound to no typed place", ((self.BOUND, "    t__0 := null\n"),)),
+            ("bound to a member of the global that no word names", ((self.BOUND, "    t__0 := loc(member(loc(GB_gv__0(), 0), 9), 0)\n"),)),
+            ("assigned twice", ((self.BOUND, self.BOUND + "    t__0 := null\n"),)),
+            ("assigned a second time by a call", ((self.BOUND, self.BOUND + "    t__0, t__3 := m()\n"),)),
+            ("assigned below the row only", ((self.BOUND, ""), ("    f_ng__3(t__2)\n", "    f_ng__3(t__2)\n" + self.BOUND))),
+            ("the row of the member that is not `const`", ((self.ROW, self.ROW.replace("t__0, 0), 0)", "t__0, 1), 0)")),)),
+        )
+        for name, changes in cases:
+            with self.subTest(name):
+                self.refused("cm_lend_member", self.swap("cm_lend_member", *changes), self.WHY)
+
+    def test_a_freeze_temporary_is_not_read(self):
+        # `fz__` is a freeze's own counter: the same row through one of them names no place, while the `t__` temporary beside it does
+        text = self.swap("cm_lend_member", (self.BOUND, self.BOUND.replace("t__0", "fz__0")), (self.ROW, self.ROW.replace("t__0", "fz__0")))
+        self.refused("cm_lend_member", text, self.WHY)
+
+    def test_the_pointer_to_a_global_array_is_read_where_it_is_bound_once(self):
+        name = "cm_carr_gloop"
+        bound = "  ga_g__0 := loc(GB_g__0(), 0)\n"
+        self.assertEqual(lv.lint_vpr(self.text(name), self.pair(name)[1], "t.vpr", "t.vpr.map"), [])
+        # each change keeps every line's number, so the position map stays true
+        cases = (("bound a second time", "  var t__0: Ref\n", "  ga_g__0 := null\n"), ("bound to no typed place", bound, "  ga_g__0 := null\n"))
+        for case, old, new in cases:
+            with self.subTest(case):
+                text = self.swap(name, (old, new))
+                got = lv.lint_vpr(text, self.pair(name)[1], "t.vpr", "t.vpr.map")
+                self.assertTrue(any("four conjuncts" in p for p in got), (case, got))
+
+    def test_a_loop_row_at_write_on_a_global_is_refused_through_any_temporary(self):
+        # the one refusal that reading fewer temporaries would turn into an acceptance: the rows of a loop over a global, at `write` where the half is all a global has
+        name = "cm_loop_global"
+        text, entries = self.pair(name)
+        self.assertEqual(lv.lint_vpr(text, entries, "t.vpr", "t.vpr.map"), [])
+        whole = [x.replace(", write / 2)", ")") if x.strip().startswith("invariant forall ") else x for x in text.split("\n")]
+        self.assertNotEqual("\n".join(whole), text)
+        bound = next(x for x in whole if x.startswith("  t__0 := "))
+        cases = (("as it is bound", whole), ("bound a second time", [x if x != bound else "  t__0 := null\n" + bound for x in whole]),
+                 ("named as a freeze's own", [x.replace("t__0", "fz__0") for x in whole]))
+        for case, lines in cases:
+            with self.subTest(case):
+                changed = "\n".join(lines)
+                got = lv.lint_vpr(changed, entries, "t.vpr", "t.vpr.map")
+                self.assertTrue(any("a loop's row states `write` on a `const` member's leaf of a global" in p for p in got), got[:4])
+
+    def test_a_block_over_a_member_of_a_temporary(self):
+        # a quantified row of a `const` array member: the block's temporary, then the structure's
+        given = {"t__1": "loc(member(t__0,1),0)", "t__0": "loc(GB_g(),0)"}
+        bound = lambda e: given.get(e, e)
+        type_of = lambda e: "struct_0_s" if e == "loc(GB_g(),0)" else None
+        self.assertEqual(lv.const_place("loc(block_of(t__1),k)", type_of, bound, bound), ("struct_0_s", (1,), "loc(GB_g(),0)"))
+        self.assertIsNone(lv.const_place("loc(block_of(t__1),k)", type_of, bound))
+
+
+class ConstArrayLeafTests(unittest.TestCase):
+    """Record 0078 item 10, "Clarified in session 6" (S15 session 6, Part E), with item 13's nets: arrays of structures with a `const` member.  Real output of the verifier over `testdata/part_sp/cm_carr_*.vpr`
+    (a local array, a member array, a global array with and without a loop, ranges, a local's loop, a member array of a global), clean as they stand, each rule's text changed."""
+
+    DATA = ConstMemberTests.DATA
+    NAMES = ("cm_carr_local", "cm_carr_member", "cm_carr_global", "cm_carr_range", "cm_carr_loop", "cm_carr_gloop", "cm_carr_gmember", "cm_carr_mixed", "cm_carr_noinit")
+    CONST = "k), 0), 0).v_int"
+    MUTABLE = "k), 1), 0).v_int"
+    HALF = ", write / 2)"
+
+    pair = PointerGlobalTests.pair
+    text = ConstMemberTests.text
+    swap = ConstMemberTests.swap
+    refused = ConstMemberTests.refused
+    method = ConstMemberTests.method
+
+    def probs(self, name, text):
+        # the position map's entries on a line that a change blanked go with it
+        blank = {str(i + 1) for i, x in enumerate(text.split("\n")) if not x.strip()}
+        entries = "".join(x for x in self.pair(name)[1].splitlines(keepends=True) if x.split("\t")[0] not in blank)
+        return lv.lint_vpr(text, entries, "t.vpr", "t.vpr.map")
+
+    def test_a_freeze_behind_a_part_of_the_stores_of_an_array_with_no_initializer_is_refused(self):
+        # `struct item u[2];` is frozen at its declaration: behind `u[0].count = 1` it would leave that store checked against `write` alone, and the other members of the array never written
+        text, entries = self.pair("cm_carr_noinit")
+        lines = text.split("\n")
+        self.assertEqual(lv.lint_vpr(text, entries, "t.vpr", "t.vpr.map"), [])
+        muts = [m for m in lm.freeze_mutants(lines, frozenset(["freeze-moved-down"]), entries) if "every store" in m.desc]
+        self.assertEqual(len(muts), 1)
+        changed, moved = lm.apply(lines, entries, muts[0])
+        problems = lv.lint_vpr(changed, moved, "t.vpr", "t.vpr.map")
+        self.assertTrue(any("do not cover every cell" in p for p in problems), problems[:4])
+
+    def late(self, name, pick):
+        """The fixture, clean as it stands, with the freeze moved by the mutant whose description holds `pick`: what the lint says of it."""
+        text, entries = self.pair(name)
+        lines = text.split("\n")
+        self.assertEqual(lv.lint_vpr(text, entries, "t.vpr", "t.vpr.map"), [])
+        muts = [m for m in lm.freeze_mutants(lines, frozenset(["freeze-moved-down"]), entries) if pick in m.desc]
+        self.assertEqual(len(muts), 1, name)
+        changed, moved = lm.apply(lines, entries, muts[0])
+        return lv.lint_vpr(changed, moved, "t.vpr", "t.vpr.map")
+
+    def test_a_freeze_behind_a_store_into_a_const_member_is_refused(self):
+        # a store that the program makes into a `const` member through a cast stands behind the freeze, where its row fails; a freeze moved behind it would let the row pass
+        cases = (
+            # between the parts of one object: the member `id` is stored, the member array is not
+            ("cm_carr_late_part", "behind the store into a `const` member"),
+            # behind stores into every member of every element: each part is covered whole
+            ("cm_carr_late_all", "behind every store"),
+        )
+        for name, pick in cases:
+            with self.subTest(name):
+                problems = self.late(name, pick)
+                self.assertTrue(any("the row of a store into a `const` object" in p for p in problems), problems[:4])
+
+    def edit(self, name, start, part, change, count=1):
+        """The fixture with `change` applied to the first `count` lines that start with `start` and hold `part`."""
+        lines = self.text(name).split("\n")
+        found = [i for i, x in enumerate(lines) if x.startswith(start) and part in x][:count]
+        self.assertEqual(len(found), count, (name, start, part))
+        for i in found:
+            lines[i] = change(lines[i])
+        return "\n".join(lines)
+
+    def at_write(self, line):
+        self.assertIn(self.HALF, line)
+        return line.replace(self.HALF, ")")
+
+    def at_half(self, line):
+        self.assertNotIn(self.HALF, line)
+        return line[:-1] + self.HALF
+
+    def test_the_fixtures_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.assertEqual(self.probs(name, self.text(name)), [])
+
+    def test_the_freeze_method_is_the_one_of_the_word(self):
+        head = "method fz_carr_struct_0_item("
+        half = "  ensures forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } ((0 <= k) && (k < n)) ==> acc(loc(member(loc(block_of(r), k), 0), 0).v_int, write / 2)\n"
+        flag = half.replace(".v_int", ".d_int")
+        cases = (
+            ("an `ensures` at `write`", ((half, half.replace(self.HALF, ")")),)),
+            ("the flag's half dropped", ((flag, ""),)),
+            ("the requirement of the value dropped", (("  requires forall k: Int :: { loc(member(loc(block_of(r), k), 0), 0) } ((0 <= k) && (k < n)) ==> acc(loc(member(loc(block_of(r), k), 0), 0).v_int)\n", ""),)),
+            ("a leaf that is not `const` taken too", ((half, half + half.replace("k), 0), 0)", "k), 1), 0)")),)),
+        )
+        for name, changes in cases:
+            with self.subTest(name):
+                self.refused("cm_carr_local", self.method("cm_carr_local", head, changes), "fz_carr_struct_0_item")
+        with self.subTest("a trusted tag over it"):
+            self.refused("cm_carr_local", self.swap("cm_carr_local", ("method fz_carr_struct_0_item(", "// cerastes:trusted-contract the freeze of an array\nmethod fz_carr_struct_0_item(")), "fz_carr_struct_0_item")
+
+    def test_the_call(self):
+        for name, call, why in (("cm_carr_local", "  fz_carr_struct_0_item(v_v__0, 2)", "that no statement calls"), ("cm_carr_member", "  fz_carr_struct_0_item(fz__0, 2)", "that no statement calls")):
+            with self.subTest(name):
+                self.refused(name, self.swap(name, (call, "")), why)
+                self.refused(name, self.swap(name, (call, call.replace(", 2)", ", 1)"))), "gives up the half of neither")
+
+    def test_a_member_array_with_no_freeze_at_all(self):
+        # the word of the structure that holds the array still names the elements' `const` leaves: without the method and its call the local has no freeze
+        lines = self.text("cm_carr_member").split("\n")
+        first = next(i for i, x in enumerate(lines) if x.startswith("method fz_carr_"))
+        last = next(i for i in range(first, len(lines)) if lines[i] == "}")
+        lines[first:last + 1] = [""] * (last + 1 - first)
+        text = "\n".join("" if x.strip().startswith("fz_carr_") or "== (write / 2)" in x else x.replace(self.HALF, ")") if x.startswith(("  assert", "  exhale")) else x for x in lines)
+        self.refused("cm_carr_member", text, "`v_s__0` is a local of a structure type with `const` members and has no freeze")
+
+    def test_a_local_array_with_no_freeze_at_all(self):
+        # no other head names the element: the word on the array's allocation is what says that a freeze is owed, when the method, its call and every half are gone together
+        lines = self.text("cm_carr_local").split("\n")
+        first = next(i for i, x in enumerate(lines) if x.startswith("method fz_carr_"))
+        last = next(i for i in range(first, len(lines)) if lines[i] == "}")
+        lines[first:last + 1] = [""] * (last + 1 - first)
+        text = "\n".join("" if x.strip().startswith("fz_carr_") or "== (write / 2)" in x else x.replace(self.HALF, ")") if x.startswith(("  assert", "  exhale")) else x for x in lines)
+        self.refused("cm_carr_local", text, "`v_v__0` is a local of a structure type with `const` members and has no freeze")
+
+    def test_the_word_on_an_arrays_allocation(self):
+        word = " // cerastes:const-leaves struct_0_item=0:int"
+        with self.subTest("gone from the allocation of an array that is frozen"):
+            self.refused("cm_carr_local", self.edit("cm_carr_local", "method alloc_arr_struct_0_item", word, lambda x: x.replace(word, "")), "lacks the `// cerastes:const-leaves` word of `struct_0_item`, a local array")
+        with self.subTest("on the allocation of an array that is `const` as a whole, beside a frozen member array"):
+            self.refused("cm_carr_mixed", self.edit("cm_carr_mixed", "method alloc_arr_struct_0_item", "method", lambda x: x + word), "carries the `// cerastes:const-leaves` word of `struct_0_item` and no local array of it")
+
+    def test_program_start_states_no_more_than_the_half(self):
+        why = "`program_start` states `write` on a `const` member's leaf"
+        for name, cell in (("cm_carr_global", "GB_g__0(), k), 0), 0).v_int"), ("cm_carr_gmember", "GB_gs__0(), 0), 0), k), 0), 0).v_int")):
+            with self.subTest(name):
+                self.refused(name, self.edit(name, "  ensures", cell + self.HALF, self.at_write), why)
+
+    def test_an_exit_states_each_leaf_its_amount(self):
+        why = "a scope exit of the frozen local"
+        for name in ("cm_carr_local", "cm_carr_member"):
+            with self.subTest(name):
+                self.refused(name, self.edit(name, "  exhale forall", self.CONST, self.at_write), why)
+                self.refused(name, self.edit(name, "  exhale forall", self.MUTABLE, self.at_half), why)
+
+    def test_a_loop_row_states_each_leaf_its_amount(self):
+        cases = (("cm_carr_loop", "behind its freeze states `write / 2`", "over a leaf its freeze leaves at `write` states no amount"),
+                 ("cm_carr_gloop", "a loop's row states `write` on a `const` member's leaf of a global", "not one of decision 0059"),
+                 ("cm_carr_gmember", "a loop's row states `write` on a `const` member's leaf of a global", "not one of decision 0059"))
+        for name, const, mutable in cases:
+            with self.subTest(name):
+                self.refused(name, self.edit(name, "    invariant forall", self.CONST + self.HALF, self.at_write), const)
+                self.refused(name, self.edit(name, "    invariant forall", self.MUTABLE + ")", self.at_half), mutable)
+
+    def test_the_pointer_to_a_global_array_is_read_as_its_one_assignment(self):
+        bound = "  ga_g__0 := loc(GB_g__0(), 0)\n"
+        cases = (
+            ("bound to another global's block", ((bound, "  ga_g__0 := loc(GB_h__0(), 0)\n"),)),
+            ("assigned twice", ((bound, bound + "  ga_g__0 := null\n"),)),
+            ("bound below the rows", ((bound, ""), ("  label l_end\n", bound + "  label l_end\n"))),
+        )
+        for name, changes in cases:
+            with self.subTest(name):
+                self.refused("cm_carr_gloop", self.swap("cm_carr_gloop", *changes), "`invariant`")
+
+    def test_the_word(self):
+        word = "struct_1_shelf=0_0:int"
+        cases = (
+            ("the outer structure's word gone from every head", ((" cerastes:const-leaves " + word, ""),), "that no `// cerastes:const-leaves` word names"),
+            ("it names the mutable leaf", ((word, "struct_1_shelf=0_1:int"),), "that no `// cerastes:const-leaves` word names"),
+            ("it names a mutable leaf too", ((word, word + ",1:int"),), "`program_start` states `write` on a `const` member's leaf"),
+        )
+        for name, changes, why in cases:
+            with self.subTest(name):
+                self.refused("cm_carr_gmember", self.swap("cm_carr_gmember", *changes), why)
+        with self.subTest("one head lacks it"):
+            self.refused("cm_carr_gmember", self.edit("cm_carr_gmember", "method alloc_struct_1_shelf", word, lambda x: x.replace(" // cerastes:const-leaves " + word, "")), "lacks the `// cerastes:const-leaves` word")
+        with self.subTest("the element's word names the mutable leaf too"):
+            self.refused("cm_carr_local", self.swap("cm_carr_local", ("struct_0_item=0:int", "struct_0_item=0:int,1:int")), "fz_carr_struct_0_item")
+
+    def test_an_atom_gives_the_half_of_a_const_leaf_only(self):
+        for kind in ("  requires", "  ensures"):
+            with self.subTest(kind):
+                self.refused("cm_carr_range", self.edit("cm_carr_range", kind + " forall", "p_p__0), k), 1), 0).v_int", self.at_half), "f_use__0")
+
 
 class ThreeTextsTheToolAcceptsTests(unittest.TestCase):
     """M4.5e3 session 4: three texts the lint refused and the tool accepts (testdata/fq/app_beside_clause, callee_two_ranges, len_four_levels; the lowering's own text).  Each has a twin."""

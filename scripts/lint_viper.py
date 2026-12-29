@@ -12173,13 +12173,15 @@ FZ_HALF_PERM_RE = re.compile(r"\(\s*write\s*/\s*2\s*\)")
 FZ_HALF_ACC_RE = re.compile(r",\s*write\s*/\s*2\s*\)")
 FZ_METHOD_PREFIX = "fz_arr_"
 FZ_SARR_PREFIX = "fz_sarr_"
+# record 0078 item 10: the freeze of an array of structures that is not `const` as a whole, of the `const` leaves of every element
+FZ_CARR_PREFIX = "fz_carr_"
 FZ_TEMP_WORD_RE = re.compile(r"(?:t|fz)__[0-9]+")
 FZ_FIELD_READ_RE = re.compile(r"\.(?:[vd]_[\w$']+|lv|tok)(?![\w$'])")
 FZ_ASSIGN_RE = re.compile(r"^(?P<lhs>[A-Za-z_][\w$']*) := (?P<e>.+)$")
 # a statement that is one call of a method, with or without targets
 FZ_ANY_CALL_RE = re.compile(r"^(?:[A-Za-z_][\w$']*(?:, [A-Za-z_][\w$']*)* := )?(?P<m>[A-Za-z_][\w$']*)\((?P<args>.*)\)$")
-FZ_METHOD_WORD_RE = re.compile(r"(?<![\w$'.])fz_(?:arr|sarr)_[\w$']*\s*\(")
-FZ_CALL_RE = re.compile(r"^fz_(?P<k>arr|sarr)_(?P<t>[\w$']+)\((?P<r>[A-Za-z_][\w$']*), (?P<n>[0-9]+)\)$")
+FZ_METHOD_WORD_RE = re.compile(r"(?<![\w$'.])fz_(?:arr|sarr|carr)_[\w$']*\s*\(")
+FZ_CALL_RE = re.compile(r"^fz_(?P<k>arr|sarr|carr)_(?P<t>[\w$']+)\((?P<r>[A-Za-z_][\w$']*), (?P<n>[0-9]+)\)$")
 # the head of a quantified row over a leaf of the elements of an array of rows or of structures, and the two kinds of layer of its trigger (`fz_elem_row`)
 FZ_ELEM_HEAD_RE = re.compile(r"^forall k: Int(?P<two>, j: Int)? :: \{ (?P<trigger>[^{}]*?) \} (?P<body>.*)$", re.S)
 FZ_ELEM_LAYER_RE = re.compile(r"^loc\(member\((?P<e>.+),(?P<m>[0-9]+)\),(?P<i>[0-9]+|j)\)$")
@@ -12316,17 +12318,18 @@ def freeze_sarr_text(name: str, shape: FzShape) -> list[str]:
 
 
 def freeze_sarr_problem(src: Source, d: Decl, shapes: list[FzShape]) -> tuple[str | None, FzShape | None]:
-    """(why the method `d`, whose name starts `fz_sarr_`, is not the pinned freeze of an array of rows or of structures, None) or (None, the leaves whose generated text it is).  `shapes`: the leaves of the element of
-    each array the unit calls it on, read from that array's allocation."""
+    """(why the method `d`, whose name starts `fz_sarr_` or `fz_carr_`, is not the pinned freeze of an array of rows or of structures, None) or (None, the leaves whose generated text it is).  `shapes`: the leaves of the
+    element of each array the unit calls it on, read from that array's allocation; of an `fz_carr_E`, those of them that the word of `E` names."""
     if trusted_tag(src, d.line) is not None:
         return "it has a trusted-contract tag: nothing about it is trusted", None
     if not shapes:
         return "no call of it is over an array of rows or of structures whose allocation the lint reads", None
-    sfx = d.name[len(FZ_SARR_PREFIX):]
+    const_only = d.name.startswith(FZ_CARR_PREFIX)
+    sfx = d.name[len(FZ_CARR_PREFIX if const_only else FZ_SARR_PREFIX):]
     got = [src.code[n - 1].rstrip() for n in range(d.line, d.end_line + 1) if src.code[n - 1].strip()]
     why = "its name is not that of the element it is called on (`fz_sarr_row_<cell>_<count>` for a row, `fz_sarr_struct_..` for a structure)"
     for shape in shapes:
-        row = len(shape) == 1 and shape[0][0] == (0,) and shape[0][2] is not None and sfx == f"row_{shape[0][1]}_{shape[0][2]}"
+        row = not const_only and len(shape) == 1 and shape[0][0] == (0,) and shape[0][2] is not None and sfx == f"row_{shape[0][1]}_{shape[0][2]}"
         if not (row or sfx.startswith("struct_")):
             continue
         want = freeze_sarr_text(d.name, shape)
@@ -12339,24 +12342,24 @@ def freeze_sarr_problem(src: Source, d: Decl, shapes: list[FzShape]) -> tuple[st
 
 
 def is_pinned_freeze(src: Source, d: Decl | None, shapes: list[FzShape] | None = None) -> bool:
-    """Whether `d` is a `fz_arr_<t>` with exactly the pinned text, or a `fz_sarr_E` with exactly the text generated from the leaves of an array it is called on (`shapes`): only such a method is kept from the older
+    """Whether `d` is a `fz_arr_<t>` with exactly the pinned text, or a `fz_sarr_E` or `fz_carr_E` with exactly the text generated from the leaves of an array it is called on (`shapes`): only such a method is kept from the older
     rules (the global facts, the shapes of a quantified row, the rows at `label l_end`), by its clauses and not by its name."""
     if d is None or d.kind != "method":
         return False
-    if d.name.startswith(FZ_SARR_PREFIX):
+    if d.name.startswith((FZ_SARR_PREFIX, FZ_CARR_PREFIX)):
         return freeze_sarr_problem(src, d, shapes or [])[0] is None
     return d.name.startswith(FZ_METHOD_PREFIX) and freeze_method_problem(src, d) is None
 
 
 def lint_freeze_methods(src: Source, decls: list[Decl], add: Callable[[int, str], None], shapes: dict[str, list[FzShape]]) -> None:
-    """Each `fz_arr_<t>` and `fz_sarr_E` of the file is the pinned method, stands once, and is there only if some statement calls it."""
-    methods = [d for d in decls if d.kind == "method" and d.name.startswith((FZ_METHOD_PREFIX, FZ_SARR_PREFIX))]
+    """Each `fz_arr_<t>`, `fz_sarr_E` and `fz_carr_E` of the file is the pinned method, stands once, and is there only if some statement calls it."""
+    methods = [d for d in decls if d.kind == "method" and d.name.startswith((FZ_METHOD_PREFIX, FZ_SARR_PREFIX, FZ_CARR_PREFIX))]
     if not methods:
         return
     called = {m.group().rstrip("( \t") for d in decls if d.kind == "method" and d.has_body for n in range(d.body_line, d.end_line + 1) for m in FZ_METHOD_WORD_RE.finditer(src.code[n - 1])}
     seen: set[str] = set()
     for d in methods:
-        why = freeze_sarr_problem(src, d, shapes.get(d.name, []))[0] if d.name.startswith(FZ_SARR_PREFIX) else freeze_method_problem(src, d)
+        why = freeze_sarr_problem(src, d, shapes.get(d.name, []))[0] if d.name.startswith((FZ_SARR_PREFIX, FZ_CARR_PREFIX)) else freeze_method_problem(src, d)
         if why is not None and d.name not in called:
             add(d.line, f"`method {d.name}` that no statement calls: a program without a frozen array of this element type does not carry it (record 0078 item 2)")
         elif why is not None:
@@ -12388,11 +12391,14 @@ CONST_OTHER_ROOT_RE = re.compile(r"LIT_[0-9]+|(?<![\w$'])p_argv__|(?<![\w$'])p_a
 CONST_PTR_ROOT_RE = re.compile(r"\.v_ptr_(?P<t>struct_[0-9]+_[A-Za-z0-9_]+)$")
 CONST_LOCK_RE = re.compile(r"acc\(lvloc\(block_of\((?P<x>(?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*)\)\)\.lv(?P<a>,[^()]*(?:\([^()]*\))?)?\)")
 CONST_GE_RE = re.compile(r">=\(?write/2\)?(?![0-9])")
+CONST_OBJECT_SAID = "is a `const` object"  # what the map entry of a row says where the program writes a `const` object
+CONST_DECAY_RE = re.compile(r"^(?P<t>ga_(?P<g>[\w$']+)) := (?P<e>loc\(GB_(?P=g)\(\), 0\))$")
 
 
 class ConstLeaves(NamedTuple):
     table: dict[str, tuple[tuple[tuple[int, ...], str], ...]]  # structure type -> (path, suffix) of its leaves under a `const` member
     rewritten: dict[int, str]  # the lines whose accepted member halves are read below without their amount
+    taken: dict[int, tuple[str, str]]  # a caller's rows of a range: (the line, the line without the accepted amount), read so only behind the freeze rules, which read an exit's rows at their half
 
     def suffix(self, t: str | None, path: tuple[int, ...]) -> str | None:
         """The cell suffix of the `const` leaf of type `t` at `path` or above it (a row's cells stand under their array member's path), None for a leaf no word names."""
@@ -12406,21 +12412,36 @@ class ConstLeaves(NamedTuple):
             return src
         return Source([self.rewritten.get(n, c) for n, c in enumerate(src.code, start=1)], src.comments)
 
+    def taken_view(self, src: Source) -> Source:
+        """`src` with the caller's range rows read without their accepted amount; a line that another rule already rewrote stays as that rule left it."""
+        if not self.taken:
+            return src
+        return Source([self.taken[n][1] if n in self.taken and self.taken[n][0] == c else c for n, c in enumerate(src.code, start=1)], src.comments)
 
-def const_place(recv: str, type_of: Callable[[str], str | None], temps: Callable[[str], str] | None = None) -> tuple[str, tuple[int, ...], str] | None:
+
+def const_place(recv: str, type_of: Callable[[str], str | None], temps: Callable[[str], str] | None = None,
+                bound: Callable[[str], str] | None = None) -> tuple[str, tuple[int, ...], str] | None:
     """(T, the member path, the root) of the squashed cell receiver `recv`: the member layers `loc(member(E, m), i)` (and the range form `loc(block_of(E), k)` over an array member) are peeled down to the
-    first expression `type_of` types as T; None when none is typed."""
+    first expression `type_of` types as T; None when none is typed.  An untyped expression that `bound` gives another text for (a temporary with one assignment in its method) is read as that text."""
     cur = fz_member_cell(recv)
     path: list[int] = []
     for _ in range(16):
         if (t := type_of(cur)) is not None:
             return t, tuple(path), cur
+        if bound is not None and (got := bound(cur)) != cur:
+            cur = fz_member_cell(got)
+            continue
         if (m := FZ_LOC_MEMBER_RE.match(cur)) is not None:
             path.insert(0, int(m.group("k")))
             cur = m.group("e")
             continue
         if (bm := FZ_LOC_BLOCK_RE.match(cur)) is not None:
             inner = temps(bm.group("e")) if temps is not None else bm.group("e")
+            # a slot of the block of a slot of a block is a slot of the same block
+            for _ in range(8):
+                if (again := FZ_LOC_BLOCK_RE.match(inner)) is None:
+                    break
+                inner = temps(again.group("e")) if temps is not None else again.group("e")
             if (mm := re.match(r"^loc\(member\((?P<e>.+),(?P<k>[0-9]+)\),0\)$", inner)) is not None:
                 path.insert(0, int(mm.group("k")))
                 cur = mm.group("e")
@@ -12439,8 +12460,8 @@ def const_root_types(src: Source, d: Decl, gb_types: dict[str, str], actuals: di
         if root.startswith("p_"):
             own.setdefault("v_" + root[2:], t)
     for n in range(d.line, d.end_line + 1):
-        if (m := FZ_ALLOC_RE.match(src.code[n - 1].strip())) is not None and m.group("f").startswith(ALLOC_PREFIX + "struct_"):
-            own[m.group("x")] = m.group("f")[len(ALLOC_PREFIX):]
+        if (m := FZ_ALLOC_RE.match(src.code[n - 1].strip())) is not None and m.group("f").startswith((ALLOC_PREFIX + "struct_", ALLOC_PREFIX + "arr_struct_")):
+            own[m.group("x")] = m.group("f")[len(ALLOC_PREFIX):].removeprefix("arr_")
     for w in leaf_words(src, d.line) or []:
         if (m := LEAF_ROOT_WORD_RE.match(w)) is not None:
             own.setdefault(m.group("root"), m.group("type"))
@@ -12469,6 +12490,12 @@ def const_word_entries(text: str) -> list[str] | None:
     return rest.split()
 
 
+def _const_required(src: Source, d: Decl) -> set[str]:
+    """The structure types whose word the head of `d` may carry: its type witness's, its allocation's (of one object or of an array) and the element type of an `fz_carr_E`."""
+    named = {d.name[len(prefix):] for prefix in (ALLOC_PREFIX, ALLOC_PREFIX + "arr_", FZ_CARR_PREFIX) if d.name.startswith(prefix)}
+    return {t for _r, t in witness_entries(src, d)} | named
+
+
 def const_word_table(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> dict[str, tuple[tuple[tuple[int, ...], str], ...]]:
     """The `cerastes:const-leaves` words of the file (record 0078 item 13, "The nets"): on method head lines only, first of the line's words, one word per type that the head's `alloc_<type>` name or witness
     names, the same text on every such head, each entry a leaf of the type."""
@@ -12485,7 +12512,7 @@ def const_word_table(src: Source, decls: list[Decl], add: Callable[[int, str], N
         if d is None or words is None or not words or comment.count(CONST_LEAVES_TOKEN) != 1:
             add(lineno, f"`// {CONST_LEAVES_TOKEN} <type>=<path>:<suffix>,...` stands once, first of the words at the end of a `method` head line (record 0078 item 13)")
             continue
-        required = {t for _r, t in witness_entries(src, d)} | ({d.name[len(ALLOC_PREFIX):]} if d.name.startswith(ALLOC_PREFIX) else set())
+        required = _const_required(src, d)
         seen: set[str] = set()
         for w in words:
             e = _leaf_entries(w)
@@ -12509,7 +12536,10 @@ def const_word_table(src: Source, decls: list[Decl], add: Callable[[int, str], N
             table.setdefault(t, tuple(entries))
         on_head[lineno] = seen
     for d in heads.values():
-        required = {t for _r, t in witness_entries(src, d)} | ({d.name[len(ALLOC_PREFIX):]} if d.name.startswith(ALLOC_PREFIX) else set())
+        required = _const_required(src, d)
+        if d.name.startswith(ALLOC_PREFIX + "arr_"):
+            # an array's allocation carries its element's word only where the unit freezes such a local in its `const` leaves: judged by the freezes (`_lint_array_words`)
+            required.discard(d.name[len(ALLOC_PREFIX + "arr_"):])
         missing = sorted((required & set(table)) - on_head.get(d.line, set()))
         if missing:
             add(d.line, f"`{d.name}` lacks the `// {CONST_LEAVES_TOKEN}` word of `{missing[0]}`, which another head of the file states (record 0078 item 13)")
@@ -12526,7 +12556,8 @@ def const_word_evidence(src: Source, decls: list[Decl], table: dict, gb_types: d
             if (e := _leaf_entries(w)) is not None:
                 listed.setdefault(e[0], set()).update(e[1])
     for t, entries in table.items():
-        alloc = methods.get(ALLOC_PREFIX + t)
+        # a type that only arrays of this unit hold has no allocation of its own: the array's allocation gives the leaves of every element
+        alloc = methods.get(ALLOC_PREFIX + t) or methods.get(ALLOC_PREFIX + "arr_" + t)
         stated: set[tuple[tuple[int, ...], str]] = set()
         scope = [alloc] if alloc is not None else [d for d in decls if d.kind == "method" and any(x == t for _r, x in witness_entries(src, d))]
         for d in scope:
@@ -12578,7 +12609,7 @@ def lint_const_leaves(src: Source, decls: list[Decl], add: Callable[[int, str], 
     of the method.  Only a file that states such a word, or a half on a cell, is read."""
     gb_types = witness_global_types(src, decls)
     table = const_word_table(src, decls, add)
-    consts = ConstLeaves(table, {})
+    consts = ConstLeaves(table, {}, {})
     if table:
         const_word_evidence(src, decls, table, gb_types, add)
     tagged = {m.group("name") for c in src.comments if (m := RO_TAG_RE.match(c.strip())) is not None}
@@ -12656,23 +12687,46 @@ def _const_body(src: Source, decls: list[Decl], d: Decl, consts: ConstLeaves, me
     """The `>= (write / 2)` rows of a caller and of a return, and the invariants of a loop over a place that is no local of the method."""
     lines = {n: src.code[n - 1].strip() for n in range(d.body_line, d.end_line + 1)}
     rows = [n for n, t in lines.items() if t.startswith("assert ") and CONST_GE_RE.search(_squash(t))]
-    inv = [n for n, t in lines.items() if t.startswith("invariant ") and "write / 2" in t]
-    if not rows and not inv:
+    inv = [n for n, t in lines.items() if t.startswith("invariant ") and ("write / 2" in t or (consts.table and "acc(" in t))]
+    # a caller's row of a range: `assert forall .. ==> acc(L, write / 2)` over the elements' leaves under `const` members
+    taken = [n for n, t in lines.items() if t.startswith("assert forall ") and "write / 2" in t and "acc(" in t]
+    if not rows and not inv and not taken:
         return
     temps: dict[str, list[tuple[int, str]]] = {}
+    targets: collections.Counter = collections.Counter()
+    decays: list[tuple[str, int, str]] = []
+    loose: dict[str, str] = {}  # any temporary's last binding that is not `null`, for the one refusal that reading less would turn into an acceptance
     for n, t in lines.items():
+        # a `fz__` temporary stands in a freeze's own rows alone (the freeze rules read those), so no other row is read through one
         if (m := FZ_TEMP_RE.match(t)) is not None:
-            temps.setdefault(m.group("t"), []).append((n, _squash(m.group("e"))))
+            if m.group("e") != "null":
+                loose[m.group("t")] = _squash(m.group("e"))
+            if m.group("t").startswith("t__"):
+                temps.setdefault(m.group("t"), []).append((n, _squash(m.group("e"))))
+        elif (m := CONST_DECAY_RE.match(t)) is not None:
+            decays.append((m.group("t"), n, _squash(m.group("e"))))
+            loose[m.group("t")] = _squash(m.group("e"))
+        if ":=" in t:
+            targets.update(x.strip() for x in t.split(":=", 1)[0].split(","))
+    # the pointer `ga_g` to a global array is a place's base like a temporary, with the one assignment `ga_g := loc(GB_g(), 0)` naming the array's own block
+    for t, n, e in decays:
+        temps.setdefault(t, []).append((n, e))
 
     def resolver(at: int) -> Callable[[str], str]:
+        # the pointer a place starts from, held in a temporary (the lend of an array member binds the structure's address to one): read only where the method binds it exactly once, above the row
         def resolve(expr: str) -> str:
             for _ in range(8):
-                before = [e for n, e in temps.get(expr, []) if n < at]
-                if not before:
+                given = temps.get(expr, [])
+                if targets[expr] != 1 or len(given) != 1 or given[0][0] >= at:
                     break
-                expr = before[-1]
+                expr = given[0][1]
             return expr
         return resolve
+
+    def loosely(expr: str) -> str:
+        for _ in range(8):
+            expr = loose.get(expr, expr)
+        return expr
 
     stmt = CallStatement()
 
@@ -12680,7 +12734,7 @@ def _const_body(src: Source, decls: list[Decl], d: Decl, consts: ConstLeaves, me
         actuals = _actual_types(src, decls, d, at) if any(stmt.match(src.code[n - 1]) and stmt.match(src.code[n - 1]).group("name") in methods for n in range(at + 1, d.end_line + 1)) else {}
         resolve = resolver(at)
         for r in (recv, resolve(recv)):
-            if (got := const_place(r, const_root_types(src, d, gb_types, actuals), resolve)) is not None:
+            if (got := const_place(r, const_root_types(src, d, gb_types, actuals), resolve, resolve)) is not None:
                 return got
         return None
 
@@ -12701,22 +12755,33 @@ def _const_body(src: Source, decls: list[Decl], d: Decl, consts: ConstLeaves, me
             if place is None or consts.suffix(place[0], place[1]) != field[2:]:
                 add(n, f"a row asks `>= (write / 2)` of `{field}` on a leaf that no `// {CONST_LEAVES_TOKEN}` word names: a cell that is not `const` is held at `write` (record 0078 item 10)")
     local = {m.group("x") for t in lines.values() if (m := FZ_ALLOC_RE.match(t)) is not None}
-    for n in inv:
+    for n in [*inv, *taken]:
         code = src.code[n - 1]
         strip = []
         for a, b, recv, field, amount in _const_accs(code):
-            if amount not in CONST_HALF or not _const_judged(recv, tagged):
+            half = amount in CONST_HALF
+            if not (half or (amount is None and n in inv)) or not _const_judged(recv, tagged):
                 continue
             place = place_of(recv, n)
-            if place is None or place[2] in local:
-                continue  # a local's rows are its freeze's (`_frozen_loop_rows`)
-            if consts.suffix(place[0], place[1]) == field[2:]:
+            if place is None and not half:
+                # a loop's row at `write` is refused below, so its place is read through any binding: a temporary that is not read must not let it pass
+                place = const_place(recv, const_root_types(src, d, gb_types, {}), loosely, loosely)
+            if place is None or (place[2] in local and n in inv):
+                continue  # a local's loop rows are its freeze's (`_frozen_loop_rows`)
+            if consts.suffix(place[0], place[1]) != field[2:]:
+                continue
+            if half:
                 strip.append((a, b))
+            elif CONST_GB_ROOT_RE.match(place[2]):
+                add(n, f"a loop's row states `write` on a `const` member's leaf of a global: a global's object has its half from the start and no more (record 0078 item 10)")
         if strip:
             line = code
             for a, b in sorted(strip, reverse=True):
                 line = line[:a] + line[b:]
-            consts.rewritten[n] = line
+            if n in inv:
+                consts.rewritten[n] = line
+            else:
+                consts.taken[n] = (code, line)
 
 
 class FreezeView(NamedTuple):
@@ -12845,8 +12910,10 @@ class FzMethod:
         self.leaves: dict[str, frozenset | None] = {x: self._leaves(by_name.get(f), arg, src, self.elems.setdefault(x, [])) for x, (_n, f, arg) in self.alloc.items()}
         # record 0078 item 10: per local of a structure type with `const` members, the leaves of its allocation under them (empty: none): what its freeze halves unless the object is `const` as a whole
         self.const_keys: dict[str, frozenset] = {}
+        self.consts = consts
         for x, (_n, f, _arg) in self.alloc.items():
-            t = f[len(ALLOC_PREFIX):] if f.startswith(ALLOC_PREFIX) else ""
+            # an array of structures: the type is its element's
+            t = f[len(ALLOC_PREFIX):].removeprefix("arr_") if f.startswith(ALLOC_PREFIX) else ""
             if consts is not None and t in consts.table and self.leaves[x] is not None:
                 self.const_keys[x] = frozenset(leaf for leaf in self.leaves[x] if self._const_leaf(consts, t, leaf))
 
@@ -12857,10 +12924,13 @@ class FzMethod:
             place = const_place(leaf[1], root)
             return place is not None and consts.suffix(t, place[1]) == leaf[2][2:]
         base = leaf[1]
+        steps, field = ((), leaf[2]) if leaf[0] == "range" else (leaf[2], leaf[3])
+        if base == "block_of(r)":
+            # the elements of a local array of structures: the path is the leaf's in the element
+            return leaf[0] == "elem" and consts.suffix(t, steps) == field[2:]
         m = re.match(r"^member\((?P<e>.+),(?P<k>[0-9]+)\)$", base)
         place = None if m is None else const_place(m.group("e"), root)
-        field = leaf[2] if leaf[0] == "range" else leaf[3]
-        return place is not None and consts.suffix(t, (*place[1], int(m.group("k")))) == field[2:]
+        return place is not None and consts.suffix(t, (*place[1], int(m.group("k")), *steps)) == field[2:]
 
     def _leaves(self, alloc: Decl | None, arg: str, src: Source, elems: list) -> frozenset | None:
         """What the trusted allocation `alloc` gives, rooted at `r`: ("cell", R, field), ("range", B, field, lo, hi) and ("elem", B, steps, field, count, inner) (a leaf of every element of an array of rows or of
@@ -13045,15 +13115,29 @@ class FzMethod:
             return None
         return self.block(f"block_of({r})", at)
 
+    def const_shape(self, x: str, block: str, t: str, shape: FzShape) -> FzShape | None:
+        """Of the element leaves `shape` of the array at `block` of the local `x`, those that the word of the element type `t` names; None without a word, where an entry of the word is no leaf of them or names
+        another cell field, and where a local array is not of `t`."""
+        entries = self.consts.table.get(t) if self.consts is not None else None
+        if not entries or (block == "block_of(r)" and self.alloc[x][1] != ALLOC_PREFIX + "arr_" + t):
+            return None
+        named = tuple(leaf for leaf in shape if self.consts.suffix(t, leaf[0]) is not None)
+        if any(self.consts.suffix(t, steps) != f for steps, f, _inner in named) or any(not any(steps[:len(path)] == path for steps, _f, _inner in named) for path, _s in entries):
+            return None
+        return named
+
     def call_elems(self, at: int) -> tuple[str, str, FzShape, str] | None:
-        """(X, the block rooted at `r`, the leaves of its elements, N) of the call `fz_sarr_E(r, N)` of line `at`: the leaves are those the allocation of `X` states for that block, the value and the flag of each."""
+        """(X, the block rooted at `r`, the leaves of its elements, N) of the call `fz_sarr_E(r, N)` or `fz_carr_E(r, N)` of line `at`: the leaves are those the allocation of `X` states for that block, the value and
+        the flag of each, and for `fz_carr_E` those of them under a `const` member by the word of `E`."""
         cm = FZ_CALL_RE.match(self.text[at])
-        if cm is None or cm.group("k") != "sarr" or (got := self._freeze_block(cm, at)) is None:
+        if cm is None or cm.group("k") == "arr" or (got := self._freeze_block(cm, at)) is None:
             return None
         rows = [e for e in self.elems.get(got[0], []) if e[0] == got[1]]
         values = tuple((steps, field[2:], inner) for _b, steps, field, _hi, inner in rows if field.startswith("v_"))
         flags = tuple((steps, field[2:], inner) for _b, steps, field, _hi, inner in rows if field.startswith("d_"))
         if not values or values != flags or len({hi for _b, _s, _f, hi, _i in rows}) != 1:
+            return None
+        if cm.group("k") == "carr" and (values := self.const_shape(got[0], got[1], cm.group("t"), values)) is None:
             return None
         return got[0], got[1], values, cm.group("n")
 
@@ -13064,9 +13148,9 @@ class FzMethod:
         cm = FZ_CALL_RE.match(self.text[at])
         if cm is None:
             return None
-        if cm.group("k") == "sarr":
+        if cm.group("k") != "arr":
             elems = self.call_elems(at)
-            if elems is None or self.sarr.get(FZ_SARR_PREFIX + cm.group("t")) != elems[2]:
+            if elems is None or self.sarr.get(f"fz_{cm.group('k')}_{cm.group('t')}") != elems[2]:
                 return None
             x, block, shape, n = elems
             return [(x, ("elem", block, steps, f"{f}_{t}", n, inner), FREEZE_AMOUNT) for steps, t, inner in shape for f in ("v", "d")]
@@ -13160,14 +13244,21 @@ def lint_freezes(src: Source, decls: list[Decl], map_text: str | None, add: Call
     cells: set[int] = set()
     # the leaves each `fz_sarr_E` is called on, read from the allocation of each such array: what its text is generated from
     shapes: dict[str, list[FzShape]] = {}
+    # the element types of which some local array is frozen in its `const` leaves alone
+    carr_arrays: set[str] = set()
     for d in decls:
-        if d.kind == "method" and d.has_body and any(FZ_SARR_PREFIX in src.code[n - 1] for n in range(d.body_line, d.end_line + 1)):
-            m = FzMethod(src, d, by_name)
+        if d.kind == "method" and d.has_body and any(FZ_SARR_PREFIX in src.code[n - 1] or FZ_CARR_PREFIX in src.code[n - 1] for n in range(d.body_line, d.end_line + 1)):
+            m = FzMethod(src, d, by_name, consts=consts)
             for n in m.lines:
                 if (got := m.call_elems(n)) is not None:
-                    shapes.setdefault(FZ_SARR_PREFIX + FZ_CALL_RE.match(m.text[n]).group("t"), []).append(got[2])
+                    cm = FZ_CALL_RE.match(m.text[n])
+                    shapes.setdefault(f"fz_{cm.group('k')}_{cm.group('t')}", []).append(got[2])
+                    if cm.group("k") == "carr" and got[1] == "block_of(r)":
+                        carr_arrays.add(cm.group("t"))
+    if consts is not None:
+        _lint_array_words(src, decls, consts, carr_arrays, add)
     lint_freeze_methods(src, decls, add, shapes)
-    sarr = {d.name: freeze_sarr_problem(src, d, shapes.get(d.name, []))[1] for d in decls if d.kind == "method" and d.name.startswith(FZ_SARR_PREFIX)}
+    sarr = {d.name: freeze_sarr_problem(src, d, shapes.get(d.name, []))[1] for d in decls if d.kind == "method" and d.name.startswith((FZ_SARR_PREFIX, FZ_CARR_PREFIX))}
     sarr = {name: shape for name, shape in sarr.items() if shape is not None}
     pinned = [d for d in decls if is_pinned_freeze(src, d, shapes.get(d.name))]
     for d in decls:
@@ -13178,10 +13269,27 @@ def lint_freezes(src: Source, decls: list[Decl], map_text: str | None, add: Call
     return FreezeView(rewritten, rows, frozenset(d.name for d in pinned), frozenset(d.line for d in pinned), cells)
 
 
+def _lint_array_words(src: Source, decls: list[Decl], consts: "ConstLeaves", carr_arrays: set[str], add: Callable[[int, str], None]) -> None:
+    """Record 0078 item 10, "The nets": the word of `E` stands on the head of `alloc_arr_<E>` exactly where the unit holds a local array of `E` that is not `const` as a whole (`carr_arrays`: those an
+    `fz_carr_E` call freezes).  Read from the declaration by the lowering, so that the word stays where a freeze is forgotten together with its method: each local of `alloc_arr_<E>` then needs one
+    (`_method_freezes`)."""
+    for d in decls:
+        if d.kind != "method" or not d.name.startswith(ALLOC_PREFIX + "arr_"):
+            continue
+        t = d.name[len(ALLOC_PREFIX + "arr_"):]
+        words = const_word_entries(src.comments[d.line - 1].strip()) or [] if CONST_LEAVES_TOKEN in src.comments[d.line - 1] else []
+        stated = any((e := _leaf_entries(w)) is not None and e[0] == t for w in words)
+        if stated and t not in carr_arrays:
+            add(d.line, f"`{d.name}` carries the `// {CONST_LEAVES_TOKEN}` word of `{t}` and no local array of it is frozen by `{FZ_CARR_PREFIX}{t}`: each local of an array that is not `const` as a whole is "
+                        "frozen in its `const` members (record 0078 item 10)")
+        elif not stated and t in carr_arrays:
+            add(d.line, f"`{d.name}` lacks the `// {CONST_LEAVES_TOKEN}` word of `{t}`, a local array of which `{FZ_CARR_PREFIX}{t}` freezes (record 0078 item 10)")
+
+
 def _method_freezes(src: Source, d: Decl, by_name: dict[str, Decl], by_line: dict[int, list[MapEntry]], add: Callable[[int, str], None], rewritten: dict[int, str], read: set[int],
                     sarr: dict[str, FzShape], cells: set[int], consts: "ConstLeaves | None") -> None:
     lines = [src.code[n - 1].strip() for n in range(d.body_line, d.end_line + 1)]
-    held_types = {ALLOC_PREFIX + t for t in (consts.table if consts is not None else {})}  # record 0078 item 10: a local of a type with `const` members is frozen (the net: no half in the body need say so)
+    held_types = {ALLOC_PREFIX + prefix + t for t in (consts.table if consts is not None else {}) for prefix in ("", "arr_")}  # record 0078 item 10: a local of a type with `const` members is frozen (the net: no half in the body need say so)
     if not any(re.search(r"(?<![\w$'])write\s*/", t) or (t.startswith("exhale ") and fz_partial(t)) or FZ_METHOD_WORD_RE.search(t)
                or ((am := FZ_ALLOC_RE.match(t)) is not None and am.group("f") in held_types) for t in lines):
         return
@@ -13240,7 +13348,7 @@ def _method_freezes(src: Source, d: Decl, by_name: dict[str, Decl], by_line: dic
         own: set[int] = set()
         why = _freeze_problem(m, x, main, keys, by_line, edge=False, rows=own, calls=calls, halved=halved)
         if why is None:
-            why = _initialization_problem(m, x, main, freeze_lines, calls)
+            why = _initialization_problem(m, x, main, freeze_lines, calls, by_line)
         if why is None and any((am := FZ_ASSIGN_RE.match(m.text[n])) is not None and am.group("lhs") == x and n != m.alloc[x][0] for n in m.lines):
             why = "is of a local that is assigned after its allocation: its cells would be another object's"
         if why is not None:
@@ -13399,13 +13507,14 @@ def fz_without_reads(text: str) -> str:
     return text
 
 
-def _initialization_problem(m: FzMethod, x: str, main: list[int], freeze_lines: set[int], calls: set[int]) -> str | None:
+def _initialization_problem(m: FzMethod, x: str, main: list[int], freeze_lines: set[int], calls: set[int], by_line: dict[int, list[MapEntry]]) -> str | None:
     """Why the statements between the allocation of `x` and the freeze of its declaration are not an initialization alone, or None.  A store into `x` is checked against `write` only, so the freeze may stand
     behind no store but the initializer's: each cell (an element by its constant index) is stored once at most, a trusted copy of an array into `x` is the one store of its elements, and no address of `x` is
     bound to anything but a temporary of the lowering or handed to a call other than `zero_arr_*`.  Such a temporary is bound once in the method and is a slot of `x`: of one bound in two branches the text
     does not show which it holds, so a second binding of a temporary that is ever bound to `x` is refused, and so is a store whose receiver holds an address of `x` and is none of its cells.  And an array is
     written as an initializer writes one: by at most one `zero_arr_*` fill, in front of every other store into it, and element by element in the order 0, 1, 2 and so on (array designators are refused, so an
-    initializer writes a prefix).  A store into an element that was left to the fill is then refused, but for the store into the next one, which reads as the initializer's own."""
+    initializer writes a prefix).  A store into an element that was left to the fill is then refused, but for the store into the next one, which reads as the initializer's own.  A row in between whose map entry says
+    that what it writes "is a `const` object" is a store of the program's own: no row of an initializer says it (record 0078 item 13)."""
     leaves = m.leaves[x] or frozenset()
     # whether an address of `x` (the local, or a temporary bound to a slot of it) stands in `text` other than as the receiver of a field access
     mentions = lambda text, n: any(w == x or (FZ_TEMP_WORD_RE.fullmatch(w) is not None and m.root(w, n) == x) for w in re.findall(r"(?<![\w$'.])[A-Za-z_][\w$']*", fz_without_reads(text)))
@@ -13418,6 +13527,8 @@ def _initialization_problem(m: FzMethod, x: str, main: list[int], freeze_lines: 
         if not m.alloc[x][0] < n < main[0] or n in freeze_lines or n in calls:
             continue
         text = m.text[n]
+        if any(CONST_OBJECT_SAID in e.message for e in by_line.get(n, ())) and any(w == x or (FZ_TEMP_WORD_RE.fullmatch(w) is not None and m.root(w, n) == x) for w in re.findall(r"(?<![\w$'.])[A-Za-z_][\w$']*", text)):
+            return f"stands behind line {n}, the row of a store into a `const` object: the initialization has ended before any such store"
         if (sm := FZ_STORE_RE.match(text)) is not None:
             if mentions(sm.group("e"), n):
                 return f"stands behind line {n}, where an address of the local is stored"
@@ -13480,7 +13591,30 @@ def _initialization_problem(m: FzMethod, x: str, main: list[int], freeze_lines: 
                     return f"stands behind line {n}, which binds an address of the local to a temporary that is none of its slots"
                 continue
             return f"stands behind line {n}, where an address of the local is kept"
+    # an array that no zero fill has written has every cell stored in front of its freeze or none (a freeze at the declaration, of an object without an initializer), and so have the object's other cells together
+    done = {(k[0], k[1], k[2][0], k[2][2]) if isinstance(k[2], tuple) else k for k in stored}
+    for part, cells in _initialized_parts(leaves).items():
+        covered = sum(1 for c in cells if c is not None and (c in done or c[:2] in whole))
+        if part not in filled and 0 < covered < len(cells):
+            return "stands behind stores that do not cover every cell of an array, or of the object's other cells, that no zero fill has written: a freeze is at the end of an initialization, or at the declaration of an object without one"
     return None
+
+
+def _initialized_parts(leaves: frozenset) -> dict[str, list]:
+    """What an initializer writes of an object, by the leaves of its allocation: per array (its block) its cells, and under "" every other cell of the object; a cell is the key of its store, (receiver, field, "") or
+    (block, field, index) or (block, (steps, field), element, leaf index), and None stands for the cells of a count that is no literal."""
+    parts: dict[str, list] = {}
+    for leaf in leaves:
+        if leaf[0] == "cell":
+            parts.setdefault("", []).append((leaf[1], leaf[2], ""))
+        elif leaf[0] == "range":
+            _kind, block, field, _lo, hi = leaf
+            parts.setdefault(block, []).extend([(block, field, i) for i in range(int(hi))] if hi.isdigit() else [None])
+        else:
+            _kind, block, steps, field, hi, inner = leaf
+            known = hi.isdigit() and (inner is None or inner.isdigit())
+            parts.setdefault(block, []).extend([(block, (steps, field), i, j) for i in range(int(hi)) for j in range(int(inner or "1"))] if known else [None])
+    return parts
 
 
 def _stored_cell(m: FzMethod, x: str, recv: str, field: str, at: int) -> tuple | None:
@@ -13732,7 +13866,7 @@ def _jumps_past(m: FzMethod, x: str, main: list[int], runs: list[list[int]]) -> 
                 continue
             if k in ends:
                 break
-            if not (t.startswith(("assert ", "exhale ", FZ_METHOD_PREFIX, FZ_SARR_PREFIX)) or FZ_TEMP_RE.match(t)):
+            if not (t.startswith(("assert ", "exhale ", FZ_METHOD_PREFIX, FZ_SARR_PREFIX, FZ_CARR_PREFIX)) or FZ_TEMP_RE.match(t)):
                 out.add(n)
                 break
         else:
@@ -36190,7 +36324,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     freezes = lint_freezes(src, decls, map_text, add, consts)  # record 0078 items 2 and 13: the freeze of a `const` local; an accepted row is read below without its amount, the freeze's own rows not at all
     # the pinned methods themselves, taken before the view blanks them: another declaration of the same name is no freeze and stays where the older rules read it
     freeze_decls = [d for d in decls if d.line in freezes.lines]
-    src = freezes.view(src)
+    src = consts.taken_view(freezes.view(src))
     decls = [d for d in decls if d not in freeze_decls]
     args = lint_entry_args(src, decls, add)  # record 0075 items 17 and 18 (Part M): the entry's arguments; its thirteen rows of `program_start` are read here and blanked for the rules that read that method's clauses
     global _ENTRY_AMOUNTS, _ENTRY_AMT_LINES

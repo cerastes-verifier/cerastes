@@ -1,0 +1,32 @@
+30	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct mix`
+30	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct mix`
+31	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct mix`
+31	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct mix`
+32	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct mix`
+32	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct mix`
+33	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct mix`
+33	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct mix`
+34	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct mix`
+34	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct mix`
+35	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct mix`
+35	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct mix`
+36	not.wellformed	internal	t.c	2	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct mix`
+36	postcondition.violated	internal	t.c	2	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct mix`
+41	not.wellformed	internal	t.c	3	5	internal check: well-formedness of the contract of `main`
+41	postcondition.violated	internal	t.c	3	5	internal check: Silicon's own check of the postcondition of `main`
+50	call.precondition	internal	t.c	5	16	internal check: Silicon's own check of the allocation of `u`
+51	assert.failed	internal	t.c	5	16	internal check: `u.id` of the `const` members of `u` is held whole where its initialization ends
+54	assert.failed	permission	t.c	6	19	writes `u.id`, but `u.id` is a `const` object
+57	assert.failed	out-of-bounds	t.c	7	14	writes `u.arr[0]`, whose index may be outside `u.arr`
+59	assert.failed	permission	t.c	7	14	writes `u.arr[0]` without owning it: a callee may have kept its object
+62	assert.failed	out-of-bounds	t.c	8	14	writes `u.arr[1]`, whose index may be outside `u.arr`
+64	assert.failed	permission	t.c	8	14	writes `u.arr[1]` without owning it: a callee may have kept its object
+68	assert.failed	lifetime	t.c	9	5	the address of `u.id` may still be in use when its lifetime ends
+70	assert.failed[insufficient.permission]	lifetime	t.c	9	5	the address of an element of `u.arr` may still be in use when its lifetime ends
+71	assert.failed[insufficient.permission]	lifetime	t.c	9	5	the address of an element of `u.arr` may still be in use when its lifetime ends
+72	assert.failed	lifetime	t.c	9	5	the address of `u` may still be in use when its lifetime ends
+78	assert.failed	lifetime	t.c	10	1	the address of `u.id` may still be in use when its lifetime ends
+80	assert.failed[insufficient.permission]	lifetime	t.c	10	1	the address of an element of `u.arr` may still be in use when its lifetime ends
+81	assert.failed[insufficient.permission]	lifetime	t.c	10	1	the address of an element of `u.arr` may still be in use when its lifetime ends
+82	assert.failed	lifetime	t.c	10	1	the address of `u` may still be in use when its lifetime ends
+87	assert.failed	missing-return	t.c	10	1	control may reach the end of `main` without returning a value

@@ -1,0 +1,39 @@
+33	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+33	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+34	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+34	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+35	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `g`
+35	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `g`
+36	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `g`
+36	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `g`
+37	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `g`
+37	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `g`
+38	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `g`
+38	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `g`
+39	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `g`
+39	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `g`
+40	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `g`
+40	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `g`
+41	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `g`
+41	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `g`
+42	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `g`
+42	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `g`
+43	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `g`
+43	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `g`
+44	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `g`
+44	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `g`
+45	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the trusted contract of program_start for `g`
+45	postcondition.violated	internal	t.c	4	3	internal check: Silicon's own check of the trusted contract of program_start for `g`
+50	not.wellformed	internal	t.c	9	3	internal check: well-formedness of the contract of `main`
+50	postcondition.violated	internal	t.c	9	3	internal check: Silicon's own check of the postcondition of `main`
+55	call.precondition	internal	t.c	9	3	internal check: Silicon's own check of the call of program_start
+57	assert.failed	out-of-bounds	t.c	15	3	writes `g[1]`, whose index may be outside `g`
+59	assert.failed	permission	t.c	15	3	writes `g[1].count` without owning it: the object it points to may have ended
+62	assert.failed	out-of-bounds	t.c	20	3	reads `g[1]`, whose index may be outside `g`
+63	assert.failed	permission	t.c	20	3	reads `g[1].id` without owning it: the object it points to may have ended
+64	assert.failed	uninitialized	t.c	20	3	`g[1].id` may be read here before it is given a value
+65	assert.failed	out-of-bounds	t.c	27	3	reads `g[1]`, whose index may be outside `g`
+66	assert.failed	permission	t.c	27	3	reads `g[1].count` without owning it: the object it points to may have ended
+67	assert.failed	uninitialized	t.c	27	3	`g[1].count` may be read here before it is given a value
+68	assert.failed	check	t.c	31	3	this `check` may not hold
+71	assert.failed	missing-return	t.c	36	3	control may reach the end of `main` without returning a value

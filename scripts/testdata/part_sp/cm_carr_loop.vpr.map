@@ -1,0 +1,90 @@
+32	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct item`
+33	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct item`
+33	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct item`
+34	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct item`
+34	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct item`
+35	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct item`
+35	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct item`
+36	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct item`
+36	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct item`
+37	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct item`
+37	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct item`
+38	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct item`
+38	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct item`
+39	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct item`
+39	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct item`
+40	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct item`
+40	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct item`
+41	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the trusted contract of the allocation of an array of `struct item`
+41	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct item`
+45	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of the method that ends the initialization of the `const` members of an array of `struct item`
+46	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of the method that ends the initialization of the `const` members of an array of `struct item`
+47	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of the method that ends the initialization of the `const` members of an array of `struct item`
+47	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the contract of the method that ends the initialization of the `const` members of an array of `struct item`
+48	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of the method that ends the initialization of the `const` members of an array of `struct item`
+48	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the contract of the method that ends the initialization of the `const` members of an array of `struct item`
+49	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of the method that ends the initialization of the `const` members of an array of `struct item`
+49	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the contract of the method that ends the initialization of the `const` members of an array of `struct item`
+50	not.wellformed	internal	t.c	5	3	internal check: well-formedness of the contract of the method that ends the initialization of the `const` members of an array of `struct item`
+50	postcondition.violated	internal	t.c	5	3	internal check: Silicon's own check of the contract of the method that ends the initialization of the `const` members of an array of `struct item`
+67	call.precondition	internal	t.c	5	3	internal check: Silicon's own check of the allocation of `v`
+68	assert.failed	out-of-bounds	t.c	12	3	writes `v[0]`, whose index may be outside `v`
+70	assert.failed	permission	t.c	12	3	writes `v[0].id` without owning it: the object it points to may have ended
+73	assert.failed	out-of-bounds	t.c	18	3	writes `v[0]`, whose index may be outside `v`
+75	assert.failed	permission	t.c	18	3	writes `v[0].count` without owning it: the object it points to may have ended
+78	assert.failed	out-of-bounds	t.c	24	3	writes `v[1]`, whose index may be outside `v`
+80	assert.failed	permission	t.c	24	3	writes `v[1].id` without owning it: the object it points to may have ended
+83	assert.failed	out-of-bounds	t.c	30	3	writes `v[1]`, whose index may be outside `v`
+85	assert.failed	permission	t.c	30	3	writes `v[1].count` without owning it: the object it points to may have ended
+88	assert.failed[insufficient.permission]	internal	t.c	5	3	internal check: the values of the elements of the `const` members of `v` are held whole where its initialization ends
+89	assert.failed[insufficient.permission]	internal	t.c	5	3	internal check: the flags of the elements of the `const` members of `v` are held whole where its initialization ends
+90	call.precondition	internal	t.c	5	3	internal check: Silicon's own check of where the initialization of the `const` members of `v` ends
+92	assert.failed[insufficient.permission]	permission	t.c	58	3	this loop begins without the permission to the member `id` of every element of `v`
+93	assert.failed[insufficient.permission]	permission	t.c	58	3	this loop begins without the permission to the member `id` of every element of `v`
+95	assert.failed[insufficient.permission]	permission	t.c	58	3	this loop begins without the permission to the member `count` of every element of `v`
+96	assert.failed[insufficient.permission]	permission	t.c	58	3	this loop begins without the permission to the member `count` of every element of `v`
+99	invariant.not.established	internal	t.c	58	3	internal check: automatic range invariant of `i`
+99	invariant.not.preserved	internal	t.c	58	3	internal check: automatic range invariant of `i`
+100	invariant.not.established	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.preserved	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.established	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.preserved	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.established	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.preserved	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.established	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.preserved	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.established	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.preserved	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.established	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.preserved	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.established	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.preserved	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.established	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.preserved	internal	t.c	58	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.established	invariant-entry	t.c	51	3	this loop invariant may not hold on entry
+110	invariant.not.preserved	invariant-preserved	t.c	51	3	this loop invariant may not be preserved by an iteration
+111	invariant.not.established	overflow	t.c	54	3	signed `int` subtraction may overflow
+111	invariant.not.preserved	overflow	t.c	54	3	signed `int` subtraction may overflow
+112	termination.failed	termination	t.c	55	3	the measure of this loop may not decrease, or may not be bounded below by zero
+114	assert.failed	out-of-bounds	t.c	39	3	writes an element of the array, whose index may be outside `v`
+116	assert.failed	permission	t.c	39	3	writes the object the pointer points to without owning it: the object it points to may have ended
+119	assert.failed	overflow	t.c	40	3	signed `int` addition may overflow
+121	assert.failed[insufficient.permission]	permission	t.c	57	3	an iteration of this loop ends without the permission to the member `id` of every element of `v` that it began with
+122	assert.failed[insufficient.permission]	permission	t.c	57	3	an iteration of this loop ends without the permission to the member `id` of every element of `v` that it began with
+123	assert.failed	permission	t.c	57	3	an iteration of this loop ends without the permission to the member `id` of every element of `v` that it began with
+124	assert.failed[insufficient.permission]	permission	t.c	57	3	an iteration of this loop ends without the permission to the member `count` of every element of `v` that it began with
+125	assert.failed[insufficient.permission]	permission	t.c	57	3	an iteration of this loop ends without the permission to the member `count` of every element of `v` that it began with
+127	assert.failed	out-of-bounds	t.c	63	3	reads `v[1]`, whose index may be outside `v`
+128	assert.failed	permission	t.c	63	3	reads `v[1].id` without owning it: the object it points to may have ended
+129	assert.failed	uninitialized	t.c	63	3	`v[1].id` may be read here before it is given a value
+130	assert.failed	check	t.c	66	3	this `check` may not hold
+131	assert.failed[insufficient.permission]	lifetime	t.c	68	3	the address of an element of `v` may still be in use when its lifetime ends
+132	assert.failed[insufficient.permission]	lifetime	t.c	68	3	the address of an element of `v` may still be in use when its lifetime ends
+133	assert.failed[insufficient.permission]	lifetime	t.c	68	3	the address of an element of `v` may still be in use when its lifetime ends
+134	assert.failed[insufficient.permission]	lifetime	t.c	68	3	the address of an element of `v` may still be in use when its lifetime ends
+135	assert.failed	internal	t.c	68	3	internal check: the elements of `v` are held at the const share where its lifetime ends
+136	assert.failed	lifetime	t.c	68	3	the address of `v` may still be in use when its lifetime ends

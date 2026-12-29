@@ -1,0 +1,69 @@
+31	not.wellformed	internal	/x/cm_carr_gloop.c	3	20	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+31	postcondition.violated	internal	/x/cm_carr_gloop.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+32	not.wellformed	internal	/x/cm_carr_gloop.c	3	20	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+32	postcondition.violated	internal	/x/cm_carr_gloop.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+33	not.wellformed	internal	/x/cm_carr_gloop.c	3	20	internal check: well-formedness of the trusted contract of program_start for `g`
+33	postcondition.violated	internal	/x/cm_carr_gloop.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for `g`
+34	not.wellformed	internal	/x/cm_carr_gloop.c	3	20	internal check: well-formedness of the trusted contract of program_start for `g`
+34	postcondition.violated	internal	/x/cm_carr_gloop.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for `g`
+35	not.wellformed	internal	/x/cm_carr_gloop.c	3	20	internal check: well-formedness of the trusted contract of program_start for `g`
+35	postcondition.violated	internal	/x/cm_carr_gloop.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for `g`
+36	not.wellformed	internal	/x/cm_carr_gloop.c	3	20	internal check: well-formedness of the trusted contract of program_start for `g`
+36	postcondition.violated	internal	/x/cm_carr_gloop.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for `g`
+37	not.wellformed	internal	/x/cm_carr_gloop.c	3	20	internal check: well-formedness of the trusted contract of program_start for `g`
+37	postcondition.violated	internal	/x/cm_carr_gloop.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for `g`
+38	not.wellformed	internal	/x/cm_carr_gloop.c	3	20	internal check: well-formedness of the trusted contract of program_start for `g`
+38	postcondition.violated	internal	/x/cm_carr_gloop.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for `g`
+39	not.wellformed	internal	/x/cm_carr_gloop.c	3	29	internal check: well-formedness of the trusted contract of program_start for `g`
+39	postcondition.violated	internal	/x/cm_carr_gloop.c	3	29	internal check: Silicon's own check of the trusted contract of program_start for `g`
+40	not.wellformed	internal	/x/cm_carr_gloop.c	3	32	internal check: well-formedness of the trusted contract of program_start for `g`
+40	postcondition.violated	internal	/x/cm_carr_gloop.c	3	32	internal check: Silicon's own check of the trusted contract of program_start for `g`
+41	not.wellformed	internal	/x/cm_carr_gloop.c	3	37	internal check: well-formedness of the trusted contract of program_start for `g`
+41	postcondition.violated	internal	/x/cm_carr_gloop.c	3	37	internal check: Silicon's own check of the trusted contract of program_start for `g`
+42	not.wellformed	internal	/x/cm_carr_gloop.c	3	40	internal check: well-formedness of the trusted contract of program_start for `g`
+42	postcondition.violated	internal	/x/cm_carr_gloop.c	3	40	internal check: Silicon's own check of the trusted contract of program_start for `g`
+43	not.wellformed	internal	/x/cm_carr_gloop.c	3	20	internal check: well-formedness of the trusted contract of program_start for `g`
+43	postcondition.violated	internal	/x/cm_carr_gloop.c	3	20	internal check: Silicon's own check of the trusted contract of program_start for `g`
+48	not.wellformed	internal	/x/cm_carr_gloop.c	4	5	internal check: well-formedness of the contract of `main`
+48	postcondition.violated	internal	/x/cm_carr_gloop.c	4	5	internal check: Silicon's own check of the postcondition of `main`
+55	call.precondition	internal	/x/cm_carr_gloop.c	4	5	internal check: Silicon's own check of the call of program_start
+58	assert.failed[insufficient.permission]	permission	/x/cm_carr_gloop.c	9	3	this loop begins without the permission to the member `id` of every element of `g`
+59	assert.failed[insufficient.permission]	permission	/x/cm_carr_gloop.c	9	3	this loop begins without the permission to the member `id` of every element of `g`
+61	assert.failed[insufficient.permission]	permission	/x/cm_carr_gloop.c	9	3	this loop begins without the permission to the member `count` of every element of `g`
+62	assert.failed[insufficient.permission]	permission	/x/cm_carr_gloop.c	9	3	this loop begins without the permission to the member `count` of every element of `g`
+65	invariant.not.established	internal	/x/cm_carr_gloop.c	9	3	internal check: automatic range invariant of `i`
+65	invariant.not.preserved	internal	/x/cm_carr_gloop.c	9	3	internal check: automatic range invariant of `i`
+66	invariant.not.established	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+66	invariant.not.preserved	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+67	invariant.not.established	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+67	invariant.not.preserved	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+68	invariant.not.established	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+68	invariant.not.preserved	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+69	invariant.not.established	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+69	invariant.not.preserved	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+70	invariant.not.established	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+70	invariant.not.preserved	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+71	invariant.not.established	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+71	invariant.not.preserved	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.established	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+72	invariant.not.preserved	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.established	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+73	invariant.not.preserved	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.established	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+74	invariant.not.preserved	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.established	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+75	invariant.not.preserved	internal	/x/cm_carr_gloop.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+76	invariant.not.established	invariant-entry	/x/cm_carr_gloop.c	7	3	this loop invariant may not hold on entry
+76	invariant.not.preserved	invariant-preserved	/x/cm_carr_gloop.c	7	3	this loop invariant may not be preserved by an iteration
+77	invariant.not.established	overflow	/x/cm_carr_gloop.c	8	24	signed `int` subtraction may overflow
+77	invariant.not.preserved	overflow	/x/cm_carr_gloop.c	8	24	signed `int` subtraction may overflow
+78	termination.failed	termination	/x/cm_carr_gloop.c	8	3	the measure of this loop may not decrease, or may not be bounded below by zero
+80	assert.failed	out-of-bounds	/x/cm_carr_gloop.c	10	16	writes `g[i]`, whose index may be outside `g`
+82	assert.failed	permission	/x/cm_carr_gloop.c	10	16	writes `g[i].count` without owning it: the object it points to may have ended
+85	assert.failed	overflow	/x/cm_carr_gloop.c	11	6	signed `int` addition may overflow
+87	assert.failed[insufficient.permission]	permission	/x/cm_carr_gloop.c	12	3	an iteration of this loop ends without the permission to the member `id` of every element of `g` that it began with
+88	assert.failed[insufficient.permission]	permission	/x/cm_carr_gloop.c	12	3	an iteration of this loop ends without the permission to the member `id` of every element of `g` that it began with
+89	assert.failed	permission	/x/cm_carr_gloop.c	12	3	an iteration of this loop ends without the permission to the member `id` of every element of `g` that it began with
+90	assert.failed[insufficient.permission]	permission	/x/cm_carr_gloop.c	12	3	an iteration of this loop ends without the permission to the member `count` of every element of `g` that it began with
+91	assert.failed[insufficient.permission]	permission	/x/cm_carr_gloop.c	12	3	an iteration of this loop ends without the permission to the member `count` of every element of `g` that it began with
+95	assert.failed	missing-return	/x/cm_carr_gloop.c	14	1	control may reach the end of `main` without returning a value
