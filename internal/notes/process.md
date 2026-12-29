@@ -3,6 +3,23 @@
 Moved verbatim from `internal/handoff.md` (`git show 2bd31a32:internal/handoff.md`) by the re-plan of 2026-12-04.
 The bracketed origin of each note is kept. Read the block your session needs; nothing here is read at session start.
 
+## Where a session's time and usage go (measured 2026-12-28, from the transcripts since 2026-12-23)
+
+The reason for the rules of 2026-12-28 in `plan.md` ("Running a session") and `.claude/agents/`. Prices were fitted to
+the cost lines of 35 transcripts, so the shares are approximate; the token counts are exact, over ten sessions of 12-27 and 12-28.
+- **Time.** A session was open 8.4 hours at the median and worked 6.7. A part's code took about an hour (M4.5e3's Commits 5
+  and 7, S15's Part M), and 1 h 51 min to 3 h 21 min more to its commit. The longest sessions waited for others: the C++ library
+  row's session 1 for 14.3 hours (half B's commits), S15's session 1 for 5.5 hours (the joint check).
+- **Usage.** By model: Sonnet 45 %, Opus 36 %, Fable 19 %. By kind: reading the context again 46 %, writing it to the cache
+  33 %, output 21 %. Over half of what the agents read again was read by calls with more than 300,000 tokens of context. An
+  orchestrator whose context passed 900,000 tokens read 160 to 272 million in its session; the one of M4.5e3's session 5
+  (one part) read 88 million.
+- **Expired caches.** An agent's cache lives five minutes, the main session's an hour. 302 times a context was written again whole after a
+  pause or a resume, 94 of the 191 million tokens written. By the fitted prices, one such write for a Sonnet agent costs
+  as much as 25 looks at the same context; so waiting in slices of four minutes is cheaper up to about an hour and a half.
+- **The lint.** `lint_viper.py` had 12,887 lines on 2026-12-05 and 35,680 on 12-28, its test file 20,932 and 49,437. The last
+  six code commits of S15 and M4.5e3 added 5,022 lines to `src/` (without the self-test's cases) and 6,112 to the lint and its tests.
+
 ## From handoff §4, rules for every session (superseded by handoff §4 of 2026-12-04) (old lines 965–1024)
 
 ## 4. Session plans

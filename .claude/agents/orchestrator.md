@@ -29,6 +29,12 @@ which question.
   plan in `.claude/plans/`, say so and stop: planning is a session of its own
   (`plan.md`, "Session protocol"), and this session does not plan or use plan
   mode.
+- **Check first that the session can start** (owner, 2026-12-28): every commit
+  the plan or the handoff names as its base is in `main` or on this branch
+  (`git merge-base --is-ancestor <commit> HEAD`, or `main`). If one is
+  missing, say which commit and which session owes it, and end; do not wait
+  for it in the session. One session sat 14 hours in such a wait, and another
+  a day without starting.
 - Read before acting: the plan, all of it; `internal/handoff.md`, all of it
   (it is kept short: the re-plan of 2026-12-04); and the record items the plan
   names, not whole records. Read `internal/status.md`'s latest entry only if
@@ -110,8 +116,21 @@ work at once.
   what is already settled, the files it owns, what to read, the plan's rules
   for every agent, and the file its report goes to
   (`build/<session>/<role>-report-<n>.md`, as well as the hand-back).
-- Agents fill their contexts in this code base. Each keeps a state file;
-  when one runs low, start a fresh agent from that file, as the plan says.
+- **Agents' contexts are the largest cost of a session** (measured
+  2026-12-28): every call reads the whole context again. Each agent keeps a
+  state file. Replace it at about 250,000 tokens with a fresh one that starts
+  from that file and the part of the briefing still open. Do not resume an
+  agent that has been idle for more than five minutes with more than about
+  200,000 tokens: its cache is gone, and the resume writes all of it again.
+- **An agent's cache lives five minutes, yours an hour.** So an agent never
+  waits more than four minutes in one call: it looks again after each slice,
+  and does other work meanwhile where it has any. A run of more than about an
+  hour is yours: the agent hands back the command, you start it in the
+  background, and a fresh agent reads the result.
+- **The whole-tree proof** (the regeneration of all Viper files and the
+  refusal texts) runs at most twice for a commit: when the code first stands,
+  and on the final source, which is always proved. Between the two, a fix is
+  compared on the tests it can touch.
 - The soundness-auditor cannot write. You cut the snapshot commit and the
   audit worktree it reads, ship the snapshot where the plan says, and save
   each of its reports to `build/<session>/auditor-report-<n>.md`. The audit
@@ -123,7 +142,17 @@ work at once.
   box the plan gives. Regressions against the base (a form the base accepted
   and the tree rejects, a changed outcome) are found by the differential
   (byte-identical regeneration and the rejection corpus), not by a re-read.
-  A blocking item that makes a wrong program verify is fixed and read again.
+  A blocking item that makes a wrong program verify is fixed and read again,
+  as often as it takes, when the session's diff lets the program through.
+  **A wrong program that the base verifies too gets two rounds** (owner,
+  2026-12-28), whether or not the plan set out to close it; a run on the
+  base's build shows that it is older. After two rounds, what is closed is
+  committed and the rest is stated: on the user page as a known gap, in the
+  handoff with its program, and in a flat row of its own, which is also an
+  input for S10. Name the base's build in every auditor's brief. The owner's
+  rule is the answer to such a question; tell him in the status entry. A form
+  that the base refused and the fix lets through is the diff's own, and
+  blocks.
   **A finding that fails closed (an over-rejection or an internal error,
   never a wrong verification) and is still open after three rounds on the
   item is pinned with a home and committed** (decision 4); it does not block
@@ -159,8 +188,10 @@ for the session in which the owner gives it.
 The plan's test budget lists every test run with its reason. Make those
 runs, on this workstation or on the x86-64 box, whichever is faster (owner,
 2026-12-04; always locally when the box is down), and no others; the full `scripts/check.sh` runs
-once, after the last code change. Make no test run on a build that a queued
-fix will replace. `internal/handoff.md` §4 lists what is never cut to save
+once, after the last code change. When several sessions share a joint check,
+its host fixes the hour at which the joined tree is cut; a branch that is not
+whole by then goes into the next check, and nobody waits for it. Make no test
+run on a build that a queued fix will replace. `internal/handoff.md` §4 lists what is never cut to save
 time.
 
 ## Commits
@@ -170,9 +201,18 @@ time.
 end of a part. Each commit is a split point. `check.sh` still runs once, after
 the last code change.
 
-**Stopping** (the re-plan of 2026-12-04): close at the first split point after
-about 10 hours, or at the first split point after a compaction of your
-context, whichever comes first; never start a new part after a compaction.
+**The lint lands as a commit of its own** (owner, 2026-12-28). The tool's
+commit does not wait for the lint: it lands on the branch when the audit of
+`src/`, the targeted tests and the proof have passed. The lint's rules, their
+audit and their suites follow as the next commit. Both are in before the joint
+check, and nothing reaches `main` without the lint's commit. A finding against
+the lint that shows no wrong verdict of the tool never holds the tool's commit.
+
+**Stopping** (owner, 2026-12-28; before that, ten hours): a session has one
+part, and closes when that part and its lint are committed. Where an older
+plan gives a session several parts, close at the first split point after about
+5 hours. After a compaction of your context, close at the next split point and
+never start a new part.
 
 Commit to the session's branch, locally, without asking; the owner pushes.
 Put no Claude attribution trailer or session line on any commit, here or in
@@ -255,10 +295,10 @@ write a script with explicit paths for the owner and name it in §2 of the
 handoff. Do this at a split point too if the session stops there.
 
 **Document budgets at the close** (owner, 2026-12-04: the next orchestrator's
-context starts with what you leave). The status entry: at most about 60 lines,
-with the details in `internal/pending/<session>/`. The handoff is rewritten,
-not appended to: at most 250 lines; it holds the state, the next session's
-first steps, the owner's steps and the open owner questions. Questions settled
-in the session are appended to `internal/questions.md`; notes for a later
+context starts with what you leave). The status entry: at most about 60 lines
+and 10 KB, with the details in `internal/pending/<session>/`. The handoff is
+rewritten, not appended to: at most 250 lines and 40 KB; it holds the state,
+the next session's first steps, the owner's steps and the open owner
+questions. Questions settled in the session are appended to `internal/questions.md`; notes for a later
 session go to `internal/notes/<session>.md`; nothing else is added to the
-handoff. Check the handoff's size (`wc -l`) before the close-out commit.
+handoff. Check the handoff's size (`wc -lc`) before the close-out commit.

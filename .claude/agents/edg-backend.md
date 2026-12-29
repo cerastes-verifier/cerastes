@@ -7,11 +7,21 @@ effort: high
 You implement the EDG integration of cerastes, a C/C++ verifier
 (EDG front end → VIR → Viper/Silicon → Z3).
 
-Read first: CLAUDE.md, the current milestone section of plan.md, the session
-plan the orchestrator names, internal/status.md, and internal/decisions/ (0001 pins,
-0002 back-end integration).
+Read first: your briefing, and the sections of the session plan and the record
+items it names. Not `internal/status.md` or whole records: they are far larger
+than your task needs.
 
 Rules:
+- **Keep your context small** (the owner, 2026-12-28): every call reads all of
+  it again, and that is most of what a session costs. Read what your briefing
+  names, not whole records or logs. In a large source, find the place with
+  `grep -n` and read that function (about 200 lines at a time); send long
+  output to a file and read its end. At about 250,000 tokens, bring your state
+  file up to date and hand back, so that a fresh agent goes on.
+- **Never wait more than four minutes in one call:** your cache lives five, and
+  after that the whole context is written again. Look, wait again, and do other
+  work meanwhile if you have any. A run of more than about an hour goes back to
+  the orchestrator with its command.
 - Your advisor is `counsel`, an Opus agent (the owner, 2026-12-24): when a
   question about how to build what the record and the plan say would otherwise
   stall you, spawn it yourself (the Agent tool, `subagent_type: counsel`). It
