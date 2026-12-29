@@ -239,3 +239,22 @@ contract (records 0076 items 25 to 30; `61148e34f8`, `3c79f25573`), a link read 
 **The sentence on the last change in the head, as it stood:**
 
 The last change is the opening of the lane MF (2026-12-27, documents only), after the close of S15's session 2 and of M5b's pin move (2026-12-26), after the planning of MA and its rows A1 and A2; 
+
+## Moved from `plan.md` by the planning of M4.8 (2026-12-29), word for word
+
+Seven done rows of M4's table "The order of what is left", and row 9 and M4.8's scope sentence as they stood before M4.8 was planned again as four rows.
+
+| # | Session | Needs | Estimate (likely) |
+|---|---|---|---|
+| 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-22): 11 sessions against the 1 (2) of its row; record 0075 (as it stood: `internal/notes/done.md`, "Moved by the planning of MA") |
+| 2 | **M4.7 Function pointers** | done sessions only | **done** (2026-12-24): 8 sessions: 5 of the planned 9 (likely 11) and the 3 that the owner added; record 0076 (as it stood: `done.md`); left: `internal/notes/m8.md` and `m4.8.md`, "From M4.7 session 6" to "8" |
+| 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only | **done** (2026-12-22): 1 session; record 0065 item 19 (`.claude/plans/s11-loop-places.md`) |
+| 5 | **S12 A `return` inside a loop** | done sessions only | **done** (2026-12-23): 1 session of the planned 1 |
+| 6 | **S13 Deeper automatic folds** | done sessions only | **done** (2026-12-24): 1 session of the planned 1; one Fable read of its diff is owed before row 9 (`m4.8.md`) |
+| 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only | **done** (2026-12-25): 2 sessions of the planned 2 (likely 3); record 0077, question 1421 (`.claude/plans/s14-kept-walks.md`; as it stood: `done.md`) |
+| 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only | **done** (2026-12-23): 2 sessions (`.claude/plans/s16-leak-receiver-lend.md`); left: `internal/notes/m8.md` and `m4.8.md`, "From S16" |
+| 9 | **M4.8 C parity close-out** | rows 1, 2, 4 to 8, 10 and 11, M4.5e1f (done) | 1 (2) |
+
+| Session | Scope |
+|---|---|
+| **M4.8 C parity close-out** | the VeriFast C differential set, the M4 mutation run (record 0067's check over the whole corpus), the Memory and ownership page complete, M4's acceptance, the deferred list for M8; the internal errors and false alarms of `internal/notes/m4.8.md`, to which its planning applies the consumer rule (the owner, question 499: "we are deferring too much to M4.8"); question 529 against CH2O's semantics of `<` |

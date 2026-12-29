@@ -175,3 +175,22 @@ The nightly run 52121151387 (2026-12-27, `1d95a36f9e`, before S18, S15's session
 
 The push of 2026-12-28 (run 52225027239, `5ce420dd50`): macOS does not build. `src/backend/encode.cpp:28464`, `std::to_string(t->variant.array.variant.number_of_elements)`: "call to 'to_string' is
 ambiguous" (`a_targ_size_t` is no exact match of an overload of Apple's libc++; the other places cast to `unsigned long long`). From `c64f820526`; M5b's session b2 has the fix.
+
+## Copied from `m4.8.md` by the planning of M4.8 (2026-12-29): what CI's harness still owes (the CI side session, 2026-12-25)
+
+Word for word from `internal/notes/m4.8.md` l. 632 to 639; no row of M4.8 takes them (`m4.8-triage.md`, section 12).
+
+- **The workflow guard accepts `${{ ... }}` in a comment line of a `run:` block** (`ci_workflow_problems` in `scripts/test_run_tests.py`; older than the session; Audit H1's B8, `internal/pending/ci/s1/auditor-report-1.md`): a shell comment is not run, so nothing is wrong today, but the guard's rule is "no expression inside a script" and a later edit that turns the comment into code would pass it. `scripts/test_ci_rerun.py` pins `rerun.yml`'s block character for character and has no such gap.
+- **`ci.yml`'s comment on the schedule says 06:00 UTC, its cron line is `0 7 * * *`** (07:00 UTC, as `CLAUDE.md` says). The file is pinned by the guard's pattern tree, so the comment changes with its next edit.
+- **The macOS pull-request tier keeps 4 parts** (question 1712: only Linux went to 6). The one job that reached six hours was a Linux part (the push `3452b1b6`, 6.1 h); the macOS parts' times on such a push were not read. Raise it when a macOS part of the pull-request tier comes near six hours.
+- **The time scale is 4 by estimate** (question 1700): the seven tests that reached 300 s on hosted runners take 31 to 236 s alone on a loaded workstation (`internal/pending/ci/s1/slow-tests-alone.txt`). Every CI run now lists its ten slowest verify runs; lower the scale, or move a test to `tests/long/` (record 0057), from those numbers.
+- **The keep-going mode's first real use** was the combined full check of 2026-12-26 on clang4 (`internal/pending/ci/s1/full-check.txt`): 12 runs lost in the tests stage, every later stage ran in the same run, the lost files ran alone, the verdict line and exit status 1 were as record 0016 item 20 says. CI does not set the mode. Three things seen there, none of which can turn a red check green:
+  - **The verdict line counts only the lost runs.** The lone stage runs both modes of each lost file; one run that had passed in the tests stage reached its limit alone (`own_walk_child_payload_unset.c` in C++20), so the lone stage printed "12 failed" and the verdict line "1 passed alone and 11 did not". The line is right about the 12 lost runs and says nothing of the thirteenth; "the run alone ended with status 1" is its only trace. A count of the lone stage's own failures in the line would say it.
+  - **The lone stage prints nothing until it ends** (2 h 28 min here): `check.sh` starts the harness without `-u` and its output is buffered. Whoever waits needs a sampler of the running `cerastes verify` to see progress.
+  - **On clang4 a lone run is no faster than one among 24** for the seven long tests concerned (their limits were too short for that machine, S15's commits `c6b9265ebf` and `fc7a1889f7` raised them), so "passed alone" separates load from a short limit only where the limit fits the machine.
+
+## Moved from the handoff's owner step 2 by the planning of M4.8 (2026-12-29), word for word: how to read the full check of the two references on GitHub
+
+The step: `gh workflow run CI --ref main -f profiles="macos-27 ubuntu-26.04"` (the owner's 1705; 26 jobs, about ten hours).
+
+**How to read it:** every job green inside 6 hours; each tests job's log names `time scale 4` at its start and lists its ten slowest verify runs before its summary line (a test near 1,200 s needs a larger scale, or `tests/long/` by record 0057); `pp_value_wraps_ok.c` and `register_asm_label_macos.c` pass on macOS (a failure of the second is a pre-registered `expect:` line to correct by question 160; of the first, a question on rule (f)); the macOS parts that have not run since 12-21 can show failures nobody has seen. The push itself runs the pull-request tier (13 jobs).

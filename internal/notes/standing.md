@@ -173,3 +173,13 @@ The bracketed origin of each note is kept. Read the block your session needs; no
   recursive fields (M4.5f4's Flip F2 amends it), its item 7 says a three-level chain carries one level of closure in
   a loop (as built, record 0056 item 7: any depth), and its "covered atoms" are added in the VIR and lowered to
   `true`, not dropped. [the planning of M4.5f4; `internal/pending/m4.5f4/planning/owning.md`, section 11]
+
+## Copied from `m4.8.md` by the planning of M4.8 (2026-12-29): tools and tests, to act on when the code is next touched
+
+Word for word from `internal/notes/m4.8.md` (l. 537, 541, 654, 709, 710); none is in a row of M4.8's plan (`m4.8-triage.md`, section 12).
+
+- **`test_run_tests.NothingLeftBehindTests` can fail under load** ("the child of the tool outlived the run"): once, on clang4, in M4.7 session 7's first full check (2026-12-24, 18:38Z; 5,614 tests ran, this one failed); the case passed six times of six and its class once when repeated in the same container, and neither it nor the runner had changed since session 6. A race in how the test waits, not a finding; its wait should be bounded by an event, not by a time.
+- **`scripts/rejections.py` and `rejtexts.py` run `cerastes verify` themselves:** a pin that flips reaches Silicon in them, so run them inside `memrun`.
+- **Two lines of `loop_keeps_first`** (the re-read of Audit P, N1, N2): the product `nkeeping * nloops * chunks` as `long long` (a wrap could only admit a slow place), and a comment that describes code that is not there.
+- **A test cannot hold a program on which the front end warns** and that verifies or fails in Silicon (question 1562): C's `struct item a[2];` without an initializer. The pair waits in `internal/pending/s15/s6/noinit/` with its `frontend-warning` lines for a session that edits `scripts/run_tests.py`.
+- **`scripts/run_tests.py` takes the tool from `build/env.sh`, not from the shell's `CERASTES_VERIFY`:** a run "on a frozen build" through exported variables tests the live one.

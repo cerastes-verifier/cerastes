@@ -128,21 +128,17 @@ they stood before 2026-12-04 are there too.
 
 **The order of what is left** (the re-plan of 2026-12-04; before it, the re-plan of 2026-12-01,
 `.claude/plans/m4-replan-order-and-homes.md`). Estimates are execution sessions, the likely figure in brackets; each
-row also needs a planning session first. M4.5f2, M4.5f4, M4.5f5 and M4.5f3 are done (the Done table; their
+row also needs a planning session first. Rows 1, 2, 4 to 7 and 10 (M4.6, M4.7, S11 to S14, S16) and M4.5f2, M4.5f4, M4.5f5 and M4.5f3 are done (the Done table; their
 rows and scope sentences as they stood: `internal/notes/done.md`).
 
 | # | Session | Needs | Estimate (likely) |
 |---|---|---|---|
-| 1 | **M4.6 Chars and strings** | done sessions only | **done** (2026-12-22): 11 sessions against the 1 (2) of its row; record 0075 (as it stood: `internal/notes/done.md`, "Moved by the planning of MA") |
-| 2 | **M4.7 Function pointers** | done sessions only | **done** (2026-12-24): 8 sessions: 5 of the planned 9 (likely 11) and the 3 that the owner added; record 0076 (as it stood: `done.md`); left: `internal/notes/m8.md` and `m4.8.md`, "From M4.7 session 6" to "8" |
 | 3 | **S10 Security evaluation** | row 9: **the last row of M4** (deferred, the owner, 2026-12-24) | 1, and one for its fixes |
-| 4 | **S11 The loop place of a pointer into a heap structure's member** | done sessions only | **done** (2026-12-22): 1 session; record 0065 item 19 (`.claude/plans/s11-loop-places.md`) |
-| 5 | **S12 A `return` inside a loop** | done sessions only | **done** (2026-12-23): 1 session of the planned 1 |
-| 6 | **S13 Deeper automatic folds** | done sessions only | **done** (2026-12-24): 1 session of the planned 1; one Fable read of its diff is owed before row 9 (`m4.8.md`) |
-| 7 | **S14 Walks that keep their structure (magic wands)** | done sessions only | **done** (2026-12-25): 2 sessions of the planned 2 (likely 3); record 0077, question 1421 (`.claude/plans/s14-kept-walks.md`; as it stood: `done.md`) |
 | 8 | **S15 `const` objects** | M4.6 (before row 9) | **sessions 1 to 5 of 5 (likely 6) are built** (2026-12-25 to 12-28; `.claude/plans/s15-const-objects.md`, record 0078; what they built: `done.md`). **Session 6 built Part E** (2026-12-29, `.claude/plans/s15-session-6-const-member-arrays.md`; questions 1546 (a), 1551, 1552, 1560): arrays of structures with `const` members; on the branch `s15`, its full check owed. **Session 7** (same plan): Part W, `cerastes_owns(*c)` over such a structure in a loop, written but not proved or audited; then the row closes. 6 used |
-| 9 | **M4.8 C parity close-out** | rows 1, 2, 4 to 8, 10 and 11, M4.5e1f (done) | 1 (2) |
-| 10 | **S16 Three older holes** (questions 727, 763 and 671) | done sessions only | **done** (2026-12-23): 2 sessions (`.claude/plans/s16-leak-receiver-lend.md`); left: `internal/notes/m8.md` and `m4.8.md`, "From S16" |
+| 9 | **M4.8 C parity close-out** | session 1: done sessions only; its last session: rows 14 to 16, S15 and the C++ library row's session 3 | **planned again 2026-12-29 as four flat rows that run beside each other** (rows 9 and 14 to 16; `.claude/plans/m4-8-c-parity-close-out.md`; the owner's 2200 to 2203; `internal/notes/m4.8-triage.md`, section 12): 3 (4), its section §6, record 0088; the last session joins the four branches and hosts the one full check |
+| 14 | **S19 Repairs at calls** | done sessions only | 3 (4); the same plan, §3; branch `s19`; record 0086 |
+| 15 | **S20 Loop values** | done sessions only | 2 (3); §4; branch `s20`; record 0085 |
+| 16 | **S21 Loop owners** | done sessions only | 2 (3); §5; branch `s21`; record 0087 |
 
 **Rows 11 to 13 and M5b "keep what was written" are done:** M5b's pin move (2026-12-26; EDG `9a224d16f2` then), S17 Contracts
 that also run (2026-12-24; record 0008, "Amended by S17"), S18 (2026-12-27/28; records 0076 items 25 to 30, 0073 item 19),
@@ -164,7 +160,10 @@ item 17); the row freeze stays parked (`internal/notes/s9.md`).
 |---|---|
 | **S15 `const` objects** | question 78's model, everything the row names (the owner, 1501, 1504): every `const` object held below `write` (locals, static storage, members, arrays of every element kind); then record 0040 item 2's rules go (`(int *)cp`, contracts and `owns`/`owning` across `const`); a string atom on a result (`strchr`); not: compound literals, a string table (its plan; `internal/notes/s15.md`) |
 | **S10 Security evaluation** | a Claude Mythos 5.2 agent evaluates the whole application, the analysis of pointers and memory management first; after M4.8; its findings are fixed in a session of their own, which closes M4. Candidate outside reference: Krebbers' C semantics (CH2O), whose example programs could be ported as tests (`internal/notes/references.md`) |
-| **M4.8 C parity close-out** | the VeriFast C differential set, the M4 mutation run (record 0067's check over the whole corpus), the Memory and ownership page complete, M4's acceptance, the deferred list for M8; the internal errors and false alarms of `internal/notes/m4.8.md`, to which its planning applies the consumer rule (the owner, question 499: "we are deferring too much to M4.8"); question 529 against CH2O's semantics of `<` |
+| **M4.8 C parity close-out** | session 1: the order of two pointers into members of one object (question 529, the owner's 2201), the driver's note for an internal check that fails beside the user's own error (1709), the VeriFast C differential set (`internal/differential.md`), the measurement of Silicon's flags (1707), the M4 mutation run (record 0067's check over the whole corpus); the last session: the join of rows 9 and 14 to 16, the messages that name M4.8, the Memory and ownership page complete, the deferred list for M8, M4's acceptance |
+| **S19 Repairs at calls** | the amounts a call lends, named, bound and capped (ten calls over one list, a structure lent whole (1528), three internal errors on right calls); internal errors of calls with quantified contracts, and `cerastes_forall` under `\|\|`, in a `?:` arm, left of `\|\|` and in a `do … while (0)` invariant (2200); a diagnostic for a by-value structure too large; the table of costs |
+| **S20 Loop values** | question 318's false alarm, whole (1706 (d)): a loop's store reaches only the object and the member it can write, a call only the local it is given, and for an array of structures stored at a growing index the elements below it keep their values (2202); the crash of a function that holds only an array member of a structure |
+| **S21 Loop owners** | the false alarms of questions 212, 216 and 215 (1706 (d)): a block site whose pointer the loop may write, a structure copy that holds an `int`, a written site on an address-taken owner; three internal errors of loops (a literal's pointer beside a heap call, a loop after a callee kept a share of a `const` array, a `must_init` filler) |
 
 **Reference: VerCors** (owner, 2026-10-20). VerCors (University of Twente) verifies C through Viper, and its pointer
 encoding is the reference for M4.5. Ideas only: VerCors is MPL-2.0 and its pointer prelude rests on axioms; cerastes
