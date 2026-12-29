@@ -96,7 +96,7 @@ Every test file starts with expectation lines that `scripts/run_tests.py` checks
 5. **`third_party/edg` pins the organization's EDG fork** (`cerastes-verifier/edg-compiler`, branch `cerastes`: upstream `main` plus the cerastes series; decision 0009, owner 2026-10-14, superseding "upstream only"; moved from the owner's fork `mborland/compiler` into the organization by decision 0066, owner 2026-12-04, so that cerastes is self-contained there). EDG changes are developed as small commits, each with a test, kept upstreamable, and offered upstream by the owner. Keep the CIR work on its own branch.
 6. **Every non-obvious semantic choice gets a decision record** (integer conversions, parameter meaning in postconditions, memory model, …).
 7. **User-facing errors point at C++ source,** never at `.vpr` lines.
-8. **`scripts/check.sh` must be green at the end of every session.**
+8. **`scripts/check.sh` must be green before code reaches `main`.** It runs once for a batch of sessions, on their joined tree ("Running a session"; owner, 2026-12-29).
 9. **User-visible behavior is documented in `doc/` in the milestone that adds it** (annotations, CLI options, diagnostics, supported and rejected constructs), and every code example in `doc/` is a test with `expect:` lines that `check.sh` runs.
 
 ---
@@ -180,7 +180,7 @@ the owner named (question 462's sorts). Each plan lists every form it builds wit
 rejected and pinned at its planning (fail closed, invariant 3), with M8 as its home.
 
 **Sessions.** Each is planned by the "Session protocol" below: commits per item, split points, one audit round per
-item of new semantics, `check.sh` once at the end, a test budget, questions to the advisor first and to the owner
+item of new semantics, `check.sh` once for a batch of sessions, a test budget, questions to the advisor first and to the owner
 the moment they block. Notes for each later session are in `internal/notes/<session>.md`; the rows' scope lists as
 they stood before 2026-12-04 are there too.
 
@@ -502,9 +502,11 @@ orchestrator reads all of it, so it holds the session's own facts (worktree, bra
 starting step, the forms it builds with their consumers, the ensemble with each agent's task in a few lines, split
 points, the test budget, the audit rounds with their time boxes, the questions settled up front) and cites every
 other document by section instead of restating it. About 40 KB at most; the orchestrator writes each briefing when
-it spawns the agent. **One part per session** (owner, 2026-12-28): a session gets one item of new semantics with its
-tests, pages and lint, sized to about four hours, and the plan names the commits it builds on, which must be in `main`
-(or on the plan's own branch) before it is opened.
+it spawns the agent. **Parts, sized by context and not by hours** (owner, 2026-12-29): the plan cuts the work into parts, each one
+item of new semantics with its tests, pages, lint and commits, ordered so that a session can end after any of them; how
+many a session takes is decided by its orchestrator's context ("Stop by context" below). The plan sets no limit in hours. It
+names the commits it builds on, which must be in `main`, on the plan's own branch or in the joined tree whose full check
+runs, before the session is opened.
 
 **Every planning session ends by cleaning up** (owner, 2026-12-04: "make sure that the plan and handoff are always
 being cleaned up at the end of planning sessions for the orchestrator so that we don't pollute its context from the
@@ -533,9 +535,14 @@ Opus, and so is `counsel`, the advisor of the orchestrator's checkpoints and of 
 - **Commit each item** when its audit round and its targeted checks are done; each commit is a split point.
 - **The lint is a commit of its own** (2026-12-28): the tool's commit lands on the branch when its own audit, tests and
   proof pass; the lint's follows, and is in before the joint check and before `main`.
-- **Stop** when the session's part is committed; a plan with more parts in a session (approved before 2026-12-28) stops
-  at the first split point after about 5 hours. After a compaction of the orchestrator's context: the next split point,
-  and never a new part.
+- **Stop by context, never by the clock** (owner, 2026-12-29): the session goes on to the plan's next part as long as the
+  orchestrator's context has not been compacted. After a compaction: close at the next split point, and never a new part.
+  A limit in hours in an older plan no longer holds.
+- **One full check for a batch of sessions** (owner, 2026-12-29): a session closes without it, once its targeted tests,
+  its whole-tree proof and the lint's suites are green, and records it as owed in the handoff's §1 (branch, last code
+  commit). It runs on one tree that joins all that is owed, overnight if possible, hosted by the last session to
+  close that day or by one that the owner starts for it. `main` takes code only when it is green; the next session may
+  start on that tree while it runs. If it is red, find the branch that fails the test first; its row repairs it.
 - **Audits:** one full round per item of new semantics; a fix gets a re-read scoped to its diff, time-boxed;
   regressions against the base are found by the differential (byte-identical regeneration, the rejection corpus).
   A wrong program that verifies blocks when the diff lets it through. **One that the base verifies too gets two rounds**
@@ -550,8 +557,8 @@ Opus, and so is `counsel`, the advisor of the orchestrator's checkpoints and of 
   minutes in one call (its cache lives five), and puts independent steps in one call.
 - **Mutation tables** run at a part's end in a background lane, not on the lowering lane; each lane has its own build
   directory.
-- **Tests** run on this workstation or the box, whichever is faster (owner, 2026-12-04); `check.sh` once, after the
-  last code change; a plan lists every run (owner, 2026-11-25).
+- **Tests** run on this workstation or the box, whichever is faster (owner, 2026-12-04); `check.sh` once for
+  a batch (above); a plan lists every run (owner, 2026-11-25).
 - During the session: must-fail twins and mutants are the test-mutator's; the soundness-auditor reads every diff to
   `src/` before its commit.
 - **Cleanup at the close, on every machine** (owner, 2026-12-04): every process and container the session started is

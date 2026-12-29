@@ -102,8 +102,8 @@ brief says was done:
   handoff §4 protects; the split point is a committed state the next session
   can start from cold.
 - *Before the close:* each item of the plan's acceptance is met, with its
-  evidence; `scripts/check.sh` ran once, after the last code change, and was
-  green; the status entry (about 60 lines at most) and the handoff (250 lines
+  evidence; the full check is green at the last code commit, or is recorded as
+  owed to the batch's (plan.md, "Running a session"); the status entry (about 60 lines at most) and the handoff (250 lines
   at most) match the state log; the deviations, the cuts and the questions
   settled without the owner are listed; the cleanup is reported for each
   machine.

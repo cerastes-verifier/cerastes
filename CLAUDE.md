@@ -11,8 +11,9 @@ User docs: doc/ (Antora) → https://cerastes.dev/cerastes/doc/ (decision 0004):
 
 ## Commands
 - Bootstrap: scripts/bootstrap.sh   (idempotent; macOS on Apple silicon)
-- Everything: scripts/check.sh   (must be green before ending a session; the full check,
-  CERASTES_CHECK_BASE unset)
+- Everything: scripts/check.sh   (the full check, CERASTES_CHECK_BASE unset; must be green before code
+  reaches main; it runs once for a batch of sessions, and a session closes with it recorded as owed: plan.md,
+  "Running a session")
 - CI: .github/workflows/ci.yml runs scripts/ci.sh (toolchain asserts, bootstrap) then check.sh on
   GitHub's xcode-27 with the owner's Command Line Tools (decision 0016); CERASTES_JOBS sets the default -j;
   pull requests and pushes run the PR tier (CERASTES_CHECK_BASE, 0016 item 14), the full check runs

@@ -30,7 +30,8 @@ which question.
   (`plan.md`, "Session protocol"), and this session does not plan or use plan
   mode.
 - **Check first that the session can start** (owner, 2026-12-28): every commit
-  the plan or the handoff names as its base is in `main` or on this branch
+  the plan or the handoff names as its base is in `main`, on this branch or in
+  the joined tree whose full check runs (then start from that tree)
   (`git merge-base --is-ancestor <commit> HEAD`, or `main`). If one is
   missing, say which commit and which session owes it, and end; do not wait
   for it in the session. One session sat 14 hours in such a wait, and another
@@ -196,10 +197,22 @@ for the session in which the owner gives it.
 
 The plan's test budget lists every test run with its reason. Make those
 runs, on this workstation or on the x86-64 box, whichever is faster (owner,
-2026-12-04; always locally when the box is down), and no others; the full `scripts/check.sh` runs
-once, after the last code change. When several sessions share a joint check,
-its host fixes the hour at which the joined tree is cut; a branch that is not
-whole by then goes into the next check, and nobody waits for it. Make no test
+2026-12-04; always locally when the box is down), and no others.
+
+**The full `scripts/check.sh` runs once for a batch of sessions, not once a
+session** (owner, 2026-12-29: it takes more than three hours, as long as a
+part's work). Close without it when your targeted tests, your whole-tree proof
+and the lint's suites are green on your last code commit, and record it as
+owed in the handoff's §1 (branch, last code commit). Never report an owed
+check as passed. The check runs on one tree that joins all that is owed,
+overnight if possible. Its host is the last session to close that day, or
+one that the owner starts for it: you host it if no other session is live when
+you close, unless the owner says otherwise. The host fixes the hour at which
+the joined tree is cut; a branch that is not whole by then goes into the next
+check, and nobody waits for it. `main` takes code only when the check is green.
+If it is red, find the branch that fails the test first; its row repairs it.
+
+Make no test
 run on a build that a queued fix will replace. `internal/handoff.md` §4 lists what is never cut to save
 time.
 
@@ -207,21 +220,19 @@ time.
 
 **Commit each item when its audit round and its targeted checks are done**
 (the plan names the checks); do not hold finished items for one commit at the
-end of a part. Each commit is a split point. `check.sh` still runs once, after
-the last code change.
+end of a part. Each commit is a split point.
 
 **The lint lands as a commit of its own** (owner, 2026-12-28). The tool's
 commit does not wait for the lint: it lands on the branch when the audit of
 `src/`, the targeted tests and the proof have passed. The lint's rules, their
-audit and their suites follow as the next commit. Both are in before the joint
+audit and their suites follow as the next commit. Both are in before the full
 check, and nothing reaches `main` without the lint's commit. A finding against
 the lint that shows no wrong verdict of the tool never holds the tool's commit.
 
-**Stopping** (owner, 2026-12-28; before that, ten hours): a session has one
-part, and closes when that part and its lint are committed. Where an older
-plan gives a session several parts, close at the first split point after about
-5 hours. After a compaction of your context, close at the next split point and
-never start a new part.
+**Stopping** (owner, 2026-12-29): by context, never by the clock. When a part
+and its lint are committed, go on to the plan's next part if your context has
+not been compacted. After a compaction, close at the next split point and
+never start a new part. A limit in hours in an older plan no longer holds.
 
 Commit to the session's branch, locally, without asking; the owner pushes.
 Put no Claude attribution trailer or session line on any commit, here or in
@@ -262,7 +273,7 @@ snapshot commits, worktrees and lanes; commits to the session's branch;
 edits to the files that are yours.
 
 A deliberate blocker is different: a stop rule of the plan, a question that
-is the owner's, a denied permission, the session's time cap. Leave the
+is the owner's, a denied permission, the stop after a compaction. Leave the
 blocked work, say plainly what you found, and carry on with everything it
 does not block. Stop only when nothing else can move.
 

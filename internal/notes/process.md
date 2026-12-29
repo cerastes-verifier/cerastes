@@ -24,6 +24,13 @@ the cost lines of 35 transcripts, so the shares are approximate; the token count
   being woken) were 4 to 5 % of the cost; turns begun by another session's message, with what followed, about 4 % in the ten sessions.
 - **Context limits, replayed over the recorded calls** with each restart's cost: replacing agents at 300,000 tokens saves about 7 %,
   the same as at 250,000 with 40 % fewer hand-overs; compacting the orchestrator at 500,000 instead of 1,000,000 about 6.5 %.
+- **Hours, corrected on 2026-12-29.** The rules of 12-28 held two limits in hours (a session sized to about four, a stop
+  after about five) under the owner's name. The figures were the writing session's; the owner had approved "one part per
+  session". The owner removed them: sessions are limited by context, as they decided on 2026-12-03, and the full check runs once for a
+  batch. Measured on the first session under the rules (M4.5e1f session 2, one part, 6 h 35 min): baseline ready after 21
+  minutes, the last code commit after 3 h 8 min, the full check 3 h 21 min (about 6 % of the usage, with the close), about 5
+  minutes from its end to the closing commit. The orchestrator's context stood near 700,000 tokens when the part was done. The seven full
+  checks of 12-27 to 12-29 showed no wrong result, only time limits and one part spoiled by a full `/tmp`.
 - **The lint.** `lint_viper.py` had 12,887 lines on 2026-12-05 and 35,680 on 12-28, its test file 20,932 and 49,437. The last
   six code commits of S15 and M4.5e3 added 5,022 lines to `src/` (without the self-test's cases) and 6,112 to the lint and its tests.
 
