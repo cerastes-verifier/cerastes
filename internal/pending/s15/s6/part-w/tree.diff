@@ -1,0 +1,2069 @@
+diff --git a/doc/modules/ROOT/examples/memory/const_member_loop.c b/doc/modules/ROOT/examples/memory/const_member_loop.c
+new file mode 100644
+index 0000000000..f1f3daa32d
+--- /dev/null
++++ b/doc/modules/ROOT/examples/memory/const_member_loop.c
+@@ -0,0 +1,29 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// A loop invariant that names a structure with a const member: the loop keeps the const member while a pointer moves between two objects.
++// tag::source[]
++#include <cerastes.h>
++
++struct account {
++  const int number;
++  int balance;
++};
++
++int main(void)
++{
++  struct account mine = {4711, 0};
++  struct account yours = {4712, 0};
++  struct account *c = &mine;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && (c == &mine || c == &yours) && 0 <= i && i <= 4)
++  CERASTES_DECREASES(4 - i)
++  while (i < 4) {
++    c->balance = i;
++    c = c == &mine ? &yours : &mine;
++    i++;
++  }
++  CERASTES_CHECK(mine.number == 4711 && yours.number == 4712);
++  return 0;
++}
++// end::source[]
+diff --git a/doc/modules/ROOT/pages/memory.adoc b/doc/modules/ROOT/pages/memory.adoc
+index b2f2aeb300..6cd1c3b71d 100644
+--- a/doc/modules/ROOT/pages/memory.adoc
++++ b/doc/modules/ROOT/pages/memory.adoc
+@@ -2390,8 +2390,16 @@ When a function takes `cerastes_owns(*a)` of a local, a global or an object that
+ of its type; the invariant can state it. A contract that names the members,
+ `+cerastes_owns(a->balance) && cerastes_reads(a->number)+`, needs no such clause.
+ 
+-A loop invariant does not say `cerastes_owns(*a)` of such a structure, unless the function holds the whole block: it is reported as `permission`. Leave it out, since a loop carries what
+-the function holds, or name the members.
++A loop carries what the function holds by itself. Where a pointer moves between objects, the invariant says `cerastes_owns(*p)` of such a structure too, and means what the function holds when the loop begins:
++of a local, a global or a parameter's object every member but the `const` ones may be written in the loop, and of a block that the function holds whole, all of them.
++
++[source,c]
++----
++include::example$memory/const_member_loop.c[tag=source]
++----
++
++Each object that the pointer names must be held as the first one is: a loop that begins at a block from `malloc` and moves on to a local is reported (`permission`). After a call in the loop that takes
++`+cerastes_owns(*p)+` and does not say that a `const` member kept its value, the invariant cannot state that value either.
+ 
+ The `const` member of a global that is not `const` itself is known as the other members are: to `main` by the rules of <<globals>>, and to another function only when its contract
+ says it (`g.number == 7`).
+diff --git a/internal/encoding.md b/internal/encoding.md
+index 3e84d98d98..169349304b 100644
+--- a/internal/encoding.md
++++ b/internal/encoding.md
+@@ -3570,7 +3570,21 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
+   `fz_sarr_<E>`: the same method (it has a body, so nothing about it is trusted) with clauses for the `const` leaves of `E` alone. A member array of structures with a `const` leaf is frozen the same way
+   beside the structure's other members. A scope exit states each leaf of the elements at its own amount, and asks the share row of a `const` leaf alone.
+ - **The atom.** `acc(L, write / 2)` for a `const` leaf's value and flag cells and for a `const` array part; `reads` keeps its amount and `owns_block` `write`. The rows of a call and of a `return` are then
+-  `perm(L) >= write / 2` (`==` for other leaves), since a C heap block's owner holds `write`. A loop invariant's written atom asks `write`.
++  `perm(L) >= write / 2` (`==` for other leaves), since a C heap block's owner holds `write`. A loop invariant's written atom is the next bullet's.
++- **A loop's written atom** (record 0078 item 10, Part W; `written_atoms`, `written_amounts`, `written_checks`, `written_rows`): `owns(*c)` through a pointer variable, of a `const` leaf of the
++  structure (`WAtom::is_const`; `reads` atoms and the other leaves are lowered as before). The atom takes what the function holds of the leaf when the loop is entered, `aw_v := perm(q.v_S)` and
++  `aw_d := perm(q.d_S)`, where another `owns` atom takes `write`: half behind a freeze or a contract, `write` of a C heap block that the function owns. At the entry, and again at the end of every
++  iteration, `perm(q.v_S) >= write / 2` (flag alike): the back edge asks this beside `perm(q.v_S) >= aw_v`, because the amount of an atom whose guard was false at the entry can be smaller. Where `q`
++  is a place of the loop, that place must hold `>= write / 2` in place of `== write`. The value is kept under the rule of every written atom (under `aw_v < write` where a write of the loop reaches the
++  field), so not where the pointer moves or a call of the loop takes the half and does not restate it (`unsaid`); an invariant cannot keep it there. The amount is all that the function holds, so no
++  half of a place and half of the atom can stand for one cell: where `q` is a place the atom takes nothing, and no separation row is needed.
++- **A `const` array member under a written atom** (`WArr::is_const`): the part's two amounts `aw_av`, `aw_ad` are the permissions of the first slot's cells at the entry, assigned outside the atom's
++  guard (a later iteration's rows read them where the entry's guard was false). Entry and back edges ask `aw_av >= write / 2 && aw_ad >= write / 2` before the quantified `acc`s at those amounts; the
++  invariant states both amounts positive (the flags are read under the `acc`s) and keeps the values, under `aw_av < write` where the loop's writes reach the field, unless the pointer
++  moves or the part is `unsaid`.
++- **The root word** (`aw_note_leaf_root`): where the pointer of such an atom is rooted at a pointer local that is no parameter's copy (member and element steps removed), the method's head names it,
++  `<variable>:<structure>`, after the type words, and the structure's type word stands on that head too. The lint types the cell from it; the lowering states no amount that the declaration does not
++  give.
+ - **`program_start`** gives `write / 2` of a `const` leaf of a global that is not `const` as a whole, the elements' leaves of an array or member array of structures included (`has_const_leaf` of the
+   global's type; its trusted text says so only where there is one). No other place creates permission of such a cell.
+ - **Two atoms of one contract.** Two amounts that fit into one cell no longer make Viper say that the places differ (`amounts_fit`: two halves, a half and a read share). The `requires` states it as a conjunct,
+@@ -3593,8 +3607,9 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
+ - **The map word** (`const_leaf_words`; read by the lint's `lint_const_leaves`, so that its amounts are judged by the declaration and not by the lowering):
+   `cerastes:const-leaves <type>=<path>:<suffix>[,<path>:<suffix>]... [<type>=...]`, `<path>` the member indices joined by `_` (an array member is one leaf, with its element cell's suffix or element structure's
+   name), only the leaves under a `const` member; the `const` leaves of the elements of a member array of structures that is not itself `const` are listed through the member (the member's path, then the
+-  leaf's path in the element). It stands first of the words at the end of the head line of `alloc_<type>`, of `fz_carr_<type>`, of each method whose witness names the type, and of `alloc_arr_<type>` where
+-  some function declares a local array of the type that is not `const` as a whole (whether or not the freeze stands). No other program changes.
++  leaf's path in the element). It stands first of the words at the end of the head line of `alloc_<type>`, of `fz_carr_<type>`, of each method whose witness names the type, of each method with a root word of the
++  type, and of `alloc_arr_<type>` where some function declares a local array of the type that is not `const` as a whole (whether or not the freeze stands). The root words of a method (above) follow its
++  type words. No other program changes.
+ - **Contracts that nothing checks** (the two bullets above). 1547, what such an `ensures` reads of a `const` leaf: `reject_unchecked_const_reads` in the encoder, `const_contract_rule` in `check.cpp`. 1549,
+   that it says of every `const` leaf that it kept its value: `reject_unrestated_const_leaves`, `const_restated_rule`. The checker's are internal errors behind the encoder's. A restatement is
+   `L == cerastes_old(L)`, either side first, with nothing between `==` and the read but, on both sides alike, `ReportAt`, `bool` as 0 or 1 and a `Convert` that holds every value of the operand's
+diff --git a/src/viper/selftest.cpp b/src/viper/selftest.cpp
+index e17f5e456f..51b2426f90 100644
+--- a/src/viper/selftest.cpp
++++ b/src/viper/selftest.cpp
+@@ -1663,6 +1663,7 @@ void define_quantifier_loops();
+ #include "selftest_cases111.inc"
+ #include "selftest_cases112.inc"
+ #include "selftest_cases114.inc"
++#include "selftest_cases118.inc"
+ #include "selftest_cases113.inc"
+ #include "selftest_cases115.inc"
+ #include "selftest_cases116.inc"
+@@ -2238,6 +2239,7 @@ int main(int argc, char** argv)
+     define_fqm_code_cases();
+     define_s18u_cases();
+     define_s18u_check_rejections();
++    define_const_mem_written_cases();
+     define_s15s4_str_cases();
+     define_s15s4_ptr_cases();
+     define_const_mem_cases();
+diff --git a/src/viper/selftest_cases118.inc b/src/viper/selftest_cases118.inc
+new file mode 100644
+index 0000000000..89fd2c8f84
+--- /dev/null
++++ b/src/viper/selftest_cases118.inc
+@@ -0,0 +1,314 @@
++// (included by selftest.cpp) record 0078 item 10: a loop clause's `owns(*c)` over a structure with a `const` leaf.  The loop takes of such a leaf what the function holds at its entry, at least
++// the const share, and asks that amount at every back edge; an array member that is `const` takes the amount of its first slot.  `const_mem_written_*` cases: a program that verifies beside a
++// twin that fails at its own row.
++namespace {
++
++enum class CmWritten
++{
++    Local,      // a local: `c->count` is written
++    LocalStore, // `c->id` is written
++    Vacuity,    // `check false` behind the loop fails
++    Param,      // a parameter held by `owns(*p)`
++    Restated,   // a call of the loop takes the half and says `p->id == old(p->id)`
++    Forgets,    // the call does not say it: the value is not known behind the loop
++    Reads,      // the function holds `reads(p->id) && owns(p->count)`: less than the const share of the member
++    Same        // two atoms on one object of a type whose one member is `const`
++};
++
++// `struct one { const int x; }`
++StructType* cm_one(Kit& k)
++{
++    StructType* s {k.strukt("one", {{"x", k.i32}})};
++    s->members[0U].is_const = true;
++    return s;
++}
++
++// `for (i = 0; i < 2; i++) <body>` with `owns(*c) && c == <home> && 0 <= i && i <= 2`; `owned` is the atom, for a row that is reported at it
++std::vector<const Stmt*> cm_written_loop(Kit& k, Function* f, const Expr* c, const Expr* home,
++                                         std::vector<const Stmt*> round, const Expr** owned,
++                                         const std::function<const Expr*(const Var*)>& more = nullptr)
++{
++    Var* i {k.local(f, "i", k.i32)};
++    *owned = k.b.atom(AtomKind::Owns, c, 0, k.at());
++    const Expr* inv {k.land(*owned, k.eq(c, home))};
++    if (more)
++    {
++        inv = k.land(inv, more(i));
++    }
++    inv = k.land(inv, k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "2"))));
++    round.push_back(k.asg(i, k.add(k.v(i), k.num(k.i32, "1"))));
++    return {k.decl(i, k.num(k.i32, "0")), k.whl(k.lt(k.v(i), k.num(k.i32, "2")), {k.cl(inv)},
++                                                {k.cl(k.sub(k.num(k.i32, "2"), k.v(i)))}, k.blk(std::move(round)))};
++}
++
++void cm_written_program(Kit& k, CmWritten mode)
++{
++    const bool param {mode == CmWritten::Param || mode == CmWritten::Reads || mode == CmWritten::Same};
++    const bool call {mode == CmWritten::Restated || mode == CmWritten::Forgets};
++    StructType* S {mode == CmWritten::Same ? cm_one(k) : cm_item(k)};
++    Function* bump {call ? cm_bump(k, S, mode == CmWritten::Restated) : nullptr};
++    const Type pt {k.ptr(k.st(S))};
++    Function* f {param ? k.fn("walk", k.vd, {{"p", pt}}) : k.fn("f", k.vd)};
++    if (param)
++    {
++        const auto atom = [&]() -> const Expr*
++        {
++            if (mode != CmWritten::Reads)
++            {
++                return cm_owns(k, f, 0, 0);
++            }
++            return k.land(k.b.atom(AtomKind::Reads, k.mem(k.F(f, 0), 0), 0, k.at()),
++                          k.b.atom(AtomKind::Owns, k.mem(k.F(f, 0), 1), 1, k.at()));
++        };
++        k.req(f, atom());
++        k.ens(f, atom());
++    }
++    std::vector<const Stmt*> body;
++    Var* s {param ? nullptr : cm_local(k, f, "s", S)};
++    if (s != nullptr)
++    {
++        cm_init(k, body, s, "1", "2");
++    }
++    Var* c {k.local(f, "c", pt)};
++    body.push_back(k.decl(c, param ? k.pv(f, 0) : k.addr(s)));
++    std::vector<const Stmt*> round;
++    if (mode == CmWritten::LocalStore)
++    {
++        const Stmt* w {k.lstore(k.pn(c), 0, k.num(k.i32, "9"))};
++        k.fail("permission", w->loc);
++        round.push_back(w);
++    }
++    if (call)
++    {
++        round.push_back(k.es(k.call(bump, {k.pn(c)})));
++    }
++    else if (mode != CmWritten::Same && mode != CmWritten::Reads)
++    {
++        round.push_back(k.lstore(k.pn(c), 1, k.num(k.i32, "3")));
++    }
++    // the second atom of `Same`, and what a call of `bump` needs: the count that the calls made, under its `count < 100`
++    std::function<const Expr*(const Var*)> more;
++    const Expr* second {nullptr};
++    if (mode == CmWritten::Same)
++    {
++        second = k.b.atom(AtomKind::Owns, k.b.text(k.pv(f, 0), "p"), 0, k.at());
++        more = [second](const Var*)
++        {
++            return second;
++        };
++    }
++    if (call)
++    {
++        more = [&k, c](const Var* i)
++        {
++            return k.eq(k.leaf(k.pn(c), 1), k.add(k.num(k.i32, "2"), k.v(i)));
++        };
++    }
++    const Expr* owned {nullptr};
++    for (const Stmt* st :
++         cm_written_loop(k, f, k.pn(c), param ? k.pv(f, 0) : k.addr(s), std::move(round), &owned, more))
++    {
++        body.push_back(st);
++    }
++    if (mode == CmWritten::Reads)
++    {
++        // of the entry rows of `c->id`, the one that asks the const share of the value
++        k.fail_only("permission", owned->loc, 10U, 3U, "`c->id`");
++    }
++    if (mode == CmWritten::Same)
++    {
++        k.fail("permission", second->loc, 1U, "", "may be one object");
++    }
++    if (call)
++    {
++        const Stmt* ck {k.chk(k.eq(k.leaf(k.addr(s), 0), k.num(k.i32, "1")))};
++        if (mode == CmWritten::Forgets)
++        {
++            k.fail("check", ck->loc);
++        }
++        body.push_back(ck);
++    }
++    if (mode == CmWritten::Vacuity)
++    {
++        const Stmt* ck {k.chk(k.no())};
++        k.fail("check", ck->loc);
++        body.push_back(ck);
++    }
++    f->body = k.blkc(std::move(body));
++    k.done(f);
++}
++
++// `struct tagged { const int tag[3]; int n; }`: a local, `c = &s`, the loop writes `c->n`, or an element of `c->tag`
++void cm_written_array_program(Kit& k, bool store)
++{
++    StructType* T {k.strukt("tagged", {{"tag", k.prog.array_of(k.i32, 3U)}, {"n", k.i32}})};
++    T->members[0U].is_const = true;
++    Function* f {k.fn("f", k.vd)};
++    Var* s {cm_local(k, f, "s", T)};
++    std::vector<const Stmt*> body;
++    body.push_back(k.decl(s, nullptr));
++    for (const char* i : {"0", "1", "2"})
++    {
++        body.push_back(k.store(k.b.elem_addr(k.mem(k.addr(s), 0), k.num(k.i32, i), k.at(), ElemForm::Subscript),
++                               k.num(k.i32, "2")));
++    }
++    body.push_back(cm_set(k, k.addr(s), 1, "0", s));
++    Var* c {k.local(f, "c", k.ptr(k.st(T)))};
++    body.push_back(k.decl(c, k.addr(s)));
++    std::vector<const Stmt*> round;
++    if (store)
++    {
++        const Stmt* w {k.store(k.b.elem_addr(k.mem(k.pn(c), 0), k.num(k.i32, "1"), k.at(), ElemForm::Subscript),
++                               k.num(k.i32, "9"))};
++        k.fail("permission", w->loc);
++        round.push_back(w);
++    }
++    round.push_back(k.lstore(k.pn(c), 1, k.num(k.i32, "3")));
++    const Expr* owned {nullptr};
++    for (const Stmt* st : cm_written_loop(k, f, k.pn(c), k.addr(s), std::move(round), &owned))
++    {
++        body.push_back(st);
++    }
++    f->body = k.blkc(std::move(body));
++    k.done(f);
++}
++
++// An atom behind a guard that is false at the entry.  `void walk(struct one* p)` with `i == 0 || owns(*c)`: the loop takes its amount at the entry, whatever the guard says, and the back edge asks
++// the const share besides, which `reads(p->x)` does not give
++void cm_written_guard_program(Kit& k, bool reads)
++{
++    StructType* S {cm_one(k)};
++    Function* f {k.fn("walk", k.vd, {{"p", k.ptr(k.st(S))}})};
++    const auto atom = [&]() -> const Expr*
++    {
++        return reads ? k.b.atom(AtomKind::Reads, k.mem(k.F(f, 0), 0), 0, k.at()) : cm_owns(k, f, 0, 0);
++    };
++    k.req(f, atom());
++    k.ens(f, atom());
++    Var* c {k.local(f, "c", k.ptr(k.st(S)))};
++    Var* i {k.local(f, "i", k.i32)};
++    std::vector<const Stmt*> body;
++    body.push_back(k.decl(c, k.pv(f, 0)));
++    body.push_back(k.decl(i, k.num(k.i32, "0")));
++    const Expr* owned {k.b.atom(AtomKind::Owns, k.pn(c), 0, k.at())};
++    const Expr* inv {k.land(k.implies(k.ne(k.v(i), k.num(k.i32, "0")), owned), k.eq(k.pn(c), k.pv(f, 0)))};
++    inv = k.land(inv, k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "2"))));
++    const Stmt* loop {k.whl(k.lt(k.v(i), k.num(k.i32, "2")), {k.cl(inv)}, {k.cl(k.sub(k.num(k.i32, "2"), k.v(i)))},
++                            k.blk({k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))};
++    if (reads)
++    {
++        // of the back edge's rows of `c->x`, the first that asks the const share of the value
++        k.fail_only("permission", loop->loc, 12U, 5U, "an iteration of this loop ends without owning");
++    }
++    body.push_back(loop);
++    f->body = k.blkc(std::move(body));
++    k.done(f);
++}
++
++// A null pointer at the entry that the body moves onto a local: `c == NULL || owns(*c)`.  The cells verify, since the local's place holds them; a `const` array member asks the const share of the
++// entry's amount, which is nothing, and fails at the back edge
++void cm_written_null_program(Kit& k, bool array)
++{
++    StructType* S {nullptr};
++    if (array)
++    {
++        S = k.strukt("tagged", {{"tag", k.prog.array_of(k.i32, 3U)}, {"n", k.i32}});
++        S->members[0U].is_const = true;
++    }
++    else
++    {
++        S = cm_item(k);
++    }
++    const Type pt {k.ptr(k.st(S))};
++    Function* f {k.fn("f", k.vd)};
++    Var* s {cm_local(k, f, "s", S)};
++    std::vector<const Stmt*> body;
++    if (array)
++    {
++        body.push_back(k.decl(s, nullptr));
++        for (const char* i : {"0", "1", "2"})
++        {
++            body.push_back(k.store(k.b.elem_addr(k.mem(k.addr(s), 0), k.num(k.i32, i), k.at(), ElemForm::Subscript),
++                                   k.num(k.i32, "2")));
++        }
++        body.push_back(cm_set(k, k.addr(s), 1, "0", s));
++    }
++    else
++    {
++        cm_init(k, body, s, "1", "2");
++    }
++    Var* c {k.local(f, "c", pt)};
++    Var* i {k.local(f, "i", k.i32)};
++    body.push_back(k.decl(c, k.nul(pt)));
++    body.push_back(k.decl(i, k.num(k.i32, "0")));
++    const Expr* owned {k.b.atom(AtomKind::Owns, k.pn(c), 0, k.at())};
++    const Expr* inv {k.implies(k.ne(k.pn(c), k.nul(pt)), owned)};
++    inv = k.land(inv, k.implies(k.ne(k.pn(c), k.nul(pt)), k.eq(k.pn(c), k.addr(s))));
++    inv = k.land(inv, k.land(k.le(k.num(k.i32, "0"), k.v(i)), k.le(k.v(i), k.num(k.i32, "2"))));
++    const Stmt* loop {k.whl(k.lt(k.v(i), k.num(k.i32, "2")), {k.cl(inv)}, {k.cl(k.sub(k.num(k.i32, "2"), k.v(i)))},
++                            k.blk({k.asg(c, k.addr(s)), k.asg(i, k.add(k.v(i), k.num(k.i32, "1")))}))};
++    if (array)
++    {
++        // of the back edge's rows, the one that asks the const share of the amounts of `c->tag`
++        k.fail_only("permission", loop->loc, 15U, 10U, "an iteration of this loop ends without owning");
++    }
++    body.push_back(loop);
++    f->body = k.blkc(std::move(body));
++    k.done(f);
++}
++
++void define_const_mem_written_cases()
++{
++    const auto prog = [](const char* name, const char* doc, CmWritten mode)
++    {
++        lc(name, doc,
++           [=](Kit& k)
++           {
++               cm_written_program(k, mode);
++           });
++    };
++    prog("const_mem_written_local", "a loop's written `owns` over a local takes the half of its `const` member",
++         CmWritten::Local);
++    prog("const_mem_written_local_store", "a store into the `const` member in the body has no `write`",
++         CmWritten::LocalStore);
++    prog("const_mem_written_vacuity", "`check false` behind the loop fails", CmWritten::Vacuity);
++    prog("const_mem_written_param", "a parameter held by `owns(*p)`", CmWritten::Param);
++    prog("const_mem_written_call", "a call of the loop takes the half and restates the member: the value is kept",
++         CmWritten::Restated);
++    prog("const_mem_written_call_forgets", "without the clause the value is forgotten", CmWritten::Forgets);
++    prog("const_mem_written_reads", "the function holds less than the const share of the member: the loop's entry",
++         CmWritten::Reads);
++    prog("const_mem_written_same", "two atoms on one object whose every member is `const`", CmWritten::Same);
++    lc("const_mem_written_guard", "an atom behind a guard that is false at the entry, the object held by `owns`",
++       [](Kit& k)
++       {
++           cm_written_guard_program(k, false);
++       });
++    lc("const_mem_written_guard_reads", "the same held by `reads`: the back edge asks the const share",
++       [](Kit& k)
++       {
++           cm_written_guard_program(k, true);
++       });
++    lc("const_mem_written_null", "a null pointer at the entry that is moved onto a local, over cells",
++       [](Kit& k)
++       {
++           cm_written_null_program(k, false);
++       });
++    lc("const_mem_written_null_array", "the same over a `const` array member fails at the back edge",
++       [](Kit& k)
++       {
++           cm_written_null_program(k, true);
++       });
++    lc("const_mem_written_array", "a `const` array member takes the amount of its first slot",
++       [](Kit& k)
++       {
++           cm_written_array_program(k, false);
++       });
++    lc("const_mem_written_array_store", "a store into an element of it has no `write`",
++       [](Kit& k)
++       {
++           cm_written_array_program(k, true);
++       });
++}
++
++} // namespace
+diff --git a/src/vir/lower.cpp b/src/vir/lower.cpp
+index 4e0ffa2fa9..eec671d16e 100644
+--- a/src/vir/lower.cpp
++++ b/src/vir/lower.cpp
+@@ -1042,7 +1042,8 @@ private:
+     // lowering states.  One word per structure type with such a leaf, `<type>=<path>:<suffix>,...` (the grammar of `cerastes:struct-leaves`: the object view, an array member one leaf, its
+     // element cell's suffix, or the element structure's name), before every other word on the head line of the type's allocation and of each method whose witness names the type.  The allocation
+     // of an array of the type carries it too where some function declares a local array of the type that is not `const` as a whole: that array is frozen in those leaves, and the word stands
+-    // whether or not the freeze does.  A program without such a type changes by no byte
++    // whether or not the freeze does.  After the type words, the head of a method carries the pointer locals at which a written `owns` atom over such a leaf is rooted (`aw_note_leaf_root`), and the
++    // local's type word stands on that head too.  A program without such a type changes by no byte
+     void const_leaf_words()
+     {
+         std::vector<std::pair<std::string, std::string>> words; // the type's name, its word
+@@ -1118,20 +1119,33 @@ private:
+         for (low::LMethod& m : out_.methods)
+         {
+             std::string add;
++            const auto found {const_leaf_roots_.find(m.name)};
++            const std::set<std::string> roots {found != const_leaf_roots_.end() ? found->second
++                                                                                : std::set<std::string> {}};
+             for (const auto& [name, word] : words)
+             {
++                // the type of a pointer local of the head's root words stands on that head too
++                const bool rooted {std::any_of(roots.begin(), roots.end(),
++                                               [&name](const std::string& r)
++                                               {
++                                                   return r.substr(r.find(':') + 1U) == name;
++                                               })};
+                 // a witness entry `<ref>=<type>` ends a word of the head line
+                 const std::string entry {"=" + name};
+                 const std::string head {m.head_comment + " "};
+                 if (m.name == "alloc_" + name || m.name == "fz_carr_" + name ||
+                     (m.name == "alloc_arr_" + name && local_elements.count(name) != 0U) ||
+-                    head.find(entry + " ") != std::string::npos)
++                    head.find(entry + " ") != std::string::npos || rooted)
+                 {
+                     add += " " + word;
+                 }
+             }
+             if (!add.empty())
+             {
++                for (const std::string& root : roots)
++                {
++                    add += " " + root;
++                }
+                 m.head_comment = "cerastes:const-leaves" + add + (m.head_comment.empty() ? "" : " ") + m.head_comment;
+             }
+         }
+@@ -3186,6 +3200,8 @@ private:
+         std::vector<AtomGuard> guards;
+         std::vector<int> lpath; // a struct atom's leaf: the member path from the slot
+         std::string aq;         // the ghost Ref of `qb` (empty unless the atom loads)
++        // record 0078 item 10: an `owns` entry of a `const` leaf of its structure (Cell::is_const): the loop takes what the function holds of it at the entry, at least the const share
++        bool is_const {false};
+     };
+     // decision 0064 item 15 (Part D, step B): one ARRAY PART of a written `owns` atom of a loop invariant: the array leaf of `owns(*p)` on a structure with array members of scalars, or the member
+     // of `owns(p->a)`.  The pointer is a variable (a pointer read through memory is refused by the checker).  Its conjuncts are a range place's (permission, flags, the type's range, the values
+@@ -3209,6 +3225,12 @@ private:
+         E g;                   // the atom's guard (null: true)
+         E first;               // the part's first slot
+         E na;                  // NOTAUTO: the part is none of the loop's automatic places (null: true)
++        // record 0078 item 10: the part is a `const` array member (ArrLeaf::is_const): `av` and `ad` are the amounts of its value and flag cells at the loop's entry, at least the const share
++        bool is_const {false};
++        // a call of the loop takes the field's const share and does not say what it leaves (LoopWrites::unsaid): no values are kept
++        bool unsaid {false};
++        std::string av;
++        std::string ad;
+     };
+     std::vector<WArr> wars_; // written_atoms fills it for the loop being lowered
+     // A written `owns_block` site of a loop invariant (decision 0054 item 4): a whole-block carrier keyed on the CURRENT value of the pointer.
+@@ -17677,6 +17699,10 @@ private:
+     std::map<int, const StructType*> fq_leaf_types_;
+     // and the roots of those reads that are pointer locals (a `check`'s or a loop invariant's), each `<Viper name>:<structure>`, which the Viper lint cannot type from the method's own lines
+     std::set<std::string> fq_leaf_roots_;
++    // record 0078 item 10, "The nets": the pointer locals, each `<Viper name>:<structure>`, at which a written `owns` atom over a `const` leaf or a `const` array member of the method being built
++    // is rooted (nothing else of the method's lines says of which type `*c` is); and, per method name, those of the methods built
++    std::set<std::string> aw_leaf_roots_;
++    std::map<std::string, std::set<std::string>> const_leaf_roots_;
+     // the copies of the places of a body whose arguments are replaced by the site's (`fq_resolve`)
+     std::deque<Expr> fq_arena_;
+     std::map<std::pair<const Expr*, const Expr*>, const Expr*> fq_subst_;
+@@ -18140,6 +18166,29 @@ private:
+             fq_leaf_roots_.insert(var_name(*root.var) + ":" + struct_suffix(st));
+         }
+     }
++    // Record 0078 item 10, "The nets": the root of the address `address` of a written atom over a `const` leaf of its structure, where that root is a pointer local by the test of
++    // `fq_note_leaf_root`.  The structure is the one the local's type points to, read from the declaration
++    void aw_note_leaf_root(const Expr& address)
++    {
++        const Expr* root {&address};
++        while ((root->kind == Expr::Kind::MemberAddr || root->kind == Expr::Kind::ElemAddr) && root->a != nullptr)
++        {
++            root = root->a;
++        }
++        if (root->kind != Expr::Kind::Local || root->var == nullptr || root->var->is_param_copy || !root->type.is_ptr())
++        {
++            return;
++        }
++        const Type* pointee {&*root->type.pointee};
++        while (pointee->is_array() && pointee->element != nullptr)
++        {
++            pointee = &*pointee->element;
++        }
++        if (pointee->is_struct())
++        {
++            aw_leaf_roots_.insert(var_name(*root->var) + ":" + struct_suffix(*pointee->struct_type));
++        }
++    }
+     // Record 0082 item 11 (3): the structure of a member read at the address `address` that stands in a quantifier's text at no binder goes into the method's leaf table
+     void fq_note_member_read(const Expr* address)
+     {
+@@ -18434,6 +18483,11 @@ private:
+         }
+         fq_leaf_types_.clear();
+         fq_leaf_roots_.clear();
++        if (!aw_leaf_roots_.empty())
++        {
++            const_leaf_roots_[m.name] = std::move(aw_leaf_roots_);
++        }
++        aw_leaf_roots_.clear();
+     }
+ 
+     // `forall(f, args...)` in a contract (record 0061 items 3, 6 and 7): the value is `forall q0, q1.. :: { loc(block_of(base_j), q_j).. } range(i) && q_j == offset_of(base_j) +
+@@ -33920,6 +33974,15 @@ private:
+                         WArr w {make(al.element, al.count, al.text)};
+                         w.part = pi++;
+                         w.lpt = qa.type;
++                        if (al.is_const)
++                        {
++                            w.is_const = true;
++                            w.unsaid = writes.unsaid.count(elem_cell_suffix(al.element)) != 0U;
++                            const std::string tag {std::to_string(wars_.size()) + "__" + std::to_string(loop_number)};
++                            w.av = "aw_av" + tag;
++                            w.ad = "aw_ad" + tag;
++                            aw_note_leaf_root(*site.atom->a);
++                        }
+                         wars_.push_back(std::move(w));
+                     }
+                 }
+@@ -33981,6 +34044,11 @@ private:
+                     a.vs = "aw_s" + tag;
+                 }
+                 a.reach = ek != AtomKind::Live && (writes.fields.count(a.sfx) != 0U || !writes.cells.empty());
++                a.is_const = ek == AtomKind::Owns && leaf.is_const;
++                if (a.is_const)
++                {
++                    aw_note_leaf_root(*site.atom->a);
++                }
+                 // record 0078 item 10: no value is kept of a cell of a field that a call of the loop takes and does not say (the pointer's object may be `const` whatever its type says)
+                 if (writes.unsaid.count(a.sfx) != 0U)
+                 {
+@@ -34238,13 +34306,29 @@ private:
+                             meta("permission", where, msg));
+             }
+             std::vector<low::LStmt> rows;
++            if (a.is_const && !back)
++            {
++                // the amounts stand outside the atom's guard: a later iteration's rows may read them where the entry's guard was false
++                fn_.snapshots.push_back(low::LVar {a.av, low::LType::Perm});
++                fn_.snapshots.push_back(low::LVar {a.ad, low::LType::Perm});
++                assign(out, a.av, value_perm(a.first, et));
++                assign(out, a.ad, flag_perm(a.first, et));
++            }
++            if (a.is_const)
++            {
++                emit_assert(rows,
++                            low::and_(low::bin(BinOp::Ge, low::var(a.av), const_share()),
++                                      low::bin(BinOp::Ge, low::var(a.ad), const_share())),
++                            meta("permission", where, msg));
++            }
+             for (const char* field : {"v_", "d_"})
+             {
++                const E amount {!a.is_const ? E() : low::var(std::string(field) == "v_" ? a.av : a.ad)};
+                 emit_marked_row(rows,
+                                 warr_quant(a,
+                                            [&](const E& slot)
+                                            {
+-                                               return low::acc(slot, std::string(field) + sfx);
++                                               return low::acc(slot, std::string(field) + sfx, amount);
+                                            }),
+                                 meta("permission", where, msg));
+             }
+@@ -34316,15 +34400,24 @@ private:
+                     at));
+             }
+             const E nv {low::and_(a.g, a.na)};
++            if (a.is_const)
++            {
++                // the amounts may be `none` where the entry's guard was false, and the flags below are read under the `acc`s: state that they are positive, as the cells do
++                out.push_back(auto_invariant(
++                    low::implies(nv, low::and_(low::bin(low::BinOp::Gt, low::var(a.av), low::no_perm()),
++                                               low::bin(low::BinOp::Gt, low::var(a.ad), low::no_perm()))),
++                    at));
++            }
+             for (const char* field : {"v_", "d_"})
+             {
+-                out.push_back(auto_invariant(low::implies(nv, warr_quant(a,
+-                                                                         [&](const E& slot)
+-                                                                         {
+-                                                                             return low::acc(slot,
+-                                                                                             std::string(field) + sfx);
+-                                                                         })),
+-                                             at));
++                const E amount {!a.is_const ? E() : low::var(std::string(field) == "v_" ? a.av : a.ad)};
++                out.push_back(auto_invariant(
++                    low::implies(nv, warr_quant(a,
++                                                [&](const E& slot)
++                                                {
++                                                    return low::acc(slot, std::string(field) + sfx, amount);
++                                                })),
++                    at));
+             }
+             out.push_back(auto_invariant(low::implies(nv, warr_quant(a,
+                                                                      [&](const E& slot)
+@@ -34343,15 +34436,18 @@ private:
+                                                 })),
+                     at));
+             }
+-            if (!a.moved && !a.reach)
++            // a `const` array part is held below `write` unless the function owns the block: its values are kept where a write of the field cannot reach them
++            if (!a.moved && !a.unsaid && (!a.reach || a.is_const))
+             {
++                const E kept {!a.reach ? nv
++                                       : low::and_(nv, low::bin(low::BinOp::Lt, low::var(a.av), low::write_perm()))};
+                 out.push_back(auto_invariant(
+-                    low::implies(nv, warr_quant(a,
+-                                                [&](const E& slot)
+-                                                {
+-                                                    return low::bin(low::BinOp::Eq, cell_value(slot, et),
+-                                                                    low::old_(cell_value(slot, et), label));
+-                                                })),
++                    low::implies(kept, warr_quant(a,
++                                                  [&](const E& slot)
++                                                  {
++                                                      return low::bin(low::BinOp::Eq, cell_value(slot, et),
++                                                                      low::old_(cell_value(slot, et), label));
++                                                  })),
+                     at));
+             }
+         }
+@@ -34482,8 +34578,18 @@ private:
+             {
+                 fn_.snapshots.push_back(low::LVar {a.av, low::LType::Perm});
+                 fn_.snapshots.push_back(low::LVar {a.ad, low::LType::Perm});
+-                assign(out, a.av, a.kind == AtomKind::Owns ? low::write_perm() : read_amount(a, value_perm(a.q, a.pt)));
+-                assign(out, a.ad, a.kind == AtomKind::Owns ? low::write_perm() : read_amount(a, flag_perm(a.q, a.pt)));
++                if (a.is_const)
++                {
++                    assign(out, a.av, value_perm(a.q, a.pt));
++                    assign(out, a.ad, flag_perm(a.q, a.pt));
++                }
++                else
++                {
++                    assign(out, a.av,
++                           a.kind == AtomKind::Owns ? low::write_perm() : read_amount(a, value_perm(a.q, a.pt)));
++                    assign(out, a.ad,
++                           a.kind == AtomKind::Owns ? low::write_perm() : read_amount(a, flag_perm(a.q, a.pt)));
++                }
+             }
+             if (!a.first)
+             {
+@@ -34563,10 +34669,12 @@ private:
+                     {
+                         continue;
+                     }
+-                    const E hold {owns ? low::and_(low::bin(BinOp::Eq, low::var(pl.kv), write),
+-                                                   low::bin(BinOp::Eq, low::var(pl.kd), write))
+-                                       : low::and_(low::bin(BinOp::Gt, low::var(pl.kv), none),
+-                                                   low::bin(BinOp::Gt, low::var(pl.kd), none))};
++                    const E hold {a.is_const ? low::and_(low::bin(BinOp::Ge, low::var(pl.kv), const_share()),
++                                                         low::bin(BinOp::Ge, low::var(pl.kd), const_share()))
++                                  : owns     ? low::and_(low::bin(BinOp::Eq, low::var(pl.kv), write),
++                                                         low::bin(BinOp::Eq, low::var(pl.kd), write))
++                                             : low::and_(low::bin(BinOp::Gt, low::var(pl.kv), none),
++                                                         low::bin(BinOp::Gt, low::var(pl.kd), none))};
+                     out.push_back(auto_invariant(
+                         low::implies(low::and_(low::and_(a.g, pl.gv), low::bin(BinOp::Eq, a.q, pl.recv)), hold), at));
+                 }
+@@ -34631,12 +34739,18 @@ private:
+                     add(low::bin(BinOp::Ge, value_perm(a.q, a.pt), low::var(a.av)));
+                     add(low::bin(BinOp::Ge, flag_perm(a.q, a.pt), low::var(a.ad)));
+                 }
+-                else if (owns)
++                // a `const` leaf: at least the const share at the entry and at every back edge, since the amount of an entry whose guard was false may be smaller
++                if (a.is_const)
++                {
++                    add(low::bin(BinOp::Ge, value_perm(a.q, a.pt), const_share()));
++                    add(low::bin(BinOp::Ge, flag_perm(a.q, a.pt), const_share()));
++                }
++                else if (!back && owns)
+                 {
+                     add(low::bin(BinOp::Eq, value_perm(a.q, a.pt), write));
+                     add(low::bin(BinOp::Eq, flag_perm(a.q, a.pt), write));
+                 }
+-                else
++                else if (!back)
+                 {
+                     add(low::bin(BinOp::Gt, value_perm(a.q, a.pt), none));
+                     add(low::bin(BinOp::Gt, flag_perm(a.q, a.pt), none));
+@@ -40716,6 +40830,7 @@ private:
+         list_exm_.clear();
+         fq_leaf_types_.clear();
+         fq_leaf_roots_.clear();
++        aw_leaf_roots_.clear();
+         fn_.f = &f;
+         fn_.method = method_name(f);
+         for (const auto& v : f.locals())
+@@ -42858,6 +42973,7 @@ private:
+         list_exm_.clear();
+         fq_leaf_types_.clear();
+         fq_leaf_roots_.clear();
++        aw_leaf_roots_.clear();
+         fn_.f = &f;
+         fn_.method = method_name(f);
+         self_apps_.clear();
+@@ -43407,6 +43523,7 @@ private:
+         list_exm_.clear();
+         fq_leaf_types_.clear();
+         fq_leaf_roots_.clear();
++        aw_leaf_roots_.clear();
+         fn_.f = &f;
+         fn_.method = method_name(f);
+         const FnAtoms& fa {atoms_of(f)};
+diff --git a/tests/memory/const_mem_loop_owns_array.c b/tests/memory/const_mem_loop_owns_array.c
+new file mode 100644
+index 0000000000..e253c9aa9b
+--- /dev/null
++++ b/tests/memory/const_mem_loop_owns_array.c
+@@ -0,0 +1,43 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: a `const` array member of scalars under a loop clause `owns(*c)`: a local and a parameter; the elements are read and known
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++// `n` is `long`: a loop that writes the element type of the member array forgets its values (changed after the first run)
++#include <cerastes.h>
++#include <stddef.h>
++
++struct rec {
++  const int tag[2];
++  long n;
++};
++
++static void of_param(struct rec *p, int n)
++    CERASTES_REQUIRES(cerastes_owns(*p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns(*p) && p->tag[0] == cerastes_old(p->tag[0]) && p->tag[1] == cerastes_old(p->tag[1]))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    p->n = p->tag[1];
++    i++;
++  }
++}
++
++int main(void)
++{
++  struct rec a = {{5, 6}, 0};
++  struct rec *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    c->n = c->tag[1];
++    i++;
++  }
++  CERASTES_CHECK(a.tag[1] == 6);
++  of_param(&a, 3);
++  CERASTES_CHECK(a.tag[0] == 5 && a.tag[1] == 6);
++  return (a.tag[1] == 6) ? 0 : 1;
++}
+diff --git a/tests/memory/const_mem_loop_owns_array_heap.c b/tests/memory/const_mem_loop_owns_array_heap.c
+new file mode 100644
+index 0000000000..ad3327ea13
+--- /dev/null
++++ b/tests/memory/const_mem_loop_owns_array_heap.c
+@@ -0,0 +1,40 @@
++// expect: verified
++// expect: native-ok
++// c-only: C++ on the heap stays refused (record 0078 item 10)
++// Pins: C: a `const` array member on a heap block under a loop clause `owns(*p)`: the owner writes it through a cast
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++#include <stdlib.h>
++
++struct rec {
++  const int tag[2];
++  long n;
++};
++
++static void f(struct rec *p)
++    CERASTES_REQUIRES(cerastes_owns_block(p))
++    CERASTES_ENSURES(cerastes_owns_block(p))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= 2)
++  CERASTES_DECREASES(2 - i)
++  while (i < 2) {
++    *(int *)&p->tag[i] = i;
++    i++;
++  }
++}
++
++int main(void)
++{
++  struct rec *p = (struct rec *)malloc(sizeof(struct rec));
++  if (p == NULL) {
++    return 0;
++  }
++  *(int *)&p->tag[0] = 9;
++  *(int *)&p->tag[1] = 9;
++  p->n = 0;
++  f(p);
++  free(p);
++  return 0;
++}
+diff --git a/tests/memory/const_mem_loop_owns_call.c b/tests/memory/const_mem_loop_owns_call.c
+new file mode 100644
+index 0000000000..bfb50b0c16
+--- /dev/null
++++ b/tests/memory/const_mem_loop_owns_call.c
+@@ -0,0 +1,40 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: a call in the body that takes the half and restates `id`: the loop keeps the value
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++static void touch(struct item *p)
++    CERASTES_REQUIRES(cerastes_owns(*p))
++    CERASTES_ENSURES(cerastes_owns(*p) && p->id == cerastes_old(p->id))
++{
++  p->count = 0;
++}
++
++static int f(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++    CERASTES_ENSURES(r, r == 1)
++{
++  struct item a = {1, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    touch(c);
++    i++;
++  }
++  return c->id;
++}
++
++int main(void)
++{
++  return f(3) == 1 ? 0 : 1;
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_local.c b/tests/memory/const_mem_loop_owns_decl_local.c
+similarity index 61%
+rename from tests/memory/negative/const_mem_loop_owns_local.c
+rename to tests/memory/const_mem_loop_owns_decl_local.c
+index 27338689d6..8103ea79df 100644
+--- a/tests/memory/negative/const_mem_loop_owns_local.c
++++ b/tests/memory/const_mem_loop_owns_decl_local.c
+@@ -1,8 +1,8 @@
+-// expect: error permission @ L20
++// expect: verified
++// expect: native-ok
+ // mode: c23, c++20
+-// twin: tests/memory/const_mem_loop_body.c
+-// Pins: a loop clause `owns(*c)` over a local with a `const` member asks `write` at the entry
+-// Pre-registered from record 0078 item 10 (Part M), before any run: a listed limit; the failing line (clause or `while`) is the first run's to confirm
++// Pins: a loop clause `owns(*c)` over a local with a `const` member (question 1546; was negative/const_mem_loop_owns_local.c)
++// Retired by the plan's rule: it verified in every mode it lists on the first build that has the form (record 0078 item 10, clarified in session 6)
+ #include <cerastes.h>
+ #include <stddef.h>
+ 
+@@ -17,7 +17,7 @@ int f(int n)
+   struct item a = {1, 0};
+   struct item *c = &a;
+   int i = 0;
+-  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)  // <- here
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
+   CERASTES_DECREASES(n - i)
+   while (i < n) {
+     c->count = i;
+diff --git a/tests/memory/const_mem_loop_owns_decl_param.c b/tests/memory/const_mem_loop_owns_decl_param.c
+new file mode 100644
+index 0000000000..7cd0dfa9f5
+--- /dev/null
++++ b/tests/memory/const_mem_loop_owns_decl_param.c
+@@ -0,0 +1,25 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: a loop clause `owns(*c)` over a parameter the function holds by `owns(*p)` (question 1546; was negative/const_mem_loop_owns_param.c)
++// Retired by the plan's rule: it verified in every mode it lists on the first build that has the form (record 0078 item 10, clarified in session 6)
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++void f(struct item *p, int n)
++    CERASTES_REQUIRES(cerastes_owns(*p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns(*p))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    p->count = i;
++    i++;
++  }
++}
+diff --git a/tests/memory/const_mem_loop_owns_heap.c b/tests/memory/const_mem_loop_owns_heap.c
+new file mode 100644
+index 0000000000..dd1a1e01da
+--- /dev/null
++++ b/tests/memory/const_mem_loop_owns_heap.c
+@@ -0,0 +1,33 @@
++// expect: verified
++// expect: native-ok
++// c-only: C++ on the heap stays refused (record 0078 item 10)
++// Pins: C: the owner of a heap block keeps `write` in the body of a loop under `owns(*p)` and writes the `const` member through a cast (1555)
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++#include <stdlib.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++int main(void)
++{
++  struct item *p = (struct item *)malloc(sizeof(struct item));
++  if (p == NULL) {
++    return 0;
++  }
++  *(int *)&p->id = 0;
++  p->count = 0;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= 3 && p->id == i)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    *(int *)&p->id = i + 1;
++    i++;
++  }
++  CERASTES_CHECK(p->id == 3);
++  free(p);
++  return 0;
++}
+diff --git a/tests/memory/const_mem_loop_owns_local.c b/tests/memory/const_mem_loop_owns_local.c
+new file mode 100644
+index 0000000000..e76fe20bba
+--- /dev/null
++++ b/tests/memory/const_mem_loop_owns_local.c
+@@ -0,0 +1,33 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: a loop clause `owns(*c)` over a local with a `const` member: the body writes the other member, `id` is known in and after the loop
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++static void f(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct item a = {1, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n && c->id == 1)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    c->count = c->id;
++    i++;
++  }
++  CERASTES_CHECK(a.id == 1);
++}
++
++int main(void)
++{
++  f(3);
++  return 0;
++}
+diff --git a/tests/memory/const_mem_loop_owns_nested.c b/tests/memory/const_mem_loop_owns_nested.c
+new file mode 100644
+index 0000000000..bb13f3860c
+--- /dev/null
++++ b/tests/memory/const_mem_loop_owns_nested.c
+@@ -0,0 +1,61 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: a structure whose member structure has a `const` member, and a loop in a loop under `owns(*c)`
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++struct outer {
++  struct item in;
++  int n;
++};
++
++static void of_nested(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct outer a = {{1, 0}, 0};
++  struct outer *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    c->in.count = i;
++    c->n = c->in.id;
++    i++;
++  }
++  CERASTES_CHECK(a.in.id == 1);
++}
++
++static void of_loops(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct item a = {1, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    int j = 0;
++    CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= j && j <= n && 0 <= i && i < n)
++    CERASTES_DECREASES(n - j)
++    while (j < n) {
++      c->count = j;
++      j++;
++    }
++    i++;
++  }
++  CERASTES_CHECK(a.id == 1);
++}
++
++int main(void)
++{
++  of_nested(3);
++  of_loops(3);
++  return 0;
++}
+diff --git a/tests/memory/const_mem_loop_owns_null.c b/tests/memory/const_mem_loop_owns_null.c
+new file mode 100644
+index 0000000000..a5a3c5e463
+--- /dev/null
++++ b/tests/memory/const_mem_loop_owns_null.c
+@@ -0,0 +1,34 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: `c == NULL || owns(*c)`: null on entry, moved onto a local later; the guard is false at the entry and true at the back edge
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++static void f(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct item a = {1, 0};
++  struct item *c = NULL;
++  int i = 0;
++  CERASTES_INVARIANT((c == NULL || cerastes_owns(*c)) && (i == 0 ? c == NULL : c == &a) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    c = &a;
++    c->count = i;
++    i++;
++  }
++  CERASTES_CHECK(a.id == 1);
++}
++
++int main(void)
++{
++  f(3);
++  return 0;
++}
+diff --git a/tests/memory/const_mem_loop_owns_param.c b/tests/memory/const_mem_loop_owns_param.c
+new file mode 100644
+index 0000000000..1a26a38e28
+--- /dev/null
++++ b/tests/memory/const_mem_loop_owns_param.c
+@@ -0,0 +1,33 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: a loop clause `owns(*p)` over a parameter the function holds by `owns(*p)`, from the half of its `const` member
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++static void f(struct item *p, int n)
++    CERASTES_REQUIRES(cerastes_owns(*p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns(*p) && p->id == cerastes_old(p->id))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    p->count = i;
++    i++;
++  }
++}
++
++int main(void)
++{
++  struct item a = {7, 0};
++  f(&a, 3);
++  CERASTES_CHECK(a.id == 7);
++  return (a.id == 7) ? 0 : 1;
++}
+diff --git a/tests/memory/const_mem_loop_owns_two.c b/tests/memory/const_mem_loop_owns_two.c
+new file mode 100644
+index 0000000000..44095c1962
+--- /dev/null
++++ b/tests/memory/const_mem_loop_owns_two.c
+@@ -0,0 +1,52 @@
++// expect: verified
++// expect: native-ok
++// mode: c23, c++20
++// Pins: a pointer that moves between two objects under `owns(*c)`, and two atoms on two different objects
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++static void of_moving(void)
++{
++  struct item a = {1, 0};
++  struct item b = {2, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && (c == &a || c == &b) && 0 <= i && i <= 4)
++  CERASTES_DECREASES(4 - i)
++  while (i < 4) {
++    c->count = i;
++    c = c == &a ? &b : &a;
++    i++;
++  }
++  CERASTES_CHECK(a.id == 1 && b.id == 2);
++}
++
++static void of_two(struct item *p, struct item *q, int n)
++    CERASTES_REQUIRES(cerastes_owns(*p) && cerastes_owns(*q) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns(*p) && cerastes_owns(*q) && p->id == cerastes_old(p->id) && q->id == cerastes_old(q->id))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && cerastes_owns(*q) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    p->count = i;
++    q->count = i;
++    i++;
++  }
++}
++
++int main(void)
++{
++  struct item a = {3, 0};
++  struct item b = {4, 0};
++  of_moving();
++  of_two(&a, &b, 2);
++  CERASTES_CHECK(a.id == 3 && b.id == 4);
++  return (a.id == 3 && b.id == 4) ? 0 : 1;
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_array_heap_keep.c b/tests/memory/negative/const_mem_loop_owns_array_heap_keep.c
+new file mode 100644
+index 0000000000..fcdbbb46a7
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_array_heap_keep.c
+@@ -0,0 +1,31 @@
++// expect: error permission @ L30
++// c-only: C++ on the heap stays refused (record 0078 item 10)
++// twin: tests/memory/const_mem_loop_owns_array_heap.c
++// Pins: a heap block with a `const` array member: a callee keeps a share of the elements in the body of the loop
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++// The back edge is reported at the loop body's closing brace (the line was set after the first run)
++#include <cerastes.h>
++#include <stddef.h>
++#include <stdlib.h>
++
++struct rec {
++  const int tag[2];
++  long n;
++};
++
++// Another unit defines it: it keeps the share it is given.
++void keep(const struct rec *p)
++    CERASTES_REQUIRES(cerastes_reads(*p));
++
++void f(struct rec *p, int n)
++    CERASTES_REQUIRES(cerastes_owns_block(p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns_block(p))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    keep(p);
++    i++;
++  }  // <- here
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_array_store.c b/tests/memory/negative/const_mem_loop_owns_array_store.c
+new file mode 100644
+index 0000000000..0a9d40da7a
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_array_store.c
+@@ -0,0 +1,41 @@
++// expect: error permission @ L23
++// expect: error permission @ L36
++// mode: c23, c++20
++// twin: tests/memory/const_mem_loop_owns_array.c
++// Pins: a store into a `const` array member through a cast in the body of a local's and of a parameter's loop
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct rec {
++  const int tag[2];
++  long n;
++};
++
++static void of_param(struct rec *p, int n)
++    CERASTES_REQUIRES(cerastes_owns(*p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns(*p))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    *(int *)&p->tag[1] = i;  // <- here
++    i++;
++  }
++}
++
++int main(void)
++{
++  struct rec a = {{5, 6}, 0};
++  struct rec *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= 3)
++  CERASTES_DECREASES(3 - i)
++  while (i < 3) {
++    *(int *)&c->tag[0] = i;  // <- here
++    i++;
++  }
++  of_param(&a, 3);
++  return a.tag[1] > 0 ? 0 : 1;
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_call_forgets.c b/tests/memory/negative/const_mem_loop_owns_call_forgets.c
+new file mode 100644
+index 0000000000..e6f25698d9
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_call_forgets.c
+@@ -0,0 +1,40 @@
++// expect: error check @ L33
++// mode: c23, c++20
++// twin: tests/memory/const_mem_loop_owns_call.c
++// Pins: a call in the body takes the half and does not restate `id`: the loop forgets it
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++static void touch(struct item *p)
++    CERASTES_REQUIRES(cerastes_owns(*p))
++    CERASTES_ENSURES(cerastes_owns(*p))
++{
++  p->count = 0;
++}
++
++static void f(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct item a = {1, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    touch(c);
++    i++;
++  }
++  CERASTES_CHECK(c->id == 1);  // <- here
++}
++
++int main(void)
++{
++  f(3);
++  return 0;
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_decl_local_wrong.c b/tests/memory/negative/const_mem_loop_owns_decl_local_wrong.c
+new file mode 100644
+index 0000000000..668be91f5d
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_decl_local_wrong.c
+@@ -0,0 +1,27 @@
++// expect: error permission @ L23
++// mode: c23, c++20
++// twin: tests/memory/const_mem_loop_owns_decl_local.c
++// Pins: a store through a cast into `id` in the body of that loop
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++int f(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct item a = {1, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    *(int *)&c->id = i;  // <- here
++    i++;
++  }
++  return 0;
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_decl_param_wrong.c b/tests/memory/negative/const_mem_loop_owns_decl_param_wrong.c
+new file mode 100644
+index 0000000000..0255ae5c42
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_decl_param_wrong.c
+@@ -0,0 +1,25 @@
++// expect: error permission @ L22
++// mode: c23, c++20
++// twin: tests/memory/const_mem_loop_owns_decl_param.c
++// Pins: a store through a cast into `id` in the body of that loop
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++void f(struct item *p, int n)
++    CERASTES_REQUIRES(cerastes_owns(*p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns(*p))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    *(int *)&p->id = i;  // <- here
++    i++;
++  }
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_heap_keep.c b/tests/memory/negative/const_mem_loop_owns_heap_keep.c
+new file mode 100644
+index 0000000000..d94e2f4b58
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_heap_keep.c
+@@ -0,0 +1,33 @@
++// expect: error permission @ L32
++// c-only: C++ on the heap stays refused (record 0078 item 10)
++// twin: tests/memory/const_mem_loop_owns_heap.c
++// Pins: an entry at `write` whose body lends the block to a callee that keeps the half: the back edge loses it
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++// The back edge is reported at the loop body's closing brace (the line was set after the first run)
++#include <cerastes.h>
++#include <stddef.h>
++#include <stdlib.h>
++
++struct item {
++  const int id;
++  const int tag;
++};
++
++static void keep(struct item *p)
++    CERASTES_REQUIRES(cerastes_owns(*p))
++{
++  (void)p;
++}
++
++void f(struct item *p, int n)
++    CERASTES_REQUIRES(cerastes_owns_block(p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns_block(p))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    keep(p);
++    i++;
++  }  // <- here
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_heap_vacuity.c b/tests/memory/negative/const_mem_loop_owns_heap_vacuity.c
+new file mode 100644
+index 0000000000..2c4b490dac
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_heap_vacuity.c
+@@ -0,0 +1,74 @@
++// expect: error check @ L35
++// expect: error check @ L49
++// c-only: C++ on the heap stays refused (record 0078 item 10)
++// twin: tests/memory/const_mem_loop_owns_heap.c
++// Pins: C: vacuity (`check(false)`) in the body of each heap shape
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++#include <stdlib.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++struct outer {
++  struct item in;
++  int n;
++};
++
++struct rec {
++  const int tag[2];
++  long n;
++};
++
++static void of_block(struct item *p, int n)
++    CERASTES_REQUIRES(cerastes_owns_block(p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns_block(p))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    *(int *)&p->id = i;
++    CERASTES_CHECK(false);  // <- here
++    i++;
++  }
++}
++
++static void of_array_block(struct rec *p, int n)
++    CERASTES_REQUIRES(cerastes_owns_block(p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns_block(p))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    *(int *)&p->tag[0] = i;
++    CERASTES_CHECK(false);  // <- here
++    i++;
++  }
++}
++
++int main(void)
++{
++  struct item *p = (struct item *)malloc(sizeof(struct item));
++  if (p == NULL) {
++    return 0;
++  }
++  *(int *)&p->id = 4;
++  p->count = 0;
++  of_block(p, 2);
++  free(p);
++  struct rec *q = (struct rec *)malloc(sizeof(struct rec));
++  if (q == NULL) {
++    return 0;
++  }
++  *(int *)&q->tag[0] = 4;
++  *(int *)&q->tag[1] = 5;
++  q->n = 0;
++  of_array_block(q, 2);
++  free(q);
++  return 0;
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_local_store.c b/tests/memory/negative/const_mem_loop_owns_local_store.c
+new file mode 100644
+index 0000000000..18f0dd81e5
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_local_store.c
+@@ -0,0 +1,32 @@
++// expect: error permission @ L23
++// mode: c23, c++20
++// twin: tests/memory/const_mem_loop_owns_local.c
++// Pins: a store into `id` through a cast in the body of a local's loop under `owns(*c)`
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++static void f(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct item a = {1, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    *(int *)&c->id = i;  // <- here
++    i++;
++  }
++}
++
++int main(void)
++{
++  f(3);
++  return 0;
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_move.c b/tests/memory/negative/const_mem_loop_owns_move.c
+new file mode 100644
+index 0000000000..67557fc054
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_move.c
+@@ -0,0 +1,43 @@
++// expect: error permission @ L29
++// c-only: C++ on the heap stays refused (record 0078 item 10)
++// twin: tests/memory/const_mem_loop_owns_two.c
++// Pins: C: the pointer moves from a heap block to a local: the amount taken from the block at the entry is asked of the local, which holds only the half
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++// The back edge is reported at the loop body's closing brace (the line was set after the first run)
++#include <cerastes.h>
++#include <stddef.h>
++#include <stdlib.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++static void f(struct item *p, int n)
++    CERASTES_REQUIRES(cerastes_owns_block(p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns_block(p))
++{
++  struct item a = {1, 0};
++  struct item *c = p;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && (c == p || c == &a) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    c->count = i;
++    c = i % 2 ? p : &a;
++    i++;
++  }  // <- here
++}
++
++int main(void)
++{
++  struct item *p = (struct item *)malloc(sizeof(struct item));
++  if (p == NULL) {
++    return 0;
++  }
++  *(int *)&p->id = 4;
++  p->count = 0;
++  f(p, 2);
++  free(p);
++  return 0;
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_nested_store.c b/tests/memory/negative/const_mem_loop_owns_nested_store.c
+new file mode 100644
+index 0000000000..6bba774591
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_nested_store.c
+@@ -0,0 +1,59 @@
++// expect: error permission @ L29
++// expect: error permission @ L47
++// mode: c23, c++20
++// twin: tests/memory/const_mem_loop_owns_nested.c
++// Pins: a store into the `const` member of a member structure, and into `id` from the inner loop of a loop in a loop
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++struct outer {
++  struct item in;
++  int n;
++};
++
++static void of_nested(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct outer a = {{1, 0}, 0};
++  struct outer *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    *(int *)&c->in.id = i;  // <- here
++    i++;
++  }
++}
++
++static void of_loops(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct item a = {1, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    int j = 0;
++    CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= j && j <= n && 0 <= i && i < n)
++    CERASTES_DECREASES(n - j)
++    while (j < n) {
++      *(int *)&c->id = j;  // <- here
++      j++;
++    }
++    i++;
++  }
++}
++
++int main(void)
++{
++  of_nested(3);
++  of_loops(3);
++  return 0;
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_null_reads.c b/tests/memory/negative/const_mem_loop_owns_null_reads.c
+new file mode 100644
+index 0000000000..d97c7a2ed9
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_null_reads.c
+@@ -0,0 +1,27 @@
++// expect: error permission @ L25
++// mode: c23, c++20
++// twin: tests/memory/const_mem_loop_owns_null.c
++// Pins: a guard that is false on entry, over an object that the function holds by `reads`: the back edge asks the amount the entry took (nothing), which is below the half
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++// The back edge is reported at the loop body's closing brace (the line was set after the first run)
++// The structure has one `const` member only, so that one row decides (changed after the first run)
++#include <cerastes.h>
++#include <stddef.h>
++
++struct one {
++  const int x;
++};
++
++int f(struct one *p, int n)
++    CERASTES_REQUIRES(cerastes_reads(*p) && 1 <= n && n <= 10)
++    CERASTES_ENSURES(r, cerastes_reads(*p))
++{
++  struct one *c = p;
++  int i = 0;
++  CERASTES_INVARIANT((i == 0 || cerastes_owns(*c)) && c == p && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    i++;
++  }  // <- here
++  return c->x;
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_param.c b/tests/memory/negative/const_mem_loop_owns_param.c
+deleted file mode 100644
+index 6048f59bd1..0000000000
+--- a/tests/memory/negative/const_mem_loop_owns_param.c
++++ /dev/null
+@@ -1,25 +0,0 @@
+-// expect: error permission @ L19
+-// mode: c23, c++20
+-// twin: tests/memory/const_mem_loop_owns_block.c
+-// Pins: the same over a parameter the function holds by `owns(*p)`, on a heap block too
+-// Pre-registered from record 0078 item 10 (Part M), before any run: a listed limit; the failing line (clause or `while`) is the first run's to confirm
+-#include <cerastes.h>
+-#include <stddef.h>
+-
+-struct item {
+-  const int id;
+-  int count;
+-};
+-
+-void f(struct item *p, int n)
+-    CERASTES_REQUIRES(cerastes_owns(*p) && 0 <= n && n <= 10)
+-    CERASTES_ENSURES(cerastes_owns(*p))
+-{
+-  int i = 0;
+-  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)  // <- here
+-  CERASTES_DECREASES(n - i)
+-  while (i < n) {
+-    p->count = i;
+-    i++;
+-  }
+-}
+diff --git a/tests/memory/negative/const_mem_loop_owns_param_reads.c b/tests/memory/negative/const_mem_loop_owns_param_reads.c
+new file mode 100644
+index 0000000000..5da72dc6ec
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_param_reads.c
+@@ -0,0 +1,24 @@
++// expect: error permission @ L19
++// mode: c23, c++20
++// twin: tests/memory/const_mem_loop_owns_param.c
++// Pins: the entry without the half: the function holds `reads(*p)` only
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++// The structure has one `const` member only, so that one row decides (changed after the first run)
++#include <cerastes.h>
++#include <stddef.h>
++
++struct one {
++  const int x;
++};
++
++void f(struct one *p, int n)
++    CERASTES_REQUIRES(cerastes_reads(*p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_reads(*p))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)  // <- here
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    i++;
++  }
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_two_same.c b/tests/memory/negative/const_mem_loop_owns_two_same.c
+new file mode 100644
+index 0000000000..1ac2210bbe
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_two_same.c
+@@ -0,0 +1,26 @@
++// expect: error permission @ L20
++// mode: c23, c++20
++// twin: tests/memory/const_mem_loop_owns_two.c
++// Pins: two atoms on one object: each takes what the function holds at the entry, so the second finds nothing (all members `const`, so no other member decides)
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  const int tag;
++};
++
++int f(struct item *p, int n)
++    CERASTES_REQUIRES(cerastes_owns(*p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(r, cerastes_owns(*p))
++{
++  struct item *c = p;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && cerastes_owns(*c) && c == p && 0 <= i && i <= n)  // <- here
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    i++;
++  }
++  return c->tag;
++}
+diff --git a/tests/memory/negative/const_mem_loop_owns_vacuity.c b/tests/memory/negative/const_mem_loop_owns_vacuity.c
+new file mode 100644
+index 0000000000..4148794a6d
+--- /dev/null
++++ b/tests/memory/negative/const_mem_loop_owns_vacuity.c
+@@ -0,0 +1,228 @@
++// expect: error check @ L44
++// expect: error check @ L61
++// expect: error check @ L73
++// expect: error check @ L89
++// expect: error check @ L102
++// expect: error check @ L117
++// expect: error check @ L136
++// expect: error check @ L153
++// expect: error check @ L169
++// expect: error check @ L185
++// expect: error check @ L207
++// mode: c23, c++20
++// twin: tests/memory/const_mem_loop_owns_local.c
++// Pins: vacuity (`check(false)`) in the body of each shape of the both-mode positives, and after the loop of a local's and of a parameter's
++// Pre-registered from record 0078 item 10 (clarified in session 6), before any run
++#include <cerastes.h>
++#include <stddef.h>
++
++struct item {
++  const int id;
++  int count;
++};
++
++struct outer {
++  struct item in;
++  int n;
++};
++
++struct rec {
++  const int tag[2];
++  long n;
++};
++
++static void of_local(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct item a = {1, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    c->count = i;
++    CERASTES_CHECK(false);  // <- here
++    i++;
++  }
++}
++
++static void after_local(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct item a = {1, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    c->count = i;
++    i++;
++  }
++  CERASTES_CHECK(false);  // <- here
++}
++
++void of_param(struct item *p, int n)
++    CERASTES_REQUIRES(cerastes_owns(*p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns(*p))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    p->count = i;
++    CERASTES_CHECK(false);  // <- here
++    i++;
++  }
++}
++
++void after_param(struct item *p, int n)
++    CERASTES_REQUIRES(cerastes_owns(*p) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns(*p))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    p->count = i;
++    i++;
++  }
++  CERASTES_CHECK(false);  // <- here
++}
++
++static void of_array(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct rec a = {{5, 6}, 0};
++  struct rec *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    c->n = c->tag[1];
++    CERASTES_CHECK(false);  // <- here
++    i++;
++  }
++}
++
++static void of_nested(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct outer a = {{1, 0}, 0};
++  struct outer *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    c->in.count = i;
++    CERASTES_CHECK(false);  // <- here
++    i++;
++  }
++}
++
++static void of_loops(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct item a = {1, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    int j = 0;
++    CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= j && j <= n && 0 <= i && i < n)
++    CERASTES_DECREASES(n - j)
++    while (j < n) {
++      c->count = j;
++      CERASTES_CHECK(false);  // <- here
++      j++;
++    }
++    i++;
++  }
++}
++
++static void of_moving(void)
++{
++  struct item a = {1, 0};
++  struct item b = {2, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && (c == &a || c == &b) && 0 <= i && i <= 4)
++  CERASTES_DECREASES(4 - i)
++  while (i < 4) {
++    c->count = i;
++    CERASTES_CHECK(false);  // <- here
++    c = c == &a ? &b : &a;
++    i++;
++  }
++}
++
++static void of_two(struct item *p, struct item *q, int n)
++    CERASTES_REQUIRES(cerastes_owns(*p) && cerastes_owns(*q) && 0 <= n && n <= 10)
++    CERASTES_ENSURES(cerastes_owns(*p) && cerastes_owns(*q))
++{
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*p) && cerastes_owns(*q) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    p->count = i;
++    q->count = i;
++    CERASTES_CHECK(false);  // <- here
++    i++;
++  }
++}
++
++static void of_null(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct item a = {1, 0};
++  struct item *c = NULL;
++  int i = 0;
++  CERASTES_INVARIANT((c == NULL || cerastes_owns(*c)) && (i == 0 ? c == NULL : c == &a) && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    c = &a;
++    c->count = i;
++    CERASTES_CHECK(false);  // <- here
++    i++;
++  }
++}
++
++static void touch(struct item *p)
++    CERASTES_REQUIRES(cerastes_owns(*p))
++    CERASTES_ENSURES(cerastes_owns(*p) && p->id == cerastes_old(p->id))
++{
++  p->count = 0;
++}
++
++static void of_call(int n)
++    CERASTES_REQUIRES(0 <= n && n <= 10)
++{
++  struct item a = {1, 0};
++  struct item *c = &a;
++  int i = 0;
++  CERASTES_INVARIANT(cerastes_owns(*c) && c == &a && 0 <= i && i <= n)
++  CERASTES_DECREASES(n - i)
++  while (i < n) {
++    touch(c);
++    CERASTES_CHECK(false);  // <- here
++    i++;
++  }
++}
++
++int main(void)
++{
++  struct item a = {1, 0};
++  struct item b = {2, 0};
++  of_local(3);
++  after_local(3);
++  of_param(&a, 3);
++  after_param(&a, 3);
++  of_array(3);
++  of_nested(3);
++  of_loops(3);
++  of_moving();
++  of_two(&a, &b, 3);
++  of_null(3);
++  of_call(3);
++  return 0;
++}

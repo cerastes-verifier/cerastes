@@ -1,0 +1,465 @@
+## amount-raised x9 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 164: the amount `write / 2` of an `acc` raised to `write` | L164 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 0), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 0), 0).v_int, write / 2)
+## amount-raised x9 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 165: the amount `write / 2` of an `acc` raised to `write` | L165 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 0), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 0), 0).d_int, write / 2)
+## amount-raised x2 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 118: the amount `write / 2` of an `acc` raised to `write` | L118 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 0), 0).v_int, write / 2)
+## amount-raised x2 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 119: the amount `write / 2` of an `acc` raised to `write` | L119 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 0), 0).d_int, write / 2)
+## amount-raised x1 [const_mem_forall_global_wrong.c]
+line 406: the amount `wildcard` of an `acc` raised to `write` | L406 same
+assert forall q0: Int :: { loc(member(loc(GB_g__0(), 0), 1), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && (!(((!((((((0 <= q0) ? 1 : 0) != 0) && (((q0 < 4) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> acc(loc(member(loc(GB_g__0(), 0), 1), q0).v_int, wildcard)
+## amount-raised x1 [const_mem_forall_global_wrong.c]
+line 407: the amount `wildcard` of an `acc` raised to `write` | L407 same
+assert forall q0: Int :: { loc(member(loc(GB_g__0(), 0), 1), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && (!(((!((((((0 <= q0) ? 1 : 0) != 0) && (((q0 < 4) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> acc(loc(member(loc(GB_g__0(), 0), 1), q0).d_int, wildcard)
+## assert-dropped x17 [const_mem_arr_decl_local_wrong.c, const_mem_arr_decl_owns_range_wrong.c, const_mem_arr_forall_old_wrong.c, const_mem_arr_global_owns_store.c ..]
+line 88: the `assert` row dropped | L88 same
+assert !(((offset_of(v_a__0) + 1) < 0) || (len(block_of(v_a__0)) <= (offset_of(v_a__0) + 1)))
+## assert-dropped x16 [const_mem_arr_atoms_store.c, const_mem_arr_const_whole_store.c, const_mem_arr_decl_member_wrong.c, const_mem_arr_decl_owns_range_wrong.c ..]
+line 94: the `assert` row dropped | L94 same
+assert v_s__0 != null
+## assert-dropped x14 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 174: the `assert` row dropped | L174 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 0), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> loc(member(loc(block_of(t__4), k), 0), 0).d_int
+## assert-dropped x14 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 175: the `assert` row dropped | L175 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 0), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> (loc(member(loc(block_of(t__4), k), 0), 0).d_int ==> (((-2147483648) <= loc(member(loc(block_of(t__4), k), 0), 0).v_int) && (loc(member(loc(block_of(t__4), k), 0), 0).v_int <= 2147483647)))
+## assert-dropped x14 [const_mem_arr_decl_member_wrong.c, const_mem_arr_decl_reads_range_wrong.c, const_mem_arr_global_owns_keep.c, const_mem_arr_range_keep.c ..]
+line 97: the `assert` row dropped | L97 same
+assert forall k: Int :: { loc(member(loc(block_of(t__0), k), 0), 0) } ((offset_of(t__0) <= k) && (k < (offset_of(t__0) + 2))) ==> loc(member(loc(block_of(t__0), k), 0), 0).d_int
+## assert-dropped x11 [const_mem_arr_atoms_store.c, const_mem_arr_by_value_wrong.c, const_mem_arr_const_whole_store.c, const_mem_arr_decl_member_wrong.c ..]
+line 95: the `assert` row dropped | L95 same
+assert !((1 < 0) || (len(member(v_s__0, 0)) <= 1))
+## assert-dropped x10 [const_mem_arr_decl_member_wrong.c, const_mem_arr_decl_reads_range_wrong.c, const_mem_arr_global_owns_keep.c, const_mem_arr_range_keep.c ..]
+line 98: the `assert` row dropped | L98 same
+assert forall k: Int :: { loc(member(loc(block_of(t__0), k), 0), 0) } ((offset_of(t__0) <= k) && (k < (offset_of(t__0) + 2))) ==> (((-2147483648) <= loc(member(loc(block_of(t__0), k), 0), 0).v_int) && (loc(member(loc(block_of(t__0), k), 0), 0).v_int <= 2147483647))
+## assert-dropped x9 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 161: the `assert` row dropped | L161 same
+assert ((loc(block_of(v_c__0), offset_of(v_c__0) + 0) == null) || (((loc(block_of(v_c__0), offset_of(v_c__0) + 0) == loc(block_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0)), offset_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0)))) && (0 <= offset_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0)))) && (offset_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0)) <= len(block_of(loc(block_of(v_c__0),
+## assert-dropped x9 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 164: the `assert` row dropped | L164 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 0), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 0), 0).v_int, write / 2)
+## assert-dropped x9 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 165: the `assert` row dropped | L165 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 0), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 0), 0).d_int, write / 2)
+## assert-dropped x9 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 169: the `assert` row dropped | L169 same
+assert perm(lvloc(block_of(t__4)).lv) > none
+## assert-dropped x9 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 171: the `assert` row dropped | L171 same
+assert none < t__6
+## assert-dropped x9 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 172: the `assert` row dropped | L172 same
+assert t__6 < write
+## assert-dropped x9 [const_mem_arr_forall_old_wrong.c, const_mem_arr_loop_forgets_wrong.c, const_mem_arr_one_element_wrong.c, const_mem_arr_two_wrong.c]
+line 218: the `assert` row dropped | L218 same
+assert loc(member(loc(block_of(v_stock__0), offset_of(v_stock__0) + 1), 0), 0).d_int
+## assert-dropped x8 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 160: the `assert` row dropped | L160 same
+assert !(((offset_of(v_c__0) + 0) < 0) || (len(block_of(v_c__0)) < (offset_of(v_c__0) + 0)))
+## assert-dropped x7 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 168: the `assert` row dropped | L168 same
+assert (((t__4 != null) && (((t__4 == null) || (((t__4 == loc(block_of(t__4), offset_of(t__4))) && (0 <= offset_of(t__4))) && (offset_of(t__4) <= len(block_of(t__4))))) && (((t__4 != null) && (offset_of(t__4) < len(block_of(t__4)))) ==> ((len(member(t__4, 0)) == 1) && (len(member(t__4, 1)) == 1))))) && (0 <= t__5)) && ((offset_of(t__4) + t__5) <= len(block_of(t__4)))
+## assert-dropped x7 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 173: the `assert` row dropped | L173 same
+assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> ((len(member(loc(block_of(t__4), k), 0)) == 1) && (len(member(loc(block_of(t__4), k), 1)) == 1))
+## assert-dropped x7 [const_mem_arr_const_local_lend.c, const_mem_arr_decl_member_wrong.c, const_mem_arr_decl_reads_range_wrong.c, const_mem_arr_forall_wrong.c ..]
+line 178: the `assert` row dropped | L178 same
+assert perm(lvloc(block_of(t__4)).lv) >= t__6
+## assert-dropped x7 [const_mem_arr_forall_old_wrong.c, const_mem_arr_loop_forgets_wrong.c, const_mem_arr_one_element_wrong.c]
+line 217: the `assert` row dropped | L217 same
+assert perm(loc(member(loc(block_of(v_stock__0), offset_of(v_stock__0) + 1), 0), 0).v_int) > none
+## assert-dropped x7 [const_mem_arr_global_owns_keep.c, const_mem_arr_range_keep.c, const_mem_arr_range_wrong.c, const_mem_arr_two_wrong.c]
+line 107: the `assert` row dropped | L107 same
+assert forall k: Int :: { loc(member(loc(block_of(ga_g__0), k), 0), 0) } ((offset_of(ga_g__0) <= k) && (k < (offset_of(ga_g__0) + 2))) ==> acc(loc(member(loc(block_of(ga_g__0), k), 0), 0).v_int, write / 2)
+## assert-dropped x7 [const_mem_arr_global_owns_keep.c, const_mem_arr_range_keep.c, const_mem_arr_range_wrong.c, const_mem_arr_two_wrong.c]
+line 108: the `assert` row dropped | L108 same
+assert forall k: Int :: { loc(member(loc(block_of(ga_g__0), k), 0), 0) } ((offset_of(ga_g__0) <= k) && (k < (offset_of(ga_g__0) + 2))) ==> acc(loc(member(loc(block_of(ga_g__0), k), 0), 0).d_int, write / 2)
+## assert-dropped x6 [const_mem_arr_decl_reads_range_wrong.c, const_mem_arr_global_owns_keep.c, const_mem_arr_range_keep.c, const_mem_arr_range_wrong.c ..]
+line 75: the `assert` row dropped | L75 same
+assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + 2))) ==> ((len(member(loc(block_of(p_p__0), k), 0)) == 1) && (len(member(loc(block_of(p_p__0), k), 1)) == 1))
+## assert-dropped x5 [const_mem_arr_by_value_wrong.c, const_mem_arr_decl_member_wrong.c, const_mem_arr_loop_forgets_wrong.c, const_mem_arr_result_wrong.c ..]
+line 161: the `assert` row dropped | L161 same
+assert perm(loc(member(loc(member(v_t__1, 0), 1), 0), 0).v_int) > none
+## assert-dropped x5 [const_mem_arr_by_value_wrong.c, const_mem_arr_decl_member_wrong.c, const_mem_arr_loop_forgets_wrong.c, const_mem_arr_result_wrong.c ..]
+line 162: the `assert` row dropped | L162 same
+assert loc(member(loc(member(v_t__1, 0), 1), 0), 0).d_int
+## assert-dropped x4 [const_mem_arr_decl_member_wrong.c, const_mem_arr_decl_reads_range_wrong.c]
+line 95: the `assert` row dropped | L95 same
+assert forall k: Int :: { loc(member(loc(block_of(t__0), k), 0), 0) } ((offset_of(t__0) <= k) && (k < (offset_of(t__0) + 2))) ==> acc(loc(member(loc(block_of(t__0), k), 0), 0).v_int, amt_0)
+## assert-dropped x4 [const_mem_arr_decl_member_wrong.c, const_mem_arr_decl_reads_range_wrong.c]
+line 96: the `assert` row dropped | L96 same
+assert forall k: Int :: { loc(member(loc(block_of(t__0), k), 0), 0) } ((offset_of(t__0) <= k) && (k < (offset_of(t__0) + 2))) ==> acc(loc(member(loc(block_of(t__0), k), 0), 0).d_int, amt_0)
+## assert-dropped x4 [const_mem_arr_decl_owns_range_wrong.c, const_mem_arr_element_store.c, const_mem_arr_loop_range_store.c, const_mem_arr_range_store.c]
+line 70: the `assert` row dropped | L70 same
+assert (v_p__0 != null) ==> (perm(lvloc(block_of(v_p__0)).lv) > none)
+## assert-dropped x4 [const_mem_arr_gmember_owns_store.c, const_mem_arr_gstruct_owns_store.c, const_mem_arr_program_start_global_member.c, const_mem_arr_program_start_static_member.c]
+line 104: the `assert` row dropped | L104 same
+assert !((0 < 0) || (len(member(loc(GB_gs__0(), 0), 1)) <= 0))
+## assert-dropped x4 [const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 217: the `assert` row dropped | L217 same
+assert !(((0 < t__5) && (0 < t__7)) && (((offset_of(t__4) <= offset_of(t__6)) && ((offset_of(t__6) < (offset_of(t__4) + t__5)) && (loc(member(loc(block_of(t__6), offset_of(t__6)), 0), 0) == loc(member(loc(block_of(t__4), offset_of(t__6)), 0), 0)))) || ((offset_of(t__6) <= offset_of(t__4)) && ((offset_of(t__4) < (offset_of(t__6) + t__7)) && (loc(member(loc(block_of(t__4), offset_of(t__4)), 0), 0) =
+## assert-dropped x4 [const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 235: the `assert` row dropped | L235 same
+assert perm(lvloc(block_of(t__4)).lv) >= (t__8 + ((lvloc(block_of(t__4)) == lvloc(block_of(t__6))) ? t__9 : none))
+## assert-dropped x4 [const_mem_arr_two_wrong.c]
+line 568: the `assert` row dropped | L568 same
+assert !(((offset_of(t__4) <= offset_of(parent_of(block_of(loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0))))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0)))) < (offset_of(t__4) + t__5))) && (loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0) == loc(member(loc(block_of(t__4), offset_of(parent_of(block_of(loc(member(lo
+## assert-dropped x4 [const_mem_arr_two_wrong.c]
+line 647: the `assert` row dropped | L647 same
+assert ((v_u__0 == null) || (((v_u__0 == loc(block_of(v_u__0), offset_of(v_u__0))) && (0 <= offset_of(v_u__0))) && (offset_of(v_u__0) <= len(block_of(v_u__0))))) && (((v_u__0 != null) && (offset_of(v_u__0) < len(block_of(v_u__0)))) ==> (((len(member(v_u__0, 0)) == 2) && (forall k: Int :: { loc(member(v_u__0, 0), k) } ((0 <= k) && (k < 2)) ==> ((len(member(loc(member(v_u__0, 0), k), 0)) == 1) && (l
+## assert-dropped x4 [const_mem_arr_two_wrong.c]
+line 671: the `assert` row dropped | L671 same
+assert forall k: Int :: { loc(member(loc(block_of(t__5), k), 0), 0) } ((offset_of(t__5) <= k) && (k < (offset_of(t__5) + 2))) ==> (loc(member(loc(block_of(t__5), k), 0), 0).d_int ==> (((-2147483648) <= loc(member(loc(block_of(t__5), k), 0), 0).v_int) && (loc(member(loc(block_of(t__5), k), 0), 0).v_int <= 2147483647)))
+## assert-dropped x3 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c]
+line 166: the `assert` row dropped | L166 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 1), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 1), 0).v_int)
+## assert-dropped x3 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c]
+line 167: the `assert` row dropped | L167 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 1), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 1), 0).d_int)
+## assert-dropped x3 [const_mem_arr_decl_reads_range_wrong.c, const_mem_arr_range_keep.c, const_mem_arr_range_wrong.c]
+line 74: the `assert` row dropped | L74 same
+assert (((p_p__0 != null) && (((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> ((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 1))))) && (0 <= 2)) && ((offset_of(p_p__0) + 2) <= len(block_of(p_p__0)))
+## assert-dropped x3 [const_mem_arr_element_store.c, const_mem_arr_loop_range_store.c, const_mem_arr_loop_store.c]
+line 77: the `assert` row dropped | L77 same
+assert !(((offset_of(v_p__0) + v_i__1) < 0) || (len(block_of(v_p__0)) <= (offset_of(v_p__0) + v_i__1)))
+## assert-dropped x3 [const_mem_arr_global_owns_keep.c, const_mem_arr_range_keep.c, const_mem_arr_range_wrong.c]
+line 109: the `assert` row dropped | L109 same
+assert forall k: Int :: { loc(member(loc(block_of(ga_g__0), k), 1), 0) } ((offset_of(ga_g__0) <= k) && (k < (offset_of(ga_g__0) + 2))) ==> acc(loc(member(loc(block_of(ga_g__0), k), 1), 0).v_int)
+## assert-dropped x3 [const_mem_arr_global_owns_keep.c, const_mem_arr_range_keep.c, const_mem_arr_range_wrong.c]
+line 110: the `assert` row dropped | L110 same
+assert forall k: Int :: { loc(member(loc(block_of(ga_g__0), k), 1), 0) } ((offset_of(ga_g__0) <= k) && (k < (offset_of(ga_g__0) + 2))) ==> acc(loc(member(loc(block_of(ga_g__0), k), 1), 0).d_int)
+## assert-dropped x2 [const_mem_arr_forall_loop_wrong.c]
+line 214: the `assert` row dropped | L214 same
+assert ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 2) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (forall q0: Int :: { loc(member(loc(block_of(v_a__0), q0), 0), 0) } ((((-2147483648) <= (q0 - offset_of(v_a__0))) && ((q0 - offset_of(v_a__0)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_a__0)) < 2) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0)))
+## assert-dropped x2 [const_mem_arr_forall_wrong.c]
+line 129: the `assert` row dropped | L129 same
+assert !((t__5 > 0) && ((perm(loc(member(loc(block_of(t__4), offset_of(t__4)), 0), 0).v_int) == none) || (perm(loc(member(loc(block_of(t__4), offset_of(t__4)), 0), 0).d_int) == none)))
+## assert-dropped x2 [const_mem_arr_forall_wrong.c]
+line 148: the `assert` row dropped | L148 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 0), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 0), 0).v_int, t__6)
+## assert-dropped x2 [const_mem_arr_forall_wrong.c]
+line 149: the `assert` row dropped | L149 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 0), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 0), 0).d_int, t__6)
+## assert-dropped x2 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 118: the `assert` row dropped | L118 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 0), 0).v_int, write / 2)
+## assert-dropped x2 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 119: the `assert` row dropped | L119 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 0), 0).d_int, write / 2)
+## assert-dropped x2 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 120: the `assert` row dropped | L120 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 1), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 1), 0).v_int)
+## assert-dropped x2 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 121: the `assert` row dropped | L121 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 1), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 1), 0).d_int)
+## assert-dropped x2 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 123: the `assert` row dropped | L123 same
+assert perm(lvloc(block_of(v_a__0)).lv) == write
+## assert-dropped x2 [const_mem_arr_loop_forgets_wrong.c]
+line 572: the `assert` row dropped | L572 same
+assert (v_p__0 != null) ==> ((perm(lvloc(block_of(v_p__0)).lv) > none) || (lvloc(block_of(v_p__0)) == lvloc(GB_g__0())))
+## assert-dropped x2 [const_mem_arr_loop_member_store.c, const_mem_arr_loop_pointee_store.c]
+line 142: the `assert` row dropped | L142 same
+assert !((v_i__1 < 0) || (len(member(v_s__0, 1)) <= v_i__1))
+## assert-dropped x2 [const_mem_arr_two_wrong.c]
+line 559: the `assert` row dropped | L559 same
+assert perm(loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0).v_int) >= (write / 2)
+## assert-dropped x2 [const_mem_arr_two_wrong.c]
+line 560: the `assert` row dropped | L560 same
+assert perm(loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0).d_int) >= (write / 2)
+## assert-dropped x2 [const_mem_arr_two_wrong.c]
+line 562: the `assert` row dropped | L562 same
+assert !((loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0).v_int < (-2147483648)) || (2147483647 < loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0).v_int))
+## assert-dropped x2 [const_mem_arr_two_wrong.c]
+line 653: the `assert` row dropped | L653 same
+assert offset_of(v_u__0) < len(block_of(v_u__0))
+## assert-dropped x2 [const_mem_arr_two_wrong.c]
+line 659: the `assert` row dropped | L659 same
+assert !(((0 < 2) && (0 < 2)) && (((offset_of(t__5) <= offset_of(t__6)) && ((offset_of(t__6) < (offset_of(t__5) + 2)) && (loc(member(loc(block_of(t__6), offset_of(t__6)), 0), 0) == loc(member(loc(block_of(t__5), offset_of(t__6)), 0), 0)))) || ((offset_of(t__6) <= offset_of(t__5)) && ((offset_of(t__5) < (offset_of(t__6) + 2)) && (loc(member(loc(block_of(t__5), offset_of(t__5)), 0), 0) == loc(member
+## assert-dropped x2 [const_mem_arr_two_wrong.c]
+line 685: the `assert` row dropped | L685 same
+assert perm(lvloc(block_of(v_u__0)).lv) >= (t__7 + t__8)
+## assert-dropped x1 [const_mem_arr_forall_wrong.c]
+line 157: the `assert` row dropped | L157 same
+assert ((0 < 2) ? 1 : 0) != 0
+## assert-dropped x1 [const_mem_arr_heap_one_stale.c]
+line 153: the `assert` row dropped | L153 same
+assert perm(loc(member(v_b__0, 0), 0).v_int) > none
+## assert-dropped x1 [const_mem_arr_heap_one_stale.c]
+line 154: the `assert` row dropped | L154 same
+assert loc(member(v_b__0, 0), 0).d_int
+## assert-dropped x1 [const_mem_arr_member_keep.c]
+line 128: the `assert` row dropped | L128 same
+assert !((perm(loc(member(v_s__0, 0), 0).v_int) != write) || (perm(loc(member(v_s__0, 0), 0).d_int) != write))
+## assert-dropped x1 [const_mem_arr_one_element_wrong.c]
+line 193: the `assert` row dropped | L193 same
+assert (((loc(member(loc(block_of(v_stock__0), offset_of(v_stock__0) + 0), 0), 0).v_int == 10) ? 1 : 0) != 0) ==> (!(((offset_of(v_stock__0) + 2) < 0) || (len(block_of(v_stock__0)) <= (offset_of(v_stock__0) + 2))))
+## assert-dropped x1 [const_mem_arr_one_element_wrong.c]
+line 194: the `assert` row dropped | L194 same
+assert (((loc(member(loc(block_of(v_stock__0), offset_of(v_stock__0) + 0), 0), 0).v_int == 10) ? 1 : 0) != 0) ==> (perm(loc(member(loc(block_of(v_stock__0), offset_of(v_stock__0) + 2), 0), 0).v_int) > none)
+## assert-dropped x1 [const_mem_arr_one_element_wrong.c]
+line 195: the `assert` row dropped | L195 same
+assert (((loc(member(loc(block_of(v_stock__0), offset_of(v_stock__0) + 0), 0), 0).v_int == 10) ? 1 : 0) != 0) ==> loc(member(loc(block_of(v_stock__0), offset_of(v_stock__0) + 2), 0), 0).d_int
+## assert-dropped x1 [const_mem_arr_tag_store.c]
+line 116: the `assert` row dropped | L116 same
+assert !((1 < 0) || (len(member(loc(block_of(v_a__0), offset_of(v_a__0) + 1), 0)) <= 1))
+## assert-dropped x1 [const_mem_arr_two_wrong.c]
+line 556: the `assert` row dropped | L556 same
+assert loc(block_of(v_x__0), offset_of(v_x__0) + 1) != null
+## assert-dropped x1 [const_mem_arr_two_wrong.c]
+line 558: the `assert` row dropped | L558 same
+assert offset_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1)) < len(block_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1)))
+## assert-dropped x1 [const_mem_arr_two_wrong.c]
+line 567: the `assert` row dropped | L567 same
+assert perm(lvloc(block_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1))).lv) > none
+## assert-dropped x1 [const_mem_arr_two_wrong.c]
+line 575: the `assert` row dropped | L575 same
+assert none < (perm(lvloc(block_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1))).lv) / 3)
+## assert-dropped x1 [const_mem_arr_two_wrong.c]
+line 576: the `assert` row dropped | L576 same
+assert (perm(lvloc(block_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1))).lv) / 3) < write
+## assert-dropped x1 [const_mem_arr_two_wrong.c]
+line 582: the `assert` row dropped | L582 same
+assert perm(lvloc(block_of(t__4)).lv) >= (t__6 + ((lvloc(block_of(t__4)) == lvloc(block_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1)))) ? (perm(lvloc(block_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1))).lv) / 3) : none))
+## assert-dropped x1 [const_mem_arr_two_wrong.c]
+line 583: the `assert` row dropped | L583 same
+assert perm(lvloc(block_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1))).lv) >= ((perm(lvloc(block_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1))).lv) / 3) + ((lvloc(block_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1))) == lvloc(block_of(t__4))) ? t__6 : none))
+## assert-dropped x1 [const_mem_forall_global_wrong.c]
+line 405: the `assert` row dropped | L405 same
+assert forall q0: Int :: { loc(member(loc(GB_g__0(), 0), 1), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && (!(((!((((((0 <= q0) ? 1 : 0) != 0) && (((q0 < 4) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> (!((q0 < 0) || (len(member(loc(GB_g__0(), 0), 1)) <= q0)))
+## assert-dropped x1 [const_mem_forall_global_wrong.c]
+line 406: the `assert` row dropped | L406 same
+assert forall q0: Int :: { loc(member(loc(GB_g__0(), 0), 1), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && (!(((!((((((0 <= q0) ? 1 : 0) != 0) && (((q0 < 4) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> acc(loc(member(loc(GB_g__0(), 0), 1), q0).v_int, wildcard)
+## assert-dropped x1 [const_mem_forall_global_wrong.c]
+line 407: the `assert` row dropped | L407 same
+assert forall q0: Int :: { loc(member(loc(GB_g__0(), 0), 1), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && (!(((!((((((0 <= q0) ? 1 : 0) != 0) && (((q0 < 4) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> acc(loc(member(loc(GB_g__0(), 0), 1), q0).d_int, wildcard)
+## assert-dropped x1 [const_mem_forall_global_wrong.c]
+line 408: the `assert` row dropped | L408 same
+assert forall q0: Int :: { loc(member(loc(GB_g__0(), 0), 1), q0) } ((((-2147483648) <= q0) && (q0 <= 2147483647)) && (!(((!((((((0 <= q0) ? 1 : 0) != 0) && (((q0 < 4) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0))) ==> loc(member(loc(GB_g__0(), 0), 1), q0).d_int
+## bound-widened x27 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 164: `offset_of(t__4) <= k`: the right operand raised by one (a weaker row) | L164 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 0), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 0), 0).v_int, write / 2)
+## bound-widened x27 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 165: `offset_of(t__4) <= k`: the right operand raised by one (a weaker row) | L165 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 0), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 0), 0).d_int, write / 2)
+## bound-widened x18 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 161: `0 <= offset_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0))`: the right operand raised by one (a weaker row) | L161 same
+assert ((loc(block_of(v_c__0), offset_of(v_c__0) + 0) == null) || (((loc(block_of(v_c__0), offset_of(v_c__0) + 0) == loc(block_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0)), offset_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0)))) && (0 <= offset_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0)))) && (offset_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0)) <= len(block_of(loc(block_of(v_c__0),
+## bound-widened x14 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 168: `0 <= offset_of(t__4)`: the right operand raised by one (a weaker row) | L168 same
+assert (((t__4 != null) && (((t__4 == null) || (((t__4 == loc(block_of(t__4), offset_of(t__4))) && (0 <= offset_of(t__4))) && (offset_of(t__4) <= len(block_of(t__4))))) && (((t__4 != null) && (offset_of(t__4) < len(block_of(t__4)))) ==> ((len(member(t__4, 0)) == 1) && (len(member(t__4, 1)) == 1))))) && (0 <= t__5)) && ((offset_of(t__4) + t__5) <= len(block_of(t__4)))
+## bound-widened x12 [const_mem_arr_two_wrong.c]
+line 671: `offset_of(t__5) <= k`: the right operand raised by one (a weaker row) | L671 same
+assert forall k: Int :: { loc(member(loc(block_of(t__5), k), 0), 0) } ((offset_of(t__5) <= k) && (k < (offset_of(t__5) + 2))) ==> (loc(member(loc(block_of(t__5), k), 0), 0).d_int ==> (((-2147483648) <= loc(member(loc(block_of(t__5), k), 0), 0).v_int) && (loc(member(loc(block_of(t__5), k), 0), 0).v_int <= 2147483647)))
+## bound-widened x9 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c]
+line 166: `offset_of(t__4) <= k`: the right operand raised by one (a weaker row) | L166 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 1), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 1), 0).v_int)
+## bound-widened x9 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c]
+line 167: `offset_of(t__4) <= k`: the right operand raised by one (a weaker row) | L167 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 1), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 1), 0).d_int)
+## bound-widened x8 [const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 217: `0 < t__5`: the right operand raised by one (a weaker row) | L217 same
+assert !(((0 < t__5) && (0 < t__7)) && (((offset_of(t__4) <= offset_of(t__6)) && ((offset_of(t__6) < (offset_of(t__4) + t__5)) && (loc(member(loc(block_of(t__6), offset_of(t__6)), 0), 0) == loc(member(loc(block_of(t__4), offset_of(t__6)), 0), 0)))) || ((offset_of(t__6) <= offset_of(t__4)) && ((offset_of(t__4) < (offset_of(t__6) + t__7)) && (loc(member(loc(block_of(t__4), offset_of(t__4)), 0), 0) =
+## bound-widened x8 [const_mem_arr_two_wrong.c]
+line 568: `offset_of(t__4) <= offset_of(parent_of(block_of(loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0))))`: the right operand raised by one (a weaker row) | L568 same
+assert !(((offset_of(t__4) <= offset_of(parent_of(block_of(loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0))))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0)))) < (offset_of(t__4) + t__5))) && (loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0) == loc(member(loc(block_of(t__4), offset_of(parent_of(block_of(loc(member(lo
+## bound-widened x8 [const_mem_arr_two_wrong.c]
+line 647: `0 <= offset_of(v_u__0)`: the right operand raised by one (a weaker row) | L647 same
+assert ((v_u__0 == null) || (((v_u__0 == loc(block_of(v_u__0), offset_of(v_u__0))) && (0 <= offset_of(v_u__0))) && (offset_of(v_u__0) <= len(block_of(v_u__0))))) && (((v_u__0 != null) && (offset_of(v_u__0) < len(block_of(v_u__0)))) ==> (((len(member(v_u__0, 0)) == 2) && (forall k: Int :: { loc(member(v_u__0, 0), k) } ((0 <= k) && (k < 2)) ==> ((len(member(loc(member(v_u__0, 0), k), 0)) == 1) && (l
+## bound-widened x6 [const_mem_arr_decl_reads_range_wrong.c, const_mem_arr_range_keep.c, const_mem_arr_range_wrong.c]
+line 74: `0 <= offset_of(p_p__0)`: the right operand raised by one (a weaker row) | L74 same
+assert (((p_p__0 != null) && (((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> ((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 1))))) && (0 <= 2)) && ((offset_of(p_p__0) + 2) <= len(block_of(p_p__0)))
+## bound-widened x6 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 118: `0 <= k`: the right operand raised by one (a weaker row) | L118 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 0), 0).v_int, write / 2)
+## bound-widened x6 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 119: `0 <= k`: the right operand raised by one (a weaker row) | L119 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 0), 0).d_int, write / 2)
+## bound-widened x6 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 120: `0 <= k`: the right operand raised by one (a weaker row) | L120 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 1), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 1), 0).v_int)
+## bound-widened x6 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 121: `0 <= k`: the right operand raised by one (a weaker row) | L121 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 1), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 1), 0).d_int)
+## bound-widened x4 [const_mem_arr_two_wrong.c]
+line 659: `0 < 2`: the right operand raised by one (a weaker row) | L659 same
+assert !(((0 < 2) && (0 < 2)) && (((offset_of(t__5) <= offset_of(t__6)) && ((offset_of(t__6) < (offset_of(t__5) + 2)) && (loc(member(loc(block_of(t__6), offset_of(t__6)), 0), 0) == loc(member(loc(block_of(t__5), offset_of(t__6)), 0), 0)))) || ((offset_of(t__6) <= offset_of(t__5)) && ((offset_of(t__5) < (offset_of(t__6) + 2)) && (loc(member(loc(block_of(t__5), offset_of(t__5)), 0), 0) == loc(member
+## bound-widened x3 [const_mem_arr_forall_loop_wrong.c]
+line 240: `0 <= v_i__1`: the right operand raised by one (a weaker row) | L240 same
+invariant ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 2) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (forall q0: Int :: { loc(member(loc(block_of(v_a__0), q0), 0), 0) } ((((-2147483648) <= (q0 - offset_of(v_a__0))) && ((q0 - offset_of(v_a__0)) <= 2147483647)) && (((!(((!((((((0 <= (q0 - offset_of(v_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_a__0)) < 2) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) !=
+## bound-widened x3 [const_mem_forall_global_wrong.c]
+line 409: `(-2147483648) <= q0`: the right operand raised by one (a weaker row) | L409 same
+assert forall q0: Int :: { loc(member(loc(GB_g__0(), 0), 1), q0) } (((-2147483648) <= q0) && (q0 <= 2147483647)) ==> ((((((!((((((0 <= q0) ? 1 : 0) != 0) && (((q0 < 4) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((loc(member(loc(GB_g__0(), 0), 1), q0).v_int >= 0) ? 1 : 0) != 0)) ? 1 : 0) != 0)
+## bound-widened x2 [const_mem_arr_decl_member_wrong.c]
+line 103: `offset_of(loc(member(p_s__0, 0), 0)) <= offset_of(parent_of(block_of(loc(member(loc(member(p_s__0, 0), 1), 0), 0))))`: the right operand raised by one (a weaker row) | L103 same
+assert res == ((((offset_of(loc(member(p_s__0, 0), 0)) <= offset_of(parent_of(block_of(loc(member(loc(member(p_s__0, 0), 1), 0), 0))))) && (offset_of(parent_of(block_of(loc(member(loc(member(p_s__0, 0), 1), 0), 0)))) < (offset_of(loc(member(p_s__0, 0), 0)) + 2))) && (loc(member(loc(member(p_s__0, 0), 1), 0), 0) == loc(member(loc(block_of(loc(member(p_s__0, 0), 0)), offset_of(parent_of(block_of(loc
+## bound-widened x2 [const_mem_arr_decl_reads_range_wrong.c]
+line 81: `offset_of(p_p__0) <= offset_of(parent_of(block_of(loc(member(loc(block_of(p_p__0), offset_of(p_p__0) + 0), 0), 0))))`: the right operand raised by one (a weaker row) | L81 same
+assert (((((offset_of(p_p__0) <= offset_of(parent_of(block_of(loc(member(loc(block_of(p_p__0), offset_of(p_p__0) + 0), 0), 0))))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(p_p__0), offset_of(p_p__0) + 0), 0), 0)))) < (offset_of(p_p__0) + 2))) && (loc(member(loc(block_of(p_p__0), offset_of(p_p__0) + 0), 0), 0) == loc(member(loc(block_of(p_p__0), offset_of(parent_of(block_of(loc(membe
+## bound-widened x2 [const_mem_arr_forall_loop_wrong.c]
+line 238: `0 <= v_i__1`: the right operand raised by one (a weaker row) | L238 same
+invariant (((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 2) ? 1 : 0) != 0)) ? 1 : 0) != 0
+## bound-widened x2 [const_mem_arr_forall_loop_wrong.c]
+line 241: `(-2147483648) <= (q0 - offset_of(v_a__0))`: the right operand raised by one (a weaker row) | L241 same
+invariant forall q0: Int :: { loc(member(loc(block_of(v_a__0), q0), 0), 0) } (((-2147483648) <= (q0 - offset_of(v_a__0))) && ((q0 - offset_of(v_a__0)) <= 2147483647)) ==> ((((((!((((((0 <= (q0 - offset_of(v_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_a__0)) < 2) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || ((((((!((q0 < 0) || (len(block_of(v_a__0)) <= q0))) && ((((block_of(loc(block_of(v_a
+## bound-widened x2 [const_mem_arr_forall_wrong.c]
+line 158: `(-2147483648) <= (q0 - offset_of(t__4))`: the right operand raised by one (a weaker row) | L158 same
+assert forall q0: Int :: { loc(member(loc(block_of(t__4), q0), 0), 0) } (((-2147483648) <= (q0 - offset_of(t__4))) && ((q0 - offset_of(t__4)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(t__4))) ? 1 : 0) != 0) && ((((q0 - offset_of(t__4)) < 2) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((block_of(loc(block_of(t__4), q0)) == block_of(t__4)) && (offset_of(t__4) <= offset_of(loc(bloc
+## bound-widened x2 [const_mem_arr_range_wrong.c]
+line 88: `offset_of(p_p__0) <= offset_of(parent_of(block_of(loc(member(loc(block_of(p_p__0), offset_of(p_p__0) + 1), 1), 0))))`: the right operand raised by one (a weaker row) | L88 same
+assert (((((offset_of(p_p__0) <= offset_of(parent_of(block_of(loc(member(loc(block_of(p_p__0), offset_of(p_p__0) + 1), 1), 0))))) && (offset_of(parent_of(block_of(loc(member(loc(block_of(p_p__0), offset_of(p_p__0) + 1), 1), 0)))) < (offset_of(p_p__0) + 2))) && (loc(member(loc(block_of(p_p__0), offset_of(p_p__0) + 1), 1), 0) == loc(member(loc(block_of(p_p__0), offset_of(parent_of(block_of(loc(membe
+## bound-widened x2 [const_mem_arr_two_wrong.c]
+line 562: `loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0).v_int < (-2147483648)`: the right operand raised by one (a weaker row) | L562 same
+assert !((loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0).v_int < (-2147483648)) || (2147483647 < loc(member(loc(block_of(v_x__0), offset_of(v_x__0) + 1), 0), 0).v_int))
+## bound-widened x2 [const_mem_arr_two_wrong.c]
+line 653: `offset_of(v_u__0) < len(block_of(v_u__0))`: the right operand raised by one (a weaker row) | L653 same
+assert offset_of(v_u__0) < len(block_of(v_u__0))
+## bound-widened x1 [const_mem_arr_forall_wrong.c]
+line 157: `0 < 2`: the right operand raised by one (a weaker row) | L157 same
+assert ((0 < 2) ? 1 : 0) != 0
+## bound-widened x1 [const_mem_arr_two_wrong.c]
+line 558: `offset_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1)) < len(block_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1)))`: the right operand raised by one (a weaker row) | L558 same
+assert offset_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1)) < len(block_of(loc(block_of(v_x__0), offset_of(v_x__0) + 1)))
+## clause-dropped x1 [const_mem_arr_forall_loop_wrong.c]
+line 238: the `invariant` row dropped | L238 same
+invariant (((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 2) ? 1 : 0) != 0)) ? 1 : 0) != 0
+## clause-dropped x1 [const_mem_arr_forall_loop_wrong.c]
+line 239: the `invariant` row dropped | L239 same
+invariant ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 2) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (forall q0: Int :: { loc(member(loc(block_of(v_a__0), q0), 0), 0) } ((((-2147483648) <= (q0 - offset_of(v_a__0))) && ((q0 - offset_of(v_a__0)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_a__0)) < 2) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0)
+## clause-dropped x1 [const_mem_arr_forall_loop_wrong.c]
+line 240: the `invariant` row dropped | L240 same
+invariant ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 2) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (forall q0: Int :: { loc(member(loc(block_of(v_a__0), q0), 0), 0) } ((((-2147483648) <= (q0 - offset_of(v_a__0))) && ((q0 - offset_of(v_a__0)) <= 2147483647)) && (((!(((!((((((0 <= (q0 - offset_of(v_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_a__0)) < 2) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) !=
+## conjunct-dropped x20 [const_mem_arr_decl_member_wrong.c, const_mem_arr_decl_reads_range_wrong.c, const_mem_arr_global_owns_keep.c, const_mem_arr_range_keep.c ..]
+line 98: the first conjunct dropped | L98 same
+assert forall k: Int :: { loc(member(loc(block_of(t__0), k), 0), 0) } ((offset_of(t__0) <= k) && (k < (offset_of(t__0) + 2))) ==> (((-2147483648) <= loc(member(loc(block_of(t__0), k), 0), 0).v_int) && (loc(member(loc(block_of(t__0), k), 0), 0).v_int <= 2147483647))
+## conjunct-dropped x18 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 161: the first conjunct dropped | L161 same
+assert ((loc(block_of(v_c__0), offset_of(v_c__0) + 0) == null) || (((loc(block_of(v_c__0), offset_of(v_c__0) + 0) == loc(block_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0)), offset_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0)))) && (0 <= offset_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0)))) && (offset_of(loc(block_of(v_c__0), offset_of(v_c__0) + 0)) <= len(block_of(loc(block_of(v_c__0),
+## conjunct-dropped x14 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 168: the first conjunct dropped | L168 same
+assert (((t__4 != null) && (((t__4 == null) || (((t__4 == loc(block_of(t__4), offset_of(t__4))) && (0 <= offset_of(t__4))) && (offset_of(t__4) <= len(block_of(t__4))))) && (((t__4 != null) && (offset_of(t__4) < len(block_of(t__4)))) ==> ((len(member(t__4, 0)) == 1) && (len(member(t__4, 1)) == 1))))) && (0 <= t__5)) && ((offset_of(t__4) + t__5) <= len(block_of(t__4)))
+## conjunct-dropped x14 [const_mem_arr_const_local_lend.c, const_mem_arr_forall_wrong.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 173: the first conjunct dropped | L173 same
+assert forall k: Int :: { loc(block_of(t__4), k) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> ((len(member(loc(block_of(t__4), k), 0)) == 1) && (len(member(loc(block_of(t__4), k), 1)) == 1))
+## conjunct-dropped x12 [const_mem_arr_decl_reads_range_wrong.c, const_mem_arr_global_owns_keep.c, const_mem_arr_range_keep.c, const_mem_arr_range_wrong.c ..]
+line 75: the first conjunct dropped | L75 same
+assert forall k: Int :: { loc(block_of(p_p__0), k) } ((offset_of(p_p__0) <= k) && (k < (offset_of(p_p__0) + 2))) ==> ((len(member(loc(block_of(p_p__0), k), 0)) == 1) && (len(member(loc(block_of(p_p__0), k), 1)) == 1))
+## conjunct-dropped x8 [const_mem_arr_two_wrong.c]
+line 647: the first conjunct dropped | L647 same
+assert ((v_u__0 == null) || (((v_u__0 == loc(block_of(v_u__0), offset_of(v_u__0))) && (0 <= offset_of(v_u__0))) && (offset_of(v_u__0) <= len(block_of(v_u__0))))) && (((v_u__0 != null) && (offset_of(v_u__0) < len(block_of(v_u__0)))) ==> (((len(member(v_u__0, 0)) == 2) && (forall k: Int :: { loc(member(v_u__0, 0), k) } ((0 <= k) && (k < 2)) ==> ((len(member(loc(member(v_u__0, 0), k), 0)) == 1) && (l
+## conjunct-dropped x6 [const_mem_arr_decl_reads_range_wrong.c, const_mem_arr_range_keep.c, const_mem_arr_range_wrong.c]
+line 74: the first conjunct dropped | L74 same
+assert (((p_p__0 != null) && (((p_p__0 == null) || (((p_p__0 == loc(block_of(p_p__0), offset_of(p_p__0))) && (0 <= offset_of(p_p__0))) && (offset_of(p_p__0) <= len(block_of(p_p__0))))) && (((p_p__0 != null) && (offset_of(p_p__0) < len(block_of(p_p__0)))) ==> ((len(member(p_p__0, 0)) == 1) && (len(member(p_p__0, 1)) == 1))))) && (0 <= 2)) && ((offset_of(p_p__0) + 2) <= len(block_of(p_p__0)))
+## exhale-dropped x59 [const_mem_arr_by_value_wrong.c, const_mem_arr_const_local_lend.c, const_mem_arr_const_whole_store.c, const_mem_arr_decl_local_wrong.c ..]
+line 176: the `exhale` statement dropped | L176 same
+exhale forall k: Int :: { loc(member(loc(block_of(t__10), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(t__10), k), 0), 0).v_int, write / 2)
+## exhale-dropped x59 [const_mem_arr_by_value_wrong.c, const_mem_arr_const_local_lend.c, const_mem_arr_const_whole_store.c, const_mem_arr_decl_local_wrong.c ..]
+line 177: the `exhale` statement dropped | L177 same
+exhale forall k: Int :: { loc(member(loc(block_of(t__10), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(t__10), k), 0), 0).d_int, write / 2)
+## exhale-dropped x56 [const_mem_arr_by_value_wrong.c, const_mem_arr_const_local_lend.c, const_mem_arr_const_whole_store.c, const_mem_arr_decl_local_wrong.c ..]
+line 180: the `exhale` statement dropped | L180 same
+exhale acc(lvloc(block_of(v_t__1)).lv)
+## exhale-dropped x49 [const_mem_arr_by_value_wrong.c, const_mem_arr_decl_local_wrong.c, const_mem_arr_forall_loop_wrong.c, const_mem_arr_forall_old_wrong.c ..]
+line 178: the `exhale` statement dropped | L178 same
+exhale forall k: Int :: { loc(member(loc(block_of(t__10), k), 1), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(t__10), k), 1), 0).v_int)
+## exhale-dropped x49 [const_mem_arr_by_value_wrong.c, const_mem_arr_decl_local_wrong.c, const_mem_arr_forall_loop_wrong.c, const_mem_arr_forall_old_wrong.c ..]
+line 179: the `exhale` statement dropped | L179 same
+exhale forall k: Int :: { loc(member(loc(block_of(t__10), k), 1), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(t__10), k), 1), 0).d_int)
+## exhale-dropped x17 [const_mem_arr_by_value_wrong.c, const_mem_arr_loop_member_store.c, const_mem_arr_member_keep.c, const_mem_arr_member_param_store.c ..]
+line 175: the `exhale` statement dropped | L175 same
+exhale acc(loc(member(v_t__1, 1), 0).v_int) && acc(loc(member(v_t__1, 1), 0).d_int)
+## exhale-dropped x4 [const_mem_arr_ptr_member_store.c]
+line 133: the `exhale` statement dropped | L133 same
+exhale (acc(v_v__1.v_int) && acc(v_v__1.d_int)) && acc(lvloc(block_of(v_v__1)).lv)
+## exhale-dropped x3 [const_mem_arr_const_whole_store.c]
+line 131: the `exhale` statement dropped | L131 same
+exhale acc(loc(member(v_s__0, 1), 0).v_int, write / 2) && acc(loc(member(v_s__0, 1), 0).d_int, write / 2)
+## exhale-dropped x2 [const_mem_arr_ptr_member_store.c]
+line 127: the `exhale` statement dropped | L127 same
+exhale forall k: Int :: { loc(member(loc(block_of(v_a__2), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__2), k), 0), 0).v_ptr_int, write / 2)
+## exhale-dropped x2 [const_mem_arr_ptr_member_store.c]
+line 128: the `exhale` statement dropped | L128 same
+exhale forall k: Int :: { loc(member(loc(block_of(v_a__2), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__2), k), 0), 0).d_ptr_int, write / 2)
+## exhale-dropped x2 [const_mem_arr_tag_store.c]
+line 131: the `exhale` statement dropped | L131 same
+exhale forall k: Int, j: Int :: { loc(member(loc(block_of(v_a__0), k), 0), j) } (((0 <= k) && (k < 2)) && ((0 <= j) && (j < 2))) ==> acc(loc(member(loc(block_of(v_a__0), k), 0), j).v_int, write / 2)
+## exhale-dropped x2 [const_mem_arr_tag_store.c]
+line 132: the `exhale` statement dropped | L132 same
+exhale forall k: Int, j: Int :: { loc(member(loc(block_of(v_a__0), k), 0), j) } (((0 <= k) && (k < 2)) && ((0 <= j) && (j < 2))) ==> acc(loc(member(loc(block_of(v_a__0), k), 0), j).d_int, write / 2)
+## freeze-doubled x3 [const_mem_arr_const_whole_store.c]
+line 131: the freeze twice | L131 same
+exhale acc(loc(member(v_s__0, 1), 0).v_int, write / 2) && acc(loc(member(v_s__0, 1), 0).d_int, write / 2)
+## freeze-dropped x3 [const_mem_arr_const_whole_store.c]
+line 131: the freeze dropped | L131 same
+exhale acc(loc(member(v_s__0, 1), 0).v_int, write / 2) && acc(loc(member(v_s__0, 1), 0).d_int, write / 2)
+## freeze-exit-write x1 [const_mem_arr_const_whole_store.c]
+line 139: the exit row states `write` | L139 same
+assert !((perm(loc(member(v_s__0, 1), 0).v_int) != (write / 2)) || (perm(loc(member(v_s__0, 1), 0).d_int) != (write / 2)))
+## freeze-exit-write x1 [const_mem_arr_ptr_member_store.c]
+line 125: the exit row states `write` | L125 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__2), k), 0), 0) } ((0 <= k) && (k < 2)) ==> (perm(loc(member(loc(block_of(v_a__2), k), 0), 0).v_ptr_int) == (write / 2))
+## guard-true x9 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 164: the guard replaced by `true` | L164 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 0), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 0), 0).v_int, write / 2)
+## guard-true x9 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c, const_mem_arr_two_wrong.c]
+line 165: the guard replaced by `true` | L165 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 0), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 0), 0).d_int, write / 2)
+## guard-true x4 [const_mem_arr_decl_owns_range_wrong.c, const_mem_arr_element_store.c, const_mem_arr_loop_range_store.c, const_mem_arr_range_store.c]
+line 70: the guard replaced by `true` | L70 same
+assert (v_p__0 != null) ==> (perm(lvloc(block_of(v_p__0)).lv) > none)
+## guard-true x4 [const_mem_arr_two_wrong.c]
+line 671: the guard replaced by `true` | L671 same
+assert forall k: Int :: { loc(member(loc(block_of(t__5), k), 0), 0) } ((offset_of(t__5) <= k) && (k < (offset_of(t__5) + 2))) ==> (loc(member(loc(block_of(t__5), k), 0), 0).d_int ==> (((-2147483648) <= loc(member(loc(block_of(t__5), k), 0), 0).v_int) && (loc(member(loc(block_of(t__5), k), 0), 0).v_int <= 2147483647)))
+## guard-true x3 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c]
+line 166: the guard replaced by `true` | L166 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 1), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 1), 0).v_int)
+## guard-true x3 [const_mem_arr_const_local_lend.c, const_mem_arr_range_meet.c]
+line 167: the guard replaced by `true` | L167 same
+assert forall k: Int :: { loc(member(loc(block_of(t__4), k), 1), 0) } ((offset_of(t__4) <= k) && (k < (offset_of(t__4) + t__5))) ==> acc(loc(member(loc(block_of(t__4), k), 1), 0).d_int)
+## guard-true x2 [const_mem_arr_forall_loop_wrong.c]
+line 214: the guard replaced by `true` | L214 same
+assert ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 2) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (forall q0: Int :: { loc(member(loc(block_of(v_a__0), q0), 0), 0) } ((((-2147483648) <= (q0 - offset_of(v_a__0))) && ((q0 - offset_of(v_a__0)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_a__0)) < 2) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0)))
+## guard-true x2 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 118: the guard replaced by `true` | L118 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 0), 0).v_int, write / 2)
+## guard-true x2 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 119: the guard replaced by `true` | L119 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 0), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 0), 0).d_int, write / 2)
+## guard-true x2 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 120: the guard replaced by `true` | L120 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 1), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 1), 0).v_int)
+## guard-true x2 [const_mem_arr_local_keep.c, const_mem_arr_member_keep.c]
+line 121: the guard replaced by `true` | L121 same
+assert forall k: Int :: { loc(member(loc(block_of(v_a__0), k), 1), 0) } ((0 <= k) && (k < 2)) ==> acc(loc(member(loc(block_of(v_a__0), k), 1), 0).d_int)
+## guard-true x2 [const_mem_arr_loop_forgets_wrong.c]
+line 572: the guard replaced by `true` | L572 same
+assert (v_p__0 != null) ==> ((perm(lvloc(block_of(v_p__0)).lv) > none) || (lvloc(block_of(v_p__0)) == lvloc(GB_g__0())))
+## guard-true x1 [const_mem_arr_forall_loop_wrong.c]
+line 239: the guard replaced by `true` | L239 same
+invariant ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 2) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (forall q0: Int :: { loc(member(loc(block_of(v_a__0), q0), 0), 0) } ((((-2147483648) <= (q0 - offset_of(v_a__0))) && ((q0 - offset_of(v_a__0)) <= 2147483647)) && (!(((!((((((0 <= (q0 - offset_of(v_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_a__0)) < 2) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0)
+## guard-true x1 [const_mem_arr_forall_loop_wrong.c]
+line 240: the guard replaced by `true` | L240 same
+invariant ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 2) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (forall q0: Int :: { loc(member(loc(block_of(v_a__0), q0), 0), 0) } ((((-2147483648) <= (q0 - offset_of(v_a__0))) && ((q0 - offset_of(v_a__0)) <= 2147483647)) && (((!(((!((((((0 <= (q0 - offset_of(v_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_a__0)) < 2) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) !=
+## guard-true x1 [const_mem_arr_forall_loop_wrong.c]
+line 241: the guard replaced by `true` | L241 same
+invariant forall q0: Int :: { loc(member(loc(block_of(v_a__0), q0), 0), 0) } (((-2147483648) <= (q0 - offset_of(v_a__0))) && ((q0 - offset_of(v_a__0)) <= 2147483647)) ==> ((((((!((((((0 <= (q0 - offset_of(v_a__0))) ? 1 : 0) != 0) && ((((q0 - offset_of(v_a__0)) < 2) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || ((((((!((q0 < 0) || (len(block_of(v_a__0)) <= q0))) && ((((block_of(loc(block_of(v_a
+## guard-true x1 [const_mem_arr_forall_wrong.c]
+line 158: the guard replaced by `true` | L158 same
+assert forall q0: Int :: { loc(member(loc(block_of(t__4), q0), 0), 0) } (((-2147483648) <= (q0 - offset_of(t__4))) && ((q0 - offset_of(t__4)) <= 2147483647)) ==> ((((!((((((0 <= (q0 - offset_of(t__4))) ? 1 : 0) != 0) && ((((q0 - offset_of(t__4)) < 2) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((((block_of(loc(block_of(t__4), q0)) == block_of(t__4)) && (offset_of(t__4) <= offset_of(loc(bloc
+## guard-true x1 [const_mem_arr_one_element_wrong.c]
+line 193: the guard replaced by `true` | L193 same
+assert (((loc(member(loc(block_of(v_stock__0), offset_of(v_stock__0) + 0), 0), 0).v_int == 10) ? 1 : 0) != 0) ==> (!(((offset_of(v_stock__0) + 2) < 0) || (len(block_of(v_stock__0)) <= (offset_of(v_stock__0) + 2))))
+## guard-true x1 [const_mem_arr_one_element_wrong.c]
+line 194: the guard replaced by `true` | L194 same
+assert (((loc(member(loc(block_of(v_stock__0), offset_of(v_stock__0) + 0), 0), 0).v_int == 10) ? 1 : 0) != 0) ==> (perm(loc(member(loc(block_of(v_stock__0), offset_of(v_stock__0) + 2), 0), 0).v_int) > none)
+## guard-true x1 [const_mem_arr_one_element_wrong.c]
+line 195: the guard replaced by `true` | L195 same
+assert (((loc(member(loc(block_of(v_stock__0), offset_of(v_stock__0) + 0), 0), 0).v_int == 10) ? 1 : 0) != 0) ==> loc(member(loc(block_of(v_stock__0), offset_of(v_stock__0) + 2), 0), 0).d_int
+## guard-true x1 [const_mem_forall_global_wrong.c]
+line 409: the guard replaced by `true` | L409 same
+assert forall q0: Int :: { loc(member(loc(GB_g__0(), 0), 1), q0) } (((-2147483648) <= q0) && (q0 <= 2147483647)) ==> ((((((!((((((0 <= q0) ? 1 : 0) != 0) && (((q0 < 4) ? 1 : 0) != 0)) ? 1 : 0) != 0)) ? 1 : 0) != 0) || (((loc(member(loc(GB_g__0(), 0), 1), q0).v_int >= 0) ? 1 : 0) != 0)) ? 1 : 0) != 0)

@@ -1,0 +1,27 @@
+The proofs of Commit 10 (S15 session 6, Part E), from the session's state log; the trees themselves were deleted at the close.
+Base: ff9789120b (code 647a0f9f3f). First snapshot e1 = 958e3150cc5b, final source e2 = 3446f948f548 (Commit 10 = cdf5b315d7 adds two self-test cases to its src/).
+
+- 12-29 15:49Z **BASELINE COMPLETE** (S/base, steps.txt ALL).
+- 12-29 17:06Z il-analyst-L report 2: **the LOWERING of Part E stands**; snapshot **e1 = 958e3150cc5b** (S/e1-wt, S/frozen/e1). End-to-end example verified, its cast store permission at the line, the page example verified in C and C++. PROOF 1 of Commit 10 running (ps1.sh e1, waiter armed). Spawned: AUDIT E (FABLE CALL 2, 120 min), fresh test-mutator, fresh lint-owner.
+- 12-29 17:36Z **PROOF 1 of Commit 10 (e1 = 958e3150cc5b): Viper 39,466 files, 0 differ; self-test 12,402 the same, 26 new (const_arr_*); refusals: 7,504 runs, exactly the five planned pins change (10 runs): _local, _member, _owns_range, _reads_range verified in both modes; _global permission L19 (so deleted by the flip rule); texts: those and const_mem_reject_owning_range.c (the reworded net).** No other difference.
+- 12-29 18:34Z edg-backend report 3: message N7, encoding.md; build rc 0, 6214+2012, 0 problems. Cutting snapshot e2 = the final source of Commit 10 -> PROOF 2, the tests through run_tests.py, run_contracts.
+- 12-29 19:19Z **PROOF 2 of Commit 10 COMPLETE on e2 (final source): Viper 39,466 base files 0 differ, 244 new; self-test 12,402 the same, 26 new; refusals: 7,494 common runs, tag and line identical, 1 text differs (const_mem_reject_owning_range.c, the reworded net); only the five retired pins gone, 14 new runs of new pins.**
+- 12-29 19:20Z M5b's rerun.sh: base 86 accepted, e2 90: the 4 new are __typeof__(as[0].ca) and its spellings, the element twin of s.ca (accepted before; arrays keep their elements' const); a write to such an object is permission (orch/ty.c). No finding.
+- 12-29 19:21Z run_contracts --sweep over the new programs with a main, levels 1 and 2: 0 stopped or different (2 do not link: a function without a body). Counsel call 2 = a9fa772c7571f2195 (before Commit 10).
+
+run_contracts.py --sweep, level 1:
+sweep: 19 programs at level 1, -O0 and -O2
+  -O0: 17 same, 2 no-base
+  -O2: 17 same, 2 no-base
+does not build without the opt-in (-O0), by first error:
+     2  ld returned N exit status
+run_contracts: 0 stopped or different
+level 2:
+sweep: 19 programs at level 2, -O0 and -O2
+  -O0: 4 same, 13 refused, 2 no-base
+  -O2: 4 same, 13 refused, 2 no-base
+does not build with the opt-in (-O0), by first error:
+    13  a value parameter used in a postcondition must be const
+does not build without the opt-in (-O0), by first error:
+     2  ld returned N exit status
+run_contracts: 0 stopped or different
