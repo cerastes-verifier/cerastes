@@ -1,7 +1,7 @@
 // expect: error permission @ L31
 // mode: c23, c++20
 // twin: tests/memory/const_array_range_arg.c
-// Pins: PIN until M4.5e1f session 2 (plan item 6): a callee kept part of one element's share of a `const` array, then the whole array is lent to a range reader
+// Pins: no pin of a false alarm: the program is wrong at its `return` (after a callee kept a share of a `const` array a function cannot give its own back), and the lend is the first line reported (record 0081 table T-Q, question 1925)
 // Pre-registered from the M4.5e1f plan section 3 (record 0081) before the code
 #include <cerastes.h>
 #include <stddef.h>

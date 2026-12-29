@@ -1067,10 +1067,8 @@ reported at the closing brace of its body: each iteration ends with less than it
 with.) The share is not measured so, and a correct function can be told that it does not
 hold the range, though it holds part of every element, in these cases (known limits):
 
-* a `const` array lent to a call, a pointer variable lent in a function that uses a `const`
-  array or a string literal, and a loop over a range in a function that uses a `const`
-  object or a string literal of the element type (a loop over a `const` array itself, after
-  a callee kept a share of one of its elements, ends without a verdict);
+* a pointer variable lent to a call, and a loop over a range, in a function that uses a
+  `const` object, a `const` array or a string literal of the element type;
 * a function whose `requires` reads two or more ranges, or two or more single objects, of
   the element type;
 * for a loop, already a function whose `requires` names any other object or range of the
@@ -1093,6 +1091,11 @@ After a callee kept a share, a call that lends a range of structures with three 
 one type, or with two beside another object of that type, is accepted, but cerastes can take
 minutes to answer or end without a verdict. Where the program allows it, run the loops and lend the ranges first and call the
 function that keeps a share last: every element then still has the same share.
+
+A function that uses a `const` array or object with static storage gives back the share it
+holds of it when it returns, so it cannot call a function that keeps one (it is reported at
+the `return`); `main` can. There, a loop after such a call ends without a verdict, and
+lending the whole array after two such calls is reported although it is right.
 
 In a loop, the ranges of a function's parameters are carried as its arrays are
 (<<loops>>): the loop holds every element of each range the `requires` gives a

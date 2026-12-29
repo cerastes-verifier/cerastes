@@ -1,0 +1,42 @@
+diff --git a/src/vir/lower.cpp b/src/vir/lower.cpp
+index c97d2a31e6..f4d1003cd1 100644
+--- a/src/vir/lower.cpp
++++ b/src/vir/lower.cpp
+@@ -36611,6 +36611,29 @@ private:
+         {
+             emit_assert(entry, f.cond, f.meta);
+         }
++        // Q prototype: what the loop's group rows need, asserted first as the calls do (held_group_call_rows)
++        const auto group_need = [&](std::vector<low::LStmt>& to)
++        {
++            if (!loop_carries_groups(s) || keeping_calls(*fn_.f) == 0)
++            {
++                return;
++            }
++            const std::string text {"the loop needs the share of a `const` object or a string literal that `" +
++                                    fn_.f->c_name +
++                                    "` holds, but a callee may have kept part of it (record 0075 item 9)"};
++            for (const int id : held_globals(*fn_.f))
++            {
++                for (const E& row : read_only_group(prog_.globals()[static_cast<size_t>(id)]).perms)
++                {
++                    emit_marked_row(to, row, meta("permission", s.loc, text));
++                }
++            }
++            for (E& row : literal_group_rows_of(held_literals(*fn_.f)))
++            {
++                emit_marked_row(to, std::move(row), meta("permission", s.loc, text));
++            }
++        };
++        group_need(entry);
+         entry.insert(entry.begin(), lbstmts.begin(), lbstmts.end());
+         entry.insert(entry.begin(), hbstmts.begin(), hbstmts.end());
+         for (low::LStmt& st : entry)
+@@ -36961,6 +36984,7 @@ private:
+         {
+             emit_assert(w.then_body, f.cond, f.meta); // also when the loop has no place: the read is then unframed
+         }
++        group_need(w.then_body);
+         out.push_back(std::move(w));
+         for (const low::LStmt& st : wsplits)
+         {
