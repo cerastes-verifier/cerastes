@@ -207,7 +207,7 @@ std::string describe_operation(an_expr_operator_kind k)
         case eok_pdiff:
             return "a difference of pointers, `p - q`, inside an expression the front end folded to a constant (M8, decision 0065 items 1 and 2)";
         case eok_array_to_pointer:
-            return "an array used as a pointer that is not a named array (a string literal at a place item 10 of record 0075 does not list: M8; a row of an array of arrays used as a pointer, `m[i]`: M4.5e1e2, decision 0064 item 5)";
+            return "an array used as a pointer that is not a named array (a string literal at a place item 10 of record 0075 does not list: M8; a row of an array of arrays used as a pointer, `m[i]`: M8, decision 0064 item 5)";
         case eok_dot_field:
         case eok_points_to_field:
             return "a member access";
@@ -1330,7 +1330,7 @@ private:
             if (!rows_ok)
             {
                 r.name +=
-                    " (an array of arrays reached through a typedef, an alias, `typeof`, `decltype` or a type operand: computed array types of aggregates are not read yet, M4.5e1e2c Part E, decision 0064 item 13)";
+                    " (an array of arrays reached through a typedef, an alias, `typeof`, `decltype` or a type operand: computed array types of aggregates are not read: M8, decision 0064 item 13)";
                 return r;
             }
             if (const std::string why {array_typedef_reason(elem)}; !why.empty())
@@ -1382,7 +1382,7 @@ private:
             if (!aggregate_elements)
             {
                 r.name +=
-                    " (an array of structures that is not written with an array declarator on a local, a global, a `static` local or a member: a typedef or alias of one, `typeof`, an array compound literal's type: not built, Part E takes the typedef'd forms; decision 0064 item 1)";
+                    " (an array of structures that is not written with an array declarator on a local, a global, a `static` local or a member: a typedef or alias of one, `typeof`, an array compound literal's type: M8, decision 0064 item 1)";
                 return r;
             }
             // Decision 0064 item 2: an element structure that is a verified structure of cells and nested structures of cells.  Each rule below is its own
@@ -2789,7 +2789,7 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, e->position,
-                    "a global array in the function of a quantifier (a global is read by name in code only; M4.5e1e2, decision 0061 item 4)");
+                    "a global array in the function of a quantifier (a global is read by name in code only; M8, decision 0061 item 4)");
                 return nullptr;
             }
             if (ag->read_only && cx_.old_depth > 0)
@@ -3415,7 +3415,7 @@ private:
             {
                 reject(
                     Diag::unsupported_expression, e->position,
-                    "a global array in the function of a quantifier (0041 item 12: a global is read by name in code only; M4.5e1e2, decision 0061 item 4)");
+                    "a global array in the function of a quantifier (0041 item 12: a global is read by name in code only; M8, decision 0061 item 4)");
                 return false;
             }
             if (ag->read_only && cx_.old_depth > 0)
@@ -3479,7 +3479,7 @@ private:
             {
                 reject(
                     Diag::unsupported_expression, e->position,
-                    "an array member in the function of a quantifier (a member is read by name in code only; M4.5e1e2, decision 0061 item 4)");
+                    "an array member in the function of a quantifier (a member is read by name in code only; M8, decision 0061 item 4)");
                 return false;
             }
             if (member_chain_over_value(mn) && skip_typerefs(mn->type)->variant.array.element_type != nullptr &&
@@ -4180,7 +4180,7 @@ private:
             {
                 reject(
                     Diag::unsupported_expression, e->position,
-                    "a global array in the function of a quantifier (0041 item 12: a global is read by name in code only; M4.5e1e2, decision 0061 item 4)");
+                    "a global array in the function of a quantifier (0041 item 12: a global is read by name in code only; M8, decision 0061 item 4)");
                 return nullptr;
             }
             const SrcLoc gl {loc_of(e->position)};
@@ -4227,7 +4227,7 @@ private:
         {
             reject(
                 Diag::unsupported_expression, e->position,
-                "an array member in the function of a quantifier (a member is read by name in code only; M4.5e1e2, decision 0061 item 4)");
+                "an array member in the function of a quantifier (a member is read by name in code only; M8, decision 0061 item 4)");
             return nullptr;
         }
         const Expr* a {place_address(mn)};
@@ -4310,7 +4310,7 @@ private:
         {
             reject(
                 Diag::unsupported_annotation, e->position,
-                "an array member of a structure value in the function of a quantifier (a member is read by name in code only; M4.5e1e2, decision 0061 item 4)");
+                "an array member of a structure value in the function of a quantifier (a member is read by name in code only; M8, decision 0061 item 4)");
             return nullptr;
         }
         auto mops {operands_of(mn)};
@@ -5325,9 +5325,8 @@ private:
             }
             else if (c->kind == ck_aggregate)
             {
-                reject(
-                    Diag::unsupported_declaration, cp,
-                    "a nested braced list in an array initializer (an array of arrays: M4.5e1e2 (continuation), Part E, decision 0064 item 1)");
+                reject(Diag::unsupported_declaration, cp,
+                       "a nested braced list in an array initializer (an array of arrays: M8, decision 0064 item 1)");
                 ok = false;
             }
             else
@@ -21229,7 +21228,7 @@ private:
                     {
                         reject(
                             Diag::unsupported_annotation, ops[i]->position,
-                            "a global array in the function of a quantifier (a global is read by name in code only; M4.5e1e2, decision 0061 item 4)");
+                            "a global array in the function of a quantifier (a global is read by name in code only; M8, decision 0061 item 4)");
                         return nullptr;
                     }
                     if (ag->read_only)
@@ -26436,7 +26435,7 @@ private:
             // decision 0064 item 13, "Three dimensions", "Not built at this depth": a value of three index steps, whatever kOpenValueDepth2 opens
             return "a structure value whose type has a leaf path of three or more index steps (a cube member, a matrix member of an array of structures, an array member of structures whose elements have a matrix) as a by-value parameter, result or argument, a literal, a whole-structure copy or an initializer from an object: not built, the planning that follows the three-dimension step takes it (decision 0064 item 13, \"Three dimensions\"; item 12 keeps depth two)";
         }
-        return "a structure value whose type has a leaf path of two or more index steps (a matrix member, an array member of structures whose elements have an array member) as a by-value parameter or result, a literal, a whole-structure copy or an initializer from an object: built by the next step of M4.5e1e2, decision 0064 item 12";
+        return "a structure value whose type has a leaf path of two or more index steps (a matrix member, an array member of structures whose elements have an array member) as a by-value parameter or result, a literal, a whole-structure copy or an initializer from an object: M8, decision 0064 item 12";
     }
     // Question 396 (record 0064 item 13, "Three dimensions"): ONE predicate for every position that reads or writes a structure as a whole: a structure is never read or
     // written as a whole when a leaf path through it, counted from the root object of its place, has three index steps.  `place` is the structure's address (a `MemberAddr`/`ElemAddr`
@@ -27082,8 +27081,7 @@ private:
             }
             if (!leaves[k].element.is_struct() || leaves[k].element.struct_type == nullptr)
             {
-                return refuse(
-                    "a member that is an array of arrays (M4.5e1e2 (continuation), Part E, decision 0064 item 1)");
+                return refuse("a member that is an array of arrays (M8, decision 0064 item 1)");
             }
             std::vector<AggEntry> entries;
             for (const InitElem& el : elems)
@@ -34459,7 +34457,7 @@ private:
             {
                 reject(
                     Diag::unsupported_annotation, at,
-                    "a member of an element of anything but a pointer parameter to verified structures, a global or `static` array of structures or an array member of structures reached by members from a pointer parameter, a global or the result in a contract (a base read from memory, `p[e].a[j]`: decision 0064 items 7 and 14; Part D, Part E)");
+                    "a member of an element of anything but a pointer parameter to verified structures, a global or `static` array of structures or an array member of structures reached by members from a pointer parameter, a global or the result in a contract (a base read from memory, `p[e].a[j]`: M8, decision 0064 items 7 and 14)");
                 return nullptr;
             }
             return ea;
@@ -38055,8 +38053,8 @@ private:
             reject(
                 Diag::unsupported_annotation, at,
                 cx_.contract
-                    ? "an element of a pointer argument of a quantifier that is not a bare pointer parameter of the contract (a loaded pointer, the result, a global: M8, decisions 0061 item 1 and 0065 item 10; `&a[c]`, `p + c` over a parameter are accepted)"
-                    : "an element of a pointer argument of a quantifier that is not a pointer variable (not address-taken) or a named local array (a loaded pointer: M8; a structure's member: M4.5e3, decisions 0061 item 1 and 0065 item 10)");
+                    ? "an element of a pointer argument of a quantifier that is none of: a bare pointer parameter of the contract (`&a[c]`, `p + c` over one too), a global array that is not `const` or an array member of scalars, each named itself (a loaded pointer, the result, a conditional, an element's address over a global or a member: M8, decisions 0061 item 1, 0065 item 10, 0082 items 6 and 7)"
+                    : "an element of a pointer argument of a quantifier that is not a pointer variable (not address-taken), a named array or an array member of scalars named itself (`&a[c]` and `p + c` over one of the first two are accepted; a loaded pointer, a row, a conditional: M8, decisions 0061 item 1, 0065 item 10, 0082 item 6)");
         }
         return ok;
     }
@@ -38552,7 +38550,7 @@ private:
                !cx_.fn->predicate;
     }
     static constexpr const char* kMemberReadInCodeQuantifierText {
-        "a member read in the function of a quantifier in a loop invariant or a `check` (`p[i].x`, `p->x`: not built yet, decision 0082 item 2)"};
+        "a member read in the function of a quantifier here (`p[i].x`, `p->x`: read in a `requires`, an `ensures`, a loop invariant and a `check`; not in `CERASTES_KEEPS`, a measure or a ghost value: M8, decision 0082 item 2)"};
     // Whether the expression `n` is reached from a parameter of the quantifier's function: through the operands of members, subscripts, dereferences and conversions.
     bool rooted_at_quantifier_parameter(an_expr_node_ptr n) const
     {
@@ -44907,7 +44905,7 @@ private:
         if (vt.t.element != nullptr && vt.t.element->is_array())
         {
             return no(
-                "an array compound literal of arrays, `(int[2][3]){...}` (not built: its element is a row, M4.5e1e2c Part E, decision 0064 item 1)");
+                "an array compound literal of arrays, `(int[2][3]){...}` (its element is a row: M8, decision 0064 item 1)");
         }
         if (!check_array_type_bound(lit->type, "(" + vt.name + "){...}", at))
         {
@@ -45502,7 +45500,7 @@ private:
                 {
                     reject(
                         Diag::unsupported_expression, e->position,
-                        "an element of an array of structures whose declaration is not accepted (reported at its declaration: an element structure with an array member, an array of arrays or a typedef'd array of structures, M4.5e1e2 (continuation) Part E; an `owning` or marked member, M4.8; a `const` array this version does not build, M8; decision 0064 item 1)");
+                        "an element of an array of structures whose declaration is not accepted (reported at its declaration: an element structure with an array member, an array of arrays or a typedef'd array of structures, M8; an `owning` or marked member, M4.8; a `const` array this version does not build, M8; decision 0064 item 1)");
                     return nullptr;
                 }
             }
@@ -55690,7 +55688,7 @@ private:
             // decision 0064 items 2 and 9 (Part E): an element structure with an array member is zero or unknown whole here (its array leaf is a row of `rest`); a list that
             // writes any leaf of such an element would need the leaf paths with two index steps, which this version does not read
             return refuse(
-                "an initializer list for an array of structures whose elements have an array member (depth 2, not built: M4.5e1e2c Part E, decision 0064 items 2 and 9)");
+                "an initializer list for an array of structures whose elements have an array member (depth 2: M8, decision 0064 items 2 and 9)");
         }
         long last {-1};
         for (const AggEntry& e : entries)
@@ -56416,9 +56414,8 @@ private:
             }
             if (!leaves[i].element.is_struct() || leaves[i].element.struct_type == nullptr)
             {
-                reject(
-                    Diag::unsupported_type, at,
-                    "a copy of a structure with an array member of arrays (M4.5e1e2 (continuation), Part E, decision 0064 item 1)");
+                reject(Diag::unsupported_type, at,
+                       "a copy of a structure with an array member of arrays (M8, decision 0064 item 1)");
                 return;
             }
             for (unsigned long long ix {0U}; ix < leaves[i].count; ++ix)
@@ -56429,7 +56426,7 @@ private:
                     {
                         reject(
                             Diag::unsupported_type, at,
-                            "a copy of a structure with an array member of structures whose elements have an array member (depth 2: M4.5e1e2 (continuation), Part E, decision 0064 item 1)");
+                            "a copy of a structure with an array member of structures whose elements have an array member (depth 2: M8, decision 0064 item 1)");
                         return;
                     }
                     agg_cells.push_back(AggCell {i, ix, ef.path, ef.type, nullptr, {}});
@@ -57271,9 +57268,8 @@ private:
                     // an array member of structures (decision 0064 items 4 and 9): zero-filled whole unless the list writes every leaf of every element
                     if (!lf.element.is_struct() || lf.element.struct_type == nullptr)
                     {
-                        reject(
-                            Diag::unsupported_declaration, at,
-                            "a member that is an array of arrays (M4.5e1e2 (continuation), Part E, decision 0064 item 1)");
+                        reject(Diag::unsupported_declaration, at,
+                               "a member that is an array of arrays (M8, decision 0064 item 1)");
                         return;
                     }
                     const std::vector<vir::StructLeaf> eleaves {vir::struct_object_leaves(*lf.element.struct_type)};
