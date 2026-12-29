@@ -1,0 +1,20 @@
+M5b keep-written, session b2, Commit 5: a contract written again is judged to the end of its types, and under libstdc++ too (record 0084 C7, question 2039)
+
+Two gaps in Commit 2, both older than it, found on the tree of tonight's joint
+check by the C++ library session and by the audit of the fix. (1) For libstdc++
+the front end answers std::remove_const<T>::type and five more traits itself,
+with a typedef at the program's own line, and drops the argument; it passed for
+the program's. The front end marks such a typedef: it counts as the library's
+now. (2) With either library a trait inside a function pointer's parameters or
+an array's bound was not looked at:
+sizeof(char[sizeof(std::remove_const<decltype(hh(int{}, 1))>::type)]) is 4 for
+g++ and 1 for clang++. Every part of a type is judged now, and a kind of type
+that is not listed refuses.
+
+Tests: the six traits and the types that hold one in a later contract; the
+traits in bodies that verify under libstdc++. Six new tests of Commits 2 and 4
+are tied to libc++ (under libstdc++ another rule refuses them first); no
+expect: line changed. A symbolic link in internal/pending goes out
+(scripts/check_paths.py).
+
+Audit: Y (Opus), two rounds.

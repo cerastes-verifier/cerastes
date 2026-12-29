@@ -277,6 +277,12 @@ cerastes does. A contract that you write a second time may therefore not name an
 (`std::size_t` too), a member of a template's instance, or a builtin such as `offsetof`: write such a contract
 once, on the first declaration.
 
+*Known gap: a wrong program can be reported as verified* (pass:[C++]). cerastes does not see how a type argument was written
+that you give to one of its own function templates (`cerastes::old<T>(n)`), nor a library trait in the parameter type of a
+function pointer in a contract written twice. If `T` is a computed type that GCC and Clang read differently
+(`std::remove_const<decltype(...)>::type`), the contract can say something else to a compiler. Write `cerastes_old(n)`,
+which needs no type.
+
 [source,cpp]
 ----
 include::example$annotations/redeclaration.cpp[tag=same]
