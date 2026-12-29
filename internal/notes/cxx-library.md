@@ -110,3 +110,60 @@ include `<string.h>` by name.
 **From half B's Audit B (2026-12-28; repeated here for `std::streamoff`: verified by default, refuted with `--stdlib=libstdc++`, g++ and clang call the overload for `long`):** `g(std::streamoff{})`, `g(std::ios_base::openmode{})` and `g(std::messages_base::catalog{})` over overloads for `int`, `long` and `unsigned`, in evaluated code,
 verify with libc++'s type while both compilers' binaries (libstdc++) take another overload: question 1617's kind, with more ordinary types than the three it names. **Session 2's switch closes them on Linux: make the three programs tests of
 the switch** (must-verify with libstdc++'s overload, must-fail with libc++'s). Programs: `e_lib_*.cpp` of that audit, filed with half B's close.
+
+## What session 2 found that the plan does not say (2026-12-28; read this before sessions 3 and 4)
+
+**What stands.** Linux reads libstdc++ (the installation clang selects), the line says "; built with libstdc++ 16"; `VerifyConfig::cxx_libraries` (the chosen row first,
+empty for C) is the one place that knows a library's own directories; a user's file of another row is refused; the second pass on libc++ is a stage of
+`check.sh` and the CI part `libcxx`; `scripts/stdlib_macros.py` keeps the comparison of public macros.
+
+**For session 3 (part S):**
+- `reject_library_class_sizeof_wrong.cpp` is tied to libc++ for one session: part S removes it as the plan's §1 says.
+- Record 0083 item 7's evidence has a tenth way (`decltype(std::conditional_t<(COND), int, long>{})`): closed by record 0084 C7 (v) in half B; its
+  programs (`internal/pending/cxx-library/s2/audit-w1/` `sl3b`, `wv`, `sz`) are must-fail tests on the joined tree.
+- `sizeof(std::vector<int>::iterator)` is accepted already: `library_class_in` looks only in `std`, and that class is in `__gnu_cxx` (Audit W1, note 6). half B's
+  session measured it too (2026-12-28): refused with libc++, accepted with libstdc++, and the value is right for the named library: an unevenness, no known hole. When part S takes the size refusal
+  out, decide whether what stays of `library_class_in` (0084 C6, and C7's operand walk) should go by the file's place (`of_cxx_library`, the front row of `cxx_libraries`) instead of the namespace.
+  Audit S should look for an operand of C7 whose type name comes from `__gnu_cxx` or `__cxxabiv1` and which g++ and clang type differently: none is known.
+- What differs between g++ and clang over ONE library is the question to ask of every value: glibc's `<wchar.h>` overloads, `noreturn` in clang's
+  function types, `-O` macros, each compiler's own headers. Audit W1 and W2b compared types and `noexcept` of 259 + 98 library expressions and of 2,394 C functions.
+
+- `declared_in_system` reads `decl_position`, which a redeclaration by the program moves (Audit W2b, note 5, by reading only; closed for the exception specification by 2149's rule): part S asks the library's place of the first declaration.
+- `noexcept(2)` and `noexcept(1'0)` are accepted; all three compilers reject them (Audit W3, note 4). The directory check passes a `/usr/include/c++/16` that holds 15's files beside 16's own machine directory (W2b, note 4: no package gives this).
+
+**For session 4:** the ABI switches (2136) are not measured yet; `CERASTES_BUILT_WITH_...` is a macro of `<cerastes.h>`, so record 0083 item 10 judges it: the line stands after
+the program's own include.
+
+**How the names rule was got right** (item 10; six reads: the advisor, two builders, Audit W2a, counsel twice): the rule on the program's text grew with every reader and still
+missed the case without any unusual name (vlibc's header inside a namespace). What ends such a list is the third reading again: preprocess the program as its build has it, and compare.
+The first question at the next rule of this kind is: *can the build's reading be made and compared?*
+
+**Traps met:** `format.sh --check` and the lints read `git ls-files`: a new source file needs `git add -N` before the check means anything. A relink of
+`build/cerastes` under a running self-test gives PermissionError: run classes on a frozen copy (`internal/pending/cxx-library/s2/tools/frozenclass.py`), whose fixture directories are
+compiled in. `<experimental/simd>` under libstdc++ is a front-end internal error (#2656; exit 3, fail closed; not reduced).
+**A rule on types is measured under both libraries.** The front end treats some names of `std` specially (`remove_const`, `remove_reference`, `enable_if` and others: `is_intrinsic_member`, set in one place of
+`lexical.c` for a closed list) only where they stand directly in `std`: so in libstdc++ and never in libc++, whose names stand in `std::__1`. M5b's C7 was right for libc++ and missed a program under libstdc++;
+only the joined tree showed it. The tool for it: every C++ test through the hook `silicon_timeout` against its `expect:` lines, under both libraries (`internal/pending/cxx-library/s2/join/scan.py`, the wide run: 13,433 runs in about ten minutes).
+**Two late rules and an early one:** the comparisons of readings and `noreturn` report last. A test for one of them must hold nothing that an ordinary gate refuses (no `decltype` of a call of the library's, no string literal as an argument in C++ contracts):
+nine tests of session 2 lost their point when record 0084's C7 and C8 came in, and were rewritten.
+
+## Session 5 (question 2157, the owner's (a)): the program as each compiler reads it (questions 2040, 2154; unsound today)
+
+**Why.** cerastes reads clang's copies of the headers that a compiler brings itself and predefines what clang predefines. GCC's differ in names, values, types and spellings, and `-O` adds macros. Session 2 built a rule on names,
+texts and the front end's record of macro calls three times (branch `cxx-library-rule6`; Audits X3, X6, X7); its part on names is session 3's start by (a) of 2157, its part on pasting refused everyday programs. Twice in this row a
+comparison of readings ended such a list (0011's `-I` rule, 0083 item 10).
+**What the comparison needs** (counsel's third report corrects the first idea, which had one reading with GCC's macros and compared literals by value):
+- *Several readings:* GCC's headers and predefined macros; clang's predefined macros too (11 of the 19 `__cpp_*` that differ, differ for clang alone); each with and without `__OPTIMIZE__`.
+- *What may differ:* a token out of the expansion of a macro that was measured equal in value and type (the list of spellings: `INT_MAX`, `DBL_MIN`, which GCC writes with a cast), if it stands alone. Never "any macro of the table": that hides
+  `bit_PKU` (4 and 8), which is question 2040 itself. Literals compared by value refuse an ordinary `DBL_MIN`.
+- *Provenance:* which macro a token came from. The preprocessed text does not say it; the invocation records of each reading do, perhaps. That is the main question.
+- `__has_builtin` and its kin are answered by the front end, so GCC's headers may take other arms here than under GCC.
+**First step, a spike with this exit:** (i) the readings of 20 headers preprocess (they need not parse; `use_predefined_macro_file`, `cmd_line.c` 2562, `macro.c` 13469: whether our configuration can use it is not checked); (ii) the provenance is there without
+an EDG change (else the owner's question); (iii) the 86 everyday programs of Audit X7 are accepted and the wrong ones of X3, X6 and X7 refused (`internal/pending/cxx-library/s2/audit-x3/`, `audit-x6/`, `audit-x7/`).
+**Place:** after session 4 (the same files), beside M5, closed before S10. It needs a planning session, a record and the advisor's read. A machine without GCC's headers keeps the table.
+
+**For session 3, by (a) of 2157:** cut the names part out of `cxx-library-rule6` (edg-backend H's report 1, last section: `report_pasted_spellings`, `PasteFacts`, `WrittenCalls`, their call and 13 of the 65 tests go). Kept: the names in code and in
+conditions, a formed name by the readings' tokens, the program's own `#define`/`#undef` of the 82 names, an own entity with an `-O` name before `(`. New: `#ifdef`, `#ifndef` and `defined` are accepted for the `__cpp_*` names that every reading defines
+(Audit X7, finding 4). Known and stated, or to decide there: an own `enum { bit_DE = 1 }` without `<cpuid.h>` is refused; `tolower` declared again with a contract verifies and does not compile at `-O2` (`audit-x7/ord7/c1.c`).
+It was never compiled by itself: `--selftest`, the 52 tests, the wide run and the comparison with J1 under both libraries, the prover on the verified ones, the self-tests, one audit with the 86 everyday programs as a table. One audit and
+one repair at most; then part S goes first.

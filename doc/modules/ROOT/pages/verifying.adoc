@@ -1748,8 +1748,11 @@ defines in its own text (`_GNU_SOURCE`, `_POSIX_C_SOURCE`). Not detected, so che
 pass:[C++] feature-test macros (`+__cpp_constexpr+`, `+__cpp_lib_concepts+` and the rest, but for the four on the list), whose values
 can differ between cerastes and your compiler and between compilers; the instruction-set macros that
 `-march` sets (`+__SSE4_2__+`, `+__AVX2__+` and the rest); a macro that a newer compiler or a new flag adds;
-a macro of a header that each compiler brings itself (`<stddef.h>`, `<limits.h>`, `<xmmintrin.h>` and others: `+#ifdef _SIZE_T_DEFINED+` is true for
-GCC only), and the way such a macro is written, if your code pastes it with `+##+` (`INT_MAX` is `0x7fffffff` for GCC and `2147483647` for Clang);
+a macro of a header that each compiler brings itself (`<stddef.h>`, `<limits.h>`, `<float.h>`, `<stdatomic.h>`, `<xmmintrin.h>` and others: `+#ifdef _SIZE_T_DEFINED+` is true for
+GCC only, `+#ifdef static_assert+` behind `<assert.h>` in C23 for Clang only, `+#ifdef INT32_MAX+` behind `<stdatomic.h>` alone for Clang only: include `<stdint.h>`); the way such a macro is written, if your
+code pastes it with `+##+` or makes a string of it (`INT_MAX` is `0x7fffffff` for GCC and `2147483647` for Clang); your own `#define` or `#undef` of such a macro after its header (after
+`#undef INT_MAX`, `UINT_MAX` changes for GCC and not for Clang); a name of the C library that an optimized build (`-O1` and above) makes a macro (`toupper`, `tolower`, `htons`, `ntohl`, `gettext` and a few more): `+#ifdef toupper+`, or a
+variable of your own with that name that you call; what a build in a GNU mode (`-std=gnu23`) defines besides;
 a macro that a system header defines from one of these in its own `+#if+` lines (`CHAR_MIN` and `CHAR_MAX`
 under `-funsigned-char`, `math_errhandling` under `-fno-math-errno`); in pass:[C++], what a build with another pass:[C++] library, or
 another version of it, defines (`+_LIBCPP_STD_VER+`; `LC_ALL` behind `<string>`, which pass:[libstdc++] brings along and
@@ -2243,7 +2246,7 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
 +
 Where the front end computed a number and kept nothing of what was written, the message is "a constant that the front end computed without keeping what was written".
 +
-*Known gap: a wrong program can be reported as verified.* GCC and Clang each bring copies of their own of some headers (`<stddef.h>`, `<limits.h>`, `<stdatomic.h>`, `<cpuid.h>`, `<xmmintrin.h>` and others), and cerastes reads those of Clang. A name that only one of the two copies defines (`+#ifdef _SIZE_T_DEFINED+` behind `<stdlib.h>`), or a constant that differs (`bit_PKU` is 4 in the one and 8 in the other, `+_MM_ROUND_MASK+` is `unsigned` in the one and `int` in the other), can mean something else in a program that GCC builds. The same holds for the way an ordinary macro is written, if your code pastes it with `+##+`: `INT_MAX` is `0x7fffffff` for GCC and `2147483647` for Clang.
+*Known gap: a wrong program can be reported as verified.* GCC and Clang each bring copies of their own of some headers (`<stddef.h>`, `<limits.h>`, `<stdatomic.h>`, `<cpuid.h>`, `<xmmintrin.h>` and others), and cerastes reads those of Clang. A name that only one of the two copies defines (`+#ifdef _SIZE_T_DEFINED+` behind `<stdlib.h>`), or a constant that differs (`bit_PKU` is 4 in the one and 8 in the other, `+_MM_ROUND_MASK+` is `unsigned` in the one and `int` in the other), can mean something else in a program that GCC builds. A feature test of pass:[C++] can choose code that neither compiler builds: `+__cpp_constexpr+` is 201907 for cerastes and 202002 for GCC and Clang. The same holds for the way an ordinary macro is written, if your code pastes it with `+##+`: `INT_MAX` is `0x7fffffff` for GCC and `2147483647` for Clang. And an optimized build has macros that others do not (`+#ifdef toupper+`). <<config-macros,Macros your build defines>> has the list to check your program against.
 +
 In pass:[C++] a header of the library can bring in functions of the C library that another library's does not (`toupper` behind `<stdexcept>` with pass:[libstdc++]), so a call of a function of yours with such a name depends on the library: cerastes judges it by the one that it reads (<<cxx-library>>).
 * *`+_Generic+` in C.* It picks an expression by a type, and compilers do not always agree on that type (the operand may be a bit-field), so it is rejected, whatever it picks, under `sizeof` too.

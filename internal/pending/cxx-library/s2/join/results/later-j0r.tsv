@@ -1,0 +1,7 @@
+sizeof(char[sizeof(int)])	verified	verified
+sizeof(int (*)(int))	verified	verified
+sizeof(int[3])	verified	verified
+sizeof(int (*)(int, char*))	verified	verified
+sizeof(char[sizeof(int[3])])	verified	verified
+sizeof(int*)	verified	verified
+sizeof(int (*[2])(int))	verified	verified

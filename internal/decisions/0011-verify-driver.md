@@ -845,10 +845,11 @@ with a text that says that it is a function. No such function has a contract, so
 of `<strings.h>` differ in the same way (older; unsound); a token rule would refuse every variable called `index`: closed by record
 0084 C7, which refuses the call of a library function under `decltype`, `sizeof` and in a deduced type.
 
-**(6)** *Open until this session's third commit (questions 2040 and 2154, the owner's (a) to both; unsound, older, C and C++):* macros on
+**(6)** *Open (questions 2040 and 2154, the owner's (a) to both; how it goes on: question 2157, his (a); unsound, older, C and C++):* macros on
 which gcc, clang and the front end differ, those of the headers that each compiler brings itself and a few `__cpp_*` among them
-(`__cpp_constexpr`), and the spelling of an ordinary macro that a program sees by pasting. Built once and not approved by its audit
-(`internal/pending/cxx-library/s2/auditor-report-x3.md`).
+(`__cpp_constexpr`), the spelling of an ordinary macro that a program sees by pasting, and the names that `-O` makes macros (`toupper`). Built
+three times and not approved by its audits (`internal/pending/cxx-library/s2/auditor-report-x3.md`, `-x6.md`, `-x7.md`): the rule for pasting
+refused everyday programs on which the compilers agree and still missed contrived ones. All of it is on the branch `cxx-library-rule6`.
 
 **(7) The operand of a `noexcept(E)` specifier** (question 2155, the owner's (a); C++ only; unsound, older; Audit W2b). The front end
 computes E, the value is part of the function's type, and an overload over a pointer to the function is chosen by it. After `extern "C"

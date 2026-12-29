@@ -298,7 +298,8 @@ tie `--stdlib=libstdc++-<N>`, which is skipped by name where `<N>` is not instal
   Step 0's table; both passes green.
 - **Close of session 2:** the full check; the handoff asks for the push that shows macOS.
 
-**Session 3: S (then M5 may verify over library classes).**
+**Session 3: S (then M5 may verify over library classes).** *Added on 2026-12-28 (question 2157 (a)): it begins with the names of `cxx-library-rule6`; a session 5 closes the macros on which GCC and Clang differ:
+`internal/notes/cxx-library.md`, "For session 3, by (a) of 2157" and "Session 5". Question 2043 (a) too, with the owner's word.*
 - **Commit 4.** edg-backend-B: `src/backend/encode.cpp`: `library_class_in` and `reject_library_size` go, with every
   call that keep-written left (`reject_computed_sizeof_operand`, `bound_form`'s operand branch). test-mutator: §1's
   first row; 1617's programs as tests per library (`std::filesystem::perm_options`' size,
