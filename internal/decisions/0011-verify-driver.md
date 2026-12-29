@@ -845,11 +845,58 @@ with a text that says that it is a function. No such function has a contract, so
 of `<strings.h>` differ in the same way (older; unsound); a token rule would refuse every variable called `index`: closed by record
 0084 C7, which refuses the call of a library function under `decltype`, `sizeof` and in a deduced type.
 
-**(6)** *Open (questions 2040 and 2154, the owner's (a) to both; how it goes on: question 2157, his (a); unsound, older, C and C++):* macros on
-which gcc, clang and the front end differ, those of the headers that each compiler brings itself and a few `__cpp_*` among them
-(`__cpp_constexpr`), the spelling of an ordinary macro that a program sees by pasting, and the names that `-O` makes macros (`toupper`). Built
-three times and not approved by its audits (`internal/pending/cxx-library/s2/auditor-report-x3.md`, `-x6.md`, `-x7.md`): the rule for pasting
-refused everyday programs on which the compilers agree and still missed contrived ones. All of it is on the branch `cxx-library-rule6`.
+**(6) The headers that each compiler brings itself, and the feature-test macros that differ** (questions 2040, 2154 and 2157, the owner's
+(a) to each; unsound, older, C and C++; built in session 3). **By name only:** how a macro is *spelled*, which a program sees by pasting, is left to the row's session 5 (2157 (a)). clang and gcc have copies of their own of `<stddef.h>`, `<limits.h>`, `<float.h>`,
+`<stdatomic.h>`, `<xmmintrin.h>`, `<cpuid.h>` and more; cerastes reads clang's. *Measured* (this workstation: the front end, gcc 16.0.1 and
+15.2, clang 21.1.8; C23 and C++20 over each library; every header of both compilers' directories, glibc and the C++ libraries;
+`internal/pending/cxx-library/s2/il-analyst-2-report-1.md`, `q2040/`): macros with a value, function-like and empty ones: the names that one of them alone defines, or that have another
+value, type or body in one.
+- *Listed.* **I** (3,374 names, 998 of them refused wherever they are read and 2,376 in conditions alone): those of the compilers' headers and predefinitions, `_SIZE_T_DEFINED`,
+  `_STDC_PREDEF_H`, `__noreturn_is_defined`, `bit_PKU`, `_MM_ROUND_MASK` and its 24 like, `ATOMIC_CHAR8_T_LOCK_FREE`, which the front end alone gives another value, and
+  `__f32`, `__f64`, `__f128` and kin (`__f32(0x1)` is 31 for one compiler and 7986 for the other). **F** (19 names): the `__cpp_*` macros that g++, clang and the front end do not define
+  alike in C++20 (`__cpp_constexpr` is 201907 here and 202002 in both compilers: `#if __cpp_constexpr >= 202002L` verified the arm that nobody builds). It narrows the owner's 672 (ii); a
+  `__cpp_*` macro on which the three agree on this toolchain is read as before. **O** (64 names, 14 of them public): below. The list has **1,246 names** that are refused wherever they are
+  read (six of them but in a presence test, `__cpp_concepts` but in a condition) and **2,440** that are refused in conditions. **A name is refused in the language in which it was measured to differ** (`_Bool` is a macro of g++'s `<stdbool.h>` in C++ and a
+  keyword in C), and `__cpp_concepts` in code alone: its value is one everywhere and only its type differs, so no condition takes a wrong arm.
+- *Refused in conditions* means: on an `#if`, `#elif`, `#ifdef`, `#ifndef`, `#elifdef` or `#elifndef` line of the program, and in the replacement list of a macro of the program (or of a
+  `-D`) that holds `defined` or that a condition reaches. So are the names that programs write in code: `static_assert`, `thread_local`, `noreturn`, `FLT_ROUNDS`, in C++ the `atomic_*` functions
+  that clang's `<stdatomic.h>` has as macros, and the compilers' intrinsics by their own names (`_mm_*`), those too that gcc defines only without `-O`.
+- *A name that the program forms by pasting* (Audit X6, finding 1). The names of the older groups keep their rule (refused where they can be formed from the identifiers in reach). For I, F and O that rule would
+  refuse every `T##_##name` behind `<string.h>` (`__size_t`), so a formed name counts where it was formed: as a token of either reading, or in the invocation records where it is a macro here. The operand of
+  `#ifdef`, `#ifndef` and `defined X` is a name and is not followed into the list of X.
+- *Left off, by decision:* `_Pragma` (its own rule), `__THROW` (it differs inside its parentheses; a test of 2149 undefines it) and 19 bodies of intrinsics. *Not refused though they reach a listed
+  name* (no value or type differs; the spelling of the six `<cpuid.h>` names does): `LLONG_WIDTH`, `ULLONG_WIDTH`, `BOOL_WIDTH` and the ten `ATOMIC_*_LOCK_FREE` but `CHAR8_T`'s, where their definition is the platform's; and `bit_SSE4_1`, `bit_SSE4_2`, `bit_AES`, `bit_PCLMUL`, `bit_FXSAVE`, `bit_CMPXCHG8B` of `<cpuid.h>`, the names for these bits that both compilers have (gcc writes `(1 << 20)`, clang a name of its own; Audit N, finding 1).
+  *Refused through a listed name, and left so:* `pthread_cleanup_push`, `HUGE_VAL_F32` and kin, `SNANF*`, `<tgmath.h>`'s macros, in C++ `M_PIf32` and its 64 kin, in C `issignaling`, `iseqsig`, `iscanonical`, `stdc_trailing_zeros` and the four `stdc_first_*`.
+- The groups are a table generated from the measurement (name, group, languages, where it is refused) by a script that also holds the names left off, each with its reason; a check in
+  `check.sh` keeps the two equal.
+- *A program's own `#define` or `#undef`* of one of the 82 names that another macro of a header is written with is refused after that header (gcc writes `UINT_MAX` with `INT_MAX`, clang does not, so that `#undef INT_MAX` changes `UINT_MAX` in one of the two); `#undef assert` with an own `assert` is not.
+- *A presence test of a feature.* `#ifdef`, `#ifndef` and `defined` of a name of group F that every measured reading defines (`__cpp_constexpr`, not `__cpp_template_auto`) are accepted: the answer is one everywhere. They are six: `__cpp_constexpr`, `__cpp_deduction_guides`, `__cpp_nontype_template_args`, `__cpp_static_assert`, `__cpp_structured_bindings`, `__cpp_unicode_characters`; which, the measurement says
+  (`names-features.tsv`), not a hand list. The value in `#if` stays refused, and so does a presence test inside a macro's replacement list.
+- *Order.* What these three groups refuse is kept back and reported behind record 0084's deferred refusals and the other gates of the back end (what is seen only after macro expansion, an own entity's call and a formed name, with the late errors, before 0083 item 10's comparison), so that a program refused before keeps its message; with something kept back nothing is written and no prover runs.
+- *Names that the build's `-O` defines* (Audit W2b, finding 2; the class of (3)'s `_GLIBCXX_ASSERTIONS`, in public names): with
+  optimization glibc defines `htonl`, `htons`, `ntohl`, `ntohs` and, in C, `tolower`, `toupper`, `tolower_l`, `toupper_l`, `fread_unlocked`,
+  `fwrite_unlocked`, `gettext`, `dgettext`, `ngettext`, `dngettext` as macros, and 50 reserved names (`#ifdef toupper` behind `<ctype.h>` verified, and gcc's and
+  clang's `-O2` binaries read outside an array). They are ordinary functions, so the names themselves cannot be refused. **Rule**, `config_macro_read`: (a) in conditions, as above; (b) followed by
+  `(`, in the program's text or after expansion, where the program has an entity of its own of that name, which `-O` would replace, and a header was read that defines the macro (`<ctype.h>`, `<netinet/in.h>`, `<libintl.h>`, `<stdio.h>`); a
+  library function that the program declares again with a contract is the library's; `#define TOLOWER(c) tolower(c)` and `#define _(s) gettext(s)` are accepted.
+- *Refused though the compilers agree, and left so:* `<tgmath.h>`'s macros; an own `enum { bit_DE = 1 }` without `<cpuid.h>` (the measured header lists are cut short, and a missed header would be a hole); `#ifndef static_assert`, `thread_local` and `htons` where no header was read that defines them (behind `<assert.h>`, `<threads.h>` and `<arpa/inet.h>` the builds differ);
+  a value test of a `__cpp_*` name that has one answer everywhere (`#if __cpp_structured_bindings >= 201606L`: session 5 can judge it by the measured values).
+- *Not closed, stated:* an `#undef` (or `push_macro` and `pop_macro`) of the name that clang writes one of the six `<cpuid.h>` names with, then a test of that one: after `#undef bit_SSE42`, `#if bit_SSE4_2` takes the arm for 0 here and in clang and not in gcc (`internal/pending/cxx-library/s3/audit-N/r2/a5_undef_only.c`; older; Audit N's re-read); a paste or a `#` that shows the text of a name that is spelled otherwise (`INT_MAX`) or of an `-O` name (question 2154 (2): the row's session 5); one of the new names that is formed by a paste and consumed by another `#` or `##` before it reaches a reading (`CAT(my, C2(hto, ns)(3))`: `internal/pending/cxx-library/s2/audit-x6/open_pasted_name.c`; the
+  only rule that would see it is the one that refuses `T##_##name`); the trick that asks whether an expansion begins with a parenthesis, over an `-O` name (`PROBE toupper(3)`), `DBL_MIN` or `unreachable()`; a function of the program's own called `kill_dependency` or `atomic_load` in C++ behind `<stdatomic.h>`; names that g++ alone loses with `-O2` (the headers of its
+  parallel mode); `#define toupper tolower` before `<ctype.h>` (undefined behaviour); an ordinary
+  name that is there after one header for one compiler only (`#ifdef INT32_MAX` behind `<stdatomic.h>` alone; 365 names, `NULL` and
+  `offsetof` among them); a build in a GNU mode, which adds names of its own; with `-O`, in C, `NULL` and the `LC_*`
+  names behind `<libintl.h>` alone (the first amendment of this day states its cause). What closes the whole class is another
+  reading of the program, with gcc's own headers and predefinitions, compared by the program's own tokens, as question 2140 did for the `-I`
+  directories: proposed as a session of its own (`internal/notes/m8.md`).
+- *Kept by a check:* `scripts/stdlib_macros.py` in `check.sh` (51 s at 8 jobs) compares, on the reference toolchain, in C23 and in C++20 over every
+  library: the standard headers, three of POSIX, and gcc's and clang's own directories, public and reserved names, with `-O2` for the public
+  ones; a differing name that is neither on the table nor in the script's own list with a reason is red. It leaves out reserved names under
+  `-O2`, a compiler's header that cannot be included alone, GNU modes, other system headers, and presence alone for the 365 names above. On
+  another toolchain it compares the public C++20 names of the standard headers. `config_macros_table.py --check` keeps the table equal to the
+  measurement.
+- *Flips:* none on the commit's build in 27,187 runs of the tests and the examples, 13,256 in C23 and 13,931 in C++ (each on its own library); over libc++ none in 13,926 C++ runs before the repair, which only accepts more.
+- *The platform:* measured on x86-64 Linux (glibc; no Apple SDK, no arm64 headers). On macOS `stdlib_macros.py` compares the public C++20 names of the standard headers only, no C and no `-O2`. *Cost:* about 0.04 s of processor time for a file with `<cerastes.h>` alone (0.165 and 0.207 s; Audit N).
 
 **(7) The operand of a `noexcept(E)` specifier** (question 2155, the owner's (a); C++ only; unsound, older; Audit W2b). The front end
 computes E, the value is part of the function's type, and an overload over a pointer to the function is chosen by it. After `extern "C"

@@ -92,6 +92,24 @@ std::vector<std::string> computed_noexcept_errors(const std::string& annotated,
 std::vector<ReadingDifference> empty_braces_findings(const std::string& annotated, const BracedNames& names,
                                                      const std::function<bool(const std::string&)>& system_file);
 
+// Record 0011, amendment of 2026-12-28 (session 2), (6): in the erased reading, a public name that `-O` defines as a macro
+// (`names`) directly followed by `(` at a token of a file that `system_file` does not take for a system file.  The reading is
+// the front end's own tokens after macro expansion, so a name that a macro passed or formed counts.  One report a line.  A text
+// that cannot be split is reported too.
+std::vector<ReadingDifference> optimized_call_findings(const std::string& erased, const std::set<std::string>& names,
+                                                       bool cplusplus,
+                                                       const std::function<bool(const std::string&)>& system_file);
+
+// Record 0011 (6): a token of a reading that is one of `names` (name to message), in a file that `system_file` does not take for a
+// system file: a name that was written, or that a paste formed and nothing expanded.  One report a line.  A text that cannot be
+// split is reported too.
+std::vector<ReadingDifference> formed_name_findings(const std::string& reading,
+                                                    const std::map<std::string, std::string>& names, bool cplusplus,
+                                                    const std::function<bool(const std::string&)>& system_file);
+
+// The findings of the two above as the errors of a run, one text each, without the summary line
+std::vector<std::string> optimized_call_errors(const std::vector<ReadingDifference>& found, bool cplusplus);
+
 // Record 0011, amendment of 2026-12-28 (session 2), (8) (question 2042): in the erased reading of a C++ program, at the
 // tokens of a file that `system_file` does not take for a system file.  Only where the front end may drop an operand, so that
 // the back end sees no mention there: behind `decltype`, `sizeof`, `alignof`, `noexcept`, `typeid`, a type trait builtin and

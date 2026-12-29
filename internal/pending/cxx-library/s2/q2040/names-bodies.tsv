@@ -1,0 +1,62 @@
+_GLIBCXX_HAS_BUILTIN	C++	g++ 15	algorithm	(B)(__has_builtin(B)||!__is_identifier(B))	(B)__has_builtin(B)
+_MM_CMPINT_GE	C	gcc 15	immintrin.h	_MM_CMPINT_NLT	0x5
+_MM_CMPINT_GT	C	gcc 15	immintrin.h	_MM_CMPINT_NLE	0x6
+_MM_EXTRACT_FLOAT	C,C++	gcc 15	immintrin.h	(D,X,N)do{(D)=__builtin_ia32_vec_ext_v4sf((__v4sf)(__m128)(X	(D,S,N){(D)=__builtin_ia32_vec_ext_v4sf((__v4sf)(S),(N));}
+_MM_FROUND_CEIL	C,C++	gcc 15	immintrin.h	( 0x00 | 0x02 )	( 0x02 | 0x00 )
+_MM_FROUND_FLOOR	C,C++	gcc 15	immintrin.h	( 0x00 | 0x01 )	( 0x01 | 0x00 )
+_MM_FROUND_NEARBYINT	C,C++	gcc 15	immintrin.h	( 0x08 | 0x04 )	( 0x04 | 0x08 )
+_MM_FROUND_NINT	C,C++	gcc 15	immintrin.h	( _MM_FROUND_RAISE_EXC | _MM_FROUND_TO_NEAREST_INT )	( _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_RAISE_EXC )
+_MM_FROUND_RINT	C,C++	gcc 15	immintrin.h	( 0x00 | 0x04 )	( 0x04 | 0x00 )
+_MM_FROUND_TRUNC	C,C++	gcc 15	immintrin.h	( 0x00 | 0x03 )	( 0x03 | 0x00 )
+_MM_TRANSPOSE4_PS	C,C++	gcc 15	ammintrin.h	(row0,row1,row2,row3)do{__m128tmp3,tmp2,tmp1,tmp0;tmp0=_mm_u	(row0,row1,row2,row3)do{__v4sf__r0=(row0),__r1=(row1),__r2=(
+__CFLOAT128	C,C++	gcc 15	ammintrin.h	__cfloat128	_Complex _Float128
+__CFLOAT32	C,C++	gcc 15	ammintrin.h	_Complex float	_Complex _Float32
+__CFLOAT32X	C,C++	gcc 15	ammintrin.h	_Complex double	_Complex _Float32x
+__CFLOAT64	C,C++	gcc 15	ammintrin.h	_Complex double	_Complex _Float64
+__CFLOAT64X	C,C++	gcc 15	ammintrin.h	_Complex long double	_Complex _Float64x
+__GLIBC_FLT_EVAL_METHOD	C,C++	clang 21	math.h	0	__FLT_EVAL_METHOD__
+__INDIRECT_RETURN	C,C++	gcc 15	ucontext.h	(empty)	__attribute__ ( ( __indirect_return__ ) )
+__LEAF	C,C++	gcc 15	aio.h	(empty)	, __leaf__
+__LEAF_ATTR	C,C++	gcc 15	aio.h	(empty)	__attribute__ ( ( __leaf__ ) )
+__MATH_TG_F32	C	gcc 15	math.h	(FUNC,ARGS)	(FUNC,ARGS)_Float32:FUNC##fARGS,
+__MATH_TG_F64X	C	gcc 15	math.h	(FUNC,ARGS)	(FUNC,ARGS)_Float64x:FUNC##lARGS,
+__THROW	C	gcc 15	aio.h	__attribute__ ( ( __nothrow__  ) )	__attribute__ ( ( __nothrow__ , __leaf__ ) )
+__WCHAR_MAX	C,C++	gcc 15	arpa/nameser.h	2147483647	0x7fffffff
+__WCHAR_MIN	C,C++	gcc 15	arpa/nameser.h	( - 2147483647 - 1 )	( - 0x7fffffff - 1 )
+__attr_access	C,C++	gcc 15	aio.h	(x)	(x)__attribute__((__access__x))
+__attr_access_none	C,C++	gcc 15	aio.h	(argno)	(argno)__attribute__((__access__(__none__,argno)))
+__attr_dealloc	C,C++	gcc 15	aio.h	(dealloc,argno)	(dealloc,argno)__attribute__((__malloc__(dealloc,argno)))
+__attr_dealloc_free	C,C++	gcc 15	aio.h	(empty)	__attr_dealloc ( __builtin_free , 1 )
+__attribute_alloc_align__	C,C++	clang 21	aio.h	(param)	(param)__attribute__((__alloc_align__param))
+__attribute_alloc_size__	C,C++	gcc 15	aio.h	(params)	(params)__attribute__((__alloc_size__params))
+__attribute_copy__	C,C++	gcc 15	aio.h	(arg)	(arg)__attribute__((__copy__(arg)))
+__attribute_nonstring__	C,C++	gcc 15	aio.h	(empty)	__attribute__ ( ( __nonstring__ ) )
+__attribute_overloadable__	C,C++	gcc 15	aio.h	__attribute__ ( ( __overloadable__ ) )	(empty)
+__cpuid	C,C++	gcc 15	cpuid.h	(__leaf,__eax,__ebx,__ecx,__edx)__asm("xchg{q|}{%%|}rbx,%q1\	(level,a,b,c,d)__asm____volatile__("cpuid\n\t":"=a"(a),"=b"(
+__cpuid_count	C,C++	gcc 15	cpuid.h	(__leaf,__count,__eax,__ebx,__ecx,__edx)__asm("xchg{q|}{%%|}	(level,count,a,b,c,d)__asm____volatile__("cpuid\n\t":"=a"(a)
+__errordecl	C,C++	gcc 15	aio.h	(name,msg)externvoidname(void)	(name,msg)externvoidname(void)__attribute__((__error__(msg))
+__f128	C,C++	gcc 15	ammintrin.h	(x)x##q	(x)x##f128
+__f32	C,C++	gcc 15	ammintrin.h	(x)x##f	(x)x##f32
+__f32x	C,C++	gcc 15	ammintrin.h	(x)x	(x)x##f32x
+__f64	C,C++	gcc 15	ammintrin.h	(x)x	(x)x##f64
+__f64x	C,C++	gcc 15	ammintrin.h	(x)x##l	(x)x##f64x
+__fortified_attr_access	C,C++	gcc 15	aio.h	(a,o,s)	(a,o,s)__attr_access((a,o,s))
+__pacify_uint16	C	gcc 15	stdbit.h	(n)((uint16_t)(n))	(n)(n)
+__pacify_uint8	C	gcc 15	stdbit.h	(n)((uint8_t)(n))	(n)(n)
+__returns_nonnull	C,C++	clang 21	aio.h	(empty)	__attribute__ ( ( __returns_nonnull__ ) )
+__warnattr	C,C++	gcc 15	aio.h	(msg)	(msg)__attribute__((__warning__(msg)))
+_bit_scan_forward	C,C++	gcc 15	x86intrin.h	(A)__bsfd((A))	(a)__bsfd(a)
+_bit_scan_reverse	C,C++	gcc 15	x86intrin.h	(A)__bsrd((A))	(a)__bsrd(a)
+_bswap64	C,C++	gcc 15	x86intrin.h	(A)__bswapq((A))	(a)__bswapq(a)
+_cvtss_sh	C,C++	gcc 15	immintrin.h	(a,imm)__extension__({(unsignedshort)(((__v8hi)__builtin_ia3	(__F,__I)(__extension__({__v4sf__A=__extension__(__v4sf){__F
+_kshiftli_mask16	C,C++	gcc 15	immintrin.h	(A,I)((__mmask16)__builtin_ia32_kshiftlihi((__mmask16)(A),(u	(X,Y)((__mmask16)__builtin_ia32_kshiftlihi((__mmask16)(X),(_
+_kshiftli_mask32	C,C++	gcc 15	immintrin.h	(A,I)((__mmask32)__builtin_ia32_kshiftlisi((__mmask32)(A),(u	(X,Y)((__mmask32)__builtin_ia32_kshiftlisi((__mmask32)(X),(_
+_kshiftli_mask64	C,C++	gcc 15	immintrin.h	(A,I)((__mmask64)__builtin_ia32_kshiftlidi((__mmask64)(A),(u	(X,Y)((__mmask64)__builtin_ia32_kshiftlidi((__mmask64)(X),(_
+_kshiftli_mask8	C,C++	gcc 15	immintrin.h	(A,I)((__mmask8)__builtin_ia32_kshiftliqi((__mmask8)(A),(uns	(X,Y)((__mmask8)__builtin_ia32_kshiftliqi((__mmask8)(X),(__m
+_kshiftri_mask16	C,C++	gcc 15	immintrin.h	(A,I)((__mmask16)__builtin_ia32_kshiftrihi((__mmask16)(A),(u	(X,Y)((__mmask16)__builtin_ia32_kshiftrihi((__mmask16)(X),(_
+_kshiftri_mask32	C,C++	gcc 15	immintrin.h	(A,I)((__mmask32)__builtin_ia32_kshiftrisi((__mmask32)(A),(u	(X,Y)((__mmask32)__builtin_ia32_kshiftrisi((__mmask32)(X),(_
+_kshiftri_mask64	C,C++	gcc 15	immintrin.h	(A,I)((__mmask64)__builtin_ia32_kshiftridi((__mmask64)(A),(u	(X,Y)((__mmask64)__builtin_ia32_kshiftridi((__mmask64)(X),(_
+_kshiftri_mask8	C,C++	gcc 15	immintrin.h	(A,I)((__mmask8)__builtin_ia32_kshiftriqi((__mmask8)(A),(uns	(X,Y)((__mmask8)__builtin_ia32_kshiftriqi((__mmask8)(X),(__m
+_popcnt32	C,C++	gcc 15	x86intrin.h	(A)__popcntd((A))	(a)__popcntd(a)
+_popcnt64	C,C++	gcc 15	x86intrin.h	(A)__popcntq((A))	(a)__popcntq(a)
+_xabort	C,C++	gcc 15	immintrin.h	(imm)__builtin_ia32_xabort((imm))	(N)__builtin_ia32_xabort(N)

@@ -1,4 +1,5 @@
 = Verifying a program
+:gh: https://github.com/cerastes-verifier/cerastes/blob/main
 :description: How to run cerastes verify on a C or {cpp} file and what it proves: contracts at every call, checks, loop invariants, no overflow or division by zero, termination.
 
 `cerastes verify` checks a C or pass:[C++] source file against the contracts
@@ -1698,6 +1699,7 @@ program whose own files read one is rejected with `cerastes-config_macro_read`:
   (<<cxx-library>>), and a build with another one, or with another version, reads another value;
 * the compiler's identity and version: `+__clang__+`, `+__GNUC__+` (4 under cerastes, 16 under GCC 16),
   `+__VERSION__+` and their kin;
+* the pass:[C++] feature tests that GCC, Clang and cerastes do not define alike: `+#if __cpp_constexpr >= 202002L+` is rejected. Where all of them define the name you may ask whether it is there, `+#ifdef __cpp_constexpr+`;
 * the compiler's capability tests, which the front end answers for itself: `+__has_builtin+`,
   `+__has_feature+`, `+__has_extension+`, `+__has_attribute+`, `+__has_c_attribute+`,
   `+__has_cpp_attribute+` and their kin;
@@ -1705,7 +1707,9 @@ program whose own files read one is rejected with `cerastes-config_macro_read`:
   `<float.h>` and `<tgmath.h>`, and GCC brings its own, so the C23 `FLT_SNAN`, `DBL_SNAN`, `FLT_IS_IEC_60559` and
   their kin, the decimal floating-point macros (`DEC32_MAX` and the rest) and the C23 type-generic macros (`acospi`
   to `ufromfpx`) are configuration macros, and so are, in pass:[C++], the C library macros that pass:[libc++]
-  hides and pass:[libstdc++] does not (`isascii`, `toascii`, `timeradd` and their kin).
+  hides and pass:[libstdc++] does not (`isascii`, `toascii`, `timeradd` and their kin);
+* the names of the headers that each compiler brings itself (`<stddef.h>`, `<limits.h>`, `<stdatomic.h>`, `<cpuid.h>`, `<xmmintrin.h>` and others) which only one of them defines or which have another value
+  or type there: `+_SIZE_T_DEFINED+`, `bit_PKU` (4 for Clang, 8 for GCC), `+_MM_ROUND_MASK+`.
 
 A program reads such a macro wherever its own files (the file you verify, every header that is not a
 system header, and vlibc's files) name it: in `+#if+`, `+#elif+`, `+#ifdef+`, `+#ifndef+` and `+defined+`, in
@@ -1739,20 +1743,17 @@ compiler (`cerastes verify -DMY_FAST_PATH ...`):
 include::example$verifying/config_macro_fixed.c[tag=source]
 ----
 
-The list is closed: it names each macro exactly (<<config-macro-list,the full list>> is below), and these
+The list is closed: it names each macro exactly (<<config-macro-list,the list>> is below), and these
 are not on it. The standard's macros (`+__STDC_VERSION__+`, `+__cplusplus+`) and the platform's (`+__linux__+`,
 `+__x86_64__+`, `+__SIZEOF_INT__+`), which every build for the platform defines alike, are read as usual, and so
 are `NDEBUG` (give it to both
 builds alike, or verify without it: <<assert,assert>>) and the feature-test macros your program
 defines in its own text (`_GNU_SOURCE`, `_POSIX_C_SOURCE`). Not detected, so check them yourself (*a known gap: a wrong program can be reported as verified*): the
-pass:[C++] feature-test macros (`+__cpp_constexpr+`, `+__cpp_lib_concepts+` and the rest, but for the four on the list), whose values
-can differ between cerastes and your compiler and between compilers; the instruction-set macros that
+pass:[C++] feature-test macros that are not on the list, if your compiler is another version, or your platform another one, than those the list was measured with
+(GCC 15 and 16, Clang 21, on x86-64 Linux); the same holds for the names of the compilers' own headers and of an optimized build; the instruction-set macros that
 `-march` sets (`+__SSE4_2__+`, `+__AVX2__+` and the rest); a macro that a newer compiler or a new flag adds;
-a macro of a header that each compiler brings itself (`<stddef.h>`, `<limits.h>`, `<float.h>`, `<stdatomic.h>`, `<xmmintrin.h>` and others: `+#ifdef _SIZE_T_DEFINED+` is true for
-GCC only, `+#ifdef static_assert+` behind `<assert.h>` in C23 for Clang only, `+#ifdef INT32_MAX+` behind `<stdatomic.h>` alone for Clang only: include `<stdint.h>`); the way such a macro is written, if your
-code pastes it with `+##+` or makes a string of it (`INT_MAX` is `0x7fffffff` for GCC and `2147483647` for Clang); your own `#define` or `#undef` of such a macro after its header (after
-`#undef INT_MAX`, `UINT_MAX` changes for GCC and not for Clang); a name of the C library that an optimized build (`-O1` and above) makes a macro (`toupper`, `tolower`, `htons`, `ntohl`, `gettext` and a few more): `+#ifdef toupper+`, or a
-variable of your own with that name that you call; what a build in a GNU mode (`-std=gnu23`) defines besides;
+an ordinary macro that one compiler defines after fewer headers than the other (`+#ifdef INT32_MAX+` behind `<stdatomic.h>` alone: include `<stdint.h>`);
+the way an ordinary macro is written, if your code pastes it with `+##+` or makes a string of it (`INT_MAX` is `0x7fffffff` for GCC and `2147483647` for Clang), or pastes a name that an optimized build makes a macro; your own `#undef` (or `push_macro` and `pop_macro`) of a macro of `<cpuid.h>` with which Clang writes another one (after `#undef bit_SSE42`, `bit_SSE4_2` is gone for Clang and not for GCC); what a build in a GNU mode (`-std=gnu23`) defines besides;
 a macro that a system header defines from one of these in its own `+#if+` lines (`CHAR_MIN` and `CHAR_MAX`
 under `-funsigned-char`, `math_errhandling` under `-fno-math-errno`); in pass:[C++], what a build with another pass:[C++] library, or
 another version of it, defines (`+_LIBCPP_STD_VER+`; `LC_ALL` behind `<string>`, which pass:[libstdc++] brings along and
@@ -1761,6 +1762,14 @@ pass:[libc++] does not): the success line names the library that cerastes read (
 (`-D_GNU_SOURCE`, `-D_FORTIFY_SOURCE=2`): define such a macro in your own code instead, where both builds read
 it. A build with a flag that changes the language itself (`-funsigned-char`, `-fshort-wchar`, `-fwrapv`,
 `-ffast-math`) is another program than the one cerastes verifies, whatever it reads.
+
+*Macros that exist only in an optimized build.* With `-O2` glibc defines `toupper`, `tolower`, `htonl`, `ntohs`, `gettext` and a few more as macros. Calling them and wrapping them
+(`+#define TOLOWER(c) tolower(c)+`) is not affected; asking for them with `+#ifdef+`, and a function or variable of your own with such a name that you call, are rejected.
+
+*Names that cerastes rejects in conditions alone.* `+#ifndef static_assert+`, `+#if FLT_ROUNDS == 1+` and `+#ifdef _mm_prefetch+` ask for something that is a macro in one build and not in another, or has another value there. In code
+you use these names as always.
+
+*Your own `#define` or `#undef` of a macro of a system header*, after that header, is rejected for the 82 macros that the measurement found other macros of a header written with: after `#undef INT_MAX`, `UINT_MAX` changes for GCC and not for Clang. The names of `<cpuid.h>` named above are not among them.
 
 [#config-macro-list]
 .The configuration macros
@@ -1821,6 +1830,17 @@ Defined differently by the compiler's own headers (107):
 `+pown+`, `+powr+`, `+rootn+`, `+roundeven+`, `+rsqrt+`, `+sinpi+`, `+tanpi+`, `+timeradd+`, `+timerclear+`,
 `+timercmp+`, `+timerisset+`, `+timersub+`, `+TIMESPEC_TO_TIMEVAL+`, `+TIMEVAL_TO_TIMESPEC+`, `+toascii+`,
 `+toascii_l+`, `+ufromfp+`, `+ufromfpx+`.
+
+Of the headers that each compiler brings itself, and of its predefinitions (998, each in the language where it differs): among them
+`+_SIZE_T_DEFINED+`, `+__noreturn_is_defined+`, `+__STDC_VERSION_STDATOMIC_H__+`, the `bit_*` names of `<cpuid.h>`, the `+_MM_*+` constants of `<xmmintrin.h>`; and 2,440 names that are
+rejected in conditions alone. The whole table is in {gh}/src/backend/config_macros_measured.inc[the source].
+
+Feature tests of pass:[C++] that GCC, Clang and cerastes do not define alike (19):
+`+__cpp_concepts+`, `+__cpp_constexpr+`, `+__cpp_coroutines+`, `+__cpp_deduction_guides+`, `+__cpp_deleted_function+`,
+`+__cpp_explicit_bool+`, `+__cpp_named_character_escapes+`, `+__cpp_nontype_template_args+`,
+`+__cpp_nontype_template_parameter_class+`, `+__cpp_pack_indexing+`, `+__cpp_placeholder_variables+`,
+`+__cpp_runtime_arrays+`, `+__cpp_rvalue_reference+`, `+__cpp_static_assert+`, `+__cpp_static_call_operator+`,
+`+__cpp_structured_bindings+`, `+__cpp_template_auto+`, `+__cpp_unicode_characters+`, `+__cpp_variadic_friend+`.
 ====
 
 [#header-names]
@@ -2246,7 +2266,7 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
 +
 Where the front end computed a number and kept nothing of what was written, the message is "a constant that the front end computed without keeping what was written".
 +
-*Known gap: a wrong program can be reported as verified.* GCC and Clang each bring copies of their own of some headers (`<stddef.h>`, `<limits.h>`, `<stdatomic.h>`, `<cpuid.h>`, `<xmmintrin.h>` and others), and cerastes reads those of Clang. A name that only one of the two copies defines (`+#ifdef _SIZE_T_DEFINED+` behind `<stdlib.h>`), or a constant that differs (`bit_PKU` is 4 in the one and 8 in the other, `+_MM_ROUND_MASK+` is `unsigned` in the one and `int` in the other), can mean something else in a program that GCC builds. A feature test of pass:[C++] can choose code that neither compiler builds: `+__cpp_constexpr+` is 201907 for cerastes and 202002 for GCC and Clang. The same holds for the way an ordinary macro is written, if your code pastes it with `+##+`: `INT_MAX` is `0x7fffffff` for GCC and `2147483647` for Clang. And an optimized build has macros that others do not (`+#ifdef toupper+`). <<config-macros,Macros your build defines>> has the list to check your program against.
+*Known gap: a wrong program can be reported as verified.* A macro with one value can be written in two ways, `INT_MAX` as `0x7fffffff` by GCC and as `2147483647` by Clang. A program that pastes it with `+##+` sees the difference, and cerastes reads it as Clang writes it. <<config-macros,Macros your build defines>> has the list to check your program against.
 +
 In pass:[C++] a header of the library can bring in functions of the C library that another library's does not (`toupper` behind `<stdexcept>` with pass:[libstdc++]), so a call of a function of yours with such a name depends on the library: cerastes judges it by the one that it reads (<<cxx-library>>).
 * *`+_Generic+` in C.* It picks an expression by a type, and compilers do not always agree on that type (the operand may be a bit-field), so it is rejected, whatever it picks, under `sizeof` too.

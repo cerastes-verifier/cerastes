@@ -11,12 +11,15 @@
 
 #include <functional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "diagnostics.h"
 #include "edg_il.h"
 
 namespace cerastes {
+
+struct IlEntities;
 
 // Runs every check over the IL of the translation unit (routines, their
 // contracts, and the statements with annotations).  Called from back_end() on
@@ -76,12 +79,40 @@ struct NameReads
     std::string plain_outside_attributes {};
     // Every read is reported, not one for a line and not only the first of a name: one of them may be excused and another not
     bool every_read {false};
+    // Macros whose definition outside the program is not followed to a target (record 0011 (6): the platform's aliases)
+    std::function<bool(std::string_view)> alias {};
+    // A read of the name at the position that is none: the name is refused elsewhere (record 0011 (6): `__cpp_concepts` in code alone)
+    std::function<bool(const std::string&, const DiagPos&)> excused {};
+    // Names that the operand of a presence test (`defined`, `#ifdef`, `#ifndef` or their kin) does not read (record 0011 (6))
+    std::function<bool(const std::string&)> presence_free {};
+    // The names whose forming by a paste is judged by what was formed, not by what the identifiers in reach can spell (record 0011
+    // (6): the measured groups, whose names ordinary `T##_##name` can spell).  `formed_later` takes such a name and the message,
+    // where the identifiers can spell it; the driver reports it where a reading holds it as a token
+    std::function<bool(const std::string&)> judged_formed {};
+    std::function<void(const std::string&, const std::string&)> formed_later {};
 };
 
 std::vector<ConfigRead> name_reads(const NameReads& target);
 
-// The text routes (direct, reached, formed, command line); nothing is reported.  Verify mode, at the last gate (macro_channel.cpp).
-std::vector<ConfigRead> config_macro_text_reads();
+// The names of record 0011's list that are refused wherever they are read, in the language of the translation unit, with their
+// clauses, aliases and excuses: those of the measured groups (I, F, O) with `measured`, those of the written groups without.
+NameReads config_macro_targets(bool measured);
+
+// The text routes of those names (direct, reached, formed, command line); nothing is reported.  Verify mode, at the last gate
+// (macro_channel.cpp).
+std::vector<ConfigRead> config_macro_text_reads(const NameReads& target);
+
+// The names that are refused only where a condition tests them (record 0011 (6)): an `#if`, `#elif`, `#ifdef`, `#ifndef`,
+// `#elifdef` or `#elifndef` line of a verified file, and the replacement list of a `#define` or of a `-D` that holds `defined` or
+// that a condition reaches.  Another replacement list is not read here.
+std::vector<ConfigRead> config_macro_condition_reads();
+
+// The two reads of record 0011 (6) whose `what` is the whole message: a `#define` or `#undef` of the program's of a name with
+// another text in gcc that a system header of the unit defines, and a public name that `-O` defines followed by `(` in the text of
+// a verified file.
+// `entities`: the encoder's (il_query.h).  No other walk of the IL is made here: one between the encoder's and the late gates'
+// changes what those find.
+std::vector<ConfigRead> config_macro_program_reads(const IlEntities& entities);
 
 // Decision 0011 item 7 (questions 1042 and 1603), the type-transforming builtins (`__remove_pointer` and the other names of
 // the front end's list): a last gate, behind the attribute events'.  A refusal of each of the names that a verified file of a

@@ -23,7 +23,9 @@
 #include <cctype>
 #include <cstring>
 #include <fstream>
+#include <iterator>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <string>
@@ -3171,7 +3173,16 @@ void check_preprocessor_operators()
 std::string config_what_clause(const std::string& listed)
 {
     const ConfigMacro* m {find_config_macro(listed)};
-    return m != nullptr ? config_group_clause(m->group) : "";
+    if (m == nullptr)
+    {
+        return "";
+    }
+    std::string clause {config_group_clause(m->group)};
+    if (m->where == ConfigWhere::beyond_presence)
+    {
+        clause += " (whether it is defined may be tested: write `#ifdef " + listed + "`)";
+    }
+    return clause;
 }
 
 DiagPos config_pos(a_source_file_ptr f, unsigned long line, unsigned long col)
@@ -3183,6 +3194,51 @@ DiagPos config_pos(a_source_file_ptr f, unsigned long line, unsigned long col)
     p.line = line;
     p.col = col;
     return p;
+}
+
+// An `#if` line and its kin
+bool condition_directive(const std::string& name)
+{
+    return name == "if" || name == "elif" || name == "ifdef" || name == "ifndef" || name == "elifdef" ||
+           name == "elifndef";
+}
+
+// The lines of the file that every reading of its text has as a condition's, or as the `#define` of a macro of `condition_only`;
+// none for a file that cannot be read (the scans report it)
+std::set<unsigned long> condition_lines(const std::string& file, bool cplusplus,
+                                        const std::set<std::string>& condition_only)
+{
+    std::set<unsigned long> lines;
+    std::ifstream in(file, std::ios::binary);
+    const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+    std::vector<std::vector<PpDirective>> readings;
+    std::string why;
+    if (!in || !pp_directives(text, cplusplus, readings, why))
+    {
+        return lines;
+    }
+    for (size_t k {0U}; k < readings.size(); ++k)
+    {
+        std::set<unsigned long> own;
+        for (const PpDirective& d : readings[k])
+        {
+            const bool counts {condition_directive(d.name) ||
+                               (d.name == "define" && !d.words.empty() && condition_only.count(d.words.front()) != 0U)};
+            for (unsigned long line {d.line}; counts && line <= d.last_line; ++line)
+            {
+                own.insert(line);
+            }
+        }
+        for (auto it {lines.begin()}; k != 0U && it != lines.end();)
+        {
+            it = own.count(*it) != 0U ? std::next(it) : lines.erase(it);
+        }
+        if (k == 0U)
+        {
+            lines = std::move(own);
+        }
+    }
+    return lines;
 }
 
 std::vector<ConfigRead> scan_name_reads(const NameReads& target)
@@ -3219,7 +3275,7 @@ std::vector<ConfigRead> scan_name_reads(const NameReads& target)
     std::vector<PpMacro> outside;
     for (const PpMacro& d : defs)
     {
-        if (!d.own)
+        if (!d.own && !(!d.command_line && target.alias && target.alias(d.name)))
         {
             outside.push_back(d);
         }
@@ -3274,6 +3330,43 @@ std::vector<ConfigRead> scan_name_reads(const NameReads& target)
     // the names the preprocessor can form: every listed name, and the tainted names
     std::set<std::string> triggers {targets};
     triggers.insert(tainted.begin(), tainted.end());
+    // Those that are judged by what was formed leave the route below, which is then what it is without them.  Each with the listed
+    // name that it is or reaches
+    std::map<std::string, std::string> later;
+    if (target.judged_formed)
+    {
+        std::set<std::string> rest;
+        for (const std::string& t : targets)
+        {
+            if (!target.judged_formed(t))
+            {
+                rest.insert(t);
+            }
+        }
+        std::set<std::string> rest_followed {rest};
+        rest_followed.erase(target.plain_outside_attributes);
+        std::set<std::string> rest_tainted;
+        std::map<std::string, std::string> rest_reaches;
+        unused.clear();
+        pp_tainted_macros(outside, rest_followed, rest_tainted, unused, &rest_reaches);
+        for (auto it {rest_tainted.begin()}; it != rest_tainted.end();)
+        {
+            it = targets.count(*it) != 0U ? rest_tainted.erase(it) : std::next(it);
+        }
+        for (const std::string& t : triggers)
+        {
+            if (rest.count(t) == 0U && rest_tainted.count(t) == 0U)
+            {
+                later.emplace(t, targets.count(t) != 0U ? t : reaches[t]);
+            }
+        }
+        triggers = std::move(rest);
+        triggers.insert(rest_tainted.begin(), rest_tainted.end());
+        for (auto& [name, reached] : rest_reaches)
+        {
+            reaches[name] = std::move(reached);
+        }
+    }
     std::map<std::string, std::vector<const PpMacro*>> macros;
     for (const PpMacro& d : defs)
     {
@@ -3324,6 +3417,11 @@ std::vector<ConfigRead> scan_name_reads(const NameReads& target)
         {
             operands.insert({o.line, o.col, o.name});
         }
+        std::set<std::tuple<unsigned long, unsigned long, std::string>> presence_tests;
+        for (const PpIdentifier& o : hazards.presence_operands)
+        {
+            presence_tests.insert({o.line, o.col, o.name});
+        }
         std::vector<std::pair<const PpIdentifier*, bool>> tokens; // in the order of the file; true: a number
         for (const PpIdentifier& id : ids)
         {
@@ -3370,6 +3468,12 @@ std::vector<ConfigRead> scan_name_reads(const NameReads& target)
             {
                 if (targets.count(id.name) != 0U)
                 {
+                    if ((target.excused && target.excused(id.name, p)) ||
+                        (target.presence_free && target.presence_free(id.name) &&
+                         presence_tests.count({id.line, id.col, id.name}) != 0U))
+                    {
+                        continue;
+                    }
                     direct = true;
                     written.insert(id.name);
                     reads.push_back({p, ConfigRoute::direct,
@@ -3496,6 +3600,22 @@ std::vector<ConfigRead> scan_name_reads(const NameReads& target)
                              "the macro \"" + t + "\"" + tail + "its replacement list reaches " + target.noun + "\"" +
                                  reached + "\" (" + target.clause(reached) + ")",
                              reached});
+        }
+    }
+    for (const auto& [t, reached] : later)
+    {
+        PpSpelling how;
+        if (!paste_possible || (!target.every_read && written.count(t) != 0U) || !pp_spell(t, pool, 2U, true, how))
+        {
+            continue;
+        }
+        target.formed_later(reached, target.noun + "\"" + reached + "\" is formed here by token pasting, and " +
+                                         target.clause(reached));
+        if (t != reached)
+        {
+            target.formed_later(t, "the macro \"" + t +
+                                       "\" is formed here by token pasting, and its replacement list reaches " +
+                                       target.noun + "\"" + reached + "\" (" + target.clause(reached) + ")");
         }
     }
     return reads;
@@ -5706,18 +5826,546 @@ std::vector<ConfigRead> name_reads(const NameReads& target)
     return scan_name_reads(target);
 }
 
-std::vector<ConfigRead> config_macro_text_reads()
+namespace {
+
+// The text of each verified file, each once; an unreadable one is reported
+struct OwnText
 {
+    a_source_file_ptr file;
+    std::string text;
+};
+
+std::vector<OwnText> own_texts()
+{
+    std::vector<OwnText> texts;
+    a_source_file_ptr primary {il_header.primary_source_file};
+    if (primary == nullptr)
+    {
+        return texts;
+    }
+    std::vector<a_source_file_ptr> files;
+    if (own_source_file(primary))
+    {
+        files.push_back(primary);
+    }
+    collect_own_files(primary->first_child_file, 0, files);
+    std::set<std::string> done;
+    for (a_source_file_ptr f : files)
+    {
+        if (!done.insert(f->full_name).second)
+        {
+            continue;
+        }
+        std::ifstream in(f->full_name, std::ios::binary);
+        if (!in)
+        {
+            report_pp_scan_incomplete(std::string("cannot read \"") + f->full_name + "\"", f);
+            continue;
+        }
+        texts.push_back({f, std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>())});
+    }
+    return texts;
+}
+
+// The identifiers of the replacement list of a macro, as the raw bytes hold them
+std::set<std::string> list_words(a_macro_ptr m)
+{
+    std::set<std::string> words;
+    if (m->text == nullptr)
+    {
+        return words;
+    }
+    const std::string text {m->text};
+    std::set<std::string> params;
+    std::string variadic;
+    for (const PpIdentifier& r :
+         pp_raw_scan(text.substr(pp_macro_parameters(text, m->object_like != 0, params, variadic))).runs)
+    {
+        words.insert(r.name);
+    }
+    return words;
+}
+
+// A directive of a verified file, with every word that a reading of its lines has; of a `#define`, the macro's name apart
+struct OwnDirective
+{
+    a_source_file_ptr file;
+    unsigned long line;
+    unsigned long col;
+    std::string name;            // `define`, `if`
+    std::string defines {};      // of a `#define`, the macro's name
+    std::set<std::string> words; // the words of the line but the name that a `#define` writes
+    // those of them that stand only as the operand of `defined`, `#ifdef` or `#ifndef`, which the preprocessor expands nowhere
+    std::set<std::string> unexpanded {};
+};
+
+std::vector<OwnDirective> own_directives(const std::vector<OwnText>& texts, bool cplusplus)
+{
+    std::vector<OwnDirective> out;
+    for (const OwnText& t : texts)
+    {
+        std::vector<std::vector<PpDirective>> readings;
+        std::vector<PpIdentifier> ids; // these read a universal character name as the preprocessor spells it
+        PpHazards hazards;
+        std::string why;
+        if (!pp_directives(t.text, cplusplus, readings, why) ||
+            !pp_identifiers(t.text, cplusplus, ids, why, nullptr, nullptr, std::string(), &hazards))
+        {
+            report_pp_scan_incomplete("\"" + std::string(t.file->full_name) + "\": " + why, t.file);
+        }
+        std::set<std::tuple<unsigned long, unsigned long, std::string>> operands;
+        for (const PpIdentifier& o : hazards.macro_operands)
+        {
+            operands.insert({o.line, o.col, o.name});
+        }
+        for (const std::vector<PpDirective>& reading : readings)
+        {
+            for (const PpDirective& d : reading)
+            {
+                OwnDirective own {t.file, d.line, d.col, d.name, std::string(), {}};
+                const bool define {d.name == "define"};
+                if (define && !d.words.empty())
+                {
+                    own.defines = d.words.front();
+                }
+                for (const std::vector<std::string>* words : {&d.words, &d.line_words})
+                {
+                    own.words.insert(words->begin() + (define && !words->empty() ? 1 : 0), words->end());
+                }
+                for (const PpIdentifier& id : ids)
+                {
+                    if (id.line >= d.line && id.line <= d.last_line &&
+                        !(define && operands.count({id.line, id.col, id.name}) != 0U))
+                    {
+                        own.words.insert(id.name);
+                    }
+                }
+                own.unexpanded = pp_unexpanded_names(d);
+                out.push_back(std::move(own));
+            }
+        }
+    }
+    return out;
+}
+
+// The names of `wanted` that the program gives an entity of its own: a function that it defines, or declares in a class or a
+// namespace, and any variable, parameter, field, type, enumerator or template that it declares.  A function that it declares
+// without a body at file scope is the library's (record 0011 (6)): `-O`'s macro calls that function.
+std::set<std::string> own_entities_named(const IlEntities& entities, const std::set<std::string>& wanted)
+{
+    std::set<std::string> own;
+    for (const auto& [entry, kind] : entities.entities)
+    {
+        const a_source_correspondence* sc {source_corresp_for_il_entry(entry, kind)};
+        if (sc == nullptr || sc->name == nullptr || wanted.count(sc->name) == 0U)
+        {
+            continue;
+        }
+        a_seq_number at {sc->decl_position.seq};
+        if (kind == iek_routine)
+        {
+            const a_scope_ptr body {body_scope(reinterpret_cast<a_routine_ptr>(entry))};
+            const a_scope_ptr in {sc->parent_scope};
+            if (body != nullptr && body->assoc_block != nullptr)
+            {
+                at = body->assoc_block->position.seq;
+            }
+            else if (in == nullptr || (in->kind != sck_class_struct_union && in->kind != sck_namespace))
+            {
+                continue;
+            }
+        }
+        else if (kind != iek_variable && kind != iek_field && kind != iek_type && kind != iek_constant &&
+                 kind != iek_template)
+        {
+            continue;
+        }
+        if (seq_in_verified_file(at))
+        {
+            own.insert(sc->name);
+        }
+    }
+    return own;
+}
+
+// The macros of the program that no other text than a condition's can see: every use of one is on a condition line, or in the
+// replacement list of another of them.  None where the program pastes, which can form a name.
+std::set<std::string> condition_only_macros(const std::vector<OwnText>& texts, bool cplusplus)
+{
+    struct Use
+    {
+        std::string name;
+        std::string in; // the macro whose `#define` line holds the use, "" for any other place
+    };
+    std::set<std::string> macros;
+    std::vector<Use> uses;
+    for (a_macro_ptr m {il_header.macros}; m != nullptr; m = m->next)
+    {
+        if (m->is_command_line_definition && !m->is_undef && m->text != nullptr)
+        {
+            if (pp_raw_scan(m->text).paste)
+            {
+                return {};
+            }
+            for (const std::string& w : list_words(m))
+            {
+                uses.push_back({w, macro_name(m)});
+            }
+        }
+    }
+    for (const OwnText& t : texts)
+    {
+        const std::optional<PpTextTokens> read {pp_text_tokens(t.text, cplusplus)};
+        if (!read || pp_raw_scan(t.text).paste)
+        {
+            return {};
+        }
+        for (const PpTextToken& k : read->tokens)
+        {
+            const PpTextTokens::Directive* d {k.directive == 0U ? nullptr : &read->directives[k.directive - 1U]};
+            if (!pp_is_name(k.text))
+            {
+                continue;
+            }
+            if (d != nullptr && (d->name == "define" || d->name == "undef") && k.text == d->defines)
+            {
+                if (d->name == "define")
+                {
+                    macros.insert(k.text);
+                }
+                continue;
+            }
+            if (d == nullptr || !condition_directive(d->name))
+            {
+                uses.push_back({k.text, d != nullptr && d->name == "define" ? d->defines : std::string()});
+            }
+        }
+    }
+    for (bool changed {true}; changed;)
+    {
+        changed = false;
+        for (const Use& u : uses)
+        {
+            if (macros.count(u.name) != 0U && macros.count(u.in) == 0U)
+            {
+                macros.erase(u.name);
+                changed = true;
+            }
+        }
+    }
+    return macros;
+}
+
+} // namespace
+
+NameReads config_macro_targets(bool measured)
+{
+    const bool cplusplus {il_header.source_language != sl_C};
     NameReads target;
+    std::set<std::string> code_only;
+    std::set<std::string> presence_free;
     for (const ConfigMacro& m : config_macros())
     {
+        const bool from_measurement {m.group == ConfigGroup::compiler_headers ||
+                                     m.group == ConfigGroup::feature_tests || m.group == ConfigGroup::optimization};
+        if (!(cplusplus ? m.in_cpp : m.in_c) || m.where == ConfigWhere::in_conditions || from_measurement != measured)
+        {
+            continue;
+        }
         target.names.insert(m.name);
+        if (m.where == ConfigWhere::in_code)
+        {
+            code_only.insert(m.name);
+        }
+        if (m.where == ConfigWhere::beyond_presence)
+        {
+            presence_free.insert(m.name);
+        }
     }
     target.clause = [](const std::string& n)
     {
         return config_what_clause(n);
     };
+    // (what follows is the measured groups' alone)
+    if (!measured)
+    {
+        return target;
+    }
+    target.alias = is_platform_alias_macro;
+    target.presence_free = [presence_free](const std::string& n)
+    {
+        return presence_free.count(n) != 0U;
+    };
+    // Record 0011 (6): the measured groups are many, and `T##_##name` can spell `__size_t` once `size_t` is in reach.  What a
+    // paste formed is seen: a macro here leaves an invocation record, any other name stays a token of the readings, and a condition
+    // that reaches a paste of the program's is refused already
+    target.judged_formed = [](const std::string& n)
+    {
+        const ConfigMacro* m {find_config_macro(n)};
+        return m != nullptr && (m->group == ConfigGroup::compiler_headers || m->group == ConfigGroup::feature_tests ||
+                                m->group == ConfigGroup::optimization);
+    };
+    target.formed_later = [](const std::string& name, const std::string& what)
+    {
+        verify_config().out.formed_names.emplace(name, what);
+    };
+    // the lines of each file that are a condition's, in every reading of the text, and those of the macros that only conditions
+    // see
+    const auto lines {std::make_shared<std::map<std::string, std::set<unsigned long>>>()};
+    const auto only {std::make_shared<std::optional<std::set<std::string>>>()};
+    target.excused = [code_only, cplusplus, lines, only](const std::string& name, const DiagPos& at)
+    {
+        if (!at.known || code_only.count(name) == 0U)
+        {
+            return false;
+        }
+        auto it {lines->find(at.full_name)};
+        if (it == lines->end())
+        {
+            if (!*only)
+            {
+                *only = condition_only_macros(own_texts(), cplusplus);
+            }
+            it = lines->emplace(at.full_name, condition_lines(at.full_name, cplusplus, **only)).first;
+        }
+        return it->second.count(at.line) != 0U;
+    };
+    return target;
+}
+
+std::vector<ConfigRead> config_macro_text_reads(const NameReads& target)
+{
     return scan_name_reads(target);
+}
+
+std::vector<ConfigRead> config_macro_condition_reads()
+{
+    std::vector<ConfigRead> reads;
+    const bool cplusplus {il_header.source_language != sl_C};
+    std::set<std::string> tested;
+    for (const ConfigMacro& m : config_macros())
+    {
+        if (m.where == ConfigWhere::in_conditions && (cplusplus ? m.in_cpp : m.in_c))
+        {
+            tested.insert(m.name);
+        }
+    }
+    const std::vector<OwnDirective> directives {own_directives(own_texts(), cplusplus)};
+    // The macros that a condition reaches: its words, and the replacement lists of the program's and the command line's macros
+    std::multimap<std::string, std::set<std::string>> lists;
+    // (what a condition follows into a list: the names that the preprocessor would expand there)
+    auto followed = [](const OwnDirective& d)
+    {
+        std::set<std::string> words {d.words};
+        for (const std::string& name : d.unexpanded)
+        {
+            words.erase(name);
+        }
+        return words;
+    };
+    for (const OwnDirective& d : directives)
+    {
+        if (!d.defines.empty())
+        {
+            lists.emplace(d.defines, followed(d));
+        }
+    }
+    std::vector<std::pair<a_macro_ptr, std::set<std::string>>> command_line;
+    for (a_macro_ptr m {il_header.macros}; m != nullptr; m = m->next)
+    {
+        if (m->is_command_line_definition && !m->is_undef && m->text != nullptr)
+        {
+            command_line.emplace_back(m, list_words(m));
+            lists.emplace(macro_name(m), command_line.back().second);
+        }
+    }
+    std::set<std::string> reached;
+    std::vector<std::string> open;
+    for (const OwnDirective& d : directives)
+    {
+        if (condition_directive(d.name))
+        {
+            const std::set<std::string> words {followed(d)};
+            open.insert(open.end(), words.begin(), words.end());
+        }
+    }
+    while (!open.empty())
+    {
+        const std::string name {std::move(open.back())};
+        open.pop_back();
+        if (!reached.insert(name).second)
+        {
+            continue;
+        }
+        const auto range {lists.equal_range(name)};
+        for (auto it {range.first}; it != range.second; ++it)
+        {
+            open.insert(open.end(), it->second.begin(), it->second.end());
+        }
+    }
+    std::set<std::tuple<std::string, unsigned long, std::string>> found;
+    for (const OwnDirective& d : directives)
+    {
+        const bool condition {condition_directive(d.name)};
+        const bool define {d.name == "define"};
+        if (!condition && !define)
+        {
+            continue;
+        }
+        // a `#define` tests a name where it holds a `defined`, or where a condition reaches its macro
+        const bool tests {condition || d.words.count("defined") != 0U || reached.count(d.defines) != 0U};
+        for (const std::string& w : d.words)
+        {
+            if (!tests || tested.count(w) == 0U || !found.insert({d.file->full_name, d.line, w}).second)
+            {
+                continue;
+            }
+            const std::string how {condition
+                                       ? "\" is tested here, and "
+                                       : "\" is in the replacement list here, through which a condition can test it, "
+                                         "and "};
+            reads.push_back({config_pos(d.file, d.line, d.col), ConfigRoute::direct,
+                             "the macro \"" + w + how + config_what_clause(w), w});
+        }
+    }
+    // the command line's (`-DHAS=defined(toupper)`): no position
+    for (const auto& [m, words] : command_line)
+    {
+        const bool tests {words.count("defined") != 0U || reached.count(macro_name(m)) != 0U};
+        for (const std::string& w : words)
+        {
+            if (tests && tested.count(w) != 0U)
+            {
+                reads.push_back({DiagPos(), ConfigRoute::command_line,
+                                 "the macro \"" + macro_name(m) +
+                                     "\", defined on the command line, holds the macro \"" + w +
+                                     "\" in its replacement list, through which a condition can test it, and " +
+                                     config_what_clause(w),
+                                 w});
+            }
+        }
+    }
+    return reads;
+}
+
+namespace {
+
+// Whether one of the files from `f` on, or one that they include, ends in `/` and `header`
+bool includes_file(a_source_file_ptr f, std::string_view header, int depth)
+{
+    for (; f != nullptr && depth < kIncludeDepthCap; f = f->next)
+    {
+        const std::string_view name {f->full_name != nullptr ? f->full_name : ""};
+        if (name.size() > header.size() && name.substr(name.size() - header.size()) == header &&
+            name[name.size() - header.size() - 1U] == '/')
+        {
+            return true;
+        }
+        if (includes_file(f->first_child_file, header, depth + 1))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+} // namespace
+
+std::vector<ConfigRead> config_macro_program_reads(const IlEntities& entities)
+{
+    std::vector<ConfigRead> reads;
+    const bool cplusplus {il_header.source_language != sl_C};
+    // Record 0011 (6): a name with another text in gcc that a system header of the unit defines, written by the program: the
+    // headers of gcc and of clang write other macros with other names
+    std::set<std::string> system_defined;
+    std::vector<a_macro_ptr> written;
+    for (a_macro_ptr m {il_header.macros}; m != nullptr; m = m->next)
+    {
+        if (m->is_predefined || m->is_command_line_definition || !headers_use_spelling(macro_name(m)))
+        {
+            continue;
+        }
+        const a_source_file_ptr f {directive_file(m)};
+        if (f != nullptr && own_source_file(f))
+        {
+            written.push_back(m);
+        }
+        else if (!m->is_undef && f != nullptr)
+        {
+            system_defined.insert(macro_name(m));
+        }
+    }
+    for (a_macro_ptr m : written)
+    {
+        const std::string name {macro_name(m)};
+        if (system_defined.count(name) != 0U)
+        {
+            reads.push_back(
+                {diag_position(m->source_corresp.decl_position), ConfigRoute::direct,
+                 "the program " + std::string(m->is_undef ? "undefines" : "defines") + " \"" + name +
+                     "\", which a system header of this file defines and other macros of the headers are written with: the "
+                     "headers of gcc and of clang write them by different names (`UINT_MAX` is written with `INT_MAX` by gcc and with `__INT_MAX__` by clang), so "
+                     "cerastes would verify another program than the one that is built (decision 0011 item 4, question 2154). "
+                     "Give your own macro another name",
+                 name});
+        }
+    }
+    // Record 0011 (6): a public name of `-O`'s followed by `(` where the program has an entity of its own of that name
+    std::set<std::string> called {own_entities_named(entities, optimized_public_names(cplusplus))};
+    // (only where a header was read that defines the name as a macro under `-O`: the macro is what replaces the program's entity)
+    for (auto it {called.begin()}; it != called.end();)
+    {
+        const std::string_view header {optimized_macro_header(*it)};
+        it = header.empty() || includes_file(il_header.primary_source_file, header, 0) ? std::next(it)
+                                                                                       : called.erase(it);
+    }
+    verify_config().out.optimized_own = called;
+    if (called.empty())
+    {
+        return reads;
+    }
+    for (const OwnText& t : own_texts())
+    {
+        const std::optional<PpTextTokens> read {pp_text_tokens(t.text, cplusplus)};
+        if (!read)
+        {
+            report_pp_scan_incomplete(
+                "\"" + std::string(t.file->full_name) + "\": the text cannot be split into tokens", t.file);
+            continue;
+        }
+        const std::vector<PpTextToken>& tokens {read->tokens};
+        for (size_t k {0U}; k < tokens.size(); ++k)
+        {
+            // (the name that a `#define` or `#undef` writes is no call)
+            if (called.count(tokens[k].text) == 0U ||
+                (tokens[k].directive != 0U && read->directives[tokens[k].directive - 1U].defines == tokens[k].text))
+            {
+                continue;
+            }
+            // the next token of the directive's line, or, in code, the next that is in none
+            size_t j {k + 1U};
+            while (tokens[k].directive == 0U && j < tokens.size() && tokens[j].directive != 0U)
+            {
+                ++j;
+            }
+            if (j >= tokens.size() || tokens[j].directive != tokens[k].directive || tokens[j].text != "(")
+            {
+                continue;
+            }
+            const size_t offset {tokens[k].offset};
+            const size_t newline {t.text.rfind('\n', offset)};
+            unsigned long col {1U};
+            for (size_t c {newline == std::string::npos ? 0U : newline + 1U}; c < offset; ++c)
+            {
+                col += (static_cast<unsigned char>(t.text[c]) & 0xC0U) != 0x80U ? 1U : 0U;
+            }
+            const unsigned long line {1U + static_cast<unsigned long>(std::count(
+                                               t.text.begin(), t.text.begin() + static_cast<long>(offset), '\n'))};
+            reads.push_back({config_pos(t.file, line, col), ConfigRoute::direct, optimized_call_what(tokens[k].text),
+                             tokens[k].text});
+        }
+    }
+    return reads;
 }
 
 bool report_command_line_ambiguities()

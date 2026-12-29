@@ -1090,6 +1090,67 @@ int verify_command(int argc, char** argv)
 
     // Record 0011, amendment of 2026-12-28 (session 2), and record 0083 item 10: what a compiler reads or types otherwise than
     // the front end.  Behind every other gate, so that every refusal of another kind stands alone.
+    // (6) of that amendment (questions 2040 and 2154): a public name that `-O` defines, followed by `(` after macro expansion,
+    // where the program has an entity of its own of that name
+    if (!cfg.out.optimized_own.empty())
+    {
+        if (!erased)
+        {
+            std::fprintf(stderr,
+                         "cerastes: error: cannot read the preprocessor's output (the program was not checked)\n");
+            return 3;
+        }
+        auto program = [&own_file](const std::string& name)
+        {
+            return !own_file(name);
+        };
+        const bool cplusplus {a.std_mode != "c23"};
+        const std::vector<cerastes::ReadingDifference> calls {
+            cerastes::optimized_call_findings(*erased, cfg.out.optimized_own, cplusplus, program)};
+        const std::vector<std::string> errors {cerastes::optimized_call_errors(calls, cplusplus)};
+        for (std::size_t i {0U}; i < errors.size(); ++i)
+        {
+            cerastes::LateError late;
+            late.error = errors[i];
+            late.one_a_line = true;
+            late.read = {cerastes::canonical_path(calls[i].file), calls[i].line};
+            cfg.out.late_errors.push_back(std::move(late));
+        }
+    }
+    // (6) of that amendment: a listed name that a paste can spell is refused where a reading holds it as a token
+    if (!cfg.out.formed_names.empty())
+    {
+        if (!annotated || !erased)
+        {
+            std::fprintf(stderr,
+                         "cerastes: error: cannot read the preprocessor's output (the program was not checked)\n");
+            return 3;
+        }
+        auto program = [&own_file](const std::string& name)
+        {
+            return !own_file(name);
+        };
+        const bool cplusplus {a.std_mode != "c23"};
+        std::set<std::pair<std::string, unsigned long>> lines;
+        for (const std::string* reading : {&*erased, &*annotated})
+        {
+            const std::vector<cerastes::ReadingDifference> formed {
+                cerastes::formed_name_findings(*reading, cfg.out.formed_names, cplusplus, program)};
+            const std::vector<std::string> errors {cerastes::optimized_call_errors(formed, cplusplus)};
+            for (std::size_t i {0U}; i < errors.size(); ++i)
+            {
+                if (!lines.insert({formed[i].file, formed[i].line}).second)
+                {
+                    continue;
+                }
+                cerastes::LateError late;
+                late.error = errors[i];
+                late.one_a_line = true;
+                late.read = {cerastes::canonical_path(formed[i].file), formed[i].line};
+                cfg.out.late_errors.push_back(std::move(late));
+            }
+        }
+    }
     // (7) of that amendment (question 2155): the operand of a `noexcept(E)` specifier, judged here, from the annotated reading,
     // and reported with the others
     if (a.std_mode != "c23")
@@ -1201,6 +1262,13 @@ int verify_command(int argc, char** argv)
             }
             po.keep_vpr = stem + ".vpr";
         }
+    }
+    // Record 0011 (6): the reads of the measured groups come behind every other refusal, and the pipeline runs nothing for them
+    if (!cfg.out.kept_reads.empty())
+    {
+        po.refusal = cfg.out.kept_reads + std::to_string(cfg.out.kept_reads_count) + " error" +
+                     (cfg.out.kept_reads_count == 1 ? "" : "s") + " detected in the compilation of \"" + a.file +
+                     "\".\n";
     }
     cerastes::PipelineResult r {cerastes::run_pipeline(po, cfg.out.vpr, cfg.out.map)};
     std::fputs(r.out.c_str(), stdout);

@@ -531,6 +531,7 @@ sys.exit(0)
         "scripts/format.sh --check",
         "python3 -m py_compile scripts/*.py",
         "python3 scripts/check_paths.py",
+        "python3 scripts/config_macros_table.py --check",
         "python3 scripts/run_tests.py --check-headers",
         "python3 scripts/check_doc_examples.py",
         "python3 scripts/vlibc_tree.py resolve",

@@ -64,15 +64,37 @@ class ParseTests(unittest.TestCase):
         for name in ("string", "vector", "cstdlib", "stdlib.h", "limits.h", "version"):
             self.assertIn(name, sm.HEADERS)
 
+    def test_the_names_whose_presence_may_be_tested_are_read_from_the_list(self):
+        tested = sm.excuses().tested
+        self.assertIn("__cpp_constexpr", tested)
+        self.assertNotIn("__cpp_template_auto", tested)
+
     def test_the_closed_list_is_read_from_the_back_end(self):
         listed = sm.closed_list()
         self.assertIn("__cpp_modules", listed)
-        self.assertGreater(len(listed), 200)
+        self.assertGreater(len(listed), 1000)
         with tempfile.TemporaryDirectory() as tmp:
             empty = Path(tmp) / "x.cpp"
             empty.write_text("// no list here\n")
             with self.assertRaises(rt.UsageError):
-                sm.closed_list(empty)
+                sm.closed_list(paths=(empty,))
+
+    def test_a_name_is_listed_in_its_languages_and_one_of_a_condition_apart(self):
+        cxx, c = sm.closed_list("c++20"), sm.closed_list("c23")
+        self.assertTrue("_Bool" in cxx and "_Bool" not in c)
+        self.assertTrue("_STDATOMIC_H" in c and "_STDATOMIC_H" not in cxx)
+        self.assertTrue("__cpp_concepts" in cxx and "__GNUC__" in c)
+        # refused in conditions alone: it excuses no difference of the macro's text
+        self.assertNotIn("toupper", c)
+        self.assertIn("toupper", sm.closed_list("c23", conditions=True))
+        self.assertIn("htons", sm.closed_list("c++20", conditions=True))
+        self.assertNotIn("toupper", sm.closed_list("c++20", conditions=True))
+
+    def test_the_excuses_are_read_from_the_back_end_and_the_measurement(self):
+        excuse = sm.excuses()
+        self.assertTrue("INT_MAX" in excuse.spelled and "NULL" not in excuse.spelled)
+        self.assertEqual(len(excuse.aliases), 19)
+        self.assertTrue("atomic_load" in excuse.left_off and "INT32_MAX" in excuse.presence)
 
 
 class CompareTests(unittest.TestCase):
@@ -91,6 +113,38 @@ class CompareTests(unittest.TestCase):
         front = table(LISTED="1", CERASTES_H="1", cerastes_old="1", VLIBC_STDLIB_H="1", _RESERVED="1", OTHER="1")
         found = sm.compare_unit("r", "h", front, {"clang": {}}, frozenset({"LISTED"}))
         self.assertEqual(self.names(found), [("OTHER", "fe")])
+
+    def test_a_listed_name_whose_presence_may_be_tested_is_compared_for_its_presence_alone(self):
+        excuse = sm.Excuses(tested=frozenset({"TESTED"}))
+        listed = frozenset({"TESTED"})
+        front = table(TESTED="1")
+        self.assertEqual(sm.compare_unit("r", "h", front, {"clang": table(TESTED="2")}, listed, excuse), [])
+        found = sm.compare_unit("r", "h", front, {"clang": {}}, listed, excuse)
+        self.assertEqual(self.names(found), [("TESTED", "fe")])
+
+
+class ExcuseTests(unittest.TestCase):
+    EXCUSE = sm.Excuses(frozenset({"SPELLED"}), frozenset({"ALIAS"}), frozenset({"LEFT"}), frozenset({"PRESENT"}))
+
+    def test_a_text_is_excused_by_its_spelling_and_a_presence_by_its_measurement_and_neither_by_the_other(self):
+        for name, side, want in (("SPELLED", "g++-text", True), ("SPELLED", "fe", False), ("SPELLED", "g++", False),
+                                 ("ALIAS", "g++-text", True), ("ALIAS", "clang", False), ("LEFT", "g++", True),
+                                 ("LEFT", "clang-text", True), ("PRESENT", "fe", True), ("PRESENT", "g++-text", False),
+                                 ("_mm_add", "g++", True), ("_MM_ADD", "g++", False), ("OTHER", "g++-text", False)):
+            self.assertEqual(self.EXCUSE.excused(name, side), want, (name, side))
+
+    def test_the_wide_run_compares_the_reserved_names(self):
+        front = table(_RESERVED="1", __CERASTES__="1", CERASTES_H="1")
+        wide = sm.compare_unit("r", "h", front, {"clang": {}}, frozenset(), sm.Excuses(wide=True))
+        self.assertEqual([(d.name, d.side) for d in wide], [("_RESERVED", "fe")])
+        self.assertEqual(sm.compare_unit("r", "h", front, {"clang": {}}, frozenset()), [])
+
+    def test_a_name_that_optimization_defines_or_changes_is_red_unless_refused(self):
+        plain = table(SAME="1", CHANGED="1", _BODY="1")
+        optimized = table(SAME="1", CHANGED="2", ADDED="1", REFUSED="1", _RESERVED="1", _BODY="2")
+        found = sm.compare_optimized("r", "h", "g++", plain, optimized, frozenset({"REFUSED"}))
+        self.assertEqual([(d.name, d.side) for d in found],
+                         [("ADDED", "g++-O2"), ("CHANGED", "g++-O2"), ("_RESERVED", "g++-O2")])
 
 
 class KnownTests(unittest.TestCase):
@@ -156,6 +210,23 @@ class UnitTests(unittest.TestCase):
             self.assertEqual(sm.check_unit(defined, here, "vector", frozenset())[0], [])
             # no file of the library's: the C library's own header
             self.assertEqual(sm.check_unit(FakeReaders({}), here, "limits.h", frozenset())[0], [])
+
+
+class OwnHeaderUnitTests(unittest.TestCase):
+    def test_a_header_of_a_compilers_own_that_a_reader_refuses_is_left_out(self):
+        readers = FakeReaders({("clang", "x.h"): None})
+        self.assertEqual(sm.check_unit(readers, row(), "x.h", frozenset(), sm.Excuses(own=frozenset({"x.h"}))), ([], ""))
+        self.assertEqual(len(sm.check_unit(readers, row(), "x.h", frozenset())[0]), 1)
+
+    def test_the_wide_run_reads_each_compiler_again_with_optimization(self):
+        class Optimizing(FakeReaders):
+            def compiler(self, r, header, who, optimize=False):
+                return table(MACRO="1") if optimize else {}
+
+        found, _ = sm.check_unit(Optimizing({}), row(), "h", frozenset(), sm.Excuses(wide=True))
+        self.assertEqual([(d.name, d.side) for d in found], [("MACRO", "clang-O2"), ("MACRO", "g++-O2")])
+        self.assertEqual(sm.check_unit(Optimizing({}), row(), "h", frozenset(), sm.Excuses(wide=True), frozenset({"MACRO"}))[0],
+                         [])
 
 
 class RunTests(unittest.TestCase):
@@ -277,6 +348,15 @@ class LanguageAndOwnHeaderTests(unittest.TestCase):
         self.assertEqual(stale, [])
         self.assertEqual([h for _r, h in seen], ["", "stddef.h", "cpuid.h"])
 
+    def test_the_wide_run_is_both_languages_both_compilers_headers_and_the_platforms(self):
+        entry = sm.Known(".", "*", "Z", "fe", "r")
+        (_u, stale, *_rest), seen = self.run_check((entry,), headers=("vector",), wide=True)
+        self.assertEqual(stale, [entry])
+        posix = list(sm.POSIX_HEADERS)
+        self.assertEqual([h for r, h in seen if r == "libstdc++-16"], ["", "vector", *posix, "cpuid.h", "stddef.h"])
+        self.assertEqual([h for r, h in seen if r == "c23"],
+                         ["", *sm.C_HEADERS, *sm.C_ONLY_HEADERS, *posix, "cpuid.h"])
+
     def test_an_unknown_language_is_refused(self):
         with self.assertRaises(rt.UsageError):
             self.run_check((), language="c11")
@@ -297,12 +377,15 @@ class RealReadersTests(unittest.TestCase):
                 raise
             raise unittest.SkipTest(str(err))
 
-    def run_check(self, known=sm.KNOWN, listed=None):
+    def run_check(self, known=sm.KNOWN, listed=None, headers="^(climits|cstddef)$", wide=False, without=""):
+        real = sm.closed_list
         patches = [mock.patch.object(sm, "closed_list", return_value=listed)] if listed is not None else []
+        if without:
+            patches = [mock.patch.object(sm, "closed_list", lambda *a, **k: real(*a, **k) - {without})]
         with contextlib.ExitStack() as stack:
             for patch in patches:
                 stack.enter_context(patch)
-            return sm.check(self.env, "^(climits|cstddef)$", "-16$|-21$", 4, known)
+            return sm.check(self.env, headers, "-16$|-21$", 4, known, wide=wide)
 
     def test_the_lists_as_written_are_green(self):
         unlisted, _stale, _stale_unread, new_unread, units, _runs = self.run_check()
@@ -310,8 +393,15 @@ class RealReadersTests(unittest.TestCase):
         self.assertGreaterEqual(units, 3)
 
     def test_without_the_known_list_it_is_red(self):
-        unlisted = self.run_check(known=())[0]
-        self.assertIn("__cpp_concepts", {d.name for d in unlisted})
+        if not sm.is_reference(self.env):
+            self.skipTest("the wide run's lists are the reference toolchain's")
+        self.assertEqual(self.run_check(headers="^cpuid\\.h$", wide=True)[0], [])
+        unlisted = self.run_check(known=(), headers="^cpuid\\.h$", wide=True)[0]
+        self.assertIn("__cpuid", {d.name for d in unlisted})
+
+    def test_without_one_name_of_the_closed_list_it_is_red(self):
+        unlisted = self.run_check(without="__cpp_pack_indexing")[0]
+        self.assertEqual({d.name for d in unlisted}, {"__cpp_pack_indexing"})
 
     def test_without_the_closed_list_a_listed_name_is_red(self):
         unlisted = self.run_check(listed=frozenset())[0]

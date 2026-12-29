@@ -66938,7 +66938,8 @@ void verify_encode()
     }
 
     Encoder enc;
-    enc.run(collect_entities());
+    const IlEntities entities {collect_entities()};
+    enc.run(entities);
     enc.collect_constants_not_kept(cfg.out);
     if (reported_count() != 0U)
     {
@@ -66954,7 +66955,7 @@ void verify_encode()
         return;
     }
     // Decision 0011 item 4, "No configuration macro read in a verified file" (questions 667 and 672): after the channel check, still before anything is written.
-    if (report_config_macro_reads())
+    if (report_config_macro_reads(entities))
     {
         return;
     }

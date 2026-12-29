@@ -4,11 +4,13 @@
 // See config_macros.h.  The evidence of each name is the design's section 1 (internal/pending/m4.6/s9/667/design-667.md) and the session's
 // regenerated comparison (internal/pending/m4.6/s10/667/).  One entry per line, sorted by name (the driver's self-test checks it): a name
 // is added by adding a line, and with its group.  Every name is a target of every route (the direct read, the tainted names, the formed
-// names, the command-line bodies, the expansion records).
+// names, the command-line bodies, the expansion records), except where `ConfigWhere` says otherwise.  The measured groups are in
+// config_macros_measured.inc: change them through scripts/config_macros_table.py.
 #include "config_macros.h"
 
 #include <algorithm>
 #include <iterator>
+#include <utility>
 
 namespace cerastes {
 
@@ -20,6 +22,9 @@ constexpr ConfigGroup C {ConfigGroup::library};
 constexpr ConfigGroup D {ConfigGroup::compiler};
 constexpr ConfigGroup E {ConfigGroup::probes};
 constexpr ConfigGroup H {ConfigGroup::build_headers};
+constexpr ConfigGroup I {ConfigGroup::compiler_headers};
+constexpr ConfigGroup F {ConfigGroup::feature_tests};
+constexpr ConfigGroup O {ConfigGroup::optimization};
 
 // clang-format off
 const ConfigMacro kConfigMacros[] {
@@ -255,12 +260,114 @@ const ConfigMacro kConfigMacros[] {
 };
 // clang-format on
 
+#include "config_macros_measured.inc"
+
+// Record 0011 (6): each expands to a listed name whose value and type do not differ here, where the definition is the platform's:
+// to `__BOOL_WIDTH__` and its kin, to `__CLANG_ATOMIC_INT_LOCK_FREE` and its kin, and in clang's <cpuid.h> from `bit_AES` to
+// `bit_AESNI` and its kin, where gcc writes the number (the text differs there, which only a paste or `#` shows)
+constexpr std::string_view kPlatformAliases[] {"ATOMIC_BOOL_LOCK_FREE",
+                                               "ATOMIC_CHAR16_T_LOCK_FREE",
+                                               "ATOMIC_CHAR32_T_LOCK_FREE",
+                                               "ATOMIC_CHAR_LOCK_FREE",
+                                               "ATOMIC_INT_LOCK_FREE",
+                                               "ATOMIC_LLONG_LOCK_FREE",
+                                               "ATOMIC_LONG_LOCK_FREE",
+                                               "ATOMIC_POINTER_LOCK_FREE",
+                                               "ATOMIC_SHORT_LOCK_FREE",
+                                               "ATOMIC_WCHAR_T_LOCK_FREE",
+                                               "BOOL_WIDTH",
+                                               "LLONG_WIDTH",
+                                               "ULLONG_WIDTH",
+                                               "bit_AES",
+                                               "bit_CMPXCHG8B",
+                                               "bit_FXSAVE",
+                                               "bit_PCLMUL",
+                                               "bit_SSE4_1",
+                                               "bit_SSE4_2"};
+
+bool by_name(const ConfigMacro& a, const ConfigMacro& b)
+{
+    return std::string_view {a.name} < std::string_view {b.name};
+}
+
 } // namespace
 
 const std::vector<ConfigMacro>& config_macros()
 {
-    static const std::vector<ConfigMacro> list(std::begin(kConfigMacros), std::end(kConfigMacros));
+    // the two tables, each sorted, merged: the driver's self-test checks that the result is strictly sorted
+    static const std::vector<ConfigMacro> list {[]
+                                                {
+                                                    std::vector<ConfigMacro> all;
+                                                    std::merge(std::begin(kConfigMacros), std::end(kConfigMacros),
+                                                               std::begin(kMeasuredMacros), std::end(kMeasuredMacros),
+                                                               std::back_inserter(all), by_name);
+                                                    return all;
+                                                }()};
     return list;
+}
+
+std::set<std::string> optimized_public_names(bool cplusplus)
+{
+    std::set<std::string> names;
+    for (const ConfigMacro& m : config_macros())
+    {
+        if (m.group == ConfigGroup::optimization && m.name[0] != '_' && (cplusplus ? m.in_cpp : m.in_c))
+        {
+            names.insert(m.name);
+        }
+    }
+    return names;
+}
+
+std::string_view optimized_macro_header(std::string_view name)
+{
+    constexpr std::pair<std::string_view, std::string_view> kHeaders[] {
+        {"dgettext", "libintl.h"},      {"dngettext", "libintl.h"}, {"fread_unlocked", "stdio.h"},
+        {"fwrite_unlocked", "stdio.h"}, {"gettext", "libintl.h"},   {"htonl", "netinet/in.h"},
+        {"htons", "netinet/in.h"},      {"ngettext", "libintl.h"},  {"ntohl", "netinet/in.h"},
+        {"ntohs", "netinet/in.h"},      {"tolower", "ctype.h"},     {"tolower_l", "ctype.h"},
+        {"toupper", "ctype.h"},         {"toupper_l", "ctype.h"}};
+    for (const auto& [macro, header] : kHeaders)
+    {
+        if (macro == name)
+        {
+            return header;
+        }
+    }
+    return {};
+}
+
+std::string optimized_call_what(std::string_view name)
+{
+    return "\"" + std::string(name) +
+           "\" is followed by `(` here: a build with optimization (-O1 and up) defines it as a macro of glibc's, which then "
+           "replaces the program's own function or object of that name, so cerastes would verify another program than the one "
+           "that is built (decision 0011 item 4, question 2154). Give yours another name";
+}
+
+const std::vector<std::string_view>& other_spellings()
+{
+    static const std::vector<std::string_view> list(std::begin(kOtherSpellings), std::end(kOtherSpellings));
+    return list;
+}
+
+bool has_other_spelling(std::string_view name)
+{
+    return std::binary_search(other_spellings().begin(), other_spellings().end(), name);
+}
+
+bool headers_use_spelling(std::string_view name)
+{
+    return std::binary_search(std::begin(kUsedSpellings), std::end(kUsedSpellings), name,
+                              [](std::string_view a, std::string_view b)
+                              {
+                                  return a < b;
+                              });
+}
+
+bool is_platform_alias_macro(std::string_view name)
+{
+    return std::find(std::begin(kPlatformAliases), std::end(kPlatformAliases), name) != std::end(kPlatformAliases);
 }
 
 const ConfigMacro* find_config_macro(std::string_view name)
@@ -293,6 +400,14 @@ const char* config_group_clause(ConfigGroup g)
         case ConfigGroup::build_headers:
             return "a compiler or a C++ library exists whose headers define it differently, in C or in C++, from the ones cerastes "
                    "reads";
+        case ConfigGroup::compiler_headers:
+            return "gcc and clang bring headers and predefined macros of their own (<stddef.h>, <limits.h>, <float.h>, <cpuid.h> "
+                   "and more), cerastes reads clang's, and this one is not the same in all of them";
+        case ConfigGroup::feature_tests:
+            return "g++, clang and cerastes do not all define this feature-test macro alike";
+        case ConfigGroup::optimization:
+            return "a build with optimization (-O1 and up) defines it as a macro and one without does not, and cerastes does not "
+                   "model the build's flags: test it in no condition";
     }
     return "";
 }

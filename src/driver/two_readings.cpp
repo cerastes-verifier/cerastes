@@ -4,6 +4,7 @@
 // See two_readings.h.
 #include "two_readings.h"
 
+#include "config_macros.h"
 #include "pp_reasons.h"
 #include "pp_scan.h"
 #include "verify_config.h"
@@ -1658,6 +1659,89 @@ bool drops_operand(std::string_view word)
                        {
                            return word.substr(0U, stem.size()) == stem;
                        });
+}
+
+std::vector<ReadingDifference> optimized_call_findings(const std::string& erased, const std::set<std::string>& names,
+                                                       bool cplusplus,
+                                                       const std::function<bool(const std::string&)>& system_file)
+{
+    std::vector<ReadingDifference> found;
+    Stream s;
+    unsigned long line {0U};
+    size_t file {0U};
+    if (!tokenize(erased, cplusplus, s, line, file))
+    {
+        ReadingDifference d;
+        d.file = s.files[file].name;
+        d.line = line;
+        d.what = "text that cannot be split into tokens";
+        found.push_back(std::move(d));
+        return found;
+    }
+    const std::vector<Token>& t {s.tokens};
+    SystemFiles in_system_file {s, system_file};
+    std::set<std::pair<std::string, unsigned long>> lines;
+    for (size_t i {0U}; i < t.size(); ++i)
+    {
+        const std::string name {t[i].text};
+        if (t[i].directive || names.count(name) == 0U || in_system_file(t[i].file))
+        {
+            continue;
+        }
+        size_t j {i + 1U};
+        while (j < t.size() && t[j].directive)
+        {
+            ++j;
+        }
+        if (j >= t.size() || t[j].text != "(" || !lines.insert({s.files[t[i].file].name, t[i].line}).second)
+        {
+            continue;
+        }
+        ReadingDifference d;
+        d.file = s.files[t[i].file].name;
+        d.line = t[i].line;
+        d.token = name;
+        d.what = optimized_call_what(name);
+        found.push_back(std::move(d));
+    }
+    return found;
+}
+
+std::vector<ReadingDifference> formed_name_findings(const std::string& reading,
+                                                    const std::map<std::string, std::string>& names, bool cplusplus,
+                                                    const std::function<bool(const std::string&)>& system_file)
+{
+    std::vector<ReadingDifference> found;
+    Stream s;
+    unsigned long line {0U};
+    size_t file {0U};
+    if (!tokenize(reading, cplusplus, s, line, file))
+    {
+        ReadingDifference d;
+        d.file = s.files[file].name;
+        d.line = line;
+        d.what = "text that cannot be split into tokens";
+        found.push_back(std::move(d));
+        return found;
+    }
+    SystemFiles in_system_file {s, system_file};
+    std::set<std::pair<std::string, unsigned long>> lines;
+    for (const Token& token : s.tokens)
+    {
+        const auto named {names.find(std::string {token.text})};
+        if (token.directive || named == names.end() || in_system_file(token.file) ||
+            !lines.insert({s.files[token.file].name, token.line}).second)
+        {
+            continue;
+        }
+        ReadingDifference d;
+        d.file = s.files[token.file].name;
+        d.line = token.line;
+        d.token = named->first;
+        d.what = named->second;
+        found.push_back(std::move(d));
+    }
+    return found;
 }
 
 std::vector<ReadingDifference> noreturn_findings(const std::string& erased,
@@ -4253,6 +4337,16 @@ ReadingsResult TwoReadings::check_empty_braces(const std::function<bool(const st
         err += render_error(d, "unsupported_expression", filled(kExpressionMessage, {d.what}), m_cplusplus);
     }
     return ReadingsResult {2, err + summary(found.size(), m_primary)};
+}
+
+std::vector<std::string> optimized_call_errors(const std::vector<ReadingDifference>& found, bool cplusplus)
+{
+    std::vector<std::string> errors;
+    for (const ReadingDifference& d : found)
+    {
+        errors.push_back(render_error(d, "config_macro_read", d.what, cplusplus));
+    }
+    return errors;
 }
 
 std::vector<std::string> noreturn_errors(const std::string& erased,

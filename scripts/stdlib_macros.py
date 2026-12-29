@@ -2,22 +2,34 @@
 # Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """The macros that a program can read behind a standard header are the ones its build defines (decision 0083 item 8, "The
-measurement is kept as a check"), and every standard header of every library states the library's version (item 5).
+measurement is kept as a check"), record 0011's closed list is kept true to the compilers (the amendment of 2026-12-28, (6)),
+and every standard header of every library states the library's version (item 5).
 
   stdlib_macros.py [--headers REGEX] [--rows REGEX] [--language c++20|c23] [--own-headers] [--all] [-j N]
 
-`--language c23` compares the C readers (one row, "c23": the C library is the platform's) over the C headers, and
-`--own-headers` adds the headers of GCC's own include directory to the list (question 2040).  Neither is in the default run
-and no list holds an entry for them yet.
+The default run on the reference toolchain (the one the lists were measured with) is the wide one: C++20 over every library
+and C23 (one row, "c23": the C library is the platform's), the standard headers, three of the platform's
+(`arpa/inet.h`, `libintl.h`, `netinet/in.h`) and the headers of GCC's and of clang's own include directories, the public and the reserved names, and each compiler a second time with -O2, for the names that
+optimization defines (record 0011 (6)'s group O).  Anywhere else it is C++20 over the standard headers and the public names
+alone.  `--language` runs one language of it, and `--own-headers` adds GCC's own headers to a narrow run.
 
-After each top-level standard header, over every C++ library of CERASTES_CXX_LIBRARIES, in C++20, the public macros (not
-beginning with `_`) and the `__cpp_*` names are listed three times: by cerastes's front end with the words that `cerastes
-verify` gives it (vlibc's directories among them), by clang and by g++ (only for the library of g++'s own major), neither
-compiler with vlibc.  A name that is on one side only, or has another text (compared as preprocessing tokens), is red unless
-it is on record 0011's closed list (src/backend/config_macros.cpp: a program that reads it is refused) or KNOWN lists it
-with its reason.  The names of `<cerastes.h>` and of vlibc are record 0083 item 10's and are left out.
+After each top-level header, over every row, the macros are listed three times: by cerastes's front end with the words that
+`cerastes verify` gives it (vlibc's directories among them), by clang and by g++ (only for the library of g++'s own major),
+neither compiler with vlibc.  A narrow run compares the public macros (not beginning with `_`) and the `__cpp_*` names.  A
+name that is on one side only, or has another text (compared as preprocessing tokens), is red unless
 
-A header that no reader of a row reads is red unless UNREADABLE lists it.  A header of the C++ library itself defines the
+  - record 0011's closed list refuses it in the row's language wherever it is read (src/backend/config_macros.cpp and
+    config_macros_measured.inc),
+  - it differs in text alone and is one of the list's names with another spelling (record 0011 (6): only a paste or `#` shows the text),
+  - it is a platform alias of the list (`BOOL_WIDTH`), a name that the list leaves off with its reason
+    (scripts/config_macros_table.py), or, for its presence alone, one of the measurement's names that both sides define after
+    other headers (names-presence.tsv: record 0011 (6), "not closed"),
+  - or KNOWN lists it with its reason.
+
+The names of `<cerastes.h>` and of vlibc are record 0083 item 10's and are left out.
+
+A header that no reader of a row reads is red unless UNREADABLE lists it; a header of a compiler's own directory that one
+of the readers refuses is left out (gcc's and clang's intrinsic headers refuse to be included alone).  A header of the C++ library itself defines the
 row's version macro (`_GLIBCXX_RELEASE`, or `_LIBCPP_VERSION`): one that does not is red, since a unit that includes it alone
 would print the row's version unchecked.
 
@@ -37,10 +49,12 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import config_macros_table as measured  # noqa: E402
 import run_tests as rt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_MACROS = ROOT / "src" / "backend" / "config_macros.cpp"
+MEASURED_MACROS = ROOT / "src" / "backend" / "config_macros_measured.inc"
 TIMEOUT_S = 600
 DARWIN = sys.platform == "darwin"
 # The reference toolchain of the lists: platform, clang's major, g++'s major (ci_toolchains.toml's ubuntu-26.04).
@@ -66,6 +80,8 @@ HEADERS = CXX_HEADERS + C_AS_CXX + C_HEADERS
 # The C headers that C++ has no `<...>` of its own for.
 C_ONLY_HEADERS = ("stdatomic.h", "stdbit.h", "stdckdint.h", "stdnoreturn.h", "threads.h")
 LANGUAGES = ("c++20", "c23")
+# Headers of the platform's that the wide run adds: -O2 defines some of their functions as macros (record 0011 (6)'s group O).
+POSIX_HEADERS = ("arpa/inet.h", "libintl.h", "netinet/in.h")
 # The unit with no include: the compilers' own predefined macros.
 NONE = ""
 
@@ -73,7 +89,10 @@ TOKEN = re.compile(r'(?:u8|[uUL])?"(?:\\.|[^"\\])*"|(?:u8|[uUL])?\'(?:\\.|[^\'\\
                    r'|[A-Za-z_$][A-Za-z0-9_$]*|<<=|>>=|<=>|->\*|\.\.\.|##|::|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||[+\-*/%&|^]=|\.\*|\S')
 DEFINE = re.compile(r"#define ([A-Za-z_$][A-Za-z0-9_$]*)(\(([^)]*)\))?(?: (.*))?$")
 OWN = re.compile(r"(CERASTES|cerastes|VLIBC)_")
-LISTED_NAME = re.compile(r'^\s*\{"([A-Za-z_0-9]+)", [A-H]\},', re.M)
+# a row of the closed list: name, group, then (where they are not both true) the languages C and C++, and where it is refused
+LISTED_ROW = re.compile(r'^\s*\{"([A-Za-z_0-9]+)", [A-IO](?:, (true|false), (true|false))?(?:, ConfigWhere::(\w+))?\},', re.M)
+SPELLINGS = re.compile(r"kOtherSpellings\[\] \{(.*?)\n\};", re.S)
+ALIASES = re.compile(r"kPlatformAliases\[\] \{(.*?)\};", re.S)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -89,34 +108,33 @@ class Known:
     reason: str
 
 
-# A language feature-test macro (`__cpp_` but not `__cpp_lib_`) is the compiler's own predefine; record 0011's list holds the
-# one name that only cerastes's front end has (`__cpp_modules`) and leaves the others to M8 (question 672 (ii)).  Each is named,
-# so that a new one is red until it is read.
-LANGUAGE = "a language feature-test macro that the compilers' own predefines give otherwise (question 672 (ii): M8)"
-# g++'s own <limits.h>, <float.h>, <stdarg.h> and <stddef.h> are not the ones cerastes reads (record 0083 item 7); question 2040
-# measures what of them a program can tell apart, and a name it adds to the closed list ends its entry here.
-OWN_HEADERS = "g++'s own header spells the macro otherwise, with the same value (record 0083 item 7, question 2040)"
-EVERY = "^lib"
-STDCXX = "^libstdc\\+\\+-"
+EVERY = "^lib|^c23$"
+# A macro that one side writes with another text and that has no value to compare (function-like, or no constant expression):
+# the measurement of record 0011 (6) compares these by their text alone, and they stay off the list for the reason given.
+NO_VALUE = "another text for a macro with no value to compare (record 0011 (6)): "
 
 
-def language(side: str, *names: str) -> tuple[Known, ...]:
-    return tuple(Known(EVERY, "*", name, side, LANGUAGE) for name in names)
+def known_text(reason: str, side: str, names: str) -> Known:
+    return Known(EVERY, "*", "|".join(names.split()), side, NO_VALUE + reason)
 
 
 KNOWN: tuple[Known, ...] = (
-    *language("clang-text", "__cpp_concepts", "__cpp_constexpr", "__cpp_deduction_guides", "__cpp_nontype_template_args",
-              "__cpp_static_assert", "__cpp_structured_bindings"),
-    *language("g++-text", "__cpp_constexpr", "__cpp_unicode_characters"),
-    *language("fe", "__cpp_coroutines", "__cpp_explicit_bool"),
-    *language("clang", "__cpp_deleted_function", "__cpp_named_character_escapes", "__cpp_pack_indexing",
-              "__cpp_placeholder_variables", "__cpp_static_call_operator", "__cpp_template_auto", "__cpp_variadic_friend"),
-    *language("g++", "__cpp_nontype_template_parameter_class", "__cpp_runtime_arrays", "__cpp_rvalue_reference",
-              "__cpp_template_auto"),
-    Known(STDCXX, ("climits", "limits.h"),
-          "CHAR_MAX|INT_MIN|LLONG_MIN|LONG_LONG_MIN|LONG_MIN|SCHAR_MIN|SHRT_MIN|UCHAR_MAX|UINT_MAX|ULLONG_MAX|ULONG_LONG_MAX|"
-          "ULONG_MAX|USHRT_MAX", "g++-text", OWN_HEADERS),
-    Known(STDCXX, ("cfloat", "float.h"), "FLT_ROUNDS", "g++-text", OWN_HEADERS),
+    known_text("an attribute macro of glibc's, the same in what it says", "g++-text", r"__glibc_clang_prereq"),
+    known_text("an intrinsic (a compiler's own by its name; the scalar ones are the assembly lane's A1)", "g++-text",
+               r"""_cmpccxadd_epi32 _cmpccxadd_epi64 _cvtss_sh _kshiftli_mask(8|16|32|64) _kshiftri_mask(8|16|32|64)
+               _tile_\w+ __cpuid __cpuid_count _MM_EXTRACT_FLOAT _MM_TRANSPOSE4_PS _MM_SET_DENORMALS_ZERO_MODE
+               _bit_scan_(forward|reverse) _bswap64 _popcnt(32|64) _xabort"""),
+    known_text("an OpenMP or vectorization pragma of the parallel algorithms, which the front end refuses", "g++-text",
+               r"_PSTL_PRAGMA_SIMD_(EXCLUSIVE_SCAN|INCLUSIVE_SCAN|SCAN)"),
+    known_text("the same value through CHAR_BIT", "g++-text", r"CHAR_WIDTH SCHAR_WIDTH UCHAR_WIDTH"),
+    known_text("an attribute of libc++'s configuration, which clang has and the front end does not", "clang-text",
+               r"""_LIBCPP_(ACQUIRE_CAPABILITY|ACQUIRE_SHARED_CAPABILITY|CAPABILITY|DISABLE_UBSAN_UNSIGNED_INTEGER_CHECK
+               |LIFETIMEBOUND|NAMESPACE_VISIBILITY|NOESCAPE|NO_CFI|NO_DESTROY|PREFERRED_NAME|RELEASE_CAPABILITY
+               |RELEASE_SHARED_CAPABILITY|REQUIRES_CAPABILITY|SCOPED_LOCKABLE|SIGNBIT_CONSTEXPR|STANDALONE_DEBUG
+               |TRY_ACQUIRE_CAPABILITY|TRY_ACQUIRE_SHARED_CAPABILITY|TYPE_INFO_VTABLE_POINTER_AUTH)"""),
+    # record 0011 (6), "not closed": <libintl.h> alone, with -O2, defines these again behind its `gettext`
+    *(Known("^c23$", ("libintl.h",), "NULL|LC_[A-Z]+", f"{who}-O2", "with -O in C, <libintl.h> alone (record 0011 (6), not closed)")
+      for who in ("clang", "g++")),
     # libstdc++ 14's <cmath> has these for g++ alone (the planning session's measurement, internal/pending/cxx-library/s1/step0)
     Known("^libstdc\\+\\+-14$", "*", "M_(1_PI|2_PI|2_SQRTPI|E|LN10|LN2|LOG10E|LOG2E|PI_2|PI_4|PI|SQRT1_2|SQRT2)f128|HUGE_VAL_F128|SNANF128",
           "g++", "libstdc++ 14's <cmath> gives these for g++ and not for a front end without g++'s `__float128` predefines (M8)"),
@@ -145,11 +163,57 @@ class Difference:
     detail: str = dataclasses.field(default="", compare=False)
 
 
-def closed_list(path: Path = CONFIG_MACROS) -> frozenset[str]:
-    names = frozenset(LISTED_NAME.findall(path.read_text()))
-    if len(names) < 100:
-        raise rt.UsageError(f"{path}: only {len(names)} names of the closed list found; its form changed")
-    return names
+def table_rows(paths: tuple[Path, ...] = (CONFIG_MACROS, MEASURED_MACROS)) -> list[tuple[str, bool, bool, str]]:
+    """(name, listed for C, listed for C++, where it is refused) of every row of the closed list."""
+    out = [(name, in_c != "false", in_cpp != "false", where or "everywhere")
+           for path in paths for name, in_c, in_cpp, where in LISTED_ROW.findall(path.read_text())]
+    if len(out) < 100:
+        raise rt.UsageError(f"{', '.join(map(str, paths))}: only {len(out)} rows of the closed list found; its form changed")
+    return out
+
+
+def closed_list(language: str = "c++20", paths: tuple[Path, ...] = (CONFIG_MACROS, MEASURED_MACROS),
+                conditions: bool = False) -> frozenset[str]:
+    """The names that the list refuses in the language wherever they are read (but in a condition alone: a name that the
+    build's -O defines), or, with `conditions`, those alone."""
+    c = language == "c23"
+    return frozenset(name for name, in_c, in_cpp, where in table_rows(paths)
+                     if (in_c if c else in_cpp) and (where == "in_conditions") == conditions)
+
+
+@dataclasses.dataclass(frozen=True)
+class Excuses:
+    """What a difference can be besides a listed name (record 0011 (6)); `own`: the headers of the compilers' own
+    directories that this run lists; `wide`: reserved names are compared, and each compiler's -O2 macros."""
+
+    spelled: frozenset[str] = frozenset()
+    aliases: frozenset[str] = frozenset()
+    left_off: frozenset[str] = frozenset()
+    presence: frozenset[str] = frozenset()
+    own: frozenset[str] = frozenset()
+    wide: bool = False
+    # listed names whose presence a program may test: every reader must define each
+    tested: frozenset[str] = frozenset()
+
+    def excused(self, name: str, side: str) -> bool:
+        if side.endswith("-text"):
+            return name in self.spelled or name in self.aliases or name in self.left_off or bool(
+                measured.INTRINSIC_FUNCTION.match(name))
+        return name in self.presence or name in self.left_off or bool(measured.INTRINSIC_FUNCTION.match(name))
+
+
+def excuses(own: frozenset[str] = frozenset(), wide: bool = False, config: Path = CONFIG_MACROS,
+            table: Path = MEASURED_MACROS, measurement: Path = measured.MEASUREMENT) -> Excuses:
+    def quoted(pattern: re.Pattern[str], path: Path) -> frozenset[str]:
+        block = pattern.search(path.read_text())
+        names = frozenset(re.findall(r'"(\w+)"', block.group(1))) if block else frozenset()
+        if not names:
+            raise rt.UsageError(f"{path}: no names at {pattern.pattern}; its form changed")
+        return names
+
+    tested = frozenset(name for name, _c, _cxx, where in table_rows((config, table)) if where == "beyond_presence")
+    return Excuses(quoted(SPELLINGS, table), quoted(ALIASES, config), frozenset(measured.LEFT_OFF),
+                   frozenset(measured.read_names(measurement / "names-presence.tsv")), own, wide, tested)
 
 
 def public(name: str) -> bool:
@@ -173,14 +237,17 @@ def parse_macros(text: str) -> dict[str, tuple]:
 
 
 def compare_unit(row: str, header: str, front: dict[str, tuple], others: dict[str, dict[str, tuple]],
-                 listed: frozenset[str]) -> list[Difference]:
+                 listed: frozenset[str], excuse: Excuses = Excuses()) -> list[Difference]:
     """The differences of one unit: `others` maps "clang" and "g++" to their tables."""
     out: list[Difference] = []
     every = set(front)
     for table in others.values():
         every |= set(table)
     for name in sorted(every):
-        if not public(name) or OWN.match(name) or name in listed:
+        if not (excuse.wide or public(name)) or OWN.match(name) or name == "__CERASTES__":
+            continue
+        # a listed name whose presence may be tested is compared for its presence alone
+        if name in listed and name not in excuse.tested:
             continue
         here = name in front
         there = {who: name in table for who, table in others.items()}
@@ -197,7 +264,18 @@ def compare_unit(row: str, header: str, front: dict[str, tuple], others: dict[st
             elif has and here and others[who][name] != front[name]:
                 out.append(Difference(row, header, name, f"{who}-text",
                                       f"front end {spell(front[name])}, {who} {spell(others[who][name])}"))
-    return out
+    return [d for d in out if not excuse.excused(d.name, d.side)
+            and not (d.name in excuse.tested and d.side.endswith("-text"))]
+
+
+def compare_optimized(row: str, header: str, who: str, plain: dict[str, tuple], optimized: dict[str, tuple],
+                      refused: frozenset[str]) -> list[Difference]:
+    """The names that -O2 defines and no -O does, and the public ones that it defines otherwise, that the list does not
+    refuse.  A reserved name with another body under -O2 (`__wur`, `__glibc_objsize`) is defined in both builds, and no
+    condition of the program's can tell."""
+    return [Difference(row, header, name, f"{who}-O2", "another macro with -O2 than without")
+            for name in sorted(optimized)
+            if name not in refused and (name not in plain or (public(name) and plain[name] != optimized[name]))]
 
 
 def spell(value: tuple) -> str:
@@ -251,8 +329,8 @@ class Readers:
         rc, out, _err = self.run([self.env["CERASTES_FE"], *row.front, "--list_macros"], header, source_of(row))
         return parse_macros(out) if rc == 0 else None
 
-    def compiler(self, row: Row, header: str, who: str) -> dict[str, tuple] | None:
-        standard = [f"-std={row.language}", *(("-x", "c") if row.language == "c23" else ())]
+    def compiler(self, row: Row, header: str, who: str, optimize: bool = False) -> dict[str, tuple] | None:
+        standard = [f"-std={row.language}", *(("-x", "c") if row.language == "c23" else ()), *(("-O2",) if optimize else ())]
         cmd = ([self.env["CERASTES_CLANG_CXX"], *standard, *row.clang] if who == "clang"
                else [self.env["CERASTES_GCC_CXX"], *standard, *row.gxx])
         rc, out, _err = self.run([*cmd, "-dM", "-E"], header, source_of(row))
@@ -277,11 +355,11 @@ def make_c_rows(env: dict[str, str]) -> list[Row]:
     return [Row("c23", front_words(env, "c23"), (), () if env.get("CERASTES_GCC_CXX") else None, "", (), "c23")]
 
 
-def own_headers(env: dict[str, str]) -> tuple[str, ...]:
-    """The headers of GCC's own include directory, by name: copies that GCC brings itself (question 2040)."""
-    if not env.get("CERASTES_GCC_CXX"):
-        raise rt.UsageError("--own-headers needs CERASTES_GCC_CXX")
-    cmd = [env["CERASTES_GCC_CXX"], "-print-file-name=include"]
+def own_headers(env: dict[str, str], who: str = "CERASTES_GCC_CXX") -> tuple[str, ...]:
+    """The headers of a compiler's own include directory, by name: copies that it brings itself (question 2040)."""
+    if not env.get(who):
+        raise rt.UsageError(f"--own-headers needs {who}")
+    cmd = [env[who], "-print-file-name=include"]
     proc = rt.run_in_group(cmd, env, TIMEOUT_S, text=True)
     directory = Path(proc.stdout.strip())
     names = tuple(sorted(p.name for p in directory.glob("*.h"))) if directory.is_absolute() else ()
@@ -290,19 +368,29 @@ def own_headers(env: dict[str, str]) -> tuple[str, ...]:
     return names
 
 
-def check_unit(readers: Readers, row: Row, header: str, listed: frozenset[str]) -> tuple[list[Difference], str]:
+def check_unit(readers: Readers, row: Row, header: str, listed: frozenset[str], excuse: Excuses = Excuses(),
+               refused_in_conditions: frozenset[str] = frozenset()) -> tuple[list[Difference], str]:
     """The differences of one header over one row, and "unreadable" where no reader reads it."""
     front = readers.front(row, header)
     others = {"clang": readers.compiler(row, header, "clang")}
     if row.gxx is not None:
         others["g++"] = readers.compiler(row, header, "g++")
+    failed = [who for who, table in (("fe", front), *others.items()) if table is None]
+    if failed and header in excuse.own:
+        return [], ""
     if front is None and all(table is None for table in others.values()):
         return [], "unreadable"
-    failed = [who for who, table in (("fe", front), *others.items()) if table is None]
     if failed:
         return [Difference(row.label, header, "(the header)", failed[0], "does not read it: " + ", ".join(failed))], ""
-    out = compare_unit(row.label, header, front, others, listed)
-    if header and library_header(row, header) and row.version_macro not in front:
+    out = compare_unit(row.label, header, front, others, listed, excuse)
+    if excuse.wide:
+        for who, plain in others.items():
+            optimized = readers.compiler(row, header, who, True)
+            if optimized is None:
+                out.append(Difference(row.label, header, "(the header)", f"{who}-O2", "does not read it with -O2"))
+            else:
+                out += compare_optimized(row.label, header, who, plain, optimized, listed | refused_in_conditions)
+    if header and header not in excuse.own and library_header(row, header) and row.version_macro not in front:
         out.append(Difference(row.label, header, row.version_macro, "fe", "the version macro is not defined"))
     return out, ""
 
@@ -343,27 +431,41 @@ def make_rows(env: dict[str, str]) -> list[Row]:
 
 def check(env: dict[str, str], header_filter: str, row_filter: str, jobs: int,
           known: tuple[Known, ...] = KNOWN, unreadable: tuple[tuple[str, str, str], ...] = UNREADABLE,
-          headers: tuple[str, ...] = HEADERS, language: str = "c++20", own: bool = False):
-    """(differences no entry lists, stale entries, stale unreadable entries, unreadable headers no entry lists, units, runs)."""
-    listed = closed_list()
-    if language not in LANGUAGES:
+          headers: tuple[str, ...] = HEADERS, language: str = "", own: bool = False, wide: bool = False):
+    """(differences no entry lists, stale entries, stale unreadable entries, unreadable headers no entry lists, units, runs).
+    `wide`: the run of the reference toolchain (both languages, the compilers' own headers, reserved names, -O2)."""
+    if language and language not in LANGUAGES:
         raise rt.UsageError(f"--language {language!r}: one of {', '.join(LANGUAGES)}")
-    if language == "c23":
-        headers = C_HEADERS + C_ONLY_HEADERS
-    if own:
-        headers = headers + tuple(h for h in own_headers(env) if h not in headers)
-    rows = [r for r in (make_c_rows(env) if language == "c23" else make_rows(env)) if re.search(row_filter, r.label)]
+    languages = (language,) if language else LANGUAGES if wide else LANGUAGES[:1]
+    compilers_own: tuple[str, ...] = ()
+    if own or wide:
+        compilers_own = own_headers(env)
+        if wide:
+            compilers_own = tuple(sorted(set(compilers_own) | set(own_headers(env, "CERASTES_CLANG_CXX"))))
+    rows: list[Row] = []
+    tasks: list[tuple[Row, str, frozenset[str], Excuses, frozenset[str]]] = []
+    selected: set[str] = set()
+    for one in languages:
+        wanted = C_HEADERS + C_ONLY_HEADERS if one == "c23" else headers
+        if wide:
+            wanted += POSIX_HEADERS
+        added = tuple(h for h in compilers_own if h not in wanted)
+        excuse = excuses(frozenset(added), wide)
+        here = [NONE] + [h for h in wanted + added if re.search(header_filter, h)]
+        selected.update(here)
+        of_language = [r for r in (make_c_rows(env) if one == "c23" else make_rows(env)) if re.search(row_filter, r.label)]
+        rows += of_language
+        listed, conditions = closed_list(one), closed_list(one, conditions=True)
+        tasks += [(row, header, listed, excuse, conditions) for row in of_language for header in here]
     if not rows:
         raise rt.UsageError(f"no row matches --rows {row_filter!r}")
-    selected = [NONE] + [h for h in headers if re.search(header_filter, h)]
     with tempfile.TemporaryDirectory(prefix="stdlib-macros-") as tmp:
         readers = Readers(env, Path(tmp))
-        tasks = [(row, header) for row in rows for header in selected]
         with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-            results = list(pool.map(lambda t: check_unit(readers, t[0], t[1], listed), tasks))
+            results = list(pool.map(lambda t: check_unit(readers, *t), tasks))
     differences: list[Difference] = []
     unread: list[tuple[str, str]] = []
-    for (row, header), (found, state) in zip(tasks, results):
+    for (row, header, *_), (found, state) in zip(tasks, results):
         differences.extend(found)
         if state == "unreadable":
             unread.append((row.label, header))
@@ -372,7 +474,8 @@ def check(env: dict[str, str], header_filter: str, row_filter: str, jobs: int,
     stale_unread = [e for e in unreadable
                     if any(re.search(e[0], r.label) for r in rows) and e[1] in selected
                     and not any(re.search(e[0], r) and e[1] == h for r, h in unread)]
-    if header_filter or row_filter or language != "c++20" or own:
+    # the lists are those of the run that is the default here: a part of it, or more than it, reports no stale entry
+    if header_filter or row_filter or language or own:
         stale, stale_unread = [], []
     return unlisted, stale, stale_unread, new_unread, len(tasks), readers.count
 
@@ -410,7 +513,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--headers", default="", help="run the headers whose name matches (no stale report)")
     parser.add_argument("--rows", default="", help="run the rows whose name matches (no stale report)")
-    parser.add_argument("--language", default="c++20", choices=LANGUAGES, help="the readers' language (no stale report for c23)")
+    parser.add_argument("--language", default="", choices=LANGUAGES, help="one language of the run (no stale report)")
     parser.add_argument("--own-headers", action="store_true", help="add the headers of GCC's own directory (no stale report)")
     parser.add_argument("--all", action="store_true", help="print every differing name")
     parser.add_argument("-j", "--jobs", type=int, default=None, help="default CERASTES_JOBS, else half the CPUs")
@@ -419,9 +522,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         rt.require(env, "CERASTES_VERIFY", "CERASTES_FE", "CERASTES_CLANG_CXX", "CERASTES_CXX_LIBRARIES", "EDG_BASE")
         jobs = args.jobs or rt.default_jobs()
-        unlisted, stale, stale_unread, new_unread, units, runs = check(env, args.headers, args.rows, jobs,
-                                                                       language=args.language, own=args.own_headers)
         counted = is_reference(env)
+        unlisted, stale, stale_unread, new_unread, units, runs = check(env, args.headers, args.rows, jobs,
+                                                                       language=args.language, own=args.own_headers,
+                                                                       wide=counted)
     except (rt.UsageError, OSError) as err:
         print(f"stdlib_macros.py: {err}", file=sys.stderr)
         return 2

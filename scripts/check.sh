@@ -138,6 +138,8 @@ if runs lint; then
   python3 -m py_compile scripts/*.py
   # every tracked path, the submodules' too, can be checked out on Windows and on a case-insensitive file system (decision 0068 item 3)
   python3 scripts/check_paths.py
+  # the measured part of record 0011's closed list is what the script writes from the committed measurement
+  python3 scripts/config_macros_table.py --check
   python3 scripts/run_tests.py --check-headers
   python3 scripts/check_doc_examples.py
   # the contracts vlibc's headers trust are the committed list (decision 0046 item 8): a pin move that changes one

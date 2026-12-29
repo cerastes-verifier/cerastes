@@ -5,6 +5,8 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <functional>
+#include <tuple>
 #include <cctype>
 #include <cstddef>
 #include <cstdio>
@@ -12,6 +14,7 @@
 #include <filesystem>
 #include <fstream>
 #include <optional>
+#include <map>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -1351,6 +1354,12 @@ void test_pipeline(Checks& c, const SiliconTools& tools)
         c.expect(b.ok, "the verified program builds");
         if (b.ok)
         {
+            // Record 0011 (6): an error that was kept back refuses a program that would verify
+            PipelineOptions refused {po};
+            refused.refusal = "t.c: error\n";
+            const PipelineResult k {run_pipeline(refused, b.vpr, b.map)};
+            c.expect(k.exit_code == 2 && k.out.empty() && k.err == "t.c: error\n",
+                     "a kept error: exit status 2, the error, and no verdict");
             PipelineResult r {run_pipeline(po, b.vpr, b.map)};
             c.eq(r.exit_code, 0, "a correct program verifies (exit status)");
             c.eq(
@@ -1546,18 +1555,56 @@ void test_directive_classifier(Checks& c)
     c.expect(!is_if("#if X ?\?/\nB\n", 1U), "a trigraph backslash makes the file unclassifiable");
 }
 
+// Decision 0011 (6): the tokens that the checks of a called name and of a macro that only conditions see read
+void test_text_tokens(Checks& c)
+{
+    // the identifiers and `(`, `|` between directive lines and code; "" where the text cannot be split
+    auto spelled = [](const std::string& text, bool cplusplus)
+    {
+        const std::optional<PpTextTokens> read {pp_text_tokens(text, cplusplus)};
+        std::string out;
+        size_t directive {0U};
+        for (const PpTextToken& t : read ? read->tokens : std::vector<PpTextToken> {})
+        {
+            out += t.directive != directive ? "| " : "";
+            directive = t.directive;
+            out += t.text.empty() ? "" : t.text + " ";
+        }
+        return out;
+    };
+    c.eq(spelled("a(b, \"(\") /* ) */ c // (\n", false), std::string {"a ( b c "},
+         "a parenthesis in a literal or a comment is no token");
+    c.eq(spelled("x\n#define F(a) (a /* \n */ )\ny", false), std::string {"x | define F ( a ( a | y "},
+         "a comment over lines ends no directive line");
+    c.eq(spelled("int u = 1'000; auto s = R\"x()x\" ; f(u8'(')", true), std::string {"int u auto s f ( "},
+         "digit separators, raw strings and prefixed literals");
+    c.eq(spelled("#error don't (\nz(1)", false), std::string {"| error don | z ( "},
+         "an unterminated literal runs to the end of its line");
+    c.eq(spelled("to\\\nupper (1)", false), std::string {"toupper ( "}, "a line splice is removed");
+    c.expect(!pp_text_tokens("a /* b", false), "a comment that nothing closes cannot be split");
+    const std::optional<PpTextTokens> read {pp_text_tokens("#define A(x) x\n#if B\n#endif\n", false)};
+    c.expect(read && read->directives.size() == 3U && read->directives[0U].name == "define" &&
+                 read->directives[0U].defines == "A" && read->directives[1U].name == "if" &&
+                 read->directives[1U].defines.empty(),
+             "the directives by number, with the macro that a `#define` defines");
+}
+
 // Decision 0011 item 4, "No configuration macro read in a verified file" (M4.6 session 10): the closed list, and the macro names that a
 // `#define` or `#undef` writes, which the reader gives apart from the reads.
 void test_config_macros(Checks& c)
 {
     const std::vector<ConfigMacro>& list {config_macros()};
-    c.eq(list.size(), static_cast<size_t>(229U), "the list holds 229 names");
+    c.eq(list.size(), static_cast<size_t>(3686U),
+         "the list holds 1246 names, and 2440 that are refused in conditions alone");
     for (const auto& [group, want] : {std::pair<ConfigGroup, size_t> {ConfigGroup::front_end, 22U},
                                       {ConfigGroup::build_flags, 48U},
                                       {ConfigGroup::library, 4U},
                                       {ConfigGroup::compiler, 37U},
                                       {ConfigGroup::probes, 11U},
-                                      {ConfigGroup::build_headers, 107U}})
+                                      {ConfigGroup::build_headers, 107U},
+                                      {ConfigGroup::compiler_headers, 3374U},
+                                      {ConfigGroup::feature_tests, 19U},
+                                      {ConfigGroup::optimization, 64U}})
     {
         c.eq(static_cast<size_t>(std::count_if(list.begin(), list.end(),
                                                [&](const ConfigMacro& m)
@@ -1595,6 +1642,159 @@ void test_config_macros(Checks& c)
     c.expect(identifiers, "every member is spelled as an identifier");
     c.expect(found, "every member is found by name, with its group");
     c.expect(read_back, "every member, written as an identifier, is read back by the preprocessor reader");
+    // Record 0011 (6): the language a name was measured in, and where it is refused
+    for (const auto& [name, in_c, in_cpp, where] :
+         {std::tuple {"_Bool", false, true, ConfigWhere::everywhere},
+          std::tuple {"_STDATOMIC_H", true, false, ConfigWhere::everywhere},
+          std::tuple {"_SIZE_T_DEFINED", true, true, ConfigWhere::everywhere},
+          std::tuple {"ATOMIC_CHAR8_T_LOCK_FREE", true, true, ConfigWhere::everywhere},
+          std::tuple {"__cpp_concepts", false, true, ConfigWhere::in_code},
+          std::tuple {"__cpp_constexpr", false, true, ConfigWhere::beyond_presence},
+          std::tuple {"__cpp_coroutines", false, true, ConfigWhere::everywhere},
+          std::tuple {"__cpp_template_auto", false, true, ConfigWhere::everywhere},
+          std::tuple {"toupper", true, false, ConfigWhere::in_conditions},
+          std::tuple {"htons", true, true, ConfigWhere::in_conditions},
+          std::tuple {"fread_unlocked", true, false, ConfigWhere::in_conditions},
+          std::tuple {"_BITS_STDIO_H", true, true, ConfigWhere::in_conditions},
+          std::tuple {"__isctype_f", false, true, ConfigWhere::in_conditions},
+          std::tuple {"static_assert", true, false, ConfigWhere::in_conditions},
+          std::tuple {"thread_local", true, false, ConfigWhere::in_conditions},
+          std::tuple {"noreturn", false, true, ConfigWhere::in_conditions},
+          std::tuple {"FLT_ROUNDS", true, true, ConfigWhere::in_conditions},
+          std::tuple {"kill_dependency", false, true, ConfigWhere::in_conditions},
+          std::tuple {"atomic_load", false, true, ConfigWhere::in_conditions},
+          std::tuple {"_mm_prefetch", true, true, ConfigWhere::in_conditions},
+          std::tuple {"_andn_u32", true, true, ConfigWhere::in_conditions},
+          std::tuple {"__pacify_uint8", true, false, ConfigWhere::everywhere},
+          std::tuple {"__LEAF_ATTR", true, true, ConfigWhere::everywhere},
+          std::tuple {"__f32", true, true, ConfigWhere::everywhere},
+          std::tuple {"__CFLOAT32", true, true, ConfigWhere::everywhere}})
+    {
+        const ConfigMacro* m {find_config_macro(name)};
+        c.expect(m != nullptr && m->in_c == in_c && m->in_cpp == in_cpp && m->where == where,
+                 std::string {name} + " is refused in its languages and places");
+    }
+    c.expect(std::all_of(list.begin(), list.end(),
+                         [](const ConfigMacro& m)
+                         {
+                             return (m.in_c || m.in_cpp) &&
+                                    (m.where != ConfigWhere::in_conditions || m.group == ConfigGroup::optimization ||
+                                     m.group == ConfigGroup::compiler_headers) &&
+                                    (m.group != ConfigGroup::optimization || m.where == ConfigWhere::in_conditions);
+                         }),
+             "every name has a language, and only the groups I and O hold names refused in conditions alone");
+    // (6), the names that every reading defines, whose presence may be tested
+    for (const char* n : {"__cpp_constexpr", "__cpp_deduction_guides", "__cpp_nontype_template_args",
+                          "__cpp_static_assert", "__cpp_structured_bindings", "__cpp_unicode_characters"})
+    {
+        const ConfigMacro* m {find_config_macro(n)};
+        c.expect(m != nullptr && m->where == ConfigWhere::beyond_presence, std::string {n} + " may be tested");
+    }
+    c.eq(static_cast<size_t>(std::count_if(list.begin(), list.end(),
+                                           [](const ConfigMacro& m)
+                                           {
+                                               return m.where == ConfigWhere::beyond_presence;
+                                           })),
+         static_cast<size_t>(6U), "six names may be tested for presence");
+    // (6), the positions of the presence tests
+    auto tests = [](const std::string& text)
+    {
+        std::vector<PpIdentifier> ids;
+        PpHazards hazards;
+        std::string why;
+        std::string out;
+        if (pp_identifiers(text, true, ids, why, nullptr, nullptr, std::string(), &hazards))
+        {
+            for (const PpIdentifier& o : hazards.presence_operands)
+            {
+                out += o.name + ":" + std::to_string(o.line) + " ";
+            }
+        }
+        return out;
+    };
+    c.eq(tests("#ifdef A\n#ifndef B /* C */\n#elifdef D\n#elifndef E\nF\n"), std::string {"A:1 B:2 D:3 E:4 "},
+         "the names that `#ifdef` and its kin test");
+    c.eq(tests("#if defined A && defined(B) && C >= 1\n#elif !defined /* D */ (E)\n"), std::string {"A:1 B:1 E:2 "},
+         "the operands of `defined` in `#if` and `#elif`, and no other name of the line");
+    c.eq(tests("#define H defined(A)\nint x = defined(B);\n#pragma ifdef C\n"), std::string {},
+         "no operand outside a condition's line");
+    // (6), a program's own `#define` of a name with another text is refused only where a header's macros are written with it
+    for (const char* n : {"INT_MAX", "SCHAR_MAX", "SHRT_MAX", "LONG_MAX", "__INT_MAX__"})
+    {
+        c.expect(headers_use_spelling(n) && has_other_spelling(n), std::string {n} + " is written by header macros");
+    }
+    for (const char* n : {"assert", "UINT_MAX", "kill_dependency", "offsetof", "NULL"})
+    {
+        c.expect(!headers_use_spelling(n), std::string {n} + " is written by no header macro");
+    }
+    // (6), an own entity of an `-O` name is refused behind the header that makes the name a macro
+    for (const bool cplusplus : {false, true})
+    {
+        const std::set<std::string> names {optimized_public_names(cplusplus)};
+        c.expect(!names.empty() && std::all_of(names.begin(), names.end(),
+                                               [](const std::string& n)
+                                               {
+                                                   return !optimized_macro_header(n).empty();
+                                               }),
+                 std::string {"every public name of -O's has its header, "} + (cplusplus ? "C++" : "C"));
+    }
+    c.expect(optimized_macro_header("htons") == "netinet/in.h" && optimized_macro_header("toupper") == "ctype.h" &&
+                 optimized_macro_header("htons2").empty(),
+             "the headers of `htons` and `toupper`, and of no other name");
+    // (6), the operands that a condition does not follow into their lists
+    auto unexpanded = [](const std::string& text)
+    {
+        std::vector<std::vector<PpDirective>> readings;
+        std::string why;
+        std::string out;
+        if (pp_directives(text, false, readings, why) && !readings.empty())
+        {
+            for (const PpDirective& d : readings.front())
+            {
+                for (const std::string& n : pp_unexpanded_names(d))
+                {
+                    out += n + " ";
+                }
+                out += "|";
+            }
+        }
+        return out;
+    };
+    c.eq(unexpanded("#ifndef _\n#if defined(A) && defined B || C\n#elifdef D\n"), std::string {"_ |A B |D |"},
+         "the operands of `#ifndef`, `defined` and `#elifdef`");
+    c.eq(unexpanded("#if defined(A) && A\n#define H defined(toupper)\n#define D defined\n#if D(E)\n"),
+         std::string {"|toupper |||"},
+         "a name that stands elsewhere too is expanded, and one behind a macro that yields `defined`");
+    const std::vector<std::string_view>& spellings {other_spellings()};
+    c.eq(spellings.size(), static_cast<size_t>(419U), "419 names have another text in gcc");
+    c.expect(std::adjacent_find(spellings.begin(), spellings.end(), std::greater_equal<std::string_view> {}) ==
+                 spellings.end(),
+             "the names with another text are sorted, with no duplicate");
+    for (const char* n : {"INT_MAX", "SHRT_MAX", "__SCHAR_MAX__", "assert", "kill_dependency", "static_assert",
+                          "thread_local", "noreturn", "__WCHAR_MAX", "_MM_FROUND_CEIL"})
+    {
+        c.expect(has_other_spelling(n), std::string {n} + " has another text");
+    }
+    for (const char* n : {"NULL", "INT64_MAX", "EOF", "CERASTES_CHECK", "__THROW"})
+    {
+        c.expect(!has_other_spelling(n), std::string {n} + " has one text");
+    }
+    for (const char* n :
+         {"BOOL_WIDTH", "LLONG_WIDTH", "ULLONG_WIDTH", "ATOMIC_INT_LOCK_FREE", "ATOMIC_POINTER_LOCK_FREE", "bit_AES",
+          "bit_CMPXCHG8B", "bit_FXSAVE", "bit_PCLMUL", "bit_SSE4_1", "bit_SSE4_2"})
+    {
+        c.expect(is_platform_alias_macro(n) && find_config_macro(n) == nullptr,
+                 std::string {n} + " is a platform alias");
+    }
+    for (const char* n : {"__BOOL_WIDTH__", "ATOMIC_CHAR8_T_LOCK_FREE", "INT_MAX", "bit_LZCNT"})
+    {
+        c.expect(!is_platform_alias_macro(n), std::string {n} + " is no platform alias");
+    }
+    // what <cpuid.h>'s aliases expand to stays listed, and so does `bit_PKU`, whose value gcc and clang give differently
+    for (const char* n : {"bit_AESNI", "bit_CX8", "bit_FXSR", "bit_PCLMULQDQ", "bit_SSE41", "bit_SSE42", "bit_PKU"})
+    {
+        c.expect(!is_platform_alias_macro(n) && find_config_macro(n) != nullptr, std::string {n} + " is listed");
+    }
     // The record's "Not on the list, on purpose": the standard's and the platform's macros, the user's feature macros, `__CERASTES__`, the
     // operators with their own refusal and the groups left to M8
     for (const char* n : {"__STDC_VERSION__",
@@ -1622,16 +1822,33 @@ void test_config_macros(Checks& c)
                           "__TIME__",
                           "__TIMESTAMP__",
                           "_Pragma",
-                          "__cpp_constexpr",
                           "__cpp_lib_concepts",
                           "__SSE4_2__",
                           "__AVX2__"})
     {
         c.expect(find_config_macro(n) == nullptr, std::string {n} + " is not on the list");
     }
-    for (const char* n : {"__EDG__", "_FORTIFY_SOURCE", "__OPTIMIZE__", "__GNUC__", "__clang__", "__has_builtin",
-                          "_LIBCPP_VERSION", "__GLIBCXX__", "linux", "unix", "__USE_FORTIFY_LEVEL", "__STDC_HOSTED__",
-                          "__FLT_EVAL_METHOD__", "__LITTLE_ENDIAN__", "__STDC_UTF_16__", "__BITINT_MAXWIDTH__"})
+    for (const char* n : {"__EDG__",
+                          "_FORTIFY_SOURCE",
+                          "__OPTIMIZE__",
+                          "__GNUC__",
+                          "__clang__",
+                          "__has_builtin",
+                          "_LIBCPP_VERSION",
+                          "__GLIBCXX__",
+                          "linux",
+                          "unix",
+                          "__USE_FORTIFY_LEVEL",
+                          "__STDC_HOSTED__",
+                          "__FLT_EVAL_METHOD__",
+                          "__LITTLE_ENDIAN__",
+                          "__STDC_UTF_16__",
+                          "__BITINT_MAXWIDTH__",
+                          "__cpp_constexpr",
+                          "_MM_ROUND_MASK",
+                          "__noreturn_is_defined",
+                          "bit_PKU",
+                          "_STDC_PREDEF_H"})
     {
         c.expect(find_config_macro(n) != nullptr, std::string {n} + " is on the list");
     }
@@ -3619,6 +3836,34 @@ void test_pragma_operators(Checks& c)
 
 // Record 0011, amendment of 2026-12-28 (session 2), (8) (noreturn_findings): the functions with the GNU attribute `noreturn` in a
 // verified file.  `s.h` is the system file here; `p.c` is the program; `ex` and `err` are such functions.
+// Decision 0011 (6): a listed name that a paste formed is refused where a reading holds it as a token
+void test_formed_names(Checks& c)
+{
+    auto system_file = [](const std::string& name)
+    {
+        return name == "s.h";
+    };
+    const std::map<std::string, std::string> names {{"__size_t", "formed"}, {"__f128", "other"}};
+    auto lines = [&](const std::string& text)
+    {
+        std::vector<unsigned long> got;
+        for (const ReadingDifference& d : formed_name_findings("# 1 \"p.c\"\n" + text, names, false, system_file))
+        {
+            got.push_back(d.line);
+        }
+        return got;
+    };
+    c.expect(lines("int __size_t;\nint __f128 = __size_t;\n") == std::vector<unsigned long> {1UL, 2UL},
+             "formed names, one report a line");
+    c.expect(lines("int row__size_t, size__t; char* s = \"__size_t\";\n#pragma __f128\n# 1 \"s.h\"\nint __size_t;\n")
+                 .empty(),
+             "formed names: none inside another name, a literal, a `#` line or a system file");
+    const std::vector<ReadingDifference> found {
+        formed_name_findings("# 1 \"p.c\"\nint __f128;\n", names, false, system_file)};
+    c.expect(found.size() == 1U && found.front().what == "other" && found.front().token == "__f128",
+             "formed names: the message is the name's own");
+}
+
 void test_noreturn_mentions(Checks& c)
 {
     auto system_file = [](const std::string& name)
@@ -4923,6 +5168,7 @@ int run_selftest(const SiliconTools& tools)
     test_cxx_libraries(c);
     test_cxx_library_rows(c);
     test_directive_classifier(c);
+    test_text_tokens(c);
     test_config_macros(c);
     test_ambiguous_source_text(c);
     test_evaluated_otherwise(c);
@@ -4935,6 +5181,7 @@ int run_selftest(const SiliconTools& tools)
     test_evaluation_modes(c);
     test_computed_noexcept(c);
     test_empty_braces(c);
+    test_formed_names(c);
     test_noreturn_mentions(c);
     test_pp_directives(c);
     test_include_stream(c);

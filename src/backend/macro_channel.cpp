@@ -1210,6 +1210,33 @@ void report_file_queries_of_the_program(const std::set<std::pair<std::string, un
     }
 }
 
+namespace {
+
+// Whether record `i`, or one that it lies in, is the invocation of a platform alias (record 0011 (6)) that the program does not define
+bool through_alias(Tree& tree, a_macro_invocation_record_index i, const NameReads& target)
+{
+    for (unsigned long guard {0U}; guard <= il_header.max_macro_invocation_depth + 1U; ++guard)
+    {
+        a_macro_invocation_record_ptr r {tree.at(i)};
+        if (r == nullptr || r->assoc_macro == nullptr)
+        {
+            return false;
+        }
+        if (target.alias(macro_name_of(r->assoc_macro)) && !is_program_defined(r->assoc_macro))
+        {
+            return true;
+        }
+        if (r->parent_macro_index == NO_PARENT_MACRO_INVOCATION)
+        {
+            return false;
+        }
+        i = r->parent_macro_index;
+    }
+    return false;
+}
+
+} // namespace
+
 // Decision 0011 item 4, "No configuration macro read in a verified file" (M4.6 session 10, questions 667 and 672).  The text routes come from
 // annotation_checks.cpp (`config_macro_text_reads`); the fourth route is read here from the front end's macro invocation records: a record of
 // a listed macro whose outermost invocation lies in a verified file (the same predicate as the text scan's: not a system file, a library file and a
@@ -1285,7 +1312,7 @@ void collect_name_reads(const std::vector<ConfigRead>& reads, const NameReads& t
             break;
         }
         const std::string name {listed_macro(r->assoc_macro)};
-        if (name.empty())
+        if (name.empty() || (target.alias && through_alias(tree, i, target)))
         {
             continue;
         }
@@ -1321,7 +1348,8 @@ void collect_name_reads(const std::vector<ConfigRead>& reads, const NameReads& t
             continue; // a system file's own text: trusted for what it says
         }
         const DiagPos at {place_of(top->start)};
-        if (!lines.insert(line_of(at, name)).second)
+        // before the line is taken: an excused read must not hide another name of the line
+        if ((target.excused && target.excused(name, at)) || !lines.insert(line_of(at, name)).second)
         {
             continue;
         }
@@ -1334,24 +1362,51 @@ void collect_name_reads(const std::vector<ConfigRead>& reads, const NameReads& t
     }
 }
 
-bool report_config_macro_reads()
+bool report_config_macro_reads(const IlEntities& entities)
 {
+    // The written groups' reads are reported here.  What the measured groups (record 0011 (6)) alone refuse is kept for the
+    // driver, so that a program that another rule refuses too keeps that rule's error
     const size_t before {reported_count()};
-    NameReads target;
-    for (const ConfigMacro& m : config_macros())
-    {
-        target.names.insert(m.name);
-    }
-    target.clause = [](const std::string& n)
-    {
-        const ConfigMacro* m {find_config_macro(n)};
-        return m != nullptr ? std::string(config_group_clause(m->group)) : std::string();
-    };
-    collect_name_reads(config_macro_text_reads(), target,
+    const NameReads written {config_macro_targets(false)};
+    collect_name_reads(config_macro_text_reads(written), written,
                        [](const DiagPos& at, const std::string& what, const std::string&)
                        {
                            report_at(Diag::config_macro_read, at, {what});
                        });
+    if (reported_count() != before)
+    {
+        return true;
+    }
+    const NameReads measured {config_macro_targets(true)};
+    std::vector<ConfigRead> reads {config_macro_text_reads(measured)};
+    for (ConfigRead& r : config_macro_condition_reads())
+    {
+        reads.push_back(std::move(r));
+    }
+    // each error once, in the order in which reported ones are printed
+    std::set<std::tuple<unsigned long, unsigned long, unsigned long, std::string>> kept;
+    std::set<std::pair<std::string, unsigned long>> lines;
+    collect_name_reads(reads, measured,
+                       [&](const DiagPos& at, const std::string& what, const std::string&)
+                       {
+                           if (at.known)
+                           {
+                               lines.insert({at.full_name, at.line});
+                           }
+                           kept.insert({at.seq, at.line, at.col, rendered_error(Diag::config_macro_read, at, {what})});
+                       });
+    for (const ConfigRead& r : config_macro_program_reads(entities))
+    {
+        if (!r.at.known || lines.insert({r.at.full_name, r.at.line}).second)
+        {
+            kept.insert({r.at.seq, r.at.line, r.at.col, rendered_text_error(Diag::config_macro_read, r.at, r.what)});
+        }
+    }
+    for (const auto& error : kept)
+    {
+        verify_config().out.kept_reads += std::get<3>(error);
+        ++verify_config().out.kept_reads_count;
+    }
     return reported_count() != before;
 }
 

@@ -28,6 +28,12 @@ PipelineResult run_pipeline(const PipelineOptions& options, const std::string& v
         r.err += "cerastes: error: " + why + "\n";
         r.exit_code = 3;
     };
+    if (!options.refusal.empty())
+    {
+        r.err = options.refusal;
+        r.exit_code = 2;
+        return r;
+    }
     // The kept files first, so that a crash or a timeout still leaves them (decision 0011 item 9).
     if (!options.keep_vpr.empty())
     {

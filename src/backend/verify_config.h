@@ -133,6 +133,16 @@ struct VerifyOutput
     std::string vpr;      // the Viper program
     std::string map;      // its position map (internal/encoding.md section 5)
     int functions {0};    // functions whose bodies were verified
+    // Record 0011 (6): what the measured groups alone refuse, as text.  The driver prints it behind every other refusal, and
+    // with any of it nothing is verified (pipeline.h)
+    std::string kept_reads;
+    int kept_reads_count {0};
+    // Record 0011 (6): the public names that `-O` defines of which the program has an entity of its own (the driver's check of
+    // the erased reading)
+    std::set<std::string> optimized_own;
+    // Record 0011 (6): listed names that a paste of the program's can spell, with the message of each.  The driver reports one
+    // where a reading holds it as a token (what was formed, and is no macro here)
+    std::map<std::string, std::string> formed_names;
     // The errors of the pragmas that no verified file may hold (record 0076 item 8), as text.  Not reported in the front
     // end: the driver refuses the program with them last, when nothing else did, so that a refusal of its own comparison of
     // the two compilers' readings keeps its error.
