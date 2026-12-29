@@ -2179,6 +2179,8 @@ bool static_output_address_unlisted(const Function& f, const Global& s);
 // Whether the expression reads the heap: it contains a `Deref`, an `Atom` or an `Apply` (record 0062 item 4: an application counts as a read, whatever its
 // callee reads; an `Old` of one included).
 bool reads_heap(const Expr& e);
+// Whether the expression reads a variable's cell by name: a `Local` whose address is taken, at any depth (its value is a read of memory that is no `Deref`, so `reads_heap` does not see it).
+bool reads_cell(const Expr& e);
 // `e` without the `ToBool(BoolToInt(x))` round trips around it (C's `&&`, `||` and `!` are `int`; the encoder may leave the round trip): `x`, or `e` itself when it is no round trip.
 const Expr* bool_core(const Expr* e);
 // Record 0075 item 14 (question 597): the quantifier of a negated quantifier.  `e`, after the round trips, is `Unary(Not, y)` and `y`, after the round trips, is a `Forall`: that `Forall`;

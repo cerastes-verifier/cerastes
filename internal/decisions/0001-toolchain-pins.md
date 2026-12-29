@@ -362,6 +362,29 @@ $ git submodule status --recursive
 *2026-10-20: milestone numbers follow the renumbering of 2026-10-20 (plan.md: old M4 → M5, M5 → M6, M6 → M4.5 for C and M7 for C++, M7 → M8).*
 
 *2026-12-05, M4.5f1 session 1: the JDK pin is a JDK, not a JRE: `scripts/bootstrap.sh` compiles `scripts/viper_tokens/ViperTokens.java` with the pinned JDK's `javac` and `jar` against the pinned `silicon.jar` into `build/tools/viper-tokens.jar` (record 0067 item 17); `scripts/ci.sh` asserts both beside `$CERASTES_JAVA`. No compiler jar and no new download.*
+- **M5b keep-written, half B, session b2 (2026-12-28; record 0084; questions 2030, 2036, 2039, 2143).** `27b2162025` →
+  `9613577df0` (the branch `cerastes-keep-written`, to which the fork's `cerastes` is fast-forwarded with this commit;
+  `27b2162025` is its ancestor). No upstream commit comes in: upstream's `main` was still `6c9d69db9f` on 2026-12-28
+  (`git ls-remote`). **Comes in,** 19 first-parent commits:
+  the operand of `sizeof` and `alignof` is kept inside a function (an enumerator of a local enumeration; in a local
+  class a member's bound, a bit-field's width, `alignas`, `static_assert`, a default member initializer and a
+  default argument; a parameter's bound in a block-scope prototype), in the function's memory region, reached by
+  `lerk_constant_expr`; an operand with a GNU statement expression or a lambda (also one of a default argument it
+  uses) stays a type;
+  of the character devices the null device alone is opened as a source file, a pipe or another device on the include
+  path ends the search with an error, and `#embed` takes a regular file only (EDG bug 0046);
+  the include search passes by only a name that is not there, a path through what is no directory and a directory:
+  every other failure to open is an error (EDG bug 0047);
+  the mark of a written type reaches a template instance's node through the template parameter constant;
+  the type that begins a compound literal right behind `sizeof` or `alignof` counts as written;
+  the contract of a later declaration that the front end takes for the same as the first is kept, as it was written, in a list of its own on the routine (question 2039), where it was dropped without a trace.
+  **`il_def.h`:** `a_byte_boolean is_written_type` in `an_expr_node::variant.sizeof_info` beside `is_type` (TRUE only
+  where the scanner read a type as the operand), `a_bit_field is_written_type` in
+  `a_constant::variant.template_param.variant.templ_sizeof` beside `is_std_alignof`, both in padding (no size or
+  offset changes); a pointer at the end of `a_routine`, `unattached_contract_attributes`; the macros `EDG_SIZEOF_WRITTEN_TYPE` and `EDG_LATER_CONTRACTS_KEPT`; `--il_display` prints the node's field where `is_type` is
+  TRUE.
+  The `#error` guards ask for both macros, so an older pin does not compile.
+  *Tests:* the six suites in both 64-bit configurations: only the known differences, 6 (`edg_x86_64`) and 5 (`edg_x86_64_cp`).
 - **vlibc, the same session's Commit 4 (questions 1028, 1029, 1612):** `3e4d20f` to `3d992b46b0` (vlibc's `main`): contracts on
   `abs`, `labs`, `llabs`, `strncpy`, `strncmp` and their `vlibc_` twins. Twelve new lines of `tests/vlibc/trusted_contracts.txt`,
   read by the soundness-auditor (`internal/pending/m5b/p1/auditor-report-13.md`: nothing blocking). The row above names the first pin; the gitlink is the pin.

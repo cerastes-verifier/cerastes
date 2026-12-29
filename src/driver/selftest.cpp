@@ -12,6 +12,7 @@
 #include <filesystem>
 #include <fstream>
 #include <optional>
+#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -1358,6 +1359,17 @@ void test_pipeline(Checks& c, const SiliconTools& tools)
                     "t.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here)\n"),
                 "the verdict line");
             c.eq(r.err, std::string(""), "nothing on standard error");
+            // decision 0083 item 5: the library that was read stands last, behind a note
+            const std::string head {
+                "t.c: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here"};
+            PipelineOptions built {po};
+            built.built_with = "libstdc++ 16";
+            c.eq(run_pipeline(built, b.vpr, b.map).out, head + "; built with libstdc++ 16)\n",
+                 "the verdict line names the library");
+            built.note = "self-test hook library_fixture";
+            c.eq(run_pipeline(built, b.vpr, b.map).out,
+                 head + "; self-test hook library_fixture; built with libstdc++ 16)\n",
+                 "the library stands behind the note");
             PipelineOptions timeout {po};
             timeout.timeout_seconds = 0;
             PipelineResult t {run_pipeline(timeout, b.vpr, b.map)};
@@ -1539,11 +1551,11 @@ void test_directive_classifier(Checks& c)
 void test_config_macros(Checks& c)
 {
     const std::vector<ConfigMacro>& list {config_macros()};
-    c.eq(list.size(), static_cast<size_t>(223U), "the list holds 223 names");
-    for (const auto& [group, want] : {std::pair<ConfigGroup, size_t> {ConfigGroup::front_end, 20U},
-                                      {ConfigGroup::build_flags, 46U},
+    c.eq(list.size(), static_cast<size_t>(229U), "the list holds 229 names");
+    for (const auto& [group, want] : {std::pair<ConfigGroup, size_t> {ConfigGroup::front_end, 22U},
+                                      {ConfigGroup::build_flags, 48U},
                                       {ConfigGroup::library, 4U},
-                                      {ConfigGroup::compiler, 35U},
+                                      {ConfigGroup::compiler, 37U},
                                       {ConfigGroup::probes, 11U},
                                       {ConfigGroup::build_headers, 107U}})
     {
@@ -1780,6 +1792,9 @@ std::string ambiguity_keys(const std::vector<PpAmbiguity>& found)
         {"universal character name", "ucn"},
         {"no UTF-8 character", "utf8"},
         {"the character U+", "character"},
+        {"a name right after the closing quote", "name"},
+        {"goes over a line's end in a directive", "raw-directive"},
+        {"a backslash, blanks and a line's end", "raw-blank"},
         {"right after the closing quote", "suffix"},
         {"right after a number", "number"},
         {"whose quote no delimiter", "delimiter"},
@@ -1907,6 +1922,55 @@ void test_ambiguous_source_text(Checks& c)
            "a delimiter of 17 characters");
     in_cpp("const char* s = R\"0123456789abcdef(x)0123456789abcdef\";\n", "", "a delimiter of 16 characters");
     in_c("#define R \"\"\nconst char* s = R\"abc\";\n", "", "C: `R\"` is a name and a string");
+    // (4') question 2029: any other name right after the closing quote, in C++
+    in_cpp("const char* s = \"%\"PRId64;\n", "1:name ", "a name right after a string literal");
+    in_cpp("int c = 'c'EMPTY;\n", "1:name ", "after a character literal");
+    in_cpp("auto s = R\"()\"X;\nauto t = L\"\"X;\nauto u = u8\"a\"sv;\n", "1:name 2:name 3:name ",
+           "after a raw, a prefixed and a `u8` literal, a suffix of the library too");
+    in_cpp("const char* s = \"a\" \"b\"__sep;\n", "1:name ", "after the second of two literals");
+    in_cpp("const char* s = \"a\"\\\nPRId64;\n", "2:name ", "behind a line splice");
+    in_cpp("auto s = \"a\"_\\\n_x;\n", "1:name ", "a splice between two underscores");
+    in_cpp("auto s = \"a\"$x;\nauto t = \"a\"\xC3\xA9;\n", "1:name 2:name ", "`$` and a letter outside ASCII");
+    in_cpp("#define Q \"a\"s\n", "1:name ", "in a replacement list");
+    in_cpp("#if 0\nint x = XS(\"a\"b);\n#endif\n", "2:name ", "in a skipped group");
+    in_cpp("auto s = \"a\"_x; auto t = \"a\"_E; auto u = \"a\"_1__; auto v = \"a\"_;\n", "",
+           "a name that begins with one `_`");
+    in_cpp("const char* s = \"%\" PRId64; const char* t = \"a\"/**/b; int c = 'a'+x;\n", "",
+           "with a blank, a comment or a punctuator between");
+    in_cpp("#if 0\nx = 0x1'ff'ff;\n#endif\nint y = 0x1'FF'FF + 1'000'000;\n", "",
+           "digit separators, which open a character literal in the front end's skipped groups");
+    in_cpp("#if 0\n#error isn't it 'quoted'x\n#endif\n#pragma x \"f\"g\n", "",
+           "the text of an `#error` and of a `#pragma` line");
+    in_c("const char* s = \"%\"PRId64;\nint c = 'c'EMPTY;\n", "", "C has no literal suffix");
+    // (4''') a backslash, blanks and a line's end in a raw string literal
+    in_cpp("const char* s = R\"(a\\ \nb)\";\n", "1:raw-blank ", "a space behind a backslash in a raw string");
+    in_cpp("const char* s = u8R\"x(a\\ \t\f\v\r\nb)x\";\n", "1:raw-blank ", "every blank, and CR LF");
+    in_cpp("#if 0\nconst char* t = ID(R\"(\\\t\n)\");\n#endif\n", "2:raw-blank ",
+           "a macro's argument in a skipped group");
+    in_cpp("const char* s = R\"(a\\\nb\\ c \nd\\ )\";\n", "",
+           "a splice without a blank, a blank inside a line, one behind no backslash, one before the end");
+    in_c("#define R \"\"\nconst char* s = R\"(a)\\ \n\";\n", "", "C has no raw string literal");
+    // (4a'') a byte that is no UTF-8 character in a literal
+    both("const char* s = \"\xc0\xaf\";\n", "1:utf8 ", "an overlong form in a string");
+    both("int c = '\x80'; const char* t = u8\"\xed\xa0\x80\";\n", "1:utf8 ", "a lone byte, a surrogate");
+    both("#define M L\"a\xf4\x90\x80\x80\"\n", "1:utf8 ", "past U+10FFFF, in a macro");
+    both("#if 0\nconst char* s = \"\xc2\";\n#endif\n", "2:utf8 ", "a cut sequence in a skipped group");
+    in_cpp("const char* s = R\"(\n\xff)\";\n", "1:utf8 ", "in a raw string literal");
+    both("const char* s = \"\xc3\xa9\"; /* \xff */ // \x80\n#error \"\xff\"\n", "",
+         "a UTF-8 character, a byte in a comment and in the text of an `#error`");
+    // (4'') a raw string literal of a directive that goes over a line's end
+    in_cpp("#define M R\"(a\nb)\"\n", "1:raw-directive ", "a raw string over two lines in a `#define`");
+    in_cpp("#define M R\"(a\\\nb)\"\n", "1:raw-directive ", "a backslash and a newline in it");
+    in_cpp("#define M(x) u8R\"d(\r\nx)d\" x\n", "1:raw-directive ", "a prefix, a delimiter and CR LF");
+    in_cpp("#if 0\n  /* c */ %:define M LR\"(\n)\"\n#endif\n", "2:raw-directive ", "a digraph, in a skipped group");
+    in_cpp("#pragma message(R\"(\n)\")\n", "1:raw-directive ", "on a `#pragma` line");
+    in_cpp("# R\"(\n)\"\n", "1:raw-directive ", "on a `#` line with no name");
+    in_cpp("#define M R\"(a\\nb)\"\nint x = M[0];\n", "", "a raw string on one line of a `#define`");
+    in_cpp("#define M 1 \\\n + sizeof(R\"(a)\")\n", "", "a splice outside the literal");
+    in_cpp("const char* s = R\"(a\nb)\"; const char* t = ID(R\"(a\\\nb)\");\n", "",
+           "in code and in a macro's argument");
+    in_cpp("#define M 1\nconst char* s = R\"(\n)\";\n", "", "behind a directive's line");
+    in_c("#define R \"\"\n#define M R\"(a)\\\nb\"\n", "", "C has no raw string literal");
     // (4) (c) a delimiter of other characters, or divided by a splice; (7) a closing sequence divided by a splice
     in_cpp("#if 0\nR\"\\\n(\" /* )\"\n#endif\n", "2:delimiter ", "a splice between the quote and the `(`");
     in_cpp("#if 0\nR\"\xC3\xA9(x)\xC3\xA9\"\n#endif\n", "2:delimiter ", "a delimiter with a letter outside ASCII");
@@ -1979,6 +2043,10 @@ void test_ambiguous_source_text(Checks& c)
     macro("X \\u00d7q", true, "1:ucn ", "a universal character name of a character no name holds");
     macro("X \\N{LOW LINE}", true, "1:ucn ", "a named one");
     macro("X 'a'R\"(x)\"", true, "1:suffix ", "a raw string's prefix after a literal");
+    macro("X \"a\"s", true, "1:name ", "a name right after a literal");
+    of_command_line("X \"%\"PRId64", true, "1:name ", "a name right after a literal");
+    of_command_line("X u8\"\xc0\xaf\"", true, "1:utf8 ", "a byte that is no UTF-8 in a literal");
+    of_command_line("X \"%\" PRId64 \"a\"_x", true, "", "a blank between, and a name that begins with one `_`");
     of_command_line("X \\u00c3\xAA", true, "1:command-line ", "a letter outside ASCII, as the front end stores it");
     of_command_line("X \xC3\x97__CONCAT(a)", true, "1:command-line ", "bytes outside ASCII");
     of_command_line("X \\u0041", true, "1:command-line ", "a universal character name");
@@ -3174,6 +3242,329 @@ void test_user_first(Checks& c)
     std::filesystem::remove_all(dir, ec);
 }
 
+// Decision 0083 item 10, "Another compiler's build, compared" (question 2156): compare_build over written outputs, one refusal
+// and one accepted twin for each of its conditions, then the names that the headers of this build declare.
+void test_build_reading(Checks& c)
+{
+    char dir[] {"/tmp/cerastes-selftest-XXXXXX"};
+    if (::mkdtemp(dir) == nullptr)
+    {
+        c.expect(false, "build reading: no temporary directory");
+        return;
+    }
+    const std::string root {dir};
+    std::filesystem::create_directories(root + "/shim");
+    std::filesystem::create_directories(root + "/copy");
+    std::filesystem::create_directories(root + "/s");
+    const std::string header {root + "/cerastes.h"};
+    const std::string shim {root + "/shim"};
+    const std::string f {shim + "/stdlib.h"};
+    const std::string copy {root + "/copy/stdlib.h"};
+    const std::string platform {root + "/s/stdlib.h"};
+    std::ofstream(header) << "// <cerastes.h>\n";
+    std::ofstream(f) << "// vlibc's stdlib.h\n";
+    std::ofstream(copy) << "// vlibc's stdlib.h\n";
+    std::ofstream(platform) << "// the platform's stdlib.h\n";
+    std::ofstream(root + "/own.h") << "// a header of the program\n";
+
+    auto marker = [](unsigned long line, const std::string& file)
+    {
+        return "# " + std::to_string(line) + " \"" + file + "\"\n";
+    };
+    // `lines` of the file `name`, included at line `at` of the primary file
+    auto included = [&](const std::string& name, const std::string& lines, unsigned long at = 1UL)
+    {
+        return marker(1UL, name) + lines + marker(at + 1UL, root + "/p.c");
+    };
+    const std::string head {marker(1UL, root + "/p.c")};
+    const std::string plat {included(platform, "void abort(void);\nint abs(int);\n")};
+    // F's text: a platform name declared again, a name of its own, two prefixed ones
+    const std::string fs {"void abort(void);\nint vlibc_abs(int);\ntypedef int own_t;\nvoid (hidden)(void);\n"};
+    const std::string whole {plat + included(f, fs)};
+
+    const std::function<bool(const std::string&)> own_file {[&](const std::string& name)
+                                                            {
+                                                                return name.rfind(root + "/s/", 0U) != 0U &&
+                                                                       name != header && name != f && name != copy;
+                                                            }};
+    const std::function<bool(const std::string&)> system_file {[&](const std::string& name)
+                                                               {
+                                                                   return name.rfind(root + "/s/", 0U) == 0U;
+                                                               }};
+    // "" where the build compiles the same program, else the clause of the difference
+    auto compared = [&](const std::string& e, const std::string& b) -> std::string
+    {
+        bool inconsistent {false};
+        const std::optional<ReadingDifference> d {
+            compare_build(head + e, head + e, head + b, true, header, shim, own_file, system_file, inconsistent)};
+        if (inconsistent)
+        {
+            return "inconsistent";
+        }
+        return d ? std::to_string(d->line) + " " + d->what : "";
+    };
+    auto same = [&](const std::string& e, const std::string& b, const std::string& what)
+    {
+        const std::string got {compared(e, b)};
+        c.expect(got.empty(), "build reading, the same: " + what + (got.empty() ? "" : " (" + got + ")"));
+    };
+    auto differs = [&](const std::string& e, const std::string& b, const std::string& piece, const std::string& what)
+    {
+        const std::string got {compared(e, b)};
+        c.expect(got.find(piece) != std::string::npos,
+                 "build reading, refused: " + what + (got.empty() ? " (the same)" : " (" + got + ")"));
+    };
+
+    same(whole + "int f(void);\n", plat + "int f(void);\n", "a program that uses no name of the headers");
+    same(whole + "int g(void) { abort(); return abs(1); }\n", plat + "int g(void) { abort(); return abs(1); }\n",
+         "the platform's names, which it declares before the headers");
+
+    // (1) the program
+    differs(whole + "int a = 1;\n", plat + "int a = 2;\n", "2 another compiler's build", "(1) another arm");
+    differs(whole + "int a;\n", plat + "int a;\nint b;\n", "compiles another program", "(1) a token more");
+    bool clock {false};
+    bool inconsistent {false};
+    if (const std::optional<ReadingDifference> d {compare_build(head + "\"a\"\n", head + whole + "\"a\"\n",
+                                                                head + plat + "\"b\"\n", true, header, shim, own_file,
+                                                                system_file, inconsistent)})
+    {
+        clock = d->literals;
+    }
+    c.expect(clock, "build reading: two string literals are marked, for another run");
+
+    // (2) the files: a file of the same tokens that only the build opens
+    differs(whole, plat + included(root + "/own.h", ""), "whose text cerastes has not checked",
+            "(2) a file only the build opens");
+
+    // (3) the headers' text where the build reads one
+    same(whole, plat + included(f, fs), "(3) the build reads the header too");
+    same(whole, plat + included(copy, fs), "(3) a byte copy of the header");
+    differs(whole, plat + included(f, "void abort(void);\nint other(int);\n"), "as another text", "(3) another text");
+    differs(whole, plat + included(f, ""), "as another text", "(3) the header read and nothing of it");
+
+    // (4) the place
+    const std::string body {included(f, fs)};
+    differs(plat + "namespace M {\n" + body + "}\n", plat + "namespace M {\n}\n", "inside the `{`",
+            "(4) the header inside a namespace of the program");
+    differs(plat + "void g(void) {\n" + body + "}\n", plat + "void g(void) {\n}\n", "inside the `{`",
+            "(4) the header inside a block");
+    differs(plat + "extern int\n" + body, plat + "extern int\n", "which ends no declaration",
+            "(4) the header behind an unfinished declaration");
+    differs(plat + body + "namespace M {\n}\n", plat + "namespace M {\n" + body + "}\n",
+            "another compiler's build reads the declarations", "(4) the place in the build alone");
+    same("extern \"C\" {\n" + plat + body + "}\n", "extern \"C\" {\n" + plat + "}\n",
+         "(4) a linkage specification's brackets");
+    same(plat + "#pragma GCC visibility push(default)\n" + body, plat + "#pragma GCC visibility push(default)\n",
+         "(4) behind a `#` line that stands behind a `;`");
+    differs(plat + "__extension__\n#pragma GCC visibility push(default)\n" + body,
+            plat + "__extension__\n#pragma GCC visibility push(default)\n", "behind the `__extension__`",
+            "(4) a `#` line ends no declaration");
+    same(plat + "struct S {}\n;\n" + body, plat + "struct S {}\n;\n", "(4) behind a `;`");
+    // libc++'s headers end with the operator, which is a pragma line
+    same(plat + "_Pragma(\"clang diagnostic pop\")\n" + body, plat + "_Pragma(\"clang diagnostic pop\")\n",
+         "(4) behind a `_Pragma` that stands behind a `;`");
+    differs(plat + "extern int _Pragma(\"GCC poison x\")\n" + body, plat + "extern int _Pragma(\"GCC poison x\")\n",
+            "behind the `int`", "(4) a `_Pragma` ends no declaration");
+
+    // (5) the names
+    differs(whole + "int g(void) { return vlibc_abs(1); }\n", plat + "int g(void) { return vlibc_abs(1); }\n",
+            "has no declaration of it", "(5) a name that the build does not have");
+    same(whole + "int g(void) { return vlibc_abs(1); }\n",
+         plat + included(f, fs) + "int g(void) { return vlibc_abs(1); }\n", "(5) the build reads the header first");
+    differs(whole + "int g(void) { return vlibc_abs(1); }\n",
+            plat + "int g(void) { return vlibc_abs(1); }\n" + included(f, fs), "has no declaration of it",
+            "(5) the build reads the header only later");
+    differs(whole + "own_t x;\n", plat + "own_t x;\n", "has no declaration of it",
+            "(5) a name that the headers alone declare");
+    differs(whole + "void g(void) { hidden(); }\n", plat + "void g(void) { hidden(); }\n", "has no declaration of it",
+            "(5) a name declared as `(name)`");
+    const std::string later {included(platform, "typedef int own_t;\n")};
+    differs(whole + "own_t x;\n" + later, plat + "own_t x;\n" + later, "has no declaration of it",
+            "(5) a system file declares it only behind the use");
+    same(whole + later + "own_t x;\n", plat + later + "own_t x;\n", "(5) a system file declares it before the use");
+    same(plat + included(platform, "typedef int own_t;\n") + included(f, fs) + "own_t x;\n",
+         plat + included(platform, "typedef int own_t;\n") + "own_t x;\n",
+         "(5) a system file declares it before the headers do");
+    differs(whole + included(header, "int cerastes_owns(int);\n") + "int cerastes_owns(int);\n",
+            plat + "int cerastes_owns(int);\n", "\"cerastes_owns\"",
+            "(5) the program's own function of cerastes's prefix");
+    differs(plat + included(header, "namespace cerastes { }\n") + "using namespace cerastes;\n",
+            plat + "using namespace cerastes;\n", "has no declaration of it", "(5) the namespace");
+    same(plat + included(header, "namespace cerastes { }\n") + "[[cerastes::a(1), cerastes::b]] int x;\n",
+         plat + "[[cerastes::a(1), cerastes::b]] int x;\n", "(5) a list of cerastes's attributes alone");
+    differs(plat + included(header, "namespace cerastes { }\n") + "[[cerastes::a(1), gnu::cleanup(g)]] int x;\n",
+            plat + "[[cerastes::a(1), gnu::cleanup(g)]] int x;\n", "has no declaration of it",
+            "(5) a list with another attribute is no list of cerastes's");
+
+    // a declaration that the rule cannot judge is the tool's failure
+    bool unjudged {false};
+    static_cast<void>(compare_build(head + plat + included(f, "enum E { a };\n"),
+                                    head + plat + included(f, "enum E { a };\n"), head + plat, true, header, shim,
+                                    own_file, system_file, unjudged));
+    c.expect(unjudged, "build reading: an enumeration at the outermost level of a header is an inconsistency");
+
+    // asked for and not compared
+    {
+        TwoReadings readings;
+        c.eq(readings.check_build_reading().exit_code, 0, "build reading: none asked for");
+        readings.set_build_reading({"cerastes", "p.c"}, shim, system_file);
+        c.eq(readings.check_build_reading().exit_code, 3, "build reading: asked for and not compared");
+    }
+
+    // the names that the headers of this build declare at their outermost level, as the front end reads them
+    std::vector<std::string> c_list;
+    std::istringstream in(CERASTES_TOOL_C_SYS_INCLUDES);
+    for (std::string d; std::getline(in, d, ':');)
+    {
+        if (!d.empty())
+        {
+            c_list.push_back(d);
+        }
+    }
+    const std::string include {canonical_path(CERASTES_TOOL_VLIBC_INCLUDE_DIR)};
+    const std::string headers_shim {canonical_path(std::string(CERASTES_TOOL_VLIBC_INCLUDE_DIR) + "/vlibc")};
+    const std::string cerastes_h {std::string(CERASTES_TOOL_INCLUDE_DIR) + "/cerastes.h"};
+    for (const bool cplusplus : {false, true})
+    {
+        const std::string file {root + (cplusplus ? "/all.cpp" : "/all.c")};
+        std::ofstream(file) << "#include <stdlib.h>\n#include <string.h>\n#include <cerastes.h>\n";
+        std::vector<std::string> edg {"cerastes", std::string("--clang_version=") + CERASTES_TOOL_CLANG_VERSION,
+                                      "--sys_include=" + headers_shim, "--sys_include=" + include};
+        for (const std::string& o : platform_include_options(c_list, "/usr/local/include"))
+        {
+            edg.push_back(o);
+        }
+        edg.insert(edg.end(),
+                   {std::string("--sys_include=") + CERASTES_TOOL_INCLUDE_DIR, cplusplus ? "--c++20" : "--c23", file});
+        TwoReadings readings;
+        std::string why;
+        std::string got;
+        if (readings.start(edg, {}, file, cplusplus, cerastes_h, why) && readings.finish(
+                                                                                     [](const std::string&)
+                                                                                     {
+                                                                                         return true;
+                                                                                     })
+                                                                                 .exit_code == 0)
+        {
+            const std::optional<std::string> erased {readings.output(/*erased=*/true)};
+            const std::optional<std::set<std::string>> names {
+                erased ? header_outermost_names(*erased, cplusplus, cerastes_h, headers_shim) : std::nullopt};
+            for (const std::string& name : names ? *names : std::set<std::string> {"(none read)"})
+            {
+                got += (got.empty() ? "" : " ") + name;
+            }
+        }
+        // the platform declares each of these before vlibc does; a name that joins them needs a look at item 10 (5)
+        c.eq(got,
+             "_Exit abort abs calloc exit free labs llabs malloc memcmp memcpy memset size_t strcmp strcpy strlen "
+             "strncmp strncpy",
+             std::string("build reading: the outermost names of the headers in ") + (cplusplus ? "C++" : "C"));
+    }
+
+    // `#line` directives and linemarkers that another reading than the verified one processes, from the run's raw listing
+    {
+        const std::function<bool(const std::string&)> platform_file {[](const std::string& name)
+                                                                     {
+                                                                         return name.rfind("s/", 0U) == 0U;
+                                                                     }};
+        // the finding as `file:line`, `-` for none, `?` where the listing is not read
+        auto listed = [&](const std::string& listing, const std::string& output = "")
+        {
+            const auto found {line_directives(listing, output, false, platform_file)};
+            if (!found)
+            {
+                return std::string {"?"};
+            }
+            std::string got;
+            for (const auto& [file, line] : *found)
+            {
+                got += file + ":" + std::to_string(line);
+            }
+            return got.empty() ? std::string {"-"} : got;
+        };
+        const std::string primary_line {"L 1 \"p.c\"\n"};
+        c.eq(listed(primary_line + "Nint a;\nS#line 3\n"), std::string {"-"}, "line directives: none processed");
+        c.eq(listed(primary_line + "Nint a;\nS\nL 9 \"x.h\"\nN#line 9 \"x.h\"\n"), std::string {"p.c:3"},
+             "line directives: one of the primary file");
+        c.eq(listed(primary_line +
+                    "N#include \"h.h\"\nL 1 \"h.h\" 1\nNint h;\nL 9 \"p.c\"\nN# 9 \"p.c\" 1\nL 2 \"p.c\" 2\n"),
+             std::string {"h.h:2"}, "line directives: one of a header, whatever name and flags it writes");
+        c.eq(listed(primary_line + "L 1 \"s/x.h\" 1\nL 9 \"q.c\"\nN#line 9 \"q.c\"\nL 2 \"p.c\" 2\n"),
+             std::string {"-"}, "line directives: one of a system file");
+        c.eq(listed(primary_line, "# 8 \"w\\nL 1\"\n"), std::string {":0"},
+             "line directives: a name with a newline, which the listing cannot hold");
+        c.eq(listed(primary_line + "L 1 \"h.h\" 1\n"), std::string {"?"}, "line directives: a file that is not left");
+        c.eq(listed(primary_line + "L 1 \"h.h\" 7\n"), std::string {"?"}, "line directives: an unknown kind");
+
+        // runs of the front end: `shim` is the directory that the build does not have, `plat` the platform's
+        const std::string base {root + "/e2e"};
+        for (const char* sub : {"/shim", "/plat", "/a", "/b"})
+        {
+            std::filesystem::create_directories(base + sub);
+        }
+        std::ofstream(base + "/shim/stdlib.h") << "#include_next <stdlib.h>\n#define FROM_SHIM 1\n";
+        std::ofstream(base + "/plat/stdlib.h") << "void abort(void);\n";
+        std::ofstream(base + "/plat/sys.h") << "#line 9\nint in_system;\n";
+        std::ofstream(base + "/b/only_b.h") << "int b;\n";
+        std::ofstream(base + "/cerastes.h") << "// <cerastes.h>\n";
+        const std::string program {base + "/p.c"};
+        const std::vector<std::string> common {"cerastes",
+                                               std::string("--clang_version=") + CERASTES_TOOL_CLANG_VERSION, "--c23"};
+        auto words = [&](std::vector<std::string> directories)
+        {
+            std::vector<std::string> out {common};
+            for (const std::string& d : directories)
+            {
+                out.push_back("--sys_include=" + base + d);
+            }
+            out.push_back(program);
+            return out;
+        };
+        const std::function<bool(const std::string&)> run_system {[&](const std::string& name)
+                                                                  {
+                                                                      return name.rfind(base + "/plat/", 0U) == 0U;
+                                                                  }};
+        auto run = [&](const std::string& text, int exit_code, const std::string& piece, const std::string& what)
+        {
+            std::ofstream(program, std::ios::trunc) << text;
+            TwoReadings readings;
+            readings.set_build_reading(words({"/plat"}), base + "/shim", run_system);
+            std::string why;
+            if (!readings.start(words({"/shim", "/plat", "/a"}), words({"/shim", "/plat", "/b"}), program, false,
+                                base + "/cerastes.h", why))
+            {
+                c.expect(false, "line directives, " + what + ": " + why);
+                return;
+            }
+            const ReadingsResult two {readings.finish(
+                [](const std::string&)
+                {
+                    return true;
+                })};
+            c.eq(two.exit_code, 0, "line directives, " + what + ": the two readings are the same " + two.err);
+            const ReadingsResult r {readings.check_build_reading()};
+            c.expect(r.exit_code == exit_code && r.err.find(piece) != std::string::npos,
+                     "line directives, " + what + ": " + std::to_string(r.exit_code) + " " + r.err);
+        };
+        const std::string at_three {"p.c\", line 3: error #cerastes-line_directive_in_verify"};
+        run("#include <stdlib.h>\n#ifndef FROM_SHIM\n#line 6 \"/usr/include/stdlib.h\"\n#endif\nint x;\n", 2, at_three,
+            "a `#line` that the build alone processes");
+        run("#include <stdlib.h>\n#ifndef FROM_SHIM\n# 6 \"x.h\" 3\n#endif\nint x;\n", 2, at_three, "a linemarker");
+        run("#include <stdlib.h>\n#if !__has_c_attribute(cerastes::requires)\n#line 6\n#endif\nint x;\n", 2, at_three,
+            "one that another compiler processes and cerastes does not");
+        run("#include <stdlib.h>\n#if __has_include(<only_b.h>)\n#line 6\n#endif\nint x;\n", 2, at_three,
+            "one that the reading with the -I directories first alone processes");
+        run("#include <stdlib.h>\n#ifndef FROM_SHIM\n#line 6 \"a\\nb\"\n#endif\nint x;\n", 2,
+            "error #cerastes-line_directive_in_verify", "a name with a newline");
+        run("#if 0\n#line 6\n#endif\n#include <stdlib.h>\n#include <sys.h>\nint x;\n", 0, "",
+            "none in a file of the program, one in a system header");
+        // the listing changes how a `#` line with a comment is printed: all readings are listed (run() asks finish() for 0)
+        run("#pragma GCC /* between the words */ diagnostic push\nint x;\n", 0, "", "a comment inside a `#` line");
+    }
+    std::error_code ec;
+    std::filesystem::remove_all(dir, ec);
+}
+
 // Record 0074, item 18: a `_Pragma` and the three tokens of its operand stand in one system file (split_pragma_operator).
 // `s.h` and `t.h` are the system files here; `p.c` is the program.
 void test_pragma_operators(Checks& c)
@@ -3226,6 +3617,192 @@ void test_pragma_operators(Checks& c)
              "pragma operator, refused: a text that cannot be split");
 }
 
+// Record 0011, amendment of 2026-12-28 (session 2), (8) (noreturn_findings): the functions with the GNU attribute `noreturn` in a
+// verified file.  `s.h` is the system file here; `p.c` is the program; `ex` and `err` are such functions.
+void test_noreturn_mentions(Checks& c)
+{
+    auto system_file = [](const std::string& name)
+    {
+        return name == "s.h";
+    };
+    const std::string head {"# 1 \"p.c\"\n"};
+    const std::string in_s {"# 1 \"s.h\"\n"};
+    NoreturnFacts facts;
+    facts.names = {"ex", "err"};
+    auto lines = [&](const std::string& text, const NoreturnFacts& f)
+    {
+        std::vector<unsigned long> got;
+        for (const ReadingDifference& d : noreturn_findings(head + text, system_file, f))
+        {
+            got.push_back(d.line);
+        }
+        return got;
+    };
+    auto none = [&](const std::string& text, const std::string& what)
+    {
+        c.expect(lines(text, facts).empty(), "noreturn, accepted: " + what);
+    };
+    auto refused = [&](const std::string& text, const std::string& what)
+    {
+        c.expect(lines(text, facts) == std::vector<unsigned long> {1UL}, "noreturn, refused: " + what);
+    };
+    // outside an operand that the front end may drop the back end judges: nothing is a finding there
+    for (const std::string text : {"auto p = &ex; f(ex); S<int, 1> s; return err > 0 ? err : 0;",
+                                   "int err = 0; err = err + 1; void log(const char*, int (*ex)(int), int err);",
+                                   "using std::ex; enum class K { a, ex, last = ex }; (ex)(1); void (err)(int);",
+                                   "decltype(int) err; sizeof(int) * err; sizeof(x) + ex; noexcept(f()) && ex;",
+                                   "sizeof x < 0, ex; f(sizeof y, err); __is_same(int, long) ? ex : err;"})
+    {
+        none(text + "\n", "`" + text + "`");
+    }
+    for (const std::string text :
+         {"decltype(ex(1)) a; decltype(std::ex(2)) b; sizeof(m::err(3));",
+          "bool x = noexcept(ex(1)); __typeof__(err(f(1))) y;", "concept C = requires { ex(1); err(2, 3); };"})
+    {
+        none(text + "\n", "a direct call: `" + text + "`");
+    }
+    for (const std::string text : {"decltype(&ex) q;",
+                                   "decltype(ex) q;",
+                                   "using T = bool_constant<__is_same(decltype(&ex), void (*)(int))>;",
+                                   "using T = decltype(std::make_optional(&ex))::value_type;",
+                                   "using T = decltype(std::make_pair(::ex, 0));",
+                                   "using T = decltype(d * ex);",
+                                   "using T = decltype(ex * d);",
+                                   "namespace m { int ex = 0; } using T = decltype(&ex);",
+                                   "decltype(s.ex(1)) a;",
+                                   "decltype(p->ex(1)) a;",
+                                   "decltype(&ex(1)) a;",
+                                   "decltype(a * ex(1)) b;",
+                                   "decltype(x<int>(), ex<int>(1)) b;",
+                                   "__decltype(&ex) q;",
+                                   "typeof(&ex) q;",
+                                   "__typeof__(err) v;",
+                                   "__typeof(err) v;",
+                                   "typeof_unqual(err) v;",
+                                   "x = sizeof(err);",
+                                   "x = sizeof err;",
+                                   "x = sizeof &ex;",
+                                   "x = sizeof (long)err;",
+                                   "x = sizeof s.err;",
+                                   "x = sizeof f<&ex>(0);",
+                                   "x = sizeof(S) + sizeof x[decltype(ex)()];",
+                                   "x = alignof(decltype(&ex));",
+                                   "x = __alignof__ err;",
+                                   "x = noexcept(f(&ex));",
+                                   "x = typeid(&ex).name();",
+                                   "x = __is_class(S<&ex>);",
+                                   "x = __has_trivial_destructor(S<&ex>);",
+                                   "x = __reference_binds_to_temporary(S<&ex>, int);",
+                                   "using U = __remove_cv(S<&ex>);",
+                                   "using U = __underlying_type(E<&ex>);",
+                                   "x = __builtin_constant_p(&ex);",
+                                   "x = __builtin_is_virtual_base_of(S<&ex>, T);",
+                                   "concept C = requires { f(&ex); };",
+                                   "concept C = requires(T a) { a + err; };",
+                                   "concept C = requires(int (*p)[&ex]) { p; };",
+                                   "concept C = requires <% f(&ex); %>;",
+                                   "[[gnu::unused]] decltype(&ex) q;",
+                                   "using T = A<&ex>;",
+                                   "A<1, &ex> a;",
+                                   "A<(1 > 2), &ex> a;",
+                                   "A<x({&ex}), 1> a;",
+                                   "A<B<int>, &ex> a;",
+                                   "A<B<std::f({&ex}).index() == 0>, C<long>>::value_type a;",
+                                   "A<std::f({&ex}).index() < 1> a;",
+                                   "A<&ex, N < 3> a;",
+                                   "t.template g<&ex>();",
+                                   "template <auto V = &ex> int v;",
+                                   "std::operator+<&ex>(a);",
+                                   "x = sizeof y<(1 > 2), &ex>;",
+                                   "A<&S::operator>, &ex> a;",
+                                   "A<&operator>>, &ex> a;",
+                                   "A<N < 3, &ex> a;",
+                                   "y = a < err && b > c;",
+                                   "y = f(i < err, j > 0);"})
+    {
+        refused(text + "\n", "`" + text + "`");
+    }
+    for (const std::string text :
+         {"for (int i = 0; i < err; ++i) { } int n = 1 > 0;", "if (err < 0) { n = x > 1; }",
+          "y = x < err && z; w = v > 0;", "y = (i < err) && (j > err);", "y = i <= err || j >= err || p->a < err;",
+          "bool operator<(S, S); int v = err > 0;", "A<int> err = static_cast<long>(err) + std::max<int>(err, 0);",
+          "y = 1 < err && err > 0;", "y = x < (ex(1), 2) && z > 0;"})
+    {
+        none(text + "\n", "`" + text + "`");
+    }
+    none("[[cerastes::requires(sizeof(err) > 0)]] [[using cerastes: ensures(sizeof(&ex) > 0)]] int x;\n",
+         "in a contract");
+    none(in_s + "decltype(&ex) p;\n", "in a system header");
+    none("char const* s = \"sizeof(&ex)\"; decltype(&exit_) p;\n", "a literal and a longer name");
+    c.expect(lines("int x;\ndecltype(&ex) a; sizeof(err);\ndecltype(&ex) b;\n", facts) ==
+                 std::vector<unsigned long> {2UL, 3UL},
+             "noreturn, one report a line");
+    NoreturnFacts said {facts};
+    said.reported.insert({canonical_path("p.c"), 1UL});
+    c.expect(lines("decltype(&ex) p;\n", said).empty(), "noreturn, a line the back end refused has no second report");
+    c.expect(noreturn_findings(head + "int a = '1;\n", system_file, facts).size() == 1U,
+             "noreturn, refused: a text that cannot be split");
+}
+
+// Record 0011, amendment of 2026-12-28 (session 2), (7) (computed_noexcept_findings): the operand of a `noexcept(E)`
+// specifier in a verified file.  `s.h` is the system file here; `p.c` is the program.
+void test_computed_noexcept(Checks& c)
+{
+    auto system_file = [](const std::string& name)
+    {
+        return name == "s.h";
+    };
+    const std::string head {"# 1 \"p.c\"\n"};
+    const std::string in_s {"# 1 \"s.h\"\n"};
+    const std::string in_p {"# 3 \"p.c\"\n"};
+    auto none = [&](const std::string& text, const std::string& what)
+    {
+        const std::vector<ReadingDifference> d {computed_noexcept_findings(head + text, system_file)};
+        c.expect(d.empty(), "noexcept operand, accepted: " + what +
+                                (d.empty() ? std::string() : " (" + std::to_string(d.front().line) + ")"));
+    };
+    auto lines = [&](const std::string& text, const std::vector<unsigned long>& expected, const std::string& what)
+    {
+        std::vector<unsigned long> got;
+        for (const ReadingDifference& d : computed_noexcept_findings(head + text, system_file))
+        {
+            got.push_back(d.line);
+        }
+        c.expect(got == expected, "noexcept operand, refused: " + what);
+    };
+    none("void a() noexcept; void b() throw(); void d() noexcept(true); void e() noexcept(false);\n",
+         "no operand, a truth");
+    none("void a() noexcept(1); void b() noexcept(((0))); void d() noexcept(0x1Fu); void e() noexcept((1'000LL));\n",
+         "integers, under parentheses");
+    none("void a() noexcept(0b1); void b() noexcept(017); void d() noexcept(1uz); void e() noexcept ( true ) ;\n",
+         "other integers");
+    for (const std::string before : {"(",  ",",  "=",  "{",  ";", "!", "?", ":", "[", "<", "||", "==",
+                                     "!=", "<=", ">=", "<<", "+", "-", "*", "/", "%", "^", "|",  "return"})
+    {
+        none("x " + before + " noexcept(f(1))\n", "the operator after `" + before + "`");
+    }
+    for (const std::string before : {")", "]", "&", "&&", "const", "volatile", "mutable", "constexpr", "consteval",
+                                     "__restrict", ">", "}", "and", "bitand", "_Nonnull"})
+    {
+        lines("x " + before + " noexcept(f(1))\n", {1UL}, "a specifier after `" + before + "`");
+    }
+    lines("noexcept(f(1))\n", {1UL}, "nothing before the word");
+    for (const std::string operand : {"k", "noexcept(f(1))", "true && true", "(true) && (true)", "!false", "1.0", "1e3",
+                                      "'a'", "\"a\"", "1_s", "1ms", "0x", "-1", "true, true", "(true", ""})
+    {
+        lines("void a() noexcept(" + operand + ");\n", {1UL}, "the operand `" + operand + "`");
+    }
+    lines("void a() noexcept\n# pragma x\n(k);\n", {1UL}, "a `#` line between the word and its operand");
+    lines("void a()\n# pragma x\nnoexcept(k);\n", {3UL}, "a `#` line before the word");
+    lines("void a() noexcept(k); void b() noexcept(k);\nvoid d() noexcept(k);\n", {1UL, 2UL}, "one report a line");
+    none("char const* s = \"void f() noexcept(k)\"; auto t = R\"(noexcept(k))\";\n", "in literals");
+    none("void my_noexcept(int) ; int x = noexcept_(k);\n", "longer names");
+    none(in_s + "void a() noexcept(k);\n", "in a system header");
+    lines(in_s + "void a() noexcept(k);\n" + in_p + "void b() noexcept(k);\n", {3UL}, "the program's own beside it");
+    c.expect(computed_noexcept_findings(head + "int a = '1;\n", system_file).size() == 1U,
+             "noexcept operand, refused: a text that cannot be split");
+}
+
 // Record 0020, the amendment of 2026-12-26, item 4 (evaluation_mode_findings): a query of the evaluation mode, and in C++ a
 // statement expression that holds a statement, at a token of a verified file.  `s.h` is the system file here; `p.c` is the program.
 void test_evaluation_modes(Checks& c)
@@ -3264,9 +3841,10 @@ void test_evaluation_modes(Checks& c)
     };
     for (const bool cplusplus : {false, true})
     {
-        for (const std::string name : {"__builtin_is_constant_evaluated", "__libcpp_is_constant_evaluated",
-                                       "is_constant_evaluated", "__builtin_constant_p", "__builtin_object_size",
-                                       "__builtin_dynamic_object_size", "__is_valid_range", "consteval"})
+        for (const std::string name :
+             {"__builtin_is_constant_evaluated", "__libcpp_is_constant_evaluated", "is_constant_evaluated",
+              "__builtin_constant_p", "__builtin_object_size", "__builtin_dynamic_object_size", "__is_valid_range",
+              "__valid_range", "__valid_range_aux", "__check_singular", "__can_advance", "consteval"})
         {
             found("int a = " + name + ";\n", {"1 " + name + " " + query + name + answer},
                   name + (cplusplus ? " in C++" : " in C"), cplusplus);
@@ -3331,6 +3909,372 @@ void test_evaluation_modes(Checks& c)
         none("char const* s = \"__generic\";\n", "__generic in a string" + in, cplusplus);
         none(in_s + "int a = __generic(1,,, x,,,);\n", "__generic in a system header" + in, cplusplus);
     }
+
+    // record 0084 C6 (question 2034): `__real__`, `__imag__` and their short spellings, in C and in C++
+    const std::string part_head {"the keyword `"};
+    const std::string part_tail {
+        "`: over an operand that is not complex the front end drops the word, and for GCC and Clang `__real__ x` is no plain "
+        "name (`decltype(__real__ x)` is a reference there): write what is meant without it (record 0084)"};
+    for (const bool cplusplus : {false, true})
+    {
+        const std::string in {cplusplus ? " in C++" : " in C"};
+        for (const std::string word : {"__real__", "__real", "__imag__", "__imag"})
+        {
+            const std::string what {part_head + word + part_tail};
+            found("int a = " + word + " x;\n", {"1 " + word + " " + what}, word + in, cplusplus);
+            // behind a macro of the program, and pasted: the front end's output holds the word
+            found("#define PART " + word + "\nint a = " + word + " x;\n", {"2 " + word + " " + what},
+                  word + " from a macro's expansion" + in, cplusplus);
+            none(in_s + "int a = " + word + " x;\n", word + " in a system header" + in, cplusplus);
+            // the front end's output holds no comment
+            none("char const* s = \"" + word + " x\";\n", word + " in a string" + in, cplusplus);
+        }
+        none("int real = 1, imag = real, __real_x = imag, my__real__ = __real_x, __imag__x = 1;\n",
+             "longer and shorter names than the words" + in, cplusplus);
+        found("int a = f(__imag__ x), b = __real y;\n", {"1 __imag__ " + part_head + "__imag__" + part_tail},
+              "one report a line" + in, cplusplus);
+    }
+
+    // record 0084 (question 2038): in C++ an integer above 2^63 - 1 without a `u` that g++ types as signed, behind the macro
+    // expansion (a macro's `u` is in the text, an unused macro and a skipped group are not)
+    auto wide = [](const std::string& literal)
+    {
+        return "the integer literal `" + literal +
+               "` above 9223372036854775807 without a `u`, which g++ types as signed (`__int128`, or `long` with a `z`) and "
+               "the front end and Clang as unsigned: write a `u` behind it, in the definition where a macro writes it";
+    };
+    for (const std::string literal :
+         {"9223372036854775808", "18446744073709551615", "99999999999999999999999999", "18'446744073709551615LL",
+          "9223372036854775808l", "9223372036854775808z", "0x8000000000000000z", "01000000000000000000000Z",
+          "0b1000000000000000000000000000000000000000000000000000000000000000z", "9223372036854775808i"})
+    {
+        found("int a = +" + literal + " ;\n", {"1 " + literal + " " + wide(literal)}, literal);
+        const std::vector<ReadingDifference> d {
+            evaluation_mode_findings(head + "int a = " + literal + " ;\n", true, system_file)};
+        c.expect(d.size() == 1U && d.front().ambiguous_text, "evaluation mode, ambiguous text: " + literal);
+    }
+    found("long long a = - 9'223372036854775808LL - 0 ;\n",
+          {"1 9'223372036854775808LL " +
+           std::string(
+               "the integer literal `9'223372036854775808LL` above 9223372036854775807 without a `u`, which g++ types "
+               "as signed (`__int128`, or `long` with a `z`) and the front end and Clang as unsigned: write "
+               "`-9223372036854775807 - 1` or `LLONG_MIN`")},
+          "the smallest long long");
+    found(in_s + "int a;\n" + in_p + "int b = 9223372036854775808 ;\n",
+          {"3 9223372036854775808 " + wide("9223372036854775808")}, "a literal behind a system header");
+    none("long a = 9223372036854775807, b = 18446744073709551615u, c = 18446744073709551615ULL;\n",
+         "literals below 2^63 and with a `u`");
+    none(
+        "auto a = 0xFFFFFFFFFFFFFFFF, b = 01777777777777777777777, c = 18446744073709551615uz, d = 0x8000000000000000LU;\n",
+        "hexadecimal, octal and `u` suffixes without `z`");
+    none(
+        "double a = 9223372036854775808. , b = 1e30, c = 9223372036854775808.0f, d = 0x1p70, e = 0x8000000000000000p1;\n",
+        "floating literals");
+    none("auto a = 18446744073709551615_w, b = 9223372036854775808ms, c = 9223372036854775808_z;\n",
+         "user-defined literals");
+    none("char const* s = \"9223372036854775808\"; int x9223372036854775808;\n", "in a string and in a name");
+    none(in_s + "long a = 9223372036854775808 ;\n", "a literal in a system header");
+    none("long a = 9223372036854775808 ;\n", "a literal in C", false);
+}
+
+// Record 0084 C7 (v) (empty_braces_findings): what stands in front of a pair of empty braces.  `s.h` is the system file.
+void test_empty_braces(Checks& c)
+{
+    using namespace braced_name;
+    const BracedNames names {{"Bad", kOtherType},
+                             {"Mixed", kPlainType | kOtherType},
+                             {"Cls", kClass},
+                             {"Tmpl", kClassTemplate | kClass},
+                             {"TmplToo", kClassTemplate | kValue},
+                             {"Plain", kPlainType},
+                             {"member", kValue},
+                             {"fn", kFunction},
+                             {"other", kValue},
+                             {"final", kOtherType},
+                             {"Alias", kPlainType},
+                             {"Own", kClass | kPlainType},
+                             {"Ctor", kClassTemplate | kClass},
+                             {"plus", kClassTemplate | kClass | kFunction},
+                             {"pair", kClassTemplate | kClass | kFunction},
+                             {"integral_constant", kClassTemplate | kClass},
+                             {"tuple", kClassTemplate | kClass},
+                             {"conditional_t", kOtherType},
+                             {"tuple_element_t", kOtherType},
+                             {"make", kFunction},
+                             {"limit", kValue},
+                             {"Shared", kClass | kOtherType}};
+    auto system_file = [](const std::string& name)
+    {
+        return name == "s.h";
+    };
+    const std::string head {"# 1 \"p.c\"\n"};
+    auto accepted = [&](const std::string& text, const std::string& what)
+    {
+        const std::vector<ReadingDifference> d {empty_braces_findings(head + text, names, system_file)};
+        c.expect(d.empty(), "empty braces, accepted: " + what + ": " + text +
+                                (d.empty() ? std::string() : " (" + d.front().what + ")"));
+    };
+    // one finding, at the token `at`
+    auto refused = [&](const std::string& text, const std::string& at, const std::string& what)
+    {
+        const std::vector<ReadingDifference> d {empty_braces_findings(head + text, names, system_file)};
+        c.expect(d.size() == 1U && d.front().token == at,
+                 "empty braces, refused: " + what + ": " + text +
+                     (d.empty() ? std::string(" (nothing)") : " (" + d.front().token + ")"));
+    };
+    // nothing that names a type
+    for (const std::string text : {"x = { } ;",
+                                   "f ( { } ) ;",
+                                   "f ( a , { } ) ;",
+                                   "return { } ;",
+                                   "{ } ;",
+                                   "; { }",
+                                   "else { }",
+                                   "do { }",
+                                   "try { }",
+                                   "int a [ 1 ] = { { } } ;",
+                                   "x = ( { } ) ;",
+                                   "extern \"C\" { }",
+                                   "L : { }",
+                                   "a = int { } ;",
+                                   "a = unsigned { } ;",
+                                   "p = new int { } ;",
+                                   "p = new int * { } ;",
+                                   "f ( ) const & { }",
+                                   "f ( ) && { }",
+                                   "f ( ) noexcept { }",
+                                   "f ( ) override { }",
+                                   "f ( ) const override { }",
+                                   "f ( ) mutable { }"})
+    {
+        accepted(text, "no name");
+    }
+    // the `)` and `]` of a function, a condition, a lambda or an attribute, and trailing return types that are harmless
+    for (const std::string text :
+         {"f ( ) { }", "f ( Cls a ) { }", "if ( a ) { }", "while ( a ) { }", "for ( ; ; ) { }", "switch ( a ) { }",
+          "catch ( ... ) { }", "if constexpr ( a ) { }", "[ ] { }", "[ ] ( int ) { }", "x __attribute__ ( ( y ) ) { }",
+          "operator ( ) ( ) { }", "operator + ( Cls a ) { }", "f ( ) throw ( ) { }", "auto f ( ) -> int { }",
+          "auto f ( ) -> Cls { }", "auto f ( ) -> const Plain & { }", "auto f ( ) -> N :: Tmpl < 1 > { }",
+          "auto f ( ) -> decltype ( x ) { }"})
+    {
+        accepted(text, "behind a parenthesis or a return type");
+    }
+    // class, enumeration and namespace heads, and the harmless last name of a base clause
+    for (const std::string text :
+         {"struct Bad { }", "class Bad final { }", "enum class Bad { }", "enum class Bad : unsigned char { }",
+          "struct S : public Cls { }", "struct S : A < Bad > , virtual Cls { }", "struct S : Tmpl < int > { }",
+          "struct Tmpl < Bad > { }", "namespace Bad { }", "namespace A :: Bad { }", "struct alignas ( 8 ) Bad { }",
+          "struct [ [ x ] ] Bad { }", "union { } u ;", "enum : int { }"})
+    {
+        accepted(text, "a head");
+    }
+    // behind a head's template arguments the name is judged as one with arguments, so a specialization, which has
+    // `template <` in front, is refused, and so is `final` behind the arguments
+    refused("template < > struct Tmpl < Bad > { } ;", ">", "a specialization's empty body, the price");
+    refused("struct Tmpl < Bad > final { } ;", "final", "`final` behind a head's template arguments");
+    // declarators, also of a variable that has a bad type's name
+    for (const std::string text : {"Cls n { } ;",
+                                   "Bad n { } ;",
+                                   "int Bad { } ;",
+                                   "auto Bad { } ;",
+                                   "int const Bad { } ;",
+                                   "const Cls Bad { } ;",
+                                   "static int Bad { } ;",
+                                   "int * Bad { } ;",
+                                   "int * * Bad { } ;",
+                                   "const char * Bad { } ;",
+                                   "int * const Bad { } ;",
+                                   "unsigned & Bad { } ;",
+                                   "int && Bad { } ;",
+                                   "int * other { } ;",
+                                   "Cls & other { } ;",
+                                   "Tmpl < int > other { } ;",
+                                   "Cls a { } , member { } ;",
+                                   "S ( ) : member { } { }",
+                                   "x = { . member { } } ;",
+                                   "int fn { } ;"})
+    {
+        accepted(text, "a declarator or a variable");
+    }
+    // what only looks like one: the name is judged first
+    for (const std::string text :
+         {"int N :: Bad { } ;", "Cls * Bad { } ;", "Cls & Bad { } ;", "Tmpl < int > Bad { } ;", "Cls a { } , Bad { } ;",
+          "x = { . Bad { } } ;", "S ( ) : Bad { } { }", "auto f ( ) -> Bad { }", "auto f ( ) -> const Bad & { }",
+          "struct S : public Bad { }", "struct S : Cls , Bad { }", "for ( struct E e : Bad { } ) ;",
+          "enum E x : Bad { } + 1 ;", "x = c ? new const struct S : Bad { } ;", "x = c ? new struct S : Bad { } ;",
+          "x = y * Bad { } ;", "x = ( int * ) Bad { } ;", "x = sizeof ( int ) * Bad { } ;"})
+    {
+        refused(text, "Bad", "the name first");
+    }
+    // names that are harmless
+    for (const std::string text : {"x = Cls { } ;", "x = Plain { } ;", "x = N :: Plain { } ;", "x = Tmpl < int > { } ;",
+                                   "x = N :: Tmpl < Tmpl < int > > { } ;", "x = Tmpl < ( a > b ) > { } ;",
+                                   "p = new Plain * { } ;", "x = m > :: Plain { } ;", "x = m > :: Tmpl < int > { } ;"})
+    {
+        accepted(text, "a harmless name");
+    }
+    for (const std::string before : {"x = ",
+                                     "return ",
+                                     "g ( ",
+                                     "g ( 1 , ",
+                                     "a + ",
+                                     "a * ",
+                                     "a & ",
+                                     "a && ",
+                                     "a > ",
+                                     "( int ) ",
+                                     "sizeof ",
+                                     "else ",
+                                     "case ",
+                                     "throw ",
+                                     "new ",
+                                     "new const ",
+                                     "new ( p ) const ",
+                                     "new const volatile ",
+                                     "__datasizeof ",
+                                     "co_return ",
+                                     "__extension__ ",
+                                     "if ( a ) ",
+                                     "x = ! "})
+    {
+        refused(before + "Bad { } ;", "Bad", "a name behind " + before);
+    }
+    for (const std::string text :
+         {"x = Bad { } ;", "x = N :: Bad { } ;", "x = :: Bad { } ;", "x = typename T :: Bad { } ;", "x = Bad <% %> ;",
+          "x = sizeof ( ( Bad { } ) ) ;", "x = g ( { Bad { } } ) ;", "p = new Bad * { } ;",
+          "x = c ? new struct S : Bad { } ;"})
+    {
+        refused(text, "Bad", "a bad name");
+    }
+    refused("x = Mixed { } ;", "Mixed", "a name that is also a computed alias");
+    // what a plain alias of a class is (the encoder's `kPlainType`), alone and beside a class of its name or a computed one
+    accepted("x = Alias { } ;", "a plain alias of a class");
+    accepted("x = N :: Alias { } ;", "a qualified plain alias of a class");
+    accepted("x = Own { } ;", "a class and the plain alias of its own name");
+    refused("x = Shared { } ;", "Shared", "a class whose name is a computed alias too");
+    refused("x = Unknown { } ;", "Unknown", "a name that nothing explains");
+    refused("x = \\u00e9 { } ;", "\\u00e9", "a universal character name");
+    refused("x = final { } ;", "final", "a type named final");
+    accepted("x = N :: Ctor < int > { } ;", "a class template that has constructors and instances of its name");
+    refused("x = Bad < int > { } ;", "Bad", "an alias template");
+    refused("x = Plain < int > { } ;", "Plain", "arguments behind a name that is no class template");
+    accepted("x = TmplToo < int > { } ;", "a class template whose name a variable has too");
+    refused("x = Bad < a . Tmpl < 1 > { } ;", ">", "a member behind a less-than");
+    refused("x = Bad < other [ 0 ] < 1 > { } ;", ">", "a less-than behind a subscript");
+    refused("x = Bad < p -> member < 1 > { } ;", ">", "a member behind a less-than and `->`");
+    refused("x = Bad < Tmpl < other < 1 > > { } ;", ">", "a less-than inside an inner list");
+    refused("x = [ ] < class T > { } ;", ">", "a lambda's template parameters");
+    refused("auto f ( ) -> Bad < int > { }", "Bad", "a trailing return type with arguments");
+    // re-read Z2, B-1: a less-than behind a subscript in front of `typename`
+    for (const std::string text :
+         {"x = g ( ( Bad < other [ 0 ] < typename M < int > :: type ( s ) , long , int > { } ) ) ;",
+          "x = g ( Bad < other [ 0 ] < typename M < int > :: type ( s ) , long , int > { } ) ;",
+          "x = Bad < \"\\x19\" [ 0 ] < typename M < int > :: type ( s ) , long , int > { } ;",
+          "x = sizeof ( Bad < other [ 0 ] < typename M < int > :: type ( s ) , long , int > { } ) ;",
+          "const auto y = Bad < other [ 0 ] < typename M < int > :: type ( s ) , long , int > <% %> ;"})
+    {
+        const std::vector<ReadingDifference> d {empty_braces_findings(head + text, names, system_file)};
+        c.expect(d.size() == 1U, "empty braces, refused: a less-than in front of `typename`: " + text);
+    }
+    // re-read Z2, B-2: `> ::` behind an earlier `<`, whatever stands in front of it
+    for (const std::string before : {"id ( x ) < 5 && ", "v [ x ] < 5 && ", "( m + x ) < 5 && ",
+                                     "( int ) sizeof ( int ) < 5 && ", "sizeof ( x ) < 5 && ", "p -> member < b && ",
+                                     "p -> member < b ? 1 : ", "two ( id ( x ) < 5 , ", "f ( p -> member < b , "})
+    {
+        refused("x = " + before + "m > :: Bad { } ;", "Bad", "a comparison behind " + before);
+        refused("x = " + before + "m > :: std :: Bad { } ;", "Bad", "a comparison behind " + before);
+        refused("x = " + before + "m > :: std :: Bad <% %> ;", "Bad", "a comparison, digraphs, behind " + before);
+        const std::string list {"x = " + before + "m > :: Bad < ( s == 24 ) , int , unsigned > { } ;"};
+        c.expect(empty_braces_findings(head + list, names, system_file).size() == 1U,
+                 "empty braces, refused: a comparison and arguments behind " + before + list);
+    }
+    // re-read Z3: a `<` behind a function's name may be a less-than, and then no list's beginning is known
+    refused(
+        "x = sizeof ( conditional_t < ( s == 24 ) , int , integral_constant < bool , n :: make < n :: make >> { } ) ;",
+        ">>", "a function\'s name in front of a less-than");
+    refused(
+        "x = g ( ( tuple_element_t < ( s == 24 ) , tuple < long , int , integral_constant < bool , n :: make < n :: "
+        "make >>> { } ) ) ;",
+        ">", "the same behind a list of a class template");
+    refused("x = conditional_t < n :: plus < n :: plus || ( s == 24 ) , int , long > { } ;", ">",
+            "a function that shares a class template's name");
+    refused("x = sizeof ( conditional_t < n :: pair < n :: pair || ( s == 24 ) , int , long > { } ) ;", ">",
+            "another function that shares a class template's name");
+    refused("x = struct_of < 1 > { } ;", "struct_of", "arguments behind a name that nothing has");
+    accepted("x = plus < int > { } ;", "a class template whose name a function has too");
+    accepted("x = Tmpl < limit < int > > { } ;", "a variable in front of a `<` inside a list");
+    accepted("x = Tmpl < make < int > ( ) > { } ;", "a function template inside a list");
+    accepted("x = Tmpl < static_cast < int > ( y ) > { } ;", "a cast inside a list");
+    accepted("x = Tmpl < Tmpl < int >> { } ;", "nested lists that end together");
+    accepted("x = Tmpl < ( a < b ) > { } ;", "a comparison in parentheses");
+    accepted("x = Ctor < int > { } ;", "a class template with constructors alone");
+    // re-read Z4: a label or a parameter is in no table, so the `<` is found by the tokens alone, and one more `<` further
+    // left in the statement refuses
+    refused("x = sizeof ( conditional_t < ( s == 24 ) , int , integral_constant < bool , sizeof && Tmpl < 5 >> { } ) ;",
+            ">>", "a label in front of a less-than, inside a nested list");
+    refused("x = sizeof ( conditional_t < sizeof && Tmpl < 5 , int , long > { } ) ;", ">",
+            "a label in front of a less-than, in the outer list's first argument");
+    refused("x = sizeof ( conditional_t < ( s == 24 ) , int , integral_constant < bool , Tmpl < 5 >> { } ) ;", ">>",
+            "a parameter's name in front of a less-than");
+    refused("x = a < b && Tmpl < int > { } ;", ">", "a comparison in front of a list, the price");
+    accepted("x = a > b && Tmpl < int > { } ;", "a `>` comparison in front of a list");
+    accepted("x = a < b ; y = Tmpl < int > { } ;", "a less-than in the statement before");
+    accepted("x = f ( y , Tmpl < int , Tmpl < int >> { } ) ;", "nested lists as a later argument");
+    accepted("x = a < b && f ( Tmpl < int > { } ) ;", "a less-than outside the list's bracket");
+    // the `>` of `operator>` closes no list
+    refused("x = sizeof && Tmpl < Bad < & S :: operator > > { } ;", ">", "`operator>` between the lists' ends");
+    refused("x = sizeof && Tmpl < Bad < & S :: operator >> > { } ;", ">", "`operator>>` between the lists' ends");
+    refused("x = g ( & S :: operator == , Tmpl < int > { } ) ;", ">", "`operator` in front of the list, the price");
+    refused("[ [ x ] ] ( Bad ) { } ;", "Bad", "a compound literal behind an attribute");
+    refused("delete [ ] ( Bad * ) { } ;", "Bad", "a compound literal behind `delete[]`");
+    accepted("x = [ ] ( int a ) { } ;", "a lambda with a parameter");
+    accepted("x = [ ] ( Cls c , int * p ) { } ;", "a lambda with parameters");
+    refused("x = [ ] ( Bad ) { } ;", "Bad", "a lambda's unnamed parameter of a computed type");
+    refused("x = typeof Bad { } ;", "Bad", "`typeof` without parentheses");
+    refused("x = n * final { } ;", "final", "a type named final behind `*`");
+    refused("f ( ) const final { }", "final", "a type named final behind `const`");
+    refused("x = decltype ( y ) { } ;", "decltype", "decltype");
+    refused("x = __typeof__ ( y ) { } ;", "__typeof__", "typeof");
+    refused("x = __underlying_type ( E ) { } ;", "__underlying_type", "a builtin with its operand");
+    // compound literals
+    refused("x = ( Bad ) { } ;", "Bad", "a compound literal");
+    refused("return ( Bad * ) { } ;", "Bad", "a compound literal of a pointer");
+    refused("if ( a ) ( Bad ) { } ;", "Bad", "a compound literal behind a condition");
+    refused("x = ( int ) ( Bad ) { } ;", "Bad", "a compound literal behind a cast");
+    refused("throw ( Bad ) { } ;", "Bad", "a compound literal that is thrown");
+    accepted("x = ( int ) { } ;", "a compound literal of a fundamental type");
+    accepted("x = ( Plain ) { } ;", "a compound literal of a harmless name");
+    // every other word of the expression keywords, and the alternative spellings of the operators, stands in front of an
+    // operand: the name behind it is no declared one, with braces or as the type of a compound literal
+    for (const std::string word :
+         {"delete ",  "co_await ", "co_yield ",  "typeid ",      "typename ", "do ",      "alignof ",  "not ",
+          "compl ",   "a or ",     "a xor ",     "a and ",       "a bitand ", "a bitor ", "a not_eq ", "a and_eq ",
+          "a or_eq ", "a xor_eq ", "__alignof ", "__alignof__ ", "__real__ ", "__real ",  "__imag__ ", "__imag "})
+    {
+        refused("x = " + word + "Bad { } ;", "Bad", "a name behind " + word);
+    }
+    for (const std::string word : {"delete ", "co_await ", "co_yield ", "co_return ", "typeid ", "sizeof ", "alignof ",
+                                   "else ", "do ", "case ", "not ", "compl ", "a or ", "a xor ", "a and ", "a bitor "})
+    {
+        refused("x = " + word + "( Bad ) { } ;", "Bad", "a compound literal behind " + word);
+    }
+    // the name and its braces in different files, one of them a system file: judged all the same
+    refused("x = Bad\n# 1 \"s.h\"\n{ } ;\n", "Bad", "braces of a system header behind the program's name");
+    refused("x =\n# 1 \"s.h\"\nBad\n# 3 \"p.c\"\n{ } ;\n", "Bad", "the program's braces behind a system header's name");
+    refused("x = Bad {\n# 1 \"s.h\"\n} ;\n", "Bad", "a closing brace of a system header");
+    // without the encoder's names nothing is judged: a tool failure; so is a reading that is not there
+    {
+        const TwoReadings none;
+        c.expect(none.check_empty_braces(system_file, nullptr).exit_code == 3,
+                 "empty braces, a tool failure: the names are missing");
+        c.expect(none.check_empty_braces(system_file, &names).exit_code == 3,
+                 "empty braces, a tool failure: the reading is missing");
+    }
+    // files: a system header's own braces are not judged, and a pair of which one token is the program's is
+    accepted("# 1 \"s.h\"\nx = Bad { } ;\n# 3 \"p.c\"\ny ;\n", "in a system header");
+    refused("x = Bad\n#pragma GCC diagnostic ignored \"-Wall\"\n{ } ;\n", "Bad", "a directive line between");
+    c.expect(empty_braces_findings(head + "int a = '1;\n", names, system_file).size() == 1U,
+             "empty braces, refused: a text that cannot be split");
 }
 
 // The front end's output shows every token boundary that a macro expansion makes (--separate_pp_tokens), and tokenize takes it
@@ -3722,6 +4666,15 @@ void test_cxx_libraries(Checks& c)
         const Choice r {cxx::choose_library(given, c_mode, table)};
         c.expect(r.library == nullptr && r.refusal.find(text) != std::string::npos, "--stdlib= refused: " + what);
     };
+    // Record 0083 item 5: a library whose headers say another version than the table's row is an internal error; the comparison
+    c.expect(says_major_version("#define _GLIBCXX_RELEASE 16", "_GLIBCXX_RELEASE", 16) &&
+                 says_major_version("#define _LIBCPP_VERSION 210108\n", "_LIBCPP_VERSION", 21),
+             "the version macro says the row's major version");
+    c.expect(!says_major_version("#define _GLIBCXX_RELEASE 15", "_GLIBCXX_RELEASE", 16) &&
+                 !says_major_version("#define _LIBCPP_VERSION 220000", "_LIBCPP_VERSION", 21) &&
+                 !says_major_version("#define _GLIBCXX_RELEASE (16)", "_GLIBCXX_RELEASE", 16) &&
+                 !says_major_version("#define _GLIBCXX_RELEASE", "_GLIBCXX_RELEASE", 0),
+             "another version, or a list that is no number, is not it");
     refuses({"libc++", "libc++"}, false, three, "given twice", "twice, the same value");
     refuses({"libstdc++", "libc++"}, false, three, "given twice", "twice, two values");
     refuses({"libc++"}, true, three, "for C++ programs only", "a C program");
@@ -3746,7 +4699,7 @@ void test_cxx_libraries(Checks& c)
          "the C++ search list is the chosen row's");
     c.eq(cxx::system_includes_of(true, three[1U], {"/c"}), std::vector<std::string> {"/c"},
          "the C search list does not follow the row");
-    c.eq(cxx::versions_line(three),
+    c.eq(cxx::versions_line(three, /*mark_missing=*/false),
          std::string("C++ libraries (--stdlib=): libc++ (libc++ 21, default), libstdc++ (libstdc++ 16), "
                      "libstdc++-15 (libstdc++ 15)"),
          "the line of --version");
@@ -3764,7 +4717,13 @@ void test_cxx_libraries(Checks& c)
         }
     }
     const std::vector<Library>& table {cxx::libraries()};
-    c.expect(!table.empty() && table.front().value == "libc++", "the default row is libc++ (decision 0083, part T)");
+#if defined(__APPLE__)
+    const std::string by_platform {"libc++"};
+#else
+    const std::string by_platform {"libstdc++"};
+#endif
+    c.expect(!table.empty() && table.front().value == by_platform,
+             "the default row is libstdc++ on Linux and libc++ on macOS (decision 0083 item 2)");
     std::vector<std::string> values;
     for (const Library& l : table)
     {
@@ -3802,11 +4761,167 @@ void test_cxx_libraries(Checks& c)
     }
 }
 
+// ---- 0083 item 5: the rows the back end reads, the success line's clause, and -I ------------------------------
+
+void test_cxx_library_rows(Checks& c)
+{
+    using cxx::Library;
+    std::error_code ec;
+    fs::path tmp {fs::temp_directory_path(ec)};
+    std::string templ {(tmp / "cerastes-selftest-XXXXXX").string()};
+    std::vector<char> buf(templ.begin(), templ.end());
+    buf.push_back('\0');
+    if (::mkdtemp(buf.data()) == nullptr)
+    {
+        c.expect(false, "cannot create a temporary directory");
+        return;
+    }
+    const fs::path base {canonical_path(buf.data())};
+    struct Cleanup
+    {
+        fs::path p;
+        ~Cleanup()
+        {
+            std::error_code e;
+            fs::remove_all(p, e);
+        }
+    } cleanup {base};
+
+    touch(base / "c++/16/cstddef");
+    touch(base / "c++/16/bits/a.h");
+    touch(base / "c++/15/cstddef");
+    touch(base / "c++x/cstddef");
+    touch(base / "libcxx/v1/cstddef");
+    fs::create_directory_symlink("c++/16", base / "link16");
+    fs::create_directory_symlink("c++", base / "linkup");
+
+    const std::string v1 {(base / "libcxx/v1").string()};
+    const std::string s16 {(base / "c++/16").string()};
+    const std::string s15 {(base / "c++/15").string()};
+    // Linux's table and macOS's, the default first: two values of the first name one installation.
+    const std::vector<Library> linux_table {{"libstdc++", "libstdc++", 16, {s16}, {s16, "/usr/include"}},
+                                            {"libc++", "libc++", 21, {v1}, {v1, "/usr/include"}},
+                                            {"libstdc++-15", "libstdc++", 15, {s15}, {s15, "/usr/include"}},
+                                            {"libstdc++-16", "libstdc++", 16, {s16}, {s16, "/usr/include"}}};
+    const std::vector<Library> mac_table {linux_table[1U]};
+    c.expect(cxx::choose_library({}, false, linux_table).library->value == "libstdc++",
+             "the default of Linux's table is libstdc++");
+    c.expect(cxx::choose_library({}, false, mac_table).library->value == "libc++",
+             "the default of macOS's table is libc++");
+    c.expect(cxx::choose_library({"msvc"}, false, linux_table).refusal.find("(default libstdc++;") != std::string::npos,
+             "the refusal's list names Linux's default");
+    c.eq(cxx::versions_line(mac_table), std::string("C++ libraries (--stdlib=): libc++ (libc++ 21, default)"),
+         "the line of --version names macOS's default");
+
+    auto shown = [](const std::vector<CxxLibraryRow>& rows)
+    {
+        std::string out;
+        for (const CxxLibraryRow& r : rows)
+        {
+            out += r.label + " " + r.version_macro + " " + std::to_string(r.major) + " " +
+                   (r.dirs.empty() ? std::string("-") : r.dirs.front()) + "|";
+        }
+        return out;
+    };
+    const std::string row16 {"libstdc++ 16 _GLIBCXX_RELEASE 16 " + s16 + "|"};
+    const std::string row15 {"libstdc++ 15 _GLIBCXX_RELEASE 15 " + s15 + "|"};
+    const std::string rowxx {"libc++ 21 _LIBCPP_VERSION 21 " + v1 + "|"};
+    c.eq(shown(cxx::back_end_rows(linux_table[0U], false, linux_table)), row16 + rowxx + row15,
+         "the rows of the back end: the chosen one first, one installation once");
+    c.eq(shown(cxx::back_end_rows(linux_table[3U], false, linux_table)), row16 + rowxx + row15,
+         "libstdc++-16 names the installation that libstdc++ names");
+    c.eq(shown(cxx::back_end_rows(linux_table[2U], false, linux_table)), row15 + row16 + rowxx,
+         "the chosen row is first");
+    c.expect(cxx::back_end_rows(linux_table[0U], true, linux_table).empty(), "a C program has no rows");
+    {
+        const std::vector<Library> spelled {{"libstdc++", "libstdc++", 16, {(base / "linkup/16/../16").string()}, {}}};
+        c.eq(shown(cxx::back_end_rows(spelled.front(), false, spelled)), row16, "the directories are canonical");
+    }
+
+    const std::vector<CxxLibraryRow> rows {cxx::back_end_rows(linux_table[0U], false, linux_table)};
+    c.eq(cxx::built_with(rows, true), std::string("libstdc++ 16"), "a read library is named");
+    c.eq(cxx::built_with(rows, false), std::string(), "a library that was not read is not named");
+    c.eq(cxx::built_with({}, true), std::string(), "a C program names none");
+
+    auto refused = [&](const std::string& dir, const std::string& label, const std::string& value)
+    {
+        const std::optional<std::string> why {cxx::library_directory_refusal(dir, linux_table)};
+        c.expect(why && why->rfind("-I" + dir + " is not supported: ", 0U) == 0U &&
+                     why->find("the C++ library " + label + " (the row " + value + " ") != std::string::npos,
+                 "-I refused: " + dir);
+    };
+    refused(s16, "libstdc++ 16", "libstdc++");
+    refused(s16 + "/", "libstdc++ 16", "libstdc++");
+    refused(s16 + "/bits", "libstdc++ 16", "libstdc++");
+    refused(s16 + "/nowhere/more", "libstdc++ 16", "libstdc++");
+    refused(s15, "libstdc++ 15", "libstdc++-15");
+    refused(v1, "libc++ 21", "libc++");
+    refused((base / "link16").string(), "libstdc++ 16", "libstdc++");
+    refused((base / "link16/bits").string(), "libstdc++ 16", "libstdc++");
+    refused((base / "linkup/16").string(), "libstdc++ 16", "libstdc++");
+    refused((base / "c++x/../c++/16").string(), "libstdc++ 16", "libstdc++");
+    auto taken = [&](const std::string& dir)
+    {
+        c.expect(!cxx::library_directory_refusal(dir, linux_table), "-I taken: " + dir);
+    };
+    taken((base / "c++x").string());
+    taken((base / "c++").string());
+    taken((base / "linkup").string());
+    taken(base.string());
+    taken((base / "c++/17").string());
+    taken((base / "nowhere").string());
+    taken("/");
+    // A row whose directories are gone since bootstrap (item 5): each one a directory, the first with `cstddef`.
+    {
+        const std::string gone {(base / "gone").string()};
+        auto row = [](std::vector<std::string> dirs)
+        {
+            return Library {"libstdc++", "libstdc++", 16, std::move(dirs), {}};
+        };
+        auto missing = [&c](const Library& l, const std::string& text, const std::string& what)
+        {
+            const std::optional<std::string> why {cxx::library_missing(l)};
+            c.expect(why && why->rfind("the C++ library libstdc++ 16 (the row libstdc++ ", 0U) == 0U &&
+                         why->find(text) != std::string::npos &&
+                         why->find("run scripts/bootstrap.sh") != std::string::npos,
+                     "not installed any more: " + what);
+        };
+        c.expect(!cxx::library_missing(row({s16, s15})), "a row whose directories are all there is read");
+        missing(row({gone, s15}), gone + " is not a directory", "the first directory");
+        missing(row({s16, gone}), gone + " is not a directory", "a later directory");
+        missing(row({s16, s16 + "/cstddef"}), s16 + "/cstddef is not a directory", "a file in its place");
+        missing(row({s16 + "/bits", s15}), s16 + "/bits holds no <cstddef>", "the first without cstddef");
+        missing(row({}), "names no directory", "a row without directories");
+        const std::vector<Library> stale {row({gone}), linux_table[1U], row({s16})};
+        c.eq(cxx::versions_line(stale),
+             std::string("C++ libraries (--stdlib=): libstdc++ (libstdc++ 16, default, not installed any more), "
+                         "libc++ (libc++ 21), libstdc++ (libstdc++ 16)"),
+             "the line of --version marks a row that is not installed any more");
+        for (const Library& l : cxx::libraries())
+        {
+            c.expect(!cxx::library_missing(l), "installed here: the row " + l.value);
+        }
+    }
+    // The compiled table: every row's directories, and what stands above and beside them.
+    for (const Library& l : cxx::libraries())
+    {
+        for (const std::string& d : l.directories)
+        {
+            const std::optional<std::string> why {cxx::library_directory_refusal(d, cxx::libraries())};
+            c.expect(why && why->find("a directory of the C++ library ") != std::string::npos,
+                     "-I refused, the row " + l.value + ": " + d);
+        }
+    }
+    c.expect(!cxx::library_directory_refusal("/usr/include", cxx::libraries()), "-I/usr/include is taken");
+    c.expect(!cxx::library_directory_refusal("/usr/include/c++x", cxx::libraries()), "-I/usr/include/c++x is taken");
+}
+
 int run_selftest(const SiliconTools& tools)
 {
     Checks c;
     test_paths(c);
     test_cxx_libraries(c);
+    test_cxx_library_rows(c);
     test_directive_classifier(c);
     test_config_macros(c);
     test_ambiguous_source_text(c);
@@ -3815,8 +4930,12 @@ int run_selftest(const SiliconTools& tools)
     test_pragma_listing(c);
     test_two_readings(c);
     test_user_first(c);
+    test_build_reading(c);
     test_pragma_operators(c);
     test_evaluation_modes(c);
+    test_computed_noexcept(c);
+    test_empty_braces(c);
+    test_noreturn_mentions(c);
     test_pp_directives(c);
     test_include_stream(c);
     test_includes_first(c);

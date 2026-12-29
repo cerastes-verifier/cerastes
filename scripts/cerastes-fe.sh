@@ -4,10 +4,11 @@
 #
 # Run the cerastes front end (build/cerastes-fe: EDG with the cerastes
 # configuration and in-process back end) the way scripts/cpfe.sh runs stock cpfe:
-# emulating the installed clang and parsing the system SDK/libc++ headers.
+# emulating the installed clang and parsing the headers of the system (the SDK's on macOS) and of the C++ library.
 # All arguments are passed through; --cerastes_walk is ours.  A C mode option (--c, --c99,
 # --c11, --c17, --c23, ...) selects the C include path; otherwise C++, of the library
-# that --stdlib=<value> names (default: build/env.sh's first; decision 0083 item 2).
+# that --stdlib=<value> names (default: build/env.sh's first: libstdc++ on Linux, libc++ on macOS;
+# decision 0083 item 2).
 #
 # Example: scripts/cerastes-fe.sh --c++20 --cerastes_walk tests/edg-smoke/hello.cpp
 

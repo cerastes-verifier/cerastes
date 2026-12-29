@@ -83,7 +83,8 @@ Facts checked while planning (2026-10-28):
    that needs it); the Linux preset builds it for eight targets through `eccp`, which runs a plain `clang` (its
    EDG_BASE's `edg_eccp_config`), and clang 21 rejects its `bf16` literals (`c99_complex.c`, "invalid suffix 'bf16'
    on floating constant"). cerastes's own CMake build uses clang++-21 too.
-   - **The C++ library is libc++ 21** (`-stdlib=libc++`): the scrape runs clang++-21 through a two-line wrapper,
+   - *Superseded by record 0083 (2026-12-28): cerastes reads libstdc++ by default on Linux, libc++ runs as a second pass.*
+     **The C++ library is libc++ 21** (`-stdlib=libc++`): the scrape runs clang++-21 through a two-line wrapper,
      `build/tools/clang++-libc++`, given to EDG's `edg-scrape-compiler` as `--compiler-path`, so the scrape itself is
      EDG's, unchanged. The C headers are glibc's. libc++ is what macOS has, and keeps the goldens' `std::__1`;
      libstdc++ (clang's default on Linux) would rename them and is not needed by any test.

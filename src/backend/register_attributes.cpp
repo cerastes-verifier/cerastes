@@ -67,6 +67,22 @@ extern a_function_pointer function_pointers[]; // EDG's table of handler functio
 // clang-format on
 #endif
 
+// A `sizeof` or `alignof` of a type says that a type was written (`sizeof_info.is_written_type`, record 0084 C7).  A front
+// end without the field drops the operand in a local class and leaves a node that reads like a written type.
+#if !EDG_SIZEOF_WRITTEN_TYPE
+// clang-format off
+#error "cerastes M5b needs the EDG fork's mark of a written type under sizeof (EDG_SIZEOF_WRITTEN_TYPE): pin the fork series (decision 0084)"
+// clang-format on
+#endif
+
+// A contract written again on a later declaration is kept beside the routine's (`a_routine::unattached_contract_attributes`,
+// record 0084 C7, question 2039); a front end without the list drops the later text, which cerastes would then not judge.
+#if !EDG_LATER_CONTRACTS_KEPT
+// clang-format off
+#error "cerastes M5b needs the EDG fork's kept later contracts (EDG_LATER_CONTRACTS_KEPT): pin the fork series (decision 0084)"
+// clang-format on
+#endif
+
 // `RAF_FIRST_DECLARATION` (a `predicate` or `pure` mark stands on the first declaration) is set below.
 #if !EDG_FIRST_DECLARATION_ATTRIBUTES
 // clang-format off

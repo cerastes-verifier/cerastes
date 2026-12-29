@@ -51090,5 +51090,385 @@ class MemberArrayArgumentTests(unittest.TestCase):
                 self.assertTrue(any(frag in p for p in self.problems(lines, mp)), name)
 
 
+class QuantifierArgumentReadTests(unittest.TestCase):
+    """Record 0082 items 8 and 11 (6), Part A1: a trailing argument of `cerastes_forall` that reads memory, over the lowering's own text (testdata/fq/arg_*).  Each twin changes one thing of a
+    clean file and is refused."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "fq"
+    FILES = ("arg_global", "arg_check", "arg_check_global", "arg_loop", "arg_guard")
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    def index(self, lines, needle, nth=0, without=()):
+        found = [i for i, l in enumerate(lines) if needle in l and not any(w in l for w in without)]
+        self.assertGreater(len(found), nth, needle)
+        return found[nth]
+
+    def refused(self, lines, mp, fragment, what):
+        found = self.problems(lines, mp)
+        self.assertTrue(any(fragment in p for p in found), (what, [p[:300] for p in found]))
+
+    def edit(self, name, needle, old, new, fragment, nth=0, every=False):
+        lines, mp = self.load(name)
+        n = self.index(lines, needle, nth)
+        self.assertIn(old, lines[n])
+        lines[n] = lines[n].replace(old, new) if every else lines[n].replace(old, new, 1)
+        self.refused(lines, mp, fragment, (old, new))
+
+    def drop(self, name, needles, fragment):
+        lines, mp = self.load(name)
+        for needle, nth in needles:
+            lines[self.index(lines, needle, nth)] = ""
+        self.refused(lines, mp, fragment, needles)
+
+    def test_the_lowerings_text_is_clean(self):
+        for name in self.FILES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(*self.load(name)), [])
+
+    # -- a count read from a global (R1): `loc(GB_g(), 0)` and a member of it, at index 0 of a one-slot global --------------------------------------------------------------------------------
+
+    FIRST = "loc(member(loc(GB_gt__0(), 0), 1), 0).v_int"
+
+    def test_a_binder_free_read_of_a_global_is_admitted_by_its_exact_form_alone(self):
+        row = "requires forall q0"
+        for new in ("loc(member(loc(GB_gt__0(), 1), 1), 0).v_int", "loc(member(loc(GB_zz__9(), 0), 1), 0).v_int", "loc(GB_zz__9(), 0).v_int", "loc(GB_gt__0(), 1).v_int"):
+            with self.subTest(new):
+                self.edit("arg_global", row, f"? {self.FIRST} : ", f"? {new} : ", "names no bound variable")
+
+    def test_a_binder_free_read_of_a_global_of_more_than_one_slot_is_refused(self):
+        lines, mp = self.load("arg_global")
+        lines = [l.replace("len(GB_gt__0()) == 1", "len(GB_gt__0()) == 4") for l in lines]
+        self.assertTrue(any(self.FIRST in l for l in lines))
+        self.refused(lines, mp, "names no bound variable", "len 4")
+
+    def test_a_binder_free_global_read_on_an_invariant_line_and_a_scalar_is_admitted(self):
+        for kind in ("requires", "ensures", "invariant"):
+            for recv in ("loc(GB_gcnt__1(), 0)", "loc(member(loc(GB_gt__0(), 0), 0), 0)"):
+                with self.subTest((kind, recv)):
+                    k = "(q0 - offset_of(p_a__0))"
+                    q = f"forall q0: Int :: {{ loc(block_of(p_a__0), q0) }} (((-2147483648) <= {k}) && ({k} <= 2147483647)) ==> (loc(block_of(p_a__0), q0).v_int < {recv}.v_int)"
+                    ok, why, _marked = lv.contract_line_verdict(kind, q, gbs=frozenset({"GB_gcnt__1", "GB_gt__0"}))
+                    self.assertTrue(ok, why)
+                    self.assertFalse(lv.contract_line_verdict(kind, q)[0])
+
+    # -- the `f__wf` framing row of a member array lists a global scalar's cell (R2) ----------------------------------------------------------------------------------------------------------
+
+    CELL = "loc(GB_gcnt__1(), 0) == loc(member(loc(GB_gt__0(), 0), 1), q0)"
+    WF = "not the test of the slot against an atom"
+
+    def wf_row(self, name, guarded):
+        lines, mp = self.load(name)
+        head = self.index(lines, "method f_guarded__1__wf(" if guarded else "method f_owned__2__wf(")
+        n = next(i for i in range(head, len(lines)) if lines[i].lstrip().startswith("assert") and self.CELL in lines[i])
+        return lines, mp, n
+
+    def test_a_global_cells_test_is_exact(self):
+        for guarded in (False, True):
+            for new in ("loc(member(loc(GB_gt__0(), 0), 1), q0) == loc(GB_gcnt__1(), 0)", "loc(GB_gcnt__1(), 1) == loc(member(loc(GB_gt__0(), 0), 1), q0)",
+                        "loc(GB_gt__0(), 0) == loc(member(loc(GB_gt__0(), 0), 1), q0)", "loc(GB_gcnt__1(), 0) != loc(member(loc(GB_gt__0(), 0), 1), q0)"):
+                with self.subTest((guarded, new)):
+                    lines, mp, n = self.wf_row("arg_global", guarded)
+                    lines[n] = lines[n].replace(self.CELL, new)
+                    self.refused(lines, mp, self.WF, new)
+
+    def test_a_global_cells_test_stands_under_the_clauses_guard_and_only_then(self):
+        lines, mp, n = self.wf_row("arg_global", True)
+        lines[n] = lines[n].replace(f"((!(((!p_f__2) ? 1 : 0) != 0)) && ({self.CELL}))", f"({self.CELL})")
+        self.refused(lines, mp, self.WF, "guard dropped")
+        lines, mp, n = self.wf_row("arg_global", False)
+        lines[n] = lines[n].replace(self.CELL, f"(!(((!p_f__2) ? 1 : 0) != 0)) && ({self.CELL})")
+        self.refused(lines, mp, self.WF, "guard added")
+
+    def test_a_global_cells_test_needs_the_cells_row_in_the_clause(self):
+        for edit in ("dropped", "other field", "another global"):
+            with self.subTest(edit):
+                lines, mp = self.load("arg_global")
+                head = self.index(lines, "method f_owned__2(")
+                end = self.index(lines, "method f_global0__0__wf(")
+                n = next(i for i in range(head, end) if lines[i].strip() == "requires acc(loc(GB_gcnt__1(), 0).v_int)")
+                lines[n] = "" if edit == "dropped" else lines[n].replace(".v_int", ".v_bool") if edit == "other field" else lines[n].replace("GB_gcnt__1()", "GB_gt__0()")
+                self.refused(lines, mp, self.WF, edit)
+
+    # -- a `check`'s bound local (R3) ---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    BOUND = "items 8"
+
+    def bind(self, name):
+        lines, mp = self.load(name)
+        n = next(i for i, l in enumerate(lines) if re.match(r"\s*t__[0-9]+ := .*\.v_", l))
+        t = lines[n].split()[0]
+        rows = [i for i in range(n + 1, len(lines)) if re.search(rf"(?<![\w$']){t}(?![\w$'])", lines[i])]
+        return lines, mp, n, t, rows
+
+    def test_the_bound_local_is_assigned_once_by_a_read_before_its_rows(self):
+        for name in ("arg_check", "arg_check_global"):
+            _lines, _mp, n, t, rows = self.bind(name)
+            rhs = self.load(name)[0][n].split(":=", 1)[1].strip()
+            edits = {
+                "a literal": lambda l: l.__setitem__(n, f"  {t} := 2"),
+                "the flag field": lambda l: l.__setitem__(n, l[n].replace(".v_int", ".d_int")),
+                "never": lambda l: l.__setitem__(n, ""),
+                "twice": lambda l: l.__setitem__(n, l[n] + f"\n  {t} := 0"),
+                "after the rows": lambda l: (l.__setitem__(rows[0], l[rows[0]] + "\n" + l[n]), l.__setitem__(n, "")),
+                "a store between": lambda l: l.__setitem__(rows[0], "  " + rhs.split(".v_")[0] + ".v_int := 0\n" + l[rows[0]]),
+                "no permission row": lambda l: l.__setitem__(n - 2, ""),
+                "no flag row": lambda l: l.__setitem__(n - 1, ""),
+                "the fact reads the heap": lambda l: l.__setitem__(rows[-1], re.sub(rf"(?<![\w$']){t}(?![\w$'])", rhs, l[rows[-1]])),
+                "a row reads the heap": lambda l: l.__setitem__(rows[0], l[rows[0]].replace(f"< {t}", f"< {rhs}", 1)),
+            }
+            for what, make in edits.items():
+                with self.subTest((name, what)):
+                    lines, mp, *_rest = self.bind(name)
+                    make(lines)
+                    found = self.problems(lines, mp)
+                    self.assertTrue(any("record 0082 item 8" in p or "record 0082 items 8" in p for p in found), [p[:300] for p in found])
+
+    # (the value's own structure says under which conditions a read stands: `c ? s->top : 0` under `c`, the right operand of `&&` under the left)
+    GUARDED = (("t__2 := ", "assert v_c__1 ==> (perm(", "assert v_c__1 ==> loc(", "v_c__1 ==>"),
+               ("t__4 := ", "assert (((v_s__0 != null) ? 1 : 0) != 0) ==> (perm(", "assert (((v_s__0 != null) ? 1 : 0) != 0) ==> loc(", "(((v_s__0 != null) ? 1 : 0) != 0) ==>"))
+
+    def test_a_reads_rows_stand_under_no_condition_that_the_value_does_not_imply(self):
+        for bind, perm, flag, guard in self.GUARDED:
+            for row in (perm, flag):
+                for other in ("v_zz__9 ==>", f"!{guard[:-len(' ==>')]} ==>"):
+                    with self.subTest((bind, row, other)):
+                        lines, mp = self.load("arg_guard")
+                        n = self.index(lines, row)
+                        lines[n] = lines[n].replace(guard, other, 1)
+                        self.refused(lines, mp, "without its own rows before it", other)
+                with self.subTest((bind, row, "unguarded")):
+                    lines, mp = self.load("arg_guard")
+                    n = self.index(lines, row)
+                    lines[n] = lines[n].replace(guard + " ", "", 1)
+                    self.assertEqual(self.problems(lines, mp), [])
+
+    def test_a_value_whose_arms_are_exchanged_no_longer_implies_the_rows_guard(self):
+        self.edit("arg_guard", "t__2 := ", "? loc(member(v_s__0, 0), 0).v_int : 0", "? 0 : loc(member(v_s__0, 0), 0).v_int", "without its own rows before it")
+        self.edit("arg_guard", "t__4 := ", "(((v_s__0 != null) ? 1 : 0) != 0) && ", "", "without its own rows before it")
+
+    # -- a loop's flag line and framing rows (R4), a chain reads one location (R5) ------------------------------------------------------------------------------------------------------------
+
+    def loop(self):
+        lines, mp = self.load("arg_loop")
+        clause = self.index(lines, "invariant forall q0")
+        read = sorted(lv._binder_free_reads(lines[clause], "v_"))[0]
+        return lines, mp, clause, read
+
+    def test_a_loop_clause_that_reads_a_count_has_its_own_flag_line(self):
+        lines, mp, clause, read = self.loop()
+        since = max(i for i in range(clause) if lines[i].lstrip().startswith("invariant") and "v_int" in lines[i] and "forall" not in lines[i] and ".d_" not in lines[i])
+        for i in range(since + 1, clause):
+            if "forall" not in lines[i] and read.replace(",", ", ") + ".d_" in lines[i]:
+                lines[i] = ""
+        self.refused(lines, mp, "has no flag line of its own", "flag")
+
+    def test_a_loop_clause_that_reads_a_count_has_its_framing_rows_in_both_runs(self):
+        for which, words in (("entry", "no `permission` row before the loop"), ("end", "no `permission` row at the end of its body")):
+            with self.subTest(which):
+                lines, mp, clause, read = self.loop()
+                head = self.index(lines, "while (")
+                run = range(head - 1, 0, -1) if which == "entry" else range(clause, len(lines))
+                gone = 0
+                for i in run:
+                    stmt = lv.QUANT_STMT_RE.match(lines[i])
+                    if stmt is not None and stmt.group("kw") == "assert" and re.sub(r"\s", "", read) in re.sub(r"\s", "", lv._last_consequent(stmt.group("rest"))):
+                        lines[i] = "  assert true"
+                        gone += 1
+                self.assertGreater(gone, 0)
+                self.refused(lines, mp, words, which)
+
+    def test_a_read_chain_reads_one_location(self):
+        lines, mp, clause, read = self.loop()
+        spaced = read.replace(",", ", ")
+        for what, old, new in (("an arm of another location", f"? {spaced}.v_int : ", f"? {spaced.replace(', 1)', ', 2)')}.v_int : "),
+                               ("a dummy that is no dummy", ".v_int : 0))", ".v_int : 1))")):
+            with self.subTest(what):
+                lines, mp = self.load("arg_loop")
+                self.assertIn(old, lines[clause])
+                lines[clause] = lines[clause].replace(old, new, 1)
+                self.refused(lines, mp, "read chain", what)
+
+    def test_a_read_chain_is_behind_a_test_of_its_own_location_and_two_of_one_read_agree(self):
+        lines, mp = self.load("arg_loop")
+        clause = self.index(lines, "invariant forall q0")
+        read = sorted(lv._binder_free_reads(lines[clause], "v_"))[0].replace(",", ", ")
+        self.assertIn(f"({read} == ", lines[clause])
+        lines[clause] = lines[clause].replace(f"({read} == ", f"({read.replace(', 1)', ', 2)')} == ", 1).replace(f"block_of({read})", f"block_of({read.replace(', 1)', ', 2)')})", 1)
+        self.refused(lines, mp, "behind a test of another location", "the test")
+        lines, mp = self.load("arg_loop")
+        both = next(i for i, l in enumerate(lines) if "forall q0" in l and l.count("kv_p_p__0_m1__0 > none)) ? ") > 1 and l.lstrip().startswith(("invariant", "assert")))
+        lines[both] = lines[both].replace("kv_p_p__0_m1__0 > none)) ? ", "kv_p_p__0_m1__0 > write)) ? ", 1)
+        self.refused(lines, mp, "two chains of one read", "one of two")
+
+    # -- question 1987: a count through a loaded pointer is refused by the tool; the lint refuses its text too -----------------------------------------------------------------------------------
+
+    def test_a_count_through_a_loaded_pointer_is_refused(self):
+        lines, mp, clause, read = self.loop()
+        spaced = read.replace(",", ", ")
+        lines[clause] = lines[clause].replace(f"? {spaced}.v_int : ", f"? {spaced}.v_ptr_int.v_int : ", 1)
+        self.refused(lines, mp, "reads a field at a location the lint cannot read", "loaded")
+class QuantifierArgumentRowTests(unittest.TestCase):
+    """Audit CL's plants (M4.5e3 session 5): each is one fault in the lowering's own text (testdata/fq/arg_*) that the first rules of Part A1 let through."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "fq"
+    FILES = ("arg_stale", "arg_two_checks", "arg_call", "arg_loop_first", "arg_loop_first_local", "arg_loop_arm", "arg_loop_global", "arg_loop_own_member")
+
+    def load(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n"), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def problems(self, lines, mp):
+        return lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map")
+
+    def refused(self, lines, mp, fragment):
+        found = self.problems(lines, mp)
+        self.assertTrue(any(fragment in p for p in found), (fragment, [p[:400] for p in found]))
+
+    def bindings(self, lines):
+        """(index, temporary) of each binding of a `check`'s argument: a read bound on the line before a quantifier's row or another binding."""
+        out = [(i, m.group(1)) for i, l in enumerate(lines) if (m := re.match(r"\s*(t__[0-9]+) := .*\.v_(?:int|bool)", l)) and "forall q0" in lines[i + 1]]
+        self.assertTrue(out)
+        return out
+
+    def rows_start(self, lines, at):
+        """The first of the argument's own rows before the binding at index `at`."""
+        start = at
+        while re.match(r"\s*assert\b", lines[start - 1]) and "forall q0" not in lines[start - 1]:
+            start -= 1
+        return start
+
+    def moved(self, lines, mp, first, last, before):
+        """The lines `first`..`last` (indices) standing before index `before`, the map's line numbers following."""
+        order = [i for i in range(len(lines)) if not first <= i <= last]
+        k = order.index(before)
+        order[k:k] = range(first, last + 1)
+        place = {old + 1: new + 1 for new, old in enumerate(order)}
+        rows = []
+        for row in mp.split("\n"):
+            f = row.split("\t")
+            if f[0].isdigit():
+                f[0] = str(place.get(int(f[0]), int(f[0])))
+            rows.append("\t".join(f))
+        return [lines[i] for i in order], "\n".join(rows)
+
+    def test_the_lowerings_text_is_clean(self):
+        for name in self.FILES:
+            with self.subTest(name):
+                self.assertEqual(self.problems(*self.load(name)), [])
+
+    # -- B1: between the binding and its rows no statement assigns what they read --------------------------------------------------------------------------------------------------------------
+
+    def test_a_binding_moved_above_an_assignment_of_a_local_it_reads_is_refused(self):
+        lines, mp = self.load("arg_stale")
+        binds = self.bindings(lines)
+        for which, assignment in ((1, r"\s*v_q__3 := v_r__1$"), (2, r"\s*v_n__2 := 3$")):
+            with self.subTest(assignment):
+                at = binds[which][0]
+                before = next(i for i in range(at, 0, -1) if re.match(assignment, lines[i]))
+                new, new_mp = self.moved(lines, mp, self.rows_start(lines, at), at, before)
+                self.refused(new, new_mp, "between the binding of")
+
+    def test_a_second_checks_rows_on_the_first_checks_local_are_refused(self):
+        lines, mp = self.load("arg_stale")
+        binds = self.bindings(lines)
+        (_a1, first), (a2, second) = binds[0], binds[1]
+        for i in range(a2 + 1, a2 + 8):
+            if "forall q0" in lines[i]:
+                lines[i] = re.sub(rf"(?<![\w$']){second}(?![\w$'])", first, lines[i])
+        self.refused(lines, mp, "between the binding of")
+
+    def test_a_binding_followed_by_a_store_is_refused(self):
+        lines, mp = self.load("arg_stale")
+        at, t = self.bindings(lines)[0]
+        lines[at] += "\n  v_a__2.v_int := 0"
+        self.refused(lines, mp, "between the binding of")
+
+    # -- B2: the rows are this check's: an earlier check's row beyond an assignment or a call does not serve -----------------------------------------------------------------------------------
+
+    def test_a_flag_row_that_only_an_earlier_check_has_is_refused(self):
+        for name, which in (("arg_two_checks", 1), ("arg_call", 1)):
+            with self.subTest(name):
+                lines, mp = self.load(name)
+                at = self.bindings(lines)[which][0]
+                self.assertRegex(lines[at - 1], r"\.d_(bool|int)$")
+                lines[at - 1] = ""
+                self.refused(lines, mp, "without its own rows before it")
+
+    def test_a_binding_moved_above_a_call_is_refused(self):
+        lines, mp = self.load("arg_call")
+        at = self.bindings(lines)[1][0]
+        call = next(i for i, l in enumerate(lines) if ":= f_g__0(" in l)
+        new, new_mp = self.moved(lines, mp, self.rows_start(lines, at), at, call)
+        self.refused(new, new_mp, "between the binding of")
+
+    def test_a_binding_that_no_row_names_still_has_its_rows(self):
+        lines, mp = self.load("arg_two_checks")
+        at, t = self.bindings(lines)[1]
+        for i in range(at + 1, len(lines)):
+            lines[i] = re.sub(rf"(?<![\w$']){t}(?![\w$'])", "true", lines[i])
+        self.assertEqual(self.problems(lines, mp), [])
+        lines[at - 1] = ""
+        self.refused(lines, mp, "without its own rows before it")
+
+    # -- B3: the loop's flag line is one the map calls `uninitialized`; a place row does not count --------------------------------------------------------------------------------------------
+
+    def flag_lines(self, lines, mp):
+        of = {}
+        for row in mp.split("\n"):
+            f = row.split("\t")
+            if f[0].isdigit():
+                of.setdefault(int(f[0]) - 1, set()).add(f[2])
+        return [i for i, l in enumerate(lines) if l.lstrip().startswith("invariant ") and "uninitialized" in of.get(i, ()) and "forall q0" not in l]
+
+    def test_the_flag_line_of_a_count_read_by_a_loops_first_clause_is_asked(self):
+        for name in ("arg_loop_first", "arg_loop_first_local", "arg_loop_own_member"):
+            with self.subTest(name):
+                lines, mp = self.load(name)
+                lines[self.flag_lines(lines, mp)[0]] = ""
+                self.refused(lines, mp, "has no flag line of its own")
+
+    # -- S1: every arm of a read chain is behind a test of the location it reads ---------------------------------------------------------------------------------------------------------------
+
+    ARM = "(((v_n__2 == p_n__2) && (kv_p_n__2__0 > none)) ? v_n__2.v_int"
+
+    def test_a_later_arms_test_of_another_location_is_refused(self):
+        for other in ("v_m__1 == p_n__2", "null == p_n__2"):
+            with self.subTest(other):
+                lines, mp = self.load("arg_loop_arm")
+                self.assertTrue(any(self.ARM in l for l in lines))
+                lines = [l.replace(self.ARM, self.ARM.replace("v_n__2 == p_n__2", other)) for l in lines]
+                self.refused(lines, mp, "behind a test of another location")
+
+    def test_the_place_of_an_arms_test_is_not_judged(self):
+        # (listed, record 0082 item 11: that the place side of a test is the right place is not seen; Silicon's permission check and the must-fail tests carry it)
+        lines, mp = self.load("arg_loop_arm")
+        lines = [l.replace(self.ARM, self.ARM.replace("v_n__2 == p_n__2", "v_n__2 == p_m__1")) for l in lines]
+        self.assertEqual(self.problems(lines, mp), [])
+
+    # -- S2: a framing row that lists the location as a place is not the location's row ---------------------------------------------------------------------------------------------------------
+
+    def test_the_framing_row_of_a_global_member_count_is_asked(self):
+        lines, mp = self.load("arg_loop_global")
+        here = "loc(member(loc(GB_gs__0(), 0), 0), 0) == loc(member(loc(GB_gs__0(), 0), 0), 0)"
+        rows = [i for i, l in enumerate(lines) if l.lstrip().startswith("assert ((((((0 <= v_i__1)") and "forall q0" not in l and here in l]
+        self.assertGreater(len(rows), 1)
+        for i in rows:
+            lines[i] = ""
+        self.refused(lines, mp, "no `permission` row")
+
+    # -- a count that is a member of a local structure, `x.top` -----------------------------------------------------------------------------------------------------------------------------
+
+    def test_a_member_of_a_local_structure_is_admitted_where_the_method_allocates_it(self):
+        lines, mp = self.load("arg_loop_own_member")
+        self.assertTrue(any("loc(member(v_x__1, 1), 0).v_int" in l for l in lines))
+        lines = [l.replace("v_x__1 := alloc_struct_0_stack()", "v_x__1 := v_q__2") for l in lines]
+        self.refused(lines, mp, "names no bound variable")
+
+
+
 if __name__ == "__main__":
     unittest.main()

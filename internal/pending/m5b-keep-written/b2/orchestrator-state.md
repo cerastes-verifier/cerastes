@@ -1,0 +1,164 @@
+# M5b keep-written, half B, session b2: orchestrator state
+
+Plan: .claude/plans/m5b-keep-written.md (§4 from the handoff's §3 paragraph "M5b keep what was written, half B, session b2"). W=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/m5b-keep-written, branch m5b-keep-written. S=W/build/m5b-keep-written/b2.
+Fork worktree F=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/keep-written-fork (cerastes-keep-written, 27b2162025). Clone C=/home/matt/Documents/cerastes/edg-compiler.
+Order: fork change (2030 + 2143) -> suites, audit, pin -> C7 (2026) -> 2029 -> Commit 3 (C4+2019, C5, prefixed/raw literals, static_assert over a system enumerator + its message, left-out part copies, element addresses) -> pages, notes, one full check, close.
+Fable: at most 2 calls (handoff §3: "two calls are free"). Cap: about 10 h from 13:44Z, or a compaction.
+
+## Log (UTC)
+- 2026-12-28T13:44Z START. Owner: "M5b keep-written, half B, session b2 (internal/handoff.md, section 3)". HEAD 9fd3af1a70 (main 5ce420dd50 = origin/main is its ancestor: "merge main" is a no-op).
+- Live beside us: cxx-library-3d (joint check of 2857ea54c9 = S15 s4 Part S + cxx-library s1; on clang4 (container cxxlib-check) and here), M4.5e3 (busy). s15 session 4 closed; s15-part-p waits for the owner on 1540.
+- AGENTS.md and .codex/ in W are the owner's (his word 2026-12-27): never staged.
+- 13:47Z W built (bootstrap.log, exit 0); frozen/base. Probes S/orch/cbound: C bounds, enumerators, labels with _Generic or __builtin_types_compatible_p are refused; 2026's sizeof(*(1 ? (void*)(0 && a) : p)) verifies as 4, both binaries 1 (confirmed again).
+- 13:5xZ cxx-library: its joint check is on 89aeba1843 (2857ea54c9 + documents), end about 15:20Z; if green it fast-forwards local main itself with its close and tells the hash; it takes our two handoff commits. EDG suites here only after its last local part (about 14:45Z, it sends a line), before that at most 6 jobs at nice 19. No function of ours is edited by its session 2. Its session 3 (reject_library_size) waits for all of half B. After our pin move: repeat shim_fingerprint.py --all and the header sweep (internal/notes/cxx-library.md).
+- C7 comparison: il-analyst-3; encoder: edg-backend-C (after counsel 1); tests: test-mutator-C.
+- PLAN: merge the new main at about 15:30Z, before our first commit; the baseline of the proofs is made on the merged tree.
+- 13:50Z spawned edg-backend-F (fork 2030 + 2143), edg-backend-P (2029, C5). Record 0084 C7 drafted (uncommitted). Counsel call 1 (C7's text) out.
+- 14:2xZ counsel 1 back (S/counsel-report-1.md): C7's text changed at 1 to 9 and question 2 (statement expression in C under sizeof kept: 1611's verified test). Its suspicion (evaluated null arm) NOT confirmed: evaluated, the front end gives void* as the compilers do (S/orch/npc2, 60 shapes refused, e/g/h/i too).
+- il-analyst-3 ALERT, confirmed by me (S/orch/ext, Silicon on frozen/base): decltype(__extension__ x), decltype(__extension__ s.m) verify as 1, both binaries 5; decltype(auto) y = __extension__ x: clang 5. UNSOUND, older, in main, C++. Logged under 2026 (the owner's "A" covers it); into C7.
+- lvalue nodes hold the qualifiers (S/orch/npc2/q.il): C7's qualifier test reads the node.
+- 13:58Z il-analyst-3 item 6: qualifier test on the node, not lvalues only; anonymous qualified struct member refused: C7 corrected, relayed to C.
+- 14:04Z il-analyst-3 ALERT 2, confirmed by me (S/orch/real a.cpp, b.cpp): decltype(__real__ x) verifies as 1, both binaries 5; no trace in the IL. UNSOUND, older, in main, C++. **QUESTION 2034 asked** (push + text), timer 15 min, default (a): four words refused beside __generic in src/driver/two_readings.cpp.
+- 14:04Z **2034 ANSWERED by the owner: "A"**. Logged; record 0084 C6 amended. Built by edg-backend-P in src/driver/two_readings.cpp + selftest.cpp AFTER the merge of main (cxx-library's version of that file).
+- 14:05Z committed the record: 7ce9ed562c (documents only).
+- 14:06Z edg-backend-F: (I) built, fork ac0827d3f8 (kw2-snap-1), frozen/f1, flag sizeof_info.is_written_type, macro EDG_SIZEOF_WRITTEN_TYPE. Diff read by me. Audit F1 (Opus) spawned.
+- 14:07Z il-analyst-3: words that vanish, by a search of expr.c's dispatch and copy sites: __extension__ (flag), __real/__real__, __imag/__imag__, __generic, pack index (templates unsupported): 2034's four words + __extension__ + __generic are the whole list. FOR RECORD 0084 (C6/C7 evidence sentence).
+- 14:09Z record 0084 C7 corrected (five spellings evaluated; a ?: b), relayed to C; uncommitted.
+- 14:20Z F: fork ea51e10d27 (kw2-snap-2, frozen/f2) replaces ac0827d3f8; auditor F1 redirected.
+- 14:21Z il-analyst-3 check.py on C's first build (S/dev/build/fout): C: 56 accepted operands differ, all enumeration kept through an operator (same size and sign): C7 (iii) refuses them under __typeof__ and in deduced types; relayed. Base run shows the known disagreements (the script bites).
+- 14:25Z edg-backend-C: S/frozen/dev2 (C7 with the corrections). **AUDIT T SPAWNED ON FABLE** (Fable call 1 of this session). C's rescan of the verified tests on dev2 still running.
+- 14:26Z /tmp over quota from about 14:24Z to about 14:26Z (I told everybody 'until 14:31Z', which was wrong: too long, so only needless reruns) (17 GB of IL dumps by our auditor F1): moved to S/auditor-F1/moved. OUTPUT WRITTEN IN THAT WINDOW IS SUSPECT: all agents and both peers told.
+- 14:27Z COST TO ANOTHER SESSION: one part of cxx-library's joint check was lost to the full /tmp and runs again on clang4; its end is now about 15:45Z (was 15:20Z). FOR THE STATUS ENTRY. Nothing of the check runs here any more: EDG suites may start (14 jobs); all agents' caps lifted.
+- 14:33Z il-analyst-3 on dev2: 0 ALERTS (C 11,506 accepted rows, C++ 13,622), after repeating the run that fell in the /tmp window. Over-refusals taken back in C7: &f, function pointers under == != ! && || and ?:, a fixed-type enumerator inside an operator. To be re-read with Audit T's fixes.
+- 14:36Z test-mutator-C done and retired (458k; S/test-mutator-C-report-1.md): drafts of all six sets. STOP confirmed by me (S/orch/underlying a, b): the underlying type of std::memory_order (libc++ unsigned, libstdc++ int) verifies wrongly on base and dev2; own enumerations agree. C7 corrected, logged under 2026/1617. **QUESTION 2035 asked** (five existing pins to flip with "back"; an expect: line ALWAYS waits, no timer).
+- il-analyst-3 stopped (510k); il-analyst-4 spawned (deduced types in check.py, literal lengths, recheck).
+- 14:37Z **2035 ANSWERED by the owner: "A"** (the five files, each at exactly the final build's outcome). C7: S/frozen/dev3 (three lifts) crossed with the underlying-type message: dev4 to come.
+- 14:38Z edg-backend-P: 2029 + C5 in S/frozen/pp5 (diffs 2029.diff, c5.diff); Audit Q (Opus) spawned. Its part 3 (2034) waits for the merge.
+- 14:44Z edg-backend-C: S/frozen/dev4 (C7 alone; underlying types, typerefs without a position, std::abs); rescan running.
+- 14:44Z F: fork tip 2242292c51 = 0046 (820f86f735) merged; six suites running here (container cerastes-edg-kw2-six-*) since about 14:36Z. F at 555k tokens: a successor does the pin step.
+- 14:49Z S/frozen/f3 (fork 2242292c51): 2143's program dn3 verified on base, out-of-bounds on f3 (Silicon, by me). Audit G (Opus, 0046) spawned. test-mutator-D: C7 set done, 19 files on dev4 (S/test-mutator-D-report-1.md); sent on to 2029, C5, pin. FOR THE RECORD: sizeof(u8"ab") as a value is refused by an older gate.
+- 14:50Z C: dev4's scan of the 1,230 verified tests that name the operators: none refused (one needs its runner's include path). C now on part 2 (C4). Page drafts: S/drafts/pages.py (c7, 2029, 2034).
+- 14:54Z il-analyst-4 ALERT: __alignof__ of a function type 1 here and gcc, 4 clang (S/orch/alignfn): closed in C7 (record, questions 2026).
+- 14:56Z P: parts 1, 2 proved (cmp1 1,776, cmp2 460, cmp3 1,573 runs; one text differs, same line and tag). Told to prepare 2034 on 89aeba1843.
+- 14:57Z **AUDIT F1 (Opus) back: no blocking** (S/auditor-report-f1.md). Item 1 (regression of stock cpfe: a lambda under sizeof in a local class) to be fixed: F2 spawned (F retired, 557k); final suites after it and Audit G.
+- 14:58Z **AUDIT G (Opus) back** (S/auditor-report-g.md): 0046 does what it says; TWO OLDER HOLES confirmed by me (S/orch/passedby): (A) a header that cannot be opened is passed by, (B) <foo> reads foo.stdh. **QUESTION 2036 asked** (push + text), timer 15 min, default (a). Its item 3 (only /dev/null, other devices an error): settled by me, fail closed, to F2.
+- F's report 1: the suites on 2242292c51 show a NEW INTERNAL ERROR in three imported C++20 tests (udlit-class-nttp, -ctad, nontype-class6), a regression of our il.c change: F2 fixes, then all suites on the final tip.
+- 14:59Z **2036 ANSWERED by the owner: "A"**: (A) in the fork (F2), (B) --incl_suffixes=:: in src/driver/verify_main.cpp (P, with 2034).
+- 15:03Z 2036 (B): already in 89aeba1843 (120f214fec, --incl_suffixes=::), checked by P with Silicon on p3base; nothing to build.
+- 15:08Z il-analyst-4 ALERT 2, confirmed (S/orch/rawmacro): a raw literal over a line's end in a macro definition has another length (C++). Third case of 2025; closed in pp_scan.cpp by P with 2029.
+- 15:10Z il-analyst-4 ALERT 3, confirmed (S/orch/badutf8): bytes that are no UTF-8 in a u8 literal behind a macro. Fourth case of 2025; to P, in pp_scan.cpp.
+- 15:10Z test-mutator-D report 2: sets 2029, C5 (pp5) and pin (f3) ready; f4 cases owed. Sent on to C4/back and the new units.
+- 15:10Z C: c7 (dev4), c4 (dev5), back (dev6) built; I read both diffs. Element address NOT lifted (stays refused, home M8). Audit B (Opus) on dev6 spawned.
+- 15:13Z **AUDIT Q (Opus) back: nothing blocking** (S/auditor-report-q.md; 2029 and C5 on pp5). Should-fix 3, 4 to P; 1, 2 to D; 5 on the page. The two additions to 2029.diff (raw literal in #define, bad UTF-8) and 2034 need a re-read.
+- 15:16Z **AUDIT T (FABLE) back** (S/auditor-report-t.md): four blocking on dev2, all confirmed by me (S/orch/auditT; B3 = the known __alignof__): B1 the pass for cerastes_old lets a program's const typedef through, B2 a deduced local in a statement expression under sizeof, B4 sizeof of an _Atomic structure. All older (base too). Record corrected; fixes to C (dev7 = C7 with __alignof__, dev8 = + c4 + back). Then re-read T2 (Opus). Over-refusal __typeof__(*p) over const: home M8, bug draft 0048 (front end drops qualifiers).
+- il-analyst-4 ALERT 4: raw literal with backslash, BLANKS, newline: g++ drops the blanks. To P (text scan, anywhere in C++).
+- 15:16Z il-analyst-4: lengths.md done (2,726 literals); check.py on dev6 0 alerts; bug drafts 0048, 0049, 0050 (0047 is F2's: a file that cannot be opened).
+- 15:20Z P: S/frozen/p3all on 89aeba1843 (2029 with three additions, C5, 2034). Re-read Q2 (Opus) spawned; P's comparison p3base/p3all runs.
+- 15:23Z F2: fork tip ecc4d74ba0 (32c4258f2a, cf20c0a50c, eff65bc7a3 mark carried into template instances, 2cf248d0f2 = bug 0047); six suites running on it. S/frozen/f4 = 89aeba1843 over it. Re-read F3 (Opus) spawned.
+- 15:25Z C: dev9 (C7 alone with Audit T's fixes), dev10 (c7+c4+back). Re-read T2 (Opus) spawned on dev9.
+- 15:28Z P: STOP (invariant 1): own_text_false_include_raw_string.cpp moves from unsupported_annotation @ L8 to ambiguous_source_text @ L7 (cmp4, 1,141 runs, nothing else). **QUESTION 2037 asked** (an expect: line ALWAYS waits). Baseline proof p3base started 15:25Z (8 jobs).
+- 15:29Z test-mutator-D retired (report 3): set 4 done on dev6, pin 10/10 on f4. E spawned.
+- 15:29Z **2037 ANSWERED by the owner: "Yes"** = (a): the line becomes cerastes-ambiguous_source_text @ L7, a new test keeps the older rule pinned.
+- 15:29Z documents committed: 78f3d7752c.
+- 15:35Z P done and retired (report 3; cmp4: 1,141 runs, three differ as known). Its page text: report 3.
+- 15:35Z C done (reports 1 to 3; dev9, dev10); kept for the audits' findings. All six diffs apply on 89aeba1843 (S/asm); combined build asm1 over fork ecc4d74ba0 running (S/tools/build-asm.sh).
+- 15:38Z E: C7 set 25 files on dev9, 2037's file and the new pin drafted; sent on to 2029, C5, 2034, set 4 on asm1, COMMITS.md.
+- 15:40Z S/frozen/asm1: all six diffs on 89aeba1843 over fork c885d4b1c2 (10:24 New York, a comment wrapped since ecc4d74ba0). All wrong programs of today refused or reported on it (hook), self-test 1694. FINAL FORK TIP c885d4b1c2; bug file 0046 must name 63b0279891.
+- 15:44Z **AUDIT B (Opus) back** (S/auditor-report-b.md): B1 BLOCKING in C4 (new code, not landed): the overload inside sizeof(g(..)) in a bound; confirmed (S/orch/auditB). Settled, fail closed: one declaration of the callee's name, no library type in the operand (record C4). O1, O2: OLDER HOLES IN MAIN, confirmed: **QUESTION 2038 asked** (push + text), timer 15 min, default (a). S2 (C library structures and objects under sizeof in C++): to be lifted (C7 (i), (ii)).
+- **RE-READ Q2 (Opus) back: nothing blocking** (S/auditor-report-q2.md). Wording: the page (bytes in every literal; 4'''), the reason for 4''' (g++ writes ONE space).
+- 15:44Z **2038 ANSWERED by the owner: "A"**: both now. C2 (edg-backend-C2, spawned) builds them with B1, S2.
+- 15:44Z **cxx-library: joint full check of 89aeba1843 GREEN**; main moves with its closing documents, hash to come. macOS CI: std::to_string(number_of_elements) ambiguous (encode.cpp, our c64f820526): fix taken into our first commit (macos.diff, C2).
+- 15:55Z **RE-READ T2 (Opus) back** (S/auditor-report-t2.md): five kinds still verify on dev9, all older; T2-4 = 2038 (A); T2-1, -2, -3, -5 confirmed by me on asm1 (S/orch/auditT2). Record C7 corrected: spec macros refused in types in code (annotation_checks.cpp), the pass only in annotations with an unnamed pointer, C calls with one declaration. To C2; then round 3 (T3, Opus).
+- 15:56Z main = 7208339fb9 (89aeba1843 checked green + documents); MERGED: d626bc9a8d, no conflict, no code difference but none of ours yet. vlibc 8034236. W bootstrap started.
+- 16:02Z il-analyst-4 done (report 1): 0 alerts on dev9 and asm1; bug drafts 0048 to 0050 filed by me.
+- 16:04Z **RE-READ F3 (Opus) back** (S/auditor-report-f3.md): BLOCKING regression in the fork (internal error on a member alias template with an array bound; suites show it as ABORT); nothing unsound in the diff. Item 2: older hole on the cerastes side: a later declaration's contract that folds to the same value is not judged (S/orch/auditT2/k4.c, checked on asm1): to C2, C7. edg-backend-F3 spawned (F2 retired).
+- C2 ALERT: z-suffixed literals: confirmed, into 2038 (A).
+- 16:06Z F2 handed over (report 1): tip 9f40a6b41c with a guard the re-read warns of; embed text, gh-470 recordings owed: to F3-agent. NOTE for the status: a safety check refused F2 one script-editing command (removals); it wrote a script without removals instead.
+- 16:07Z changes suites of branches 0046 (63b0279891) and 0047 (2cf248d0f2): 0 differences against upstream's, both configurations (F2).
+- 16:12Z C2: macOS, S2, T2 fixes, 2038 A and B, B1 built, probes refused; k4 next. asm2 goes over the fork agent's next committed tip.
+- 16:13Z k4.c's cause is the fork (reconcile_must_match_attributes compares folded constants by value and drops the later text). **2039 settled by me** (fail closed): the fork compares the written expressions; to the fork agent, before its suites. If a verified test falls: back to me.
+- 16:13Z record 0006 item 6 amended (2039), committed 3357a4b3f2.
+- 16:15Z fork tip b624218d9f (alias regression fixed, lambda by search of the tree); branch 0046 amended to 84b81e94a5 (bug file must follow).
+- 16:19Z F3-agent: types in a second contract are dropped too (ty2.c, ty3.c): told to build (b), positive comparison of types as written, 40 min box, before the suites.
+- 16:20Z S15 session 5 live (base main 9a8af61c23): Part P, Part M in encode.cpp (pointer-global readers, const members, leaf stores); proposes ONE joint full check near 02:00Z. main moved to 9a8af61c23.
+- 16:22Z S/frozen/asm2 = final/{macos,c7,literals,commit3}.diff over fork b624218d9f; 27 known wrong programs refused (hook), selftest 1703. PROOF asm2 against p3base started (10 jobs). Re-reads T3 (C7, round 3) and B2 (commit3, literals) spawned, both Opus. S15 hosts the joint check about 02:00Z with M4.5e3's branch: OWED to it: hash, changed expect: lines, EDG pin and push, notes for the merge's reader.
+- 16:23Z C2 done with asm2 (report 1; 2,341 hook runs). Told to move 2038 (A) behind macro expansion (two_readings.cpp; UINT64_C(...) must pass) for asm3; raw literal over a line's end as a macro argument in a length: pinned, M8, page.
+- 16:23Z C2 retired (539k). edg-backend-C3 spawned: the number rule, then T3's and B2's findings, asm3 on my word.
+- 16:28Z cxx-library session 2 live (base 9a8af61c23): last gates in encode.cpp about 61545 to 61600, annotation_checks.cpp 3188, macro_channel, config_macros, verify_main. Told: joint check by S15, pin in 1 to 2 h, of_cxx_library meets its default. OWED: the pin's hash to it and to S15.
+- 16:31Z C3: number rule behind expansion built (selftest 1722), not frozen. OWED to cxx-library and S15: the pin's hash and one line on what the fork does to C++ headers.
+- 16:45Z E hand-back 2: 99 new test files, 4 self-test diffs, S/COMMITS.md; two files wait for asm3; a pasted number verifies on asm2 (JOIN(922337203685, 4775808)), refused by C3's build.
+- 16:53Z **RE-READ B2 (Opus) back** (S/auditor-report-b2.md): B1 (new code, C4: names that only libstdc++ declares; deduced return types), B2 (pasted number: refused already by C3's build), B3, B4 (older: string literal, braced list pick overloads). All reproduced (S/orch/auditB2). Record: C4 tightened (no C++ library header, written return type), new clause C8. To C3.
+- 16:54Z E retired; test-mutator-F spawned (B2's units, 2039, all sets on asm3).
+- 16:55Z **PROOF asm2, regeneration: 37,658 Viper files and maps IDENTICAL to main's (p3base); STOP: 8 programs refused** (constant_front_end_made_zeros.cpp and twin: C8 counted names program-wide; pp_paste_system_constant_use_ok.c, pp_system_own_condition_ok.c and twins: the raw number scan, accepted by C3's build; cstdlib_abs_libstdcxx.cpp, stdlib_abs_libstdcxx.cpp: decltype of a library call in a skipped static_assert). Record C7, C8 made precise; to C3. Record and texts stages still running.
+- 16:56Z fork tip **8e3972783a** (2039: constants and types compared as written; hook over 14,356 tests and examples: no new mismatch). SIX SUITES started on it. Re-read F4 (Opus) spawned. asm3 goes over this tip.
+- 17:03Z **RE-READ T3 (Opus) back** (S/auditor-report-t3.md): C7's six changes HOLD, 40 earlier programs refused; T3-1, T3-2: the compilers' OWN HEADERS differ (older, in main, C and C++), confirmed (S/orch/auditT3). **QUESTION 2040 asked** (push + text; recommended (a) the C++ library row; no default by timer: (a) is not fail closed, nothing of ours waits). Should-fix 3 (a pasted ULL refused) = C3's moved rule.
+- 17:04Z **2040 ANSWERED by the owner: (a), 'Make sure you communicate this change to them'**. Evidence committed 00fb7fa532, internal/pending/m5b-keep-written/b2/compiler-headers/; cxx-library told (next line).
+- 17:05Z cxx-library told of 2040 (evidence 00fb7fa532); the page draft states the gap (c7 step).
+- 17:25Z **RE-READ F4 (Opus) back** (S/auditor-report-f4.md): b624, 62ca good; 8e39 (2039 by comparison) NOT: two crashes, three roads open. 2039 redesigned (b): the fork keeps the later contract on its declaration, cerastes judges it (C3, c7.diff). Box 45 min; then a read, the suites on the final tip, asm3.
+- 17:27Z 2039: field a_routine::unattached_contract_attributes, macro EDG_LATER_CONTRACTS_KEPT (approved); C3 told.
+- 17:29Z asm2 refusal texts: 31 of 7,110 differ, all explained; own_text_header_ends_in_brace.c moved wrongly (sizeof (T){..}: the mark must be TRUE): to the fork agent; the pp_* fixtures = the raw number rule (gone in asm3).
+- 17:39Z C3: asm3 minus 2039 built: all 9,580 C++-mode runs reach Silicon, the eight pass, texts back at main's. C8 (a) to (c) settled in the record.
+- 17:44Z fork tip **161b5db60e** (88171ec918 mark of a compound literal; 2039 kept in a_routine::unattached_contract_attributes). Suites on 8e39: exactly the base's 6 and 5. SIX SUITES on 161b started. Re-read F5 (Opus) spawned.
+- 17:52Z cxx-library's audit: T{} (empty list, scalar) hides T: verifies wrongly, evaluated and under decltype (S/orch/tbrace/a1.cpp; sl3b, wv, sz of theirs); other spellings refused. UNSOUND, older: into C7 (record, 2026's cases); to C3 before asm3. w4, w5 (index, rindex) refused: confirmed to them.
+- 18:01Z **RE-READ F5 (Opus) back** (S/auditor-report-f5.md): BLOCKING 1 use after free (a repeated contract on a block-scope declaration), 2 the needed walk of the new list changes generated C; both with tried fixes (trial-fix.diff); 3 typedefs: cerastes must judge the secondary entry's declared_type (C3). To both agents; six4 to be stopped.
+- 18:04Z fork tip **ad2b0948bf** (F5's two fixes; source final; a recordings-only commit follows); asm3 goes over it.
+- 18:08Z C3's ruling asked: P{} of a plain own typedef stays (constant_front_end_made_values.cpp L33): yes, if every type of that name in the program is plain and the constant's type. Record C7 (v).
+- 18:11Z FINAL FORK TIP **9613577df0** (src = ad2b0948bf; recordings and a test's name on top); six suites running on it.
+- 18:49Z **S/frozen/asm3 FROZEN** (macos, c7, literals, commit3 over fork 9613577df0; selftest 1723; 9,580 C++ runs). PROOF asm3 against p3base started (12 jobs).
+- 18:49Z C3 done (report 1; 599k, retired). Re-read Z (Opus) on asm2 -> asm3 spawned.
+- 18:51Z **SIX SUITES on 9613577df0: only the known 6 and 5 differences** (six5/cmp.txt, read by me). The clone's cerastes fast-forwarded to it. **OWNER ASKED TO PUSH** cerastes, 0046, 0047.
+- 18:52Z **The owner: "You may push"** (to the fork push asked for): pushed cerastes, 0046, 0047 to cerastes-verifier; nothing else.
+- 18:59Z **COMMIT 1 (pin) LANDED: 404ac20508** (SPLIT POINT). 88 runs, 33 self-tests, format, paths green.
+- 18:59Z counsel call 2 out (checkpoint before Commits 2 to 4). cxx-library takes noexcept(E) specifiers (its 2155).
+- 19:05Z counsel 2 back (S/counsel-report-2.md): items 2, 3, 6, 7 corrected in drafts; 4 (the message's advice) = one string, for asm4 with Z's findings; 5 = **QUESTION 2041 asked** (lib_eval confirmed; --stdlib=libstdc++ refuses it).
+- 19:06Z **2041 ANSWERED by the owner: "A"** (the C++ library row's switch).
+- 19:14Z **11 WALKER GOLDENS RED since Commit 1** (told by cxx-library, reproduced by me: 8 in tests/annotations/contracts; 3 doc examples by its report): the walker lists the kept later contracts as '<unknown owner>'. My miss: the pin's targeted run did not hold tests/annotations. Goldens are NOT to change (invariant 1).
+- 19:14Z edg-backend-W briefed (walker.diff; later kLaterContract's text -> asm4).
+- 19:16Z **PROOF asm3, regeneration: 37,672 Viper files and maps IDENTICAL to p3base**, 0 missing, no program refused (compare2.py; compare.py showed 58 maps that name vlibc in cxx-library's worktree: same commit 8034236, same headers). Rejections and texts running.
+- 19:16Z walker.diff in: 136 golden files, 326 runs, 0 failed (agent W); read by me; to auditor Z as an addition.
+- 19:18Z **RE-READ Z (Opus) back** (S/auditor-report-z.md): TWO BLOCKING, both older than the session (p3base verifies them too): Z-1 T{} behind parentheses, outer braces, comments, splices, digraphs, macros, and sizeof(T{}); Z-2 C8 misses inline namespaces, extern C in two namespaces, function sets as arguments. Ten confirmed by me (S/orch/auditZ). walker.diff: nothing found.
+- 19:26Z **COMMIT 1b (walker) LANDED: 1d45ccd40d** (SPLIT POINT). F and W done (reports 1): 111 test files, no mismatch on asm3; F: record 0006 item 6's example 2 * 50 is wrong (a mismatch error); 'write T()' does not work.
+- 19:28Z refusals asm3 vs p3base: outcomes differ in exactly the 5 approved files, 12 texts, all expected. Record C7 (v) (scan of every '{ }' pair behind the expansion) and C8's reach committed 24b69e3ae6. edg-backend-X spawned: asm4, box 75 min.
+- 19:29Z test-mutator-G spawned (Z's units); waits for asm4 for its runs.
+- 19:30Z const-members rerun filed (732e95af6e); tools/file-evidence.sh fills internal/pending/.../b2 at the close.
+- 19:49Z cxx-library: pin its audit-w3/e2.cpp (noreturn in a function type, is_same) and e1.cpp with C7: to test-mutator-G (S/orch/w3).
+- 19:57Z X: first asm4 refused 4 of 9,580 C++ runs (S{} of a struct: a bug of the scan's name facts); asm4 replaced 19:58Z, rescan running; G told to drop earlier results.
+- 20:09Z test-mutator-G back (S/test-mutator-G-handback.md): drafts done, runs wait for asm4. ALERT confirmed: GNU noreturn in a function's type, clang only, C++, older: **QUESTION 2042 asked** (recommended (a): the C++ library session). __datasizeof{} refused by asm4 (confirmed).
+- 20:10Z **2042 ANSWERED by the owner: "A, communicate this requirement to that agent"**; told cxx-library in his words; page draft states it.
+- 20:13Z **S/frozen/asm4 RELEASED** by X (report 1); diffs apply; all wrong programs of the day rechecked by me; PROOF asm4 started (12 jobs); Z2 and G's runs start.
+- 20:13Z X done (report 1; 314k). Settled: a plain verified alias that ends in a class passes (record); X resumed to prepare it, freeze asm5 only after Z2.
+- 20:14Z cxx-library: the owner confirmed 2042 there; built for its second commit.
+- 20:17Z X: asm5-try passes (alias/a.cpp, Z's 33, selftest 1859); not frozen; Z2 and G told.
+- 20:17Z X's second hand-back (332k): asm5-try; freeze owes the 9,580 scan and mkstages.sh. Page sentence widened.
+- 20:27Z **PROOF asm4, regeneration: both 37672, differ 0, only base 0, only new 0**. S15: Part M's join needs C7 tonight (typeof of a const member): promised C7 as a commit of its own by 22:30Z, 23:00Z at the latest; forms measured (S/orch/s15).
+- 20:30Z G back (report 2): 127 draft files pass on asm4 through the real harness, after 9 files' set_but_not_used warnings (E's, F's) were fixed; alias pair passes on asm5-try; owes the rerun on asm5 (M/asm4-runs.sh asm5). assemble.sh rehearsed all three commits. X: self-test cases, no freeze until Z2.
+- 20:32Z cxx-library's Commit 1 = ea5ea37979 (libstdc++ default). Join: of_cxx_library asks verify_config().cxx_libraries.front().dirs; 2041 closed by the default. It offers to join our two branches; OWED to it: hash of C7.
+- 20:32Z rehearsed merge of my three commits with ea5ea37979: conflicts in 6 files (il_query.h, verify_config.h, two_readings.h, selftest.cpp, test_run_tests.py: keep both; verifying.adoc one paragraph); told.
+- 20:32Z X: self-test cases in S/asm (1904, no hole); check of missing names moved into check_empty_braces; still unfrozen.
+- 20:34Z S15 agrees: cxx-library makes the join from my C7 commit; I read it before S15 gets it.
+- 20:40Z S15 measured C7 over Part M: holds (its worktree build/s15/s5/edg-backend-c/c7); rerun rows improved, note in s15.md.
+- 20:57Z **RE-READ Z2 (Opus) back** (S/auditor-report-z2.md): C8 holds (1,471 layouts); C7 (v) scan: B-1, B-2 (context guessed over < and >), confirmed (S/orch/auditZ2). Record rewritten: name before surroundings. X builds it as asm5. Library enumeration cast under decltype = 1617's kind, logged.
+- 20:57Z test-mutator-H spawned (Z2's rows; all sets on asm5); Z3's briefing ready. M4.5e3 session 5 live: no overlap; told 22:30Z to 01:30Z is best.
+- 21:08Z H part 1 done (report 1); waits for asm5.
+- 21:24Z **S/frozen/asm5 FROZEN** (21:21Z; selftest 1978); assembled on the branch; PROOF asm5 started; Z3 (Opus) and H's runs start; X runs the 9,580.
+- 21:29Z c7 assembled in W and built: 407 runs pass (51 new files + 136 goldens), 1 fails: empty_braces_that_hide_no_type.cpp L29 (-> Nil, alias of void). X: seq_class_construct.cpp refused (seq<int>{}). Both over-refusals: X mends, asm6. Z3 told.
+- 21:29Z H: Nil has a second computed alias in the test (L98): the test is wrong, not the scan; X told; c7 set on asm5 else as predicted (85 pass). Other sets running (test-mutator-H/rest.out).
+- 21:34Z **S/frozen/asm6 FROZEN** (21:32Z; seq<int>{}; selftest 1979). Proof asm5 stopped by me, PROOF asm6 started (12 jobs).
+- 21:39Z C7 commit reassembled from asm6's diffs, built (1869): tests: 411 passed, 0 failed, 0 skipped, native-ok runs: clang 107, GCC 107.
+- 21:39Z H done (report 3): c7 on asm6 89 pass; other sets 143 pass on asm5; self-tests ok at the build's path; COMMITS.md final.
+- 21:47Z **RE-READ Z3 (Opus) back** (S/auditor-report-z3.md): Z2's gone; ONE BLOCKING: opening_angle takes a less-than behind a function's name for the beginning of arguments (co_g, te_g on asm6), confirmed (S/orch/auditZ3). Every other acceptance shown, but `](T){}`. Record (1), (3) closed; X builds asm7.
+- 21:53Z H: rows for Z3 ready (report 4), wait for asm7. Z4's briefing ready.
+- 21:54Z PROOF asm6, regeneration: both 37672, differ 0, only base 0, only new 0, 0 missing (no verified program refused). asm7's code written 21:53Z, building.
+- 22:01Z **S/frozen/asm7 FROZEN** (21:55Z; selftest 1996); all wrong programs of the day rechecked; c7 reassembled in W, built. Z4 (Opus) and H start; X runs the 9,580.
+- 22:02Z PROOF asm6 complete: outcomes differ in the 5 approved files, texts in the same 12 as asm4 and asm3.
+- 22:04Z C7 commit (asm7) in W: 410 passed, 2 failed, 0 skipped, native-ok runs: clang 107, GCC 107.
+- 22:04Z **X: 9,580 C++ runs on asm7: none refused** (report). C7 commit in W: 410 pass, 2 fail: empty_braces_that_hide_no_type(+_wrong).cpp (the vector<vector<int>>::size_type row of H).
+- 22:08Z H: c7 set on asm7: 53 files pass (vector row out, M8); copied to W, both files rerun; static stages on the C7 commit run.
+- 22:09Z **RE-READ Z4 (Opus) back** (S/auditor-report-z4.md): ONE BLOCKING: a label (or parameter) named like a class template in front of a less-than; no table holds it. Confirmed (S/orch/auditZ4). Record (3): certain by the tokens alone, with the argument. edg-backend-Y (fresh; X at 454k) builds asm8, 15 min.
+- 22:09Z static stages on the C7 commit: all green but mutate.py --validate (8 bodies without a mutation target in 3 new tests: H) and vlibc_tree.py (8034236 not on GitHub: `local` remote added in W's submodule).
+- 22:14Z **S/frozen/asm8 FROZEN** (22:13Z, edg-backend-Y; selftest 2008); C7 commit reassembled; Z5 (Opus) and H start; scans run.
+- 22:19Z Y done (report 1): 9,580 C++ runs on asm8: none refused; 287 none.
+- 22:21Z H done (report 5): c7 on asm8 90 pass, vector row back, mutate --validate clean over the merged tree (bodies and raw literals moved into headers; other sets changed too: copy their headers). Final tests copied to W; last run on the commit.
+- 22:24Z **RE-READ Z5 (Opus): NOTHING BLOCKING** (S/auditor-report-z5.md); its open question run: 8 forms refused (S/orch/z5). 412 runs, static stages green. **COMMIT 2 (C7) LANDED: b4663038b0** (SPLIT POINT).
+- 22:27Z C7's hash sent to S15 and cxx-library. **COMMIT 3 (literals and words) LANDED: 710b8cd676** (SPLIT POINT): 368 runs, 10 self-tests, static stages green.
+- 22:28Z cxx-library joins b4663038b0; library_class_in (namespace std only; __gnu_cxx under libstdc++): left as it is, no wrong program; noted for its row. Commit 4 assembled, built (2008 = asm8), tests run.

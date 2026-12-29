@@ -71,10 +71,9 @@ dialect that was changed behind its back.
   anything else. GNU dialects and C before C23 are not accepted.
 
 | `--stdlib=<library>`
-| pass:[C++] only: the pass:[C++] library whose headers are read, `pass:[libc++]` (the default),
-  `pass:[libstdc++]`, or `libstdc{pp}-<N>` for one version. Give the one that your program is built with: GCC
-  uses pass:[libstdc++], and so does Clang on Linux unless you pass it `pass:[-stdlib=libc++]`. `cerastes --version` lists the
-  installed ones, and another one is refused. On macOS there is only pass:[libc++].
+| pass:[C++] only: the pass:[C++] library whose headers are read, `pass:[libstdc++]` (the default on Linux),
+  `libstdc{pp}-<N>` for one version of it, or `pass:[libc++]` (the default on macOS, and the only one there). `cerastes --version`
+  lists the installed ones, and another one is refused. See <<cxx-library>>.
 
 | `--keep-vpr`, `--keep-vpr=<path>`
 | Keep the generated Viper program and its position map. See
@@ -200,8 +199,8 @@ Some headers of the system include others only in an optimized build: with `-O2`
 includes `<locale.h>`. cerastes does not see that, so do not name a header of yours `locale.h`, or like one of the
 system's internal headers (`bits/...`).
 
-A header that is a link to `/dev/null`, to blank it out, is read as empty by a compiler; cerastes passes it by and reads
-the system's header of that name. Use an empty file instead.
+A header that is a link to `/dev/null`, to blank it out, is read as empty, as a compiler reads it. A header that is there and
+cannot be opened, or that is another device or a pipe, is an error.
 
 cerastes does not look at precompiled headers. GCC reads a file `limits.h.gch` in a
 directory that it searches in place of the header; keep none that does not match its header.
@@ -416,6 +415,45 @@ function. The same holds for the `vlibc_` names declared with a contract
 (`vlibc_malloc`, `vlibc_calloc`, `vlibc_free`): a contract on one or a
 definition of one with C linkage is rejected, and a pass:[C++] function of
 that name with pass:[C++] linkage is an ordinary function.
+
+[#cxx-library]
+== Which pass:[C++] library
+
+A size, a type or a macro that comes from the headers of the pass:[C++] library is that library's, and your program has the
+ones of the library it is built with. `std::streamoff`, for example, is `long` in pass:[libstdc++], GCC's library, and
+`long long` in pass:[libc++], Clang's own, so a call can pick another overload:
+
+[source,cpp]
+----
+include::example$verifying/library_types.cpp[tag=source]
+----
+
+cerastes reads the headers of one installed library:
+
+* on Linux pass:[libstdc++], which GCC uses and Clang too unless you pass it `pass:[-stdlib=libc++]`; of several versions the one that
+  Clang picks, which is the newest;
+* on macOS the pass:[libc++] of the Command Line Tools;
+* on Linux another one if you say so: `--stdlib=pass:[libc++]`, or `--stdlib=libstdc{pp}-15` for one version.
+  `cerastes --version` lists what is installed.
+
+When the file, or a header that it includes, read a header of the library, the last line of the output says which one:
+
+[source,console]
+----
+library_types.cpp: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here; built with libstdc++ 16)
+----
+
+*The result is about a program that is built with that library.* cerastes does not see your build, so compare the line with it.
+On a system with several versions of GCC, `pass:[g++]` can be an older one than the version that Clang picks and cerastes reads:
+`pass:[g++ --version]` says which one it is, and `--stdlib=libstdc{pp}-<N>` makes cerastes read it. The versions differ in what their headers bring
+along: `INT_MAX` is defined behind `<memory>` with pass:[libstdc++] 15 and not with 16.
+
+Two mix-ups are refused: a file that reads a header of another installed library than the chosen one, by its full path for instance
+(`cerastes-other_cxx_library_read`), and an `-I` that names a directory of an installed library. If the library that cerastes should read
+is gone, because its package was removed, cerastes stops with exit status 3: run `scripts/bootstrap.sh` again.
+
+*Not detected:* a build that sets a switch of the library which changes its classes (`-D_GLIBCXX_DEBUG`, `-D_GLIBCXX_USE_CXX11_ABI=0`)
+is another program than the verified one: `std::vector<int>` has 56 bytes instead of 24 with the first.
 
 == The output
 
@@ -1378,8 +1416,8 @@ A condition that calls a function (`std::numeric_limits<int>::max()`), uses a
 type trait (`std::is_integral_v<int>`, `+__is_integral(int)+`) or a concept
 (`std::integral<int>`), or names a variable of a system header, is
 not checked by cerastes in this version: the compiler checks it, and nothing at
-run time depends on it. One that names an enumerator of a system header
-(`IPPROTO_TCP == 6`) is rejected in this version. Type traits are planned before generic templates. The
+run time depends on it. The same holds for one that names
+an enumerator of a system header (`IPPROTO_TCP == 6`). Type traits are planned before generic templates. The
 types it names are still checked, as everywhere (<<not-supported>>):
 `std::is_same_v<char[4], char[4]>` is rejected for its array type.
 
@@ -1511,10 +1549,20 @@ What is rejected:
 * in pass:[C++], a raw string's prefix right after another literal or a number (`+'a'R"(x)"+`), one that no valid
   delimiter and parenthesis follow, and a raw string whose closing sequence (`)`, the delimiter and the quote) a backslash at
   a line's end divides. A raw string may hold a backslash at a line's end elsewhere;
+* in pass:[C++], a name right after the closing quote of a string or a character, unless it begins with one `+_+`: `+"%"PRId64+`. GCC ends the string there where the name is a macro, and expands it (`-Wliteral-suffix`); cerastes's front end reads
+  one string with a suffix. Put a space between them: `+"%" PRId64+`. The rule reads skipped groups too, so that a line of prose with two apostrophes in an `#if 0` group (`it's the caller's job`) is rejected: make it a comment; `+using std::literals::operator""sv;+` is rejected too;
+* in pass:[C++], a raw string literal that goes on over the end of its line on a directive's line, `#define` above all: the front end counts its characters otherwise. Write it on one line, or outside the macro;
+* in pass:[C++], a raw string literal in which blanks stand between a backslash and the end of the line: remove the blanks or the backslash;
+* a byte that is not valid UTF-8 in a string or character literal, as in a file saved as Latin-1: save the file as UTF-8, or write the byte as `+\xE9+`;
 * in pass:[C++], `#elifdef` and `#elifndef`: GCC does not know them in pass:[C++]20 and passes over them without a word. Write
   `+#elif defined(NAME)+`;
 * a GCC assertion (`+#if #cpu(x86_64)+`): a `#` in a condition or in a macro without parameters, and a `%` that no
-  operand follows.
+  operand follows;
+* `#include_next`: in a header that was found beside the file that includes it, Clang goes on from that place and GCC begins at the
+  first directory. Include the system's header by its name, from a header of yours that has another name;
+* in pass:[C++], a function of the system's headers that your own code declares again and that says something else about exceptions:
+  after `<stdlib.h>`, `extern "C" void abort(void);` takes the `noexcept` out of the function's type for GCC and not for Clang. Leave
+  the declaration out, since the header has it, or repeat the header's `noexcept`.
 
 The rule looks at the text, also in a group the preprocessor skips, and at the macros given with `-D`. It rests on the
 differences between the front end, GCC 16 and Clang 21 that are known for C23 and pass:[C++]20, found by reading their
@@ -1540,6 +1588,7 @@ the C23 and pass:[C++]20 modes. They are rejected with the same `cerastes-ambigu
   Such a number in a system header's macro is rejected at the condition of yours that uses the macro, unless the header gives the number
   straight to its own constant macro, which adds the suffix (`UINT64_MAX`, `UINTMAX_MAX`). One written on a system header's own
   `#if` or `#elif` line is rejected at your `#include` of that header, whether you use what the line decides or not;
+* in pass:[C++], such a number in ordinary code too, as it stands after the macros are expanded: from 2^63^ on, decimal without a `u`, or with the suffix `z`. GCC gives `9223372036854775808` a type of 128 bits, Clang one of 64. Write `9223372036854775808u`; `UINT64_C(9223372036854775808)` is accepted;
 * in a condition, tokens pasted together (`+##+`), whether by a macro of yours or by a system macro, and the names of GCC's
   assertions (`cpu`, `machine`, `system`). Accepted are a system header's constant macro with one plain number, `+UINT64_C(5)+`
   (one that does nothing but add an integer suffix to its argument), a system constant such as
@@ -1636,8 +1685,8 @@ cerastes reads your program and another way when your compiler builds it, so a p
 could verify one branch while your compiler builds the other. These are *configuration macros*, and a
 program whose own files read one is rejected with `cerastes-config_macro_read`:
 
-* the front end's own: `+__EDG__+`, `+__EDG_VERSION__+` and the others it defines for itself, and `linux` and
-  `unix`, which it defines even in the strict modes cerastes uses;
+* the front end's own: `+__EDG__+`, `+__EDG_VERSION__+` and the others it defines for itself, `linux` and
+  `unix`, which it defines even in the strict modes cerastes uses, and `+__cpp_modules+` and `+__cpp_lib_modules+`;
 * what your build's flags and your system's defaults set: `+__OPTIMIZE__+` and `+__OPTIMIZE_SIZE__+` (cerastes
   defines neither, and it defines `+__NO_INLINE__+`, as `-O0` does), `+_FORTIFY_SOURCE+` (GCC defines it as 3 at
   `-O1` and above on Ubuntu; cerastes defines it as 0 on macOS and not at all on Linux) and glibc's
@@ -1645,8 +1694,8 @@ program whose own files read one is rejected with `cerastes-config_macro_read`:
   sanitizers, exceptions, RTTI, OpenMP, threads and the floating-point model (`+__SSP_STRONG__+`, `+__PIC__+`,
   `+__SANITIZE_ADDRESS__+`, `+__cpp_exceptions+`, `+__GXX_RTTI+`, `+_OPENMP+`, `+__FAST_MATH__+`,
   `+__FLT_EVAL_METHOD__+`, `+__STDC_IEC_559__+` and their kin), and `+__STDC_HOSTED__+`, which `-ffreestanding` makes 0;
-* the pass:[C++] library's identity: cerastes reads pass:[libc++] (`+_LIBCPP_VERSION+`), and your build may read
-  pass:[libstdc++] (`+__GLIBCXX__+`);
+* the pass:[C++] library's identity and version (`+_LIBCPP_VERSION+`, `+__GLIBCXX__+`): cerastes reads one library
+  (<<cxx-library>>), and a build with another one, or with another version, reads another value;
 * the compiler's identity and version: `+__clang__+`, `+__GNUC__+` (4 under cerastes, 16 under GCC 16),
   `+__VERSION__+` and their kin;
 * the compiler's capability tests, which the front end answers for itself: `+__has_builtin+`,
@@ -1655,8 +1704,8 @@ program whose own files read one is rejected with `cerastes-config_macro_read`:
 * what your compiler's own headers define and cerastes's do not, or the other way: cerastes reads clang's
   `<float.h>` and `<tgmath.h>`, and GCC brings its own, so the C23 `FLT_SNAN`, `DBL_SNAN`, `FLT_IS_IEC_60559` and
   their kin, the decimal floating-point macros (`DEC32_MAX` and the rest) and the C23 type-generic macros (`acospi`
-  to `ufromfpx`) are configuration macros, and so are, in pass:[C++], the C library macros that one pass:[C++] library
-  hides and the other does not (`isascii`, `toascii`, `timeradd` and their kin).
+  to `ufromfpx`) are configuration macros, and so are, in pass:[C++], the C library macros that pass:[libc++]
+  hides and pass:[libstdc++] does not (`isascii`, `toascii`, `timeradd` and their kin).
 
 A program reads such a macro wherever its own files (the file you verify, every header that is not a
 system header, and vlibc's files) name it: in `+#if+`, `+#elif+`, `+#ifdef+`, `+#ifndef+` and `+defined+`, in
@@ -1678,6 +1727,10 @@ line, at the line of your code that reads the macro (a macro given with `-D` is 
 include::example$verifying/config_macro_rejected.c[tag=source]
 ----
 
+In pass:[C++], five functions of `<wchar.h>` are treated the same way, `wcschr`, `wcsrchr`, `wcspbrk`, `wcsstr` and `wmemchr`: over a
+`const wchar_t *` they return `const wchar_t *` for GCC and `wchar_t *` for Clang, although both read the same header, so a program that names
+one is rejected.
+
 To choose code by configuration, test a macro of your own and give the same `-D` to cerastes and to your
 compiler (`cerastes verify -DMY_FAST_PATH ...`):
 
@@ -1691,24 +1744,17 @@ are not on it. The standard's macros (`+__STDC_VERSION__+`, `+__cplusplus+`) and
 `+__x86_64__+`, `+__SIZEOF_INT__+`), which every build for the platform defines alike, are read as usual, and so
 are `NDEBUG` (give it to both
 builds alike, or verify without it: <<assert,assert>>) and the feature-test macros your program
-defines in its own text (`_GNU_SOURCE`, `_POSIX_C_SOURCE`). Not detected, so check them yourself: the
-pass:[C++] feature-test macros (`+__cpp_constexpr+`, `+__cpp_lib_concepts+` and the rest), whose values
+defines in its own text (`_GNU_SOURCE`, `_POSIX_C_SOURCE`). Not detected, so check them yourself (*a known gap: a wrong program can be reported as verified*): the
+pass:[C++] feature-test macros (`+__cpp_constexpr+`, `+__cpp_lib_concepts+` and the rest, but for the four on the list), whose values
 can differ between cerastes and your compiler and between compilers; the instruction-set macros that
 `-march` sets (`+__SSE4_2__+`, `+__AVX2__+` and the rest); a macro that a newer compiler or a new flag adds;
+a macro of a header that each compiler brings itself (`<stddef.h>`, `<limits.h>`, `<xmmintrin.h>` and others: `+#ifdef _SIZE_T_DEFINED+` is true for
+GCC only), and the way such a macro is written, if your code pastes it with `+##+` (`INT_MAX` is `0x7fffffff` for GCC and `2147483647` for Clang);
 a macro that a system header defines from one of these in its own `+#if+` lines (`CHAR_MIN` and `CHAR_MAX`
-under `-funsigned-char`, `math_errhandling` under `-fno-math-errno`); the pass:[C++] library's own
-configuration macros (`+_LIBCPP_STD_VER+` and the other `+_LIBCPP_*+` names, which a pass:[libstdc++] build does not
-define; only the library's version is on the list); in pass:[C++], a name of the C library that a pass:[C++] header brings in one
-of the two libraries only (behind `<string>`, `+#ifdef LC_ALL+` is true for pass:[libstdc++] and false for cerastes: include the C header that
-defines what you test); the names of `<cerastes.h>` and of vlibc's headers (`+CERASTES_H+`, `+CERASTES_ENSURES+`,
-`+VLIBC_STDLIB_H+`), which cerastes defines behind a bare `<stdlib.h>` or `<string.h>` too, and your compiler only where you
-include the header yourself (test `+__CERASTES__+` instead); in pass:[C++], a function of your own with one of vlibc's
-`+vlibc_+` names, if you do not include vlibc's header by its name (rename it); a guard of a system header that your own code
-defines (`#define _STRING_H` before `<string.h>`): the header is then empty for your compiler, and cerastes still
-has vlibc's part of it; another reserved name that your own code defines or undefines before a system header
-(`+__need_NULL+`, `+__GNUC_PREREQ+`); `+#include_next+` in a header of your own, where Clang goes on from the directory of the file and
-cerastes and GCC begin at the first one; in pass:[C++], a function of the C library that your own code declares again without
-`noexcept` (`extern "C" void abort(void);`), if the program then asks for the function's type; and a build given a `-D` that cerastes refuses
+under `-funsigned-char`, `math_errhandling` under `-fno-math-errno`); in pass:[C++], what a build with another pass:[C++] library, or
+another version of it, defines (`+_LIBCPP_STD_VER+`; `LC_ALL` behind `<string>`, which pass:[libstdc++] brings along and
+pass:[libc++] does not): the success line names the library that cerastes read (<<cxx-library>>); a reserved name that your own code defines or undefines before a system header
+(`+__need_NULL+`, `+__GNUC_PREREQ+`); and a build given a `-D` that cerastes refuses
 (`-D_GNU_SOURCE`, `-D_FORTIFY_SOURCE=2`): define such a macro in your own code instead, where both builds read
 it. A build with a flag that changes the language itself (`-funsigned-char`, `-fshort-wchar`, `-fwrapv`,
 `-ffast-math`) is another program than the one cerastes verifies, whatever it reads.
@@ -1717,18 +1763,18 @@ it. A build with a flag that changes the language itself (`-funsigned-char`, `-f
 .The configuration macros
 [%collapsible]
 ====
-The front end's own (20):
-`+_ALIGNAS+`, `+_ALIGNAS_TYPE+`, `+__ARRAY_OPERATORS+`, `+_BOOL+`, `+__CHAR16_T_AND_CHAR32_T+`, `+__EDG__+`,
+The front end's own (22):
+`+_ALIGNAS+`, `+_ALIGNAS_TYPE+`, `+__ARRAY_OPERATORS+`, `+_BOOL+`, `+__CHAR16_T_AND_CHAR32_T+`, `+__cpp_lib_modules+`, `+__cpp_modules+`, `+__EDG__+`,
 `+__EDG_CONSTEXPR_ENABLED__+`, `+__EDG_IA64_ABI+`, `+__EDG_PTRDIFF_TYPE__+`,
 `+__EDG_RUNTIME_USES_NAMESPACES+`, `+__EDG_SIZE_TYPE__+`, `+__EDG_TYPE_TRAITS_ENABLED+`, `+__EDG_VERSION__+`,
 `+linux+`, `+__PLACEMENT_DELETE+`, `+__RTTI+`, `+__SIGNED_CHARS__+`, `+_THROW_BAD_ALLOC+`, `+unix+`,
 `+__VARIADIC_TEMPLATES+`.
 
-Set by the build's flags and the compiler's defaults (46):
+Set by the build's flags and the compiler's defaults (48):
 `+__ASSOCIATIVE_MATH__+`, `+__CET__+`, `+__CHAR_UNSIGNED__+`, `+__cpp_exceptions+`, `+__cpp_rtti+`,
 `+__DEC_EVAL_METHOD__+`, `+__EXCEPTIONS+`, `+__FAST_MATH__+`, `+__FINITE_MATH_ONLY__+`,
 `+__FLT_EVAL_METHOD__+`, `+__FLT_EVAL_METHOD_TS_18661_3__+`, `+_FORTIFY_SOURCE+`, `+__GCC_IEC_559+`,
-`+__GCC_IEC_559_COMPLEX+`, `+__GXX_RTTI+`, `+__NO_INLINE__+`, `+__NO_MATH_ERRNO__+`, `+__NO_MATH_INLINES+`,
+`+__GCC_IEC_559_COMPLEX+`, `+_GLIBCXX_ASSERTIONS+`, `+_GLIBCXX_EXTERN_TEMPLATE+`, `+__GXX_RTTI+`, `+__NO_INLINE__+`, `+__NO_MATH_ERRNO__+`, `+__NO_MATH_INLINES+`,
 `+__NO_SIGNED_ZEROS__+`, `+__NO_TRAPPING_MATH__+`, `+_OPENMP+`, `+__OPTIMIZE__+`, `+__OPTIMIZE_SIZE__+`,
 `+__PIC__+`, `+__pic__+`, `+__PIE__+`, `+__pie__+`, `+__RECIPROCAL_MATH__+`, `+_REENTRANT+`,
 `+__SANITIZE_ADDRESS__+`, `+__SANITIZE_THREAD__+`, `+__SSP__+`, `+__SSP_ALL__+`, `+__SSP_STRONG__+`,
@@ -1739,10 +1785,11 @@ Set by the build's flags and the compiler's defaults (46):
 The pass:[C++] library's identity (4):
 `+__GLIBCXX__+`, `+_GLIBCXX_RELEASE+`, `+_LIBCPP_ABI_VERSION+`, `+_LIBCPP_VERSION+`.
 
-The compiler's identity and version, and types that differ between compilers (35):
+The compiler's identity and version, and types and library features that differ between compilers (37):
 `+__apple_build_version__+`, `+__APPLE_CC__+`, `+__BITINT_MAXWIDTH__+`, `+__CHAR8_TYPE__+`, `+__clang__+`,
 `+__clang_literal_encoding__+`, `+__clang_major__+`, `+__clang_minor__+`, `+__clang_patchlevel__+`,
-`+__clang_version__+`, `+__clang_wide_literal_encoding__+`, `+__FLOAT128__+`, `+__GNUC__+`,
+`+__clang_version__+`, `+__clang_wide_literal_encoding__+`, `+__cpp_lib_is_layout_compatible+`,
+`+__cpp_lib_is_pointer_interconvertible+`, `+__FLOAT128__+`, `+__GNUC__+`,
 `+__GNUC_EXECUTION_CHARSET_NAME+`, `+__GNUC_GNU_INLINE__+`, `+__GNUC_MINOR__+`, `+__GNUC_PATCHLEVEL__+`,
 `+__GNUC_STDC_INLINE__+`, `+__GNUC_WIDE_EXECUTION_CHARSET_NAME+`, `+__GNUG__+`, `+__GXX_ABI_VERSION+`,
 `+__INT_FAST16_MAX__+`, `+__INT_FAST16_TYPE__+`, `+__INT_FAST16_WIDTH__+`, `+__INT_FAST32_MAX__+`,
@@ -1772,6 +1819,36 @@ Defined differently by the compiler's own headers (107):
 `+timercmp+`, `+timerisset+`, `+timersub+`, `+TIMESPEC_TO_TIMEVAL+`, `+TIMEVAL_TO_TIMESPEC+`, `+toascii+`,
 `+toascii_l+`, `+ufromfp+`, `+ufromfpx+`.
 ====
+
+[#header-names]
+== Names that only cerastes sees
+
+Behind a bare `<stdlib.h>`, `<string.h>` or `<cstdlib>` cerastes also reads `<cerastes.h>` and vlibc's declarations, because the
+functions' contracts need them (<<vlibc>>). Your compiler reads neither unless you include it yourself. A program that uses one of
+those names without including its header could mean one thing to cerastes and another to your compiler:
+
+[source,c]
+----
+include::example$verifying/header_name_rejected.c[tag=source]
+----
+
+`CERASTES_H` is defined for cerastes there and not for your compiler. So cerastes rejects every use of such a name in your own files,
+with `cerastes-verifier_header_name`, unless your file, or a header of yours, includes the name's header before it. The names are
+
+* the macros and functions of `<cerastes.h>`: `+CERASTES_H+`, `+CERASTES_ENSURES+`, `+cerastes_owns+` and the rest. Include `<cerastes.h>`, or
+  `<vlibc/stdlib.h>` or `<vlibc/string.h>`, which include it;
+* vlibc's own functions (`+vlibc_abs+`, `+vlibc_malloc+` and the rest) and guards (`+VLIBC_STDLIB_H+`). Include the vlibc header that declares it, by
+  its name: `<vlibc/stdlib.h>`. If you have a function of your own with such a name, rename it;
+* the name `cerastes` itself, pass:[C++]'s namespace, anywhere but inside `[[...]]`. Include `<cerastes.h>`.
+
+A use is any mention: in code, in `+#ifdef+`, in a macro you define, as the name that a `#define`, `#undef` or `#pragma push_macro` changes, in a group that the
+preprocessor skips. An `#include` counts if the preprocessor reads that line; one whose file name comes from a macro does
+not count. A name in the value of a `-D` is rejected if your files do not include its header at all. Include the header at the top of the file, `<cerastes.h>` for its names and `<vlibc/stdlib.h>` or `<vlibc/string.h>` for vlibc's, and none of
+this concerns you. To choose code by whether cerastes reads it, test `+__CERASTES__+`.
+
+cerastes also reads your program a second time the way your compiler does, without vlibc's versions of the system headers, and rejects it with the same error
+if anything of yours is different then. That finds, for example, an `#include <vlibc/stdlib.h>` inside a namespace or a function: your compiler
+declares the functions there, and cerastes had read them at the top of the file. Include these headers at the top of the file.
 
 [#keep-vpr]
 == Keeping the Viper program
@@ -2154,33 +2231,48 @@ include::example$verifying/enum_arithmetic_rejected.c[tag=source]
   ghost sequences and ghost code that xref:annotations.adoc#sequences[Ghost sequences] and
   xref:annotations.adoc#ghost-code[Ghost code] list as rejected (`cerastes-sequence`, `cerastes-ghost`).
 * *Values computed while the program is compiled.* cerastes's front end computes constants itself, and your build may give
-  another value: `std::string().capacity()` is 22 in pass:[libc++], which cerastes reads, and 15 in pass:[libstdc++], which GCC and Clang link on Linux. So cerastes accepts a constant only where it sees what you wrote for it:
+  another value: `std::string().capacity()` is 15 in pass:[libstdc++] and 22 in pass:[libc++], and the front end is not the compiler that computes it in your build. So cerastes accepts a constant only where it sees what you wrote for it:
   a number, a character, an enumerator, a named constant, or an expression that it can judge as code. These are rejected:
 ** the value of a library function as a constant (pass:[C++]): in a `case` label, an array's size, an array's elements, an initializer, a `noexcept(...)`;
 ** a null pointer or an address that is computed, `+(int *)(sizeof(std::string) - 24)+` or `+static int *p = (sizeof(std::string) == 24) ? &a : &b;+`: write `nullptr`, `NULL` or `0`, and `&a`;
 ** a type with a computed or written constant as a template argument, `+std::array<char, 5>+` (pass:[C++]);
 ** an enumerator of a system header (`IPPROTO_TCP`, `std::regex_constants::error_collate`) as an index, an array's size or a `case` label: its number can differ between two libraries;
 ** the size of a member that is named through its class, `sizeof(S::m)` (pass:[C++]): write `+sizeof(((S *)0)->m)+`;
-** the length of a text that is not only your own, as an array's size: `+char b[sizeof(__FILE__)]+` depends on how the file's path is spelled, and a string made with `#` of `NULL`, or of anything in which a macro is expanded, on the library and on the compiler.
+** the length of a text that is not only your own, as an array's size: `+char b[sizeof(__FILE__)]+` depends on how the file's path is spelled, and a string made with `#` of `NULL`, or of anything in which a macro is expanded, on the library and on the compiler. Two forms are rejected there although every compiler agrees: a raw string literal that goes on over the end of its line, and a macro's string that is split by a backslash at a line's end.
 
 +
 Where the front end computed a number and kept nothing of what was written, the message is "a constant that the front end computed without keeping what was written".
 +
-*Known gap: a wrong program can be reported as verified.* The type of what stands under `sizeof`, `+_Alignof+` or `+__typeof__+` is taken as the front end sees it, and compilers can see another one: `sizeof` of a `+_Generic+` over a bit-field, or of
-`+*(c ? (void *)(0 && a) : p)+`, where only the front end takes `0 && a` for a null pointer.
+*Known gap: a wrong program can be reported as verified.* GCC and Clang each bring copies of their own of some headers (`<stddef.h>`, `<limits.h>`, `<stdatomic.h>`, `<cpuid.h>`, `<xmmintrin.h>` and others), and cerastes reads those of Clang. A name that only one of the two copies defines (`+#ifdef _SIZE_T_DEFINED+` behind `<stdlib.h>`), or a constant that differs (`bit_PKU` is 4 in the one and 8 in the other, `+_MM_ROUND_MASK+` is `unsigned` in the one and `int` in the other), can mean something else in a program that GCC builds. The same holds for the way an ordinary macro is written, if your code pastes it with `+##+`: `INT_MAX` is `0x7fffffff` for GCC and `2147483647` for Clang.
 +
-*Known gap: a wrong program can be reported as verified* (pass:[C++]). A string or a character that touches a macro's name, `+"%"PRId64+` without a space, is one word for cerastes and two for GCC, which expands the macro and warns (`-Wliteral-suffix`): write the space.
-* *`+_Generic+` in C.* It picks an expression by a type, and compilers do not always agree on that type (the operand may be a bit-field), so it is rejected where its value is used, whatever it picks (under `sizeof` it is not: see the known gap above).
-* *The size of a class of the pass:[C++] library* (`sizeof(std::string)`, `alignof` too). cerastes reads pass:[libc++], and your build may link pass:[libstdc++], as GCC and Clang do on Linux: `std::string` has 24 bytes in the one and 32 in the other.
-  The same holds for a class of yours that has one as a member or a base. A type that is no class, such as `std::size_t`, is accepted, and so is a structure of the C library, such as `std::tm`.
-  *At least three such types are a known gap: a wrong program can be reported as verified.* `std::filesystem::perm_options`, `std::messages_base::catalog` and `std::regex_traits<char>::char_class_type` have another size in the two libraries, so `sizeof` of one, or a value that fits the type in only one of them, is not what your program has.
-  `std::streamoff` and `std::ios_base::openmode` are other types in the two, so a call can pick another overload. With `pass:[--stdlib=libstdc++]` cerastes reads the types of a program that is built with pass:[libstdc++].
+In pass:[C++] a header of the library can bring in functions of the C library that another library's does not (`toupper` behind `<stdexcept>` with pass:[libstdc++]), so a call of a function of yours with such a name depends on the library: cerastes judges it by the one that it reads (<<cxx-library>>).
+* *`+_Generic+` in C.* It picks an expression by a type, and compilers do not always agree on that type (the operand may be a bit-field), so it is rejected, whatever it picks, under `sizeof` too.
+* *The type of what stands under `sizeof`, `+__typeof__+` or `decltype`.* Nobody runs that expression: what counts is the type that a compiler gives it, and compilers do not always agree. `+sizeof(*(1 ? (void *)(0 && a) : p))+` is 4 for
+  cerastes's front end and 1 for GCC and Clang, which do not take `0 && a` for a null pointer. cerastes accepts what all three read alike: names, members, elements, `*p`, `&x`, functions, literals, arithmetic, comparisons, `?:` over arms of one type, a cast, a compound literal,
+  and under `+__typeof__+` and `decltype` a call of a function that you declared. Rejected there:
+** `+_Generic+`, `+__builtin_choose_expr+` and the other builtins, a comma, a bit-field;
+** `?:` with a null pointer that is not written as `0`, `NULL`, `nullptr` or `(void *)0`;
+** `+_Alignof+` of an expression (GCC and Clang give the object's own alignment, and not always the same): write the type; and of a function type (4 for Clang, 1 for GCC);
+** in C, `sizeof` of an `_Atomic` type (Clang pads an atomic structure, GCC does not), and a function of `<tgmath.h>`, whose type depends on its argument;
+** in C, `+__typeof__+` of a place that is `const`, unless it is a plain name: `+__typeof__(*p) x+` over a `const int *p` makes a `const` object in your program and an ordinary one in cerastes's front end. Write the type;
+** in C, `+__typeof__+` of an operator over an enumeration (`+__typeof__(-e)+`) and of an element of a `u8` string;
+** in pass:[C++], `+decltype(__extension__ x)+`, which is a reference for GCC and Clang, and the underlying type of an enumeration of the library, `std::underlying_type_t<std::memory_order>`: it is `unsigned` in pass:[libc++] and `int` in pass:[libstdc++].
+* *A type's name in front of empty braces* (pass:[C++]): `T{}`, unless `T` is a fundamental type (`int{}`), an enumeration, a class, or a plain typedef in your files that leads to one of these or to a pointer (`typedef struct Node Node_t; Node_t{}`). cerastes's front end keeps no trace of the name, and `std::conditional_t<..., int, long>{}` could be either type; so `std::size_t{}` is rejected too, in ordinary code as well as under `decltype`. Write `T(0)` for a number and `T x{};` for an object. The name alone decides, so a class of yours that is named like a typedef of a library header you include (`iterator`, `value_type`) is rejected there too: write `iterator i = {};`.
+* *The size of a class of the pass:[C++] library* (`sizeof(std::string)`, `alignof` too), and that of a class of yours that has one as a member or a base. `std::string` has 32 bytes in
+  pass:[libstdc++] and 24 in pass:[libc++]; since cerastes reads the library that its success line names (<<cxx-library>>), a later version accepts it. A type that is no class, such as
+  `std::size_t` or `std::streamoff`, is accepted, and it is the type of that library: in a build with another library it can have another size, or be another type, so that a call picks another overload.
 * *Code that only one compiler runs* (pass:[C++]). GCC takes an array whose size is not a constant, and then computes the size when the program runs, also where nothing reads it
   (in `+sizeof(((int (*)[next()])p)[0][0])+` GCC calls `next` and Clang does not). So the size of an array may only be built of numbers, characters, enumerators, named constants, `sizeof` and arithmetic
-  over these, wherever the array type stands; and a lambda and a GNU statement expression (`+({ ...; })+`) are rejected even where they are only measured.
+  over these, wherever the array type stands (under `sizeof` a call of a function of yours may stand, `+int b[sizeof(f(1)) / sizeof(int)];+`, if the program declares only one function of that name, with its return type written out, and includes no header of the pass:[C++] library, of which `<stdlib.h>` and `<cstddef>` are two there); and a lambda and a GNU statement expression (`+({ ...; })+`) are rejected even where they are only measured.
+* *A computed `noexcept(...)` in a declaration* (pass:[C++]): `int f() noexcept(sizeof(int) == 4);`. The value is part of the function's type, and compilers do not always compute
+  the same one (GCC and Clang know that `abs` cannot throw even where your own declaration does not say so). Write `noexcept`, `noexcept(true)` or `noexcept(false)`; a macro that stands for one of these is accepted.
+* *A function with `+__attribute__((noreturn))+`, mentioned other than in a call* (pass:[C++]): `&die`, `decltype(exit)`. For Clang the attribute is part of the function's type, for GCC it
+  is not. Calling it is accepted, and `[[noreturn]]` on a function of your own has no such difference. A variable of yours that is
+  called like such a function of a header you include (`err` and `<err.h>`) can be rejected under `sizeof`, `decltype` or between `<` and `>`: rename it.
 * *Questions about the compiler's own work:* whatever asks whether it runs at compile time, `std::is_constant_evaluated`, `if consteval` and, in C too, `+__builtin_constant_p+` and `+__builtin_object_size+`:
-  a program could do one thing while it is compiled and another when it runs. The word `+__generic+`, a selection by type that only cerastes's front end knows. And the compilers' own type builtins, such as `+__remove_pointer(int *)+`: write `std::remove_pointer_t<int *>` from
+  a program could do one thing while it is compiled and another when it runs. The word `+__generic+`, a selection by type that only cerastes's front end knows, and the words `+__real__+` and `+__imag__+` (complex numbers are not supported, and over an `int` the front end drops the word, which changes what `+decltype(__real__ x)+` means). And the compilers' own type builtins, such as `+__remove_pointer(int *)+`: write `std::remove_pointer_t<int *>` from
   `<type_traits>`.
+* *An overloaded function called with a zero that is not written as `0`* (pass:[C++]): `g(int{}, 1)` or `g((long)0, 1)`, where one `g` takes a pointer. Compilers disagree which zeros are null pointers, and so which `g` is called: write `0` or `nullptr`. For the same reason a string literal where one `g` takes a `char *` that is not `const`, and a braced list that builds a structure (`g({1, 2})`), are rejected for an overloaded function: give the argument a name first.
 * *Preprocessor:* `+__COUNTER__+`, `_Pragma`, and the pastes and literals of <<preprocessor>>; the texts and
   constructs that compilers read or evaluate differently (<<ambiguous-text>>, <<evaluated-differently>>).
 * *Attributes:* any attribute other than the cerastes ones and `maybe_unused`,

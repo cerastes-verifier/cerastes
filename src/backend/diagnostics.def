@@ -163,12 +163,22 @@ CERASTES_DIAG(program_file_read_as_system, error,
               "multi-character constant, a string too long for its array, a \"register\" array) would reach the checks unseen; include "
               "it with quotes, or through a directory given with -I that is not a system directory, and remove any \"#pragma GCC "
               "system_header\" from it (decision 0011 item 4)")
+// A file of another C++ library, or of another version of one, than the chosen (decision 0083 item 5, question 2134; system_read.cpp).
+CERASTES_DIAG(other_cxx_library_read, error,
+              "\"%s\" is a file of %s, and cerastes reads %s for this program (--stdlib=): a program that reads two C++ libraries, or two "
+              "versions of one, is not verified; include the library's headers by their names, or choose the library with --stdlib= "
+              "(decision 0083 item 5)")
 // A user's header that the front end passed by (decision 0011, amendment of 2026-12-28, question 2129): the erased reading of the program
 // and that with the -I directories first are not the same tokens, or only the second opens a file (two_readings.cpp, compare_user_first).
 CERASTES_DIAG(user_header_passed_by, error,
               "%s: a compiler searches the directories given with -I first and cerastes searches its own first, so the program that is "
               "built may not be the program that cerastes read; rename your header, or keep it beside the file that includes it and include "
               "it with quotes (decision 0011, amendment of 2026-12-28)")
+// Record 0083 item 10 (questions 2127 and 2145): a name that cerastes has from <cerastes.h> or from vlibc's header and the build does
+// not (late_checks.cpp), or another program that the build reads than cerastes does (the driver, two_readings.cpp's
+// compare_build); the driver reports it behind every other gate.
+CERASTES_DIAG(verifier_header_name, error,
+              "%s (record 0083 item 10)")
 CERASTES_DIAG(contract_on_main, error,
               "\"main\" cannot have \"cerastes::requires\": nothing calls it, so the precondition would be "
               "assumed and never checked (decision 0011 item 7)")

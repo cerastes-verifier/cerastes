@@ -1,14 +1,14 @@
 // expect: rejected cerastes-unsupported_expression @ L21
 // expect: rejected cerastes-unsupported_expression @ L33
 // twin: tests/scalar/array_bound_accepted_forms.cpp
+// verify-options: --stdlib=libc++
 // Pins: record 0084, rows 24 (K/c2s) and 25 (K/z5) of the 62 wrong programs: a bound that holds `std::string::capacity`, the library's own value
-// Pre-registered from record 0084 (C1, C3, C6) and table T-W before half B's encoder exists
+// Pre-registered from record 0084 (C1, C3, C6) and table T-W before half B's encoder exists. Tied to libc++ (record 0083 item 9): `std::string("").capacity()`, which the rows claim, is 22 under libc++ and 15 under libstdc++.
 #include <string_view>
 #include <algorithm>
 #include <numeric>
 #include <string>
 #include <cerastes.h>
-
 constexpr char big[300000] {};
 
 // row 24 (K/c2s): `std::string::capacity` is 22 in libc++ and 15 in libstdc++: g++ 16 returns 2, clang 21 with libc++ returns 1

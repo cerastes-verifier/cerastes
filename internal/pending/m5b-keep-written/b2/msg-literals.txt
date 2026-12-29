@@ -1,0 +1,12 @@
+M5b keep-written, session b2, Commit 3: texts and words that compilers read differently (questions 2029, 2034, 2038 (A), 2025's later cases)
+
+C++: a name that touches a string or character ("%"PRId64), a raw string over
+a line's end on a directive's line, blanks between a backslash and the line's
+end in a raw string, a number above 2^63 - 1 without u that is decimal or has
+the suffix z. C and C++: bytes that are no UTF-8 in a string or character,
+and the words __real__ and __imag__. Each verified a program that a compiler
+builds otherwise (not __imag__, which only shares the rule), and is refused now.
+
+One existing expect: line changes on the owner's word (question 2037).
+
+Audits: Q, Q2, B2, Z (Opus).

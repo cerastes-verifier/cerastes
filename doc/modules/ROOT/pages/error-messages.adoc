@@ -57,7 +57,11 @@ and that of a file of yours that the front end read as a system file
 of a program that reads differently when your `-I` directories come first (`cerastes-user_header_passed_by`) in
 xref:verifying.adoc#user-header-passed-by[the same section], and that
 of a program that reads a macro your build defines differently (`cerastes-config_macro_read`) in
-xref:verifying.adoc#config-macros[Macros your build defines differently]. The
+xref:verifying.adoc#config-macros[Macros your build defines differently], that
+of a program that uses a name of `<cerastes.h>` or of vlibc's headers without including the header
+(`cerastes-verifier_header_name`) in xref:verifying.adoc#header-names[Names that only cerastes sees], and that
+of a program that reads a file of another pass:[C++] library than the chosen one (`cerastes-other_cxx_library_read`) in
+xref:verifying.adoc#cxx-library[Which pass:[C++] library]. The
 rejections of strings (`cerastes-string`) and of a byte argument that does not point to plain `char`
 (`cerastes-byte_range`) are described with xref:annotations.adoc#strings[Strings] and
 xref:verifying.adoc#string-h[`<string.h>`].

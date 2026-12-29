@@ -640,8 +640,9 @@ pointer to it, a place of it reached through a pointer read from memory, an
 `ensures` atom without a `requires` partner, and an atom in a loop invariant on
 the structure or on one of its array members are each rejected with a
 diagnostic. A contract cannot yet name part of an array
-member (`+cerastes_owns_range(p->data, n)+`) or pass it to a quantifier or a
-`pure` function.
+member (`+cerastes_owns_range(p->data, n)+`), nor pass an array member that holds
+structures or arrays to a quantifier or a `pure` function (one of integers, `bool`, enumerations or
+pointers it can: <<quantifiers-members>>).
 
 Not supported yet, each rejected with a diagnostic: unions, bit-fields,
 `volatile` and `_Atomic` members (`const` ones are supported: <<const-members>>), anonymous members, members
@@ -1374,8 +1375,9 @@ include::example$memory/forall_global_error.c[tag=bad]
 A caller that has not established the fact is reported at the call
 (xref:error-messages.adoc#_precondition[`precondition`]); a contract that states it without the atom reads the array
 without permission (xref:error-messages.adoc#_permission[`permission`]). In a contract the array is passed whole: `&limit[1]`
-and `limit + 1` are rejected there, and so are a `const` array, everywhere, and a global array in the contract of a
-pure function.
+and `limit + 1` are rejected there. Rejected too are a `const` array with static storage, everywhere (a `const` local array is
+accepted in a loop invariant and a `check`), and a global array in the contract of a pure function or of a
+xref:annotations.adoc#function-types[function type].
 
 Under `ensures`, `cerastes_old(a[i])` in the body of `f` reads each element's value on entry, so a
 function can say which elements it leaves alone:
@@ -1408,13 +1410,19 @@ Every check of the body of `f` (an overflow, a division, an element read without
 made for every value of the index and reported at the `forall`, with a note at the line of
 `f`; an argument's own checks (`n + 1`) are made once, at the `forall`.
 
+Two more known limits. In an `ensures`, a read outside the quantifier is not related to a quantified `requires`:
+`r == 100 / a[0]` is reported as `division-by-zero` although the `requires` says that every element is positive. Write
+`cerastes_old(a[0])`, or repeat the quantifier in the `ensures` before it. And a `check` cannot call a pure function whose
+quantified `requires` reads an element at another index than the quantified one (`a[0]`): for an array in a structure the
+call is rejected, for any other argument `cerastes verify` ends with an internal error (exit status 3) and without a
+verdict. In a contract and in a loop invariant such a call is accepted.
+
 Not supported yet, each rejected with a diagnostic: designators in an array's
 initializer (`{[2] = 5}`: the front end keeps only the index's computed value,
 which cerastes cannot check as written); an element of the initializer that reads,
-writes or takes the address of the array itself; arrays of more than one
-dimension and of owning pointers; a variable length; a range of elements
+writes or takes the address of the array itself; arrays of owning pointers; a variable length; a range of elements
 in a loop invariant, a range or an element whose pointer is not a parameter; and in a
-`forall`, an index other than `i`, `i + c` and `i - c`, arithmetic on reads
+`forall`, the cells of an array of arrays (`m[i][j]`), an index other than `i`, `i + c` and `i - c`, arithmetic on reads
 of two arrays or two offsets (and, in loops and checks, on the second of two reads), a pointer
 argument other than a parameter, a global array or an array member (in a contract) or a pointer variable, a local
 or global array or an array member (in a loop or a `check`), or one of those, but for a global array in a contract and an
@@ -1530,11 +1538,56 @@ xref:error-messages.adoc#_permission[`permission`] in a contract. A pure functio
 Not accepted yet, each rejected with a diagnostic: an array reached through a pointer that a structure holds
 (`+t->next->val+`), an array member of an element (`t[1].val`), a part of the array (`t->val + 1`, `&t->val[1]`), a
 member that is an array of structures or of rows, an array of a by-value parameter in a contract, of the returned
-structure, or of a `const` structure, and any of these arguments in the contract of a pure function; `cerastes_old(a[k])` over such an array in a loop
+structure, or of a `const` structure, and any of these arguments in the contract of a pure function or of a
+xref:annotations.adoc#function-types[function type]; `cerastes_old(a[k])` over such an array in a loop
 invariant; and, in a `check`, a call of a function whose quantified `requires` reads an element that the quantified variable
 does not name (`a[0]`). Correct contracts
 and loops that are reported as `permission` for now: `t->val` where the function holds the structures by a range
 (`cerastes_owns_range(t, n)`), and an invariant over the array of a structure that came from `malloc`.
+
+[#quantifiers-count]
+==== A count read from memory
+
+A structure often holds an array together with the number of elements that are in use. The quantifier takes that number
+from the structure:
+
+[source,c]
+----
+include::example$memory/forall_count.c[tag=source]
+----
+
+`s->top` is read once, where the clause stands: in the `requires` it is the count on entry, in the `ensures` the count on
+return. `push` writes an element and then raises the count, so its `ensures` speaks of one element more than its
+`requires`. This version raises the count and does not write the element; its `ensures` is reported
+(xref:error-messages.adoc#_postcondition[`postcondition`]):
+
+[source,c]
+----
+include::example$memory/forall_count_error.c[tag=bad]
+----
+
+In a loop invariant the count is the one at that point of the loop, and in a `check` the one at the `check`. The read is
+checked like any other read of the clause: an atom of the contract, or the loop, must hold it
+(xref:error-messages.adoc#_permission[`permission`]), and it must have a value
+(xref:error-messages.adoc#_uninitialized[`uninitialized`]). The quantifier does not say how large the count is: state that
+before it (`+0 <= s->top && s->top <= 4+`), otherwise the elements past the array are reported. The `ensures` of a function
+that owns the structure needs it again, also when the body leaves the count alone, since a contract is read without
+the body; `s->top == cerastes_old(s->top)` is enough there. After `cerastes_reads(*s)` nothing is needed.
+
+Every argument whose parameter is not a pointer may read memory in this way: a member, `*n`, `a[0]`, a global variable,
+and what is computed from them (`s->top - 1`). Not accepted yet, each rejected with a diagnostic:
+
+* a count read through a pointer that is itself read from memory (`s->hdr->len`): in a contract, make the count a
+  parameter and state its value beside the quantifier (`n == s->hdr->len`); in code, copy it into a local variable;
+* a pointer argument that is read from memory (`v->data`);
+* such an argument for a parameter that `f` uses in an index (`a[m]`) or under `cerastes_old`;
+* a call of a pure function or `cerastes_old` in an argument;
+* a member or an element of a `const` object with static storage;
+* any argument that reads memory in the contract of a pure function or of a
+  xref:annotations.adoc#function-types[function type], and in a `CERASTES_KEEPS`.
+
+The count of a range reads no memory (<<ranges>>): write `n == s->top` and `cerastes_reads_range(a, n)` with a
+parameter `n`, not `cerastes_reads_range(a, s->top)`.
 
 [#array-values]
 === A value computed from an array
@@ -1844,8 +1897,8 @@ include::example$memory/array_global_index_error.c[tag=source]
 
 A contract cannot yet name
 part of a global array or one of its elements (`cerastes_owns_range(table, n)`,
-`&table[2]`), take its address plus an offset (`table + i`), or pass it to a
-quantifier or a `pure` function (a loop invariant and a `check` can). A `const`
+`&table[2]`) or take its address plus an offset (`table + i`); it can pass the whole
+array to a quantifier or a `pure` function (<<quantifiers>>). A `const`
 global array is read-only (<<const-arrays>>); a global initialized with `&table[2]`
 is not supported yet; a global array declared without a bound or a braced
 initializer (`int table[];`) is rejected, as the compilers warn about it.
@@ -4143,7 +4196,7 @@ These are rejected with a diagnostic, never approximated
   than 24 values in all; part of a
   global array or of an array member in a contract (`cerastes_owns_range(table,
   n)`, `&table[2]`, `table + i`), one element of either as an atom; as the argument of a quantifier or a `pure` function
-  a `const` array and the array members that <<quantifiers-members>> lists; a structure value holding more than 7 array
+  a `const` array with static storage and the array members that <<quantifiers-members>> lists; a structure value holding more than 7 array
   elements passed or returned by value; an array compound literal in pass:[C++];
 * false alarms listed for array members (<<array-members>>): a loop that writes a
   member of a structure by name (an element of an array member, or a member of the

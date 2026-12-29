@@ -1,0 +1,93 @@
+32	not.wellformed	internal	t.c	7	24	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	t.c	7	24	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	t.c	7	24	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	t.c	7	24	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	t.c	7	24	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	t.c	7	24	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	t.c	7	24	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+36	not.wellformed	internal	t.c	7	24	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+36	postcondition.violated	internal	t.c	7	24	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+37	not.wellformed	internal	t.c	7	24	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+37	postcondition.violated	internal	t.c	7	24	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+42	not.wellformed	internal	t.c	8	24	internal check: well-formedness of the trusted contract of the allocation of a variable of type `bool` whose address is taken
+42	postcondition.violated	internal	t.c	8	24	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `bool` whose address is taken
+43	not.wellformed	internal	t.c	8	24	internal check: well-formedness of the trusted contract of the allocation of a variable of type `bool` whose address is taken
+43	postcondition.violated	internal	t.c	8	24	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `bool` whose address is taken
+48	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+48	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+49	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+49	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+50	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+50	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+51	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+51	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+52	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+52	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+53	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+53	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+54	not.wellformed	internal	t.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct stack`
+54	postcondition.violated	internal	t.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct stack`
+75	call.precondition	internal	t.c	7	24	internal check: Silicon's own check of the allocation of `a`
+76	call.precondition	internal	t.c	8	24	internal check: Silicon's own check of the allocation of `on`
+77	assert.failed	out-of-bounds	t.c	7	32	writes `a[0]`, whose index may be outside `a`
+79	assert.failed	permission	t.c	7	32	writes `a[0]` without owning it: a callee may have kept its object
+82	assert.failed	out-of-bounds	t.c	7	35	writes `a[1]`, whose index may be outside `a`
+84	assert.failed	permission	t.c	7	35	writes `a[1]` without owning it: a callee may have kept its object
+87	assert.failed	out-of-bounds	t.c	7	38	writes `a[2]`, whose index may be outside `a`
+89	assert.failed	permission	t.c	7	38	writes `a[2]` without owning it: a callee may have kept its object
+92	assert.failed	out-of-bounds	t.c	7	41	writes `a[3]`, whose index may be outside `a`
+94	assert.failed	permission	t.c	7	41	writes `a[3]` without owning it: a callee may have kept its object
+109	assert.failed[insufficient.permission]	permission	t.c	13	3	this loop begins without the permission to every element of `a`
+110	assert.failed[insufficient.permission]	permission	t.c	13	3	this loop begins without the permission to every element of `a`
+112	assert.failed	permission	t.c	11	50	this loop invariant reads `on`, whose object a callee kept
+113	assert.failed	permission	t.c	11	37	in `flagged`: this loop invariant reads `a[i]`, which this loop does not hold	t.c:4:this is the operation in `flagged`
+116	invariant.not.established	internal	t.c	13	3	internal check: automatic range invariant of `i`
+116	invariant.not.preserved	internal	t.c	13	3	internal check: automatic range invariant of `i`
+117	invariant.not.established	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.preserved	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.established	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.preserved	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.established	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.preserved	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.established	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.preserved	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.established	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.preserved	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.established	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.preserved	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.established	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.preserved	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.established	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.preserved	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.established	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.preserved	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.established	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.preserved	internal	t.c	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.established	uninitialized	t.c	11	50	this loop invariant reads `on` before it is given a value
+127	invariant.not.preserved	uninitialized	t.c	11	50	this loop invariant reads `on` before it is given a value
+128	invariant.not.established	out-of-bounds	t.c	11	37	in `flagged`: this loop invariant reads `a[i]`, whose index may be outside `a`	t.c:4:this is the operation in `flagged`
+128	invariant.not.preserved	out-of-bounds	t.c	11	37	in `flagged`: this loop invariant reads `a[i]`, whose index may be outside `a`	t.c:4:this is the operation in `flagged`
+129	invariant.not.established	uninitialized	t.c	11	37	in `flagged`: this loop invariant reads `a[i]` before it is given a value	t.c:4:this is the operation in `flagged`
+129	invariant.not.preserved	uninitialized	t.c	11	37	in `flagged`: this loop invariant reads `a[i]` before it is given a value	t.c:4:this is the operation in `flagged`
+130	invariant.not.established	invariant-entry	t.c	11	3	this loop invariant may not hold on entry
+130	invariant.not.preserved	invariant-preserved	t.c	11	3	this loop invariant may not be preserved by an iteration
+131	invariant.not.established	invariant-entry	t.c	11	3	this loop invariant may not hold on entry
+131	invariant.not.preserved	invariant-preserved	t.c	11	3	this loop invariant may not be preserved by an iteration
+132	invariant.not.established	invariant-entry	t.c	11	3	this loop invariant may not hold on entry
+132	invariant.not.preserved	invariant-preserved	t.c	11	3	this loop invariant may not be preserved by an iteration
+133	invariant.not.established	overflow	t.c	12	24	signed `int` subtraction may overflow
+133	invariant.not.preserved	overflow	t.c	12	24	signed `int` subtraction may overflow
+134	termination.failed	termination	t.c	12	3	the measure of this loop may not decrease, or may not be bounded below by zero
+136	assert.failed	overflow	t.c	13	19	signed `int` addition may overflow
+138	assert.failed	permission	t.c	13	24	an iteration of this loop ends without the permission to `on` that it began with
+139	assert.failed[insufficient.permission]	permission	t.c	13	24	an iteration of this loop ends without the permission to `a` that it began with
+140	assert.failed[insufficient.permission]	permission	t.c	13	24	an iteration of this loop ends without the permission to `a` that it began with
+141	assert.failed	permission	t.c	13	24	an iteration of this loop ends without the permission to `a` that it began with
+142	assert.failed	permission	t.c	11	50	this loop invariant reads `on`, whose object a callee kept
+143	assert.failed	permission	t.c	11	37	in `flagged`: this loop invariant reads `a[i]`, which this loop does not hold	t.c:4:this is the operation in `flagged`
+145	assert.failed	null-dereference	t.c	14	8	dereferences `pon`, which may be null
+146	assert.failed	permission	t.c	14	8	writes `*pon` without owning it: the object it points to may have ended, or `pon` may be one past the end of its object
+149	assert.failed	lifetime	t.c	15	1	the address of `on` may still be in use when its lifetime ends
+151	assert.failed[insufficient.permission]	lifetime	t.c	15	1	the address of an element of `a` may still be in use when its lifetime ends
+152	assert.failed[insufficient.permission]	lifetime	t.c	15	1	the address of an element of `a` may still be in use when its lifetime ends
+153	assert.failed	lifetime	t.c	15	1	the address of `a` may still be in use when its lifetime ends

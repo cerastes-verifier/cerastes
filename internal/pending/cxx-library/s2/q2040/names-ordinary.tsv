@@ -1,0 +1,7 @@
+ATOMIC_CHAR8_T_LOCK_FREE	public	2[C/gcc16,C/gcc15,C/clang,libc++/clang]	algorithm,any,array (+61)
+BITINT_MAXWIDTH	public	2[C/gcc16,C/gcc15]	argp.h,arpa/nameser.h,limits.h (+3)
+FLT_EVAL_METHOD	public	2[C/gcc16,C/gcc15,C/clang,C++16/g++16,C++16/clang,C++15/g++15,C++15/clang,libc++/clang]	cfloat,float.h,tr1/cfloat (+2)
+FLT_ROUNDS	public	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cfloat,float.h,tr1/cfloat (+2)
+noreturn	public	1a[C++16/g++16,C++15/g++15]	stdnoreturn.h
+static_assert	public	1a[C/gcc16,C/gcc15]	assert.h
+thread_local	public	1a[C/gcc16,C/gcc15]	threads.h

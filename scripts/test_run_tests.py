@@ -34,6 +34,7 @@ import io
 import json
 import os
 import re
+import resource
 import shlex
 import shutil
 import signal
@@ -4337,6 +4338,39 @@ CHECK_SH_LONG_PR_CONFLICT = (
     "exit 1",
     "fi",
 )
+# Record 0083 item 9: the second pass (Linux), its status and, under keep-going, its lost runs joined to the tests stage's.
+CHECK_SH_SECOND_PASS_STAGE = (
+    'step "second pass"',
+    'pass_report=build/check-time-limits-libcxx.txt',
+    'pass_lost=0',
+    'if runs "second pass" && [[ "$(uname -s)" == Linux ]]; then',
+    'pass_flag=""',
+    'if [[ "$keep_going" == 1 ]]; then',
+    'pass_flag="--time-limit-report=$pass_report"',
+    'rm -f "$pass_report"',
+    'fi',
+    'pass_status=0',
+    'if [[ -z "$part" ]]; then',
+    'python3 scripts/run_tests.py --stdlib=libc++ --pr-base="$pr_base" ${long_flag:+"$long_flag"} ${pass_flag:+"$pass_flag"} || pass_status=$?',
+    'else',
+    'python3 scripts/check_parts.py second-pass "$part" ${pass_flag:+"$pass_flag"} || pass_status=$?',
+    'fi',
+    'if (( pass_status == 75 )) && [[ "$keep_going" == 1 ]]; then',
+    'if [[ ! -s "$pass_report" ]]; then',
+    'echo "check.sh: the second pass ended with status 75 and $pass_report is empty or missing" >&2',
+    'exit 1',
+    'fi',
+    'pass_lost="$(awk \'END { print NR }\' "$pass_report")"',
+    'printf \'check.sh: %s test run(s) lost to the Silicon time limit in the second pass (libc++); the later stages run all the same, and the check will end red\\n\' "$pass_lost"',
+    'cat "$pass_report" >> "$time_limit_report"',
+    'lost_runs=$((lost_runs + pass_lost))',
+    'tests_status=75',
+    'elif (( pass_status != 0 )); then',
+    'exit "$pass_status"',
+    'fi',
+    'fi',
+)
+CHECK_SH_PASS_RUN = next(l for l in CHECK_SH_SECOND_PASS_STAGE if l.startswith("python3 scripts/run_tests.py --stdlib="))
 # The token table step (record 0067 item 17) runs only in the full check, because the PR tier regenerates part of
 # build/vpr: its `if` line may stand only directly before its one command.
 CHECK_SH_TOKEN_TABLE_IF = 'if [[ -z "$pr_base" ]]; then'
@@ -4348,6 +4382,7 @@ CHECK_SH_PR_BASE_USES = (
     CHECK_SH_TOKEN_TABLE_IF,
     "printf 'check.sh: the PR tier, against %s (decision 0016 item 14)\\n' \"$pr_base\"",
     CHECK_SH_TESTS_LINE,
+    CHECK_SH_PASS_RUN,
     'python3 scripts/run_tests.py --pr-base="$pr_base" --expect-passed "$vir_cases" build/vir-selftest',
     CHECK_SH_LONG_PR_CONFLICT[0],
 )
@@ -4377,7 +4412,7 @@ CHECK_SH_LONG_REPORT = (
     "printf 'check.sh: long tier: skipped (set CERASTES_LONG=1 to run tests/long)\\n'",
     "fi",
 )
-CHECK_SH_LONG_USES = frozenset((*CHECK_SH_LONG_READ, *CHECK_SH_LONG_REPORT, CHECK_SH_TESTS_LINE))
+CHECK_SH_LONG_USES = frozenset((*CHECK_SH_LONG_READ, *CHECK_SH_LONG_REPORT, CHECK_SH_TESTS_LINE, CHECK_SH_PASS_RUN))
 # Decision 0016, question 813: CERASTES_CHECK_KEEP_GOING is read and validated once, and turns into the harness's option.
 CHECK_SH_KEEP_GOING_READ = (
     'keep_going="${CERASTES_CHECK_KEEP_GOING-0}"',
@@ -4449,48 +4484,59 @@ CHECK_SH_PART_END = (
 )
 # After every later stage: the lost tests alone, and a red end with the NOT green line, never a green one.
 CHECK_SH_LOST_BLOCK = (
-    "if (( tests_status != 0 )); then",
+    'if (( tests_status != 0 )); then',
     'step "the tests lost to the time limit, alone"',
-    "lost_tests=()",
-    "while IFS= read -r test_file; do",
+    'lost_tests=()',
+    'while IFS= read -r test_file; do',
     'if [[ -n "$test_file" ]]; then',
     'lost_tests+=("$test_file")',
-    "fi",
-    r'''done < <(sed 's/ \[[^]]*\]$//' "$time_limit_report" | sort -u)''',
-    # an empty list is nothing to run alone: run_tests.py without a path would run the whole tree
-    "passed_alone=0",
-    "if (( ${#lost_tests[@]} == 0 )); then",
+    'fi',
+    'done < <(grep -v \', libc++\\]$\' "$time_limit_report" | sed \'s/ \\[[^]]*\\]$//\' | sort -u)',
+    'pass_tests=()',
+    'while IFS= read -r test_file; do',
+    'if [[ -n "$test_file" ]]; then',
+    'pass_tests+=("$test_file")',
+    'fi',
+    'done < <(grep \', libc++\\]$\' "$time_limit_report" | sed \'s/ \\[[^]]*\\]$//\' | sort -u)',
+    'passed_alone=0',
+    'if (( ${#lost_tests[@]} + ${#pass_tests[@]} == 0 )); then',
     'alone="nothing was run alone: $time_limit_report names no test"',
-    "else",
-    'if python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr "${lost_tests[@]}" | tee '
-    "build/check-time-limits-alone.log; then",
-    "alone_status=0",
-    "else",
-    "alone_status=$?",
-    "fi",
-    r'''passed_alone="$(awk 'NR == FNR { lost["PASS  " $0] = 1; next } $0 in lost { n++; delete lost[$0] } END { print n + 0 }' "$time_limit_report" build/check-time-limits-alone.log)"''',
+    'else',
+    'alone_status=0',
+    ': > build/check-time-limits-alone.log',
+    'if (( ${#lost_tests[@]} > 0 )); then',
+    'python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr "${lost_tests[@]}" | tee build/check-time-limits-alone.log || alone_status=$?',
+    'fi',
+    'if (( ${#pass_tests[@]} > 0 )); then',
+    'python3 scripts/run_tests.py -j 1 --stdlib=libc++ --vpr-dir build/check-alone/vpr "${pass_tests[@]}" | tee -a build/check-time-limits-alone.log || alone_status=$?',
+    'fi',
+    'passed_alone="$(awk \'NR == FNR { lost["PASS  " $0] = 1; next } $0 in lost { n++; delete lost[$0] } END { print n + 0 }\' "$time_limit_report" build/check-time-limits-alone.log)"',
     'alone="the run alone ended with status $alone_status"',
-    "fi",
+    'fi',
     'scope="the check"',
     'if [[ -n "$part" ]]; then',
     'scope="part $part"',
-    "fi",
+    'fi',
     'if [[ -n "$pr_base" ]]; then',
     'scope="$scope in the PR tier"',
-    "fi",
-    "printf '\\ncheck.sh: NOT green: %s: %s test run(s) reached the Silicon time limit in the tests stage, %s passed "
-    "alone and %s did not; every later stage was green; %s\\n' \"$scope\" \"$lost_runs\" \"$passed_alone\" "
-    '"$((lost_runs - passed_alone))" "$alone"',
-    "report_time_scale",
+    'fi',
+    'where="the tests stage"',
+    'if (( pass_lost == lost_runs && pass_lost > 0 )); then',
+    'where="the second pass"',
+    'elif (( pass_lost > 0 )); then',
+    'where="the tests stage and the second pass"',
+    'fi',
+    'printf \'\\ncheck.sh: NOT green: %s: %s test run(s) reached the Silicon time limit in %s, %s passed alone and %s did not; every later stage was green; %s\\n\' "$scope" "$lost_runs" "$where" "$passed_alone" "$((lost_runs - passed_alone))" "$alone"',
+    'report_time_scale',
     'if [[ -z "$part" ]]; then',
     'if [[ "$long_tier" == 1 ]]; then',
     "printf 'check.sh: long tier: ran (CERASTES_LONG=1)\\n'",
-    "else",
+    'else',
     "printf 'check.sh: long tier: skipped (set CERASTES_LONG=1 to run tests/long)\\n'",
-    "fi",
-    "fi",
-    "exit 1",
-    "fi",
+    'fi',
+    'fi',
+    'exit 1',
+    'fi',
 )
 CHECK_SH_GREEN = (
     'if [[ -n "$pr_base" ]]; then',
@@ -4719,18 +4765,21 @@ def check_sh_keep_going_problems(body):
         return [i for i in range(len(body)) if tuple(body[i:i + len(pinned)]) == pinned]
     pieces = []
     for what, pinned in (("the reading of CERASTES_CHECK_KEEP_GOING", CHECK_SH_KEEP_GOING_READ),
-                         ("the tests stage", CHECK_SH_TESTS_STAGE), ("the end after lost tests", CHECK_SH_LOST_BLOCK)):
+                         ("the tests stage", CHECK_SH_TESTS_STAGE), ("the second pass", CHECK_SH_SECOND_PASS_STAGE),
+                         ("the end after lost tests", CHECK_SH_LOST_BLOCK)):
         found = starts(pinned)
         if len(found) != 1:
             problems.append(f"{what} must be present exactly once, exactly as pinned")
         pieces.append(found[0] if len(found) == 1 else None)
-    read, stage, lost = pieces
+    read, stage, second, lost = pieces
     # a line of the mode stands as often as the pinned blocks hold it, and nowhere else: a second `tests_status=0` is
     # itself a pinned line
-    pinned_count = collections.Counter((*CHECK_SH_KEEP_GOING_READ, *CHECK_SH_TESTS_STAGE, *CHECK_SH_LOST_BLOCK))
+    pinned_count = collections.Counter((*CHECK_SH_KEEP_GOING_READ, *CHECK_SH_TESTS_STAGE, *CHECK_SH_SECOND_PASS_STAGE,
+                                        *CHECK_SH_LOST_BLOCK))
     body_count = collections.Counter(body)
     for l in body_count:
-        if re.search(r"KEEP_GOING|keep_going|tests_status|lost_runs|lost_tests|time_limit|time-limit|alone", l) \
+        if re.search(r"KEEP_GOING|keep_going|tests_status|lost_runs|lost_tests|time_limit|time-limit|alone|"
+                     r"pass_status|pass_lost|pass_report|pass_flag|pass_tests|second.pass", l) \
                 and body_count[l] != pinned_count[l]:
             problems.append(f"the keep-going mode only in the pinned lines: {l}")
     describes = [i for i, l in enumerate(body) if l in ("python3 scripts/edg_tree.py describe --verify-build",
@@ -4744,8 +4793,10 @@ def check_sh_keep_going_problems(body):
     if tuple(body[-len(CHECK_SH_TAIL):]) != CHECK_SH_TAIL:
         problems.append("the last lines of check.sh must be the two tree reports, the end after lost tests, a part's end, "
                         "the green lines and the long tier's report, with nothing between them or after them")
-    if stage is not None and body[stage + len(CHECK_SH_TESTS_STAGE):][:1] != ['step "viper lint"']:
-        problems.append('the line after the tests stage must be `step "viper lint"`')
+    if stage is not None and body[stage + len(CHECK_SH_TESTS_STAGE):][:1] != [CHECK_SH_SECOND_PASS_STAGE[0]]:
+        problems.append('the line after the tests stage must be `step "second pass"`')
+    if second is not None and body[second + len(CHECK_SH_SECOND_PASS_STAGE):][:1] != ['step "viper lint"']:
+        problems.append('the line after the second pass must be `step "viper lint"`')
     if lost is not None:
         if describes and not describes[-1] < lost:
             problems.append("the end after lost tests must come after the two tree reports")
@@ -4754,7 +4805,7 @@ def check_sh_keep_going_problems(body):
         # nothing before it may leave the script with another status than a failure or the tests stage's own
         for l in body[:lost]:
             for argument in re.findall(r"(?<![\w-])exit(?![\w-])[ \t]*([^;}&|]*)", l):
-                if argument.strip() not in ("1", '"$tests_status"'):
+                if argument.strip() not in ("1", '"$tests_status"', '"$pass_status"'):
                     problems.append(f"only `exit 1` or the tests stage's status before the end after lost tests: {l}")
     return problems
 
@@ -4909,6 +4960,35 @@ if (( tests_status == 75 )) && [[ "$keep_going" == 1 ]]; then
 elif (( tests_status != 0 )); then
   exit "$tests_status"
 fi
+step "second pass"
+pass_report=build/check-time-limits-libcxx.txt
+pass_lost=0
+if runs "second pass" && [[ "$(uname -s)" == Linux ]]; then
+  pass_flag=""
+  if [[ "$keep_going" == 1 ]]; then
+    pass_flag="--time-limit-report=$pass_report"
+    rm -f "$pass_report"
+  fi
+  pass_status=0
+  if [[ -z "$part" ]]; then
+    python3 scripts/run_tests.py --stdlib=libc++ --pr-base="$pr_base" ${long_flag:+"$long_flag"} ${pass_flag:+"$pass_flag"} || pass_status=$?
+  else
+    python3 scripts/check_parts.py second-pass "$part" ${pass_flag:+"$pass_flag"} || pass_status=$?
+  fi
+  if (( pass_status == 75 )) && [[ "$keep_going" == 1 ]]; then
+    if [[ ! -s "$pass_report" ]]; then
+      echo "check.sh: the second pass ended with status 75 and $pass_report is empty or missing" >&2
+      exit 1
+    fi
+    pass_lost="$(awk 'END { print NR }' "$pass_report")"
+    printf 'check.sh: %s test run(s) lost to the Silicon time limit in the second pass (libc++); the later stages run all the same, and the check will end red\\n' "$pass_lost"
+    cat "$pass_report" >> "$time_limit_report"
+    lost_runs=$((lost_runs + pass_lost))
+    tests_status=75
+  elif (( pass_status != 0 )); then
+    exit "$pass_status"
+  fi
+fi
 step "viper lint"
 python3 scripts/lint_viper.py
 step "vir self-test"
@@ -4944,16 +5024,29 @@ if (( tests_status != 0 )); then
     if [[ -n "$test_file" ]]; then
       lost_tests+=("$test_file")
     fi
-  done < <(sed 's/ \\[[^]]*\\]$//' "$time_limit_report" | sort -u)
+  done < <(grep -v ', libc++\\]$' "$time_limit_report" | sed 's/ \\[[^]]*\\]$//' | sort -u)
+  # those the second pass lost: run again as the pass ran them, never with the default library
+  pass_tests=()
+  while IFS= read -r test_file; do
+    if [[ -n "$test_file" ]]; then
+      pass_tests+=("$test_file")
+    fi
+  done < <(grep ', libc++\\]$' "$time_limit_report" | sed 's/ \\[[^]]*\\]$//' | sort -u)
+  # A list with no test (the report is gone or empty by now) is nothing to run alone: run_tests.py without a path would
+  # run the whole tree.
   passed_alone=0
-  if (( ${#lost_tests[@]} == 0 )); then
+  if (( ${#lost_tests[@]} + ${#pass_tests[@]} == 0 )); then
     alone="nothing was run alone: $time_limit_report names no test"
   else
-    if python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr "${lost_tests[@]}" | tee build/check-time-limits-alone.log; then
-      alone_status=0
-    else
-      alone_status=$?
+    alone_status=0
+    : > build/check-time-limits-alone.log
+    if (( ${#lost_tests[@]} > 0 )); then
+      python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr "${lost_tests[@]}" | tee build/check-time-limits-alone.log || alone_status=$?
     fi
+    if (( ${#pass_tests[@]} > 0 )); then
+      python3 scripts/run_tests.py -j 1 --stdlib=libc++ --vpr-dir build/check-alone/vpr "${pass_tests[@]}" | tee -a build/check-time-limits-alone.log || alone_status=$?
+    fi
+    # a lost run passed alone only when its own PASS line is there
     passed_alone="$(awk 'NR == FNR { lost["PASS  " $0] = 1; next } $0 in lost { n++; delete lost[$0] } END { print n + 0 }' "$time_limit_report" build/check-time-limits-alone.log)"
     alone="the run alone ended with status $alone_status"
   fi
@@ -4964,7 +5057,13 @@ if (( tests_status != 0 )); then
   if [[ -n "$pr_base" ]]; then
     scope="$scope in the PR tier"
   fi
-  printf '\\ncheck.sh: NOT green: %s: %s test run(s) reached the Silicon time limit in the tests stage, %s passed alone and %s did not; every later stage was green; %s\\n' "$scope" "$lost_runs" "$passed_alone" "$((lost_runs - passed_alone))" "$alone"
+  where="the tests stage"
+  if (( pass_lost == lost_runs && pass_lost > 0 )); then
+    where="the second pass"
+  elif (( pass_lost > 0 )); then
+    where="the tests stage and the second pass"
+  fi
+  printf '\\ncheck.sh: NOT green: %s: %s test run(s) reached the Silicon time limit in %s, %s passed alone and %s did not; every later stage was green; %s\\n' "$scope" "$lost_runs" "$where" "$passed_alone" "$((lost_runs - passed_alone))" "$alone"
   report_time_scale
   if [[ -z "$part" ]]; then
     if [[ "$long_tier" == 1 ]]; then
@@ -5497,6 +5596,24 @@ class GoldenListingLintTests(DocLintCase):
         self.assertTrue(any("no `golden` test of this directory has it" in p
                             for p in self.messages()), self.messages())
 
+    def test_a_golden_of_one_library_is_its_tests_golden_file(self):
+        # record 0083 item 9: `<test>.libc++.golden` and `<test>.libstdc++.golden` belong to the golden test as `<test>.golden`
+        # does; a name that is neither does not
+        for name in ("a.cpp.libc++.golden", "a.cpp.libstdc++.golden"):
+            with self.subTest(name):
+                self.golden(GOLDEN_TEXT, name)
+                test, why = cde.golden_test_of(self.component / "examples" / name)
+                self.assertEqual((test, why), (self.component / "examples" / "a.cpp", ""))
+        (self.component / "examples" / "a.cpp.golden").unlink()
+        self.page("p.adoc", LISTING_PAGE.replace("a.cpp.golden", "a.cpp.libstdc++.golden"))
+        self.assertEqual(self.check().problems, [])
+        for name in ("a.cpp.libcxx.golden", "a.cpp.libstdc++.c23.golden", "b.cpp.libstdc++.golden"):
+            with self.subTest(name):
+                self.golden(GOLDEN_TEXT, name)
+                test, why = cde.golden_test_of(self.component / "examples" / name)
+                self.assertIsNone(test, name)
+                self.assertTrue(why)
+
     def test_only_a_text_block_may_hold_it(self):
         for language in ("console", "sh", "cpp", "c", "vpr", "python", "bash"):
             with self.subTest(language):
@@ -5966,14 +6083,19 @@ CI_LINUX_SH_PINNED = (
     '[[ "$cerastes_cxx" == "$build_cxx" ]] || want "cerastes was configured with the C++ compiler \'$cerastes_cxx\', expected $build_cxx"',
     '[[ "$EDG_CLANG_VER_SCRAPE" =~ ^[1-9][0-9]{4,}$ ]] || want "build/env.sh has EDG_CLANG_VER_SCRAPE=$EDG_CLANG_VER_SCRAPE, not a clang version"',
     '[[ "$((EDG_CLANG_VER_SCRAPE / 10000))" == "$CLANG_MAJOR" ]] || want "build/env.sh has EDG_CLANG_VER_SCRAPE=$EDG_CLANG_VER_SCRAPE, expected clang $CLANG_MAJOR (${CLANG_MAJOR}0000 to ${CLANG_MAJOR}9999)"',
-    '[[ ":$EDG_CLANG_INCL_SCRAPE:" == *":/usr/lib/llvm-$CLANG_MAJOR/include/c++/v1:"* ]] \\',
-    '|| want "the C++ include directories do not name libc++ $CLANG_MAJOR: $EDG_CLANG_INCL_SCRAPE"',
-    '[[ "$EDG_CLANG_INCL_SCRAPE" != *"/c++/$GCC_MAJOR"* && "$EDG_CLANG_INCL_SCRAPE" != *"include/c++/1"[0-9]* ]] \\',
-    '|| want "the C++ include directories name libstdc++: $EDG_CLANG_INCL_SCRAPE"',
-    # the table of the installed C++ libraries (decision 0083 item 1): libc++ first, libstdc++ and the profile's GCC
-    '[[ "$CERASTES_CXX_LIBRARIES" == "libc++ "* ]] || want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libc++ first"',
+    '[[ ":$EDG_CLANG_INCL_SCRAPE:" == *":/usr/include/c++/$CERASTES_CXX_LIBRARY_LIBSTDCXX_MAJOR:"* ]] \\',
+    '|| want "the default C++ include directories do not name libstdc++ $CERASTES_CXX_LIBRARY_LIBSTDCXX_MAJOR: $EDG_CLANG_INCL_SCRAPE"',
+    '[[ "$EDG_CLANG_INCL_SCRAPE" != *"/c++/v1"* ]] \\',
+    '|| want "the default C++ include directories name libc++: $EDG_CLANG_INCL_SCRAPE"',
+    # the table of the installed C++ libraries (decision 0083 items 1 and 2): libstdc++ first (the default), libc++ and the profile's GCC
+    '[[ "$CERASTES_CXX_LIBRARIES" == "libstdc++ "* ]] || want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libstdc++ first"',
+    '[[ ":$CERASTES_CXX_LIBRARY_LIBCXX_INCLUDES:" == *":/usr/lib/llvm-$CLANG_MAJOR/include/c++/v1:"* ]] \\',
+    '|| want "build/env.sh has CERASTES_CXX_LIBRARY_LIBCXX_INCLUDES=$CERASTES_CXX_LIBRARY_LIBCXX_INCLUDES, expected libc++ $CLANG_MAJOR"',
     '[[ " $CERASTES_CXX_LIBRARIES " == *" libstdc++ "* && " $CERASTES_CXX_LIBRARIES " == *" libstdc++-$GCC_MAJOR "* ]] \\',
     '|| want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libstdc++ and libstdc++-$GCC_MAJOR"',
+    'row_list="CERASTES_CXX_LIBRARY_LIBSTDCXX_${GCC_MAJOR}_INCLUDES"',
+    '[[ ":${!row_list:-}:" == *"/c++/$GCC_MAJOR:"* ]] \\',
+    '|| want "build/env.sh has $row_list=${!row_list:-}, expected a directory /c++/$GCC_MAJOR"',
     # the report
     '{',
     '} | tee build/ci-toolchain.txt',
@@ -7997,12 +8119,18 @@ class CiGuardTests(unittest.TestCase):
         sub("the gcc driver's version not compared", '[[ "$got" == "$gcc_version" ]]', '[[ -n "$got" ]]')
         sub("the scrape's major unchecked", '/ 10000))" == "$CLANG_MAJOR" ]]', '/ 10000))" != "0" ]]')
         sub("the scrape's major a literal", '/ 10000))" == "$CLANG_MAJOR" ]]', '/ 10000))" == "21" ]]')
-        sub("libstdc++ allowed", '[[ "$EDG_CLANG_INCL_SCRAPE" != *"/c++/$GCC_MAJOR"*', '[[ -n "$EDG_CLANG_INCL_SCRAPE"')
+        sub("a default list without libstdc++", '*":/usr/include/c++/$CERASTES_CXX_LIBRARY_LIBSTDCXX_MAJOR:"*', '*":"*')
+        sub("libc++ in the default list", '[[ "$EDG_CLANG_INCL_SCRAPE" != *"/c++/v1"* ]]', '[[ -n "$EDG_CLANG_INCL_SCRAPE" ]]')
+        sub("a missing libc++ row only warns", '|| want "build/env.sh has CERASTES_CXX_LIBRARY_LIBCXX_INCLUDES=',
+            '|| echo "build/env.sh has CERASTES_CXX_LIBRARY_LIBCXX_INCLUDES=')
+        sub("the row of the profile's GCC unchecked", '[[ ":${!row_list:-}:" == *"/c++/$GCC_MAJOR:"* ]]', '[[ -n "$row_list" ]]')
+        sub("the row of another GCC", 'row_list="CERASTES_CXX_LIBRARY_LIBSTDCXX_${GCC_MAJOR}_INCLUDES"',
+            'row_list="CERASTES_CXX_LIBRARY_LIBSTDCXX_INCLUDES"')
         sub("the libstdc++ headers of the profile's GCC not installed", ' "libstdc++-$GCC_MAJOR-dev"', "")
-        sub("the table's first library unchecked", '[[ "$CERASTES_CXX_LIBRARIES" == "libc++ "* ]]', '[[ -n "$CERASTES_CXX_LIBRARIES" ]]')
-        sub("libc++ anywhere in the table", '== "libc++ "* ]]', '== *"libc++ "* ]]')
-        sub("a wrong first library only warns", '|| want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libc++ first"',
-            '|| echo "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libc++ first"')
+        sub("the table's first library unchecked", '[[ "$CERASTES_CXX_LIBRARIES" == "libstdc++ "* ]]', '[[ -n "$CERASTES_CXX_LIBRARIES" ]]')
+        sub("libstdc++ anywhere in the table", '== "libstdc++ "* ]]', '== *"libstdc++ "* ]]')
+        sub("a wrong first library only warns", '|| want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libstdc++ first"',
+            '|| echo "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libstdc++ first"')
         sub("plain libstdc++ not required", '" $CERASTES_CXX_LIBRARIES " == *" libstdc++ "* && ', "")
         sub("any libstdc++ version accepted", '*" libstdc++-$GCC_MAJOR "* ]]', '*" libstdc++-"* ]]')
         sub("a missing libstdc++ only warns", '|| want "build/env.sh has CERASTES_CXX_LIBRARIES=$CERASTES_CXX_LIBRARIES, expected libstdc++ and',
@@ -8662,6 +8790,7 @@ class CiSelectionTests(unittest.TestCase):
         self.assertEqual([n for n, p in profiles.items() if p["cadence"] == "nightly"], [])
         self.assertEqual({profiles[n]["platform"] for n in self.REAL_ROTATING}, {"linux"})
         full = ["static", *(f"tests-{k}-of-12" for k in range(1, 13))]
+        full_linux = [*full, "libcxx"]  # Linux's second pass (record 0083 item 9)
         for event in ("schedule", "workflow_dispatch"):
             turns = []
             for day in range(1, 9):
@@ -8676,22 +8805,22 @@ class CiSelectionTests(unittest.TestCase):
                     self.assertEqual([(e["profile"], e["part"]) for e in got["macos"]],
                                      [("macos-27", part) for part in full])
                     self.assertEqual([(e["profile"], e["part"]) for e in got["linux"]],
-                                     [(n, part) for n in ("ubuntu-26.04", turn) for part in full])
+                                     [(n, part) for n in ("ubuntu-26.04", turn) for part in full_linux])
                     self.assertEqual([e["profile"] for e in got["windows"]], ["windows-wsl2"])
-                    self.assertEqual((len(got["macos"]), len(got["linux"]), len(got["windows"])), (13, 26, 1))
-                    self.assertEqual(sum(map(len, got.values())), 40, "a nightly is forty check jobs")
+                    self.assertEqual((len(got["macos"]), len(got["linux"]), len(got["windows"])), (13, 28, 1))
+                    self.assertEqual(sum(map(len, got.values())), 42, "a nightly is forty-two check jobs")
             # two of the eight days each, the four in the file's order (day 4 is index 0)
             self.assertEqual(collections.Counter(turns), {n: 2 for n in self.REAL_ROTATING})
             self.assertEqual(turns[3:7], self.REAL_ROTATING)
 
-    def test_a_push_of_the_real_file_is_thirteen_jobs(self):
+    def test_a_push_of_the_real_file_is_fourteen_jobs(self):
         for event in ("pull_request", "push"):
             for day in ("1", "2", "3", "4"):
                 with self.subTest(event=event, day=day):
                     proc = self.matrix("--event", event, "--day", day)
                     self.assertEqual((proc.returncode, proc.stderr), (0, ""))
                     got = self.outputs(proc.stdout)
-                    self.assertEqual((len(got["macos"]), len(got["linux"]), len(got["windows"])), (5, 7, 1))
+                    self.assertEqual((len(got["macos"]), len(got["linux"]), len(got["windows"])), (5, 8, 1))
                     self.assertEqual({e["profile"] for e in got["linux"]}, {"ubuntu-26.04"})
 
     def test_a_dispatch_with_names_or_all_says_nothing_of_a_rotation(self):
@@ -8889,7 +9018,7 @@ class CiSelectionTests(unittest.TestCase):
         # question 656: the PR tier is spread over the parts of `[parts]` (pr_macos, pr_linux), Windows is one job
         self.assertEqual(proc.stdout.splitlines(), [
             'macos=[{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-static","part":"static"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-tests-1-of-4","part":"tests-1-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-tests-2-of-4","part":"tests-2-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-tests-3-of-4","part":"tests-3-of-4"},{"profile":"macos-27","runner":"xcode-27","jobs":3,"time_scale":4,"label":"macos-27-tests-4-of-4","part":"tests-4-of-4"}]',
-            'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-static","part":"static"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-1-of-6","part":"tests-1-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-2-of-6","part":"tests-2-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-3-of-6","part":"tests-3-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-4-of-6","part":"tests-4-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-5-of-6","part":"tests-5-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-6-of-6","part":"tests-6-of-6"}]',
+            'linux=[{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-static","part":"static"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-1-of-6","part":"tests-1-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-2-of-6","part":"tests-2-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-3-of-6","part":"tests-3-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-4-of-6","part":"tests-4-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-5-of-6","part":"tests-5-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-tests-6-of-6","part":"tests-6-of-6"},{"profile":"ubuntu-26.04","runner":"ubuntu-26.04","jobs":4,"time_scale":4,"label":"ubuntu-26.04-libcxx","part":"libcxx"}]',
             'windows=[{"profile":"windows-wsl2","runner":"windows-2025","jobs":4}]'])
         for line in proc.stdout.splitlines():
             self.assertEqual(len(line.splitlines()), 1)
@@ -18720,9 +18849,12 @@ class KeepGoingWiringTests(unittest.TestCase):
                 lost + part_end + green, "if false; then\n" + lost + part_end + green + "fi\n"),
             "the tests stage never run": sh.replace('step "tests"\n', 'if false; then\nstep "tests"\n').replace(
                 'step "viper lint"\n', 'fi\nstep "viper lint"\n'),
-            "the alone run removed": sh.replace("    if python3 scripts/run_tests.py -j 1", "    if true # "),
+            "the alone run removed": sh.replace("      python3 scripts/run_tests.py -j 1 --vpr-dir", "      true #"),
             "an empty list of lost tests runs the whole tree": sh.replace(
-                "  if (( ${#lost_tests[@]} == 0 )); then", "  if (( ${#lost_tests[@]} == 999 )); then"),
+                "  if (( ${#lost_tests[@]} + ${#pass_tests[@]} == 0 )); then",
+                "  if (( ${#lost_tests[@]} + ${#pass_tests[@]} == 999 )); then"),
+            "the default alone run on no test": sh.replace("(( ${#lost_tests[@]} > 0 ))", "(( ${#lost_tests[@]} >= 0 ))"),
+            "the pass's alone run on no test": sh.replace("(( ${#pass_tests[@]} > 0 ))", "(( ${#pass_tests[@]} >= 0 ))"),
             "an empty name taken for a lost test": sh.replace('if [[ -n "$test_file" ]]; then', 'if [[ -z "$x" ]]; then'),
             "the alone status left out of the last line": sh.replace('green; %s\\n\'', "green\\n'").replace(
                 ' "$alone"\n', "\n"),
@@ -18732,8 +18864,19 @@ class KeepGoingWiringTests(unittest.TestCase):
             "an eval": sh.replace('step "viper lint"\n', 'eval "$x"\nstep "viper lint"\n'),
             "errexit switched off": sh.replace('step "viper lint"\n', 'set +o errexit\nstep "viper lint"\n'),
             "the alone run can end the script": sh.replace(
-                'build/check-time-limits-alone.log; then\n      alone_status=0\n', 'build/check-time-limits-alone.log; then\n      exit 0\n'),
+                'tee build/check-time-limits-alone.log || alone_status=$?\n', 'tee build/check-time-limits-alone.log || exit 0\n'),
             "a PASS line of any name counts": sh.replace("$0 in lost { n++; delete lost[$0] }", "/^PASS/ { n++ }"),
+            # record 0083 item 9: the second pass can neither be dropped, ignored nor read with the default library
+            "the second pass removed": sh[:sh.index('step "second pass"')] + sh[sh.index('step "viper lint"'):],
+            "the second pass never run": sh.replace('if runs "second pass" && [[', 'if false && runs "second pass" && [['),
+            "the second pass on the default library": sh.replace("run_tests.py --stdlib=libc++ --pr-base", "run_tests.py --pr-base"),
+            "the second pass's failure ignored": sh.replace("|| pass_status=$?\n  else", "|| true\n  else"),
+            "the second pass's status dropped": sh.replace('  elif (( pass_status != 0 )); then\n    exit "$pass_status"\n', ""),
+            "the part's second pass without its report": sh.replace('second-pass "$part" ${pass_flag:+"$pass_flag"}', 'second-pass "$part"'),
+            "the second pass's lost runs not reported": sh.replace('    cat "$pass_report" >> "$time_limit_report"\n', ""),
+            "the second pass's lost runs end green": sh.replace("    lost_runs=$((lost_runs + pass_lost))\n    tests_status=75\n", ""),
+            "the second pass's lost test run again on the default library": sh.replace("-j 1 --stdlib=libc++", "-j 1"),
+            "the second pass's lost test not run again": sh.replace('      python3 scripts/run_tests.py -j 1 --stdlib=libc++', "      true #"),
         }
 
     def end_pieces(self):
@@ -18795,9 +18938,10 @@ class KeepGoingWiringTests(unittest.TestCase):
                 mutated = body[:lost] + [line] + body[lost:]
                 self.assertTrue(any(needle in p for p in check_sh_keep_going_problems(mutated)), line)
         # the two rules of the file's end and of the line after the tests stage, each on a line that means nothing
-        after = body.index('step "viper lint"')
+        after = body.index('step "second pass"')
+        lint = body.index('step "viper lint"')
         for where, needle in ((len(body), "the last lines of check.sh"), (lost, "the last lines of check.sh"),
-                              (after, "the line after the tests stage")):
+                              (after, "the line after the tests stage"), (lint, "the line after the second pass")):
             with self.subTest(needle, where=where):
                 problems = check_sh_keep_going_problems(body[:where] + [":"] + body[where:])
                 self.assertEqual([needle in p for p in problems], [True], problems)
@@ -20539,22 +20683,49 @@ int f(int x)
 """
     GUARD_DEFINES = "#define _STDLIB_H_\n#define _STDLIB_H\n#define _LIBCPP_STDLIB_H\n"
 
-    def test_vlibcs_contracts_hold_when_the_platforms_header_is_skipped_in_cpp(self):
+    def test_the_platforms_skipped_names_are_cerastes_alone_in_cpp_and_the_header_read_as_usual_verifies(self):
         # decision 0046 item 4 (audit round 2, B1) as amended by vlibc 1636715 (cerastes question 170): with the platform's
         # guards defined (the SDK's `_STDLIB_H_`, glibc's `_STDLIB_H`, libc++'s `_LIBCPP_STDLIB_H`) vlibc's declarations come
-        # first.  They used to take C++ linkage, which is not the library's `exit`, so every library contract was rejected
-        # (annotation_reserved_library); vlibc's shim now declares them inside `extern "C"` (libc++ 18 and 20 include
-        # <stdlib.h> from <math.h> inside an `extern "C++"` block, EDG #337), so they are the library's wherever the shim
-        # is reached and the program verifies, as it does without the #defines (the twin: the call of exit ends the path
-        # and the ensures relies on it).  The test pins that both give the same result and that no rejection comes back.
-        for name, defines in (("guard_skipped.cpp", self.GUARD_DEFINES), ("guard_not_skipped.cpp", "")):
-            with self.subTest(name):
-                src = self.tmp / name
-                src.write_text(self.GUARD_SKIPPED % {"defines": defines})
-                run = subprocess.run([self.env["CERASTES_VERIFY"], "verify", str(src), rt.VERIFY_STD_OPTIONS["c++20"]],
-                                     capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
-                self.assertEqual((run.returncode, run.stderr), (0, ""), run.stdout)
-                self.assertIn(": verified (", run.stdout)
+        # first, inside `extern "C"`, so they are the library's (no annotation_reserved_library; libc++ 18 and 20 include
+        # <stdlib.h> from <math.h> inside an `extern "C++"` block, EDG #337).  Record 0083 item 10 (question 2152) ends the
+        # acceptance: the platform's header declares no `exit` in this unit, so the name is vlibc's alone and no compiler
+        # builds the program (`exit` is undeclared there).  It is refused at the call, exit status 2.  The twin, without the
+        # #defines, verifies: the call of exit ends the path and the ensures relies on it.
+        # Tied to libc++ (record 0083): under libstdc++ the library's own <cstdlib> finds no C declarations once glibc's guard
+        # is defined; what that library does instead is the next test.
+        with self.subTest("guard_skipped.cpp"):
+            run = self.guard_run("guard_skipped.cpp", self.GUARD_DEFINES, "libc++")
+            self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+            self.assertNotIn("verified", run.stdout)
+            self.assertRegex(run.stderr, r'guard_skipped\.cpp", line 11: error #cerastes-verifier_header_name: ')
+            self.assertEqual(run.stderr.count("error #"), 1, run.stderr)
+            self.assertNotIn("annotation_reserved_library", run.stderr)
+        with self.subTest("guard_not_skipped.cpp"):
+            run = self.guard_run("guard_not_skipped.cpp", "", "libc++")
+            self.assertEqual((run.returncode, run.stderr), (0, ""), run.stdout)
+            self.assertIn(": verified (", run.stdout)
+
+    def guard_run(self, name, defines, library):
+        src = self.tmp / name
+        src.write_text(self.GUARD_SKIPPED % {"defines": defines})
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", str(src), rt.VERIFY_STD_OPTIONS["c++20"],
+                               f"--stdlib={library}"],
+                              capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_the_program_is_refused_where_libstdcxx_finds_no_declarations_of_the_skipped_header(self):
+        # the libstdc++ side of the test above (record 0083): the same program with the platform's guards defined is not
+        # accepted, the library's own <cstdlib> finding no `abs` or `div_t` (exit status 2, the front end's error); without
+        # the #defines it verifies, so it is the guards and not the library that refuse it
+        if "libstdc++" not in rt.installed_libraries(self.env):
+            self.skipTest("no libstdc++ installed")
+        run = self.guard_run("guard_skipped_libstdcxx.cpp", self.GUARD_DEFINES, "libstdc++")
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertNotIn("verified", run.stdout)
+        self.assertIn("error #282: ", run.stderr)
+        self.assertIn('the global scope has no "abs"', run.stderr)
+        run = self.guard_run("guard_not_skipped_libstdcxx.cpp", "", "libstdc++")
+        self.assertEqual((run.returncode, run.stderr), (0, ""), run.stdout)
+        self.assertIn(": verified (", run.stdout)
 
     def test_a_weak_pragma_on_a_library_body_is_rejected(self):
         # decision 0046 item 8 (audit round 2, S2): only a library routine without a body is exempt from the
@@ -20777,8 +20948,11 @@ class SystemFixtureTests(unittest.TestCase):
                                  "sysfix_own_condition_character.h", "sysfix_own_condition_elif.h",
                                  "sysfix_own_condition_if.h", "sysfix_own_condition_reached.h",
                                  "sysfix_own_condition_steered.h", "sysfix_own_condition_use.h",
-                                 "sysfix_pop_macro.h", "sysfix_pragma_bare.h", "sysfix_pragma_half_tail.h",
-                                 "sysfix_pragma_macro_places.h", "sysfix_pragma_macro_tail.h",
+                                 "sysfix_pop_macro.h", "sysfix_pragma_bare.h", "sysfix_pragma_close.h", "sysfix_pragma_counter.h",
+                                 "sysfix_pragma_half_tail.h",
+                                 "sysfix_pragma_macro_open_paren.h", "sysfix_pragma_macro_places.h",
+                                 "sysfix_pragma_macro_rest.h", "sysfix_pragma_macro_tail.h",
+                                 "sysfix_pragma_macro_unclosed.h",
                                  "sysfix_pragma_macro_whole.h", "sysfix_pragma_open_macro.h",
                                  "sysfix_pragma_open_macro_push.h", "sysfix_pragma_open_macro_word.h",
                                  "sysfix_pragma_open_tail.h", "sysfix_pragma_operand.h",
@@ -20940,17 +21114,29 @@ class EventsReaderTests(unittest.TestCase):
         self.check("e.c", "#define CAT(a, b) a##b\nint f(void)\n{\n  int x = CAT(__COUN, TER__);\n  return x;\n}\n",
                    [("__COUNTER__", self.OWN, (("CAT", "verified file"),))])
 
-    def test_a_system_headers_own_events_are_accepted_beside_the_programs(self):
-        run = self.verify("h.cpp", "#include <cerastes.h>\n#include <vector>\nint f()\n{\n  int x = __COUNTER__;\n"
-                                   "  return x;\n}\n", self.LIST, mode="c++20")
+    VECTOR_PROGRAM = ("#include <cerastes.h>\n#include <vector>\nint f()\n{\n  int x = __COUNTER__;\n"
+                      "  return x;\n}\n")
+
+    def vector_events(self, library):
+        run = self.verify("h.cpp", self.VECTOR_PROGRAM, self.LIST, f"--stdlib={library}", mode="c++20")
         self.refused(run)
         events = self.events(run)
         own = [e for e in events if e[1] != "accepted"]
-        self.assertEqual(own, [("__COUNTER__", self.OWN, ())])
-        # libc++ runs the operator through its own macros; where a standard library runs none, this test says so
-        library = [e for e in events if e[1] == "accepted" and e[0] == "_Pragma"]
+        self.assertEqual(own, [("__COUNTER__", self.OWN, ())], run.stderr[-4000:])
+        return [e for e in events if e[1] == "accepted" and e[0] == "_Pragma"]
+
+    def test_a_system_headers_own_events_are_accepted_beside_the_programs(self):
+        # tied to libc++ (record 0083): libc++ runs the operator through its own macros; libstdc++ runs none (the next test)
+        library = self.vector_events("libc++")
         self.assertTrue(library, "no operator event of the library: nothing shows that the reader accepts one")
         self.assertTrue(all(c == "system file" for _, _, chain in library for _, c in chain), library[:5])
+
+    def test_libstdcxx_runs_no_pragma_operator_of_its_own_beside_the_programs(self):
+        # the libstdc++ side of the test above: its <vector> has no operator event, and the program's own is still refused
+        # beside it.  Should libstdc++ grow one, this test says so, and the test above then needs a libstdc++ half
+        if "libstdc++" not in rt.installed_libraries(rt.load_env()):
+            self.skipTest("no libstdc++ installed")
+        self.assertEqual(self.vector_events("libstdc++"), [])
 
     def test_a_system_pragma_operators_operand_is_in_its_chain(self):
         # Record 0084 F: the event of a pragma operator carries the macros that its operand's tokens came through.  The
@@ -21005,6 +21191,34 @@ class EventsReaderTests(unittest.TestCase):
         (line1, column1, written_line1, written_column1), (line2, column2, written_line2, written_column2) = places
         self.assertEqual((line1 == written_line1, column1 == written_column1), (True, False), places)
         self.assertEqual((line2 == written_line2, column2 == written_column2), (False, True), places)
+
+    def test_an_operand_position_in_the_programs_text_makes_the_event_the_programs_own(self):
+        # Record 0084 C5: the "(", the string and the ")" of a pragma operator stand in system files, each by itself.  In each
+        # program one of the three is written by the program, and the operator and its one macro are a system header's.  The
+        # driver's check of the annotated reading refuses the three programs too, so that only the event's class shows C5
+        # (tests/memory/negative/system_pragma_split_*.c).  The twin: the whole operator from one header is accepted.
+        frame = "#include <cerastes.h>\nint f(void)\n{\n%s\n  return 1;\n}\n"
+        cases = (
+            ("lparen", "#include <sysfix_pragma_macro_tail.h>\n  (\n#include <sysfix_pragma_macro_rest.h>", self.OWN),
+            ("string", '#include <sysfix_pragma_macro_open_paren.h>\n  "GCC diagnostic push"\n'
+                       "#include <sysfix_pragma_close.h>", self.OWN),
+            ("rparen", "#include <sysfix_pragma_macro_unclosed.h>\n  )", self.OWN),
+        )
+        for name, body, verdict in cases:
+            with self.subTest(name):
+                run = self.verify("p.c", frame % body, SYSTEM_FIXTURE_HOOK, self.LIST)
+                self.refused(run)
+                self.assertEqual(self.events(run), [("_Pragma", verdict, (("SF_OP", "system file"),))], run.stderr[-4000:])
+                # the refusal says where the operand came from
+                self.assertIn("takes its operand, in whole or in part, from the program while its operator is a system header's",
+                              run.stderr, run.stderr[-4000:])
+        with self.subTest("whole"):
+            # the twin: both operators of the header are accepted; the program's `__COUNTER__` is what refuses the run
+            run = self.verify("w.c", frame % "#include <sysfix_pragma_macro_whole.h>\n  (void)__COUNTER__;",
+                              SYSTEM_FIXTURE_HOOK, self.LIST)
+            self.refused(run)
+            whole = ("_Pragma", "accepted", (("SF_OP", "system file"),))
+            self.assertEqual(self.events(run), [whole, whole, ("__COUNTER__", self.OWN, ())], run.stderr[-4000:])
 
     def test_a_system_headers_operator_outside_every_macro_has_an_empty_chain_and_is_refused(self):
         # record 0074 item 18, rule 2: an accepted operator event has a chain that is not empty.  Both of the header's
@@ -22088,6 +22302,8 @@ STDIN_ONLY_TAGS = {
                               "SourceFromStdinTests runs it and its twin",
     "user_header_passed_by": "reached by a file in a `-I` directory, which no test file can give "
                              "(`// verify-options:` takes no `-I`); UserHeaderPassedByTests runs it and its twins",
+    "other_cxx_library_read": "reached by a file of another installed C++ library, named by its path, which depends on the "
+                              "host's table (no test file can name it on every host); OtherCxxLibraryReadTests runs it and its twin",
 }
 # Tags reached only through a hook of `cerastes verify` (`--cerastes_verify_selftest=<hook>`), never by a program.
 VERIFY_HOOK_ONLY_TAGS = {
@@ -22650,6 +22866,58 @@ class CommandLineCommaPasteTests(unittest.TestCase):
                 self.assertEqual((run.returncode, run.stderr), (0, ""), run)
                 parsed = rt.parse_verify_output(run.stdout, run.stderr)
                 self.assertEqual((parsed.verified, parsed.errors, parsed.problems), (["main.c"], [], []), run.stdout)
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class LiteralBytesTests(unittest.TestCase):
+    """Question 2025, its fourth case: a byte that is no UTF-8 character in a literal behind a macro.  The front end converts such
+    bytes where the literal is or becomes one with a prefix, gcc and clang do not, so `sizeof(u8"\xc0\xaf")` verified as 2 where
+    both binaries return 3.  The harness reads a test as UTF-8, so no test file can hold the bytes.  Each literal has a neighbour
+    that is valid UTF-8 or writes the bytes as escapes, and that one verifies."""
+
+    PROGRAM = (b"#include <cerastes.h>\n"
+               b"#define M LITERAL\n"
+               b"unsigned long f(void)\n"
+               b"    CERASTES_ENSURES(r, r == CLAIM)\n"
+               b"{\n"
+               b"  char b[sizeof(M)];\n"
+               b"  return sizeof(b);\n"
+               b"}\n")
+    # each claim is the front end's own value, so that only the refusal fails the test (the binaries return 3, 3, 12)
+    REFUSED = (("u8", b'u8"\xc0\xaf"', 2), ("ordinary", b'"\xc0\xaf"', 3), ("wide", b'L"\xc0\xaf"', 8))
+    VERIFIED = (("u8 of a letter outside ASCII", b'u8"\xc3\xa9"', 3), ("ordinary, the same letter", b'"\xc3\xa9"', 3),
+                ("u8 of the two bytes as escapes", b'u8"\\xc0\\xaf"', 3), ("ordinary, the same escapes", b'"\\xc0\\xaf"', 3))
+
+    def run_verify(self, mode, literal, claim):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = self.PROGRAM.replace(b"LITERAL", literal).replace(b"CLAIM", str(claim).encode())
+            (Path(tmp) / "main.c").write_bytes(source)
+            env = rt.load_env()
+            command = rt.VERIFY_COMMAND if rt.VERIFY_COMMAND is not None else [env["CERASTES_VERIFY"]]
+            return subprocess.run([*command, "verify", "main.c", mode], capture_output=True, text=True,
+                                  errors="replace", env=env, cwd=tmp, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_a_byte_that_is_no_utf_8_in_a_literal_is_refused_at_its_line(self):
+        registry = rt.load_registry(rt.load_env())
+        for mode in ("--std=c23", "--std=c++20"):
+            for name, literal, claim in self.REFUSED:
+                with self.subTest(mode=mode, literal=name):
+                    run = self.run_verify(mode, literal, claim)
+                    self.assertEqual(run.returncode, rt.EDG_ERRORS_STATUS, run)
+                    parsed = rt.parse_fe_diagnostics(run.stderr)
+                    self.assertEqual(parsed.problems, [], run.stderr)
+                    self.assertEqual([(d.tag(registry), d.line) for d in parsed.diags if d.severity == "error"],
+                                     [("cerastes-ambiguous_source_text", 2)], run.stderr)
+
+    def test_the_same_program_with_valid_bytes_is_verified(self):
+        for mode in ("--std=c23", "--std=c++20"):
+            for name, literal, claim in self.VERIFIED:
+                with self.subTest(mode=mode, literal=name):
+                    run = self.run_verify(mode, literal, claim)
+                    self.assertEqual((run.returncode, run.stderr), (0, ""), run)
+                    parsed = rt.parse_verify_output(run.stdout, run.stderr)
+                    self.assertEqual((parsed.verified, parsed.errors, parsed.problems), (["main.c"], [], []), run.stdout)
 
 
 class EvaluatedOtherwiseLiveTests(unittest.TestCase):
@@ -23281,6 +23549,46 @@ class RejectionsRecordTests(RejectionsCase):
         self.assertEqual(status, 0, err)
         self.assertIn(f"p.cpp: runs on {other} only: not run here", out)
         self.assertEqual(self.record(), ["tests/scalar/negative/t.cpp\tc++20\tcerastes-a\t4"])
+
+
+class RejectionsLibraryTests(RejectionsCase):
+    """record 0083 item 9: a test tied to a C++ library that the host does not have is not run, and said so."""
+
+    def test_an_unavailable_tie_is_left_out_by_name(self):
+        for name, tie in (("here.cpp", "libc++"), ("missing.cpp", "libstdc++-15")):
+            self.put(f"tests/scalar/negative/{name}", f"// expect: rejected cerastes-a @ L4\n// verify-options: --stdlib={tie}\n"
+                                                      "// twin: tests/scalar/pos.cpp\n// reject: cerastes-a @ 4\n")
+        with mock.patch.dict(os.environ, {"CERASTES_CXX_LIBRARIES": "libc++"}):
+            status, out, err = self.run_tool()
+        self.assertEqual(status, 0, err)
+        self.assertIn("note: tests/scalar/negative/missing.cpp: tied to --stdlib=libstdc++-15, which is not installed here "
+                      "(libc++) (record 0083 item 9): not run", out)
+        self.assertEqual([line.split("\t")[0] for line in self.record()], ["tests/scalar/negative/here.cpp"])
+
+
+class RegenViperLibraryTests(unittest.TestCase):
+    """scripts/regen_vpr.py leaves out, by name, a test tied to a C++ library that the host does not have."""
+
+    def test_an_unavailable_tie_is_not_run(self):
+        import regen_vpr
+        tied = rt.parse_header(tied_header("--stdlib=libstdc++-15", "int main() { return 0; }"), ".cpp")
+        plain = rt.parse_header("// expect: verified\nint main() { return 0; }\n", ".cpp")
+        ran = []
+
+        def one(f, m, e, out, env):
+            ran.append(f.name)
+            return f, []
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(rt, "load_env", lambda: {"CERASTES_VERIFY": sys.executable, "CERASTES_CXX_LIBRARIES": "libc++"}), \
+                mock.patch.object(rt, "edg_tree_problem", lambda: None), mock.patch.object(rt, "edg_stamp_problem", lambda: None), \
+                mock.patch.object(regen_vpr, "select", lambda paths: [(rt.ROOT / "tests/a/tied.cpp", tied),
+                                                                      (rt.ROOT / "tests/a/plain.cpp", plain)]), \
+                mock.patch.object(regen_vpr, "regen_one", one):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                status = regen_vpr.main(["--out", str(Path(tmp) / "out"), "-j", "1"])
+        self.assertEqual((status, ran), (0, ["plain.cpp"]), out.getvalue())
+        self.assertIn("SKIP  tests/a/tied.cpp: tied to --stdlib=libstdc++-15, which is not installed here (libc++)", out.getvalue())
 
 
 class RejectionsFailureTests(RejectionsCase):
@@ -24866,7 +25174,15 @@ class UserHeaderPassedByTests(unittest.TestCase):
                 run = self.run_driver(d, text, "c++20", "--stdlib=libstdc++", "-II1", "-II2")
                 self.assert_refused(run, self.reads_instead("I1/cstdlib"))
                 # twin: without the copy of <cstdlib>
-                self.assert_accepted(self.run_driver(d, text, "c++20", "--stdlib=libstdc++", "-II2"))
+                run = self.run_driver(d, text, "c++20", "--stdlib=libstdc++", "-II2")
+                if macro == "VLIBC_STDLIB_H":
+                    # question 2153 (record 0083 item 10): the program reads vlibc's guard behind a bare <cstdlib>, a name
+                    # that cerastes may see and a build may not, so it is refused although this build does define it, by
+                    # the `-I` of the shim's directory
+                    self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+                    self.assertIn("error #cerastes-verifier_header_name", run.stderr)
+                else:
+                    self.assert_accepted(run)
 
     # A header map, which clang reads from a `-I` that is a file (audit Q1, F5), and `-I=<dir>`, the sysroot to gcc (F10)
 
@@ -25105,7 +25421,9 @@ class UserHeaderPassedByTests(unittest.TestCase):
     def test_a_header_read_again_by_quotes_that_asks_it_is_refused_by_its_tokens(self):
         # audit Q2, er3: the run opens inc/limits.h too, by its quoted name, so only the tokens of the erased reading tell
         d = self.fresh()
-        self.put(d / "inc" / "limits.h", "#ifndef MY_LIMITS\n#define MY_LIMITS\n#include_next <limits.h>\n"
+        # no `#include_next` in the header (question 2153): a file of the program that has one is refused for itself (record
+        # 0011's amendment of 2026-12-28, question 2142), so the accepted halves below would end there
+        self.put(d / "inc" / "limits.h", "#ifndef MY_LIMITS\n#define MY_LIMITS\n"
                                          "#ifndef CERASTES_ATTRIBUTES_\n#define MINE 1\n#endif\n#endif\n")
         self.put(d / "u.h", "#ifdef MINE\n#define BAD 1\n#endif\n")
         text = self.uses("<cerastes.h>", "<limits.h>", '"u.h"', '"inc/limits.h"', macro="BAD")
@@ -25476,9 +25794,12 @@ class UserHeaderPassedByTests(unittest.TestCase):
         d = self.fresh()
         run = self.run_driver(d, text, "c++20", "--stdlib=libstdc++-16", f"-I{fifteen}")
         out = run.stdout + run.stderr
+        # question 2153 (record 0083 item 5): a `-I` of another row's library is refused on the command line, before the
+        # program is read, and no diagnostic of the program follows
         self.assertEqual(run.returncode, 2, out)
-        self.assertEqual(run.stderr.count("error #"), 1, out)
-        self.assertRegex(run.stderr, rf'{self.TAG}: [^\n]*a compiler reads "{re.escape(fifteen)}/')
+        self.assertRegex(run.stderr, rf"-I{re.escape(fifteen)} is not supported: it is, or lies under, [^\n]*, a directory of "
+                                     r"the C\+\+ library libstdc\+\+ 15 ")
+        self.assertNotIn("error #", run.stderr)
         self.assert_accepted(self.run_driver(d, text, "c++20", "--stdlib=libstdc++-16"))
 
     def test_the_older_refusal_of_a_system_directory_on_dash_I_runs_alone(self):
@@ -25496,6 +25817,448 @@ class UserHeaderPassedByTests(unittest.TestCase):
                 self.assertEqual(run.stderr.count("error #"), 1, out)
                 self.assertIn(self.OLDER_TAG, run.stderr, out)
                 self.assertNotIn(self.TAG, run.stderr, out)
+
+
+class SuccessLineTests(unittest.TestCase):
+    """Record 0083 item 5: the success line of a unit that read a file of the chosen C++ library ends "; built with <library>
+    <major>" inside the parentheses, over every row of the table; a C program and a C++ program that reads no library header
+    print today's line, byte for byte.  Needs the built driver (skipped without it, red under CERASTES_REQUIRE_E2E=1)."""
+
+    TODAY = ("verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts "
+             "declared here)\n")
+    C_TEXT = "#include <cerastes.h>\n#include <stddef.h>\nint f(void) CERASTES_ENSURES(r, r == 0) { return 0; }\n"
+    PLAIN = "#include <cerastes.h>\nint f() CERASTES_ENSURES(r, r == 0) { return 0; }\n"
+    LIBRARY = "#include <cerastes.h>\n#include <cstddef>\nint f() CERASTES_ENSURES(r, r == 0) { return 0; }\n"
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            cls.env = rt.load_env()
+            rt.require(cls.env, "CERASTES_VERIFY", "CERASTES_CXX_LIBRARIES")
+        except (rt.UsageError, OSError) as err:
+            if e2e_required():
+                raise
+            raise unittest.SkipTest(str(err))
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def line(self, text, name, mode, *options):
+        (self.tmp / name).write_text(text)
+        proc = subprocess.run([self.env["CERASTES_VERIFY"], "verify", name, rt.VERIFY_STD_OPTIONS[mode], *options],
+                              cwd=self.tmp, capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        return proc.stdout
+
+    def test_every_row_that_is_read_is_named_with_its_major(self):
+        rows = self.env["CERASTES_CXX_LIBRARIES"].split()
+        self.assertTrue(rows)
+        for library in rows:
+            family = library.split("-")[0]
+            major = self.env[rt.library_variable(library, "MAJOR")]
+            with self.subTest(library=library):
+                self.assertEqual(self.line(self.LIBRARY, "p.cpp", "c++20", f"--stdlib={library}"),
+                                 "p.cpp: " + self.TODAY[:-2] + f"; built with {family} {major})\n")
+
+    def test_a_c_program_and_a_cxx_program_without_a_library_header_print_todays_line(self):
+        self.assertEqual(self.line(self.C_TEXT, "p.c", "c23"), "p.c: " + self.TODAY)
+        self.assertEqual(self.line(self.PLAIN, "p.cpp", "c++20"), "p.cpp: " + self.TODAY)
+
+
+class OtherCxxLibraryReadTests(unittest.TestCase):
+    """Record 0083 item 5 (question 2134): a unit that reads a file of another row's library than the chosen one is refused,
+    exit status 2, `other_cxx_library_read`, at the `#include` line of the program's text that reached it; the file under its own
+    row is read.  Two rows of build/env.sh with different directories: skipped by name where there is one (macOS)."""
+
+    TAG = re.compile(r'^"(?:[^"]*/)?([^"/]+)", line (\d+): error #cerastes-other_cxx_library_read:', re.M)
+    # two files of each family's own directories that compile when named by their path: with no `#include` that only their own
+    # library's search list finds, and no pragma that a file outside the search list may not hold
+    FILES = {"libc++": ("__undef_macros", "__cxxabi_config.h"), "libstdc++": ("version", "ciso646")}
+    PROGRAM = "int f() CERASTES_ENSURES(r, r == 0) { return 0; }\n"
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            cls.env = rt.load_env()
+            rt.require(cls.env, "CERASTES_VERIFY", "CERASTES_CXX_LIBRARIES")
+        except (rt.UsageError, OSError) as err:
+            if e2e_required():
+                raise
+            raise unittest.SkipTest(str(err))
+        rows = {}
+        for library in cls.env["CERASTES_CXX_LIBRARIES"].split():
+            own = []
+            for directory in cls.env[rt.library_variable(library, "INCLUDES")].split(":"):
+                if (Path(directory) / "stdarg.h").is_file():
+                    break
+                own.append(Path(directory))
+            rows[library] = own[0]
+        # the chosen row is libstdc++'s: a libstdc++ file named under it finds its own headers in the chosen one
+        chosen = next((l for l in rows if l.startswith("libstdc++")), None)
+        other = next((l for l in sorted(rows, key=lambda l: l != "libc++")
+                      if chosen is not None and rows[l].resolve() != rows[chosen].resolve()), None)
+        if other is None:
+            raise unittest.SkipTest("build/env.sh has no two C++ libraries with different directories")
+        cls.chosen, cls.other, cls.dir = chosen, other, rows[other]
+        cls.first, cls.second = (cls.dir / name for name in cls.FILES[other.split("-")[0]])
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def verify(self, primary, library, header=None):
+        (self.tmp / "p.cpp").write_text("#include <cerastes.h>\n" + primary + self.PROGRAM)
+        if header is not None:
+            (self.tmp / "h.h").write_text(header)
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", "p.cpp", f"--stdlib={library}"], cwd=self.tmp,
+                              capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def refused(self, proc):
+        text = proc.stdout + proc.stderr
+        self.assertEqual(proc.returncode, 2, text)
+        return sorted((name, int(line)) for name, line in self.TAG.findall(text))
+
+    def test_a_file_of_the_other_row_by_its_path_from_the_primary_file(self):
+        self.assertEqual(self.refused(self.verify(f"#include <{self.first}>\n", self.chosen)), [("p.cpp", 2)])
+
+    def test_from_a_header_of_the_programs_at_the_headers_line(self):
+        proc = self.verify('#include "h.h"\n', self.chosen, header=f"\n#include <{self.first}>\n")
+        self.assertEqual(self.refused(proc), [("h.h", 2)])
+
+    def test_both_lines_are_reported(self):
+        proc = self.verify(f'#include <{self.first}>\n#include "h.h"\n', self.chosen, header=f"#include <{self.second}>\n")
+        self.assertEqual(self.refused(proc), [("h.h", 1), ("p.cpp", 2)])
+
+    def test_through_a_symbolic_link(self):
+        link = self.tmp / "link"
+        link.symlink_to(self.dir, target_is_directory=True)
+        self.addCleanup(link.unlink)
+        self.assertEqual(self.refused(self.verify(f"#include <{link / self.first.name}>\n", self.chosen)), [("p.cpp", 2)])
+
+    def test_the_same_file_under_its_own_row_is_read(self):
+        proc = self.verify(f"#include <{self.first}>\n", self.other)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn(f"; built with {self.other.split('-')[0]} ", proc.stdout)
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class IncludeEvidenceTests(unittest.TestCase):
+    """Record 0083 item 10, the hook `include_evidence`: the `#include` lines that the back end takes for processed without
+    the front end's listing are compared with it, and a line that the listing does not show processed ends the run as a tool
+    failure.  A shortcut that took a skipped line for processed would excuse a read of a name that the build does not have;
+    each shape below is one that such a shortcut could get wrong.  Every run goes with `silicon_timeout`, which stops after
+    the last gate and before Silicon: a program that passes ends with the time limit's line, one that the rule refuses with
+    the diagnostic, and a mismatch with the internal error."""
+
+    HOOK = "--cerastes_verify_selftest=include_evidence"
+    LIMIT = "cerastes: error: Silicon did not finish within 0 seconds (--timeout)"
+    BODY = ("\nint arm(void)\n    CERASTES_ENSURES(r, r == 1)\n{\n#ifdef CERASTES_H\n  return 1;\n#else\n  return 2;\n"
+            "#endif\n}\n")
+    HEADERS = {
+        "guarded.h": "#ifndef GUARDED_H\n#define GUARDED_H\n#include <cerastes.h>\n#endif\n",
+        "guardless.h": "#include <cerastes.h>\n",
+        "twice.h": "#ifdef SECOND\n#define MARK 1\n#include <cerastes.h>\n#endif\n",
+        "second.h": "#define SECOND\n",
+        "probe.h": "#ifdef CERASTES_H\n#define ARM 1\n#else\n#define ARM 2\n#endif\n",
+    }
+    # name -> (modes, the lines above BODY)
+    ACCEPTED = {
+        "after the shim": (("c23", "c++20"), "#include <stdlib.h>\n#include <cerastes.h>\n"),
+        "alone": (("c23", "c++20"), "#include <cerastes.h>\n"),
+        "guarded header": (("c23", "c++20"), "#include <stdlib.h>\n#include \"guarded.h\"\n"),
+        "header without a guard, twice": (("c23",), "#include <stdlib.h>\n#include \"guardless.h\"\n#include \"guardless.h\"\n"),
+        "live the second time only": (("c23",), "#include <stdlib.h>\n#include \"twice.h\"\n#include \"second.h\"\n"
+                                               "#include \"twice.h\"\n"),
+        "ifdef __cplusplus": (("c++20",), "#include <stdlib.h>\n#ifdef __cplusplus\n#include <cerastes.h>\n#endif\n"),
+        "ifndef __cplusplus": (("c23",), "#include <stdlib.h>\n#ifndef __cplusplus\n#include <cerastes.h>\n#endif\n"),
+        "ifdef __CERASTES__": (("c23", "c++20"), "#include <stdlib.h>\n#ifdef __CERASTES__\n#include <cerastes.h>\n#endif\n"),
+        "the else group": (("c23",), "#include <stdlib.h>\n#if 0\n#else\n#include <cerastes.h>\n#endif\n"),
+        "the elif group": (("c23",), "#include <stdlib.h>\n#if 0\n#elif 1\n#include <cerastes.h>\n#endif\n"),
+        "nested groups": (("c23",), "#include <stdlib.h>\n#if 1\n#if 1\n#include <cerastes.h>\n#endif\n#endif\n"),
+        "a skipped line before a live one": (("c23",), "#include <stdlib.h>\n#if 0\n#include <cerastes.h>\n#endif\n"
+                                                        "#include <cerastes.h>\n"),
+        "a skipped line after a live one": (("c23",), "#include <stdlib.h>\n#include <cerastes.h>\n#if 0\n"
+                                                       "#include <cerastes.h>\n#endif\n"),
+        "vlibc's string header": (("c23", "c++20"), "#include <stdlib.h>\n#include <vlibc/string.h>\n"),
+        "quoted, opening the file": (("c23",), "#include \"cerastes.h\"\n"),
+        "digraph and splice": (("c23",), "#include <stdlib.h>\n%:  inc\\\nlude /* c */ <cerastes.h>\n"),
+    }
+    # the rule refuses these: the only include is skipped, or its live reading comes after the read
+    REFUSED = {
+        "only in a skipped group": "#include <stdlib.h>\n#if 0\n#include <cerastes.h>\n#endif\n",
+        "only in the other language's group": "#include <stdlib.h>\n#ifdef __cplusplus\n#include <cerastes.h>\n#endif\n",
+        "only in a nested skipped group": "#include <stdlib.h>\n#if 1\n#if 0\n#include <cerastes.h>\n#endif\n#endif\n",
+        "live only after the read": "#include <stdlib.h>\n#include \"twice.h\"\n#include \"probe.h\"\n#include \"second.h\"\n"
+                                    "#include \"twice.h\"\n",
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+
+    def verify(self, lines, mode, *options):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in self.HEADERS.items():
+                (Path(tmp) / name).write_text(text)
+            (Path(tmp) / "p.c").write_text(lines + self.BODY)
+            return subprocess.run([self.env["CERASTES_VERIFY"], "verify", "p.c", rt.VERIFY_STD_OPTIONS[mode], *options],
+                                  cwd=tmp, capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_every_accepted_shape_passes_the_comparison(self):
+        for name, (modes, lines) in self.ACCEPTED.items():
+            for mode in modes:
+                with self.subTest(name, mode=mode):
+                    run = self.verify(lines, mode, self.HOOK, "--cerastes_verify_selftest=silicon_timeout")
+                    self.assertEqual((run.returncode, run.stderr.splitlines()), (3, [self.LIMIT]), run)
+
+    def test_every_refused_shape_is_refused_and_not_a_mismatch(self):
+        for name, lines in self.REFUSED.items():
+            with self.subTest(name):
+                run = self.verify(lines, "c23", self.HOOK, "--cerastes_verify_selftest=silicon_timeout")
+                self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+                self.assertIn("error #cerastes-verifier_header_name", run.stderr)
+                self.assertNotIn("internal error", run.stderr)
+
+    def test_the_success_line_names_the_hook(self):
+        run = self.verify(self.ACCEPTED["after the shim"][1], "c23", self.HOOK)
+        self.assertEqual((run.returncode, run.stderr), (0, ""), run.stdout)
+        self.assertIn("self-test hook include_evidence", run.stdout)
+        plain = self.verify(self.ACCEPTED["after the shim"][1], "c23")
+        self.assertEqual(plain.returncode, 0, plain.stderr)
+        self.assertNotIn("include_evidence", plain.stdout)
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class CharacterDeviceHeaderTests(unittest.TestCase):
+    """Question 2143 (EDG bug 0046): gcc and clang open a header that is a link to `/dev/null` as an empty file, the usual
+    trick to blank a header out; the front end took only a regular file, passed it by and read the platform's header
+    instead, so `#ifdef INT_MAX` verified the arm that no build takes.  scripts/check_paths.py refuses a link in the tree, so
+    the directory is made here.  Each link has a neighbour that is an empty regular file, and the two give one result."""
+
+    PROGRAM = ("#include %s\nint a[%d] = {0};\nint main(void)\n{\n#ifdef INT_MAX\n  return a[0];\n#else\n  return a[1];\n"
+               "#endif\n}\n")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def layout(self, name, program, header, empty, inc):
+        """A directory with `p.c` and, beside it or in `inc/`, `header`: a link to /dev/null, or an empty regular file."""
+        where = self.tmp / name
+        directory = where / "inc" if inc else where
+        directory.mkdir(parents=True)
+        (where / "p.c").write_text(program)
+        if empty:
+            (directory / header).write_bytes(b"")
+        else:
+            os.symlink(os.devnull, directory / header)
+        return where
+
+    def verify(self, where, *options):
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", "p.c", rt.VERIFY_STD_OPTIONS["c23"], *options], cwd=where,
+                              capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_a_link_beside_the_program_is_read_as_an_empty_file(self):
+        program = self.PROGRAM % ('"limits.h"', 1)
+        for empty in (False, True):
+            with self.subTest(empty_regular_file=empty):
+                run = self.verify(self.layout(f"beside{empty}", program, "limits.h", empty, False))
+                self.assertEqual(run.returncode, 1, run.stdout + run.stderr[-4000:])
+                self.assertEqual([line.split(": ", 2)[:2] for line in run.stdout.splitlines() if ": error: " in line],
+                                 [["p.c:8", "error"]], run.stdout)
+                self.assertIn("p.c:8: error: out-of-bounds: ", run.stdout)
+
+    def test_the_same_program_in_bounds_verifies(self):
+        # the twin of the test above: the same link, and both arms index inside the array
+        run = self.verify(self.layout("inbounds", self.PROGRAM % ('"limits.h"', 2), "limits.h", False, False))
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+
+    def test_a_link_in_an_include_directory_is_not_passed_by_for_the_platforms_header(self):
+        # `-I inc` with `inc/limits.h` a link: gcc and clang read the empty file.  The front end searches the user's directories
+        # after the platform's, and the comparison with the compilers' order (question 2129) refuses the difference: the link
+        # must be read there too, or nothing differs and the program verifies
+        program = self.PROGRAM % ("<limits.h>", 1)
+        for empty in (False, True):
+            with self.subTest(empty_regular_file=empty):
+                run = self.verify(self.layout(f"inc{empty}", program, "limits.h", empty, True), "-I", "inc")
+                self.assertEqual(run.returncode, 2, run.stdout + run.stderr[-4000:])
+                self.assertIn('"p.c", line 6: error #cerastes-user_header_passed_by:', run.stderr, run.stderr[-4000:])
+                self.assertIn('where a compiler reads "inc/limits.h"', run.stderr, run.stderr[-4000:])
+
+    # the header further along the path is not read: `d1/n.h` is a link, `d2/n.h` a real header that a verified function would see
+    BEHIND = ("#include <cerastes.h>\n#include <n.h>\nint f(void)\n    CERASTES_ENSURES(r, r == %d)\n{\n#ifdef FOUND2\n"
+              "    return 1;\n#else\n    return 0;\n#endif\n}\n")
+
+    def behind(self, name, claim):
+        where = self.layout(name, self.BEHIND % claim, "n.h", False, False)
+        (where / "d1").mkdir()
+        os.replace(where / "n.h", where / "d1" / "n.h")
+        (where / "d2").mkdir()
+        (where / "d2" / "n.h").write_text("#define FOUND2 1\n")
+        return where
+
+    def test_the_header_behind_a_link_in_the_first_directory_is_not_read(self):
+        run = self.verify(self.behind("behind", 0), "-I", "d1", "-I", "d2")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+
+    def test_a_claim_of_the_header_behind_the_link_fails(self):
+        # the twin: 1 is what the program returns where `d2/n.h` is read
+        run = self.verify(self.behind("behindclaim", 1), "-I", "d1", "-I", "d2")
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr[-4000:])
+        self.assertIn("p.c:9: error: postcondition: ", run.stdout)
+
+    def test_a_link_under_a_name_that_no_platform_header_has_is_read(self):
+        # before the fork change the front end refused both: "cannot open source file ...: not a regular file"
+        for inc, include, options in ((False, '"blank.h"', ()), (True, "<blank.h>", ("-I", "inc"))):
+            with self.subTest(include=include):
+                program = "#include <cerastes.h>\n#include %s\nint f(void)\n    CERASTES_ENSURES(r, r == 1)\n{\n  return 1;\n}\n" % include
+                run = self.verify(self.layout(f"blank{inc}", program, "blank.h", False, inc), *options)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class HeaderThatCannotBeOpenedTests(unittest.TestCase):
+    """Question 2036 (A), Audit G of M5b keep-written: the front end passes by a header in the search only where the
+    compilers go on too, which is where it is not there, a part of its path is no directory, or it is a directory.  Every
+    other failure to open it ends the search with an error: it went on in silence before and read the next directory's file,
+    where a compiler stops, or opens the first one by its relative name (a working directory that is closed, or too long).
+    A character device other than `/dev/null` is refused too."""
+
+    PROGRAM = ("#include <cerastes.h>\n#include <%s>\nint f(void)\n    CERASTES_ENSURES(r, r == 1)\n{\n#ifdef FOUND2\n"
+               "    return 1;\n#else\n    return 0;\n#endif\n}\n")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.tmp = Path(tmp.name)
+
+    def layout(self, name, header="n.h"):
+        """A directory with `p.c`, an empty `d1/` and `d2/` with the header, which defines FOUND2."""
+        where = self.tmp / name
+        (where / "d1").mkdir(parents=True)
+        (where / "d2" / header).parent.mkdir(parents=True, exist_ok=True)
+        (where / "d2" / header).write_text("#define FOUND2 1\n")
+        (where / "p.c").write_text(self.PROGRAM % header)
+        return where
+
+    def verify(self, where, limit=None):
+        def bound():
+            resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+
+        return subprocess.run([self.env["CERASTES_VERIFY"], "verify", "p.c", rt.VERIFY_STD_OPTIONS["c23"], "-I", "d1", "-I", "d2"],
+                              cwd=where, capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S,
+                              preexec_fn=bound if limit else None)
+
+    def assert_cannot_open(self, run):
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr[-4000:])
+        self.assertIn('"p.c", line 2: ', run.stderr, run.stderr[-4000:])
+        self.assertIn("cannot open source file", run.stderr, run.stderr[-4000:])
+
+    def test_what_the_compilers_go_on_from_is_passed_by(self):
+        # the accepted side: gcc and clang pass by each of these and read `d2`'s header
+        for name, header in (("absent", "n.h"), ("directory", "n.h"), ("dangling", "n.h"), ("notdir", "sub/n.h")):
+            with self.subTest(name):
+                where = self.layout("go" + name, header)
+                if name == "directory":
+                    (where / "d1" / "n.h").mkdir()
+                elif name == "dangling":
+                    os.symlink("nothing", where / "d1" / "n.h")
+                elif name == "notdir":
+                    (where / "d1" / "sub").write_text("")
+                run = self.verify(where)
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+
+    @unittest.skipIf(os.geteuid() == 0, "root opens every file")
+    def test_a_header_or_directory_without_permission_is_not_passed_by(self):
+        for name in ("header", "directory"):
+            with self.subTest(name):
+                where = self.layout("closed" + name)
+                closed = where / "d1" / "n.h"
+                closed.write_text("")
+                if name == "directory":
+                    closed = where / "d1"
+                mode = closed.stat().st_mode
+                closed.chmod(0)
+                try:
+                    self.assert_cannot_open(self.verify(where))
+                finally:
+                    closed.chmod(mode)
+
+    def test_a_link_loop_is_not_passed_by(self):
+        where = self.layout("loop")
+        os.symlink("n.h", where / "d1" / "n.h")
+        self.assert_cannot_open(self.verify(where))
+
+    def test_a_link_to_another_character_device_is_refused(self):
+        # clang reads `/dev/zero` as empty, gcc reads without end.  The address space is bounded, so that a front end that
+        # reads it stops with another error and not with the machine's memory
+        where = self.layout("zero")
+        os.symlink("/dev/zero", where / "d1" / "n.h")
+        self.assert_cannot_open(self.verify(where, limit=4 * 1024 ** 3))
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class SystemEnumeratorMessageTests(unittest.TestCase):
+    """Records 0018 and 0084: a system file's enumerator that is refused says why.  The harness compares a rejection by its
+    tag and line alone, so that the words are pinned here.  In the size of an array the report said "a constant that the front
+    end computed without keeping what was written"."""
+
+    CAUSE = "an enumerator of an enumeration declared in a system file"
+    REGEN = "--cerastes_verify_selftest=silicon_timeout"
+
+    def test_the_message_names_the_system_enumeration_wherever_the_value_is_refused(self):
+        env = rt.load_env()
+        cases = (("value", "int f(void)\n{\n  int x = IPPROTO_TCP;\n  return x;\n}\n"),
+                 ("bound", "int f(void)\n{\n  char b[IPPROTO_TCP];\n  return (int)sizeof b;\n}\n"),
+                 ("index", "static const int t[10] = {0};\nint f(void)\n{\n  return t[IPPROTO_TCP];\n}\n"))
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, body in cases:
+                with self.subTest(name):
+                    (Path(tmp) / "p.c").write_text("#include <netinet/in.h>\n#include <cerastes.h>\n" + body)
+                    run = subprocess.run([env["CERASTES_VERIFY"], "verify", "p.c", rt.VERIFY_STD_OPTIONS["c23"], self.REGEN],
+                                         cwd=tmp, capture_output=True, text=True, env=env, timeout=rt.VERIFY_TIMEOUT_S)
+                    self.assertEqual(run.returncode, 2, run.stdout + run.stderr[-4000:])
+                    errors = [line for line in run.stderr.splitlines() if "error #" in line]
+                    self.assertEqual(len(errors), 1, run.stderr[-4000:])
+                    self.assertIn("error #cerastes-unsupported_expression:", errors[0])
+                    self.assertIn(self.CAUSE, errors[0])
+
+
+@e2e_gate(_real_verifier_available() and _real_silicon_available(),
+          "CERASTES_VERIFY, Java, Silicon or Z3 missing; run scripts/bootstrap.sh")
+class TrigraphLengthTests(unittest.TestCase):
+    """Record 0084 C3 (ii), question 2035 (3): the length of a string that holds a trigraph spelling is the count of its
+    characters in an array's size, as in C23 and C++17 on.  The front end warns (`trigraph_ignored`), and a verified test
+    cannot name that warning (VERIFY_WARNING_TAGS), so the form is pinned here."""
+
+    PROGRAM = ('#include <cerastes.h>\nvoid f() { [[maybe_unused]] char b[sizeof("??=")]; '
+               'CERASTES_CHECK(sizeof b == %d); }\n')
+
+    def verify(self, claim):
+        env = rt.load_env()
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "p.cpp").write_text(self.PROGRAM % claim)
+            return subprocess.run([env["CERASTES_VERIFY"], "verify", "p.cpp", rt.VERIFY_STD_OPTIONS["c++20"]], cwd=tmp,
+                                  capture_output=True, text=True, env=env, timeout=rt.VERIFY_TIMEOUT_S)
+
+    def test_the_length_is_the_count_of_the_characters(self):
+        run = self.verify(4)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr[-4000:])
+        self.assertIn("warning #1406", run.stderr, run.stderr[-4000:])
+
+    def test_another_length_is_reported(self):
+        # the twin: a trigraph that were replaced would make the string one character
+        run = self.verify(2)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr[-4000:])
+        self.assertIn("p.cpp:2: error: check: ", run.stdout)
 
 
 if __name__ == "__main__":

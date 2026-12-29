@@ -14,14 +14,18 @@
 # test summary, and the last line says so.  CERASTES_LONG=1 runs them (decision 0057); any other value, the
 # empty string included, is an error, and so is 1 together with the PR tier, which never runs them.
 #
+# On Linux the default C++ library is libstdc++, and the stage "second pass" runs the C++ tests that include a C++ library
+# header again on libc++ (run_tests.py --stdlib=libc++; decision 0083 item 9), with --long when CERASTES_LONG=1.  On macOS,
+# whose library is libc++, the stage runs nothing.
+#
 # CERASTES_CHECK_PART unset or empty (the default): the whole check, every stage in the order below.  Set to a part
-# (static, tests-K-of-N or long: scripts/check_parts.py, decision 0016 item 15): the stages of that part only, so that the
+# (static, tests-K-of-N, long or libcxx: scripts/check_parts.py, decision 0016 item 15): the stages of that part only, so that the
 # nightly CI run can spread the full check over jobs that each finish inside GitHub's six hours.  The parts together run
 # every stage and every test once; the first three stages, the generation of the VIR cases and the two reports at the
 # end are in every part.  A part ends with "part ... green (not the full check)", or, in the PR tier,
 # "part ... green in the PR tier (not the full check)", never "all green".
 # A part may run in the PR tier too (CERASTES_CHECK_PART together with CERASTES_CHECK_BASE: CI's pull requests and pushes,
-# question 656): `static` and `tests-K-of-N`, never `long`; scripts/check_parts.py gives each part's test runs the same
+# question 656): `static`, `tests-K-of-N` and `libcxx`, never `long`; scripts/check_parts.py gives each part's test runs the same
 # --pr-base as the unsplit PR tier's, and the parts together make exactly its Silicon runs and run its stages (the token
 # table is not one of them).
 #
@@ -156,6 +160,8 @@ if runs "edg configuration"; then
   # what cerastes sees through vlibc's shim is what g++ and clang see (decision 0083 item 4), over every C++ library; every
   # difference is printed, so that one run shows a platform's whole list
   python3 scripts/shim_fingerprint.py --all
+  # the macros behind every standard header of every C++ library are the ones its build defines (decision 0083 item 8)
+  python3 scripts/stdlib_macros.py
 fi
 
 step "harness self-test"
@@ -196,6 +202,40 @@ elif (( tests_status != 0 )); then
   exit "$tests_status"
 fi
 
+step "second pass"
+# Linux only: the C++ tests that include a C++ library header again, on libc++ (decision 0083 item 9); its Viper goes to
+# build/libc++/vpr and is not linted.  A part: `libcxx` the tests outside tests/long, `long` those inside it.  Keep-going
+# runs it after a lost run of the tests stage too, and writes its lost runs to a report of its own, which is added to the
+# tests stage's (the run name ends `, libc++]`, by which the lost test is run again alone with --stdlib=libc++).
+pass_report=build/check-time-limits-libcxx.txt
+pass_lost=0
+if runs "second pass" && [[ "$(uname -s)" == Linux ]]; then
+  pass_flag=""
+  if [[ "$keep_going" == 1 ]]; then
+    pass_flag="--time-limit-report=$pass_report"
+    rm -f "$pass_report"
+  fi
+  pass_status=0
+  if [[ -z "$part" ]]; then
+    python3 scripts/run_tests.py --stdlib=libc++ --pr-base="$pr_base" ${long_flag:+"$long_flag"} ${pass_flag:+"$pass_flag"} || pass_status=$?
+  else
+    python3 scripts/check_parts.py second-pass "$part" ${pass_flag:+"$pass_flag"} || pass_status=$?
+  fi
+  if (( pass_status == 75 )) && [[ "$keep_going" == 1 ]]; then
+    if [[ ! -s "$pass_report" ]]; then
+      echo "check.sh: the second pass ended with status 75 and $pass_report is empty or missing" >&2
+      exit 1
+    fi
+    pass_lost="$(awk 'END { print NR }' "$pass_report")"
+    printf 'check.sh: %s test run(s) lost to the Silicon time limit in the second pass (libc++); the later stages run all the same, and the check will end red\n' "$pass_lost"
+    cat "$pass_report" >> "$time_limit_report"
+    lost_runs=$((lost_runs + pass_lost))
+    tests_status=75
+  elif (( pass_status != 0 )); then
+    exit "$pass_status"
+  fi
+fi
+
 step "viper lint"
 # the Viper that the tests above left in build/vpr (invariant 4)
 if runs "viper lint"; then
@@ -210,8 +250,8 @@ step "vir self-test"
 # the way, or a file that is not run, must not pass either).
 # The rejection cases are checked inside the tool and leave no file, so the number it states is
 # pinned from below too: a dropped rejection case must not pass.
-VIR_CASES_MIN=6126
-VIR_REJECTIONS_MIN=1989
+VIR_CASES_MIN=6165
+VIR_REJECTIONS_MIN=2005
 rm -rf build/vir-selftest
 mkdir -p build/vir-selftest
 vir_out="$(build/cerastes-vir-selftest build/vir-selftest)"
@@ -282,17 +322,27 @@ if (( tests_status != 0 )); then
     if [[ -n "$test_file" ]]; then
       lost_tests+=("$test_file")
     fi
-  done < <(sed 's/ \[[^]]*\]$//' "$time_limit_report" | sort -u)
+  done < <(grep -v ', libc++\]$' "$time_limit_report" | sed 's/ \[[^]]*\]$//' | sort -u)
+  # those the second pass lost: run again as the pass ran them, never with the default library
+  pass_tests=()
+  while IFS= read -r test_file; do
+    if [[ -n "$test_file" ]]; then
+      pass_tests+=("$test_file")
+    fi
+  done < <(grep ', libc++\]$' "$time_limit_report" | sed 's/ \[[^]]*\]$//' | sort -u)
   # A list with no test (the report is gone or empty by now) is nothing to run alone: run_tests.py without a path would
   # run the whole tree.
   passed_alone=0
-  if (( ${#lost_tests[@]} == 0 )); then
+  if (( ${#lost_tests[@]} + ${#pass_tests[@]} == 0 )); then
     alone="nothing was run alone: $time_limit_report names no test"
   else
-    if python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr "${lost_tests[@]}" | tee build/check-time-limits-alone.log; then
-      alone_status=0
-    else
-      alone_status=$?
+    alone_status=0
+    : > build/check-time-limits-alone.log
+    if (( ${#lost_tests[@]} > 0 )); then
+      python3 scripts/run_tests.py -j 1 --vpr-dir build/check-alone/vpr "${lost_tests[@]}" | tee build/check-time-limits-alone.log || alone_status=$?
+    fi
+    if (( ${#pass_tests[@]} > 0 )); then
+      python3 scripts/run_tests.py -j 1 --stdlib=libc++ --vpr-dir build/check-alone/vpr "${pass_tests[@]}" | tee -a build/check-time-limits-alone.log || alone_status=$?
     fi
     # a lost run passed alone only when its own PASS line is there
     passed_alone="$(awk 'NR == FNR { lost["PASS  " $0] = 1; next } $0 in lost { n++; delete lost[$0] } END { print n + 0 }' "$time_limit_report" build/check-time-limits-alone.log)"
@@ -305,7 +355,13 @@ if (( tests_status != 0 )); then
   if [[ -n "$pr_base" ]]; then
     scope="$scope in the PR tier"
   fi
-  printf '\ncheck.sh: NOT green: %s: %s test run(s) reached the Silicon time limit in the tests stage, %s passed alone and %s did not; every later stage was green; %s\n' "$scope" "$lost_runs" "$passed_alone" "$((lost_runs - passed_alone))" "$alone"
+  where="the tests stage"
+  if (( pass_lost == lost_runs && pass_lost > 0 )); then
+    where="the second pass"
+  elif (( pass_lost > 0 )); then
+    where="the tests stage and the second pass"
+  fi
+  printf '\ncheck.sh: NOT green: %s: %s test run(s) reached the Silicon time limit in %s, %s passed alone and %s did not; every later stage was green; %s\n' "$scope" "$lost_runs" "$where" "$passed_alone" "$((lost_runs - passed_alone))" "$alone"
   report_time_scale
   if [[ -z "$part" ]]; then
     if [[ "$long_tier" == 1 ]]; then

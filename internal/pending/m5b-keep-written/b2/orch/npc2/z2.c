@@ -1,0 +1,3 @@
+#include <cerastes.h>
+int f(int c, int *p) CERASTES_REQUIRES(cerastes_owns_range(p, 2)) CERASTES_ENSURES(r, cerastes_owns_range(p, 2))
+{ int *q = &(1 ? (void *)(int)(float)0 : p)[1]; return q == 0; }

@@ -8864,33 +8864,6 @@ private:
     {
         return read.kind == BoundRead::Kind::Unindexed;
     }
-    // Whether a node of an argument reads a cell by name (an address-taken local's value is a read of memory: an argument reads none, question 248).
-    static bool reads_cell(const Expr* e)
-    {
-        if (e == nullptr)
-        {
-            return false;
-        }
-        if (e->kind == Expr::Kind::Local && e->var != nullptr && e->var->address_taken)
-        {
-            return true;
-        }
-        for (const Expr* x : {e->a, e->b, e->c})
-        {
-            if (reads_cell(x))
-            {
-                return true;
-            }
-        }
-        for (const Expr* x : e->args)
-        {
-            if (reads_cell(x))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
     // Record 0082 items 1 and 2: whether `e`, a `Deref` under a quantifier's binder that is no `p[e]` and no `*p`, reads a member of an element of a pointer argument (`p[i].x`,
     // `p[i - 1].t.x`, `p[r].x`, `p->x`), where this is built: the `requires` and `ensures`, a loop invariant and a `check` of a function that is no `pure` function and no predicate.  Positive identification:
     // a class read or an unindexed read of the matcher behind member steps; the argument a pointer to a structure that decision 0064 item 2 accepts as a range's element
@@ -9240,6 +9213,229 @@ private:
             forall_multi_class(q, x, loop_site);
         }
     }
+    // ---- a trailing argument of a quantifier that reads memory (record 0082 item 8; M4.5e3 Part A1) ----
+
+    // Where one is taken: the `requires` and `ensures` of a function, a loop invariant and a `check`; not in a `pure` function or a predicate, not in the contract of a
+    // function-pointer type (its two synthesized functions), not in a `CERASTES_KEEPS` condition.
+    bool memory_argument_site(Ctx ctx) const
+    {
+        if (fn_ == nullptr || fn_->pure || fn_->predicate || fn_->fn_dispatch != nullptr || fn_->fn_ext != nullptr)
+        {
+            return false;
+        }
+        return ctx == Ctx::Requires || ctx == Ctx::Ensures ||
+               (ctx == Ctx::Annot && ((in_invariant_ && !in_keeps_) || in_check_));
+    }
+    // What such an argument is made of: a value computed from reads and the other values of the site.  Each kind by name, any other is refused.  Which addresses
+    // the reads may have, and which of these nodes the site takes at all, are `expr`'s rules, the same as outside a quantifier.
+    static bool memory_argument_nodes(const Expr* e)
+    {
+        if (e == nullptr)
+        {
+            return true;
+        }
+        switch (e->kind)
+        {
+            // values
+            case Expr::Kind::Const:
+            case Expr::Kind::Local:
+            case Expr::Kind::Formal:
+            case Expr::Kind::Result:
+            case Expr::Kind::Unary:
+            case Expr::Kind::Binary:
+            case Expr::Kind::Cond:
+            case Expr::Kind::Convert:
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+            case Expr::Kind::ReportAt:
+            case Expr::Kind::Field:
+            // a read, and the parts of its address
+            case Expr::Kind::Deref:
+            case Expr::Kind::MemberAddr:
+            case Expr::Kind::ElemAddr:
+            case Expr::Kind::AddrOf:
+            case Expr::Kind::GlobalAddr:
+            case Expr::Kind::Null:
+                break;
+            default:
+                return false;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (!memory_argument_nodes(x))
+            {
+                return false;
+            }
+        }
+        return std::all_of(e->args.begin(), e->args.end(),
+                           [](const Expr* x)
+                           {
+                               return memory_argument_nodes(x);
+                           });
+    }
+    // Whether the address `a` is computed from a value the site has without a load: a pointer parameter's own value, the own value of a pointer variable whose address is not
+    // taken, the result, or a named object; member and element steps over one of them, and a `?:` between two of them, load nothing.  Each by name, any other base
+    // is taken for a load.
+    static bool own_address(const Expr* a)
+    {
+        while (a != nullptr && (a->kind == Expr::Kind::MemberAddr || a->kind == Expr::Kind::ElemAddr ||
+                                a->kind == Expr::Kind::ReportAt))
+        {
+            a = a->a;
+        }
+        if (a == nullptr)
+        {
+            return false;
+        }
+        switch (a->kind)
+        {
+            case Expr::Kind::Cond:
+                return own_address(a->b) && own_address(a->c);
+            case Expr::Kind::Formal:
+            case Expr::Kind::Result:
+            case Expr::Kind::AddrOf:
+            case Expr::Kind::GlobalAddr:
+                return true;
+            case Expr::Kind::Local:
+                return a->var != nullptr && !a->var->address_taken;
+            default:
+                return false;
+        }
+    }
+    // Whether a read in `e`, at any depth, goes through a loaded pointer (question 1987): the address of one of its `Deref`s is not `own_address`.
+    static bool reads_through_load(const Expr* e)
+    {
+        if (e == nullptr)
+        {
+            return false;
+        }
+        if (e->kind == Expr::Kind::Deref && !own_address(e->a))
+        {
+            return true;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (reads_through_load(x))
+            {
+                return true;
+            }
+        }
+        return std::any_of(e->args.begin(), e->args.end(),
+                           [](const Expr* x)
+                           {
+                               return reads_through_load(x);
+                           });
+    }
+    // Whether the address of a `const` object of static storage stands anywhere in `e` (question 1971).
+    static bool names_read_only_object(const Expr* e)
+    {
+        if (e == nullptr)
+        {
+            return false;
+        }
+        if (e->kind == Expr::Kind::GlobalAddr && e->global != nullptr && e->global->read_only)
+        {
+            return true;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            if (names_read_only_object(x))
+            {
+                return true;
+            }
+        }
+        return std::any_of(e->args.begin(), e->args.end(),
+                           [](const Expr* x)
+                           {
+                               return names_read_only_object(x);
+                           });
+    }
+    // Why the argument `x`, which reads memory and holds no `old`, is not taken in `ctx`; null where it is.
+    const char* memory_argument_problem(const Expr& x, Ctx ctx) const
+    {
+        if (x.type.is_ptr())
+        {
+            return "a pointer argument of a quantifier that reads memory (record 0082 item 8: only an argument that is no pointer may read memory; M8)";
+        }
+        if (!memory_argument_site(ctx))
+        {
+            return "a trailing argument of a quantifier that reads memory in the contract of a `pure` function, a predicate or a function-pointer type, or in a `CERASTES_KEEPS` condition (record 0082 item 8; M8)";
+        }
+        if (!memory_argument_nodes(&x))
+        {
+            return "a trailing argument of a quantifier that reads memory and holds an application, a call, an atom, a quantifier or another specification form (record 0082 item 8; M8)";
+        }
+        if (reads_through_load(&x))
+        {
+            return "a trailing argument of a quantifier that reads through a loaded pointer (`s->hdr->len`, `*s->np`, `**pp`, a global pointer's `gp->n`: record 0082 item 8, question 1987; M8)";
+        }
+        if (names_read_only_object(&x))
+        {
+            return "a trailing argument of a quantifier that reads a `const` object of static storage (record 0082 item 8, question 1971; M8)";
+        }
+        return nullptr;
+    }
+    // The body uses a parameter whose argument reads memory as a value only: never in an index (the offset of an element address, at any depth and through whatever
+    // stands between) and never under `old`, so no place, no tie and no entry read is formed over it.  Each node of a body by name, any other is refused.
+    void memory_argument_uses(const Expr& q, const Expr* e, const std::set<int>& memory, bool index, bool old)
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        switch (e->kind)
+        {
+            case Expr::Kind::ForallArg:
+                if (e->bound_id != q.bound_id || memory.count(e->arg_index) == 0U)
+                {
+                    return;
+                }
+                if (index)
+                {
+                    err(e->loc,
+                        "a trailing argument of a quantifier reads memory for a parameter that the body uses in an index (record 0082 item 8; M8)");
+                }
+                else if (old)
+                {
+                    err(e->loc,
+                        "a trailing argument of a quantifier reads memory for a parameter that the body uses under `cerastes_old` (record 0082 item 8; M8)");
+                }
+                return;
+            case Expr::Kind::ElemAddr:
+                memory_argument_uses(q, e->a, memory, index, old);
+                memory_argument_uses(q, e->b, memory, true, old);
+                return;
+            case Expr::Kind::Old:
+                memory_argument_uses(q, e->a, memory, index, true);
+                return;
+            case Expr::Kind::Const:
+            case Expr::Kind::Bound:
+            case Expr::Kind::Null:
+            case Expr::Kind::Unary:
+            case Expr::Kind::Binary:
+            case Expr::Kind::Cond:
+            case Expr::Kind::Convert:
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+            case Expr::Kind::ReportAt:
+            case Expr::Kind::Deref:
+            case Expr::Kind::MemberAddr:
+                break;
+            default:
+                err(e->loc,
+                    "a construct in the body of a quantifier with an argument that reads memory whose uses of that argument are not judged (record 0082 item 8)");
+                return;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            memory_argument_uses(q, x, memory, index, old);
+        }
+        for (const Expr* x : e->args)
+        {
+            memory_argument_uses(q, x, memory, index, old);
+        }
+    }
+
     void forall_node(const Expr& e, Ctx ctx)
     {
         if (cur_forall_ != nullptr)
@@ -9276,8 +9472,11 @@ private:
             return;
         }
         forall_array_args_.clear();
-        for (const Expr* x : e.args)
+        // the parameters whose argument reads memory (record 0082 item 8): the body's uses of each are judged below
+        std::set<int> memory;
+        for (size_t k {0U}; k < e.args.size(); ++k)
         {
+            const Expr* const x {e.args[k]};
             if (x == nullptr)
             {
                 err(e.loc, "a quantifier with a missing argument");
@@ -9338,10 +9537,21 @@ private:
             {
                 str_count_root(*x, "a trailing argument of a quantifier");
             }
-            if (reads_heap(*x) || mentions_old(x) || reads_cell(x))
+            if (mentions_old(x))
             {
                 err(x->loc,
                     "a trailing argument of a quantifier that reads memory or holds `old` (record 0061 item 3, question 248; M8)");
+            }
+            else if (reads_heap(*x) || reads_cell(*x))
+            {
+                if (const char* const why {memory_argument_problem(*x, ctx)}; why != nullptr)
+                {
+                    err(x->loc, why);
+                }
+                else
+                {
+                    memory.insert(static_cast<int>(k));
+                }
             }
         }
         cur_forall_ = &e;
@@ -9349,6 +9559,10 @@ private:
         cur_forall_ = nullptr;
         std::set<std::pair<int, long long>> classes;
         forall_shape(e, e.a, classes, loop_site);
+        if (!memory.empty())
+        {
+            memory_argument_uses(e, e.a, memory, false, false);
+        }
         if (classes.empty())
         {
             err(e.loc,
@@ -15937,7 +16151,7 @@ private:
                     named.insert(k);
                 }
                 if (reads_heap(*e.args[static_cast<size_t>(k)]) || mentions_old(e.args[static_cast<size_t>(k)]) ||
-                    reads_cell(e.args[static_cast<size_t>(k)]))
+                    reads_cell(*e.args[static_cast<size_t>(k)]))
                 {
                     err(e.args[static_cast<size_t>(k)]->loc,
                         "argument " + std::to_string(k + 1) + " of the application of '" + g.c_name +

@@ -1,0 +1,1694 @@
+LIBGCC2_UNWIND_ATTRIBUTE	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	unwind.h
+_ADXINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_AMMINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,experimental/simd,x86intrin.h
+_AMXAVX512INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AMXBF16INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AMXCOMPLEXINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AMXFP16INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AMXFP8INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AMXINT8INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AMXTF32INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AMXTILEINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AMXTRANSPOSEINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AMX_MOVRSINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_ANSI_STDARG_H_	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cstdarg,printf.h,stdarg.h (+2)
+_ANSI_STDDEF_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_AVX10_2BF16INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX10_2CONVERTINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX10_2COPYINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX10_2MEDIAINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX10_2MINMAXINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX10_2SATCVTINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX10_2_512BF16INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX10_2_512MEDIAINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX10_2_512MINMAXINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX10_2_512SATCVTINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX2INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512BF16INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512BF16VLINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512BITALGINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512BITALGVLINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512BMMINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C++16/g++16]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512BMMVLINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C++16/g++16]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512BWINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512CDINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512DQINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512FINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512FP16INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512IFMAINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512IFMAVLINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VBMI2VLINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VBMIINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VBMIVLINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VLBWINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VLDQINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VLINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VLVP2INTERSECT_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VNNIVLINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VP2INTERSECTINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VP2INTERSECTVLINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VP2INTERSECT_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VPOPCNTDQINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVX512VPOPCNTDQVLINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVXIFMAINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVXINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVXNECONVERTINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVXVNNIINT16INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVXVNNIINT8INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_AVXVNNIINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_BMI2INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_BMIINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_BSD_PTRDIFF_T_	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_BSD_SIZE_T_	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_BSD_SIZE_T_DEFINED_	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_CETINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_CET_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cet.h
+_CLDEMOTE_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_CLFLUSHOPTINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_CLWBINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_CLZEROINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_CMPCCXADDINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_CPUID_H_INCLUDED	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+_EMMINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_ENQCMDINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_F16CINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_FLOAT_H___	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cfloat,float.h,tr1/cfloat (+2)
+_FMA4INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_FMAINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_FXSRINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_GCC_MAX_ALIGN_T	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_GCC_NULLPTR_T	reserved-internal	1a[C/gcc16,C/gcc15]	after a prefix only
+_GCC_PTRDIFF_T	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_GCC_SIZE_T	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_GCC_WCHAR_T	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_GCC_WRAP_STDINT_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	arpa/nameser.h,atomic,barrier (+142)
+_GFNIINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_HRESETINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_IMMINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_ISO646_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	iso646.h
+_KEYLOCKERINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_KEYLOCKERINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_LIMITS_H___	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	argp.h,arpa/nameser.h,atomic (+79)
+_LWPINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_LZCNTINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_MM256_AVX512_REDUCE_OPERATOR_BASIC_EPI16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM256_AVX512_REDUCE_OPERATOR_BASIC_EPI8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM256_AVX512_REDUCE_OPERATOR_MAX_MIN_EP16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM256_AVX512_REDUCE_OPERATOR_MAX_MIN_EP8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM256_REDUCE_OPERATOR_BASIC_EPI16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM256_REDUCE_OPERATOR_BASIC_EPI8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM256_REDUCE_OPERATOR_MAX_MIN_EP16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM256_REDUCE_OPERATOR_MAX_MIN_EP8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MMINTRIN_H_INCLUDED	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_MM_ALIGN16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_CMPINT_EQ	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM_CMPINT_LE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM_CMPINT_LT	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM_CMPINT_NE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM_CMPINT_NLE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM_CMPINT_NLT	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM_CMPINT_UNUSED	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM_DENORMALS_ZERO_MASK	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] 2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_DENORMALS_ZERO_OFF	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] 2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_DENORMALS_ZERO_ON	intrinsic-internal	1b[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15] 2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_EXCEPT_DENORM	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_EXCEPT_DIV_ZERO	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_EXCEPT_INEXACT	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_EXCEPT_INVALID	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_EXCEPT_MASK	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_EXCEPT_OVERFLOW	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_EXCEPT_UNDERFLOW	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_FLUSH_ZERO_MASK	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_FLUSH_ZERO_OFF	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_FLUSH_ZERO_ON	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_GET_EXCEPTION_MASK	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_GET_EXCEPTION_STATE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_GET_FLUSH_ZERO_MODE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_GET_ROUNDING_MODE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_HINT_ET0	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_HINT_ET1	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_HINT_NTA	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_HINT_T0	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_HINT_T1	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_HINT_T2	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_MALLOC_H_INCLUDED	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+10)
+_MM_MASK_DENORM	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_MASK_DIV_ZERO	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_MASK_INEXACT	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_MASK_INVALID	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_MASK_MASK	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_MASK_OVERFLOW	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_MASK_UNDERFLOW	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_PCOMCTRL_EQ	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_MM_PCOMCTRL_FALSE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_MM_PCOMCTRL_GE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_MM_PCOMCTRL_GT	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_MM_PCOMCTRL_LE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_MM_PCOMCTRL_LT	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_MM_PCOMCTRL_NEQ	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_MM_PCOMCTRL_TRUE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_MM_REDUCE_OPERATOR_BASIC_EPI16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM_REDUCE_OPERATOR_BASIC_EPI8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM_REDUCE_OPERATOR_MAX_MIN_EP16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM_REDUCE_OPERATOR_MAX_MIN_EP8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MM_ROUND_DOWN	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_ROUND_MASK	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_ROUND_NEAREST	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_ROUND_TOWARD_ZERO	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_ROUND_UP	intrinsic-internal	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_SET_EXCEPTION_MASK	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_SET_EXCEPTION_STATE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_SET_FLUSH_ZERO_MODE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MM_SET_ROUNDING_MODE	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_MOVDIRINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MOVDIRINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_MOVRSINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_MWAITINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,experimental/simd,immintrin.h (+6)
+_MWAITXINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_NMMINTRIN_H_INCLUDED	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	nmmintrin.h
+_NULLPTR_T	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_PCONFIGINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_PKUINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_PMMINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,experimental/simd,immintrin.h (+5)
+_POPCNTINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,nmmintrin.h (+4)
+_PRFCHIINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_PRFCHWINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,mm3dnow.h (+1)
+_PTRDIFF_T_	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_PTRDIFF_T_DECLARED	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_Pragma	reserved-testable	1a[C/gcc16,C/gcc15,C/clang,C++16/g++16,C++16/clang,C++15/g++15,C++15/clang,libc++/clang]	predefined
+_RDSEEDINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_RTMINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_SERIALIZE_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_SGXINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_SHA512INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_SHAINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_SIZET_	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_SIZE_T_	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_SIZE_T_DECLARED	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_SIZE_T_DEFINED	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_SIZE_T_DEFINED_	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_SM3INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_SM4INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_SMMINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,nmmintrin.h (+2)
+_STDALIGN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cstdalign,stdalign.h
+_STDARG_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cstdarg,printf.h,stdarg.h (+2)
+_STDATOMIC_H	reserved-testable	1a[C/gcc16,C/gcc15]	stdatomic.h
+_STDBOOL_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cstdbool,stdbit.h,stdbool.h (+3)
+_STDCKDINT_H	reserved-testable	1a[C/gcc16,C/gcc15]	stdckdint.h
+_STDCOUNTOF_H	reserved-testable	1a[C/gcc16,C++16/g++16]	stdcountof.h
+_STDDEF_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_STDDEF_H_	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_STDNORETURN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdnoreturn.h
+_SYS_SIZE_T_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_TBMINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_TGMATH_H	reserved-testable	1a[C/gcc16,C/gcc15]	tgmath.h
+_TMMINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,nmmintrin.h (+3)
+_TSXLDTRKINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_T_PTRDIFF	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_T_PTRDIFF_	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_T_SIZE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_T_SIZE_	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_T_WCHAR	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_T_WCHAR_	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_UA_CLEANUP_PHASE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	unwind.h
+_UA_END_OF_STACK	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	unwind.h
+_UA_FORCE_UNWIND	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	unwind.h
+_UA_HANDLER_FRAME	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	unwind.h
+_UA_SEARCH_PHASE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	unwind.h
+_UINTRNTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_UNWIND_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	unwind.h
+_USER_MSRINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_Unwind_Frames_Extra	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	unwind.h
+_Unwind_Frames_Increment	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	unwind.h
+_VA_LIST_	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cstdarg,printf.h,stdarg.h (+2)
+_VA_LIST_DEFINED	reserved-internal	1a[C/gcc16,C/gcc15] 1b[C++16/g++16,C++15/g++15]	cstdarg,printf.h,stdarg.h (+2)
+_VA_LIST_T_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cstdarg,printf.h,stdarg.h (+2)
+_VPCLMULQDQINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_WAITPKG_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_WBNOINVDINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_WCHAR_T_	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_WCHAR_T_DECLARED	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_WCHAR_T_DEFINED	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_WCHAR_T_DEFINED_	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_WCHAR_T_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_WMMINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,wmmintrin.h (+1)
+_X86GPRINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_X86INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_XMMINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_XOPMMINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_XSAVECINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_XSAVEINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_XSAVEOPTINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_XSAVESINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_XTESTINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__ADCINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__ADXINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMMINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,experimental/simd,x86intrin.h
+__AMXFP8INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMXINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMXMOVRSINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMX_AVX512INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMX_BF16TRANSPOSEINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMX_COMPLEXINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMX_COMPLEXTRANSPOSEINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMX_FP16INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMX_FP16TRANSPOSEINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMX_MOVRS_TRANSPOSEINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMX_TF32INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMX_TF32TRANSPOSEINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AMX_TRANSPOSEINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__ATOMIC_HLE_ACQUIRE	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__ATOMIC_HLE_RELEASE	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__AVX10_2BF16INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2CONVERTINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2COPYINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2MINMAXINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2NIINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2SATCVTDSINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2SATCVTINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2_512BF16INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2_512CONVERTINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2_512CONVERTINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2_512MINMAXINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2_512NIINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2_512SATCVTDSINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX10_2_512SATCVTINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX2INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512BF16INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512BITALGINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512BWINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512CDINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512DQINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512FINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512FP16INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512FP16VLINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VBMI2INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VBMI2INTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VLBF16INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VLBITALGINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VLBWINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VLCDINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VLDQINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VLFP16INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VLINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VLVBMI2INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VLVNNIINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VNNIINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VNNIINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VPOPCNTDQINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVX512VPOPCNTDQVLINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVXIFMAINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVXINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVXNECONVERTINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVXVNNIINT16INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVXVNNIINT8INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__AVXVNNIINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__BFLT16_DECIMAL_DIG__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_DENORM_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_DIG__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_EPSILON__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_HAS_DENORM__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_HAS_INFINITY__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_HAS_QUIET_NAN__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_IS_IEC_60559__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_MANT_DIG__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_MAX_10_EXP__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_MAX_EXP__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_MIN_10_EXP__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_MIN_EXP__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BFLT16_NORM_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__BMI2INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__BMIINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__BOOL_WIDTH__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__CETINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__CET_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cet.h
+__CLANG_ATOMIC_BOOL_LOCK_FREE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__CLANG_ATOMIC_CHAR16_T_LOCK_FREE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__CLANG_ATOMIC_CHAR32_T_LOCK_FREE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__CLANG_ATOMIC_CHAR8_T_LOCK_FREE	reserved-internal	1a[C/clang,C++16/clang,C++15/clang,libc++/clang]	predefined
+__CLANG_ATOMIC_CHAR_LOCK_FREE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__CLANG_ATOMIC_INT_LOCK_FREE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__CLANG_ATOMIC_LLONG_LOCK_FREE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__CLANG_ATOMIC_LONG_LOCK_FREE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__CLANG_ATOMIC_POINTER_LOCK_FREE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__CLANG_ATOMIC_SHORT_LOCK_FREE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__CLANG_ATOMIC_WCHAR_T_LOCK_FREE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__CLANG_FLOAT_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cfloat,float.h,tr1/cfloat (+2)
+__CLANG_INTTYPES_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cinttypes,inttypes.h,netinet/icmp6.h (+3)
+__CLANG_LIMITS_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	argp.h,arpa/nameser.h,atomic (+79)
+__CLANG_MAX_ALIGN_T_DEFINED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__CLANG_STDATOMIC_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdatomic.h
+__CLANG_STDINT_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	arpa/nameser.h,atomic,barrier (+144)
+__CLANG_TGMATH_H	reserved-testable	1a[C/gcc16,C/gcc15]	tgmath.h
+__CLANG_UNWIND_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	unwind.h
+__CLDEMOTEINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__CLFLUSHOPTINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__CLWBINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__CLZEROINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__CMPCCXADDINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__CONSTANT_CFSTRINGS__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__CPUID_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+__CRC32INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,nmmintrin.h (+3)
+__DBL_IS_IEC_60559__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC128_EPSILON__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC128_MANT_DIG__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC128_MAX_EXP__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC128_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC128_MIN_EXP__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC128_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC128_SUBNORMAL_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC32_EPSILON__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC32_MANT_DIG__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC32_MAX_EXP__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC32_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC32_MIN_EXP__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC32_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC32_SUBNORMAL_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64X_EPSILON__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64X_MANT_DIG__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64X_MAX_EXP__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64X_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64X_MIN_EXP__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64X_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64X_SUBNORMAL_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64_EPSILON__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64_MANT_DIG__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64_MAX_EXP__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64_MIN_EXP__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEC64_SUBNORMAL_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DECIMAL_BID_FORMAT__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__DEFAULT_FN_ATTRS128_CONSTEXPR	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__DEFAULT_FN_ATTRS256_CONSTEXPR	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__DEFAULT_FN_ATTRS_AVX512	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__DEFAULT_FN_ATTRS_COMPLEX	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__DEFAULT_FN_ATTRS_CONSTEXPR	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__DEFAULT_FN_ATTRS_SSE2_CONSTEXPR	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	mm3dnow.h,mmintrin.h
+__DEFAULT_FN_ATTRS_TF32	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__DEFAULT_FN_ATTRS_TF32_TRANSPOSE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__DEFAULT_FN_ATTRS_TRANSPOSE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__DEFAULT_FN_ATTRS_Z_MASK	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__DEFINED_ptrdiff_t	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__DEFINED_size_t	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__DEFINED_wchar_t	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__DISABLE_AVX512VLCD__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__EMMINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+__ENQCMDINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__F16CINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__FLOAT_WORD_ORDER__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_DECIMAL_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_DENORM_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_EPSILON__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_HAS_DENORM__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_HAS_INFINITY__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_HAS_QUIET_NAN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_IS_IEC_60559__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_MANT_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_MAX_10_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_MAX_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_MIN_10_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_MIN_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT128_NORM_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT16_IS_IEC_60559__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_DECIMAL_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_DENORM_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_EPSILON__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_HAS_DENORM__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_HAS_INFINITY__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_HAS_QUIET_NAN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_IS_IEC_60559__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_MANT_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_MAX_10_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_MAX_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_MIN_10_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_MIN_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32X_NORM_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_DECIMAL_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_DENORM_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_EPSILON__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_HAS_DENORM__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_HAS_INFINITY__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_HAS_QUIET_NAN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_IS_IEC_60559__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_MANT_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_MAX_10_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_MAX_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_MIN_10_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_MIN_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT32_NORM_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_DECIMAL_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_DENORM_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_EPSILON__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_HAS_DENORM__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_HAS_INFINITY__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_HAS_QUIET_NAN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_IS_IEC_60559__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_MANT_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_MAX_10_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_MAX_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_MIN_10_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_MIN_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64X_NORM_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_DECIMAL_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_DENORM_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_EPSILON__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_HAS_DENORM__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_HAS_INFINITY__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_HAS_QUIET_NAN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_IS_IEC_60559__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_MANT_DIG__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_MAX_10_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_MAX_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_MIN_10_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_MIN_EXP__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT64_NORM_MAX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FLT_IS_IEC_60559__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FMA4INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__FMAINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__FPCLASS_NEGINF	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FPCLASS_NEGNORMAL	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FPCLASS_NEGSUBNORMAL	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FPCLASS_NEGZERO	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FPCLASS_POSINF	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FPCLASS_POSNORMAL	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FPCLASS_POSSUBNORMAL	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FPCLASS_POSZERO	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FPCLASS_QNAN	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FPCLASS_SNAN	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__FXSRINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__GCC_ATOMIC_CHAR8_T_LOCK_FREE	reserved-internal	1a[C/gcc16,C/gcc15,C/clang]	predefined
+__GFNIINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__HAVE_BUILTIN_TGMATH	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__HAVE_BUILTIN_TGMATH_C23	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__HAVE_FLOATN_NOT_TYPEDEF	reserved-internal	2[C/gcc16,C/gcc15]	after a prefix only
+__HAVE_SPECULATION_SAFE_VALUE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__HRESETINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__IA32INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__IFMAINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__IFMAVLINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__IMMINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__INT16_C_SUFFIX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT16_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT16_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT32_C_SUFFIX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT32_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT32_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT64_C_SUFFIX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT64_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT64_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT8_C_SUFFIX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT8_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT8_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INTMAX_C_SUFFIX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INTMAX_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INTMAX_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INTPTR_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INTPTR_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_FAST16_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_FAST16_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_FAST32_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_FAST32_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_FAST64_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_FAST64_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_FAST8_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_FAST8_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_LEAST16_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_LEAST16_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_LEAST32_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_LEAST32_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_LEAST64_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_LEAST64_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_LEAST8_FMTd__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_LEAST8_FMTi__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__INT_WCHAR_T_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__INVPCIDINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__ISO646_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	iso646.h
+__LDBL_IS_IEC_60559__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__LLONG_WIDTH__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__LONG_LONG_WIDTH__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__LWPINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__LZCNTINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__MEMORY_SCOPE_DEVICE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__MEMORY_SCOPE_SINGLE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__MEMORY_SCOPE_SYSTEM	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__MEMORY_SCOPE_WRKGRP	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__MEMORY_SCOPE_WVFRNT	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__MMINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+__MMX_WITH_SSE__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__MM_MALLOC_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+10)
+__MOVRSINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__MOVRS_AVX10_2INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__MOVRS_AVX10_2_512INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__MWAITXINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__NMMINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	nmmintrin.h
+__OBJC_BOOL_IS_BOOL	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__OPENCL_MEMORY_SCOPE_ALL_SVM_DEVICES	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__OPENCL_MEMORY_SCOPE_DEVICE	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__OPENCL_MEMORY_SCOPE_SUB_GROUP	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__OPENCL_MEMORY_SCOPE_WORK_GROUP	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__OPENCL_MEMORY_SCOPE_WORK_ITEM	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__PCONFIGINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__PCONFIG_KEY_PROGRAM	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__PKUINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__PMMINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,experimental/simd,immintrin.h (+5)
+__POINTER_WIDTH__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__POPCNTINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,nmmintrin.h (+3)
+__PRFCHIINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__PRFCHWINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,mm3dnow.h,x86intrin.h
+__PTRDIFF_FMTd__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__PTRDIFF_FMTi__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__PTRDIFF_T	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__PTWRITEINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__RAOINTINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__RAOINTINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__RDPRUINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__RDPRU_APERF	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__RDPRU_MPERF	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__RDSEEDINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__RESTORE_GPRBX	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__RTMINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__SAVE_GPRBX	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__SCHAR_WIDTH__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__SERIALIZEINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__SGXINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__SHA512INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__SHAINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__SIG_ATOMIC_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__SIG_ATOMIC_TYPE__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__SIZE_FMTB__	reserved-internal	1a[C/clang]	predefined
+__SIZE_FMTX__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__SIZE_FMTb__	reserved-internal	1a[C/clang]	predefined
+__SIZE_FMTo__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__SIZE_FMTu__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__SIZE_FMTx__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__SIZE_T	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__SIZE_T__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__SM3INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__SM4EVEXINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__SM4INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__SMMINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,nmmintrin.h (+2)
+__SSC_MARK	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__STDALIGN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cstdalign,stdalign.h
+__STDARG_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cstdarg,printf.h,stdarg.h (+2)
+__STDBOOL_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cstdbool,stdbit.h,stdbool.h (+3)
+__STDCKDINT_H	reserved-testable	1a[C/gcc16,C/gcc15]	stdckdint.h
+__STDCOUNTOF_H	reserved-testable	1a[C/gcc16,C++16/g++16]	stdcountof.h
+__STDC_VERSION_FLOAT_H__	reserved-testable	1a[C/gcc16,C/gcc15]	float.h,values.h
+__STDC_VERSION_STDARG_H__	reserved-testable	1a[C/gcc16,C/gcc15]	printf.h,stdarg.h
+__STDC_VERSION_STDATOMIC_H__	reserved-testable	1a[C/gcc16,C/gcc15]	stdatomic.h
+__STDC_VERSION_STDDEF_H__	reserved-testable	1a[C/gcc16,C/gcc15]	after a prefix only
+__STDC_VERSION_TGMATH_H__	reserved-testable	1a[C/gcc16,C/gcc15]	tgmath.h
+__STDDEF_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__STDNORETURN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdnoreturn.h
+__TBMINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__TGMATH_1	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_1C	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_1_NARROW_D	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_1_NARROW_F	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_1_NARROW_F16	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_1_NARROW_F32	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_1_NARROW_F32X	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_1_NARROW_F64	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_1_NARROW_F64X	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_2	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_2C	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_2STD	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_2_NARROW_D	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_2_NARROW_F	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_2_NARROW_F16	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_2_NARROW_F32	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_2_NARROW_F32X	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_2_NARROW_F64	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_2_NARROW_F64X	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_3	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_3_NARROW_D	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_3_NARROW_F	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_3_NARROW_F16	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_3_NARROW_F32	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_3_NARROW_F32X	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_3_NARROW_F64	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_3_NARROW_F64X	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_BINARY_FIRST_REAL_ONLY	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_BINARY_FIRST_REAL_STD_ONLY	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_BINARY_REAL_IMAG	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_BINARY_REAL_ONLY	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_BINARY_REAL_STD_ONLY	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_FUNCS	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_NARROW_FUNCS_F	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_NARROW_FUNCS_F16	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_NARROW_FUNCS_F32	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_NARROW_FUNCS_F32X	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_NARROW_FUNCS_F64	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_RCFUNCS	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_TERNARY_FIRST_REAL_ONLY	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_TERNARY_FIRST_SECOND_REAL_ONLY	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_TERNARY_REAL_ONLY	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_UNARY_IMAG	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_UNARY_REAL_IMAG	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_UNARY_REAL_IMAG_RET_REAL	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_UNARY_REAL_IMAG_RET_REAL_SAME	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_UNARY_REAL_ONLY	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TGMATH_UNARY_REAL_RET_ONLY	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TG_F128X_ARG	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TG_F128_ARG	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TG_F16_ARG	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TG_F32X_ARG	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TG_F32_ARG	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TG_F64X_ARG	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TG_F64_ARG	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__TMMINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,nmmintrin.h (+3)
+__TMPGPR	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__TSXLDTRKINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__UINT16_C_SUFFIX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT16_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINT16_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT16_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINT16_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT16_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT16_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT32_C_SUFFIX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT32_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINT32_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT32_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINT32_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT32_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT32_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT64_C_SUFFIX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT64_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINT64_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT64_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINT64_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT64_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT64_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT8_C_SUFFIX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT8_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINT8_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT8_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINT8_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT8_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT8_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINTMAX_C_SUFFIX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINTMAX_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINTMAX_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINTMAX_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINTMAX_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINTMAX_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINTMAX_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINTMAX_WIDTH__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINTPTR_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINTPTR_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINTPTR_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINTPTR_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINTPTR_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINTPTR_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINTPTR_WIDTH__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINTRINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__UINT_FAST16_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINT_FAST16_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST16_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINT_FAST16_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST16_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST16_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST32_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINT_FAST32_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST32_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINT_FAST32_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST32_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST32_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST64_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINT_FAST64_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST64_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINT_FAST64_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST64_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST64_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST8_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINT_FAST8_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST8_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINT_FAST8_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST8_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_FAST8_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST16_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINT_LEAST16_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST16_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINT_LEAST16_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST16_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST16_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST32_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINT_LEAST32_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST32_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINT_LEAST32_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST32_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST32_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST64_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINT_LEAST64_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST64_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINT_LEAST64_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST64_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST64_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST8_FMTB__	reserved-testable	1a[C/clang]	predefined
+__UINT_LEAST8_FMTX__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST8_FMTb__	reserved-testable	1a[C/clang]	predefined
+__UINT_LEAST8_FMTo__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST8_FMTu__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__UINT_LEAST8_FMTx__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__USERMSRINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__VAESINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__VAESINTRIN_H_INCLUDED	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__VBMIINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__VBMIVLINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__VPCLMULQDQINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__WAITPKGINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__WBNOINVDINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__WCHAR_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__WCHAR_T	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__WCHAR_T__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__WINT_MIN__	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__WINT_UNSIGNED__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__WMMINTRIN_AES_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,wmmintrin.h (+1)
+__WMMINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,wmmintrin.h (+1)
+__WMMINTRIN_PCLMUL_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,wmmintrin.h (+1)
+__X86GPRINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__X86INTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__XMMINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+__XOPINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__XSAVECINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__XSAVEINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__XSAVEOPTINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__XSAVESINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__XTESTINTRIN_H	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+___int_ptrdiff_t_h	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+___int_size_t_h	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+___int_wchar_t_h	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__aperf	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__building_module	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__builtin_huge_valf32	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_huge_valf32x	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_huge_valf64	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_huge_valf64x	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_inff32	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_inff32x	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_inff64	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_inff64x	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_nanf32	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_nanf32x	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_nanf64	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_nanf64x	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_nansf32	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_nansf32x	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_nansf64	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_nansf64x	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__builtin_signbitf128	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__encls_bc	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__encls_bcd	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__encls_c	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__encls_edbgrd	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__encls_generic	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__enclu_bc	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__enclu_bcd	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__enclu_eenter	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__enclu_eexit	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__enclu_generic	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__enclv_bc	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__enclv_cd	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__enclv_generic	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__is_target_arch	reserved-testable	1a[C/clang,C++16/clang,C++15/clang,libc++/clang]	predefined
+__is_target_environment	reserved-testable	1a[C/clang,C++16/clang,C++15/clang,libc++/clang]	predefined
+__is_target_os	reserved-testable	1a[C/clang,C++16/clang,C++15/clang,libc++/clang]	predefined
+__is_target_variant_environment	reserved-testable	1a[C/clang,C++16/clang,C++15/clang,libc++/clang]	predefined
+__is_target_variant_os	reserved-testable	1a[C/clang,C++16/clang,C++15/clang,libc++/clang]	predefined
+__is_target_vendor	reserved-testable	1a[C/clang,C++16/clang,C++15/clang,libc++/clang]	predefined
+__lzcnt16	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__lzcnt64	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+__mperf	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+__noreturn_is_defined	reserved-testable	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	stdnoreturn.h
+__pconfig_b	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__pconfig_generic	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+__seg_fs	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__seg_gs	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__sigsetjmp_cancel	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	atomic,backward/hash_map,backward/hash_set (+163)
+__size_t	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__size_t__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__tg_promote1	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__tg_promote2	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__tg_promote3	reserved-internal	1a[C/gcc16,C/gcc15]	tgmath.h
+__tune_k8__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	predefined
+__va_arg_pack	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__va_arg_pack_len	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+__va_list__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cstdarg,printf.h,stdarg.h (+2)
+__wchar_t__	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	after a prefix only
+_andn_u32	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_andn_u64	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_blsi_u32	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_blsi_u64	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_blsmsk_u32	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_blsmsk_u64	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_blsr_u32	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_blsr_u64	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_bswap	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_kand_mask16	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_kandn_mask16	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_knot_mask16	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_kor_mask16	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_kxnor_mask16	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_kxor_mask16	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_m_	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_m_empty	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_from_int	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_from_int64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_maskmovq	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_m_packssdw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_packsswb	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_packuswb	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_paddb	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_paddd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_paddsb	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_paddsw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_paddusb	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_paddusw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_paddw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pand	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pandn	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pavgb	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_m_pavgw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_m_pcmpeqb	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pcmpeqd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pcmpeqw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pcmpgtb	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pcmpgtd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pcmpgtw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pmaddwd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pmaxsw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_m_pmaxub	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_m_pminsw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_m_pminub	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_m_pmovmskb	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_m_pmulhuw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_m_pmulhw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pmullw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_por	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_prefetchit0	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_m_prefetchit1	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_m_psadbw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_m_pslld	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pslldi	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psllq	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psllqi	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psllw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psllwi	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psrad	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psradi	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psraw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psrawi	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psrld	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psrldi	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psrlq	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psrlqi	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psrlw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psrlwi	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psubb	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psubd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psubsb	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psubsw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psubusb	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psubusw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_psubw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_punpckhbw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_punpckhdq	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_punpckhwd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_punpcklbw	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_punpckldq	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_punpcklwd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_pxor	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_to_int	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_m_to_int64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+11)
+_mm256_avx512_extractf128_pd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_avx512_extracti128_si256	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_avx512_insertf128_ps	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpeq_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpeq_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpeq_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpeq_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpeq_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpeq_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpeq_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpeq_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpge_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpge_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpge_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpge_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpge_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpge_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpge_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpge_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpgt_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpgt_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpgt_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpgt_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpgt_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpgt_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpgt_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpgt_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmple_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmple_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmple_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmple_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmple_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmple_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmple_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmple_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmplt_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmplt_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmplt_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmplt_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmplt_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmplt_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmplt_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmplt_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpneq_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpneq_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpneq_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpneq_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpneq_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpneq_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpneq_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_cmpneq_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_ipcvts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_ipcvts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_ipcvts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_ipcvts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_ipcvts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_ipcvts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_ipcvtts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_ipcvtts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_ipcvtts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_ipcvtts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_ipcvtts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_ipcvtts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpeq_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpeq_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpeq_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpeq_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpeq_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpeq_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpeq_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpeq_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpge_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpge_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpge_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpge_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpge_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpge_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpge_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpge_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpgt_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpgt_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpgt_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpgt_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpgt_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpgt_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpgt_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpgt_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmple_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmple_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmple_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmple_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmple_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmple_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmple_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmple_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmplt_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmplt_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmplt_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmplt_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmplt_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmplt_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmplt_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmplt_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpneq_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpneq_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpneq_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpneq_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpneq_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpneq_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpneq_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_cmpneq_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_ipcvts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_ipcvts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_ipcvts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_ipcvts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_ipcvts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_ipcvts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_ipcvtts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_ipcvtts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_ipcvtts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_ipcvtts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_ipcvtts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_ipcvtts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_slli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_slli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_slli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_srai_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_srai_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_srai_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_srli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_srli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_mask_srli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_ipcvts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_ipcvts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_ipcvts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_ipcvts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_ipcvts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_ipcvts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_ipcvtts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_ipcvtts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_ipcvtts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_ipcvtts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_ipcvtts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_ipcvtts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_slli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_slli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_slli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_srai_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_srai_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_srai_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_srli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_srli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_maskz_srli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_permutexvar_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_setr_pbh	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_setr_ph	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_sm4key4_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_sm4rnds4_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm256_srai_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpeq_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpeq_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpeq_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpeq_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpeq_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpeq_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpeq_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpeq_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpeq_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpeq_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpge_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpge_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpge_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpge_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpge_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpge_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpge_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpge_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpgt_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpgt_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpgt_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpgt_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpgt_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpgt_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpgt_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpgt_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmple_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmple_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmple_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmple_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmple_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmple_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmple_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmple_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmple_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmple_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmplt_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmplt_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmplt_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmplt_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmplt_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmplt_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmplt_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmplt_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmplt_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmplt_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpneq_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpneq_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpneq_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpneq_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpneq_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpneq_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpneq_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpneq_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpneq_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpneq_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpnle_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpnle_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpnlt_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpnlt_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpord_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpord_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpunord_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_cmpunord_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_getexp_pd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_getexp_ps	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_i32logather_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_i32logather_pd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_i32loscatter_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_i32loscatter_pd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_ipcvts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_ipcvts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_ipcvts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_ipcvts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_ipcvts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_ipcvts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_ipcvtts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_ipcvtts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_ipcvtts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_ipcvtts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_ipcvtts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_ipcvtts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_blend_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_blend_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpeq_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpeq_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpeq_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpeq_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpeq_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpeq_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpeq_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpeq_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpeq_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpeq_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpge_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpge_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpge_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpge_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpge_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpge_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpge_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpge_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpgt_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpgt_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpgt_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpgt_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpgt_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpgt_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpgt_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpgt_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmple_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmple_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmple_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmple_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmple_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmple_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmple_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmple_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmple_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmple_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmplt_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmplt_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmplt_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmplt_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmplt_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmplt_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmplt_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmplt_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmplt_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmplt_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpneq_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpneq_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpneq_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpneq_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpneq_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpneq_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpneq_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpneq_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpneq_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpneq_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpnle_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpnle_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpnlt_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpnlt_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpord_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpord_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpunord_pd_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_cmpunord_ps_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_getexp_pd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_getexp_ps	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_i32logather_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_i32logather_pd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_i32loscatter_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_i32loscatter_pd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_ipcvts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_ipcvts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_ipcvts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_ipcvts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_ipcvts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_ipcvts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_ipcvtts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_ipcvtts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_ipcvtts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_ipcvtts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_ipcvtts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_ipcvtts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_permutevar_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_slli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_slli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_slli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_srai_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_srai_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_srai_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_srli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_srli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_mask_srli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_getexp_pd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_getexp_ps	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_ipcvts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_ipcvts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_ipcvts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_ipcvts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_ipcvts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_ipcvts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_ipcvtts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_ipcvtts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_ipcvtts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_ipcvtts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_ipcvtts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_ipcvtts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_slli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_slli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_slli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_srai_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_srai_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_srai_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_srli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_srli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_maskz_srli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_permutevar_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_setr_pbh	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_setr_ph	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_setzero	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_setzero_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_slli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_slli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_slli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_srai_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_srai_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_srai_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_srli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_srli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_srli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_undefined	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm512_undefined_si512	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_aesdec_si128	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,wmmintrin.h (+1)
+_mm_aesdeclast_si128	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,wmmintrin.h (+1)
+_mm_aesenc_si128	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,wmmintrin.h (+1)
+_mm_aesenclast_si128	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,wmmintrin.h (+1)
+_mm_broadcastsd_pd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cldemote	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpeq_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpeq_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpeq_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpeq_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpeq_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpeq_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpeq_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpeq_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpge_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpge_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpge_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpge_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpge_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpge_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpge_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpge_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpgt_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpgt_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpgt_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpgt_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpgt_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpgt_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpgt_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpgt_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmple_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmple_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmple_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmple_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmple_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmple_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmple_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmple_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmplt_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmplt_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmplt_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmplt_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmplt_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmplt_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmplt_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmplt_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpneq_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpneq_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpneq_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpneq_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpneq_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpneq_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpneq_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cmpneq_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_com_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_mm_com_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_mm_com_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_mm_com_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_mm_com_epu16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_mm_com_epu32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_mm_com_epu64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_mm_com_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,x86intrin.h
+_mm_cvti32_sd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvti32_ss	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvti64_sd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvti64_ss	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtsd_i32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtsd_i64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtss_i32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtss_i64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundsd_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundsd_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundsd_epu32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundsd_epu64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundsd_i32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundsd_i64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundsd_si32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundsd_si64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundsd_u32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundsd_u64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundss_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundss_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundss_epu32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundss_epu64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundss_i32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundss_i64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundss_si32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundss_si64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundss_u32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_cvtts_roundss_u64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_getexp_sd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_getexp_ss	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_ipcvts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_ipcvts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_ipcvts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_ipcvts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_ipcvts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_ipcvts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_ipcvtts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_ipcvtts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_ipcvtts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_ipcvtts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_ipcvtts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_ipcvtts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_load_pd1	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_mm_load_ps1	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,emmintrin.h,experimental/simd (+9)
+_mm_loaddup_pd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	ammintrin.h,experimental/simd,immintrin.h (+5)
+_mm_mask_cmpeq_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpeq_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpeq_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpeq_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpeq_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpeq_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpeq_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpeq_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpge_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpge_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpge_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpge_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpge_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpge_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpge_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpge_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpgt_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpgt_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpgt_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpgt_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpgt_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpgt_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpgt_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpgt_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmple_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmple_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmple_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmple_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmple_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmple_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmple_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmple_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmplt_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmplt_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmplt_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmplt_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmplt_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmplt_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmplt_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmplt_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpneq_epi16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpneq_epi32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpneq_epi64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpneq_epi8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpneq_epu16_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpneq_epu32_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpneq_epu64_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cmpneq_epu8_mask	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cvtsd_ss	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_cvtss_sd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_getexp_sd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_getexp_ss	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_ipcvts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_ipcvts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_ipcvts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_ipcvts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_ipcvts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_ipcvts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_ipcvtts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_ipcvtts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_ipcvtts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_ipcvtts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_ipcvtts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_ipcvtts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_scalef_sd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_scalef_ss	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_slli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_slli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_slli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_sqrt_sd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_sqrt_ss	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_srai_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_srai_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_srai_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_srli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_srli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_mask_srli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_cvtsd_ss	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_cvtss_sd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_getexp_sd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_getexp_ss	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_ipcvts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_ipcvts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_ipcvts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_ipcvts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_ipcvts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_ipcvts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_ipcvtts_bf16_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_ipcvtts_bf16_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_ipcvtts_ph_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_ipcvtts_ph_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_ipcvtts_ps_epi8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_ipcvtts_ps_epu8	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_scalef_sd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_scalef_ss	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_slli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_slli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_slli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_sqrt_sd	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_sqrt_ss	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_srai_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_srai_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_srai_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_srli_epi16	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_srli_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_maskz_srli_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_setr_pbh	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_setr_ph	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_sm4key4_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_sm4rnds4_epi32	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_mm_srai_epi64	intrinsic-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_rdtscp	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86gprintrin.h (+1)
+_tile_2rpntlvwz0	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz0_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz0rs	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz0rs_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz0rst1	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz0rst1_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz0t1	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz0t1_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz1	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz1_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz1rs	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz1rs_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz1rst1	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz1rst1_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz1t1	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_2rpntlvwz1t1_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cmmimfp16ps_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cmmrlfp16ps_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_conjtcmmimfp16ps	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_conjtcmmimfp16ps_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_conjtfp16	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_conjtfp16_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowd2ps_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowd2psi	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowd2psi_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowps2bf16h_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowps2bf16hi	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowps2bf16hi_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowps2bf16l_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowps2bf16li	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowps2bf16li_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowps2phh_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowps2phhi	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowps2phhi_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowps2phl_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowps2phli	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_cvtrowps2phli_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_dpbf16ps_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_dpbf8ps_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_dpbhf8ps_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_dpfp16ps_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_dphbf8ps_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_dphf8ps_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_int8_dp_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_loadd_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_loaddrs_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_loaddrst1	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_loaddrst1_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_mmultf32ps_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_movrow_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_movrowi	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_movrowi_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_stored_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_stream_loadd_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_stream_loaddrs	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_tcmmimfp16ps	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_tcmmimfp16ps_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_tcmmrlfp16ps	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_tcmmrlfp16ps_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_tdpbf16ps	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_tdpbf16ps_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_tdpfp16ps	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_tdpfp16ps_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_tmmultf32ps	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_tmmultf32ps_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_transposed	reserved-internal	1a[C/gcc16,C++16/g++16] text[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_transposed_internal	reserved-internal	1a[C/gcc15,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tile_zero_internal	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tzcnt_u16	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tzcnt_u32	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_tzcnt_u64	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_xgetbv	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+_xsetbv	reserved-internal	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	experimental/simd,immintrin.h,x86intrin.h
+bit_ACPI	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AESKLE	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AESNI	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMD_PREFETCHI	public	1a[C/gcc16,C++16/g++16]	cpuid.h
+bit_AMXBF16	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMXCOMPLEX	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMXFP16	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMXINT8	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMXTILE	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMX_AVX512	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMX_BF16	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMX_COMPLEX	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMX_FP16	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMX_FP8	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMX_INT8	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMX_MOVRS	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMX_TF32	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMX_TILE	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AMX_TRANSPOSE	public	1a[C/gcc15,C++15/g++15]	cpuid.h
+bit_APIC	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_APXF	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_APX_F	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AVX10_256	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AVX10_512	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AVX5124FMAPS	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AVX5124VNNIW	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AVX512BMM	public	1a[C/gcc16,C++16/g++16]	cpuid.h
+bit_AVX512ER	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_AVX512PF	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_CLFSH	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_CNXTID	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_CX8	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_DCA	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_DE	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_DS	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_DSCPL	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_DTES64	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_EIST	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_ENH_MOVSB	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_FPU	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_FXSR	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_HTT	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_INVPCID	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_KL	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_MCA	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_MCE	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_MONITOR	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_MOVRS	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_MPX	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_MSR	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_MTRR	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_PAE	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_PAT	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_PBE	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_PCID	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_PCLMULQDQ	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_PDCM	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_PGE	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_PKU	public	2[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_PREFTCHWT1	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_PSE	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_PSE36	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_PSN	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_RDPRU	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_SEP	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_SMEP	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_SMX	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_SS	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_SSE41	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_SSE42	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_TM	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_TM2	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_TSC	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_TSCDeadline	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_USERMSR	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_USER_MSR	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_VME	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_VMX	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_WIDEKL	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_x2APIC	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+bit_xTPR	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+signature_HYGON_ebx	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+signature_HYGON_ecx	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+signature_HYGON_edx	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+signature_SHANGHAI_ebx	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+signature_SHANGHAI_ecx	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h
+signature_SHANGHAI_edx	public	1a[C/gcc16,C/gcc15,C++16/g++16,C++15/g++15]	cpuid.h

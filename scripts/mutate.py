@@ -2258,6 +2258,21 @@ def tree_has_verified_tests() -> bool:
         return True  # a tree we cannot read is not known to have none
 
 
+def split_by_library(subjects: list[Subject], env: dict[str, str]) -> tuple[list[Subject], list[tuple[Subject, str]]]:
+    """The subjects that can be run here, and (subject, reason) for each whose test is tied to a C++ library this host does
+    not have."""
+    kept: list[Subject] = []
+    skipped: list[tuple[Subject, str]] = []
+    for subject in subjects:
+        exp = rt.read_header(subject.path)
+        library = rt.unavailable_library(exp, env) if isinstance(exp, rt.Expectation) else None
+        if library is None:
+            kept.append(subject)
+        else:
+            skipped.append((subject, rt.library_skip_reason(library, env)))
+    return kept, skipped
+
+
 def generate(chosen: list[tuple[Path, list[str]]]) -> tuple[list[Subject], list[str]]:
     """The subjects with their mutants, and the problems found while generating."""
     subjects: list[Subject] = []
@@ -2562,6 +2577,16 @@ def main(argv: list[str] | None = None) -> int:
                 raise rt.UsageError(problem)
     except rt.UsageError as err:
         print(f"mutate: {err}", file=sys.stderr)
+        return 2
+    # a test tied to a C++ library that this host does not have is not run, by name; its mutants are not stale entries
+    subjects, skipped = split_by_library(subjects, env)
+    for subject, reason in skipped:
+        print(f"SKIP  {display_path(subject.path)}: {reason}")
+    selected_files -= {display_path(subject.path) for subject, _ in skipped}
+    total -= sum(len(subject.mutants) for subject, _ in skipped)
+    if not subjects:
+        print("mutate: every selected test is tied to a C++ library that is not installed here: nothing to run",
+              file=sys.stderr)
         return 2
     parent = ROOT / "build"
     with tempfile.TemporaryDirectory(prefix="mutants-",
