@@ -1061,16 +1061,38 @@ element, computed from what it holds of the range's first element. In a function
 calls one which keeps a share (its `requires` reads something that its `ensures` does
 not give back), the shares of a range's elements may differ. There the smallest share
 of any element is taken, so a later call that reads the whole range verifies although a
-callee kept part of one element's share, and so does the copy of a structure whose array
-member lost it. The first element's share is still taken for a loop over the range after
-such a call, for a `const` array lent to a call, for a pointer variable lent in a
-function that uses a `const` array or a string literal, and in a function whose
-`requires` reads two or more ranges, or two or more single objects, of the element type;
-for a structure copy already where the `requires` names two objects or ranges of that
-type, read or owned, the source included (the copy's own destination and an owned range
-are not counted): so for `*d = *s` in a function that also reads a third object.
-There the function can be told that it does not hold the range, though it holds part of
-every element: known limits.
+callee kept part of one element's share, and so do a loop over the range and the copy of a
+structure whose array member lost it. (A loop that itself calls such a function is still
+reported at the closing brace of its body: each iteration ends with less than it began
+with.) The share is not measured so, and a correct function can be told that it does not
+hold the range, though it holds part of every element, in these cases (known limits):
+
+* a `const` array lent to a call, a pointer variable lent in a function that uses a `const`
+  array or a string literal, and a loop over a range in a function that uses a `const`
+  object or a string literal of the element type (a loop over a `const` array itself, after
+  a callee kept a share of one of its elements, ends without a verdict);
+* a function whose `requires` reads two or more ranges, or two or more single objects, of
+  the element type;
+* for a loop, already a function whose `requires` names any other object or range of the
+  element type, read or owned: so a loop over the range `p` in a function with
+  `+cerastes_reads_range(p, n) && cerastes_reads(*x)+` for an `+int *x+`, and a loop that
+  copies one range into another;
+* a loop over a range of structures with three or more members of one type, such as
+  `+struct { int x, y, z; }+` (an array member counts once);
+* a loop in a long function: where the calls that keep a share, times the loops, times the
+  members of the element type (one for a range of plain values) come to five or more, as
+  with three such calls and two loops;
+* a loop over a block of a count from `malloc`, and a loop that uses the array member of a
+  structure from `malloc` or `calloc` where the function also reads a range of that element
+  type, or uses the array of a second such structure;
+* for a structure copy, already where the `requires` names two objects or ranges of that
+  type, read or owned, the source included (the copy's own destination and an owned range
+  are not counted): so for `*d = *s` in a function that also reads a third object.
+
+After a callee kept a share, a call that lends a range of structures with three members of
+one type, or with two beside another object of that type, is accepted, but cerastes can take
+minutes to answer or end without a verdict. Where the program allows it, run the loops and lend the ranges first and call the
+function that keeps a share last: every element then still has the same share.
 
 In a loop, the ranges of a function's parameters are carried as its arrays are
 (<<loops>>): the loop holds every element of each range the `requires` gives a

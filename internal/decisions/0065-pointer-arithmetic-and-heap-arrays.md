@@ -464,6 +464,7 @@ room for it (`1 <= k` below, `offset_of(p) + k + n < len` past the end): the tes
 - `owns_range(k + p, n)` stays rejected (item 1; question 508). A constant negative offset is rejected at its C
   line by the encoder (item 1; question 512); for a symbolic `k` the shape line's `0 <= k` is the guard, and a
   caller that passes a `k` that may be negative fails at the call's shape row (`permission`), with a test.
+**Amended (2026-12-29, record 0081 item 6):** a loop's read place at an offset too.
 
 **As built (session 3, 2026-12-04; audit round C-b and questions 536 to 538):**
 - **The offset's type** follows item 2's operand rule as it stands for a subscript: a `bool` offset

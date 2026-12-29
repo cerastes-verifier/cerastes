@@ -1209,10 +1209,10 @@ void define_least_cases()
     // void f(const char *x, const struct A *s) requires(reads(*x) && reads(*s)) { keep_slot(x); int i = 0; while (i < 2) invariant(0 <= i && i <= 2) { struct A t = *s; check(t.a[2] == s->a[2]); i++; } }
     least_case(
         "least_copy_loop_body",
-        "the copy inside a loop body after a keeping call before the loop (of a char, which cannot be a slot of the source): the statement is written in the body, with fresh locals in each iteration",
+        "the copy inside a loop body after a keeping call before the loop (of a char, which cannot be a slot of the source): the statement is written in the body, with fresh locals in each iteration; the loop's own two stand before its entry rows (record 0081 item 6: the array part of `reads(*s)`)",
         [](Kit& k)
         {
-            least_count(k, 2U);
+            least_count(k, 4U);
             StructType* A {k.strukt("A", {{"a", k.prog.array_of(k.i32, 4U)}})};
             const Type pa {k.ptr(k.st(A))};
             const Type cp {k.ptr(k.i8)};

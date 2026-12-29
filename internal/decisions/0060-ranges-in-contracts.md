@@ -312,8 +312,9 @@ outcome to the branch of the plan's decision table it took.
       changed here (a marked write row would change every existing program's Viper), listed for M4.8.
     - **Not built** (question 237): a range atom in an invariant is rejected; a loop in a function that assigns its
       range parameter has no range place (a pinned false alarm).
-    - **To be amended by record 0081 item 6** (M4.5e1f, session 2): after a keeping call a read place takes a snapshot
-      of the least share; until then such a loop is a false `permission` (pinned, `range_loop_after_keep_pin.c`).
+    - **Amended (2026-12-29, record 0081 item 6):** in a function with a keeping call a read place is held at a snapshot of
+      the least share over its slots where that is below its own amount (`range_loop_after_keep.c`); the time rule there names
+      the shapes that keep the function's amount and today's false `permission`.
     - **S44 (g)**, the table's "Expected" branch: a fill loop over an `owns_range` parameter, a search over
       `reads_range` (values kept by `old[lh]`) with a `return` in its body, a copy over two range parameters, a guarded
       range, two overlapping read ranges (with no exclusion: the fallback chain was not entered) and a range beside a

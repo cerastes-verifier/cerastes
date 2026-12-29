@@ -2985,7 +2985,12 @@ private:
         // record 0081: the least statements written so far (their locals `lm__<n>`, `lw__<n>` take a counter of their own); whether the function may hold a range unevenly (item 2: its body
         // calls a function whose contract keeps a share); whether the statement being lowered is inside a kept walk's loop, where the first slot stays (item 3)
         int nleast {0};
+        // record 0081 item 6: the locals `kb__<n>` bind the terms of a loop's least statements that are no local yet, so that no `t__<n>` of a later line is renumbered
+        int nloop_bind {0};
         bool uneven {false};
+        // record 0081 item 6 (e): the calls written in the body of a function whose contract keeps a share, and the loops written in it
+        int nkeeping {0};
+        int nloops {0};
         bool in_walk {false};
         // record 0078 item 2: the slots that `alloc_arr_<t>` was asked for, by local array: a freeze's call names exactly as many
         std::map<const Var*, unsigned long long> alloc_slots;
@@ -14198,21 +14203,37 @@ private:
         }
         return false;
     }
-    // Item 2: whether the body of `f` holds a call of a function whose contract keeps a share (a call through a function pointer is a call of its type's dispatcher, whose contract is the
-    // type's).  A dispatcher never holds a range unevenly
-    bool fn_keeps(const Function& f)
+    // Item 2: the calls in the body of `f` of a function whose contract keeps a share, each call written (a call through a function pointer is a call of its type's dispatcher, whose contract is
+    // the type's).  The function may hold a range unevenly where there is one.  A dispatcher never holds a range unevenly
+    int keeping_calls(const Function& f)
     {
         if (f.body == nullptr || f.fn_dispatch != nullptr)
         {
-            return false;
+            return 0;
         }
         std::vector<const Function*> callees;
         vir::calls_in_stmt(f.body, callees, false, true);
-        return std::any_of(callees.begin(), callees.end(),
-                           [&](const Function* c)
-                           {
-                               return keeps_share(*c);
-                           });
+        return static_cast<int>(std::count_if(callees.begin(), callees.end(),
+                                              [&](const Function* c)
+                                              {
+                                                  return keeps_share(*c);
+                                              }));
+    }
+    // Item 6 (e): the loops written in `s`, nested ones too (`for` and `do` are `While` statements)
+    static int written_loops(const Stmt* s)
+    {
+        if (s == nullptr)
+        {
+            return 0;
+        }
+        int loops {s->kind == Stmt::Kind::While ? 1 : 0};
+        loops += written_loops(s->then_body) + written_loops(s->else_body);
+        loops += written_loops(s->body) + written_loops(s->step);
+        for (const Stmt* c : s->stmts)
+        {
+            loops += written_loops(c);
+        }
+        return loops;
     }
     // Item 3 (the record's table T-A): whether the base of a lent range may be tied to a read-only block, where the first slot stays.  The argument, behind its conversions and its element or
     // member steps, is a `const` array of static storage or a string literal, or a pointer local that is no parameter in a function that holds such a block.  Wider than the tie itself, and fail
@@ -31708,6 +31729,188 @@ private:
         }
     }
 
+    // record 0081 item 6, a chunk of the cell field `field`: each leaf of the atom `cs`, read or owned, that holds it (a cell, a range's leaf, an array part, a string)
+    int atom_chunks(const AtomSite& cs, const std::string& field)
+    {
+        int chunks {0};
+        const auto count = [&](const Type& t)
+        {
+            chunks += cell_suffix(t) == field ? 1 : 0;
+        };
+        if (site_is_range(cs))
+        {
+            for (const RLeaf& l : range_rleaves(site_pointee(cs)))
+            {
+                count(l.type);
+            }
+            return chunks;
+        }
+        // the places' receivers are not used
+        for (const Cell& c : site_cells(cs, low::null_()))
+        {
+            count(c.type);
+        }
+        for (const ArrLeaf& al : site_arrays(cs, low::null_()))
+        {
+            for (const RLeaf& l : range_rleaves(al.element))
+            {
+                count(l.type);
+            }
+        }
+        return chunks;
+    }
+
+    // record 0081 item 6, the time rule: whether a read place of the cell field `field` in a loop, a range's or a heap array part's, keeps the first slot (`harrs`: the heap array parts that the
+    // loop carries, one chunk each)
+    bool loop_keeps_first(const std::string& field, const std::vector<HeapArr>& harrs)
+    {
+        // a read-only block that the function holds may be the block of a range, and its share would count in the least
+        const std::vector<HeldGroup> held {held_groups(*fn_.f)};
+        if (std::any_of(held.begin(), held.end(),
+                        [&](const HeldGroup& h)
+                        {
+                            return h.sfx == field;
+                        }))
+        {
+            return true;
+        }
+        const FnAtoms& caller {atoms_of(*fn_.f)};
+        int atoms {0};
+        int read_ranges {0};
+        int chunks {0};
+        // the parts of one structure have one `hb`; two parts whose `hb` differ may be of two blocks
+        const HeapArr* first_part {nullptr};
+        bool two_blocks {false};
+        for (const HeapArr& h : harrs)
+        {
+            if (h.cmp != field)
+            {
+                continue;
+            }
+            ++chunks;
+            if (first_part == nullptr)
+            {
+                first_part = &h;
+            }
+            two_blocks = two_blocks || !same_expr(first_part->hb, h.hb);
+        }
+        const bool heap_part {chunks > 0};
+        for (int j {0}; j < caller.nreq; ++j)
+        {
+            const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+            const int held_chunks {atom_chunks(cs, field)};
+            const bool read {cs.atom->atom == AtomKind::Reads || cs.atom->atom == AtomKind::ReadsRange};
+            // (b) counts every atom of the field, read or owned; with `read &&` before the test it counts the read atoms alone
+            atoms += held_chunks > 0 ? 1 : 0;
+            // a read range as `many_read_atoms` counts it: a `reads_range`, or a `reads` atom with an array part of the field (what it holds beyond its cells)
+            const std::vector<Cell> cells {site_cells(cs, low::null_())};
+            const auto cell_chunks {std::count_if(cells.begin(), cells.end(),
+                                                  [&](const Cell& c)
+                                                  {
+                                                      return cell_suffix(c.type) == field;
+                                                  })};
+            read_ranges += read && held_chunks > cell_chunks ? 1 : 0;
+            chunks += held_chunks;
+        }
+        // two or more atoms of the field
+        const bool two_atoms {atoms >= 2};
+        // each loop leaves a chunk of the field behind it, and each keeping call a share: their product with the chunks is bounded
+        const bool many_steps {fn_.nkeeping * fn_.nloops * chunks >= 5};
+        return two_atoms || (read_ranges > 0 && heap_part) || two_blocks || chunks >= 3 || many_steps;
+    }
+
+    // record 0081 item 6: each read range place that the time rule admits takes the snapshot `kr_<i>__<loop>`, the least over its slots where that is below its amount, and `RangePlace::amount`
+    // becomes the snapshot for every row that reads it
+    void loop_range_least(std::vector<low::LStmt>& entry, std::vector<RangePlace>& ranges,
+                          const std::vector<HeapArr>& harrs, int loop_number, const SrcLoc& at)
+    {
+        using low::BinOp;
+        std::vector<std::pair<std::string, E>> binds;
+        std::vector<std::pair<size_t, E>> snapshots;
+        for (size_t i {0U}; i < ranges.size(); ++i)
+        {
+            const RangePlace& rp {ranges[i]};
+            if (rp.owns || loop_keeps_first(rp.cmp, harrs))
+            {
+                continue;
+            }
+            // the statements' own terms (the places' rows keep theirs): a local or a literal, and the count a local or a positive literal
+            const E base {rp.base->kind == low::LExpr::Kind::Var ? rp.base
+                                                                 : loop_bound(entry, binds, rp.base, low::LType::Ref)};
+            const bool literal_count {rp.count->kind == low::LExpr::Kind::IntLit && rp.count->text != "0" &&
+                                      rp.count->text.front() != '-'};
+            const E count {rp.count->kind == low::LExpr::Kind::Var || literal_count
+                               ? rp.count
+                               : loop_bound(entry, binds, rp.count, low::LType::Int)};
+            const E off {!rp.off || rp.off->kind == low::LExpr::Kind::Var || rp.off->kind == low::LExpr::Kind::IntLit
+                             ? rp.off
+                             : loop_bound(entry, binds, rp.off, low::LType::Int)};
+            const E lo {lo_raw(base, off)};
+            const auto least = [&](const std::string& field)
+            {
+                const E row {range_perm(base, lo, low::bin(BinOp::Add, lo, count), rp.leaf, field, nullptr, rp.cells,
+                                        rp.cells2)};
+                return least_statement(entry, count, row, field, rp.cells != 0U, rp.cells2 != 0U);
+            };
+            // one after the other: the statements are numbered and written in this order
+            const E v {least("v_" + rp.sfx)};
+            const E d {least("d_" + rp.sfx)};
+            const E lm {min_perm(v, d)};
+            E on {low::bin(BinOp::Gt, count, low::int_lit("0"))};
+            if (rp.guard)
+            {
+                on = low::and_(rp.guard, on);
+            }
+            const std::string kr {"kr_" + std::to_string(i) + "__" + std::to_string(loop_number)};
+            fn_.snapshots.push_back(low::LVar {kr, low::LType::Perm});
+            assign(entry, kr, low::ite(low::and_(on, low::bin(BinOp::Lt, lm, rp.amount)), lm, rp.amount));
+            low::LStmt ifs;
+            std::vector<low::LStmt>& dst {rp.guard ? ifs.then_body : entry};
+            emit_assert(dst, low::bin(BinOp::Lt, low::no_perm(), low::var(kr)),
+                        meta("permission", at, "this loop begins without the permission to " + rp_what(rp, true)));
+            if (rp.guard)
+            {
+                ifs.kind = low::LStmt::Kind::If;
+                ifs.expr = rp.guard;
+                entry.push_back(std::move(ifs));
+            }
+            snapshots.emplace_back(i, low::var(kr));
+        }
+        for (const auto& [i, kr] : snapshots)
+        {
+            ranges[i].amount = kr;
+        }
+    }
+
+    // record 0081 item 6: the local `kb__<n>` that holds the term `v`, bound once for the loop (`binds`: the ones this loop has)
+    E loop_bound(std::vector<low::LStmt>& entry, std::vector<std::pair<std::string, E>>& binds, const E& v,
+                 low::LType type)
+    {
+        for (const auto& [name, held] : binds)
+        {
+            if (same_expr(held, v))
+            {
+                return low::var(name);
+            }
+        }
+        const std::string name {"kb__" + std::to_string(fn_.nloop_bind++)};
+        fn_.snapshots.push_back(low::LVar {name, type});
+        assign(entry, name, v);
+        binds.emplace_back(name, v);
+        return low::var(name);
+    }
+
+    // record 0081 item 6, a heap array part with a literal count: `kv` or `kd` (`into`) takes the least of the field over the part's slots where it took the first slot's
+    void loop_harr_least(std::vector<low::LStmt>& entry, const HeapArr& h, const std::string& into,
+                         const std::string& field)
+    {
+        const E count {low::int_lit(std::to_string(h.count))};
+        const E row {range_perm(h.bound, heap_arr_lo(h), heap_arr_hi(h), field)};
+        const E lm {least_statement(entry, count, row, field, false, false)};
+        assign(entry, into,
+               low::ite(low::bin(low::BinOp::Lt, low::no_perm(), lm), lm, low::perm_of(heap_arr_first(h), field)));
+    }
+
     // The writes a loop can make to memory (decision 0038 item 3): the cells it assigns by name, and the cell fields a store through a pointer, or a
     // call of a function that owns a cell of that field (Viper havocs what a callee owns), can write.
     struct LoopWrites
@@ -35728,16 +35931,33 @@ private:
         // decision 0064 item 15 (Part D): the permissions of the first slot of each heap array part (S48 (k)'s ghost amounts), each followed by the branch Silicon needs on a symbolic amount
         for (const HeapArr& h : harrs)
         {
-            assign(entry, h.kv, low::perm_of(heap_arr_first(h), "v_" + h.sfx));
-            case_split(entry, low::bin(low::BinOp::Gt, low::var(h.kv), low::no_perm()));
-            assign(entry, h.kd, low::perm_of(heap_arr_first(h), "d_" + h.sfx));
-            case_split(entry, low::bin(low::BinOp::Gt, low::var(h.kd), low::no_perm()));
+            // record 0081 item 6: after a keeping call the share may differ from slot to slot: the least, not the first slot's (decided once for the part)
+            const bool least {fn_.uneven && !fn_.in_walk && !h.whole && !loop_keeps_first(h.cmp, harrs)};
+            for (const bool flag : {false, true})
+            {
+                const std::string& into {flag ? h.kd : h.kv};
+                const std::string field {(flag ? "d_" : "v_") + h.sfx};
+                if (least)
+                {
+                    loop_harr_least(entry, h, into, field);
+                }
+                else
+                {
+                    assign(entry, into, low::perm_of(heap_arr_first(h), field));
+                }
+                case_split(entry, low::bin(low::BinOp::Gt, low::var(into), low::no_perm()));
+            }
         }
         // Decision 0059 item 8: the arrays' entry rows, after the scalar snapshots: a marked row per field (an element a callee kept: `permission`), then the liveness snapshot;
         // the label `lh_<loop>` follows right before the Viper loop, and the flag, range and value conjuncts name the state at it (`old[lh]`)
         const std::string array_label {"lh_" + std::to_string(loop_number)};
         // the loop statement's own position, the keyword's (the same line in both modes; unknown in a hand-built program: the statement's)
         const SrcLoc loop_at {s.keyword_loc.known() ? s.keyword_loc : s.loc};
+        // record 0081 item 6: in a function that may hold a range unevenly, the read places take the snapshots of their least before the loop's first entry row
+        if (fn_.uneven && !fn_.in_walk)
+        {
+            loop_range_least(entry, ranges, harrs, loop_number, loop_at);
+        }
         for (const ArrayPlace& ap : arrays)
         {
             const E r {ap_ref(ap)};
@@ -40327,8 +40547,10 @@ private:
         }
         if (f.body != nullptr)
         {
-            kept_setup(f);            // record 0077
-            fn_.uneven = fn_keeps(f); // record 0081 item 2
+            kept_setup(f); // record 0077
+            fn_.nkeeping = keeping_calls(f);
+            fn_.uneven = fn_.nkeeping > 0; // record 0081 item 2
+            fn_.nloops = written_loops(f.body);
             find_flagged(*f.body, fn_.flagged);
             // decision 0054 item 5: every owning global and `static` local has its ghosts in every method with a body
             for (const Global& g : prog_.globals())

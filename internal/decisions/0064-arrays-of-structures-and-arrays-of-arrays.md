@@ -737,6 +737,7 @@ doc example holds.
      liveness cell and the caller's own read amounts of those fields (question 238's listed limit applies). **Amended
      (2026-12-26, record 0081 item 3):** in a function with a keeping call it takes the least share over the range per
      leaf path and field; the limit stays where 0081 items 2 and 3 keep the first slot.
+     **Amended (2026-12-29, record 0081 item 6):** so do a loop's read places over them and the heap array parts of item 15.
    - **Rejected** (`unsupported_annotation`): item 1's M4.5e2 rows; two atoms on one parameter that overlap
      (`owns_range(p, n) && owns(*p)`). (`restrict` beside any atom is rejected by item 19.)
 8. **Calls and returns** (amends 0060 items 8 and 9, 0063 item 8). A range atom's rows are per leaf path: the

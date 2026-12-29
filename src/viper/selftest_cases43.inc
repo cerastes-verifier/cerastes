@@ -3857,7 +3857,7 @@ void define_e2c3b3_cases()
     // void f(int *p, int k, int n) requires(0 <= k <= 100 && 2 <= n <= 100 && reads_range(p + k, n)) ensures(reads_range(p + k, n))
     //   { keep_slot(&p[k + 1]); int i = 0; int x = 0; while (i < n) inv 0 <= i <= n decreases n - i { x = p[k + i]; i++; } }
     lc("e2c3b3_loop_keep_entry_fail",
-       "keep_slot(&p[k + 1]) keeps a fraction of one slot of reads_range(p + k, n) before the loop: the loop begins without the permission to every element of the range; the first marked entry row fails at the loop (permission); the failed row ends the path",
+       "keep_slot(&p[k + 1]) keeps a fraction of one slot of reads_range(p + k, n) before the loop: the loop takes the least share of the range (record 0081 item 6) and its entry passes; the function returns without what it borrowed: the first marked return row fails at the end of the function (permission); the failed row ends the path",
        [=](Kit& k)
        {
            Function* kf {keep_fn(k)};
@@ -3873,8 +3873,8 @@ void define_e2c3b3_cases()
            f->body = k.blk({k.es(k.call(kf, {at(k, f, 0, k.add(k.pv(f, 1), N(k, "1")))})), k.decl(i, N(k, "0")),
                             k.decl(x, N(k, "0")), loop});
            k.done(f);
-           k.fail_only("permission", loop->loc, 2U, 0U,
-                       "this loop begins without the permission to every element of `p[k..k + n)`");
+           k.fail_only("permission", f->end_loc, 6U, 0U,
+                       "returns without the permission to read `p[k..k + n)` it borrowed");
        });
 
     // void f(int *p, int k, int n, int *q) requires(<bounds> && owns_range(p + k, n) && owns(*q)) ensures(the same) { int i = 0; while (i < n) inv 0 <= i <= n decreases n - i { p[k + i] = i; *q = i; i++; } }

@@ -3599,7 +3599,7 @@ void define_three_dim_matrix_parameter_loop_cases()
     // void f(int (*a)[2][3], int n) requires(reads_range(a, n) && n > 1 && n < 100) ensures(reads_range(a, n))
     //   { [keep_slot(&a[1][1][2]);] int i = 0; int x = 0; while (i < n) inv 0 <= i <= n decreases n - i { x = a[i][0][0]; [keep_slot(&a[1][1][2]);] i++; } }
     // `mode`: 0 the loop, 1 a callee keeps a fraction of a cell of the range before the loop (the entry rows), 2 it does so in the body (the back-edge rows)
-    const auto lkeep = [=](Kit& k, int mode, SrcLoc* loop_at, SrcLoc* body_end) -> void
+    const auto lkeep = [=](Kit& k, int mode, SrcLoc* loop_at, SrcLoc* body_end, SrcLoc* fn_end = nullptr) -> void
     {
         Function* kf {nullptr};
         if (mode != 0)
@@ -3642,6 +3642,10 @@ void define_three_dim_matrix_parameter_loop_cases()
         {
             *body_end = body->end_loc;
         }
+        if (fn_end != nullptr)
+        {
+            *fn_end = f->end_loc;
+        }
     };
     lc("e1e2f_mploop_keep_nothing",
        "a loop over reads_range(a, n) that reads a[i][0][0] and keeps nothing: it verifies",
@@ -3650,14 +3654,12 @@ void define_three_dim_matrix_parameter_loop_cases()
            lkeep(k, 0, nullptr, nullptr);
        });
     lc("e1e2f_mploop_keep_entry",
-       "keep_slot(&a[1][1][2]) keeps a fraction of one cell of the range before the loop (the callee takes the fraction and returns only the liveness): the loop begins without the permission to every cell of every row of every matrix of a[0..n): the first marked entry row fails at the loop (permission)",
+       "keep_slot(&a[1][1][2]) keeps a fraction of one cell of the range before the loop (the callee takes the fraction and returns only the liveness): the loop takes the least share of the range (record 0081 item 6) and its entry passes; the function returns without what it borrowed: the first marked return row fails at the end of the function (permission)",
        [=](Kit& k)
        {
-           SrcLoc at;
-           lkeep(k, 1, &at, nullptr);
-           k.fail_only(
-               "permission", at, 2U, 0U,
-               "this loop begins without the permission to every cell of every row of every matrix of `a[0..n)`");
+           SrcLoc end;
+           lkeep(k, 1, nullptr, nullptr, &end);
+           k.fail_only("permission", end, 7U, 0U, "returns without the permission to read `a[0..n)` it borrowed");
        });
     lc("e1e2f_mploop_keep_body",
        "keep_slot(&a[1][1][2]) in the body keeps a fraction of a cell and the liveness fraction it takes does not come back: the end of the body fails twice, the parameter's liveness row and then the first marked back-edge row, both permission with the range's message",
