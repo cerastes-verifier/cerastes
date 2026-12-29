@@ -1,0 +1,54 @@
+c1_peek_fail_strong          ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 25.20s
+c1_push_fail_value           ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 21.66s
+c1_push_peek_pop_use         ok     exp[verified] seen[verified] 26.59s
+c1_use_fail_pre              ok     exp[errors 1 @ PRE] seen[errors 1 @ PRE] 26.28s
+c2_at_elem                   ok     exp[verified] seen[verified] 18.48s
+c2_at_elem_fail              ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 19.63s
+c2_at_glob                   ok     exp[verified] seen[verified] 14.88s
+c2_at_glob_fail              ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 15.68s
+c2_at_ptr                    ok     exp[verified] seen[verified] 20.03s
+c2_at_ptr_fail               ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 23.45s
+c2_at_tstruct                ok     exp[verified] seen[verified] 11.96s
+c2_at_tstruct_fail           ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 14.11s
+c3_guard                     ok     exp[verified] seen[verified] 23.05s
+c3_guard_fail                ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 21.09s
+c4_arith                     ok     exp[verified] seen[verified] 17.85s
+c4_arith_fail                ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 13.81s
+c5_two_classes               ok     exp[verified] seen[verified] 21.98s
+c5_two_classes_fail          ok     exp[errors 1 @ CHK] seen[errors 1 @ CHK] 16.38s
+c6_two_quantifiers           ok     exp[verified] seen[verified] 19.87s
+c6_two_quantifiers_fail      ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 17.21s
+c7_past_bound_contract       ok     exp[errors 2 @ SLOTS SLOTS] seen[errors 2 @ SLOTS SLOTS] 4.751s
+e1_grow_nowrite              ok     exp[errors 1 @ POST] seen[errors 1 @ POST] 14.72s
+e1_grow_write                ok     exp[verified] seen[verified] 13.93s
+g1_pop2                      ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 15.96s
+g1_pop2_ok                   ok     exp[verified] seen[verified] 18.97s
+g2_two_counts                ok     exp[errors 1 @ DIV] seen[errors 1 @ DIV] 18.76s
+k1_two_checks                ok     exp[verified] seen[verified] 15.08s
+k1_two_checks_fail           ok     exp[errors 1 @ CHK] seen[errors 1 @ CHK] 13.96s
+k2_check_in_loop             ok     exp[verified] seen[verified] 13.91s
+k2_check_in_loop_fail        ok     exp[errors 1 @ CHK] seen[errors 1 @ CHK] 13.59s
+k3_in_bound_ok               ok     exp[verified] seen[verified] 8.930s
+k3_past_bound                ok     exp[errors 1 @ BOUND] seen[errors 1 @ BOUND] 7.722s
+k4_uninit_count              ok     exp[errors 1 @ INIT] seen[errors 1 @ INIT] 7.276s
+l1_fill_count                ok     exp[verified] seen[verified] 11.91s
+l1_fill_count_runs_ahead     ok     exp[errors 1 @ INVP] seen[errors 1 @ INVP] 12.66s
+l1_fill_fail_entry           ok     exp[errors 1 @ INVE] seen[errors 1 @ INVE] 12.30s
+l1_fill_fail_preserved       ok     exp[errors 1 @ INVP] seen[errors 1 @ INVP] 13.37s
+l2_loop_unheld_count         ok     exp[errors 1 @ FRAMECNT] seen[errors 1 @ FRAMECNT] 11.48s
+l3_loop_reads_count          ok     exp[verified] seen[verified] 15.01s
+l3_loop_reads_count_fail     ok     exp[errors 1 @ INVP] seen[errors 1 @ INVP] 21.92s
+u1_unheld_ptr                ok     exp[errors 3 @ REQWF FRAMECNT SLOTS] seen[errors 3 @ REQWF FRAMECNT SLOTS] 6.812s
+u2_unheld_tcount             ok     exp[errors 2 @ FRAMECNT SLOTS] seen[errors 2 @ FRAMECNT SLOTS] 8.750s
+u3_unheld_zero               ok     exp[errors 1 @ FRAMECNT] seen[errors 1 @ FRAMECNT] 8.227s
+x_entry_state                ok     exp[verified] seen[verified] 8.645s
+x_fresh_ghost                ok     exp[errors 2 @ SLOTS SLOTS] seen[errors 2 @ SLOTS SLOTS] 5.265s
+x_late_local                 ok     exp[errors 2 @ BOUND CHK] seen[errors 2 @ BOUND CHK] 12.34s
+x_loop_noframe               ok     exp[verified] seen[verified] 13.87s
+x_noflag                     ok     exp[verified] seen[verified] 8.314s
+x_noframe                    ok     exp[verified] seen[verified] 8.033s
+x_noframe_free_count         ok     exp[errors 1 @ SLOTS] seen[errors 1 @ SLOTS] 7.746s
+x_oneghost_counts            ok     exp[verified] seen[verified] 11.00s
+x_oneghost_states            ok     exp[verified] seen[verified] 9.719s
+x_reach_dropped              ok     exp[errors 1 @ BOUND] seen[errors 1 @ BOUND] 9.664s
+x_stale_local                ok     exp[verified] seen[verified] 8.568s

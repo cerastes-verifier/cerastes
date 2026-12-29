@@ -1,0 +1,9 @@
+# Audit CLR (Opus, the re-read of the lint's repairs; the auditor could write no file: this is its hand-back, saved by the orchestrator, 2026-12-28 23:40Z)
+Lint read: scripts/lint_viper.py, blob 16854e8e57. PASSED: no blocking item, 2 should-fix, 3 notes.
+1. Closed for the ordinary forms. Audit CL's plants re-linted (87): e1, e2b, e3, e10, e11, e12, e6-armtest refused in every mode; still clean: e6-armplace, e6-armlost, e7, e7b, e8 (listed limits), l5-global-boolfield (N4), in e9 one element flag line and framing rows. About 520 new single faults in real text, 0 messages on the unplanted texts.
+   Checks (q = r, a call, a write of *n, x.top, b[j], a compound value, two checks): every dropped perm or flag row, every early binding, every reuse of the first check's local refused. Loops (the quantifier as only or second clause; count a global, member, *n, b[0], x.top): the count's flag line and its framing row in each run refused when dropped.
+2. None of 242 clean plants was refused by the version before.
+SF1 (:21895, :21902) the loop rule ignores the flag line's condition: a guarded read's flag line serves an unguarded read of the same location in one clause (src/g1.c: 1 error -> 0 errors, both modes). Listed (0082:345-346); the new sentence at 0082:309 said the opposite.
+SF2 (:22198, :22210) newly refused legal text, C++ only: `forall(nonneg, a, n == m ? *n : *m)` in a contract, "does not end in the dummy" (leg/a3.c).
+N1 a loop argument that its function ignores: its flag line dropped is clean; carrier forall_argument_reads_moved_wrong.c `first_clause`. N2 S1's second edit (`v_n == p_a`) clean and listed; carrier forall_argument_reads_loop_wrong.c `by_pointer`. N3 `_local_structures` (:26008) admits a local structure without its type: a bool member read as int everywhere lints clean; by reading fails closed in Silicon.
+Not determined: whole suites and corpora; the extended mutation classes (S3) and S4; Silicon on c++20 except for g1.
