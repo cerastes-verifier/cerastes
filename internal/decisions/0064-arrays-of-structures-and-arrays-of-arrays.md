@@ -2041,3 +2041,5 @@ revised. (To be filled from P83 and S48.)
 *2026-12-23, amended by 0038's S12 amendment (item 9a): the lint's scope-exit rule for arrays of aggregates judges a landing by the arrays in scope at its jump, and reads the one `goto l_end` before the first landing as the end of the fall-through.*
 
 *2026-12-27, amended by 0082 (M4.5e3), each from the commit of its part: items 14 and 17 — item 14 is built as 0082 has it: the class of a read is (argument, offset, constant) with a leaf path, not (argument, member steps); the lint's rules are 0082 item 11's.*
+
+*2026-12-29, amended by 0078 item 10, "Clarified in session 6" (S15): items 2, 6, 7, 8, 9 and 10 — an array that is not `const` as a whole may have elements with a `const` member; each row states an element leaf's own amount, the const share for a `const` leaf; a loop keeps the values of such a leaf though it writes another member (item 10's listed false alarm ends for these leaves).*
