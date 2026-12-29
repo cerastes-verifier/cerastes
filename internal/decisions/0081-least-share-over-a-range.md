@@ -1,8 +1,8 @@
 # 0081 — The least share over a range, and order D (M4.5e1f)
 
 - **Status:** **filed** (2026-12-26, M4.5e1f session 1, before any code: invariant 6), written from §3 of the plan `.claude/plans/m4-5e1f-range-call-rows.md`, approved by the owner on 2026-12-26, and read by the advisor (Fable) before it was filed (its report: "file with these changes", all taken; no change of a rule's meaning: the grounds of item 1's proof, the printer's two refusals, the kept tests, the element atom's array leaf, which text prints under order D). From its filing on, this record wins over the plan. Item 6 is session 2's and is revised by that session's table T-P before its code.
-  Measured before it was written: `internal/pending/m4.5e1f/planning/spikes.md`. The owner's decisions (`internal/questions.md`, "The planning of M4.5e1f"): **1900** the least share reaches calls, structure copies and loops; **1901** order D is built; **1902** question 394 is pinned, its fix is M8's; **1904** the `expect:` changes F1 to F7 and ten self-test flips. Amended with Commit 2: item 4 narrowed to structures, rows and matrices (question 1918); F7 does not flip. Amended with Commit 3: item 5's time rule (question 1919). Settled by the planner for his review: **1905** to **1915**.
-- **Parts:** items 1 to 3 and 7 (1) to (3): Part A (Commit 1). Items 4 and 7 (4): Part D (Commit 2). Items 5 and 7 (5): Part C (Commit 3). Item 6: Parts P and Q (session 2).
+  Measured before it was written: `internal/pending/m4.5e1f/planning/spikes.md`. The owner's decisions (`internal/questions.md`, "The planning of M4.5e1f"): **1900** the least share reaches calls, structure copies and loops; **1901** order D is built; **1902** question 394 is pinned, its fix is M8's; **1904** the `expect:` changes F1 to F7 and ten self-test flips. Amended with Commit 2: item 4 narrowed to structures, rows and matrices (question 1918); F7 does not flip. Amended with Commit 3: item 5's time rule (question 1919). Amended before session 2's code: item 6, revised by table T-P, with a time rule of its own (question 1923). Settled by the planner for his review: **1905** to **1915**.
+- **Parts:** items 1 to 3 and 7 (1) to (3): Part A (Commit 1). Items 4 and 7 (4): Part D (Commit 2). Items 5 and 7 (5): Part C (Commit 3). Item 6: Part P (session 2); read-only blocks: Part Q (session 3).
 - **Amends** 0060 items 6 (the amount of a `reads_range` and its "Listed limit"), 8 (the order of an `owns_range`'s rows), 11 (loops, with item 6) and 16; 0061's rows on questions 238 and 242; 0063 items 8 and 13; 0064 item 7 "Amounts"; 0065 item 8; 0067 item 15's reading of invariant 4. No new category, no new message, no axiom, no predicate, no trusted row. **The encoder's first `inhale`** (invariant 4: tagged, and item 1's proof is its reason).
 
 ## Context
@@ -138,16 +138,48 @@ against 22 s), a `const` array the function reads beside the source (11 s agains
 `owns(p[i])`, an owned string and a global array's `owns(g)` count as atoms. Calls and copies share one builder in the lowering (`least_statement`). A copy's statements stand once on each path:
 `array_copy_stmt` has one caller, and each statement is lowered once (T-A section 8).
 
-**6. Loops and read-only blocks (session 2; amends 0060 item 11, the loop places of 0064 and 0065).** In a
-function of item 2: a parameter's **read** range place takes a snapshot `kr_<place> := (n > 0) ? min(amt_k, (the
-least per leaf and field) / M) : amt_k`, `M` the number of read range places of the field that may meet this one,
-itself included (those `range_row_amount` adds in the sum form: the sum at a slot then stays within what the slot
-holds; fail closed either way), bound once before the loop's entry rows after its least statements, with the
-entry row `none < kr_<place>` under the entry rows' message; the entry rows, the permission conjuncts and the
-back-edge rows take `kr_<place>` where they take `amt_k`. A heap array part's amount takes the least where it takes
-slot 0's. Owned places are unchanged. Read-only blocks at calls, copies and loops by T-P. No
-local of a least statement stands in an invariant; an invariant names only the snapshot `kr_<place>`, an ordinary `Perm`
-local assigned once before the loop, as `kl_<place>` is today.
+**6. Loops (session 2, Part P; amends 0060 item 11 and the loop places of 0064 and 0065; revised by table T-P before its code).** In a
+function of item 2, a **read** range place of a loop (a `requires` atom `reads_range` of a parameter the function never assigns: over scalars, per
+leaf of structures, rows and matrices, at an offset, guarded, a string atom, an element atom; the array part of a `reads` structure; a
+global array's `reads(g)`; `main`'s `argv`) that the time rule below admits is held at a snapshot of its own, bound before the loop's first entry row:
+
+```
+<the least statements of the place: its leaf's marked row, for v_T, then for d_T>
+kr_<i>__<loop> := (g && n > 0 && least < amt_k) ? least : amt_k          (least: the smaller of the two locals)
+if (g) { assert none < kr_<i>__<loop> }                                  (the entry rows' message and category)
+```
+
+The entry rows, the permission conjuncts and the back-edge rows take `kr_<i>__<loop>` where they took `amt_k`, in the sum form of the marked rows
+the other place's `kr` too (0060 item 11: `kr_0 + (same block && ... ? kr_1 : none)`): the lowering rewrites the
+place's amount in one spot, after every snapshot of the loop is bound and before its first entry row, so no row can be left behind. A base,
+count or offset that is no local and no literal is bound to a local `kb__<n>` for the statement; the rows keep their terms.
+*Sound because* the snapshot is an ordinary `Perm` local, assigned exactly once, before the `while`: the loop holds what its entry rows
+assert, its back-edge rows assert it again, and Silicon checks both; a wrong `kr` can refuse a program and never accept one. A second
+assignment, inside the body of the loop whose rows name it, would be unsound (that loop's head forgets what its body assigns): the lowering writes one, the
+lint refuses two. (An inner loop's `kr` and `kb` stand in the outer body: they are bound again at each entry of the inner loop, and no outer row names them.) Values
+are kept over the loop as today: a place held at `kr <= amt_k < write` never gives a store its full permission. Of the least statement: item 1,
+whose (b) was asked again for loops (T-P): `loop()` is lowered once for each loop, its entry rows once, and an inner loop's
+statement stands in the outer body's braces.
+*The amounts refuse no program that verifies today* (in amount; the time is the rule below): where the function holds every slot at least at `amt_k`, `kr` is `amt_k`
+and every row is today's; where a slot holds less, today's entry row, which demands at least `amt_k` at every slot, fails. For a heap array part that
+verifies today, today's row already makes the least equal to the first slot's share.
+**The time rule** (T-P; the calls' rule of item 3 is not enough for loops). A **chunk** of a cell field is one leaf of one `requires` atom that holds the
+field, read or owned (a cell, a range's leaf, an array part, a string), or one heap array part of the field that the loop carries. A place, a range's or a
+heap array part's, keeps today's text, no statement and no snapshot, where one of these holds of its field:
+(a) the function holds a **read-only block** of it (a `const` object, a literal): the range may be that block, the least then counts the block's share, and the block's
+own place in the loop fails (measured: an internal error on a correct program); Part Q's;
+(b) the `requires` holds **two or more read atoms** of it (`reads_range`, an element or a string atom, a `reads` atom with a cell or an array part), each atom counted once
+(question 1923: a range of scalars at offset zero beside one cell is inside the time rule and stays out for the sake of one simple rule);
+(c) a read range atom of it, or a `reads` atom with an array part of it, stands beside a heap array part of it;
+(d) there are **three or more chunks** of it.
+A wrong program of such a shape is answered over the plan's time rule, late or never.
+So two read range places of one field that are both admitted are two array parts of one structure (one atom), which are never one block: no divisor is needed. (The `const`
+array part of an `owns` atom, held at `write / 2`, can share a cell with a read range: record 0078 item 10. The rows leave it out as on the base; fail closed, since
+`kr` never asks for more than `amt_k` did and Viper checks the sum in the invariant.)
+A **heap array part** with a literal count takes `kv := (none < lm) ? lm : perm(first)` (and `kd`) where it took `perm` of its first slot, under the same time rule:
+where a slot was given away whole it keeps today's amount, and so today's `permission` at the loop; it gets no new row. A whole-block part, whose count is `len(block_of(B))`, keeps the first slot (item 1's count is a local or a literal). Owned
+places, also the `const` array member of an `owns` atom at its half, are unchanged. No local of a least statement stands in an invariant; an
+invariant names only the snapshot. Read-only blocks (`const` arrays, literals) at calls, copies and loops: Part Q, a session of its own.
 
 **7. The lint (default deny; amends 0067 item 15's reading of invariant 4).** (1) `kw inhale` enters
 `scripts/viper_tokens/allowed.txt` **in the commit that emits the first statement**, with (2); the older tag rule
@@ -170,7 +202,9 @@ and `call_mutants` read an owned atom's group by its element: over structures, r
 is refused; over cells as before, and a marked row before the shape row is refused. The order of a range at offset zero
 is not read by the lint: the self-test's `orderd_*` cases and the tests of F4 and F5 pin it. (5) A copy's statements are read as one exact shape: two, value then flag, over
 `[0, N)` of one bound source slot, bound as `(lm_v < lm_d) ? lm_v : lm_d`, before the trusted `copy_arr_<t>(D, B, N,
-rd)`; `array_copy_call_problem` then reads the view. (6) Older text
+rd)`; `array_copy_call_problem` then reads the view. (5b) A loop's statements (item 6) are read as one exact shape: the place's two, value then flag, the one
+binding of `kr_<i>__<loop>`, the row `none < kr`, before the loop's entry rows and tied to the entry rows, the conjuncts and the back-edge rows of the same leaf,
+field and range at `kr`; the marked rows' sum form with the sibling place's `kr` as its addend; exactly one `:=` of each `kr` and `kb`, never in the body of the loop whose rows name it; for a heap array part the one binding of its amount. (6) Older text
 admitted with Commit 1, because T-S's row `element_array` needs tests: a row with exactly two binders of an element atom
 at an offset over a structure with an array member (`element_row_at_offset`), its count one slot; in a body, rule L1 ties
 its offset to the `requires` atom's.
@@ -192,6 +226,13 @@ its offset to the `requires` atom's.
 - **T-U.** Two inverse tools, `unleast.py` (the least statement) and `unorderd.py` (order D), each of which refuses any text it does not account for. Tried before the lowering exists on statements and orders written by script into the frozen base's 17,226 emitted programs: 4,816 statements in 1,051 files and 1,525 atoms in 710 files, every file given back byte for byte, none refused; a damaged base file is reported. Their result on the lowering's own output is each commit's proof.
 - **T-L.** One rule, `lint_least`, run before every other: it parses the `inhale` line, writes the canonical line again from the parsed parts and compares for equality; requires the binding on the line after the group (one or more statements on consecutive lines: the leaves and fields of one amount) and the marked row of the same leaf and field before the next call; refuses the names anywhere else in the file; and then hands every later rule the base text. No text that it accepts cuts a path. The default deny reads the file's raw text, and "another problem on the line" counts refusals only: a line that holds `inhale` or `assume` and is no accepted statement always has a refusal. No mutant of the battery is expected to survive (the locals' declarations moved to the top of the braces are the same program to Silicon and are refused too).
 
+- **T-P (session 2, 2026-12-29; `internal/pending/m4.5e1f/s2/`: `t-p.md`, `t-p-lint.md`, `t-p-time.md`).** The times were measured with a prototype of the lowering (its divided form, `least / M`), not with text edited by hand; two array parts of one structure are measured again on the final binary.
+  - *The formula.* The plan's `min(amt_k, least / M)` with a fixed `M` would refuse, by reading, programs that verify today (two read ranges, a `return` inside the loop that owes both back, a keeping call elsewhere). Item 6's form takes the least only where the function lacks its own amount; the time rule leaves no two places that may be one block, so `M` falls away.
+  - *A written range atom in a loop invariant does not exist* (`reads_range(q, m)` there is refused, `check.cpp`; record 0065 item 14's text was its spike's expectation): nothing to place. `main_args_callee_consumes.c` verifies (3.6 s). `range_const_array_after_keep_pin.c` is a call, not a loop: Part Q's.
+  - *Time, against the same program without the keeping call* (wrong programs with a hard false check in the body and behind the loop; rule: 1.5 times and 10 s). Inside: scalars, an offset, a string, two `int` leaves of a structure (3.9 s against 10 s), rows, matrices, one and two array parts, guarded atoms, a heap array part, `argv`, nested loops, a lend in the body, one read cell (6.1 s against 15.8 s), one owned cell, one owned range, two keeps; four shapes in C++. Over: two read ranges (none in 300 s against 7 s; one program that verifies today, 71 s, got no verdict), two read cells (none), **one range over a structure of three `int` members, alone** (152 s to none against 5 s), a structure of two beside a cell (74 to 236 s) or beside an owned range (50 s against 6 s), a range beside a read and an owned cell (none). Each of these has two read ranges or three chunks. The second table (`t-p-time2.md`) adds, over the rule: rows, matrices, a guarded range (57 s against 6 s, the slowest), a range at an offset and a string beside one read cell, though scalars at offset zero beside one are inside (all answered rightly, none late beyond 63 s: hence (b), question 1923); a heap array part beside a read range (19.8 s, limit 18.7 s: (c)); a structure of two with the range lent in the body (18.6 s, limit 16.4 s, by one of its three programs: admitted, a deviation). Inside: a local array that the loop writes, address-taken locals, a `malloc`ed `int`, a heap array part beside a cell, two of one structure, `struct { int a[3]; int n; }`, nested loops over a structure of two. A `const` table beside the range: an internal error on a correct program, fail closed: (a).
+  - *No wrong program verified; 66 of 66 smoke probes were reported.* Eleven programs that verify today (a loop before the keeping call, `return` and `break` inside, two array members, nested, guarded) verify but for the two-range one above, which the time rule gives back.
+  - *Calls have the three-leaf shape too* (item 3, built in session 1): a range over a structure of three `int` members, two keeps, a lend, a wrong check behind: 100 s against 7 s, reported all the same; over a structure of two beside a `reads(*x)`: 268 s and, in a second run, no verdict in 300 s against 11 s; the correct one verifies in 90 s against 5 s. Question 1922: calls stay as they are (a correct program that verifies today keeps verifying), the page says so, M4.8 looks at the time.
+
 ## Not built, with homes
 
 - **Question 394** (after a callee kept the `owns` of one argument and returned an owned result, the caller cannot give back another `owns` that it never lent): pinned, `call_keeps_owned_result_pin.c`; `internal/notes/m8.md`.
@@ -200,7 +241,8 @@ its offset to the `requires` atom's.
 - **A function that holds several read atoms of one field, by item 3's rule** (1917): the first slot stays; pinned, `range_least_two_ranges_pin.c`; `m8.md`.
 - **A structure copy in a function whose `requires` holds two atoms of the copied field beside the copy's own destination, the source's included** (1919): the first slot stays; pinned, `struct_array_copy_after_keep_pointer_pin.c`; `m8.md`.
 - **Literal lends** (1914): unchanged (liveness only, `literal_lend_cap`).
-- **Until session 2:** a loop's read places after a keeping call (`range_loop_after_keep_pin.c`) and read-only blocks (`const` arrays, literals) at calls, copies and loops.
+- **A loop's read place in a function that item 6's time rule names** (two read atoms, a heap array part beside a read range, three chunks of the field): today's text; pinned; `m8.md`.
+- **Read-only blocks** (`const` arrays, literals) at calls, copies and loops: Part Q, session 3 (`range_const_array_after_keep_pin.c`).
 
 ## As built
 
