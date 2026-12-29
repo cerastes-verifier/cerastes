@@ -74,7 +74,10 @@ two lines to put in its report, and say what it can go on with meanwhile.
 
 Check what the sources show, not what the brief says was done.
 - *Before a commit:* each item of new semantics has its audit round's report,
-  and the blocking items are closed or pinned as the plan's rules allow; the
+  and the blocking items are closed or pinned as the plan's rules allow (a wrong
+  program that the base verifies too, still open after two rounds, is stated
+  and does not block: the owner's standing answer of 2026-12-28; check that a
+  run on the base's build shows it is older); the
   targeted checks the plan names ran on this build and passed (the state log,
   the run's output); `git diff` against the base changes no `expect:` line
   outside the plan's flips and question 160, and no golden file without a

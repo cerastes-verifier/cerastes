@@ -503,12 +503,14 @@ orchestrator reads all of it, so it holds the session's own facts (worktree, bra
 starting step, the forms it builds with their consumers, the ensemble with each agent's task in a few lines, split
 points, the test budget, the audit rounds with their time boxes, the questions settled up front) and cites every
 other document by section instead of restating it. About 40 KB at most; the orchestrator writes each briefing when
-it spawns the agent.
+it spawns the agent. **One part per session** (owner, 2026-12-28): a session gets one item of new semantics with its
+tests, pages and lint, sized to about four hours, and the plan names the commits it builds on, which must be in `main`
+(or on the plan's own branch) before it is opened.
 
 **Every planning session ends by cleaning up** (owner, 2026-12-04: "make sure that the plan and handoff are always
 being cleaned up at the end of planning sessions for the orchestrator so that we don't pollute its context from the
 start"):
-- `internal/handoff.md` is rewritten, not appended to: at most 250 lines (the state, the next session's first
+- `internal/handoff.md` is rewritten, not appended to: at most 250 lines and 40 KB (the state, the next session's first
   steps, the owner's steps, the open owner questions);
 - notes for later sessions go to `internal/notes/<session>.md`, settled questions to `internal/questions.md`;
 - `plan.md` keeps only what is live, at most about 45 KB (planning sessions and the orchestrator read it);
@@ -525,18 +527,28 @@ the soundness-auditor, and Sonnet agents with disjoint files (edg-backend, il-an
 before it is filed, and one audit of each session's riskiest new semantics; every other audit round and re-read is
 Opus, and so is `counsel`, the advisor of the orchestrator's checkpoints and of the Sonnet agents, who call it directly.
 
-**Running a session** (the re-plan of 2026-12-04, decisions 1 and 4 and the changes the owner approved):
+**Running a session** (the re-plan of 2026-12-04, decisions 1 and 4 and the changes the owner approved; the rules of
+2026-12-28 against waste, with the measurements behind them: `internal/notes/process.md`, "Where a session's time and usage go"):
+- **Open a session only when it can start** (2026-12-28): if a commit it builds on is missing, it says which and ends.
 - **Build only what a consumer needs** (M4's consumer rule); a form without one is pinned at once, not built.
 - **Commit each item** when its audit round and its targeted checks are done; each commit is a split point.
-- **Stop** at the first split point after about 10 hours, or after a compaction of the orchestrator's context;
-  never start a part after a compaction.
+- **The lint is a commit of its own** (2026-12-28): the tool's commit lands on the branch when its own audit, tests and
+  proof pass; the lint's follows, and is in before the joint check and before `main`.
+- **Stop** when the session's part is committed; a plan with more parts in a session (approved before 2026-12-28) stops
+  at the first split point after about 5 hours. After a compaction of the orchestrator's context: the next split point,
+  and never a new part.
 - **Audits:** one full round per item of new semantics; a fix gets a re-read scoped to its diff, time-boxed;
   regressions against the base are found by the differential (byte-identical regeneration, the rejection corpus).
-  A wrong program that verifies always blocks. **A finding that fails closed and is still open after three rounds
-  is pinned with a home and committed** (decision 4).
+  A wrong program that verifies blocks when the diff lets it through. **One that the base verifies too gets two rounds**
+  (owner, 2026-12-28): what is closed lands, the rest is stated as a known gap and gets a row of its own. **A finding
+  that fails closed and is still open after three rounds is pinned with a home and committed** (decision 4).
 - **Questions** go to `counsel` first; one that blocks a commit or a part goes to the owner the moment it blocks,
   by the handoff's §4 (a push notification, the question in text in the session, a 15-minute timer, then the
   recommended fail-closed answer, built and logged; never the question dialog, which blocks the whole session).
+- **The whole-tree proof** (regeneration and refusals) runs at most twice for a commit: when the code first stands and
+  on its final source (2026-12-28).
+- **Contexts and waits** (2026-12-28): an agent is replaced at about 300,000 tokens, never waits more than four
+  minutes in one call (its cache lives five), and puts independent steps in one call.
 - **Mutation tables** run at a part's end in a background lane, not on the lowering lane; each lane has its own build
   directory.
 - **Tests** run on this workstation or the box, whichever is faster (owner, 2026-12-04); `check.sh` once, after the

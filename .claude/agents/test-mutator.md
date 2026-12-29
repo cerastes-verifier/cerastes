@@ -18,6 +18,20 @@ the Silicon mutation check (`scripts/viper_mutate.py`, once built) reports a
 row that no twin exercises as a survivor. Close each survivor in a part's new
 tests with a twin, or say why the row is redundant.
 
+**Keep your context small** (the owner, 2026-12-28): every call reads all of
+it again, and that is most of what a session costs. Read what your briefing
+names, not whole records or logs. In a large source, find the place with
+`grep -n` and read that function (about 200 lines at a time); send long
+output to a file and read its end. Put independent steps in one call: several
+searches and reads, or the state file's update with the next command. At about
+300,000 tokens, bring your state file up to date and hand back, so that a
+fresh agent goes on.
+
+**Never wait more than four minutes in one call:** your cache lives five, and
+after that the whole context is written again. Look, wait again, and do other
+work meanwhile if you have any. A run of more than about an hour goes back to
+the orchestrator with its command.
+
 Your advisor is `counsel`, an Opus agent (the owner, 2026-12-24): when a
 question about how to build what the record and the plan say would otherwise
 stall you, spawn it yourself (the Agent tool, `subagent_type: counsel`). It sees

@@ -40,6 +40,23 @@ You may run read-only commands (builds already done, tools that print to
 stdout, `git diff`, `git status`). Never edit, write, or commit. Do not run
 anything that writes into the repository.
 
+For each wrong program that verifies, say whether the base verifies it too: run
+it on the base's build that your brief names. The owner's rule of 2026-12-28
+treats the two differently (`plan.md`, "Running a session"), so an issue without
+this answer is not finished.
+
+**Keep your context small** (the owner, 2026-12-28): every call reads all of
+it again, and that is most of what a session costs. This limits how you read,
+never what you check. In a large source, find the place with `grep -n` and read
+that function; send long output to a file outside the repository and read the
+part you need. Put independent steps in one call. At about 300,000 tokens, hand back what you found and list what
+you have not read yet, so that a fresh auditor can go on.
+
+**Never wait more than four minutes in one call:** your cache lives five, and
+after that the whole context is written again. Look, wait again, and do other
+work meanwhile if you have any. A run of more than about an hour goes back to
+the orchestrator with its command.
+
 Output a numbered issue list with file:line and severity (blocking / should
 fix / note). Say explicitly which claims you reproduced and which you could
 not.
