@@ -1663,6 +1663,7 @@ void define_quantifier_loops();
 #include "selftest_cases111.inc"
 #include "selftest_cases112.inc"
 #include "selftest_cases114.inc"
+#include "selftest_cases118.inc"
 #include "selftest_cases113.inc"
 #include "selftest_cases115.inc"
 #include "selftest_cases116.inc"
@@ -2238,6 +2239,7 @@ int main(int argc, char** argv)
     define_fqm_code_cases();
     define_s18u_cases();
     define_s18u_check_rejections();
+    define_const_mem_written_cases();
     define_s15s4_str_cases();
     define_s15s4_ptr_cases();
     define_const_mem_cases();

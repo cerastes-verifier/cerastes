@@ -3570,7 +3570,25 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   `fz_sarr_<E>`: the same method (it has a body, so nothing about it is trusted) with clauses for the `const` leaves of `E` alone. A member array of structures with a `const` leaf is frozen the same way
   beside the structure's other members. A scope exit states each leaf of the elements at its own amount, and asks the share row of a `const` leaf alone.
 - **The atom.** `acc(L, write / 2)` for a `const` leaf's value and flag cells and for a `const` array part; `reads` keeps its amount and `owns_block` `write`. The rows of a call and of a `return` are then
-  `perm(L) >= write / 2` (`==` for other leaves), since a C heap block's owner holds `write`. A loop invariant's written atom asks `write`.
+  `perm(L) >= write / 2` (`==` for other leaves), since a C heap block's owner holds `write`. A loop invariant's written atom is the next bullet's.
+- **A loop's written atom** (record 0078 item 10, Part W; `written_atoms`, `written_amounts`, `written_checks`, `written_rows`): `owns(*c)` through a pointer variable, of a `const` leaf of the
+  structure (`WAtom::is_const`; `reads` atoms and the other leaves are lowered as before). The atom takes what the function holds of the leaf when the loop is entered, `aw_v := perm(q.v_S)` and
+  `aw_d := perm(q.d_S)`, where another `owns` atom takes `write`: half behind a freeze or a contract, `write` of a C heap block that the function owns. At the entry, and again at the end of every
+  iteration, `perm(q.v_S) >= write / 2` (flag alike): the back edge asks this beside `perm(q.v_S) >= aw_v`, because the amount of an atom whose guard was false at the entry can be smaller. Where `q`
+  is a place of the loop, that place must hold `>= write / 2` in place of `== write`. The value is kept under the rule of every written atom (under `aw_v < write` where a write of the loop reaches the
+  field), so not where the pointer moves or a call of the loop takes the half and does not restate it (`unsaid`); an invariant cannot keep it there. The amount is all that the function holds, so no
+  half of a place and half of the atom can stand for one cell: where `q` is a place the atom takes nothing, and no separation row is needed.
+- **A `const` array member under a written atom** (`WArr::is_const`): the part's two amounts `aw_av`, `aw_ad` are the permissions of the first slot's cells at the entry, assigned outside the atom's
+  guard (a later iteration's rows read them where the entry's guard was false). Entry and back edges ask `aw_av >= write / 2 && aw_ad >= write / 2` before the quantified `acc`s at those amounts; the
+  invariant states both amounts positive (the flags are read under the `acc`s) and keeps the values, under `aw_av < write` where the loop's writes reach the field, unless the pointer
+  moves or the part is `unsaid`.
+- **The liveness of a written atom over a structure with array members only** (`written_array_roots`, used by `written_notauto_l` and `written_splits`; with `const` members and without): such a structure
+  has no cell, so a local of the type (or a parameter's copy) has no cell place, and its liveness is the array place's. The atom's own liveness `acc` and the positivity of its amount therefore stand under
+  `lvloc(block_of(q)) != lvloc(<the local's block>)` for each live array place of a structure local that holds the atom's structure by value; the entry and the back edges are split on the same equality. The
+  row `perm(..) >= aw_l` that asks for a live object at the back edge stands without that guard. Arrays of structures and objects of static storage are left out: no such guard is written for them.
+- **The root word** (`aw_note_leaf_root`): where the pointer of such an atom is rooted at a pointer local that is no parameter's copy (member and element steps removed), the method's head names it,
+  `<variable>:<structure>`, after the type words, and the structure's type word stands on that head too. The lint types the cell from it; the lowering states no amount that the declaration does not
+  give.
 - **`program_start`** gives `write / 2` of a `const` leaf of a global that is not `const` as a whole, the elements' leaves of an array or member array of structures included (`has_const_leaf` of the
   global's type; its trusted text says so only where there is one). No other place creates permission of such a cell.
 - **Two atoms of one contract.** Two amounts that fit into one cell no longer make Viper say that the places differ (`amounts_fit`: two halves, a half and a read share). The `requires` states it as a conjunct,
@@ -3593,8 +3611,9 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
 - **The map word** (`const_leaf_words`; read by the lint's `lint_const_leaves`, so that its amounts are judged by the declaration and not by the lowering):
   `cerastes:const-leaves <type>=<path>:<suffix>[,<path>:<suffix>]... [<type>=...]`, `<path>` the member indices joined by `_` (an array member is one leaf, with its element cell's suffix or element structure's
   name), only the leaves under a `const` member; the `const` leaves of the elements of a member array of structures that is not itself `const` are listed through the member (the member's path, then the
-  leaf's path in the element). It stands first of the words at the end of the head line of `alloc_<type>`, of `fz_carr_<type>`, of each method whose witness names the type, and of `alloc_arr_<type>` where
-  some function declares a local array of the type that is not `const` as a whole (whether or not the freeze stands). No other program changes.
+  leaf's path in the element). It stands first of the words at the end of the head line of `alloc_<type>`, of `fz_carr_<type>`, of each method whose witness names the type, of each method with a root word of the
+  type, and of `alloc_arr_<type>` where some function declares a local array of the type that is not `const` as a whole (whether or not the freeze stands). The root words of a method (above) follow its
+  type words. No other program changes.
 - **Contracts that nothing checks** (the two bullets above). 1547, what such an `ensures` reads of a `const` leaf: `reject_unchecked_const_reads` in the encoder, `const_contract_rule` in `check.cpp`. 1549,
   that it says of every `const` leaf that it kept its value: `reject_unrestated_const_leaves`, `const_restated_rule`. The checker's are internal errors behind the encoder's. A restatement is
   `L == cerastes_old(L)`, either side first, with nothing between `==` and the read but, on both sides alike, `ReportAt`, `bool` as 0 or 1 and a `Convert` that holds every value of the operand's
