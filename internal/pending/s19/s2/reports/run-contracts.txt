@@ -1,0 +1,16 @@
+== level 1
+sweep: 3 programs at level 1, -O0 and -O2
+  -O0: 2 same, 1 no-base
+  -O2: 2 same, 1 no-base
+does not build without the opt-in (-O0), by first error:
+     1  ld returned N exit status
+run_contracts: 0 stopped or different
+== level 2
+sweep: 3 programs at level 2, -O0 and -O2
+  -O0: 2 refused, 1 no-base
+  -O2: 2 refused, 1 no-base
+does not build with the opt-in (-O0), by first error:
+     2  a value parameter used in a postcondition must be const
+does not build without the opt-in (-O0), by first error:
+     1  ld returned N exit status
+run_contracts: 0 stopped or different

@@ -21,7 +21,7 @@ to the handoff.
 | `m4.6.md`, `m4.7.md` | M4.6 Chars and strings (rewritten at its planning, 2026-12-15: the facts behind its plan), M4.7 Function pointers (its planned parts closed on 2026-12-23; the input of its sessions 6 and 7, and how it is built, by session; written at its planning: the facts behind its plan; the full reports in `internal/pending/m4.7/planning/`) |
 | `s10.md` | S10 Security evaluation |
 | `m4.8.md` | M4.8 C parity close-out: its full list of internal errors, false alarms and deferred forms |
-| `s19.md` | S19 Repairs at calls: what its session 2 starts from (Part B's patch, tests and audit; what Parts C and D have so far) |
+| `s19.md` | S19 Repairs at calls (closed 2026-12-30; record 0086): what the join of M4.8 needs: the inverse tool, the conflicts, the edits outside its column |
 | `m4.8-triage.md` | the triage of `m4.8.md` (2026-12-24, by reading only): each entry done, M4.8, M8, S9 or the owner's to say; what to run again; read it first when M4.8 is planned |
 | `m5.md`, `m6-m7.md` | M5.0, M5 (the session designs of 2026-10-20), M6, M7 |
 | `m5b.md` | M5b The EDG fork and the pin move (both done, 2026-12-26): the open audit findings with their homes, what the fork's events carry, M8's list of EDG differences, what M5 owes |

@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
 """unname.py NEW_TREE BASE_TREE [--list FILE] | unname.py IN.vpr OUT.vpr | unname.py --test
 
-The inverse of record 0086 items 1 to 5 (Part A: the amounts a call lends), for the proof that a program's Viper changed
-only as the items say.  Given a `.vpr` and its `.map` of the build with Part A it gives back the text and the map of the
-build before:
+The inverse of record 0086 items 1 to 5 (Part A: the amounts a call lends) and of item 10 (c) (Part C: a pointer a loop
+writes), for the proof that a program's Viper changed only as the items say.  Given a `.vpr` and its `.map` of the build
+with them it gives back the text and the map of the build before.
+
+First, item 10 (c): in an `assert` line of a method, `!((!(L)) || (!(W)))`, with `W` the well-formedness of one pointer
+`P` as the printer writes it, `(p == null) || (((p == loc(block_of(p), offset_of(p))) && (0 <= offset_of(p))) &&
+(offset_of(p) <= len(block_of(p))))`, becomes `L` where the row is that of a pointer passed at a call or returned.  A
+store of a pointer into memory has had the same form since record 0040 and keeps it.  The text tells the two apart by
+what takes `P` first after the row: a method call with `P` as a whole argument, or `res... := P`, is a pass or a
+return; `X.field := P` is a store.  A copy (`t__<n> := P`, a local `:= P`, before the row or after it) stands for `P`.
+A row whose `P` nothing takes, any other `W` (a structure's member lengths, say) and any other line are left, so the
+comparison fails where one of them is new; no line is added or removed, so the map is as it was.  Then Part A:
 
   - an amount of a cell lend, `amt__<n>`, is put back where it is read (item 1), and its assignment and `var` go;
   - a step, `mn__<n>`, of a minimum is put back where it is read (item 2); a step under a guard `G ? v : write` is read
@@ -24,7 +33,7 @@ import re
 import sys
 from pathlib import Path
 
-CHECKOUT = re.compile(r"/[^\s\"]*?/\.claude/worktrees/[^/\s]+(?:/build/s19/s1/[A-Za-z0-9_-]+-(?:wt|test))?/")
+CHECKOUT = re.compile(r"/[^\s\"]*?/\.claude/worktrees/[^/\s]+(?:/build/s19/s[12]/[A-Za-z0-9_-]+-(?:wt|test))?/")
 NAME = re.compile(r"\b(?:amt__|mn__)\d+\b")
 VAR = re.compile(r"^\s*var ((?:amt__|mn__)\d+): Perm$")
 ASSIGN = re.compile(r"^(\s*)((?:amt__|mn__)\d+) := (.*)$")
@@ -36,6 +45,9 @@ STATEMENT = re.compile(r"^\s*(?:[A-Za-z_][A-Za-z0-9_]*(?:, [A-Za-z_][A-Za-z0-9_]
 METHOD = re.compile(r"^method ([A-Za-z_][A-Za-z0-9_]*)\(")
 ADDRESS = re.compile(r"^\s*(t__\d+) := ((?:loc|member)\(.*)$")
 CAP_OPERAND = re.compile(r"^(?:amt_\d+|\(\(none < (t__\d+)\) \? \1 : write\))$")
+TOP = ("method ", "function ", "predicate ", "domain ", "field ")
+COPY = re.compile(r"^\s*(\S+) := (.*)$")
+LOCAL = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 SUM_ROW = re.compile(r"^(\s*)assert (.*)$")
 GLOBAL = re.compile(r"\bGB_[A-Za-z0-9_]+\(\)")
 
@@ -91,6 +103,74 @@ def ternary(s: str) -> tuple[str, str, str] | None:
         return None
     r = top_split(q[1], " : ")
     return (q[0], r[0], r[1]) if len(r) == 2 else None
+
+
+def pointer_wf(w: str) -> bool:
+    """`w` is the well-formedness of one pointer, exactly."""
+    parts = top_split(w, " || ")
+    if len(parts) != 2 or not unparen(parts[0]).endswith(" == null"):
+        return False
+    p = unparen(parts[0])[:-len(" == null")]
+    return w == (f"({p} == null) || ((({p} == loc(block_of({p}), offset_of({p}))) && (0 <= offset_of({p}))) && "
+                 f"(offset_of({p}) <= len(block_of({p}))))")
+
+
+def unwf(line: str, passed) -> str:
+    """Item 10 (c): every `!((!(L)) || (!(W)))` of the line, W a pointer P's well-formedness with `passed(P)`, becomes L."""
+    k = line.find("!((!(")
+    while k >= 0:
+        outer = group(line, k + 1)
+        first = group(line, k + 2)
+        second = first + 4
+        if line.startswith(" || (!(", first) and group(line, second) == outer - 1:
+            w = unparen(line[second + 2: outer - 2])
+            if pointer_wf(w) and passed(unparen(top_split(w, " || ")[0])[:-len(" == null")]):
+                line = line[:k] + unparen(line[k + 4: first - 1]) + line[outer:]
+                k = line.find("!((!(")  # an outer form may now have the shape
+                continue
+        k = line.find("!((!(", k + 1)
+    return line
+
+
+def passed_or_returned(lines: list[str], head: int, row: int, p: str, methods: set[str]) -> bool:
+    """Whether what takes the pointer `p` first after `row`, in the method at `head`, is a call or the result."""
+    names = {p}
+    for i in range(head, len(lines)):
+        if i == row:
+            continue
+        text = lines[i]
+        if i > head and text.startswith(TOP):
+            break
+        a = COPY.match(text)
+        if a and a.group(2) in names:
+            to = a.group(1)
+            if LOCAL.fullmatch(to) and not (to == "res" or to.startswith("res_")):
+                names.add(to)
+            elif i > row:
+                return LOCAL.fullmatch(to) is not None  # the result; else a field: a store
+            continue
+        if i < row:
+            continue
+        s = STATEMENT.match(text)
+        if s and s.group(1) in methods:
+            opening = s.end(1)
+            if names & set(top_split(text[opening + 1: group(text, opening) - 1], ", ")):
+                return True
+    return False
+
+
+def unwf_rows(lines: list[str]) -> list[str]:
+    """Item 10 (c) on every row of a pointer passed or returned."""
+    if not any("!((!(" in x for x in lines):
+        return lines
+    methods = {m.group(1) for x in lines if (m := METHOD.match(x))}
+    out, head = list(lines), None
+    for i, x in enumerate(lines):
+        if x.startswith(TOP):
+            head = i if x.startswith("method ") else None
+        elif head is not None and x.lstrip().startswith("assert ") and "!((!(" in x:
+            out[i] = unwf(x, lambda p: passed_or_returned(lines, head, i, p, methods))
+    return out
 
 
 def guard_of(value: str) -> tuple[str | None, str]:
@@ -326,7 +406,7 @@ def inverse(lines: list[str]) -> tuple[list[str], list[int]]:
     """The base's lines and, for each, its line in the input (0-based)."""
     drop: set[int] = set()
     change: dict[int, str] = {}
-    starts = [i for i, x in enumerate(lines) if x.startswith(("method ", "function ", "predicate ", "domain ", "field "))]
+    starts = [i for i, x in enumerate(lines) if x.startswith(TOP)]
     methods = {m.group(1) for x in lines if (m := METHOD.match(x))}
     for k, first in enumerate(starts):
         if not lines[first].startswith("method "):
@@ -375,7 +455,7 @@ def restore_map(rows: list[str], origin: list[int], total: int) -> list[str]:
 
 
 def apply(vpr: str, mp: str | None) -> tuple[str, str | None]:
-    lines = vpr.split("\n")
+    lines = unwf_rows(vpr.split("\n"))
     out, origin = inverse(lines)
     # a self-test file's head names lines of the file
     new_of = {o + 1: n + 1 for n, o in enumerate(origin)}
@@ -476,6 +556,7 @@ def _sample(new: bool) -> str:
 
 def self_test() -> int:
     new, base = _sample(True), _sample(False)
+    w1 = f"({_P} / 2)"
     problems = []
 
     def expect(name: str, got: str, want: str) -> None:
@@ -517,6 +598,50 @@ def self_test() -> int:
     expect("a cap over another subtraction",
            compare((held.replace(share, other_sub), None), (base.replace(f"{_P} / 2", f"{other_sub} / 2"), None)),
            "refused")
+    # item 10 (c), alone and with Part A in one file; a map stays as it is
+    wf = ("(v_q__3 == null) || (((v_q__3 == loc(block_of(v_q__3), offset_of(v_q__3))) && (0 <= offset_of(v_q__3))) && "
+          "(offset_of(v_q__3) <= len(block_of(v_q__3))))")
+    row = "perm(lvloc(block_of(v_q__3)).lv) > none"
+    formed = f"!((!({row})) || (!({wf})))"
+    was = f"  assert (v_q__3 != null) ==> ({row})"
+    now = f"  assert (v_q__3 != null) ==> ({formed})"
+
+    def body(x: str, after: str = "  f_g__1(v_q__3)") -> str:
+        return f"method f__0()\n{{\n{x}\n{after}\n}}\nmethod f_g__1(q: Ref)\n"
+
+    def both(name: str, after: str, want: str, before: str = "") -> None:
+        expect(name, compare((body(before + now, after), None), (body(before + was, after), None)), want)
+
+    one = "3\tassert.failed\tpermission\tt.c\t1\t1\tm\n"
+    expect("item 10 (c) with a map", compare((body(now), one), (body(was), one)), "restored")
+    expect("item 10 (c) twice on a line",
+           compare((body(f"  assert {formed} && {formed}"), None), (body(f"  assert {row} && {row}"), None)), "restored")
+    both("item 10 (c) at a return", "  res := v_q__3", "restored")
+    both("item 10 (c) at a result leaf through a copy", "  t__4 := v_q__3\n  res_p := t__4", "restored")
+    both("item 10 (c) at a call through a copy bound before the row", "  t__5 := f_g__1(t__1)", "restored",
+         "  t__1 := v_q__3\n")
+    both("item 10 (c) at a call through a local copy", "  v_r__4 := v_q__3\n  f_g__1(v_r__4)", "restored")
+    store = "  t__4 := v_q__3\n  t__3.v_ptr_int := t__4"
+    expect("a store keeps its form", compare((body(now, store), None), (body(now, store), None)), "identical")
+    both("a store's row is not taken back", store, "refused")
+    both("a row whose pointer nothing takes", "  f_g__1(v_p__0)", "refused")
+    both("a function on a right side is no call", "  b__1 := is_x(v_q__3)", "refused")
+    # one method with a store (the same form in both) and then a pass (new in this build)
+    mixed = f"{now}\n  t__3.v_ptr_int := v_q__3\n{{}}"
+    expect("a store and a pass in one method",
+           compare((body(mixed.format(now.replace("v_q__3", "v_s__5")), "  f_g__1(v_s__5)"), None),
+                   (body(mixed.format(was.replace("v_q__3", "v_s__5")), "  f_g__1(v_s__5)"), None)), "restored")
+    called = ("\n}\nmethod f_g__1", "\n  f_h__2(v_q__3)\n}\nmethod f_h__2(q: Ref)\nmethod f_g__1")
+    expect("item 10 (c) beside Part A",
+           compare((new.replace("  assert none < amt__1", f"{now}\n  assert none < amt__1").replace(*called), None),
+                   (base.replace(f"  assert none < {w1}", f"{was}\n  assert none < {w1}").replace(*called), None)),
+           "restored")
+    both_w = now.replace("(0 <= offset_of(v_q__3))", "(1 <= offset_of(v_q__3))")
+    expect("item 10 (c) with another formula", compare((body(both_w), None), (body(was), None)), "refused")
+    expect("item 10 (c) with a formula over two pointers",
+           compare((body(now.replace("len(block_of(v_q__3))", "len(block_of(v_p__0))")), None), (body(was), None)), "refused")
+    expect("item 10 (c) over another row",
+           compare((body(now.replace("> none", ">= write")), None), (body(was), None)), "refused")
     for p in problems:
         print(f"FAIL {p}")
     print("self-test: " + ("ok" if not problems else f"{len(problems)} failed"))

@@ -1,0 +1,11 @@
+# counsel, S19 session 2, call 6: checkpoint before Commit 2 (Part B, the tool; its lint follows as Commit 2L)
+
+W = /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s19; S = W/build/s19/s2. Plan: W/.claude/plans/m4-8-c-parity-close-out.md §2, §3 (Part B), §7. Record: W/internal/decisions/0086-repairs-at-calls.md items 4 (last paragraph), 6 to 9, "Tests", "Existing Viper that changes", "Not built". State log: S/orchestrator-state.md. Your report: S/counsel-report-6.md (also hand it back). Read-only; run no verifier. The working tree of W is what would be committed, but for the lint's files (scripts/lint_*.py, scripts/test_lint_*.py, scripts/testdata/quant_positions: Commit 2L), and AGENTS.md, .codex/ (not ours).
+
+Done: Audit Q (session 1, Opus: nothing blocking); the re-read (S/audit-q2/report.md: one blocking, a new position let a contract compare a dead pointer argument); the fix and its re-read (S/audit-q3/report.md: nothing blocking); a last fix of one false refusal, `cerastes_strlen` as an argument (S/il-analyst-Q7-report-1.md, build b5 = refs/tmp/s19-s2-b5), which **no auditor has read**; the proof on b3 (S/edg-backend-6-report-1.md) and now on b5 (running; S/w2, S/w2-proof.out); the tests (S/test-mutator-7-report-2.md, S/test-mutator-8-report-1.md); docs build clean; headers and format clean.
+
+1. **Read the last fix as an auditor would** (`git -C W diff refs/tmp/s19-s2-b4 refs/tmp/s19-s2-b5 -- src`): in both layers `StrLen` now counts as reading through its pointer in the opened positions. Can a program that compares a pointer whose object has ended get through by it? (A dead `s` in `cerastes_strlen(s)` gives `permission`: q7 probes `ens_freed`, `inv_freed`.)
+2. **The record against the code and the page** (`annotations.adoc`, "forall", the passage that begins "A `forall` may stand in a function's"; `memory.adoc` near 1446; `include/cerastes.h` near 113): is anything stated that is not built, or built and not stated? Question 2239 and 2235 in W/internal/questions.md.
+3. **The commit's scope:** anything in the diff of `src/` outside S19's column of the plan's table (§2)? Any `expect:` line changed beside the six flips and new files? Any `inhale`, `assume`, axiom, trusted row, Silicon option?
+4. The message S/msg-commit2.txt: true, and complete for someone who reads only it?
+5. Anything that should stop the commit.

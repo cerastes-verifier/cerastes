@@ -18,3 +18,10 @@ S19 session 1's tools: S15 session 6's (internal/pending/s15/s6/tools/), re-poin
 - `mutation_lane.sh`, `mutation_survivors.py`: the mutation run over a list of tests, resumable, and its count of what no test kills.
 - `mutation_box_run.sh`: the mutation run on clang4, which needs no build of cerastes: a folder with `bin/` (silicon.jar, z3, a copy of JDK 17), `tree/` (scripts, the tests with their twins, else the tool skips them and ends with 0), `vpr/`, in a container of `cerastes-s8:26.04` with `--init --memory 170g`: 48 runs took 28 minutes for about 800 mutants (one small program about 350 MB).
 - `lane_run.sh`: a list of commands on clang4's lane under the job slots (see $S/lane.md).
+
+At the join of the rows (S19 session 2; plan §2, "The proof of a tool commit"; the copies of session 2 are kept here):
+- `unname.py NEW_TREE BASE_TREE | IN.vpr OUT.vpr | --test`: gives back the text and map without record 0086 items 1 to 5 and 10 (c); refuses an `amt__`/`mn__` shape it does not know.
+  10 (c) is undone only on a row whose pointer a call or `res` takes first (a store keeps it); a row it cannot place stays, so the comparison fails. A changed test source is no failure of the tool (question 2237's test).
+- `cmpreg.py a b`: byte comparison of two regeneration trees: counts, the first differing files, the files of one tree alone.
+- `cmprefusals.py <base name> <new name>`: the refusal records (tag and line per test and mode) and the raw texts, paths normalized; names are folders of build/s19/s2 or s1.
+- `order.py FILE.vpr ...`: prints each method local (`t__`, `b__`, `bl__`) read on a line before its first assignment in the method body; run it over the joined tree's files.

@@ -1,0 +1,11 @@
+# edg-backend-6, briefing 1 (S19 session 2): the proof of Commit 2, table T-C, the encoding page
+
+Read `$S/briefings/common.md`, `$S/tools/README`, `$S/lane.md`; the state files `$S/edg-backend-5-state.md` and its two reports; `$W/internal/notes/s19.md`, "What is left on disk". Role `edg-backend-6`, state `$S/edg-backend-6-state.md`, report `$S/edg-backend-6-report-1.md`. You own `$S/tools/`, the lane and `$W/internal/encoding.md`; no source file.
+
+1. **The whole-tree proof of Commit 2** on the frozen build `$S/frozen/b3` (its snapshot and what changed: `$S/il-analyst-Q5-report-1.md`), no Silicon, 8 jobs:
+   - the regeneration of every program that Commit 1's tree had, `.vpr` and maps, equals `$S1/a2` (and `$S1/c1new` for the 44 files that `internal/notes/s19.md` names) **byte for byte**, compared directly. Allowed to differ: `heldgroup_lend_two_cells_lit.c` and its wrong twin, by the repair of `unname_gapped_lends` (record 0086, item 4's last paragraph): show the difference. Il-analyst-Q5 has made one comparison itself; yours is the one the commit rests on, from a detached worktree of the snapshot.
+   - the self-test: 0 problems, and against `$S1/a2`'s files: which are new, which gone (the five of questions 2222 and 2227), which changed.
+   - the refusals: tag, line and raw text against `$S1/a2`'s record; expected differences: the plan's six flips, and texts of the messages that Part B rewords: list every one.
+2. **Table T-C**: run `eb5-tc` on the lane (46 runs; `$S/lane.md`): fetch its table when it ends, not the Viper. Write `$S/table-t-c.md`: program, base (from `$W/internal/pending/s19/s1/test-mutator-report-1.md` and `-2.md`), Commit 1's code, C23 and C++20, seconds and memory, one line for each entry C4, C11, C12, C13, C14: better, worse or the same, and whether a verdict came that the base did not give. No cause is looked for.
+3. **`$W/internal/encoding.md`**, S19's section at the file's end: Part B's half (record 0086 items 6 to 9): which functions hold what, the marks `cx_`/`forall_opened_` and the flag for the invariant of a `do … while (0)`, the forms as they print, as short as Part A's text there. Part C's half comes later.
+Hand back after 1; then 2 and 3.
