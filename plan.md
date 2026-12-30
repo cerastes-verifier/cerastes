@@ -139,6 +139,8 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 14 | **S19 Repairs at calls** | done sessions only | 3 (4), 2 used: **done** (2026-12-30) but for the full check, owed to the join; §3; `internal/notes/s19.md`; branch `s19`; record 0086 |
 | 15 | **S20 Loop values** | done sessions only | 2 (3); §4; branch `s20`; record 0085 |
 | 16 | **S21 Loop owners** | done sessions only | 2 (3); §5; branch `s21`; record 0087 |
+| 17 | **S23 Live pointers in annotations** | row 9; with S10 | not sized; the owner, 2235 (b): every annotation asks that a pointer it uses points to a live object; `internal/notes/s10.md`, "From S19 session 1" |
+| 18 | **S24 Arrays of wide structures** | row 9 | 1 (2); the owner, 2242 (b): three cheaper texts for the same checks, a trusted contract among them; `internal/notes/m8.md`, "From S19 session 2" |
 
 **Rows 11 to 13 and M5b "keep what was written" are done:** M5b's pin move (2026-12-26; EDG `9a224d16f2` then), S17 Contracts
 that also run (2026-12-24; record 0008, "Amended by S17"), S18 (2026-12-27/28; records 0076 items 25 to 30, 0073 item 19),
