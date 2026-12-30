@@ -1,5 +1,12 @@
 # F3: loops over a chain of owning members (record 0087 items 1 and 2)
 
+## After session 2 (2026-12-30): F3 is M8's (question 2312). What follows below this section is session 1's text.
+
+- `f3b-src-tests.patch` (on `288adb303d`; code, self-test cases, 86 tests, the two flips) is the last build: B9 repaired with every write above the member counted, null too, and callee uses dropped (`il-analyst-O6-report-1.md`). `f3-docs-merged.patch`: its texts, in the documents of that day.
+- **Why it is out:** its one audit (`auditor-report-12-f3b.md`) found B10, twelve right programs with running code that verify today and get a false `leak` or `check`. The walk of item 2 held. Programs: `programs/O7/`; the analyst's: `programs/O6b/`.
+- **A sixth build would need three changes, not two** (by reading): `written` also asks the base's broad test, and `apg_moves` is that test alone (B10); a user's site waits behind a site whose places are new (p1, p1c, p1d: exit 3 where the base says exit 1); and one class has not been searched: a user's guard that turns false while the pointer never moves, under the new entry ghosts. The first gives up most of 2303 (a).
+- **Better than a sixth build:** `internal/notes/m8.md`, "From S21", the first entry.
+
 **State.** Not committed. `f3-src-tests.patch` (code, self-test cases, 86 tests, the two flips) and `f3-docs.patch` (record 0087 items 1 and 2 as the audits left them, record 0056, encoding.md, the page, the notes) were cut on 2026-12-30. The first applies on S21's last code commit, `288adb303d` (`git apply --index`). The second is the difference between two old states of the documents: read it and write the texts by hand (record 0087, encoding.md and m8.md have changed since). `f3-full-on-base.patch` is the whole state of that day (Commit 1, F3 and the first F4) against `1a51161637`: it applies there, for a comparison.
 **To do by hand after the first patch:** `src/viper/selftest.cpp` must include `selftest_cases123.inc`; and that file still holds five cases of the first F4 (`lown_flag_by_name`, `lown_flag_callee_alone`, `lown_flag_callee_gives`, `lown_flag_callee_owns`, `lown_flag_pointer`): take them out as long as F4 is not in.
 All 86 tests gave their `expect:` lines in both modes, each run alone when it was written (`test-mutator-5-report-1.md`, `-6-`). The harness run of the whole list was stopped before its end: it has no result. The whole-tree proof of that build was green: no other program's Viper changed, 7516 refusals unchanged. The audits' programs are in `programs/`.

@@ -17,4 +17,7 @@
 2. Must keep today's Viper: `programs/audit9/r*.c`, `programs/audit10/a*.c`, `programs/counsel3/`. Must-fail twins: w13 and w01 of audit 10.
 3. One audit (Opus): which right programs does the base verify and the build refuse? If it finds one outside the sentence of 2310 (a), F4 goes to M8 and its pin stays.
 
+**Session 2 built it (2026-12-30): the third version, and its one audit found a loss outside 2310 (a). F4 is M8's** (question 2311).
+`f4d-src-tests.patch` (on `288adb303d`: code, self-test cases, 13 tests), `il-analyst-F4c-report-1.md`, `il-analyst-F4d-report-1.md` (the rule's text), `auditor-report-11-f4d.md` (the six `do` loops, the one-line repair, two text corrections), programs in `programs/{F4c,F4d,audit-f4d}`. A user's function that always returns null (`q01`) is why only the library's `malloc` counts.
+
 **After F3 is in,** `f4-src-tests.patch` no longer applies as it stands: both create `src/viper/selftest_cases123.inc` and edit `lower.cpp`.

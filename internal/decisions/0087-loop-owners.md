@@ -4,26 +4,25 @@
   tables (below) and the advisor's read (`internal/pending/s21/advisor-report-1.md`: no rule text lets a wrong program
   verify; eleven findings, all entered here).
   Owner decisions, from the planning of M4.8 and before it (`internal/questions.md`):
-  - **1706 (d):** all four loop repairs are built; F3, F4 and F5 are this record's, F1 is record 0085's.
+  - **1706 (d):** all four loop repairs were to be built; F3, F4 and F5 are this record's, F1 is record 0085's.
   - **2205** (planner, for review): E9 is built only if its table shows the wrong program reported in time and the
     prefix-only twin still verifying; otherwise it is M8's.
-  - **2300 to 2303** (this session, for the owner's review; each fails closed): item 4 asks for an `owning` member;
-    item 3 is not the plan's text; E9 is not built; item 1 also counts a root local.
+  - **2300, 2302, 2307** (session 1, for the owner's review; each fails closed): item 4 asks for an `owning` member and
+    admits no second permission through `v`; E9 is not built.
+  - **2308 and 2310 (a)** (the owner): what F3 and F4 might lose. The last audit of each found a loss outside that
+    (session 2), so by the limits set with them both are M8's (**2312**, **2311**).
+  - **2313** (session 2, for the owner's review; fails closed): F5 takes from F3 the places of its own owner, no more.
   - **2207** (planner, for review): a loop after a callee kept a share says `permission` in the place of exit 3; right
     programs of that shape in `main` stay refused (1925 (a) stands).
-- **Built so far** (S21 session 1): item 5 whole (E21, E4 and the joined rows; commits `6ae35522f3`, `f7648efa4f`, their
-  lint `6c2ac6d9fa`, `288adb303d`). **Not built:** items 1 and 2 (F3), item 3 (F4), item 4 (F5). F3 and F4 were built and
-  audited several times: no wrong program verified, and each time right programs that verified before were refused (the
-  plan's §2 stop). Their code, tests and reports are in `internal/pending/s21/f3/`, `f4/` and `part3/`; the texts of items 1
-  to 4 below are the ones from before the code; the patches of documents there hold what the audits made of them, and
-  `part3/record-0087-with-2307.md` item 4 with the limit of question 2307. The
-  owner's 2308 allows F3 to refuse a right loop that uses the inner member only in code that never runs; his 2310 (a) allows one more
-  version of F4, which may lose a right loop in which no iteration gets past the store of the unwritten block.
+- **Built:** item 5 whole (S21 session 1: E21, E4 and the joined rows; commits `6ae35522f3`, `f7648efa4f`, their lint
+  `6c2ac6d9fa`, `288adb303d`). **Being built** (session 2): item 4 (F5) with item 2 as far as it needs it. **Not built,
+  M8:** items 1 and 3 and the rest of item 2 (F3 and F4), each built several times in the two sessions: no audit found a
+  wrong program that verifies, and each found right programs that verify today and that the build refused (the plan's §2
+  stop). Their code, tests, texts and audited programs: `internal/pending/s21/f3/`, `f4/`.
 - **Milestone:** M4, row S21 (plan `.claude/plans/m4-8-c-parity-close-out.md`, §5).
-- **Amends:** 0056 item 2 (what a fill flag starts with), item 6 ("The places test is broader than the rule") and item
-  8 (the pin that cannot write its invariant) and item 7 (the order of the pre-reads); 0054 item 3 (what a loop's flag
-  snapshot starts with) and item 6 (loops over an owning address-taken local); 0055 item 7 (the flag heuristic for a
-  structure copy); 0075 item 9 (the group's rows at a loop).
+- **Amends:** 0056 item 6 ("The places test is broader than the rule"), item 7 (the order of the pre-reads) and item 8
+  (the pin that cannot write its invariant), each only in a loop with a site of item 4; 0054 item 6 (loops over an
+  owning address-taken local); 0075 item 9 (the group's rows at a loop).
 
 ## Context
 
@@ -47,55 +46,57 @@
 
 ## Decision
 
-1. **A write by name counts only for the pointers it can change** (F3, first half; amends 0056 item 6; **not built yet**).
-   - The loop **may write a site's pointer** when it stores through a pointer, or passes to a callee that owns it, a
-     cell of the type of a pointer loaded on the site's path (`LoopWrites::fields`, as today); or writes by name an
-     address-taken variable whose type, or a leaf or element type of it, is the type of such a pointer; or writes a
-     global on the path (as today). **Every** pointer loaded on the path counts, not only the last one: with the site
-     `v->b`, a loop that sets `v = NULL` moves the site too.
-   - The variable's leaves count because a whole structure or an array can be written by name (`s = t;`, `a[i] = p;`).
-   - A root local whose address is not taken counts when the loop assigns it (question 2303). Today's test misses it,
-     and `v = NULL` under a site `v->b` is a false `invalid-free`; it now has live places (item 2).
-   - The second reader of the test, the base ghost of an array part of the block (`apg_moves`, record 0064 item 15),
-     keeps the broad test: it is not this record's subject.
-2. **Where the pointer may be written, the block's cells are places under the site's live guard** (F3, second half; **not built yet**).
-   - The cells are places for the sites after it, for the loop's invariants and for its measure. A place frames a read:
-     it stands under the site's guard on the **current** state, and the site's carrier holds the permission.
-   - They have no entry ghosts (`epb_`, `eob_`) and **no value clause** (`vsb_`): the block at the end of an iteration
-     need not be the block of the entry, so an entry value says nothing about it.
-   - **The live guard is a pair of ghosts that the loop carries,** a pointer and a Bool for each such site. They are
-     assigned from the site's current pointer and guard at the entry, and again after the site's rows at the back edge;
-     the places name them. The invariant has two conjuncts, `lob == (guard && p != null)` and `lob ==> p == lpb`. Both
-     are ordinary conjuncts: Silicon proves them at the entry and at the end of the body. A ghost that disagreed with
-     the state would fail there, as an internal check; it is never assumed. Written over the live expression instead,
-     the guards nest, and a chain of three sites has 2.3 times the Viper (T-O).
+1. **The test "may the loop write a site's pointer" stays as it is** (F3, first half; record 0056 item 6 stands; question
+   2312: **M8**). A narrower test was built: a write by name counts only where the variable can hold a pointer of the
+   site's path; every pointer of the path counts, and an assigned root local too. It takes nothing from the pin
+   `chain_cell_write`, and the last audit found what it costs (`internal/pending/s21/f3/auditor-report-12-f3b.md`, B10):
+   where today's test says "not written" and the new one "written", the block below loses the values that the loop kept.
+   Twelve right programs that verify today got a false `leak` or `check`, the shortest a loop that ends with
+   `w = v; v = NULL; break;`. It also gave a user's site entry ghosts where today has none, and an exit 3.
+2. **Places under a live guard: only for the owner that a written site reads through** (from F3, second half; for item 4
+   alone; the rest is **M8's**, question 2312). A place frames a read. It gives no permission: the site's carrier holds that.
+   - In a loop with a user's block site on `v->data` (item 4), the cells of `*v` are places for that site, for the loop's
+     invariants and for its measure. No other loop gets such a place, so every other loop keeps today's lowering. And no
+     loop with such a site is accepted today, so no program that verifies today can be lost.
+   - Where the loop may write `v` by today's test, the places stand under `v`'s guard on the **current** state. They have
+     no entry ghosts (`epb_`, `eob_`) and **no value clause** (`vsb_`): the block at the end of an iteration need not be
+     the block of the entry, so an entry value says nothing about it. Where it may not, `v`'s site has its entry ghosts as
+     today.
+   - **The live guard is a pair of ghosts that the loop carries,** a pointer and a Bool. They are assigned from the
+     site's current pointer and guard at the entry, and again after the site's rows at the back edge; the places name
+     them. The invariant has two conjuncts, `lob == (guard && p != null)` and `lob ==> p == lpb`. Both are ordinary
+     conjuncts: Silicon proves them at the entry and at the end of the body. A ghost that disagreed with the state would
+     fail there, as an internal check; it is never assumed.
    - **The ways out of the body.** `continue` lands inside the body, before the step and every back-edge row, so it
      passes the site's rows and the assignment. `break`, `goto` out of the loop, `return`, and the exit of a `do` loop
      or of a loop that is tested at the top of its body leave with the ghosts of the head. After the loop only case
-     splits read them; after **every** such exit the splits stand under the permission of the cells they read, not
-     only in a loop with a `break`.
-   - **The order.** A pointer that a later site reads from such a cell is read after this site's rows, at the entry and
-     at the back edge, as record 0056 items 6 and 7 order the pre-reads: a failing program fails at a mapped row first.
-     This holds for **every** later site that reads through a site with places, a user's site too, not only for a
-     closure. What decides is that the site has places, not that it has entry ghosts.
-3. **What a fill flag starts with** (F4; amends 0055 item 7's heuristic and 0054 item 3; **not built: the text below refuses
-   right programs that verify today**, `internal/pending/s21/f4/README.md`).
-   - Today a site's fill flag starts true when the loop stores **any** value of the pointee's type. Now such a store
-     counts alone only if its address goes **through a pointer value**. A store whose address is a chain of members and
-     elements over a named object is never a store into the site's heap block: a named object is not allocated by
-     `malloc`.
-   - A store by name still counts in a loop that also calls a function that can give the site's block a value
-     (question 2301): one that gives a block of the site's pointer type whose cells have values (`t = make(); s = t;`),
-     or one that owns a cell of the pointee's type through a pointer parameter (`s.data = malloc(..); fill(s.data);`).
-     Without the second a program that verifies today would be `uninitialized` at its next read (measured).
-   - The other reasons of record 0056 items 2 and 4 are unchanged. "Starts with" is the snapshot's value where the site
-     is null or not held at the entry; elsewhere it is the cell's own flag. A flag that starts false today never starts
-     true: the change only asks less of a loop, and what it can lose is the proof of a later read.
-   - **Not taken:** the plan's wider text, "or calls a function that gives a block of that type". Measured, it turns a
-     flag from false to true: a loop that takes a block from `make()`, frees it, stores a `malloc`ed one and never reads
-     it verifies today and would be refused; and `calloc` is such a function, which changes three programs that must
-     not change.
-4. **A written block site on an address-taken owner's field** (F5; amends 0054 item 6 and 0056 item 8; **not built yet**).
+     splits read them; in a loop with a site of item 4 they stand, after **every** such exit, under the permission of the
+     cells they read, whichever ghosts `v` has.
+   - **The order.** `v->data` is read after the rows of `v`'s own site, at the entry and at the back edge, as record 0056
+     items 6 and 7 order the pre-reads: a failing program fails at a mapped row first. The user's site is known to wait by
+     its **variable** (the owner that it reads through), not by comparing two lowered expressions.
+   - *Why the rest is not built.* For the chain of owning members (`a.b->x`, the pins `chain_null_owner` and
+     `chain_cell_write`) five builds in S21's two sessions chose, from the loop's text, which closures the loop takes in.
+     Each audit found another class of right programs that verify today and that the build refused; no audit found a wrong
+     program that verifies. The choice is a guess at what today's lowering would have proved. The direction for M8 is a
+     construction that cannot lose (`internal/notes/m8.md`, "From S21").
+3. **What a fill flag starts with stays as it is** (F4; record 0055 item 7's heuristic and 0054 item 3 stand; question
+   2311: **M8**). A site's fill flag starts true when the loop stores **any** value of the pointee's type, so the pin
+   `struct_copy_int` keeps its false `uninitialized`. The flag is one constant, chosen before the loop from the loop's
+   text: `true` asks each iteration that ends to leave a value in the block, `false` gives up the knowledge that a
+   non-null block has one. Three rules were built; no audit found a wrong program that verifies, and each found right
+   programs that verify today and that the rule refused (`internal/pending/s21/f4/README.md`):
+   - a store counts only through a pointer value: a filled block moved in from another structure was lost;
+   - the flag starts false where every block of the pointer type that the loop gets comes without a value: a site that
+     the loop only empties, or empties again before the iteration ends, was lost;
+   - the flag starts false where the loop's own list of statements ends every iteration that gets that far with a new,
+     unwritten block from `malloc` in this site. For `while` and `for` the argument holds, and a comparison over 420
+     random loops found no loss but the one that the owner's 2310 (a) allows: today's row at the end of an iteration
+     fails as soon as one iteration gets past the store. A `do` loop leaves **before** that row, and six right ones were
+     lost. By 2310 (a) the item ends here. **The next version** is the third with "only `while` and `for`" (one
+     condition in `ends_unfilled`; by reading, not built).
+4. **A written block site on an address-taken owner's field** (F5; amends 0054 item 6 and 0056 item 8; question
+   2313).
    - `owns_block(v->data)` in a loop invariant is admitted where `v` is an `owning` pointer local of the function (not
      the copy of a parameter) whose address is taken, and `data` is an `owning` member of `v`'s own pointee. The checker
      matches that one shape, `Deref(MemberAddr(Local v))`, and not a number of loads, which a nested member would pass
@@ -103,9 +104,15 @@
    - Refused as before, each with its diagnostic: a member that is not `owning` (question 2300), a local that is not
      `owning`, an `owning` parameter, a nested member (`v->a.data`), a longer path (`v->next->data`), `owns_block(v)`
      itself. The spelling through an alias (`(*pv)->data`) stays a `permission` error: the loop does not hold it.
+   - The written block site stands alone: `owns(*v)` and `owns(v->data)` in an invariant stay refused for such a `v`
+     (question 2307). The front end adds `owns_block(v->data)` to them by itself, so the checker looks for any other
+     permission through `v` beside the site.
    - `v` keeps the synthetic site of record 0054 item 6 beside the user's. It resolves **before** the user's sites, so
      that `v`'s cells are places (item 2) when the user's site reads `v->data` from them. The order changes only in a
      loop with a user's site of this shape, which is refused today.
+   - **A member whose pointee has an `owning` member of its own** (`struct leaf *data` with `leaf.x` `owning`) stays
+     refused, with a text that says so: the front end adds an atom for `v->data->x` to the user's, and the checker cannot
+     tell it from one that the user wrote.
    - The user's site takes the place of `v`'s automatic closure, for every owning member of the pointee, as it does for
      an owner whose address is not taken.
    - `v`'s site gets no fill flag when a user's site is written through it, as a plain owner's carrier has none: the
@@ -150,18 +157,15 @@
 
 ## Why it is sound
 
-- Items 1 and 2 choose which reads are framed. A place does not give a permission: the site's carrier holds it, as a
-  conjunct that Silicon proves at the entry and at every back edge. A site whose guard is wrongly off reads null, is not
-  carried, and its token fails the leak row. A test in item 1 that is too narrow gives a cell a value clause that some
-  iteration breaks: that clause has a mapped row, so the program is refused.
-- Item 3 chooses the first value of a ghost that guards a checked invariant (`known && wef ==> flag`). A true value asks
-  more of the loop, a false one gives less after it. Neither lets a read of a cell without a value pass.
+- Item 2 chooses which reads are framed, in the loops of item 4 only. A place does not give a permission: the site's
+  carrier holds it, as a conjunct that Silicon proves at the entry and at every back edge. A site whose guard is wrongly
+  off reads null, is not carried, and its token fails the leak row.
 - Item 4 admits a clause that is asserted at the entry and at the back edge like every written site. What it must not
   do is own one block twice or lose one: the pair rows and the leak row are the ones of record 0054 item 4, unchanged.
 - Item 5 adds assertions and subtracts a share that the group already holds: the sum over the block is what the function
   held before. The joined rows are assertions too: they can only report earlier what the invariant would refuse.
 - No row of a `free`, of the leak check or of a pair is removed or weakened by this record. What gets weaker, and what
-  stays behind it: under items 3 and 4 a flag's back-edge row asks for less, together with the invariant that it checks
+  stays behind it: under item 4 a flag's back-edge row asks for less, together with the invariant that it checks
   in advance, and a read still needs its own flag; under item 5 the row of a heap place asks for its amount less the
   share that the group's own invariant still demands.
 
@@ -204,41 +208,40 @@
 
 ## The lint
 
-- Item 2: exactly the assignment of `lob_`/`lpb_` at the entry, the one after the site's back-edge rows, and the two
+- Items 2 and 4: exactly the assignment of `lob_`/`lpb_` at the entry, the one after the site's back-edge rows, and the two
   conjuncts, after the precedent of `abp_` (record 0064 item 15); an assignment anywhere else, one of the two missing,
   or a place over a ghost without its conjuncts is a finding.
 - Item 5: the group's whole run before a `while` and at the end of its body (`ro_body`, `lint_literals`), at both
   places or at neither; the subtracted snapshot of a heap place, and the plain one refused where the function carries
   a group; one joined row a field, at both places or at neither, over exactly the rows of the run.
-- `wea_snapshots`: a flag that starts false.
 
 ## Not built
 
+- F3 and F4 (items 1 to 3): **M8**; the pins `chain_null_owner`, `chain_cell_write` and `struct_copy_int` stay.
 - F2 and F6 to F12 of the triage keep their pins (`internal/notes/m8.md`).
 - A closure for a borrowed structure in a loop without a written invariant (0056 item 8, last bullet).
 - A closure across a middle owner that the loop replaces by a **non-null** pointer (0055 item 7): the right program
   stays refused, as today.
 - A read after a loop of a block that `s = make();` gave: `uninitialized`, as today.
+- An `owning` local whose address is taken and that the loop frees and sets to null by name, and a structure that the
+  loop replaces by a call's result: no closure is carried (0055 item 7), so the free of its field is reported, as today.
+- The values that a loop loses when it copies a structure by name (`c = d;` loses every member of a type that `c` has):
+  record 0085's subject. The loop states them in its invariant (`a.b != NULL`).
 
 ## Tests and documentation
 
-- **Item 1:** a verifying program for each route of "may write": a store through a pointer, a variable of the pointer's
-  type by name, a structure or an array with such a leaf by name, the root local, a pointer of the path that is not the
-  last; `owning_field_loop_chain_cell_write` with a double free, a read after the free and a leak.
-- **Item 2:** `owning_field_loop_chain_null_owner` and its kin (a stale value read through a live place, a leaf freed
-  twice, a leaf leaked), and a right program with a leak or double-free twin for each of `continue`, `break`,
-  `return`, `goto` and a `do` loop.
-- **Item 3:** `owning_field_loop_struct_copy_int` with a read of the block; a block filled by a callee; a block given by
-  one; a pair for 2301's route, in which the loop also stores a `malloc`ed block and fails at the back edge.
+- **Items 1 and 2 without item 4:** none is committed; F3's 86 are in `internal/pending/s21/f3/f3b-src-tests.patch`.
+- **Item 3:** none is committed; the third version's 13 are in `f4d-src-tests.patch`.
 - **Item 4:** the written invariant with a double free, a leak of the field, a leak through `*pv = ..` and a stale
   read; the user's site held **across** a back edge; `v` freed before the loop, a mapped row; each refusal with its
-  text. The programs take 82 to 141 s: the long tier, with a short twin beside it.
+  text; a `goto` and a `do` loop's exit after `free(v)`; two such owners; a structure with a plain member of `v`'s own type
+  beside `data`; a second owning member that the invariant does not name. The programs take 82 to 141 s: the long tier,
+  with a short twin beside it.
 - **Item 5:** the `heldgroup_loop_*`, `const_arr_loop_*` and `const_stat_scalar_loop_*` tests; a right program that
   has a literal's three rows.
 - **Item 6:** a pair for one shape that is reported today.
 - Every wrong twin runs in C23 and in C++20.
-- The three pins of F3 and F4 move to verified tests if their programs verify in every mode they list (the plan's
-  flips). F5's pin keeps its `expect:` lines, since it has no invariant.
+- The pins of F3, F4 and F5 keep their `expect:` lines.
 - **Pinned as right programs that stay refused** (`internal/notes/m8.md`): a middle owner replaced by a non-null
-  pointer; a read after `s = make();` (a pin that waits with F4, not committed).
+  pointer.
 - `doc/modules/ROOT/pages/memory.adoc`: what a loop keeps of an owner, and the loop after a keep.
