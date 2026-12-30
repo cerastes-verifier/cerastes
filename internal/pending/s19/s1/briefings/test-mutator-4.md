@@ -1,0 +1,11 @@
+# test-mutator-4, briefing 4 (Part B's tests, first run on a build)
+
+Read `$S/briefings/common.md`; record 0086 items 6 to 9 and "Tests"; `$S/part-b-shapes.md`; `$S/il-analyst-Q3-report-1.md` and `$S/il-analyst-Q2-report-1.md`; the drafts in `$S/tests-b/` and their author's reports (`$S/test-mutator-report-1.md`, `-2`). Role `test-mutator-4`, state `$S/test-mutator-4-state.md`, report `$S/test-mutator-4-report-1.md`.
+You work in `$S/tests-b/` ONLY. Nothing goes into `$W/tests/`: Part B's commit is cut in the next session.
+The build is `$S/frozen/b1` here (`$S/b1-wt`); on the lane build it once with `$S/tools/lane_build.sh b1 $S/b1-wt` if `-b b1` is not there (check `lane_run.sh`'s binaries first; il-analyst-Q4 builds `b2` in the same way: not both at once).
+1. Read each draft against the record as amended (item 7 also names a ghost value; question 2229: in `g || (forall(..) && x)` the rows of `x` stand without the quantifier, so a wrong claim there gives two errors, the claim and the row it guarded). Correct what the record settles; an `expect:` line of a NEW test may be corrected after its first run (question 160), each with its reason. A must-fail twin that verifies is a STOP.
+2. Add: a pair for 2229 (il-analyst-Q3's `$S/q3/p/chk_right.c`, `chk_wrong.c` as a start), a pair for item 9 (a `pure` application in the invariant of a `do … while (0)`, right; its twin with a dangling or freed pointer), and one test for the refused positions that stay refused (a quantifier under a `!`, on the left of a `==>` written as `!a || b`, in a condition; `exists`), one line each.
+3. Run every draft in both modes on the lane, at most 2 jobs (the capped run of Part A holds 3 of the 4 slots now; it must not be slowed for long), timed. Then the six flipped programs of the plan's list (`tests/memory/negative/forall_reject_{or_right_check,or_right_invariant,arm_check,arm_invariant,left_of_or,do_while_invariant}.c`) as they stand: say for each what it gives now, for the edit of their `expect:` lines that the plan approved
+   (five of them move out of `negative/`, one is deleted: write the exact commands and the new header of each as a proposal, do not do it).
+4. For each must-fail twin the row of the emitted Viper that fails.
+Hand back the table: file, expected, outcome and seconds per mode; corrections; what a mutation run would leave alive and why.

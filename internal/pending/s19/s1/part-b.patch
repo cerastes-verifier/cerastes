@@ -1,0 +1,1406 @@
+diff --git a/src/backend/encode.cpp b/src/backend/encode.cpp
+index d534b31fe6..b0a6ad291c 100644
+--- a/src/backend/encode.cpp
++++ b/src/backend/encode.cpp
+@@ -16074,6 +16074,10 @@ private:
+             cx_.clause_at = clause_at;
+             truth_context(arg); // decision 0023 item 5: `requires(x | 4)`, a clause of `ensures`
+             mark_forall_positions(arg, 0);
++            if (k == Annot::requires_ && cx_.pure_fn != nullptr)
++            {
++                refuse_pure_non_conjuncts(arg);
++            }
+             // Record 0069 item 4: an instance is a top-level `&&` conjunct of the clause (the nodes that are, and the clause list they stand in)
+             cx_.admitted_instances.clear();
+             cx_.instance_list = k == Annot::ensures ? 1 : 0;
+@@ -20598,7 +20602,8 @@ private:
+ 
+     // Record 0082 item 10: whether every quantified clause of `f`'s `requires` whose arguments name parameter `k` passes it as the bare parameter and reads it only
+     // by index, never as `*a` or `a->m`; at an application in a `check` (`at_check`) every index names the quantified variable (a `check` of its own has no `a[0]`).
+-    static bool quantified_parameter_bare_and_indexed(const vir::Function& f, int k, bool at_check)
++    static bool quantified_parameter_bare_and_indexed(const vir::Function& f, int k, bool at_check,
++                                                      bool bare_required = true)
+     {
+         bool ok {true};
+         std::function<bool(const Expr*)> names {[&](const Expr* x) -> bool
+@@ -20640,40 +20645,41 @@ private:
+                     body(y, id, slots);
+                 }
+             }};
+-        std::function<void(const Expr*)> clause {[&](const Expr* x)
+-                                                 {
+-                                                     if (x == nullptr)
+-                                                     {
+-                                                         return;
+-                                                     }
+-                                                     if (x->kind == Expr::Kind::Forall)
+-                                                     {
+-                                                         std::set<int> slots;
+-                                                         for (size_t j {0U}; j < x->args.size(); ++j)
+-                                                         {
+-                                                             const Expr* a {x->args[j]};
+-                                                             if (!names(a))
+-                                                             {
+-                                                                 continue;
+-                                                             }
+-                                                             ok = ok && a->kind == Expr::Kind::Formal && a->index == k;
+-                                                             slots.insert(static_cast<int>(j));
+-                                                         }
+-                                                         if (!slots.empty())
+-                                                         {
+-                                                             body(x->a, x->bound_id, slots);
+-                                                         }
+-                                                         return;
+-                                                     }
+-                                                     for (const Expr* y : {x->a, x->b, x->c})
+-                                                     {
+-                                                         clause(y);
+-                                                     }
+-                                                     for (const Expr* y : x->args)
+-                                                     {
+-                                                         clause(y);
+-                                                     }
+-                                                 }};
++        std::function<void(const Expr*)> clause {
++            [&](const Expr* x)
++            {
++                if (x == nullptr)
++                {
++                    return;
++                }
++                if (x->kind == Expr::Kind::Forall)
++                {
++                    std::set<int> slots;
++                    for (size_t j {0U}; j < x->args.size(); ++j)
++                    {
++                        const Expr* a {x->args[j]};
++                        if (!names(a))
++                        {
++                            continue;
++                        }
++                        ok = ok && (!bare_required || (a->kind == Expr::Kind::Formal && a->index == k));
++                        slots.insert(static_cast<int>(j));
++                    }
++                    if (!slots.empty())
++                    {
++                        body(x->a, x->bound_id, slots);
++                    }
++                    return;
++                }
++                for (const Expr* y : {x->a, x->b, x->c})
++                {
++                    clause(y);
++                }
++                for (const Expr* y : x->args)
++                {
++                    clause(y);
++                }
++            }};
+         for (const vir::Clause& c : f.requires_)
+         {
+             clause(c.expr);
+@@ -21603,6 +21609,21 @@ private:
+                         "\" for a parameter that a quantified clause of its `requires` passes at an offset or dereferences (`*a`, `a->m`; in a `check` any read at no index of the quantified variable, `a[0]`: M8, record 0082 item 10)");
+                 return nullptr;
+             }
++            // record 0086 item 7: in a `check`, a ghost value and the invariant of a `do ... while (0)`, a quantified clause of the callee that reads a pointer parameter at no index of the
++            // quantified variable has no rows at the application, whatever the argument is (a local or global array, a parameter, a pointer variable); a loop's invariant has them.
++            // An element address is left to the older rule, which refuses it for every such parameter (record 0065 item 10)
++            if (!cx_.contract &&
++                ((cx_.check_clause && !cx_.loop_clause) ||
++                 (cx_.loop_clause && cx_.loop_invariant && !cx_.invariant_atoms_ok)) &&
++                quantified.count(static_cast<int>(k)) != 0U && a->type.is_ptr() && a->kind != Expr::Kind::ElemAddr &&
++                !quantified_parameter_bare_and_indexed(*f, static_cast<int>(k), true, false))
++            {
++                reject(
++                    Diag::unsupported_annotation, ops[i]->position,
++                    "an argument of \"" + name +
++                        "\" for a parameter that a quantified clause of its `requires` reads at no index of the quantified variable (`a[0]`, `a[r]`, `*a`), in a `check`, a ghost value or the invariant of a `do ... while (0)` (M8, record 0086 item 7)");
++                return nullptr;
++            }
+             if (quantified.count(static_cast<int>(k)) != 0U &&
+                 (vir::reads_heap(*a) || mentions_kind(a, Expr::Kind::Old)))
+             {
+@@ -37875,7 +37896,8 @@ private:
+     std::set<an_expr_node_ptr> forall_ok_;
+ 
+     std::set<an_expr_node_ptr> forall_left_of_or_;
+-    std::set<an_expr_node_ptr> forall_not_conjunct_;
++    // Record 0086 item 8: the `cerastes_forall` calls of a `pure` function's `requires` that are no top-level `&&` conjunct of it (under `||` or in a `?:` arm)
++    std::set<an_expr_node_ptr> forall_pure_or_;
+     // Record 0075 item 14 (question 597): the `cerastes_forall` calls that are the operand of the `!` of a clause `L || !cerastes_forall(...)`, the whole `ensures` of a read
+     // `pure` function (`mark_forall_positions`, `negated_forall_context`); `forall_site_read` accepts one only where that context still holds.
+     std::set<an_expr_node_ptr> forall_negated_;
+@@ -37899,6 +37921,82 @@ private:
+         }
+     }
+ 
++    // Whether a permission atom or a predicate instance is called anywhere in `n` (record 0086 item 8: none beside a quantifier on the left of `||`); past the depth, yes.
++    bool holds_resource_call(an_expr_node_ptr n, int depth)
++    {
++        if (n == nullptr || n->kind != enk_operation)
++        {
++            return false;
++        }
++        if (depth > 64)
++        {
++            return true;
++        }
++        if (is_call_kind(n->variant.operation.kind))
++        {
++            a_routine_ptr callee {direct_callee(n)};
++            if (callee != nullptr)
++            {
++                const SpecFn s {spec_fn(callee)};
++                if (s == SpecFn::owns || s == SpecFn::reads || s == SpecFn::live || s == SpecFn::owns_block ||
++                    s == SpecFn::owns_vlibc_block || s == SpecFn::zeroed || s == SpecFn::owns_range ||
++                    s == SpecFn::reads_range || s == SpecFn::string_atom || s == SpecFn::owns_string_atom ||
++                    marked(callee, Annot::predicate))
++                {
++                    return true;
++                }
++            }
++        }
++        for (an_expr_node_ptr o {n->variant.operation.operands}; o != nullptr; o = o->next)
++        {
++            if (holds_resource_call(o, depth + 1))
++            {
++                return true;
++            }
++        }
++        return false;
++    }
++
++    // Whether the function argument of the `cerastes_forall` call `q` is written `f` or `&f` (the two forms `forall_site_read` takes)
++    static bool quantifier_names_function(an_expr_node_ptr q)
++    {
++        const std::vector<an_expr_node_ptr> ops {operands_of(q)};
++        if (ops.size() < 2U || ops[1U] == nullptr)
++        {
++            return false;
++        }
++        const an_expr_node_ptr f {ops[1U]};
++        if (f->kind == enk_routine)
++        {
++            return true;
++        }
++        return f->kind == enk_operation && f->variant.operation.kind == eok_address_of &&
++               f->variant.operation.operands != nullptr && f->variant.operation.operands->kind == enk_routine;
++    }
++
++    // Record 0086 item 8: the `requires` of a `pure` function takes a quantifier as a top-level `&&` conjunct only; every other one of `arg` goes into `forall_pure_or_`
++    void refuse_pure_non_conjuncts(an_expr_node_ptr arg)
++    {
++        std::set<an_expr_node_ptr> all;
++        collect_forall_calls(arg, all, 0);
++        std::function<void(an_expr_node_ptr, int)> conjunct {
++            [&](an_expr_node_ptr x, int depth)
++            {
++                x = peel_generated_conversions(x);
++                if (x != nullptr && x->kind == enk_operation && x->variant.operation.kind == eok_land && depth <= 32)
++                {
++                    for (an_expr_node_ptr o : operands_of(x))
++                    {
++                        conjunct(o, depth + 1);
++                    }
++                    return;
++                }
++                all.erase(x);
++            }};
++        conjunct(arg, 0);
++        forall_pure_or_.insert(all.begin(), all.end());
++    }
++
+     // Record 0075 item 14 (question 597): whether the clause being encoded is an `ensures` of a read `pure` function, the one place a quantifier under `!` is read.  A `pure`
+     // function that is read (`cx_.pure_fn` is the routine, set per clause by `encode_contract`) that is no predicate and no lemma, whose `requires` holds no instance (a getter's
+     // `ensures` has its own rule), in its `ensures` and nowhere else: not its body (`pure_body`, `requires_`), a loop invariant, a `check`, the function of a quantifier, `old`, a count.
+@@ -37948,21 +38046,33 @@ private:
+             return;
+         }
+         const std::vector<an_expr_node_ptr> ops {operands_of(n)};
+-        if (!cx_.contract && (k == eok_lor || k == eok_question))
++        if (k == eok_lor && ops.size() == 2U)
+         {
+-            // a loop invariant or a `check`: only a top-level `&&` conjunct is read (question 262, M4.8), so a quantifier under `||` or in an arm of `?:` is refused
+-            collect_forall_calls(n, forall_not_conjunct_, 0);
+-        }
+-        else if (k == eok_lor && ops.size() == 2U)
+-        {
+-            // a quantifier on the left of `||` (anywhere in the left operand) is refused: the right operand's obligations would stand under `!(forall ...)`, a
+-            // quantifier in a guard (check.cpp mark_forall_positions; M4.8): write the plain condition first, `g || forall(...)`
+-            collect_forall_calls(ops[0U], forall_left_of_or_, 0);
++            // record 0086 item 8: a quantifier on the left of `||` is a position where the right operand holds no quantifier (it is the guard `!g` of `!g ==> forall`)
++            // and the left quantifier is itself in a positive position; every other one is refused (check.cpp mark_forall_positions, the same rule, with atoms and instances)
++            std::set<an_expr_node_ptr> left;
++            collect_forall_calls(ops[0U], left, 0);
++            if (!left.empty())
++            {
++                std::set<an_expr_node_ptr> right;
++                collect_forall_calls(ops[1U], right, 0);
++                // question 2228: a quantifier whose function is not written `f` or `&f` (a lambda: M7) keeps the refusal on the left of `||`
++                if (right.empty() && !holds_resource_call(ops[1U], 0) &&
++                    std::all_of(left.begin(), left.end(), quantifier_names_function))
++                {
++                    mark_forall_positions(ops[0U], depth + 1);
++                }
++                for (an_expr_node_ptr q : left)
++                {
++                    if (forall_ok_.count(q) == 0U)
++                    {
++                        forall_left_of_or_.insert(q);
++                    }
++                }
++            }
+             if (depth == 0 && negated_forall_context())
+             {
+                 // record 0075 item 14: the WHOLE clause is `L || !cerastes_forall(...)`, `L` holding no quantifier (not a conjunct, not nested in another `||` or a `?:` arm)
+-                std::set<an_expr_node_ptr> left;
+-                collect_forall_calls(ops[0U], left, 0);
+                 if (an_expr_node_ptr q {negated_forall_call(ops[1U])}; q != nullptr && left.empty())
+                 {
+                     forall_negated_.insert(q);
+@@ -39035,18 +39145,14 @@ private:
+         };
+         if (cx_.forall != nullptr)
+         {
+-            return refuse("inside the function of a quantifier (a nested quantifier: M4.8, question 249)");
++            return refuse("inside the function of a quantifier (a nested quantifier: M8, question 249)");
+         }
+         if (cx_.loop_clause)
+         {
+-            // a loop invariant (record 0061 item 9); a measure and the invariant of a `do ... while (0)` loop are M4.8's
++            // a loop invariant (record 0061 item 9); a measure is M8's
+             if (!cx_.loop_invariant)
+             {
+-                return refuse("in a loop's `decreases` (M4.8)");
+-            }
+-            if (!cx_.invariant_atoms_ok)
+-            {
+-                return refuse("in the invariant of a `do ... while (0)` loop (M4.8)");
++                return refuse("in a loop's `decreases` (M8)");
+             }
+         }
+         else if (!cx_.contract && !cx_.check_clause)
+@@ -39059,27 +39165,27 @@ private:
+         }
+         if (cx_.annot == Annot::decreases)
+         {
+-            return refuse("in a function's `decreases` (M4.8)");
++            return refuse("in a function's `decreases` (M8)");
+         }
+         if (cx_.old_depth > 0)
+         {
+-            return refuse("under `old` (M4.8)");
++            return refuse("under `old` (M8)");
+         }
+-        if (forall_not_conjunct_.count(e) != 0U)
++        if (forall_pure_or_.count(e) != 0U && (forall_ok_.count(e) != 0U || forall_left_of_or_.count(e) != 0U))
+         {
+             return refuse(
+-                "that is not a top-level `&&` conjunct of a loop invariant or a `check` (under `||` or in a `?:` arm: M4.8, question 262; write `g && forall(...)` as two conjuncts or a contract)");
++                "in the `requires` of a `pure` function other than as a top-level `&&` conjunct (under `||` or in a `?:` arm: M8, record 0062 item 3)");
+         }
+         if (forall_left_of_or_.count(e) != 0U)
+         {
+             return refuse(
+-                "on the left of `||` (write the plain condition first, `g || forall(...)`: M4.8, question 249: positive positions only)");
++                "on the left of `||` (write the plain condition first, `g || forall(...)`: M8, question 249: positive positions only; a lambda there is M7's)");
+         }
+         if (forall_ok_.count(e) == 0U && !(forall_negated_.count(e) != 0U && negated_forall_context()))
+         {
+             return refuse(
+                 "in a position other than a conjunct, an operand of `||` or an arm of `?:` (under `!`, as an operand of `==` or of arithmetic, in a condition or in the guard of an atom: "
+-                "M4.8, question 249)");
++                "M8, question 249)");
+         }
+         // `f` or `&f`, and nothing else (audit round 1, S5)
+         a_routine_ptr fr {nullptr};
+@@ -39307,7 +39413,7 @@ private:
+                 const SpecFn sf {callee != nullptr ? spec_fn(callee) : SpecFn::none};
+                 if (sf == SpecFn::forall || sf == SpecFn::unsupported)
+                 {
+-                    refuse("inside the function of a quantifier (a nested quantifier: M4.8, question 249)");
++                    refuse("inside the function of a quantifier (a nested quantifier: M8, question 249)");
+                 }
+                 else if (sf != SpecFn::none)
+                 {
+diff --git a/src/viper/selftest.cpp b/src/viper/selftest.cpp
+index fbe838b66e..235018147d 100644
+--- a/src/viper/selftest.cpp
++++ b/src/viper/selftest.cpp
+@@ -1668,6 +1668,7 @@ void define_quantifier_loops();
+ #include "selftest_cases116.inc"
+ #include "selftest_cases117.inc"
+ #include "selftest_cases119.inc"
++#include "selftest_cases120.inc"
+ 
+ namespace {
+ 
+@@ -2248,6 +2249,7 @@ int main(int argc, char** argv)
+     define_fqc_cases();
+     define_looplst_cases();
+     define_lend_cases();
++    define_quantifier_position_cases();
+     int bad {0};
+     for (const Case& c : lowering_cases())
+     {
+diff --git a/src/viper/selftest_cases113.inc b/src/viper/selftest_cases113.inc
+index 1212ce1fd6..01dc0f2fd0 100644
+--- a/src/viper/selftest_cases113.inc
++++ b/src/viper/selftest_cases113.inc
+@@ -1590,22 +1590,7 @@ void define_fqg_cases()
+            f->body = k.blk({k.decl(i, N(k, 0)), lp});
+            k.done(f);
+        });
+-    // the argument in the invariant of a `do ... while (0)`, which the rule about where a quantifier stands refuses before any rule about its argument
+-    rc("fqa_rej_do_once_invariant", "not in a measure, a `do ... while (0)` invariant",
+-       [=](Kit& k)
+-       {
+-           const StructType* S {s_type(k)};
+-           Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(S))}})};
+-           k.req(f, owns_of(k, fx(k, f, 0)));
+-           k.ens(f, owns_of(k, fx(k, f, 0)));
+-           Var* i {k.local(f, "i", k.i32)};
+-           const Expr* q {over(k, member_of(k, k.pn(f->param_var(0)), 1), 3, nonneg)};
+-           const Stmt* lp {k.loop(k.no(), {k.cl(q)}, {k.cl(k.sub(N(k, 3), k.v(i)))}, k.blk({k.incS(i)}), nullptr,
+-                                  LoopForm::DoOnce, k.jid())};
+-           f->body = k.blk({k.decl(i, N(k, 0)), lp});
+-           k.done(f);
+-       });
+-    // and in the condition of a `CERASTES_KEEPS` on a kept walk over a user's predicate, where a part that reads memory, as a quantifier over an array does, is refused first
++    // the argument in the condition of a `CERASTES_KEEPS` on a kept walk over a user's predicate, where a part that reads memory, as a quantifier over an array does, is refused first
+     rc("fqa_rej_keeps", "a part that applies no getter and reads memory",
+        [=](Kit& k)
+        {
+diff --git a/src/viper/selftest_cases120.inc b/src/viper/selftest_cases120.inc
+new file mode 100644
+index 0000000000..2ea6af6ea5
+--- /dev/null
++++ b/src/viper/selftest_cases120.inc
+@@ -0,0 +1,393 @@
++// (included by selftest.cpp) Quantifier positions, S19 Part B (record 0086 item 8): `forall` under `||` (on either side) and in a `?:` arm of a loop invariant and a
++// `check`, on the left of `||`, and in the invariant of a `do { } while (0)`, lowered as a contract's clause is.  Each position has a program that verifies and a wrong
++// twin that fails; `rc` is what stays refused.
++namespace {
++
++void define_quantifier_position_cases()
++{
++    const auto N = [](Kit& k, int v)
++    {
++        return k.b.text(k.num(k.i32, std::to_string(v)), std::to_string(v));
++    };
++    // forall(nonneg, a, n): for every j, !(0 <= j && j < n) || a[j] >= 0
++    const auto nonneg = [](Kit& k, const Expr* a, const Expr* n)
++    {
++        const Expr* j {k.b.bound(0, k.i32.int_type, "i", k.at())};
++        const Expr* x {k.b.forall_arg(0, 0, k.ptr(k.i32), "a", k.at())};
++        const Expr* m {k.b.forall_arg(0, 1, k.i32, "n", k.at())};
++        const Expr* body {k.lor(k.lnot(k.land(k.ge_c(j, k.i32, "0"), k.lt(j, m))),
++                                k.ge_c(k.deref(k.b.elem_addr(x, j, k.at())), k.i32, "0"))};
++        return k.b.forall(0, k.i32.int_type, body, {a, n}, "forall(nonneg)", "nonneg", k.at());
++    };
++    const auto array3 = [](Kit& k, Function* f)
++    {
++        Var* a {f->new_local("a", k.prog.array_of(k.i32, 3U), k.at())};
++        f->mark_address_taken(a);
++        return a;
++    };
++    // `int a[3] = {1, 2, third};` as statements
++    const auto filled = [=](Kit& k, const Var* a, int third)
++    {
++        std::vector<const Stmt*> st {k.decl(a, nullptr)};
++        const int values[] {1, 2, third};
++        for (int j {0}; j < 3; ++j)
++        {
++            st.push_back(k.store(k.b.elem_addr(k.addr(a), N(k, j), k.at()), N(k, values[j])));
++        }
++        return st;
++    };
++    using Clause1 = std::function<const Expr*(Kit&, const Expr* g, const Expr* q)>;
++    // void f(bool g) { int a[3] = {1, 2, third}; check(clause); }
++    const auto checked = [=](Kit& k, int third, const Clause1& clause)
++    {
++        Function* f {k.fn("f", k.vd, {{"g", k.bl}})};
++        Var* a {array3(k, f)};
++        std::vector<const Stmt*> st {filled(k, a, third)};
++        const Stmt* c {k.chk(clause(k, k.pv(f, 0), nonneg(k, k.addr(a), N(k, 3))))};
++        st.push_back(c);
++        f->body = k.blkc(std::move(st));
++        k.done(f);
++        return c->loc;
++    };
++    // void f(bool g) { int a[3] = {1, 2, third}; int i = 0; while (i < 3) inv 0 <= i <= 3 && clause(g, forall(a, i)) decreases 3 - i { i++; } }
++    const auto looped = [=](Kit& k, int third, const Clause1& clause)
++    {
++        Function* f {k.fn("f", k.vd, {{"g", k.bl}})};
++        Var* a {array3(k, f)};
++        Var* i {k.local(f, "i", k.i32)};
++        std::vector<const Stmt*> st {filled(k, a, third)};
++        st.push_back(k.decl(i, N(k, 0)));
++        const Clause range {k.cl(k.land(k.ge_c(k.v(i), k.i32, "0"), k.le(k.v(i), N(k, 3))))};
++        const Clause inv {k.cl(clause(k, k.pv(f, 0), nonneg(k, k.addr(a), k.v(i))))};
++        st.push_back(k.loop(k.lt(k.v(i), N(k, 3)), {range, inv}, {k.cl(k.sub(N(k, 3), k.v(i)))}, k.blkc({k.incS(i)}),
++                            nullptr, LoopForm::While, k.jid()));
++        f->body = k.blkc(std::move(st));
++        k.done(f);
++        return inv.loc;
++    };
++    // void f(bool g) { int a[3] = {1, 2, third}; do { } while (0) inv clause(g, forall(a, 3)); }
++    const auto once = [=](Kit& k, int third, const Clause1& clause)
++    {
++        Function* f {k.fn("f", k.vd, {{"g", k.bl}})};
++        Var* a {array3(k, f)};
++        std::vector<const Stmt*> st {filled(k, a, third)};
++        const Clause inv {k.cl(clause(k, k.pv(f, 0), nonneg(k, k.addr(a), N(k, 3))))};
++        st.push_back(k.loop(k.no(), {inv}, {}, k.blkc({}), nullptr, LoopForm::DoOnce, k.jid()));
++        f->body = k.blkc(std::move(st));
++        k.done(f);
++        return inv.loc;
++    };
++
++    const Clause1 right {[](Kit& k, const Expr* g, const Expr* q)
++                         {
++                             return k.lor(g, q);
++                         }};
++    const Clause1 left {[](Kit& k, const Expr* g, const Expr* q)
++                        {
++                            return k.lor(q, g);
++                        }};
++    const Clause1 arm {[](Kit& k, const Expr* g, const Expr* q)
++                       {
++                           return k.cond(g, q, k.yes());
++                       }};
++    const Clause1 other_arm {[](Kit& k, const Expr* g, const Expr* q)
++                             {
++                                 return k.cond(g, k.yes(), q);
++                             }};
++
++    struct Position
++    {
++        const char* name;
++        const char* what;
++        Clause1 clause;
++    };
++    const Position positions[] {{"right_of_or", "`g || forall`", right},
++                                {"left_of_or", "`forall || g`", left},
++                                {"arm", "`g ? forall : true`", arm},
++                                {"other_arm", "`g ? true : forall`", other_arm}};
++    for (const Position& p : positions)
++    {
++        const std::string n {p.name};
++        const Clause1 clause {p.clause};
++        lc("fqp_check_" + n, std::string("a `check` of ") + p.what + " over an array whose elements are not negative",
++           [=](Kit& k)
++           {
++               checked(k, 3, clause);
++           });
++        lc("fqp_check_" + n + "_wrong", "the same with a negative element: the check fails (`g` is not known)",
++           [=](Kit& k)
++           {
++               k.fail("check", checked(k, -1, clause));
++           });
++        lc("fqp_inv_" + n, std::string("a loop invariant of ") + p.what + " over the elements below the counter",
++           [=](Kit& k)
++           {
++               looped(k, 3, clause);
++           });
++        lc("fqp_inv_" + n + "_wrong", "the same with a negative last element: the last iteration does not preserve it",
++           [=](Kit& k)
++           {
++               k.fail("invariant-preserved", looped(k, -1, clause));
++           });
++        lc("fqp_once_" + n, std::string("the invariant of a `do { } while (0)`: ") + p.what,
++           [=](Kit& k)
++           {
++               once(k, 3, clause);
++           });
++        lc("fqp_once_" + n + "_wrong", "the same with a negative element: not established",
++           [=](Kit& k)
++           {
++               k.fail("invariant-entry", once(k, -1, clause));
++           });
++    }
++    const Clause1 alone {[](Kit&, const Expr*, const Expr* q)
++                         {
++                             return q;
++                         }};
++    lc("fqp_once_conjunct", "a quantifier as the whole invariant of a `do { } while (0)`",
++       [=](Kit& k)
++       {
++           once(k, 3, alone);
++       });
++    lc("fqp_once_conjunct_wrong", "the same with a negative element: not established",
++       [=](Kit& k)
++       {
++           k.fail("invariant-entry", once(k, -1, alone));
++       });
++    // a left operand that reads memory: it stays out of the marked rows' reach, and the other rows stand under it
++    // void f(int *p) requires owns(*p) ensures owns(*p) { int a[3] = {1, 2, third}; check(*p > 0 || forall(a, 3)); }
++    const auto heap_guard = [=](Kit& k, int third)
++    {
++        Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.i32)}})};
++        const auto owns = [&]()
++        {
++            return k.b.atom(AtomKind::Owns, k.b.text(k.F(f, 0), "p"), 0, k.at());
++        };
++        k.req(f, owns());
++        k.ens(f, owns());
++        Var* a {array3(k, f)};
++        std::vector<const Stmt*> st {filled(k, a, third)};
++        const Expr* positive {k.gt(k.deref(k.pv(f, 0)), N(k, 0))};
++        const Stmt* c {k.chk(k.lor(positive, nonneg(k, k.addr(a), N(k, 3))))};
++        st.push_back(c);
++        f->body = k.blkc(std::move(st));
++        k.done(f);
++        return c->loc;
++    };
++    lc("fqp_check_heap_guard", "`*p > 0 || forall`: the guard reads memory",
++       [=](Kit& k)
++       {
++           heap_guard(k, 3);
++       });
++    lc("fqp_check_heap_guard_wrong", "the same with a negative element: the check fails",
++       [=](Kit& k)
++       {
++           k.fail("check", heap_guard(k, -1));
++       });
++
++    // ---- what stays refused: no negation is admitted anywhere ----
++    const auto refused = [=](const char* name, const char* text, const Clause1& clause)
++    {
++        rc(name, text,
++           [=](Kit& k)
++           {
++               checked(k, 3, clause);
++           });
++    };
++    refused("fqp_rej_left_with_quantifier", "a quantifier on the left of `||`",
++            [=](Kit& k, const Expr*, const Expr* q)
++            {
++                return k.lor(q, q);
++            });
++    refused("fqp_rej_left_negated", "a quantifier on the left of `||`",
++            [](Kit& k, const Expr* g, const Expr* q)
++            {
++                return k.lor(k.lnot(q), g);
++            });
++    refused("fqp_rej_in_cond_condition",
++            "a quantifier in a loop invariant or a `check` that is not a top-level conjunct",
++            [](Kit& k, const Expr* g, const Expr* q)
++            {
++                return k.cond(q, g, k.yes());
++            });
++    refused("fqp_rej_negated_in_arm", "a quantifier in a loop invariant or a `check` that is not a top-level conjunct",
++            [](Kit& k, const Expr* g, const Expr* q)
++            {
++                return k.cond(g, k.lnot(q), k.yes());
++            });
++
++    // ---- what a source program meets at the encoder first, repeated by check_program ----
++    // an atom or an instance on the right of a quantifier on the left of `||`: no `!forall` guards a resource
++    // void f(const int *a, int n, const int *p) requires(reads_range(a, n) && (forall(nonneg, a, n) || atom))
++    const auto left_of_resource = [=](Kit& k, bool instance)
++    {
++        Function* pred {instance ? pred_make(k, "cell", k.ptr(k.i32)) : nullptr};
++        Function* f {k.fn("f", k.vd, {{"a", k.ptr(k.i32)}, {"n", k.i32}, {"p", k.ptr(k.i32)}})};
++        const Expr* q {nonneg(k, k.b.text(k.F(f, 0), "a"), k.b.text(k.F(f, 1), "n"))};
++        const Expr* other {instance ? pred_inst(k, pred, k.F(f, 2))
++                                    : k.b.atom(AtomKind::Reads, k.deref(k.F(f, 2)), 0, k.at())};
++        k.req(f, k.land(k.b.range_atom(AtomKind::ReadsRange, k.b.text(k.F(f, 0), "a"), k.b.text(k.F(f, 1), "n"), 0,
++                                       k.at()),
++                        k.lor(q, other)));
++        f->body = k.blk({});
++        k.done(f);
++    };
++    rc("fqp_rej_left_atom", "a quantifier on the left of `||`",
++       [=](Kit& k)
++       {
++           left_of_resource(k, false);
++       });
++    rc("fqp_rej_left_instance", "a quantifier on the left of `||`",
++       [=](Kit& k)
++       {
++           left_of_resource(k, true);
++       });
++
++    // `pure int name(const int *a, int n) requires(reads_range(a, n) && 1 <= n && extra(a, n)) { return a[0]; }`
++    using Extra = std::function<const Expr*(Kit&, const Expr* a, const Expr* n)>;
++    const auto pure_fn = [=](Kit& k, const char* name, const Extra& extra)
++    {
++        Function* h {k.fn(name, k.i32, {{"a", k.ptr(k.i32)}, {"n", k.i32}})};
++        h->pure = true;
++        const Expr* a {k.b.text(k.F(h, 0), "a")};
++        const Expr* n {k.b.text(k.F(h, 1), "n")};
++        k.req(h, k.land(k.land(k.b.range_atom(AtomKind::ReadsRange, a, n, 0, k.at()), k.ge_c(n, k.i32, "1")),
++                        extra(k, a, n)));
++        h->pure_body = k.deref(k.b.elem_addr(k.F(h, 0), N(k, 0), k.at()));
++        k.done(h);
++        return h;
++    };
++    // a quantifier of the `requires` of a `pure` function is a top-level conjunct
++    const auto pure_requires = [=](const char* name, const Clause1& clause)
++    {
++        rc(name, "a quantifier in the `requires` of a `pure` function other than as a top-level `&&` conjunct",
++           [=](Kit& k)
++           {
++               pure_fn(k, "first",
++                       [=](Kit& kk, const Expr* a, const Expr* n)
++                       {
++                           return clause(kk, kk.ge_c(n, kk.i32, "2"), nonneg(kk, a, n));
++                       });
++           });
++    };
++    pure_requires("fqp_rej_pure_requires_right_of_or", right);
++    pure_requires("fqp_rej_pure_requires_left_of_or", left);
++    pure_requires("fqp_rej_pure_requires_arm", arm);
++
++    // record 0086 item 7: a quantified clause of the callee that reads its pointer at no index of the quantified variable, at an application in a `check`, a ghost value or
++    // the invariant of a `do { } while (0)`.  `deref`: the body is `a[i] >= *a`, else `a[i] >= a[n - 1]`
++    const auto unindexed = [=](bool deref) -> Extra
++    {
++        return [=](Kit& k, const Expr* a, const Expr* n)
++        {
++            const Expr* j {k.b.bound(0, k.i32.int_type, "i", k.at())};
++            const Expr* x {k.b.forall_arg(0, 0, k.ptr(k.i32), "a", k.at())};
++            const Expr* m {k.b.forall_arg(0, 1, k.i32, "n", k.at())};
++            const Expr* other {deref ? k.deref(x) : k.deref(k.b.elem_addr(x, k.sub(m, N(k, 1)), k.at()))};
++            const Expr* body {k.lor(k.lnot(k.land(k.ge_c(j, k.i32, "0"), k.lt(j, m))),
++                                    k.ge(k.deref(k.b.elem_addr(x, j, k.at())), other))};
++            return k.b.forall(0, k.i32.int_type, body, {a, n}, "forall(all)", "all", k.at());
++        };
++    };
++    enum class At
++    {
++        Check,
++        Ghost,
++        Once,
++    };
++    // void f(const int *p) requires(reads_range(p, 3) && all(p, 3)) with `h(p, 3)` in the statement
++    const auto applied = [=](Kit& k, At at, bool deref)
++    {
++        Function* h {pure_fn(k, "first", unindexed(deref))};
++        Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.i32)}})};
++        const Expr* p {k.b.text(k.F(f, 0), "p")};
++        k.req(f, k.land(k.b.range_atom(AtomKind::ReadsRange, p, N(k, 3), 0, k.at()), unindexed(deref)(k, p, N(k, 3))));
++        const Expr* app {k.b.apply(h, {k.pv(f, 0), N(k, 3)}, "first(p, 3)", k.at())};
++        const Expr* claim {k.ge_c(app, k.i32, "0")};
++        std::vector<const Stmt*> st;
++        if (at == At::Check)
++        {
++            st.push_back(k.chk(claim));
++        }
++        else if (at == At::Ghost)
++        {
++            st.push_back(k.b.ghost_decl(f->new_ghost_local("g", k.i32, k.at()), app, k.at()));
++        }
++        else
++        {
++            st.push_back(k.loop(k.no(), {k.cl(claim)}, {}, k.blkc({}), nullptr, LoopForm::DoOnce, k.jid()));
++        }
++        f->body = k.blkc(std::move(st));
++        k.done(f);
++    };
++    for (const bool deref : {false, true})
++    {
++        const std::string how {deref ? "_deref" : "_last"};
++        const std::string text {"in a `check`, a ghost value or the invariant of a `do ... while (0)`"};
++        rc("fqp_rej_check_unindexed" + how, text,
++           [=](Kit& k)
++           {
++               applied(k, At::Check, deref);
++           });
++        rc("fqp_rej_ghost_unindexed" + how, text,
++           [=](Kit& k)
++           {
++               applied(k, At::Ghost, deref);
++           });
++        rc("fqp_rej_once_unindexed" + how, text,
++           [=](Kit& k)
++           {
++               applied(k, At::Once, deref);
++           });
++    }
++
++    // record 0086 item 6: the callee's `requires` applies a `pure` function whose own `requires` is quantified; the array the call passes is bound to a local, which the
++    // call's rows for that clause subscript under its binder (written out, the trigger is no Viper trigger).  A deeper chain has no program: a value clause of a
++    // `pure` function's `requires` that reads memory is the encoder's refusal, and a function that applies itself there is check_program's (record 0062 item 10)
++    // `g` states no quantifier of its own (it would bind `a` itself): its elements' facts give the application its precondition.
++    // void g(const int *a) requires(reads_range(a, 3) && a[0] >= 0 && a[1] >= 0 && a[2] >= 0 && first(a, 3) >= 0); void f() { int arr[3] = {1, 2, third}; g(arr); }
++    const auto through_pure = [=](Kit& k, int third)
++    {
++        Function* h {pure_fn(k, "first",
++                             [=](Kit& kk, const Expr* a, const Expr* n)
++                             {
++                                 return nonneg(kk, a, n);
++                             })};
++        Function* g {k.fn("g", k.vd, {{"a", k.ptr(k.i32)}})};
++        const Expr* a {k.b.text(k.F(g, 0), "a")};
++        const auto atom = [&]()
++        {
++            return k.b.range_atom(AtomKind::ReadsRange, a, N(k, 3), 0, k.at());
++        };
++        const auto element = [&](int j)
++        {
++            return k.ge_c(k.deref(k.b.elem_addr(k.F(g, 0), N(k, j), k.at())), k.i32, "0");
++        };
++        k.req(g, k.land(k.land(atom(), k.land(k.land(element(0), element(1)), element(2))),
++                        k.ge_c(k.b.apply(h, {a, N(k, 3)}, "first(a, 3)", k.at()), k.i32, "0")));
++        k.ens(g, atom());
++        g->body = k.blk({});
++        k.done(g);
++        Function* f {k.fn("f", k.vd)};
++        Var* arr {array3(k, f)};
++        std::vector<const Stmt*> st {filled(k, arr, third)};
++        const Expr* call {k.call(g, {k.b.elem_addr(k.addr(arr), N(k, 0), k.at())})};
++        st.push_back(k.es(call));
++        f->body = k.blkc(std::move(st));
++        k.done(f);
++        return call->loc;
++    };
++    lc("fqp_call_through_pure",
++       "`g(arr)` where g's `requires` applies a `pure` function whose `requires` is quantified",
++       [=](Kit& k)
++       {
++           through_pure(k, 3);
++       });
++    lc("fqp_call_through_pure_wrong", "the same with a negative element: the precondition fails",
++       [=](Kit& k)
++       {
++           k.fail("precondition", through_pure(k, -1));
++       });
++}
++
++} // namespace
+diff --git a/src/viper/selftest_cases32.inc b/src/viper/selftest_cases32.inc
+index 64bccf2e47..ddf29b4c4a 100644
+--- a/src/viper/selftest_cases32.inc
++++ b/src/viper/selftest_cases32.inc
+@@ -851,11 +851,6 @@ void define_quantifier_loops()
+        {
+            in_loop(k, nonneg_of, LoopForm::While, true);
+        });
+-    rc("fql_rej_in_do_once", "a quantifier outside the `requires` and `ensures`",
+-       [=](Kit& k)
+-       {
+-           in_loop(k, nonneg_of, LoopForm::DoOnce, false);
+-       });
+     rc("fql_rej_old_in_invariant", "`cerastes_old` in a loop invariant reads the entry value through",
+        [=](Kit& k)
+        {
+@@ -1140,34 +1135,6 @@ void define_quantifier_loops()
+            check_and(k, true, 2, &c);
+            k.fail_only("check", c->loc, 2U, 1U);
+        });
+-    rc("fql_rej_check_under_or", "not a top-level conjunct",
+-       [=](Kit& k)
+-       {
+-           Function* f {k.fn("f", k.vd, {{"g", k.bl}})};
+-           Var* a {arr(k, f, "a", k.i32, 3U)};
+-           f->body = k.blk({k.decl(a, nullptr), k.chk(k.lor(k.pv(f, 0), nonneg(k, 0, k.addr(a), N(k, "3"))))});
+-           k.done(f);
+-       });
+-    rc("fql_rej_check_in_cond_arm", "not a top-level conjunct",
+-       [=](Kit& k)
+-       {
+-           Function* f {k.fn("f", k.vd, {{"g", k.bl}})};
+-           Var* a {arr(k, f, "a", k.i32, 3U)};
+-           f->body =
+-               k.blk({k.decl(a, nullptr), k.chk(k.cond(k.pv(f, 0), nonneg(k, 0, k.addr(a), N(k, "3")), k.yes()))});
+-           k.done(f);
+-       });
+-    rc("fql_rej_invariant_under_or", "not a top-level conjunct",
+-       [=](Kit& k)
+-       {
+-           in_loop(
+-               k,
+-               [=](Kit& kk, Function*, Var* a, Var* i)
+-               {
+-                   return kk.lor(kk.eq_c(kk.v(i), kk.i32, "0"), nonneg(kk, 0, kk.addr(a), kk.v(i)));
+-               },
+-               LoopForm::While, false);
+-       });
+     // note 7: a read no place of the loop holds is reported once, as `permission` at the framing assert, not also as `uninitialized` through the dummy `false`
+     // void f(int *p, int n) { int i = 0; while (i < n) inv 0 <= i <= n && forall nonneg(p, i) decreases n - i { i++; } }
+     lc("fql_unframed_read",
+diff --git a/src/vir/check.cpp b/src/vir/check.cpp
+index cb6fd848f0..edf0340035 100644
+--- a/src/vir/check.cpp
++++ b/src/vir/check.cpp
+@@ -8559,7 +8559,22 @@ private:
+             // record 0075 item 14 (question 597): the one position of a negated quantifier is the whole `ensures` clause of a read `pure` function that is no
+             // predicate and no getter (a lemma is not `pure`); `mark_forall_positions` takes it only at the clause root
+             const bool neg_ok {ctx == Ctx::Ensures && fn_ != nullptr && negated_forall_function(*fn_)};
+-            mark_forall_positions(c.expr, false, neg_ok);
++            mark_forall_positions(c.expr, neg_ok);
++        }
++        // record 0086 item 8 (the encoder's refusal, repeated): the `requires` of a `pure` function takes a quantifier as a top-level `&&` conjunct only; lowering has no
++        // line for another one
++        if (ctx == Ctx::Requires && fn_ != nullptr && fn_->pure)
++        {
++            std::vector<const Expr*> parts;
++            conjuncts_of(c.expr, parts);
++            for (const Expr* part : parts)
++            {
++                if (part != nullptr && part->kind != Expr::Kind::Forall && mentions_forall(part))
++                {
++                    err(part->loc,
++                        "a quantifier in the `requires` of a `pure` function other than as a top-level `&&` conjunct (under `||` or in a `?:` arm: M8, record 0062 item 3)");
++                }
++            }
+         }
+         expr(*c.expr, ctx, false);
+         no_ptr_ = saved;
+@@ -8571,6 +8586,61 @@ private:
+ 
+     // ---- quantifiers (record 0061 items 3, 5, 6 and 8; M4.5e1c part B: contracts only) ----
+ 
++    // whether every quantifier of `e` was marked as a position
++    bool all_marked(const Expr* e) const
++    {
++        if (e == nullptr)
++        {
++            return true;
++        }
++        if (e->kind == Expr::Kind::Forall)
++        {
++            return forall_ok_.count(e) != 0U;
++        }
++        for (const Expr* x : {e->a, e->b, e->c})
++        {
++            if (!all_marked(x))
++            {
++                return false;
++            }
++        }
++        for (const Expr* x : e->args)
++        {
++            if (!all_marked(x))
++            {
++                return false;
++            }
++        }
++        return true;
++    }
++    // a permission atom or an instance anywhere in `e`
++    static bool mentions_resource(const Expr* e)
++    {
++        if (e == nullptr)
++        {
++            return false;
++        }
++        if (e->kind == Expr::Kind::Atom || e->kind == Expr::Kind::Instance)
++        {
++            return true;
++        }
++        for (const Expr* x : {e->a, e->b, e->c})
++        {
++            if (mentions_resource(x))
++            {
++                return true;
++            }
++        }
++        for (const Expr* x : e->args)
++        {
++            if (mentions_resource(x))
++            {
++                return true;
++            }
++        }
++        return false;
++    }
++
+     static bool mentions_forall(const Expr* e)
+     {
+         if (e == nullptr)
+@@ -8623,11 +8693,12 @@ private:
+         }
+         return false;
+     }
+-    // The positive positions of a clause (item 3): the clause itself, a conjunct, the right side of `||` (a quantifier on the left is refused, question 255: the
+-    // right operand's obligations would sit under `!(forall ...)`; the encoder writes `g ==> forall ...`), an arm of `?:`.  Every other `Forall` is refused where `expr` meets it.
++    // The positive positions of a clause (item 3, record 0086 item 8): the clause itself, a conjunct, an operand of `||`, an arm of `?:`.  A quantifier on the left of `||`
++    // is admitted where the right operand holds no quantifier, permission atom or instance (the encoder writes `!g ==> forall ...`, the right operand being `g`) and every
++    // quantifier of the left operand is itself in a positive position.  Every other `Forall` is refused where `expr` meets it.
+     // Record 0075 item 14 (question 597): `neg_ok` is true only at the root of the `ensures` clause of a read `pure` function (and through a `ToBool(BoolToInt(.))` round trip, which is no
+     // position); every recursive call below drops it, so the one extra position is "the clause itself is exactly `L || !forall(...)`", never a conjunct, an arm or a nested operand.
+-    void mark_forall_positions(const Expr* e, bool loop_site = false, bool neg_ok = false)
++    void mark_forall_positions(const Expr* e, bool neg_ok = false)
+     {
+         if (e == nullptr)
+         {
+@@ -8641,17 +8712,23 @@ private:
+             case Expr::Kind::Binary:
+                 if (e->bop == BinaryOp::LAnd)
+                 {
+-                    mark_forall_positions(e->a, loop_site);
+-                    mark_forall_positions(e->b, loop_site);
++                    mark_forall_positions(e->a);
++                    mark_forall_positions(e->b);
+                 }
+-                else if (e->bop == BinaryOp::LOr && !loop_site)
++                else if (e->bop == BinaryOp::LOr)
+                 {
+-                    // the quantifier is the right side of a disjunction: `g || forall` is `!g ==> forall`.  On the left the right operand's obligations would be asked
+-                    // under `!(forall ...)`, a quantifier in a guard, which `f__wf` has no row for
++                    // the quantifier on one side of a disjunction is `!g ==> forall`, `g` the other side
+                     if (mentions_forall(e->a))
+                     {
+-                        err(e->loc,
+-                            "a quantifier on the left of `||` (record 0061 item 7: write the plain condition first, `g || forall(...)`; M4.8)");
++                        if (!mentions_forall(e->b) && !mentions_resource(e->b))
++                        {
++                            mark_forall_positions(e->a);
++                        }
++                        if (!all_marked(e->a))
++                        {
++                            err(e->loc,
++                                "a quantifier on the left of `||` (record 0061 item 7: write the plain condition first, `g || forall(...)`; M8)");
++                        }
+                         return;
+                     }
+                     const Expr* not_node {nullptr};
+@@ -8661,23 +8738,19 @@ private:
+                         neg_ok_nodes_.insert(not_node);
+                         return;
+                     }
+-                    mark_forall_positions(e->b, loop_site);
++                    mark_forall_positions(e->b);
+                 }
+                 return;
+             case Expr::Kind::Cond:
+-                if (loop_site)
+-                {
+-                    return; // question 262: in a loop invariant or a `check` only a top-level conjunct (the lowering splits those into lines)
+-                }
+-                mark_forall_positions(e->b, loop_site);
+-                mark_forall_positions(e->c, loop_site);
++                mark_forall_positions(e->b);
++                mark_forall_positions(e->c);
+                 return;
+             case Expr::Kind::ToBool:
+                 // C's `&&` is an `int`: `ToBool(BoolToInt(x))` is `x`, in the same position
+                 if (e->a != nullptr && e->a->kind == Expr::Kind::BoolToInt && e->a->a != nullptr &&
+                     e->a->a->type.is_bool())
+                 {
+-                    mark_forall_positions(e->a->a, loop_site, neg_ok);
++                    mark_forall_positions(e->a->a, neg_ok);
+                 }
+                 return;
+             default:
+@@ -9509,7 +9582,7 @@ private:
+             err(e.loc, "a quantifier inside a quantifier (record 0061 item 3: a nested `forall` is M4.8's)");
+             return;
+         }
+-        const bool loop_site {ctx == Ctx::Annot && (in_invariant_ || in_check_)};
++        const bool loop_site {ctx == Ctx::Annot && (in_invariant_ || in_once_invariant_ || in_check_)};
+         if (ctx != Ctx::Requires && ctx != Ctx::Ensures && !loop_site)
+         {
+             err(e.loc,
+@@ -10488,10 +10561,7 @@ private:
+                     // that of a `do ... while (0)`: it is asserted once like a `check`.
+                     in_invariant_ = !once;
+                     in_once_invariant_ = once;
+-                    if (!once)
+-                    {
+-                        mark_forall_positions(c.expr, true);
+-                    }
++                    mark_forall_positions(c.expr);
+                     expr(*c.expr, Ctx::Annot, false);
+                     in_invariant_ = false;
+                     in_once_invariant_ = false;
+@@ -10746,7 +10816,7 @@ private:
+                 in_check_ = !s.from_assert;
+                 if (in_check_)
+                 {
+-                    mark_forall_positions(s.expr, true);
++                    mark_forall_positions(s.expr);
+                 }
+                 expr(*s.expr, s.from_assert ? Ctx::Assert : Ctx::Annot, false);
+                 in_check_ = false;
+@@ -16314,11 +16384,13 @@ private:
+                 mark_contract_place(a);
+             }
+             // record 0082 item 10: a quantified `requires` clause of the callee at such an argument is the quantifier it would be at the site, which is not checked again
++            bool whole_array_refused {false};
+             if (array_arg && quantified.count(static_cast<int>(k)) != 0U)
+             {
+                 const WholeArrayUse use {whole_array_use(g, static_cast<int>(k), ctx == Ctx::Annot && in_check_)};
+                 if (use != WholeArrayUse::Bare)
+                 {
++                    whole_array_refused = true;
+                     err(a->loc,
+                         "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
+                             "' is a whole array, and a quantified clause of the callee " +
+@@ -16330,6 +16402,19 @@ private:
+                             " (record 0082 item 10: M8)");
+                 }
+             }
++            // record 0086 item 7 (the encoder's refusal, repeated): in a `check`, a ghost value and the invariant of a `do ... while (0)`, a quantified clause of the callee that reads a
++            // pointer parameter at no index of the quantified variable has no rows at the application, whatever pointer the argument is (an element address is the rule's below)
++            if (!whole_array_refused && ctx == Ctx::Annot && (in_check_ || in_once_invariant_) &&
++                quantified.count(static_cast<int>(k)) != 0U && a->type.is_ptr() && a->kind != Expr::Kind::ElemAddr)
++            {
++                if (const WholeArrayUse use {whole_array_use(g, static_cast<int>(k), true)};
++                    use == WholeArrayUse::Unindexed || use == WholeArrayUse::Dereferenced)
++                {
++                    err(a->loc,
++                        "argument " + std::to_string(k + 1U) + " of the application of '" + g.c_name +
++                            "' is a pointer that a quantified clause of the callee reads at no index of the quantified variable (`a[0]`, `a[r]`, `*a`), in a `check`, a ghost value or the invariant of a `do ... while (0)` (record 0086 item 7: M8)");
++                }
++            }
+             // record 0065 item 10 (Part C4): the pointer argument a callee's atom or quantified clause names may be `p + c` or `&p[c]` (an element address of the Add or Subscript form) with a
+             // constant `c >= 0`; its base is the ROOT `p`, and the callee's read interval moves by `c`.  `p - c`, a variable offset and a negative constant stay refused (M8)
+             bool arg_refused {false};
+diff --git a/src/vir/lower.cpp b/src/vir/lower.cpp
+index d2e1d47261..9312272017 100644
+--- a/src/vir/lower.cpp
++++ b/src/vir/lower.cpp
+@@ -17793,13 +17793,45 @@ private:
+         one.expr = core;
+         out.push_back(std::move(one));
+     }
+-    // The formals a quantifier of `e` subscripts by its bound variable (item 7: a call binds each to a local).
++    // The formals a quantifier of `e` subscripts by its bound variable (item 7: a call binds each to a local), in `e` itself or, through an application of a
++    // `pure` function in it, in that function's `requires` (record 0086 item 6).  `open` holds the functions being read, against a recursion.
+     static void fq_base_formals(const Expr* e, std::set<int>& out)
++    {
++        std::set<const Function*> open;
++        fq_base_formals(e, out, open);
++    }
++    static void fq_base_formals(const Expr* e, std::set<int>& out, std::set<const Function*>& open)
+     {
+         if (e == nullptr)
+         {
+             return;
+         }
++        if (e->kind == Expr::Kind::Apply && e->callee != nullptr && e->callee->pure && open.insert(e->callee).second)
++        {
++            std::set<int> inner;
++            for (const Clause& c : e->callee->requires_)
++            {
++                fq_base_formals(c.expr, inner, open);
++            }
++            open.erase(e->callee);
++            for (const int j : inner)
++            {
++                if (j < 0 || static_cast<size_t>(j) >= e->args.size() || e->args[static_cast<size_t>(j)] == nullptr)
++                {
++                    continue;
++                }
++                long long ignored {0};
++                const Expr* root {fq_arg_root(*e->args[static_cast<size_t>(j)], &ignored)};
++                while (root != nullptr && root->kind == Expr::Kind::MemberAddr)
++                {
++                    root = root->a;
++                }
++                if (root != nullptr && root->kind == Expr::Kind::Formal)
++                {
++                    out.insert(root->index);
++                }
++            }
++        }
+         if (e->kind == Expr::Kind::Forall)
+         {
+             std::function<void(const Expr*)> walk {
+@@ -17840,11 +17872,11 @@ private:
+         }
+         for (const Expr* x : {e->a, e->b, e->c})
+         {
+-            fq_base_formals(x, out);
++            fq_base_formals(x, out, open);
+         }
+         for (const Expr* x : e->args)
+         {
+-            fq_base_formals(x, out);
++            fq_base_formals(x, out, open);
+         }
+     }
+     static bool fq_mentions(const Expr* e, Expr::Kind k, int id)
+@@ -19363,7 +19395,17 @@ private:
+                              "reads " + place + ", whose index may be outside " + quoted(r.base_text, "the array")),
+                         site));
+             }
+-            const E reach {low::and_(ante, guard)};
++            // (the guard of a quantifier under `||` or in a `?:` arm may read memory, record 0086 item 8: the reach keeps what of it reads none, as above)
++            E plain_site;
++            {
++                std::vector<E> parts;
++                conjuncts(guard, parts);
++                for (const E& part : parts)
++                {
++                    reach_parts(part, plain_site);
++                }
++            }
++            const E reach {low::and_(ante, plain_site)};
+             obl(full, nullptr, gdep, low::bool_lit(true), adep,
+                 meta("internal", site.loc, "internal check: the marked rows of a quantifier's reads"));
+             std::vector<low::LStmt>& marked {full.obls.back().stmts};
+@@ -22432,12 +22474,33 @@ private:
+         Deps gbd {gdep};
+         if (lazy_and)
+         {
+-            gb = low::and_(guard, a.e);
++            E held {a.e};
++            // record 0086 item 8 (question 2229): in `g || (forall ... && x)` of a `check` or a loop's invariant the rows of `x` stand without the quantifier, so that no
++            // quantifier is in a guard (they ask more); a contract's text is as before
++            if ((cmode_ == CMode::Inv || (cmode_ == CMode::None && annot_)) && has_forall(e.a))
++            {
++                std::vector<E> parts;
++                conjuncts(a.e, parts);
++                held = nullptr;
++                for (const E& x : parts)
++                {
++                    if (!low_has_forall(x))
++                    {
++                        held = low::and_(held, x);
++                    }
++                }
++            }
++            gb = low::and_(guard, held);
+             gbd = join(gdep, a.dep);
+         }
+         if (lazy_or)
+         {
+-            gb = low::and_(guard, low::not_(a.e));
++            // record 0086 item 8: beside a quantifier on the left the right operand stands under the path alone, so that no quantifier is in a guard
++            // (its rows are asked also where the left operand holds: stricter)
++            if (!annotation() || !has_forall(e.a))
++            {
++                gb = low::and_(guard, low::not_(a.e));
++            }
+             gbd = join(gdep, a.dep);
+         }
+         // The left operand's cell writes and memory calls are complete, with everything they follow, before the right operand reads a cell (audit R2-B1);
+@@ -22503,12 +22566,13 @@ private:
+                 {
+                     return {low::bin(BinOp::Implies, low::not_(a.e), b.e), dep};
+                 }
+-                // Record 0061 item 7: a quantifier stands as `g ==> forall ...` (a clause of its own under a plain guard), whichever side of the `||` it is on
+-                if (cmode_ != CMode::None && has_forall(e.b))
++                // Record 0061 item 7 and record 0086 item 8: a quantifier stands as `g ==> forall ...` (a clause of its own under a plain guard), whichever side of
++                // the `||` it is on, in a contract, a loop invariant, a `check` and the invariant of a `do ... while (0)` alike
++                if (annotation() && has_forall(e.b))
+                 {
+                     return {low::bin(BinOp::Implies, low::not_(a.e), b.e), dep};
+                 }
+-                if (cmode_ != CMode::None && has_forall(e.a))
++                if (annotation() && has_forall(e.a))
+                 {
+                     return {low::bin(BinOp::Implies, low::not_(b.e), a.e), dep};
+                 }
+@@ -22811,6 +22875,8 @@ private:
+         std::map<std::string, E> lends;
+     };
+     LendState lend_;
++    // `pure_function` and `wf_method` give `fn_.method` the name that `function` gave it, so this test alone does not reset `lend_` between the three.  No lending call is lowered in those two today, so
++    // nothing is carried over.  If one ever is, reset `lend_` beside their `fn_ = Fn {}`: else a cap names another method's output temporaries.
+     LendState& lend_state()
+     {
+         if (lend_.method != fn_.method)
+@@ -23113,29 +23179,44 @@ private:
+     // `out` is the text so far, directly before the call statement of `c`.
+     void unname_gapped_lends(CallItem& c, std::vector<low::LStmt>& out)
+     {
++        auto assigns_lend = [&](const low::LStmt& s)
++        {
++            return s.kind == low::LStmt::Kind::Assign && c.lends.count(s.name) != 0U;
++        };
++        size_t first {out.size()};
++        size_t left {c.lends.size()};
++        while (left > 0U && first > 0U)
++        {
++            if (assigns_lend(out[--first]))
++            {
++                --left;
++            }
++        }
++        // a name that is not found stands behind its call, in a refused program only; an unassigned amount fails its rows
++        if (left != 0U)
++        {
++            return;
++        }
+         std::set<std::string> read;
+         std::set<const low::LExpr*> seen;
+         for (const auto& l : c.lends)
+         {
+             var_names(l.second, read, seen);
+         }
+-        size_t first {out.size()};
+-        size_t left {c.lends.size()};
+         bool gap {false};
+-        while (left > 0U && first > 0U)
++        for (size_t i {first}; i < out.size() && !gap; ++i)
+         {
+-            const low::LStmt& s {out[--first]};
+-            if (s.kind == low::LStmt::Kind::Assign && c.lends.count(s.name) != 0U)
++            // from its assignment on, also what the assigned text reads and the written-out text does not: a step's guard and a cap's output temporary
++            if (assigns_lend(out[i]))
+             {
+-                --left;
++                var_names(out[i].expr, read, seen);
+             }
+             else
+             {
+-                gap = gap || breaks_lend(s, read);
++                gap = breaks_lend(out[i], read);
+             }
+         }
+-        // a name that is not found stands behind its call, in a refused program only; an unassigned amount fails its rows
+-        if (!gap || left != 0U)
++        if (!gap)
+         {
+             return;
+         }
+@@ -24987,9 +25068,14 @@ private:
+                 {
+                     continue;
+                 }
+-                // record 0086 item 5: two different globals are two blocks (their block functions are `unique`), so the term would be `none`
+-                if (site_is_global(*ss[i].site) && site_is_global(*ss[j].site) &&
+-                    site_key(*ss[i].site) != site_key(*ss[j].site))
++                // record 0086 item 5: two different globals are two blocks (their block functions are `unique`), so the term would be `none`.  Not for a site with steps and no derived key: `site_key` then gives
++                // the key of its root, and the place behind a pointer global need not be a global
++                auto own_key = [&](const AtomSite& s)
++                {
++                    return s.via.empty() || is_derived_key(site_key(s));
++                };
++                if (site_is_global(*ss[i].site) && site_is_global(*ss[j].site) && own_key(*ss[i].site) &&
++                    own_key(*ss[j].site) && site_key(*ss[i].site) != site_key(*ss[j].site))
+                 {
+                     continue;
+                 }
+@@ -28649,9 +28735,22 @@ private:
+                 for (const Expr* part : parts)
+                 {
+                     LV v {full_expr(*part, out)};
+-                    emit_assert(out, v.e,
+-                                meta("check", s.loc,
+-                                     s.from_assert ? "this `assert` may not hold" : "this `check` may not hold"));
++                    // record 0086 item 8: a quantifier in a `?:` arm is `c ==> forall ...`, an assert of its own as a contract's clause is
++                    std::vector<E> pieces;
++                    if (!s.from_assert && has_forall(part))
++                    {
++                        split_conjuncts(v.e, pieces);
++                    }
++                    else
++                    {
++                        pieces.push_back(v.e);
++                    }
++                    for (const E& x : pieces)
++                    {
++                        emit_assert(out, x,
++                                    meta("check", s.loc,
++                                         s.from_assert ? "this `assert` may not hold" : "this `check` may not hold"));
++                    }
+                 }
+                 annot_ = saved_annot;
+                 break;
+@@ -40420,36 +40519,61 @@ private:
+         E prior;
+         for (const Clause& c : s.invariants)
+         {
+-            Full full;
+-            once_invariant_ = true;
+-            // record 0065 item 7 (audit round C-a, finding 5): the invariant of a `do { } while (0)` is an annotation, though it is lowered here with `cmode_` None: an ordering in it is
+-            // the statement and the value forms draw the invariant's rows
+-            const bool saved_annot {annot_};
+-            annot_ = true;
+-            LV v {lower(*c.expr, body_env(), nullptr, {}, full)};
+-            annot_ = saved_annot;
+-            once_invariant_ = false;
+-            pure_full(full, *c.expr, "a loop invariant");
+-            for (Obl& o : full.obls)
++            // record 0086 items 8 and 9: a clause that holds a quantifier is read as a `check` is: its top-level `&&` conjuncts one by one, and an assert for each
++            // conjunct of what each lowers to
++            const bool quantified {has_forall(c.expr)};
++            std::vector<const Expr*> parts;
++            if (quantified)
+             {
+-                emit_assert(out, low::implies(low::and_(prior, o.guard), o.cond), o.meta);
++                split_conjuncts_vir(c.expr, parts);
++            }
++            else
++            {
++                parts.push_back(c.expr);
++            }
++            for (const Expr* part : parts)
++            {
++                Full full;
++                once_invariant_ = true;
++                // record 0065 item 7 (audit round C-a, finding 5): the invariant of a `do { } while (0)` is an annotation, though it is lowered here with `cmode_` None: an ordering in it is
++                // the statement and the value forms draw the invariant's rows
++                const bool saved_annot {annot_};
++                annot_ = true;
++                LV v {lower(*part, body_env(), nullptr, {}, full)};
++                annot_ = saved_annot;
++                once_invariant_ = false;
++                pure_full(full, *part, "a loop invariant");
++                once_obligations(full, prior, out);
++                low::Meta entry;
++                entry.category = "invariant-entry";
++                entry.loc = c.loc;
++                entry.message = "this loop invariant may not hold on entry";
++                std::vector<E> pieces;
++                if (quantified)
++                {
++                    split_conjuncts(v.e, pieces);
++                }
++                else
++                {
++                    pieces.push_back(v.e);
++                }
++                for (const E& x : pieces)
++                {
++                    emit_assert(out, x, entry);
++                }
++                // a quantifier is no part of the later rows' prior (no quantifier stands in a guard): what was asserted here is known to them
++                if (!has_forall(part))
++                {
++                    prior = low::and_(prior, v.e);
++                }
+             }
+-            low::Meta entry;
+-            entry.category = "invariant-entry";
+-            entry.loc = c.loc;
+-            entry.message = "this loop invariant may not hold on entry";
+-            emit_assert(out, v.e, std::move(entry));
+-            prior = low::and_(prior, v.e);
+         }
+         for (const Clause& c : s.measure)
+         {
+             Full mfull;
+             lower(*c.expr, body_env(), nullptr, {}, mfull);
+             pure_full(mfull, *c.expr, "a loop measure");
+-            for (Obl& o : mfull.obls)
+-            {
+-                emit_assert(out, low::implies(low::and_(prior, o.guard), o.cond), o.meta);
+-            }
++            once_obligations(mfull, prior, out);
+         }
+         std::set<int> breaks;
+         std::set<int> continues;
+@@ -40474,6 +40598,24 @@ private:
+         }
+     }
+ 
++    // The obligations of an invariant or a measure of a `do ... while (0)` loop, under the earlier invariants; a statement row (a quantifier's marked rows, the
++    // rows of a `pure` function's application) is written as its statements, as `emit_full` writes it (record 0086 item 8)
++    void once_obligations(Full& full, const E& prior, std::vector<low::LStmt>& out)
++    {
++        for (Obl& o : full.obls)
++        {
++            if (!o.stmts.empty())
++            {
++                for (low::LStmt& st : guarded_stmts(prior, o.stmts))
++                {
++                    out.push_back(std::move(st));
++                }
++                continue;
++            }
++            emit_assert(out, low::implies(low::and_(prior, o.guard), o.cond), o.meta);
++        }
++    }
++
+     low::LInvariant obligation_clause(const E& guard, const Obl& o)
+     {
+         low::LInvariant inv;

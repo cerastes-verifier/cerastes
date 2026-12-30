@@ -1,7 +1,7 @@
 // expect: error check @ L41
 // mode: c23, c++20
 // twin: tests/memory/static_local_ext_block_borrowed.c
-// Pins: the twin of static_local_ext_block_borrowed: `refill` borrows the block of `o->p` and may write it, so what was stored there before the call is not known after it
+// Pins: the twin of static_local_ext_block_borrowed: `refill` borrows the block of `o->p` and may write it, so what was stored there before the call is not known after it. `from_parameter` holds no result of `where()` (question 2237: with it the run takes over 300 s); the whole program is tests/long/memory/negative/static_local_ext_block_borrowed_content_result_held.c
 // Pre-registered from record 0076 item 19 as Part S2 rewrites it, before its code; an outcome is a prediction
 #include <cerastes.h>
 #include <stddef.h>
@@ -33,15 +33,13 @@ void from_parameter(struct box* o)
     CERASTES_REQUIRES(cerastes_owns(*o))
     CERASTES_ENSURES(cerastes_owns(*o))
 {
-  int* q = where();
+  // No `where()` here: a caller that holds its result takes minutes in C23 (the long test)
   if (o->p != NULL)
   {
     *o->p = 9;
     refill(o);
     CERASTES_CHECK(o->p == NULL || *o->p == 9);
   }
-  *q = 3;
-  CERASTES_CHECK(*q == 3);
 }
 
 void from_global(void)

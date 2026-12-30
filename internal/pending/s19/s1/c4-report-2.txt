@@ -1,0 +1,37 @@
+files 793 of 793; exit 0: 786; other: 7; verify runs timed: 1561; job seconds 28365
+  exit 1  21 s 1088 MB  tests/memory/negative/call_keeps_owned_result_pin.c  (out/659.log)
+  exit 1  13 s 1002 MB  tests/memory/negative/const_stat_struct_lend_live_keep.c  (out/680.log)
+  exit 1  22 s 1105 MB  tests/memory/negative/heldgroup_alias_reads_char_lit_keep.c  (out/579.log)
+  exit 1  22 s 1087 MB  tests/memory/negative/heldgroup_alias_reads_int_ro_keep.c  (out/655.log)
+  exit 1  23 s 1192 MB  tests/memory/negative/heldgroup_pred_reads_cell_char_lit_keep.c  (out/296.log)
+  exit 1  22 s 1214 MB  tests/memory/negative/heldgroup_pred_reads_cell_int_ro_keep.c  (out/645.log)
+  not measured (--timeout)  340 s 3051 MB  tests/memory/negative/static_local_ext_block_borrowed_content.c  (out/735.log)
+20 slowest (new, base, seconds):
+     501.0    243.6  tests/long/vlibc/negative/string_strcmp_and_strlen_wrong.c [c++20]
+     300.7     68.5  tests/memory/negative/static_local_ext_block_borrowed_content.c [c23]
+     299.6    344.9  tests/long/vlibc/negative/string_strcmp_and_strlen_wrong.c [c23]
+     259.2    187.6  tests/long/vlibc/negative/string_strcmp_range_unterminated.c [c++20]
+     234.4    205.8  tests/long/vlibc/negative/string_strcmp_range_unterminated.c [c23]
+     190.7    130.9  tests/long/vlibc/negative/string_strcmp_string_wrong.c [c23]
+     167.9    112.0  tests/memory/negative/fnptr_str_second_length_impl.c [c23]
+     166.6    146.7  tests/long/vlibc/string_strcmp_range.c [c23]
+     161.7    152.8  tests/long/memory/negative/merge_sort_array_leak.c [c23]
+     135.7    136.9  tests/long/memory/merge_sort_array.c [c23]
+     134.7     99.8  tests/long/vlibc/string_strcmp_and_strlen.c [c++20]
+     134.5    137.5  tests/long/memory/negative/merge_sort_array_wrong.c [c23]
+     126.4    124.4  tests/long/memory/negative/forall_not_memcmp_like_inverted.c [c23]
+     124.9    174.0  tests/long/vlibc/string_strcmp_range.c [c++20]
+     118.4    102.3  tests/memory/negative/forall_argument_reads_pre_wrong.c [c23]
+     115.4    107.4  tests/long/memory/negative/forall_not_memcmp_like_inverted.c [c++20]
+     115.2    138.4  tests/long/memory/negative/merge_sort_array_flip.c [c23]
+     105.0    130.0  tests/long/vlibc/string_strcmp_and_strlen.c [c23]
+      95.9     96.2  tests/long/memory/negative/merge_sort_array_wrong.c [c++20]
+      95.2     92.5  tests/long/memory/merge_sort_array.c [c++20]
+over twice and over 60 s: [('tests/long/vlibc/negative/string_strcmp_and_strlen_wrong.c', 'c++20', 501.0, 243.6), ('tests/memory/negative/static_local_ext_block_borrowed_content.c', 'c23', 300.7, 68.5), ('tests/memory/negative/struct_array_copy_after_keep_pointer_local_gone.c', 'c++20', 71.9, 13.3), ('tests/memory/negative/struct_array_copy_after_keep_pointer_local_gone.c', 'c23', 70.9, 12.9)]
+  tests/memory/negative/call_keeps_owned_result_pin.c: new exit 1, base exit 0
+  tests/memory/negative/const_stat_struct_lend_live_keep.c: new exit 1, base exit 0
+  tests/memory/negative/heldgroup_alias_reads_char_lit_keep.c: new exit 1, base exit 0
+  tests/memory/negative/heldgroup_alias_reads_int_ro_keep.c: new exit 1, base exit 0
+  tests/memory/negative/heldgroup_pred_reads_cell_char_lit_keep.c: new exit 1, base exit 0
+  tests/memory/negative/heldgroup_pred_reads_cell_int_ro_keep.c: new exit 1, base exit 0
+  tests/memory/negative/static_local_ext_block_borrowed_content.c: new not measured (--timeout), base exit 0

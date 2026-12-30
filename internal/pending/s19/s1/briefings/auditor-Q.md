@@ -1,0 +1,12 @@
+# Audit Q (Opus, 60 minutes): record 0086 items 6 to 9, the positions of a quantifier
+
+**You read a frozen snapshot;** its commit, worktree and binaries are named in the call. Read-only; probes on the lane (`$S/lane.md`; at most 2 jobs); report file and scratch under `$S/audit-q/`, verdict and blocking list first. S = /home/matt/Documents/cerastes/cerastes/.claude/worktrees/s19/build/s19/s1.
+**The comparison:** Part A's snapshot `a1` (binary `$S/frozen/a1`, lane `-b a1`), which refuses these positions or ends in exit 3; the row's base is `6a648313a2` (`-b base`).
+**Read:** record 0086 items 6 to 9 (and 0061 items 1 and 7, 0082 item 10, 0076 item 17 as it amends them); the diff of the snapshot against `refs/tmp/s19-s1-a1` (7 files, about 830 lines added); `$S/part-b-shapes.md`; `$S/il-analyst-Q3-report-1.md`, `$S/il-analyst-Q4-report-1.md` (three changes in Part A's functions that Audit A did not read: read those lines too, they are named there).
+**The question:** can a wrong program come out as "verified" because a quantifier now stands where it was refused? Each position the diff opens is new semantics: what it accepts, no base run covers.
+Look at least at (the plan's list first): a row that is not asked under the guard it should stand under, or asked under one that hides it; triggers (a quantifier that never fires, or one whose trigger reads outside the range); the row left of `||`, stricter than C's order; a negation that slips through: a quantifier in a `?:` arm whose condition is negated, `!( .. || forall)`, `a ? forall : b` under a `!`, a `? :` in the measure;
+a claim used as a hypothesis before it is proved (the prior of a later clause, the invariant at the loop's entry and after its body, `check` after `check`, 2229's guard without the quantifier); a quantified clause in a `do … while (0)` invariant whose body leaves the loop by `break` or `return`; item 9: the rows of a `pure` application in such an invariant (dangling, freed, dead block-scope array);
+item 7: a read with no index of the quantified variable that still gets through (through a local, a member, a nested application, a cast, `*(a + 0)`), and right programs it refuses that verified on `a1`; both modes, and a file with a declared predicate.
+**Older holes:** a wrong program that verifies on `a1` or the base too is reported as older and does not block.
+Not to read again: what the advisor read of the record. The lint is Audit QL's.
+Every claim with its command; leave the probes.

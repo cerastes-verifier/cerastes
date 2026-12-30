@@ -1,0 +1,13 @@
+# lint-owner-2, briefing 2 (Audit AL's findings: the rules for a named amount, tightened)
+
+Read `$S/briefings/common.md`; `$S/auditor-report-AL.md` (all of it); `$S/lint-owner-report-2.md` and `$S/lint-owner-state.md`; record 0086 items 1, 2 and 11; `$S/audit-al/tightening.diff` (the auditor's sketch, not reviewed: a start, not a patch to apply blindly). Role `lint-owner-2`, state `$S/lint-owner-2-state.md`, report `$S/lint-owner-2-report-1.md`.
+You own `$W/scripts/lint_viper.py`, `lint_mutate.py`, their two suites and `scripts/testdata/amounts/`. Edit inside the functions that this row's lint already changed; anywhere else is a question to me.
+**Build all six findings:**
+1. A step's or quotient's condition (guard, count condition) names no `Perm` local or formal and no `perm(..)`.
+2. A literal holder's quotient is of the whole dividend: the one-group test of `_least_capped_amount` at `_least_rows`' division too (finding 2), and finding 5's `perm_value_ok`: `c ? M : write / 2` is no quotient of the whole. If finding 5's stricter reading refuses a file of the base's or the new Viper, keep the old reading there and quote the file.
+3. Item 11 held for every named amount: an `amt__<n>` is assigned once, a quotient by a literal of 2 or more, has its two bound rows (`none < ..`, `.. < write`, never `<=`), is taken whole by exactly one call and is read by no row or statement after that call; an `mn__<n>` is assigned once and read by exactly one later assignment. A guarded amount, a literal holder and a `static` lend keep their documented forms (`$S/part-a-shapes.md`): where the auditor's sentence does not fit a real file, quote it.
+4. The barrier patterns see a statement anywhere on the line (`if (..) { exhale .. }`, `x := y; exhale ..`).
+5. Each fix has a test with a refused line, on a real file; two range sites in one call get a fixture. Remember `lint_mutate.py`'s classes (`LendClassTests` pins the lend classes last).
+6. Not asked: a rule for the TERMS of a sum row (neither lint has one: finding "sum rows"). Say in one paragraph what it would take, for a later session.
+**Proof, in this order:** the two suites whole (in your predecessor's pool, not `run_selftests.py`); testdata and viper-smoke with the base's lint and yours: no new finding; then ONCE, with the final file, at `-j 6` at most: `$S/c4-regen` (19,893 files) and `$S/c4-st`, 0 findings; `$S/base/vpr` too, 0 findings. Use the 4,787 changed files for the work before that. Start the big runs detached with a log and an exit file; never wait more than four minutes in one call.
+Every mutant the auditor lists as accepted is refused now, except those you explain. Time box 90 minutes; if a condition costs more than it is worth, say so instead of building it wide.

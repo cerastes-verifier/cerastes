@@ -772,6 +772,8 @@ struct CallItem
     low::Check termination;
     // emitted right after the call: the case splits on a pointer result (decision 0037 item 3)
     std::vector<low::LStmt> after;
+    // record 0086 item 1: the amounts and steps this call binds by name, each with the text it stands for without names, steps and caps (`unname_gapped_lends`)
+    std::map<std::string, E> lends;
 };
 
 // One effect of a full expression (decision 0020 items 5 and 7, decision 0021 item 3, decision 0025 item 2).  The FIXED POINTS are the
@@ -22796,6 +22798,401 @@ private:
         }
     }
 
+    // Record 0086 items 1 to 4: what the lends of one method keep.  The names of item 1's amounts (`amt__<n>`) and of the steps of items 2 to 4 (`mn__<n>`) take counters of their own, so no
+    // `t__<n>` is renumbered; `calls` is, per pointer local, the calls whose result it receives, and `outs`, per call lowered so far, the output temporaries of its result's atom (item 4)
+    struct LendState
+    {
+        std::string method;
+        int namounts {0};
+        int nsteps {0};
+        std::map<const Var*, std::vector<const Expr*>> calls;
+        std::map<const Expr*, std::vector<std::string>> outs;
+        // the names of the call being lowered, for its `CallItem::lends`
+        std::map<std::string, E> lends;
+    };
+    LendState lend_;
+    LendState& lend_state()
+    {
+        if (lend_.method != fn_.method)
+        {
+            lend_ = LendState {};
+            lend_.method = fn_.method;
+            if (fn_.f->body != nullptr)
+            {
+                collect_result_calls(*fn_.f->body);
+            }
+        }
+        return lend_;
+    }
+    std::string new_lend_local(const char* prefix, int& counter)
+    {
+        const std::string name {prefix + std::to_string(++counter)};
+        fn_.temps.push_back(low::LVar {name, low::LType::Perm});
+        return name;
+    }
+    // The calls whose result is a value of `a`: `a` itself, an arm of `?:`, the right operand of a comma, the value of a nested assignment
+    static void result_calls_of(const Expr* a, std::vector<const Expr*>& calls)
+    {
+        if (a == nullptr)
+        {
+            return;
+        }
+        switch (a->kind)
+        {
+            case Expr::Kind::Call:
+                calls.push_back(a);
+                break;
+            case Expr::Kind::ReportAt:
+                result_calls_of(a->a, calls);
+                break;
+            case Expr::Kind::AssignE:
+                if (!a->yields_old)
+                {
+                    result_calls_of(a->a, calls);
+                }
+                break;
+            case Expr::Kind::Cond:
+                result_calls_of(a->b, calls);
+                result_calls_of(a->c, calls);
+                break;
+            case Expr::Kind::Comma:
+                result_calls_of(a->b, calls);
+                break;
+            default:
+                break;
+        }
+    }
+    void receives_result(const Var* v, const Expr* value)
+    {
+        if (v != nullptr && !v->is_param_copy && v->type.is_ptr())
+        {
+            result_calls_of(value, lend_.calls[v]);
+        }
+    }
+    void collect_assigned_results(const Expr* a)
+    {
+        if (a == nullptr)
+        {
+            return;
+        }
+        if (a->kind == Expr::Kind::AssignE && !a->yields_old)
+        {
+            receives_result(a->var, a->a);
+        }
+        for (const Expr* x : {a->a, a->b, a->c})
+        {
+            collect_assigned_results(x);
+        }
+        for (const Expr* x : a->args)
+        {
+            collect_assigned_results(x);
+        }
+    }
+    void collect_result_calls(const Stmt& s)
+    {
+        if (s.kind == Stmt::Kind::Decl || s.kind == Stmt::Kind::Assign)
+        {
+            receives_result(s.var, s.expr);
+        }
+        collect_assigned_results(s.expr);
+        collect_assigned_results(s.addr);
+        for (const Stmt* c : {s.then_body, s.else_body, s.body, s.step})
+        {
+            if (c != nullptr)
+            {
+                collect_result_calls(*c);
+            }
+        }
+        for (const Stmt* c : s.stmts)
+        {
+            collect_result_calls(*c);
+        }
+    }
+    // Whether `callee` gives the atom of `site` back whenever it returns: an `ensures` atom of its amount under no guard
+    bool gives_back_atom(const Function& callee, const AtomSite& site)
+    {
+        for (const AtomSite& s : atoms_of(callee).sites)
+        {
+            if (s.in_ensures && s.guards.empty() && s.atom->amount == site.atom->amount)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Record 0086 items 3 and 4: the caps of the liveness amount that the call `e` lends for the atom `site` of its callee (none: the amount keeps its text).  Each cap only lowers the amount.
+    std::vector<E> lend_caps(const Expr& e, const Function& callee, const AtomSite& site)
+    {
+        std::vector<E> caps;
+        if (!site.via.empty())
+        {
+            return caps;
+        }
+        const int param {site_key(site)};
+        if (param < 0 || static_cast<size_t>(param) >= e.args.size())
+        {
+            return caps;
+        }
+        const Expr* arg {e.args[static_cast<size_t>(param)]};
+        // item 3: the place of a parameter that the caller's own `requires` holds, by its first atom without a guard, else its first
+        if (const int k {formal_param_of_place(arg)}; k >= 0)
+        {
+            const FnAtoms& caller {atoms_of(*fn_.f)};
+            int held {-1};
+            for (int j {0}; j < caller.nreq; ++j)
+            {
+                const AtomSite& cs {caller.sites[static_cast<size_t>(j)]};
+                if (cs.via.empty() && site_key(cs) == k)
+                {
+                    if (cs.guards.empty())
+                    {
+                        held = j;
+                        break;
+                    }
+                    if (held < 0)
+                    {
+                        held = j;
+                    }
+                }
+            }
+            if (held >= 0)
+            {
+                caps.push_back(low::var(amount_name(held)));
+            }
+        }
+        // item 4: a pointer local that receives the result of calls (or whose one initializer is such a local): one guarded term per output temporary, so that a path that did not run the call keeps its amount
+        //
+        // Question 2234: none, in a function that holds a group, for a `reads` cell the callee keeps.  The output amount is positive and no more, so the capped lend can pass every row at the
+        // return (the group's share and the caller's own atom, each by itself) where the two are one cell and their sum is short (Silicon's internal check); the uncapped lend fails a row there
+        if (holds_blocks(*fn_.f) && site.atom->atom == AtomKind::Reads && !gives_back_atom(callee, site))
+        {
+            return caps;
+        }
+        const Expr* r {place_chain_root(arg)};
+        if (r == nullptr || r->kind != Expr::Kind::Local || r->var == nullptr || r->var->is_param_copy ||
+            !r->var->type.is_ptr())
+        {
+            return caps;
+        }
+        LendState& st {lend_state()};
+        std::vector<const Var*> from {r->var};
+        if (fn_.assigned_vars.count(r->var->id) == 0U)
+        {
+            const auto init {fn_.local_init.find(r->var)};
+            if (init != fn_.local_init.end() && init->second != nullptr)
+            {
+                const Expr* c {past_reports(init->second)};
+                if (c != nullptr && c->kind == Expr::Kind::Local && c->var != nullptr)
+                {
+                    from.push_back(c->var);
+                }
+            }
+        }
+        for (const Var* v : from)
+        {
+            const auto calls {st.calls.find(v)};
+            if (calls == st.calls.end())
+            {
+                continue;
+            }
+            for (const Expr* c : calls->second)
+            {
+                const auto outs {st.outs.find(c)};
+                if (outs == st.outs.end())
+                {
+                    continue;
+                }
+                for (const std::string& o : outs->second)
+                {
+                    const E out {low::var(o)};
+                    caps.push_back(low::ite(low::bin(low::BinOp::Lt, low::no_perm(), out), out, low::write_perm()));
+                }
+            }
+        }
+        return caps;
+    }
+    // The text written out shares its terms (a minimum names its left operand twice), so both walks below visit a term once: as trees they grow exponentially with the chain
+    static void var_names(const E& e, std::set<std::string>& names, std::set<const low::LExpr*>& seen)
+    {
+        if (!e || !seen.insert(e.get()).second)
+        {
+            return;
+        }
+        if (e->kind == low::LExpr::Kind::Var)
+        {
+            names.insert(e->text);
+        }
+        for (const E& x : {e->a, e->b, e->c})
+        {
+            var_names(x, names, seen);
+        }
+        for (const E& x : e->args)
+        {
+            var_names(x, names, seen);
+        }
+    }
+    // `e` with each name of `m` replaced by its text.  `done` keeps each term walked beside its result (the term, so that its address is not used again)
+    static E written_out(const E& e, const std::map<std::string, E>& m,
+                         std::map<const low::LExpr*, std::pair<E, E>>& done)
+    {
+        if (!e)
+        {
+            return e;
+        }
+        if (e->kind == low::LExpr::Kind::Var)
+        {
+            const auto it {m.find(e->text)};
+            return it == m.end() ? e : it->second;
+        }
+        if (const auto it {done.find(e.get())}; it != done.end())
+        {
+            return it->second.second;
+        }
+        auto n {std::make_shared<low::LExpr>(*e)};
+        n->a = written_out(e->a, m, done);
+        n->b = written_out(e->b, m, done);
+        n->c = written_out(e->c, m, done);
+        bool same {n->a == e->a && n->b == e->b && n->c == e->c};
+        for (E& x : n->args)
+        {
+            const E y {written_out(x, m, done)};
+            same = same && y == x;
+            x = y;
+        }
+        const E r {same ? e : E {std::move(n)}};
+        done.emplace(e.get(), std::make_pair(e, r));
+        return r;
+    }
+    static void subst_stmt(low::LStmt& s, const std::map<std::string, E>& m,
+                           std::map<const low::LExpr*, std::pair<E, E>>& done)
+    {
+        s.expr = written_out(s.expr, m, done);
+        for (E& a : s.args)
+        {
+            a = written_out(a, m, done);
+        }
+        for (std::vector<low::LStmt>* body : {&s.then_body, &s.else_body, &s.stmts})
+        {
+            for (low::LStmt& t : *body)
+            {
+                subst_stmt(t, m, done);
+            }
+        }
+    }
+    // Whether `s` may change what an amount bound before it stands for: it changes a permission or a field, or assigns a variable of `read`
+    static bool breaks_lend(const low::LStmt& s, const std::set<std::string>& read)
+    {
+        switch (s.kind)
+        {
+            case low::LStmt::Kind::Assign:
+                return read.count(s.name) != 0U;
+            case low::LStmt::Kind::Assert:
+            case low::LStmt::Kind::CaseSplit:
+            case low::LStmt::Kind::Comment:
+            case low::LStmt::Kind::Label:
+                return false;
+            case low::LStmt::Kind::If:
+            case low::LStmt::Kind::Block:
+                for (const std::vector<low::LStmt>* body : {&s.then_body, &s.else_body, &s.stmts})
+                {
+                    for (const low::LStmt& t : *body)
+                    {
+                        if (breaks_lend(t, read))
+                        {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            default:
+                return true;
+        }
+    }
+    // Record 0086 item 1 (question 2231): a name stands for an amount only where nothing between its assignment and the call, in the emitted order, changes a permission, a field or a variable the
+    // amount reads (another call of the same full expression, a branch with one, a cell write).  Otherwise the call takes the amounts written out, without names, steps or caps, as before 0086.
+    // `out` is the text so far, directly before the call statement of `c`.
+    void unname_gapped_lends(CallItem& c, std::vector<low::LStmt>& out)
+    {
+        std::set<std::string> read;
+        std::set<const low::LExpr*> seen;
+        for (const auto& l : c.lends)
+        {
+            var_names(l.second, read, seen);
+        }
+        size_t first {out.size()};
+        size_t left {c.lends.size()};
+        bool gap {false};
+        while (left > 0U && first > 0U)
+        {
+            const low::LStmt& s {out[--first]};
+            if (s.kind == low::LStmt::Kind::Assign && c.lends.count(s.name) != 0U)
+            {
+                --left;
+            }
+            else
+            {
+                gap = gap || breaks_lend(s, read);
+            }
+        }
+        // a name that is not found stands behind its call, in a refused program only; an unassigned amount fails its rows
+        if (!gap || left != 0U)
+        {
+            return;
+        }
+        std::vector<low::LStmt> kept;
+        std::map<const low::LExpr*, std::pair<E, E>> done;
+        for (size_t i {first}; i < out.size(); ++i)
+        {
+            if (out[i].kind == low::LStmt::Kind::Assign && c.lends.count(out[i].name) != 0U)
+            {
+                continue;
+            }
+            subst_stmt(out[i], c.lends, done);
+            kept.push_back(std::move(out[i]));
+        }
+        out.resize(first);
+        for (low::LStmt& s : kept)
+        {
+            out.push_back(std::move(s));
+        }
+        for (E& a : c.args)
+        {
+            a = written_out(a, c.lends, done);
+        }
+        for (low::LStmt& s : c.after)
+        {
+            subst_stmt(s, c.lends, done);
+        }
+        fn_.temps.erase(std::remove_if(fn_.temps.begin(), fn_.temps.end(),
+                                       [&](const low::LVar& v)
+                                       {
+                                           return c.lends.count(v.name) != 0U;
+                                       }),
+                        fn_.temps.end());
+    }
+
+    // Record 0086 item 4: the output temporary at which `callee`'s `ensures` gives the liveness of its pointer result back: that of its first atom over the result without a guard, else its first
+    static int result_out_index(const FnAtoms& fa, const std::function<int(const AtomSite&)>& key)
+    {
+        int found {-1};
+        for (const AtomSite& s : fa.sites)
+        {
+            if (!s.in_ensures || !s.via.empty() || s.atom->amount < fa.nreq || key(s) != kResultSiteKey)
+            {
+                continue;
+            }
+            if (s.guards.empty())
+            {
+                return s.atom->amount - fa.nreq;
+            }
+            if (found < 0)
+            {
+                found = s.atom->amount - fa.nreq;
+            }
+        }
+        return found;
+    }
+
     // The explicit checks of the permissions a callee's atoms need at a call (decision 0037 item 8): each part of each atom under its guard,
     // the separation of atoms that must not share a cell, the case splits, the amounts' bounds and the sums over the cells they are taken from.
     // They are obligations of the call with the exact set PRE(c), in the order they are created.  Returns the ghost amounts, one per `requires`
@@ -22847,9 +23244,8 @@ private:
         // record 0081 item 3: the least statements whose locals the next binding names; `bind` puts them directly before it, in its item
         std::vector<low::LStmt> lead;
         // Record 0060 item 8 (S44 F-b1, audit round 1 S4): a local, assigned in the place of an item of the call's rows (before the rows that name it).
-        auto bind = [&](const E& v, low::LType t) -> E
+        auto bind_as = [&](const std::string& name, const E& v) -> E
         {
-            const std::string name {new_temp(t)};
             obl(full, nullptr, adep, low::bool_lit(true), {},
                 meta("internal", e.loc, "internal check: an operand of a call's range rows bound to a local"), &pre.ex);
             for (low::LStmt& s : lead)
@@ -22859,6 +23255,10 @@ private:
             lead.clear();
             assign(full.obls.back().stmts, name, v);
             return low::var(name);
+        };
+        auto bind = [&](const E& v, low::LType t) -> E
+        {
+            return bind_as(new_temp(t), v);
         };
         // Audit C1 should-fix 1: whether the argument of a range atom is, as written, a string literal or a constant offset into one (`StrRoot::LiteralConst`, `LiteralBlock`, or a
         // `LiteralAddr`/`ElemAddr` over one for a read range).  Every lend from a literal's group takes the liveness cell's amount at the same time as the cells', so of the three permissions the
@@ -23896,7 +24296,8 @@ private:
             }
             return group_field;
         };
-        auto own_param = [&](const S& x) -> int
+        // The parameter whose place the site `x` lends, where a function that holds a group may take its own amount (-1: none)
+        auto lent_param = [&](const S& x) -> int
         {
             if (held_now.empty() || x.synth || !x.site->via.empty() ||
                 (!x.site->path.empty() && !holds_const_object(held_now)) || site_has_arrays(*x.site))
@@ -23915,9 +24316,17 @@ private:
                     return -1;
                 }
             }
-            const Expr* arg {e.args[static_cast<size_t>(param)]};
-            const int k {formal_param_of_place(arg)};
-            return k >= 0 && older_text(x, arg, k) ? -1 : k;
+            return formal_param_of_place(e.args[static_cast<size_t>(param)]);
+        };
+        // Whether the site keeps the text from before question 668 (`older_text`): its amount is `perm(..)`, the groups' shares counted
+        auto keeps_older_text = [&](const S& x) -> bool
+        {
+            const int k {lent_param(x)};
+            return k >= 0 && older_text(x, e.args[static_cast<size_t>(site_key(*x.site))], k);
+        };
+        auto own_param = [&](const S& x) -> int
+        {
+            return keeps_older_text(x) ? -1 : lent_param(x);
         };
         // Record 0078 item 11, "A lend through `gp`": the pointer global a `reads` place of the callee is read out of, where the callee holds a read-only block: it asks each such block's whole group
         // beside the lent place, so nothing of one is left to lend (`gp` may point into its own `K` or, after an assignment, into another).  Either the callee's own place (`cerastes_reads(*gp)`)
@@ -24052,6 +24461,36 @@ private:
                 }
             }
         }
+        // Record 0086 items 2 to 4: a step of an amount, a local of its own, assigned before the binding that names it.  Under the atom's guard where it has one (`g ? v : write`): a step may
+        // read a loaded pointer that is framed only there, as the amount's own `g ? m : write` did
+        auto step = [&](const S& x, const E& v, const E& plain = E {}) -> E
+        {
+            const std::string name {new_lend_local("mn__", lend_state().nsteps)};
+            lend_state().lends.emplace(name, subst_vars(plain ? plain : v, lend_state().lends));
+            assign(lead, name, x.g ? low::ite(x.g, v, write) : v);
+            return low::var(name);
+        };
+        // items 3 and 4: the caps, the last steps on the liveness amount before the division.  Question 2234: none where the site keeps the older text (record 0075 item 9, "Amended in S16"), which
+        // lends more on purpose, so that a callee that keeps the cell fails a row at the return; a cap would leave every row true there and the sum short (Silicon's internal check)
+        auto capped = [&](const S& x, E m) -> E
+        {
+            const std::vector<E> caps {keeps_older_text(x) ? std::vector<E> {} : lend_caps(e, callee, *x.site)};
+            if (caps.empty())
+            {
+                return m;
+            }
+            // a liveness amount less shares (`own_live_perm`, `less_kept_statics`) gets no step of its own: the first cap's step holds it written out (question 2230)
+            const bool less_shares {m->kind == low::LExpr::Kind::Bin && m->bin == low::BinOp::Sub};
+            if (m->kind != low::LExpr::Kind::Var && !less_shares)
+            {
+                m = step(x, m);
+            }
+            for (const E& cap : caps)
+            {
+                m = step(x, min_perm(m, cap), m);
+            }
+            return m;
+        };
         for (size_t xi {0U}; xi < n; ++xi)
         {
             no_lead();
@@ -24095,6 +24534,13 @@ private:
                     // amounts of every field the range holds
                     E least;
                     const bool whole {least_here(x)};
+                    // record 0086 item 2: a minimum over two cells or more binds every step
+                    const bool named {leaves_of(x).size() >= 2U};
+                    auto least_of = [&](const E& a, const E& b) -> E
+                    {
+                        const E r {min_perm(a, b)};
+                        return named ? step(x, r) : r;
+                    };
                     for (const RLeaf& l : leaves_of(x))
                     {
                         const E first {first_leaf(x, l.first)};
@@ -24103,7 +24549,7 @@ private:
                         // one after the other: the statements are numbered and written in this order
                         const E v {over ? least_share(x, l, "v_" + use_cell_type(l.type)) : value_perm(first, l.type)};
                         const E d {over ? least_share(x, l, "d_" + use_cell_type(l.type)) : flag_perm(first, l.type)};
-                        least = least ? min_perm(min_perm(least, v), d) : min_perm(min_perm(v, d), m);
+                        least = least ? least_of(least_of(least, v), d) : least_of(least_of(v, d), m);
                     }
                     const std::set<std::string> held {range_fields(x)};
                     const FnAtoms& caller {atoms_of(*fn_.f)};
@@ -24117,12 +24563,13 @@ private:
                         }
                         if ((cs.atom->atom == AtomKind::Reads || cs.atom->atom == AtomKind::ReadsRange) && shares)
                         {
-                            least = min_perm(least, low::var(amount_name(j)));
+                            least = least_of(least, low::var(amount_name(j)));
                         }
                     }
                     m = low::ite(low::bin(BinOp::Gt, x.count, low::int_lit("0")), least, m);
                 }
                 m = literal_lend_cap(m, bind, from_literal);
+                m = capped(x, m);
                 amounts.push_back(
                     bind(low::perm_div(x.g ? low::ite(x.g, m, write) : m, static_cast<int>(n) + 1), low::LType::Perm));
                 continue;
@@ -24177,13 +24624,24 @@ private:
             if (x.site->atom->atom == AtomKind::Reads)
             {
                 E least;
+                // record 0086 item 2: the cells and the array parts' leaves the minimum is taken over; two or more bind every step
+                size_t ncells {x.cells.size()};
+                for (size_t zi {n}; zi < ss.size(); ++zi)
+                {
+                    ncells += ss[zi].parent == xi ? leaves_of(ss[zi]).size() : 0U;
+                }
+                auto least_of = [&](const E& a, const E& b) -> E
+                {
+                    const E r {min_perm(a, b)};
+                    return ncells >= 2U ? step(x, r) : r;
+                };
                 for (const Cell& c : x.cells)
                 {
                     const E v {own_value_cells ? own_cell_perm(c.recv, c.type, cell_suffix(c.type), own_groups, false)
                                                : value_perm(c.recv, c.type)};
                     const E d {own_value_cells ? own_cell_perm(c.recv, c.type, cell_suffix(c.type), own_groups, true)
                                                : flag_perm(c.recv, c.type)};
-                    least = least ? min_perm(min_perm(least, v), d) : min_perm(v, d);
+                    least = least ? least_of(least_of(least, v), d) : least_of(v, d);
                 }
                 // decision 0063 item 8: the array parts of a `reads` site count like a `reads_range`'s first slot (record 0060 item 6): the least of the first slot's two
                 // permissions and of the caller's own read amounts of the field
@@ -24202,7 +24660,7 @@ private:
                                          : value_perm(first, pl.type)};
                         const E d {whole ? least_share(ss[zi], pl, "d_" + use_cell_type(pl.type))
                                          : flag_perm(first, pl.type)};
-                        least = least ? min_perm(min_perm(least, v), d) : min_perm(v, d);
+                        least = least ? least_of(least_of(least, v), d) : least_of(v, d);
                         const FnAtoms& caller {atoms_of(*fn_.f)};
                         for (int j {0}; j < caller.nreq; ++j)
                         {
@@ -24210,22 +24668,31 @@ private:
                             if ((cs.atom->atom == AtomKind::Reads || cs.atom->atom == AtomKind::ReadsRange) &&
                                 site_fields(cs).count(cell_suffix(pl.type)) != 0U)
                             {
-                                least = min_perm(least, low::var(amount_name(j)));
+                                least = least_of(least, low::var(amount_name(j)));
                             }
                         }
                     }
                 }
                 if (least)
                 {
-                    m = min_perm(least, m);
+                    m = least_of(least, m);
                 }
             }
             m = literal_lend_cap(m, bind, false);
+            m = capped(x, m);
             // an atom with array parts has its amount in the marked rows under a quantifier, where `perm` may not stand: bound to a `Perm` local, as a range atom's is
             // (audit round 3, S2: a call with array parts binds EVERY cell site's amount: a part's marked row adds another `reads` site's amount where that site's cell may lie in its
             // slot, and `perm` may not stand under the row's quantifier)
             const E am {low::perm_div(x.g ? low::ite(x.g, m, write) : m, static_cast<int>(n) + 1)};
-            amounts.push_back(site_has_arrays(*x.site) || ss.size() > n ? bind(am, low::LType::Perm) : am);
+            // record 0086 item 1: every cell site's amount is a local, assigned once before the rows that read it
+            if (site_has_arrays(*x.site) || ss.size() > n)
+            {
+                amounts.push_back(bind(am, low::LType::Perm));
+                continue;
+            }
+            const std::string name {new_lend_local("amt__", lend_state().namounts)};
+            lend_state().lends.emplace(name, subst_vars(am, lend_state().lends));
+            amounts.push_back(bind_as(name, am));
         }
         no_lead();
         for (size_t i {0U}; i < n; ++i)
@@ -24520,6 +24987,12 @@ private:
                 {
                     continue;
                 }
+                // record 0086 item 5: two different globals are two blocks (their block functions are `unique`), so the term would be `none`
+                if (site_is_global(*ss[i].site) && site_is_global(*ss[j].site) &&
+                    site_key(*ss[i].site) != site_key(*ss[j].site))
+                {
+                    continue;
+                }
                 E same {same_expr(ss[i].root, ss[j].root)
                             ? nullptr
                             : low::bin(BinOp::Eq, live_cell(ss[i].root), live_cell(ss[j].root))};
@@ -24748,7 +25221,10 @@ private:
         held_group_call_rows(e, callee, args, pre, full);
         // the base of a range atom, bound to a local, is what the call passes for that parameter (record 0060 item 8: the callee's quantifiers are then instantiated at a variable)
         std::vector<E> bound_args;
+        lend_state().lends.clear();
         std::vector<E> amounts {call_atoms(e, callee, args, cenv, pre, full, &bound_args)};
+        // record 0086 item 1: what `emit_full` needs to write the amounts out where the names may not stand
+        std::map<std::string, E> lends {std::move(lend_state().lends)};
         // decision 0047 item 6: the free rows, or the rows of the `owns_block` sites the callee takes
         block_call_rows(e, callee, cenv, args, pre, full);
         instance_call_rows(e, callee, cenv, args, pre, full); // record 0069 item 4
@@ -25053,7 +25529,19 @@ private:
             {
                 item.targets.push_back(new_temp(low::LType::Perm));
             }
+            // record 0086 item 4: the output temporary of a pointer result's atom, for the later lends of the local that receives the result
+            const int out {callee.ret.is_ptr() ? result_out_index(atoms_of(callee),
+                                                                  [&](const AtomSite& s)
+                                                                  {
+                                                                      return site_key(s);
+                                                                  })
+                                               : -1};
+            if (out >= 0)
+            {
+                lend_state().outs[&e].push_back(item.targets[item.targets.size() - static_cast<size_t>(nout - out)]);
+            }
         }
+        item.lends = std::move(lends);
         Effect fx;
         fx.kind = Effect::Kind::Call;
         fx.call = std::move(item);
@@ -26465,6 +26953,7 @@ private:
                     continue;
                 }
                 CallItem& c {fx.call};
+                unname_gapped_lends(c, out);
                 low::LStmt s;
                 s.kind = low::LStmt::Kind::Call;
                 s.name = c.method;

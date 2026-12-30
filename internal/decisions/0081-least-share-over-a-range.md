@@ -244,7 +244,7 @@ its offset to the `requires` atom's.
 
 ## Not built, with homes
 
-- **Question 394** (after a callee kept the `owns` of one argument and returned an owned result, the caller cannot give back another `owns` that it never lent): pinned, `call_keeps_owned_result_pin.c`; `internal/notes/m8.md`.
+- **Question 394** (after a callee kept the `owns` of one argument and returned an owned result, the caller cannot give back another `owns` that it never lent): pinned, `call_keeps_owned_result_pin.c`; `internal/notes/m8.md`. (Amended by 0086 item 3: mended in part; the pin is now the verifying test `call_keeps_owned_result_lent.c`, and what is left is pinned by `negative/call_keeps_owned_result_third.c`.)
 - **A keeping call inside a loop body** (1911): the back edge cannot hold one share; pinned in session 2; `m8.md`.
 - **Dispatchers and kept-walk steps** (1909): the first slot stays there, and the lint refuses the statement there; `m8.md`.
 - **A function that holds several read atoms of one field, by item 3's rule** (1917): the first slot stays; pinned, `range_least_two_ranges_pin.c`; `m8.md`.
