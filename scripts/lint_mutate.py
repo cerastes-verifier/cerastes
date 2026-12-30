@@ -51,6 +51,18 @@ trusted methods carry no check of their own, so only the lint stands there) or o
                            or the fact reading the heap in the local's place; a loop's flag line or framing rows (every row that names the read, or its own rows alone) dropped; a global read at
                            index 1 or of an undeclared global; a read chain's arm over another member, behind no test of its location, or its dummy changed
 
+  The classes of record 0085's values-kept row whose trigger is the read of its cell (contracts scope, every one to be refused):
+  rdtrig-on-old / -other-field / -other-slot   the trigger the value at the loop's entry, the flag cell, another slot
+  rdtrig-slot-added                            the slot's set added beside the read's
+  rdtrig-bound-dropped / -flag-antecedent      the first binder's upper bound dropped; a flag conjunct beside the bounds
+  rdtrig-label-other                           the values kept at a label no loop has
+  rdtrig-count                                 an inner bound of a row with two or three binders one more, one less
+  rdtrig-offset / -offset-count                of a row over a range at an offset: the offset two more; the count one more
+  rdtrig-member                                of a row with inner binders over a pointer's range: the next member's block
+  rdtrig-copy-root                             a row over a block named by a local moved onto a local that only an element copy's roots bind
+  rdtrig-other-value                           the trigger another value field
+  rdtrig-on-acc / -on-flags / -on-range        the read as trigger of a permission, flag or range row of a file that has a read-trigger row
+
   The classes of record 0078's frozen `const` locals (contracts scope): the freeze dropped, doubled, at another amount (`write / 4`, `write`, `none`) or with one field (or one quantified row) dropped;
   a half exit at `write` (its rows too), a whole exit at the half, the liveness cell of a half exit at the half; a loop row over a frozen array at the other amount
   ; a freeze on an edge into a `switch`'s break label dropped, the declaration's freeze put once more before a jump behind it, the exact row of an array leaf's exit dropped
@@ -491,8 +503,10 @@ METHOD_RE = re.compile(r"^method ([^\s(]+)\(")
 CLAUSE_RE = re.compile(r"^(\s*)(requires|ensures) (.*)$")
 KEYWORDS = ("requires", "ensures", "decreases")
 CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
-# (the ten `ro-cast-*` stand first: every slice below starts at a later name, and `LEND_CLASSES` ends the tuple)
-CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign", "ro-cast-row-field", "ro-cast-reassigned", "ro-cast-category", "ro-cast-receiver", "ro-cast-given", "ro-cast-freeze-between", "ro-cast-two-statements",
+# (the `rdtrig-*` and the ten `ro-cast-*` stand first: every slice below starts at a later name, and `LEND_CLASSES` ends the tuple)
+CLASSES = ("rdtrig-on-old", "rdtrig-other-field", "rdtrig-other-slot", "rdtrig-bound-dropped", "rdtrig-label-other", "rdtrig-slot-added", "rdtrig-flag-antecedent",
+           "rdtrig-count", "rdtrig-offset", "rdtrig-offset-count", "rdtrig-member", "rdtrig-copy-root", "rdtrig-other-value", "rdtrig-on-acc", "rdtrig-on-flags", "rdtrig-on-range",
+           "ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign", "ro-cast-row-field", "ro-cast-reassigned", "ro-cast-category", "ro-cast-receiver", "ro-cast-given", "ro-cast-freeze-between", "ro-cast-two-statements",
            "ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
@@ -701,6 +715,7 @@ TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("a
 ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
+RDTRIG_CLASSES = frozenset(c for c in CLASSES if c.startswith("rdtrig-"))
 RO_CAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-cast-"))
 LEAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("least-"))
 KR_CLASSES = frozenset(c for c in CLASSES if c.startswith("kr-"))
@@ -1383,6 +1398,99 @@ def loop_mutants(lines: list[str], meth: Method, classes: frozenset[str]) -> lis
                 out.append(Mutant("loop-shape-offset-dropped", n, f"{meth.name}: a shape line of the body over {x} without its offset",
                                   {n: text.replace(f"({full} <= len(block_of({x})))", f"((offset_of({x}) + {c}) <= len(block_of({x})))", 1)}))
     return [m for m in out if any(lines[n - 1] != t for n, t in m.edits.items())]
+
+
+# record 0085: the values-kept row whose trigger is the read of its cell, `{ SLOT.v_T }` (rules A to C)
+_RDTRIG_RE = re.compile(r"^(?P<head>.*?forall (?P<bs>k: Int(?:, j: Int(?:, l: Int)?)?) :: )\{ (?P<read>[^{}]*\.v_[\w$']+) \}(?P<body> (?!\{).*)$")
+
+
+def rdtrig_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """Of each class, on every `invariant` line whose one trigger is the read of its cell (record 0085), and, of the three `-on-` classes, on every slot-trigger row of the three other kinds."""
+    out: list[Mutant] = []
+    copy_locals = _copy_root_locals(lines)
+    for n, text in enumerate(lines, start=1):
+        m = _RDTRIG_RE.match(text) if text.lstrip().startswith("invariant ") else None
+        if m is None:
+            continue
+        head, read, body = m.group("head", "read", "body")
+        slot = read.rsplit(".v_", 1)[0]
+
+        def add(cls: str, desc: str, new: str, n: int = n, text: str = text) -> None:
+            if cls in classes and new != text:
+                out.append(Mutant(cls, n, desc, {n: new}))
+
+        def with_trigger(term: str, rest: str = body, head: str = head) -> str:
+            return f"{head}{{ {term} }}{rest}"
+
+        lab = re.search(r"old\[([\w$']+)\]", body)
+        if lab is not None:
+            add("rdtrig-on-old", "the trigger is the value at the loop's entry", with_trigger(f"old[{lab.group(1)}]({read})"))
+            add("rdtrig-label-other", "the values are kept at a label no loop has", text.replace(f"old[{lab.group(1)}]", f"old[{lab.group(1)}_x]"))
+        add("rdtrig-other-field", "the trigger is the flag cell", with_trigger(read.replace(".v_", ".d_")))
+        add("rdtrig-other-slot", "the trigger reads another slot", with_trigger(read.replace(", k)", ", 0)")))
+        add("rdtrig-slot-added", "the slot's trigger set beside the read's", f"{head}{{ {slot} }} {{ {read} }}{body}")
+        upper = text.find(" && (k < ", m.start("body"))
+        end = _balanced_end(text, upper + len(" && ")) if upper >= 0 else -1
+        if end >= 0:
+            add("rdtrig-bound-dropped", "the first binder loses its upper bound", text[:upper] + text[end:])
+        add("rdtrig-flag-antecedent", "a flag conjunct beside the bounds: only the flagged elements are kept",
+            text[:m.start("body")] + body.replace(" ==> (", f" && {slot}.{read.rsplit('.', 1)[1].replace('v_', 'd_', 1)} ==> (", 1))
+        field = read.rsplit(".", 1)[1]
+        add("rdtrig-other-value", "the trigger is another value field", with_trigger(f"{slot}.{'v_bool' if field == 'v_int' else 'v_int'}"))
+        for inner in re.finditer(r"\(([jl]) < ([0-9]+)\)", body):
+            for by in (1, -1):
+                add("rdtrig-count", f"the bound of `{inner.group(1)}` {'one more' if by > 0 else 'one less'}",
+                    text[:m.start("body")] + body[:inner.start()] + f"({inner.group(1)} < {int(inner.group(2)) + by})" + body[inner.end():])
+        at_offset = re.search(r"\(\(offset_of\((?P<x>[\w$']+)\) \+ (?P<c>[0-9]+)\) <= k\)", text)
+        if at_offset is not None:
+            low = f"(offset_of({at_offset.group('x')}) + {at_offset.group('c')})"
+            add("rdtrig-offset", "the range starts at another offset", text.replace(low, f"(offset_of({at_offset.group('x')}) + {int(at_offset.group('c')) + 2})"))
+            upper = text.find(f"(k < ({low} + ")
+            if upper >= 0:
+                start = upper + len(f"(k < ({low} + ")
+                end = _balanced_end(text, upper + len("(k < ")) - 1
+                add("rdtrig-offset-count", "the range at an offset has one element more", f"{text[:start]}({text[start:end]} + 1){text[end:]}")
+        if ", j" in head and "offset_of(" in text:
+            step = re.search(r"\), (?P<lit>[0-9]+)\), j\)", read)
+            if step is not None:
+                was, now = step.group(0), f"), {int(step.group('lit')) + 1}), j)"
+                add("rdtrig-member", "the next member's block", text.replace(was, now))
+        over_local = re.match(r"loc\(block_of\((t__[0-9]+)\), k\)$", slot)
+        if over_local is not None:
+            for other in copy_locals:
+                add("rdtrig-copy-root", f"the row over `{other}`, which an element copy's roots bind", text.replace(f"block_of({over_local.group(1)})", f"block_of({other})"))
+                break
+    if any(_RDTRIG_RE.match(line) for line in lines):
+        out += _rdtrig_on_slot_rows(lines, classes)
+    return out
+
+
+def _copy_root_locals(lines: list[str]) -> list[str]:
+    """The locals `t := loc(member(s, m), 0)` with `s` an element's slot `loc(block_of(Y), offset_of(Y) + e)`: those an element copy's roots bind (`lint_copy_source_rows`)."""
+    slots = {m.group(1) for line in lines if (m := re.match(r"\s*([\w$']+) := loc\(block_of\(([\w$']+)\), offset_of\(\2\) \+ .*\)$", line))}
+    return [m.group(1) for line in lines if (m := re.match(r"\s*(t__[0-9]+) := loc\(member\(([\w$']+), [0-9]+\), 0\)$", line)) and m.group(2) in slots]
+
+
+_SLOT_ROW_RE = re.compile(r"^(?P<head>\s*invariant .*?forall k: Int(?:, j: Int(?:, l: Int)?)? :: )\{ (?P<slot>loc\([^{}]*\)) \}(?P<body> (?!\{).*)$")
+
+
+def _rdtrig_on_slot_rows(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """The read of a cell as the trigger of a row that keeps no value: a permission row, the flags kept, the range of the values."""
+    out: list[Mutant] = []
+    for n, text in enumerate(lines, start=1):
+        m = _SLOT_ROW_RE.match(text)
+        if m is None:
+            continue
+        head, slot, body = m.group("head", "slot", "body")
+        cell = re.escape(slot)
+        kinds = (("rdtrig-on-acc", "a permission row", rf"==> acc\({cell}\.[vd]_([\w$']+)"),
+                 ("rdtrig-on-flags", "the flags kept", rf"&& old\[[\w$']+\]\({cell}\.d_([\w$']+)\)\)? ==> {cell}\.d_"),
+                 ("rdtrig-on-range", "a range row", rf"<= {cell}\.v_([\w$']+)"))
+        for cls, what, pattern in kinds:
+            field = re.search(pattern, body)
+            if cls in classes and field is not None:
+                out.append(Mutant(cls, n, f"the read of the cell is the trigger of {what}", {n: f"{head}{{ {slot}.v_{field.group(1)} }}{body}"}))
+    return out
 
 
 def _balanced_end(text: str, start: int) -> int:
@@ -7914,6 +8022,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
     if classes & LOOP_CLASSES and scope == "contracts":
         for meth in meths:
             out += loop_mutants(lines, meth, classes)
+    if classes & RDTRIG_CLASSES and scope == "contracts":
+        out += rdtrig_mutants(lines, classes)
     if classes & TIE_CLASSES and scope == "contracts":
         out += tie_mutants(lines, classes)
     if classes & K_CLASSES and scope == "contracts":

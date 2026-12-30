@@ -913,6 +913,65 @@ class LoopClassTests(unittest.TestCase):
         self.assertEqual(blind, 1, out.getvalue())
 
 
+class RdtrigClassTests(unittest.TestCase):
+    """Record 0085's values-kept row whose trigger is the read of its cell (scripts/testdata/read_trigger holds REAL emitted text): each class generates its mutant on that line and nowhere else, and the real lint refuses
+    every one (a twin of `read_trigger_row`, of its use in `lint_quantified_rows` and of the rules that read such a row through `slot_form`: without the latter the last test fails)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "read_trigger"
+    CLASSES = sorted(lm.RDTRIG_CLASSES)
+    FILES = ("member_array", "member_matrix", "guarded_range", "pointer_range", "offset_range", "fn_member", "copy_source")
+    # the classes with one mutant on every read-trigger row, and no other
+    PER_ROW = ("rdtrig-on-old", "rdtrig-other-field", "rdtrig-other-slot", "rdtrig-slot-added", "rdtrig-label-other", "rdtrig-bound-dropped", "rdtrig-flag-antecedent", "rdtrig-other-value")
+    # the others: the lines of each file's mutants, a line twice where it has two
+    AT = {"rdtrig-count": {"member_matrix": [127, 127], "pointer_range": [102, 102], "copy_source": [210, 210]},
+          "rdtrig-offset": {"offset_range": [93]}, "rdtrig-offset-count": {"offset_range": [93]}, "rdtrig-member": {"pointer_range": [102]}, "rdtrig-copy-root": {"copy_source": [216]},
+          "rdtrig-on-acc": {"member_array": [98, 99], "member_matrix": [123, 124], "guarded_range": [93, 94, 95, 96], "pointer_range": [96, 97, 98, 99], "offset_range": [87, 88, 89, 90],
+                            "fn_member": [134, 135, 136, 137], "copy_source": [202, 203, 204, 205, 206, 207]},
+          "rdtrig-on-flags": {"member_array": [100], "member_matrix": [125], "guarded_range": [97, 99], "pointer_range": [100, 103], "offset_range": [91, 94], "fn_member": [138, 140],
+                              "copy_source": [208, 211, 214]},
+          "rdtrig-on-range": {"member_array": [101], "member_matrix": [126], "guarded_range": [98, 100], "pointer_range": [101, 104], "offset_range": [92, 95], "fn_member": [141],
+                              "copy_source": [209, 212, 215]}}
+
+    def lines(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n")
+
+    def test_the_classes_are_the_sixteen_of_the_read_trigger(self):
+        self.assertEqual(len(self.CLASSES), 16)
+        self.assertEqual(set(self.CLASSES), set(self.PER_ROW) | set(self.AT))
+        self.assertTrue(lm.RDTRIG_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.RDTRIG_CLASSES & (lm.LEND_CLASSES | lm.LOOP_CLASSES))
+
+    def test_each_class_generates_one_mutant_per_read_trigger_line(self):
+        for name in self.FILES:
+            lines = self.lines(name)
+            read = re.compile(r"forall k: Int[^{}]*:: \{ [^{}]*\.v_[\w$']+ \} (?!\{)")
+            reads = [i for i, l in enumerate(lines, start=1) if l.lstrip().startswith("invariant") and read.search(l)]
+            self.assertTrue(reads, name)
+            ms = lm.generate(lines, lm.RDTRIG_CLASSES, "contracts")
+            for cls in self.CLASSES:
+                with self.subTest(name=name, cls=cls):
+                    got = [m for m in ms if m.cls == cls]
+                    self.assertEqual(sorted(n for m in got for n in m.edits), reads if cls in self.PER_ROW else self.AT[cls].get(name, []))
+                    self.assertTrue(all(lines[n - 1] != t for m in got for n, t in m.edits.items()))
+            self.assertEqual(lm.generate(lines, lm.RDTRIG_CLASSES, "trusted"), [])
+
+    def test_the_real_lint_refuses_every_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in self.FILES:
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        self.assertEqual(blind, 1, out.getvalue())
+
+
 class TieClassTests(unittest.TestCase):
     """Part C's tie classes (record 0065 items 10 and 25, P5; scripts/testdata/part_c holds REAL emitted text of refs/tmp/e2-il72: `e2c4_two_args_p1_p2` two classes over one root at
     offsets 1 and 2, `e2c4_two_args_p_p1`, `fq_two_bases` the zero form with two roots): each class generates the mutants it says on the clauses with a tie and on nothing else, and

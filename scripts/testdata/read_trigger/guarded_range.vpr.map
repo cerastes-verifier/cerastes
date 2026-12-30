@@ -1,0 +1,108 @@
+32	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fillg`
+33	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fillg`
+34	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fillg`
+35	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+36	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+37	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+38	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+39	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+40	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+41	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+42	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+43	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+44	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+45	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+46	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+47	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+48	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+49	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+50	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+51	not.wellformed	internal	t.c	18	3	internal check: well-formedness of the contract of `fillg`
+52	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+52	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+53	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+53	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+54	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+54	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+55	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+55	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+56	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+56	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+57	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+57	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+58	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+58	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+59	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+59	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+60	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+60	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+61	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+61	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+62	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+62	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+63	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+63	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+64	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+64	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+65	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+65	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+66	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+66	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+67	not.wellformed	internal	t.c	26	3	internal check: well-formedness of the contract of `fillg`
+67	postcondition.violated	internal	t.c	26	3	internal check: Silicon's own check of the postcondition of `fillg`
+77	assert.failed	lifetime	t.c	56	3	uses the pointer after the object it points to may have ended
+82	assert.failed[insufficient.permission]	permission	t.c	55	3	this loop begins without the permission to the member `x` of every element of `p[0..n)`
+83	assert.failed[insufficient.permission]	permission	t.c	55	3	this loop begins without the permission to the member `x` of every element of `p[0..n)`
+86	assert.failed[insufficient.permission]	permission	t.c	55	3	this loop begins without the permission to the member `y` of every element of `p[0..n)`
+87	assert.failed[insufficient.permission]	permission	t.c	55	3	this loop begins without the permission to the member `y` of every element of `p[0..n)`
+91	invariant.not.established	internal	t.c	55	3	internal check: automatic range invariant of `i`
+91	invariant.not.preserved	internal	t.c	55	3	internal check: automatic range invariant of `i`
+92	invariant.not.established	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.preserved	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.established	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.preserved	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.established	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.preserved	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.established	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.preserved	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.established	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.preserved	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.established	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.preserved	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.established	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	t.c	55	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	invariant-entry	t.c	38	3	this loop invariant may not hold on entry
+102	invariant.not.preserved	invariant-preserved	t.c	38	3	this loop invariant may not be preserved by an iteration
+103	invariant.not.established	overflow	t.c	41	3	signed `int` subtraction may overflow
+103	invariant.not.preserved	overflow	t.c	41	3	signed `int` subtraction may overflow
+104	termination.failed	termination	t.c	42	3	the measure of this loop may not decrease, or may not be bounded below by zero
+106	assert.failed	null-dereference	t.c	48	3	dereferences `p`, which may be null
+107	assert.failed	lifetime	t.c	48	3	uses `p` after the object it points to may have ended
+108	assert.failed	out-of-bounds	t.c	48	3	writes an element outside the object `p` points into
+110	assert.failed	permission	t.c	48	3	writes the object the pointer points to without owning it: the object it points to may have ended
+113	assert.failed	overflow	t.c	51	3	signed `int` addition may overflow
+115	assert.failed	permission	t.c	54	3	an iteration of this loop ends without the permission to `p[0..n)` that it began with
+117	assert.failed[insufficient.permission]	permission	t.c	54	3	an iteration of this loop ends without the permission to the member `x` of every element of `p[0..n)` that it began with
+118	assert.failed[insufficient.permission]	permission	t.c	54	3	an iteration of this loop ends without the permission to the member `x` of every element of `p[0..n)` that it began with
+121	assert.failed[insufficient.permission]	permission	t.c	54	3	an iteration of this loop ends without the permission to the member `y` of every element of `p[0..n)` that it began with
+122	assert.failed[insufficient.permission]	permission	t.c	54	3	an iteration of this loop ends without the permission to the member `y` of every element of `p[0..n)` that it began with
+127	assert.failed[insufficient.permission]	permission	t.c	65	3	returns without owning `p[0..n)`, which its contract promises	t.c:26:this is the postcondition
+128	assert.failed[insufficient.permission]	permission	t.c	65	3	returns without owning `p[0..n)`, which its contract promises	t.c:26:this is the postcondition
+129	assert.failed[insufficient.permission]	permission	t.c	65	3	returns without owning `p[0..n)`, which its contract promises	t.c:26:this is the postcondition
+130	assert.failed[insufficient.permission]	permission	t.c	65	3	returns without owning `p[0..n)`, which its contract promises	t.c:26:this is the postcondition
+132	assert.failed	permission	t.c	65	3	returns without owning `p[0..n)`, which its contract promises	t.c:26:this is the postcondition
+133	assert.failed	permission	t.c	65	3	returns without owning `p[0..n)`, which its contract promises	t.c:26:this is the postcondition
+134	assert.failed	permission	t.c	65	3	returns without owning `p[0..n)`, which its contract promises	t.c:26:this is the postcondition
+135	assert.failed	permission	t.c	65	3	returns without owning `p[0..n)`, which its contract promises	t.c:26:this is the postcondition
+136	assert.failed	permission	t.c	65	3	returns without owning `p[0..n)`, which its contract promises	t.c:26:this is the postcondition
+137	assert.failed	permission	t.c	65	3	returns without owning `p[0..n)`, which its contract promises	t.c:26:this is the postcondition
+138	assert.failed	permission	t.c	65	3	returns without owning `p[0..n)`, which its contract promises	t.c:26:this is the postcondition
+144	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fillg (well-formedness)`
+145	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fillg (well-formedness)`
+146	not.wellformed	internal	t.c	4	3	internal check: well-formedness of the contract of `fillg (well-formedness)`

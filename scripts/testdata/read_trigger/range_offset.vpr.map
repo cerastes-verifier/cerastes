@@ -1,0 +1,113 @@
+30	not.wellformed	internal	range_offset_error.c	7	6	internal check: well-formedness of the contract of `set_two`
+31	not.wellformed	internal	range_offset_error.c	7	6	internal check: well-formedness of the contract of `set_two`
+32	not.wellformed	internal	range_offset_error.c	7	6	internal check: well-formedness of the contract of `set_two`
+33	not.wellformed	internal	range_offset_error.c	8	5	internal check: well-formedness of the contract of `set_two`
+34	not.wellformed	internal	range_offset_error.c	8	5	internal check: well-formedness of the contract of `set_two`
+35	not.wellformed	internal	range_offset_error.c	8	5	internal check: well-formedness of the contract of `set_two`
+36	not.wellformed	internal	range_offset_error.c	8	5	internal check: well-formedness of the contract of `set_two`
+37	not.wellformed	internal	range_offset_error.c	8	5	internal check: well-formedness of the contract of `set_two`
+38	not.wellformed	internal	range_offset_error.c	8	5	internal check: well-formedness of the contract of `set_two`
+39	not.wellformed	internal	range_offset_error.c	8	5	internal check: well-formedness of the contract of `set_two`
+40	not.wellformed	internal	range_offset_error.c	8	5	internal check: well-formedness of the contract of `set_two`
+41	not.wellformed	internal	range_offset_error.c	8	5	internal check: well-formedness of the contract of `set_two`
+42	not.wellformed	internal	range_offset_error.c	8	5	internal check: well-formedness of the contract of `set_two`
+43	not.wellformed	internal	range_offset_error.c	8	5	internal check: well-formedness of the contract of `set_two`
+44	not.wellformed	internal	range_offset_error.c	9	5	internal check: well-formedness of the contract of `set_two`
+44	postcondition.violated	internal	range_offset_error.c	9	5	internal check: Silicon's own check of the postcondition of `set_two`
+45	not.wellformed	internal	range_offset_error.c	9	5	internal check: well-formedness of the contract of `set_two`
+45	postcondition.violated	internal	range_offset_error.c	9	5	internal check: Silicon's own check of the postcondition of `set_two`
+46	not.wellformed	internal	range_offset_error.c	9	5	internal check: well-formedness of the contract of `set_two`
+46	postcondition.violated	internal	range_offset_error.c	9	5	internal check: Silicon's own check of the postcondition of `set_two`
+47	not.wellformed	internal	range_offset_error.c	9	5	internal check: well-formedness of the contract of `set_two`
+47	postcondition.violated	internal	range_offset_error.c	9	5	internal check: Silicon's own check of the postcondition of `set_two`
+48	not.wellformed	internal	range_offset_error.c	9	5	internal check: well-formedness of the contract of `set_two`
+48	postcondition.violated	internal	range_offset_error.c	9	5	internal check: Silicon's own check of the postcondition of `set_two`
+49	not.wellformed	internal	range_offset_error.c	9	5	internal check: well-formedness of the contract of `set_two`
+49	postcondition.violated	internal	range_offset_error.c	9	5	internal check: Silicon's own check of the postcondition of `set_two`
+50	not.wellformed	internal	range_offset_error.c	9	5	internal check: well-formedness of the contract of `set_two`
+50	postcondition.violated	internal	range_offset_error.c	9	5	internal check: Silicon's own check of the postcondition of `set_two`
+51	not.wellformed	internal	range_offset_error.c	9	5	internal check: well-formedness of the contract of `set_two`
+51	postcondition.violated	internal	range_offset_error.c	9	5	internal check: Silicon's own check of the postcondition of `set_two`
+52	not.wellformed	internal	range_offset_error.c	9	5	internal check: well-formedness of the contract of `set_two`
+52	postcondition.violated	internal	range_offset_error.c	9	5	internal check: Silicon's own check of the postcondition of `set_two`
+53	not.wellformed	internal	range_offset_error.c	9	5	internal check: well-formedness of the contract of `set_two`
+53	postcondition.violated	internal	range_offset_error.c	9	5	internal check: Silicon's own check of the postcondition of `set_two`
+54	not.wellformed	internal	range_offset_error.c	9	5	internal check: well-formedness of the contract of `set_two`
+54	postcondition.violated	internal	range_offset_error.c	9	5	internal check: Silicon's own check of the postcondition of `set_two`
+55	not.wellformed	internal	range_offset_error.c	9	5	internal check: well-formedness of the contract of `set_two`
+55	postcondition.violated	internal	range_offset_error.c	9	5	internal check: Silicon's own check of the postcondition of `set_two`
+64	assert.failed	null-dereference	range_offset_error.c	12	8	dereferences `p`, which may be null
+65	assert.failed	lifetime	range_offset_error.c	12	8	uses `p` after the object it points to may have ended
+66	assert.failed	out-of-bounds	range_offset_error.c	12	8	writes `p[1]` outside the object `p` points into
+68	assert.failed	permission	range_offset_error.c	12	8	writes `p[1]` without owning it: the object it points to may have ended
+71	assert.failed	null-dereference	range_offset_error.c	13	8	dereferences `p`, which may be null
+72	assert.failed	lifetime	range_offset_error.c	13	8	uses `p` after the object it points to may have ended
+73	assert.failed	out-of-bounds	range_offset_error.c	13	8	writes `p[2]` outside the object `p` points into
+75	assert.failed	permission	range_offset_error.c	13	8	writes `p[2]` without owning it: the object it points to may have ended
+78	assert.failed[insufficient.permission]	permission	range_offset_error.c	14	1	returns without owning `p[1..1 + n)`, which its contract promises	range_offset_error.c:9:this is the postcondition
+79	assert.failed[insufficient.permission]	permission	range_offset_error.c	14	1	returns without owning `p[1..1 + n)`, which its contract promises	range_offset_error.c:9:this is the postcondition
+80	assert.failed	permission	range_offset_error.c	14	1	returns without owning `p[1..1 + n)`, which its contract promises	range_offset_error.c:9:this is the postcondition
+81	assert.failed	permission	range_offset_error.c	14	1	returns without owning `p[1..1 + n)`, which its contract promises	range_offset_error.c:9:this is the postcondition
+82	assert.failed	permission	range_offset_error.c	14	1	returns without owning `p[1..1 + n)`, which its contract promises	range_offset_error.c:9:this is the postcondition
+83	assert.failed	permission	range_offset_error.c	14	1	returns without owning `p[1..1 + n)`, which its contract promises	range_offset_error.c:9:this is the postcondition
+84	assert.failed	postcondition	range_offset_error.c	14	1	the postcondition of `set_two` may not hold	range_offset_error.c:9:this is the postcondition
+90	not.wellformed	internal	range_offset_error.c	16	6	internal check: well-formedness of the contract of `caller`
+91	not.wellformed	internal	range_offset_error.c	16	6	internal check: well-formedness of the contract of `caller`
+92	not.wellformed	internal	range_offset_error.c	16	6	internal check: well-formedness of the contract of `caller`
+93	not.wellformed	internal	range_offset_error.c	17	5	internal check: well-formedness of the contract of `caller`
+94	not.wellformed	internal	range_offset_error.c	17	5	internal check: well-formedness of the contract of `caller`
+95	not.wellformed	internal	range_offset_error.c	17	5	internal check: well-formedness of the contract of `caller`
+96	not.wellformed	internal	range_offset_error.c	17	5	internal check: well-formedness of the contract of `caller`
+97	not.wellformed	internal	range_offset_error.c	17	5	internal check: well-formedness of the contract of `caller`
+98	not.wellformed	internal	range_offset_error.c	17	5	internal check: well-formedness of the contract of `caller`
+99	not.wellformed	internal	range_offset_error.c	17	5	internal check: well-formedness of the contract of `caller`
+100	not.wellformed	internal	range_offset_error.c	17	5	internal check: well-formedness of the contract of `caller`
+101	not.wellformed	internal	range_offset_error.c	17	5	internal check: well-formedness of the contract of `caller`
+102	not.wellformed	internal	range_offset_error.c	17	5	internal check: well-formedness of the contract of `caller`
+103	not.wellformed	internal	range_offset_error.c	18	5	internal check: well-formedness of the contract of `caller`
+103	postcondition.violated	internal	range_offset_error.c	18	5	internal check: Silicon's own check of the postcondition of `caller`
+104	not.wellformed	internal	range_offset_error.c	18	5	internal check: well-formedness of the contract of `caller`
+104	postcondition.violated	internal	range_offset_error.c	18	5	internal check: Silicon's own check of the postcondition of `caller`
+105	not.wellformed	internal	range_offset_error.c	18	5	internal check: well-formedness of the contract of `caller`
+105	postcondition.violated	internal	range_offset_error.c	18	5	internal check: Silicon's own check of the postcondition of `caller`
+106	not.wellformed	internal	range_offset_error.c	18	5	internal check: well-formedness of the contract of `caller`
+106	postcondition.violated	internal	range_offset_error.c	18	5	internal check: Silicon's own check of the postcondition of `caller`
+107	not.wellformed	internal	range_offset_error.c	18	5	internal check: well-formedness of the contract of `caller`
+107	postcondition.violated	internal	range_offset_error.c	18	5	internal check: Silicon's own check of the postcondition of `caller`
+108	not.wellformed	internal	range_offset_error.c	18	5	internal check: well-formedness of the contract of `caller`
+108	postcondition.violated	internal	range_offset_error.c	18	5	internal check: Silicon's own check of the postcondition of `caller`
+109	not.wellformed	internal	range_offset_error.c	18	5	internal check: well-formedness of the contract of `caller`
+109	postcondition.violated	internal	range_offset_error.c	18	5	internal check: Silicon's own check of the postcondition of `caller`
+110	not.wellformed	internal	range_offset_error.c	18	5	internal check: well-formedness of the contract of `caller`
+110	postcondition.violated	internal	range_offset_error.c	18	5	internal check: Silicon's own check of the postcondition of `caller`
+111	not.wellformed	internal	range_offset_error.c	18	5	internal check: well-formedness of the contract of `caller`
+111	postcondition.violated	internal	range_offset_error.c	18	5	internal check: Silicon's own check of the postcondition of `caller`
+125	assert.failed	permission	range_offset_error.c	20	10	calls `set_two`, which needs to own `q[1..1 + m)`, without owning it
+126	assert.failed	permission	range_offset_error.c	20	10	calls `set_two`, which needs to own `q[1..1 + m)`, without owning it
+128	assert.failed	permission	range_offset_error.c	20	10	calls `set_two`, which needs to own `q[1..1 + m)`, without owning it
+129	assert.failed	permission	range_offset_error.c	20	10	calls `set_two`, which needs to own `q[1..1 + m)`, without owning it
+130	assert.failed[insufficient.permission]	permission	range_offset_error.c	20	10	calls `set_two`, which needs to own `q[1..1 + m)`, without owning it
+131	assert.failed[insufficient.permission]	permission	range_offset_error.c	20	10	calls `set_two`, which needs to own `q[1..1 + m)`, without owning it
+132	assert.failed	uninitialized	range_offset_error.c	20	10	passes `q` to `set_two`, whose parameter `p` needs every element of `q[1..1 + m)` to have a value; it may not have one here
+133	assert.failed	permission	range_offset_error.c	20	10	calls `set_two`, which needs to own `q[1..1 + m)`, without owning it
+134	assert.failed	permission	range_offset_error.c	20	10	calls `set_two`, which needs to own `q[1..1 + m)`, without owning it
+135	assert.failed	lifetime	range_offset_error.c	20	11	uses `q` after the object it points to may have ended
+136	assert.failed	precondition	range_offset_error.c	20	10	the precondition of `set_two` may not hold	range_offset_error.c:8:this is the requirement of `set_two`
+137	call.precondition	internal	range_offset_error.c	20	10	internal check: Silicon's own check of the precondition of `set_two`
+138	assert.failed[insufficient.permission]	permission	range_offset_error.c	21	1	returns without owning `q[0..m)`, which its contract promises	range_offset_error.c:18:this is the postcondition
+139	assert.failed[insufficient.permission]	permission	range_offset_error.c	21	1	returns without owning `q[0..m)`, which its contract promises	range_offset_error.c:18:this is the postcondition
+140	assert.failed	permission	range_offset_error.c	21	1	returns without owning `q[0..m)`, which its contract promises	range_offset_error.c:18:this is the postcondition
+141	assert.failed	permission	range_offset_error.c	21	1	returns without owning `q[0..m)`, which its contract promises	range_offset_error.c:18:this is the postcondition
+142	assert.failed	permission	range_offset_error.c	21	1	returns without owning `q[0..m)`, which its contract promises	range_offset_error.c:18:this is the postcondition
+143	assert.failed	permission	range_offset_error.c	21	1	returns without owning `q[0..m)`, which its contract promises	range_offset_error.c:18:this is the postcondition
+149	not.wellformed	internal	range_offset_error.c	7	6	internal check: well-formedness of the contract of `set_two (well-formedness)`
+150	not.wellformed	internal	range_offset_error.c	7	6	internal check: well-formedness of the contract of `set_two (well-formedness)`
+151	not.wellformed	internal	range_offset_error.c	7	6	internal check: well-formedness of the contract of `set_two (well-formedness)`
+152	not.wellformed	internal	range_offset_error.c	7	6	internal check: well-formedness of the contract of `set_two (well-formedness)`
+153	not.wellformed	internal	range_offset_error.c	7	6	internal check: well-formedness of the contract of `set_two (well-formedness)`
+154	not.wellformed	internal	range_offset_error.c	7	6	internal check: well-formedness of the contract of `set_two (well-formedness)`
+157	assert.failed	permission	range_offset_error.c	9	56	the contract of `set_two` reads `p[1]` without owning it
+158	assert.failed	permission	range_offset_error.c	9	70	the contract of `set_two` reads `p[2]` without owning it
+163	not.wellformed	internal	range_offset_error.c	16	6	internal check: well-formedness of the contract of `caller (well-formedness)`
+164	not.wellformed	internal	range_offset_error.c	16	6	internal check: well-formedness of the contract of `caller (well-formedness)`
+165	not.wellformed	internal	range_offset_error.c	16	6	internal check: well-formedness of the contract of `caller (well-formedness)`
