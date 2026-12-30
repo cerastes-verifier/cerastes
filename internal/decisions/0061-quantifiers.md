@@ -97,6 +97,9 @@ plan's decision table it took.
    | `cerastes_old` in a loop invariant (item 12, cut 1, question 260) and in a `check` | M4.5e2 |
    | `reads_range`'s minimum amount (238), `owns_range`'s row order D (242) | M4.5e1f (settled: record 0081 items 1 to 4; order D for structures, rows and matrices) |
 
+   **Amended by record 0086 items 7 to 9 (S19; question 2200 (a)):** a `forall` under `||` and in an arm of `?:` in a loop invariant or a `check`, on the left of `||`, and in the invariant of a `do … while (0)` is accepted; the
+   other positions of the row stay refused, their home M8.
+
    The one message in `src/` that names M4.5e1c (`"cerastes::forall" (a quantifier: M4.5e1c)`) is lifted for the
    function form and re-pointed for the lambda form (M7).
 

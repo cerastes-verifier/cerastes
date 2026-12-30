@@ -196,6 +196,8 @@ S28 (Silicon's loops with permissions, frames at out-edges, scope exits at jumps
    place beside held groups is the same `perm(…)` less the same terms (all the function's groups for a liveness cell,
    those of the cell's field for a value or flag cell, with the cell's range test); the lint admits exactly that form
    in a lend amount and reads it as the plain `perm(…)` for every other rule (`lint_held_lends`).
+   **Amended by record 0086 items 1 to 4 and 11 (S19):** a call's lent amount is a `Perm` local of its own, assigned once before the rows that read it, and so is each step of a minimum over two cells or more and each cap;
+   the lint admits exactly item 11's forms.
 
 10. **Still rejected** (fail closed; each pinned by a test):
 
