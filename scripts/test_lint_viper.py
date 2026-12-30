@@ -52060,6 +52060,391 @@ class QuantifierArgumentRowTests(unittest.TestCase):
         self.refused(lines, mp, "names no bound variable")
 
 
+class PointerOrderTests(unittest.TestCase):
+    """Record 0088 item 1a: `rank` stands only as the last arm of C's order of two references, behind "non-null and one complete object" of the same two, and is declared once in `domain Block` with no axiom
+    (`lint_pointer_order`, and the closed list of `_lint_argv_domain`).  Each rule has a twin that breaks exactly it."""
+
+    A, B = "v_p__0", "v_q__1"
+    HEAD = ["// cerastes:domain-ok 0028", "domain Block {", "  function loc(b: Block, i: Int): Ref", "  function len(b: Block): Int", "  function block_of(r: Ref): Block",
+            "  function offset_of(r: Ref): Int", "  function member(r: Ref, k: Int): Block", "  function parent_of(b: Block): Ref", "  function index_of(b: Block): Int", "  function lvloc(b: Block): Ref"]
+    DECL = "  function rank(r: Ref): Int"
+
+    @classmethod
+    def order(cls, a=None, b=None, op="<"):
+        """The text of C's order as the emitter writes it (`c_order`)."""
+        a, b = a or cls.A, b or cls.B
+        strict = "<" if op[0] == "<" else ">"
+        return (f"(block_of({a}) == block_of({b})) ? (offset_of({a}) {op} offset_of({b})) : (((parent_of(block_of({a})) == parent_of(block_of({b}))) && (!((index_of(block_of({a})) < index_of(block_of({b}))) ? "
+                f"((offset_of({a}) == len(block_of({a}))) && (offset_of({b}) == 0)) : ((offset_of({b}) == len(block_of({b}))) && (offset_of({a}) == 0))))) ? (index_of(block_of({a})) {strict} index_of(block_of({b}))) : "
+                f"(rank({a}) {op} rank({b})))")
+
+    @classmethod
+    def one(cls, a=None, b=None):
+        a, b = a or cls.A, b or cls.B
+        return f"(({a} != null) && ({b} != null)) && (lvloc(block_of({a})) == lvloc(block_of({b})))"
+
+    def program(self, body, requires=None, ensures=None, decl=True, domain_extra=(), head=None):
+        lines = list(self.HEAD if head is None else head)
+        if decl:
+            lines.append(self.DECL)
+        lines += [*domain_extra, "}", "", "method f__1(p_p__0: Ref, p_q__1: Ref)"]
+        lines += [f"  requires {r}" for r in ([f"!(({self.one()}) && ({self.order()}))"] if requires is None else requires)]
+        lines += [f"  ensures {e}" for e in (ensures or [])]
+        lines += ["  decreases", "{", "  var v_p__0: Ref", "  var v_q__1: Ref", *body, "}"]
+        return lines
+
+    def body(self, op="<"):
+        return [f"  assert {self.one()}", f"  res := (({self.order(op=op)}) ? 1 : 0) != 0"]
+
+    def run_rule(self, lines):
+        text = "\n".join(lines) + "\n"
+        src, decls, _seq, _blocks = lv.masked_source(text)
+        found = []
+        lv.lint_pointer_order(src, decls, lambda n, why: found.append(f"{n}: {why}"))
+        return found
+
+    def assert_clean(self, lines):
+        self.assertEqual(self.run_rule(lines), [])
+
+    def assert_refused(self, lines, fragment):
+        found = self.run_rule(lines)
+        self.assertTrue(any(fragment in p for p in found), (fragment, found))
+
+    # -- the accepted forms --------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    def test_the_shapes_are_accepted(self):
+        for op in ("<", "<=", ">", ">="):
+            with self.subTest(op=op):
+                self.assert_clean(self.program(self.body(op)))
+                self.assert_clean(self.program([f"  assert !(({self.one()}) && ({self.order(op=op)}))"]))
+
+    def test_the_emitter_text_of_two_members_is_accepted(self):
+        a, b = "loc(member(v_s__0, 0), 0)", "loc(member(v_s__0, 1), 0)"
+        self.assert_clean(self.program([f"  assert {self.one(a, b)}", f"  res := (({self.order(a, b)}) ? 1 : 0) != 0"], requires=[]))
+
+    def test_a_row_may_stand_behind_a_guard_of_the_use_line(self):
+        first = self.order()
+        guard = f"((({first}) ? 1 : 0) != 0)"
+        rows = [f"  assert {self.one()}", f"  assert {guard} ==> ({self.one(self.B, self.A)})",
+                f"  res := ({guard} && ((({self.order(self.B, self.A)}) ? 1 : 0) != 0)) ? 1 : 0"]
+        self.assert_clean(self.program(rows))
+        rows[1] = f"  assert (!{guard}) ==> ({self.one(self.B, self.A)})"
+        rows[2] = f"  res := ({guard} || ((({self.order(self.B, self.A)}) ? 1 : 0) != 0)) ? 1 : 0"
+        self.assert_clean(self.program(rows))
+
+    def test_a_row_stays_across_asserts_calls_temporaries_and_closed_blocks(self):
+        use = f"  res := (({self.order()}) ? 1 : 0) + t__0"
+        self.assert_clean(self.program([f"  assert {self.one()}", "  t__0 := f_g__0(2)", "  t__1.v_int := 1", "  if (t__0 > 0) {", "    t__2 := 1", "  } else {", "    t__2 := 2", "  }", "  label l_call", use]))
+        self.assert_clean(self.program([f"  assert {self.one()}", "  if (t__0 > 0) {", use, "  }"]))
+        self.assert_clean(self.program([f"  assert {self.one()}", f"  if ((({self.order()}) ? 1 : 0) != 0) {{", "  }"]))
+
+    def test_a_deeply_nested_clause_is_read(self):
+        deep = f"(({self.one()}) && ({self.order()}))"
+        for _ in range(400):
+            deep = f"({deep} && (t__0 > 0))"
+        self.assert_clean(self.program([f"  assert {self.one()}", f"  assert {deep}"], requires=[deep]))
+        self.assert_refused(self.program([], requires=[deep.replace("(rank(v_p__0) < rank(v_q__1))", "(rank(v_q__1) < rank(v_p__0))")]), "outside C's order")
+
+    def test_clauses_beside_unfolding_and_old_are_read(self):
+        ordered = f"(({self.one()}) && ({self.order()}))"
+        self.assert_clean(self.program([f"  assert (unfolding acc(list__0(p_p__0), write) in (p_p__0.v_int > 0)) && {ordered}", f"  assert (old[l_pre](p_p__0.v_int) == 1) && !{ordered}"]))
+
+    # -- the shape -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    def mutated(self, old, new, count=1):
+        text = self.order()
+        self.assertEqual(text.count(old), count, (old, text))
+        bad = text.replace(old, new, 1)
+        return [self.program([f"  assert {self.one()}", f"  res := (({bad}) ? 1 : 0) != 0"], requires=[]), self.program([], requires=[f"!(({self.one()}) && ({bad}))"])]
+
+    def refused_shape(self, old, new, count=1, fragment="outside C's order"):
+        for lines in self.mutated(old, new, count):
+            with self.subTest(old=old, new=new):
+                self.assert_refused(lines, fragment)
+
+    def test_a_dropped_edge_is_refused(self):
+        a, b = self.A, self.B
+        edge = (f" && (!((index_of(block_of({a})) < index_of(block_of({b}))) ? ((offset_of({a}) == len(block_of({a}))) && (offset_of({b}) == 0)) : "
+                f"((offset_of({b}) == len(block_of({b}))) && (offset_of({a}) == 0))))")
+        self.refused_shape(edge, "")
+        self.refused_shape(f"(offset_of({a}) == len(block_of({a}))) && (offset_of({b}) == 0)", "false")
+        self.refused_shape(f"(offset_of({b}) == len(block_of({b}))) && (offset_of({a}) == 0)", f"(offset_of({b}) == len(block_of({b})))")
+
+    def test_an_index_comparison_that_is_not_strict_or_turned_round_is_refused(self):
+        a, b = self.A, self.B
+        index = f"? (index_of(block_of({a})) < index_of(block_of({b}))) :"
+        self.refused_shape(index, index.replace("< index_of", "<= index_of"))
+        self.refused_shape(index, index.replace("< index_of", "> index_of"))
+
+    def test_two_references_exchanged_in_one_arm_are_refused(self):
+        a, b = self.A, self.B
+        self.refused_shape(f"offset_of({a}) < offset_of({b})", f"offset_of({b}) < offset_of({a})")
+        self.refused_shape(f"? (index_of(block_of({a})) < index_of(block_of({b})))", f"? (index_of(block_of({b})) < index_of(block_of({a})))")
+        self.refused_shape(f"(rank({a}) < rank({b}))", f"(rank({b}) < rank({a}))")
+
+    def test_the_operator_is_one_in_the_offset_and_rank_arms(self):
+        a, b = self.A, self.B
+        self.refused_shape(f"(rank({a}) < rank({b}))", f"(rank({a}) <= rank({b}))")
+        self.refused_shape(f"offset_of({a}) < offset_of({b})", f"offset_of({a}) <= offset_of({b})")
+
+    def test_a_missing_sibling_case_or_another_value_is_refused(self):
+        a, b = self.A, self.B
+        for bad in (f"(block_of({a}) == block_of({b})) ? (offset_of({a}) < offset_of({b})) : (rank({a}) < rank({b}))", f"rank({a}) < rank({b})",
+                    f"index_of(block_of({a})) < index_of(block_of({b}))", f"parent_of(block_of({a})) == parent_of(block_of({b}))"):
+            with self.subTest(bad=bad):
+                lines = self.program([f"  assert {self.one()}", f"  res := (({bad}) ? 1 : 0) != 0"], requires=[])
+                self.assertTrue(any("outside C's order" in p for p in self.run_rule(lines)), self.run_rule(lines))
+
+    def test_an_unreadable_line_is_refused(self):
+        self.assert_refused(self.program([f"  res := rank({self.A}) < rank({self.B}) @@"]), "cannot read")
+
+    # -- the complete-object test ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    def test_a_code_use_without_its_row_is_refused(self):
+        use = self.body()[1]
+        self.assert_refused(self.program([use]), "in code with no row")
+        self.assert_refused(self.program([use, f"  assert {self.one()}"]), "in code with no row")
+        self.assert_refused(self.program([f"  assert {self.one(self.B, self.A)}", use]), "in code with no row")
+        self.assert_refused(self.program([f"  assert {self.one(self.A, self.A)}", use]), "in code with no row")
+
+    def test_a_weakened_row_is_no_row(self):
+        a, b = self.A, self.B
+        for weak in (f"lvloc(block_of({a})) == lvloc(block_of({b}))", f"(({a} != null) && ({b} != null))", f"(({a} != null) && ({b} != null)) && (block_of({a}) == block_of({b}))",
+                     f"false ==> ({self.one()})", f"(v_c__9 > 0) ==> ({self.one()})", f"true"):
+            with self.subTest(weak=weak):
+                self.assert_refused(self.program([f"  assert {weak}", self.body()[1]]), "in code with no row")
+
+    def test_a_row_that_does_not_stand_before_the_use_is_refused(self):
+        row, use = self.body()
+        self.assert_refused(self.program(["  if (t__0 > 0) {", row, "  }", use]), "in code with no row")
+        self.assert_refused(self.program(["  if (t__0 > 0) {", row, "  } else {", use, "  }"]), "in code with no row")
+        self.assert_refused(self.program([row, f"  {self.A} := p_q__1", use]), "in code with no row")
+        self.assert_refused(self.program([row, f"  {self.B} := f_g__0(1)", use]), "in code with no row")
+        self.assert_refused(self.program([row, f"  havoc {self.A}", use]), "in code with no row")
+        self.assert_refused(self.program(["  goto l_end", row, "  label l_end", use]), "in code with no row")
+        self.assert_refused(self.program([row, "  while (t__0 > 0)", "  {", use, "  }"]), "in code with no row")
+
+    def test_a_contract_use_needs_its_conjuncts_directly_before_it(self):
+        a, b = self.A, self.B
+        for bad in (self.order(), f"(({a} != null) && ({b} != null)) && ({self.order()})", f"(({a} != null) && ({b} != null) && (block_of({a}) == block_of({b}))) && ({self.order()})",
+                    f"({self.one()}) && (t__0 > 0) && ({self.order()})", f"({self.one(b, a)}) && ({self.order()})", f"(({self.one()}) || (t__0 > 0)) && ({self.order()})"):
+            for kind in ("requires", "ensures"):
+                with self.subTest(bad=bad, kind=kind):
+                    lines = self.program([self.body()[0]], **{"requires": [], kind: [bad]})
+                    self.assert_refused(lines, "in a contract or an invariant")
+        loop = [self.body()[0], "  while (t__0 > 0)", f"    invariant {self.order()}", "  {", "  }"]
+        self.assert_refused(self.program(loop, requires=[]), "in a contract or an invariant")
+
+    # -- a complete-object test stands only with C's order (audit P, B1) --------------------------------------------------------------------------------------------------------------------------
+
+    def plain(self, a=None, b=None, op="<"):
+        a, b = a or self.A, b or self.B
+        return f"offset_of({a}) {op} offset_of({b})"
+
+    def test_a_statement_with_plain_offsets_behind_the_complete_object_test_is_refused_beside_an_order(self):
+        # the declaration is there and one of two uses is replaced: two members compared by their offsets in two blocks
+        good = f"!(({self.one()}) && ({self.order()}))"
+        bad = f"!(({self.one()}) && ({self.plain()}))"
+        self.assert_clean(self.program([f"  assert {good}", f"  assert {good}"], requires=[]))
+        for lines in (self.program([f"  assert {good}", f"  assert {bad}"], requires=[]), self.program([f"  assert {bad}"], requires=[good])):
+            self.assert_refused(lines, "an offset comparison beside")
+            self.assert_refused(lines, "neither stands before C's order")
+
+    def test_a_statement_with_plain_offsets_is_refused_where_no_order_is_left(self):
+        for bad in (f"({self.one()}) && ({self.plain()})", f"({self.one()}) && ({self.plain(self.B, self.A, '>=')})", f"(lvloc(block_of({self.A})) == lvloc(block_of({self.B}))) && ({self.plain()})"):
+            with self.subTest(bad=bad):
+                self.assert_refused(self.program([f"  assert !({bad})"], requires=[]), "an offset comparison beside")
+                self.assert_refused(self.program([], requires=[bad]), "an offset comparison beside")
+
+    def test_a_code_value_of_plain_offsets_behind_its_row_is_refused(self):
+        row, use = self.body()
+        bad = f"  res := (({self.plain()}) ? 1 : 0) != 0"
+        for lines in (self.program([row, bad], requires=[]), self.program([row, use, row, bad], requires=[]), self.program([row, f"  if ({self.plain(self.B, self.A)}) {{", "  }"], requires=[])):
+            self.assert_refused(lines, "compared by their offsets alone")
+
+    def test_plain_offsets_behind_the_one_block_test_stay_allowed_beside_a_row(self):
+        row, use = self.body()
+        one_block = f"(block_of({self.A}) == block_of({self.B}))"
+        self.assert_clean(self.program([row, use, f"  assert ({one_block} && ({self.plain()})) ==> true", f"  assert {one_block} ==> ({self.plain()})"], requires=[]))
+
+    def test_a_test_of_one_complete_object_alone_is_a_row_of_code_and_nothing_else(self):
+        for bad in (f"  assert !({self.one()})", f"  assert ({self.one()}) && (t__0 > 0)", f"  assert ({self.one()}) ==> (t__0 > 0)", f"  res := {self.one()}"):
+            with self.subTest(bad=bad):
+                self.assert_refused(self.program([bad, *self.body()], requires=[]), "neither stands before C's order")
+        self.assert_refused(self.program([], requires=[self.one()]), "neither stands before C's order")
+
+    def test_a_row_whose_value_is_thrown_away_is_a_use_of_the_declaration(self):
+        # `(void)(p < q);`: the emitter writes the row and the declaration, and no order
+        self.assert_clean(self.program([self.body()[0]], requires=[]))
+
+    def test_the_hint_over_two_blocks_is_no_ordering(self):
+        hint = f"  if (lvloc(block_of({self.A})) == lvloc(block_of({self.B}))) {{ }}"
+        self.assert_clean(self.program([hint, *self.body()], requires=[]))
+        self.assert_clean(self.program([hint], requires=[], decl=False))
+        share = f"  t__0 := (lvloc(block_of({self.A})) == lvloc(block_of({self.B}))) ? write : none"
+        self.assert_clean(self.program([share], requires=[], decl=False))
+
+    # -- the places `rank` never stands -----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    def test_rank_stands_in_no_permission_index_old_trigger_or_quantifier(self):
+        ordered = f"(({self.one()}) && ({self.order()}))"
+        for bad, place in ((f"acc(lvloc(block_of(p_p__0)).lv, {ordered} ? write : none)", "a permission"), (f"acc(x.v_int, ({ordered}) ? write : none)", "a permission"),
+                           (f"loc(block_of(p_p__0), {ordered} ? 1 : 0) != null", "an index"), (f"member(p_p__0, {ordered} ? 1 : 0) != member(p_p__0, 0)", "an index"), (f"old({ordered})", "`old`"), (f"old[l_pre]({ordered})", "`old`"),
+                           (f"forall k: Int :: {{ f_g(({ordered}) ? k : 0) }} k > 0 ==> true", "a trigger"), (f"forall k: Int :: k > 0 ==> {ordered}", "a quantifier's body")):
+            with self.subTest(place=place, bad=bad):
+                self.assert_refused(self.program([], requires=[bad]), f"in {place}")
+
+    def test_rank_outside_a_method_is_refused(self):
+        axiom = "  axiom rank_inj { forall r: Ref, s: Ref :: { rank(r), rank(s) } rank(r) == rank(s) ==> r == s }"
+        self.assert_refused(self.program(self.body(), domain_extra=[axiom]), "outside a method")
+        self.assert_refused(self.program(self.body()) + ["function g(r: Ref): Bool", "{", "  rank(r) > 0", "}"], "outside a method")
+        self.assert_refused(self.program(self.body()) + ["predicate g(r: Ref) { index_of(block_of(r)) > 0 }"], "outside a method")
+        self.assert_refused(self.program(self.body()) + ["function g(r: Ref): Int", "  requires rank(r) > 0", "{", "  0", "}"], "outside a method")
+
+    # -- an index and a permission are a clause's places (Audit L, S1) ------------------------------------------------------------------------------------------------------------------------------
+
+    def indexed(self):
+        """A reference whose index holds C's order, as `arr[p < q]` is lowered."""
+        return f"loc(block_of(v_arr__1), offset_of(v_arr__1) + ((({self.order()}) ? 1 : 0) * 1))"
+
+    def test_a_body_line_may_order_in_an_index_and_under_a_permission(self):
+        at = self.indexed()
+        lines = [f"  t__0 := {at}", f"  assert perm({at}.v_int) >= write", f"  assert perm(lvloc(block_of({at})).lv) > none", f"  assert acc({at}.v_int, write)",
+                 f"  assert !(({at}) == null)", f"  f_g__0({at})", f"  res := {at}.v_int", f"  t__1 := member(p_p__0, ({self.order()}) ? 1 : 0)"]
+        self.assert_clean(self.program([f"  assert {self.one()}", *lines], requires=[]))
+        for line in lines:
+            with self.subTest(line=line):
+                self.assert_refused(self.program([line], requires=[]), "in code with no row")
+
+    def test_a_clause_holds_no_order_in_an_index_or_under_a_permission(self):
+        ordered = f"(({self.one()}) && ({self.order()}))"
+        for bad, place in ((f"acc(x.v_int, ({ordered}) ? write : none)", "a permission"), (f"loc(block_of(p_p__0), {ordered} ? 1 : 0) != null", "an index")):
+            for lines in (self.program([], requires=[bad]), self.program([], requires=[], ensures=[bad]), self.program(["  while (t__0 > 0)", f"    invariant {bad}", "  {", "  }"], requires=[])):
+                with self.subTest(place=place, lines=lines):
+                    self.assert_refused(lines, f"in {place}")
+
+    # -- the sign of a row's guard (Audit L, S2) -------------------------------------------------------------------------------------------------------------------------------------------------
+
+    def guarded(self):
+        """`r = c && p < q; r = c || p < q;` as the emitter writes it."""
+        value = f"((({self.order()}) ? 1 : 0) != 0)"
+        g = "(v_c__2 != 0)"
+        return [f"  assert {g} ==> ({self.one()})", f"  res := ({g} && {value}) ? 1 : 0", f"  assert (!{g}) ==> ({self.one()})", f"  res := ({g} || {value}) ? 1 : 0"]
+
+    def test_two_rows_of_opposite_guards_serve_their_own_uses(self):
+        self.assert_clean(self.program(self.guarded(), requires=[]))
+
+    def test_the_row_of_the_opposite_guard_does_not_serve(self):
+        row, use, other_row, other_use = self.guarded()
+        for body in ([other_row, other_use], [row, use, other_use], [other_row, use], [row, other_use]):
+            with self.subTest(body=body):
+                lines = self.program(body, requires=[])
+                if body == [other_row, other_use]:
+                    self.assert_clean(lines)
+                else:
+                    self.assert_refused(lines, "in code with no row")
+
+    def test_an_assignment_to_a_name_of_the_guard_ends_the_row(self):
+        row, use, _other_row, _other_use = self.guarded()
+        self.assert_clean(self.program([row, use, "  v_c__2 := 1", row, use], requires=[]))
+        for assign in ("  v_c__2 := 1", "  v_c__2 := f_g__0(1)", "  havoc v_c__2"):
+            with self.subTest(assign=assign):
+                self.assert_refused(self.program([row, use, assign, use], requires=[]), "in code with no row")
+        # the line that assigns reads the value of before
+        self.assert_clean(self.program([row, use.replace("res :=", "v_c__2 :=")], requires=[]))
+
+    def test_the_position_of_the_order_states_the_sign_of_the_guard(self):
+        value = f"((({self.order()}) ? 1 : 0) != 0)"
+        g, h = "(v_c__2 != 0)", "(v_d__3 != 0)"
+        good = [(g, f"{g} ? {value} : false"), (f"(!{g})", f"{g} ? false : {value}"), (g, f"(!{g}) ? false : {value}"), (f"(!{g})", f"(!{g}) && {value}"), (g, f"(!{g}) || {value}"),
+                (f"({g} && {h})", f"{g} && {h} && {value}"), (f"(!{g})", f"({g} || {h}) || {value}"), (f"(!({g} && {h}))", f"({g} && {h}) || {value}"), (g, f"{g} ==> {value}")]
+        for guard, expr in good:
+            with self.subTest(guard=guard, expr=expr):
+                self.assert_clean(self.program([f"  assert {guard} ==> ({self.one()})", f"  res := {expr}"], requires=[]))
+                self.assert_refused(self.program([f"  assert (!{guard}) ==> ({self.one()})", f"  res := {expr}"], requires=[]), "in code with no row")
+        for guard, expr in ((g, f"{g} || {value}"), (f"(!{g})", f"{g} && {value}"), (g, f"{value} && {g}"), (f"({g} && {h})", f"{g} && {value}"), (f"({g} || {h})", f"{g} || {h} || {value}"),
+                            ("false", f"(false || true) && {value}"), (g, f"({g} ? true : true) && {value}")):
+            with self.subTest(guard=guard, expr=expr):
+                self.assert_refused(self.program([f"  assert {guard} ==> ({self.one()})", f"  res := {expr}"], requires=[]), "in code with no row")
+
+    # -- a contract's meaning under a `!` (Audit L, S3) ------------------------------------------------------------------------------------------------------------------------------------------
+
+    def statement(self, a=None, b=None, op="<"):
+        """An ordering with a contract's meaning, as the emitter writes it (`ptr_order_statement`)."""
+        a, b = a or self.A, b or self.B
+        return f"((({a} != null) && ({b} != null)) && (block_of({a}) == block_of({b}))) && (offset_of({a}) {op} offset_of({b}))"
+
+    def test_a_contract_meaning_under_a_negation_is_refused(self):
+        s = self.statement()
+        boolean = f"((({s}) ? 1 : 0) != 0)"
+        for bad in (f"!({s})", f"!({self.statement(op='>=')})", f"!({boolean})", f"(t__0 > 0) || (!({s}))", f"!((t__0 > 0) && ({s}))", f"!((t__0 > 0) || {boolean})",
+                    f"(((({boolean} ? 1 : 0) != 0) ? 1 : 0) == 0) || (!({boolean}))"):
+            for lines in (self.program([], requires=[bad], decl=False), self.program([], requires=[], ensures=[bad], decl=False), self.program([f"  assert {bad}"], requires=[], decl=False),
+                          self.program(["  while (t__0 > 0)", f"    invariant {bad}", "  {", "  }"], requires=[], decl=False), self.program([f"  if ({bad}) {{", "  }"], requires=[], decl=False)):
+                with self.subTest(bad=bad):
+                    self.assert_refused(lines, "under a `!`")
+        # beside C's order in the same file, and in the whole lint
+        self.assert_refused(self.program([*self.body(), f"  assert !({s})"], requires=[]), "under a `!`")
+        text = "\n".join(self.program([], requires=[f"!({s})"], decl=False)) + "\n"
+        self.assertTrue([p for p in lv.lint_vpr(text, "", "t.vpr", "t.vpr.map") if "under a `!`" in p])
+
+    def test_a_contract_meaning_without_a_negation_and_the_path_of_a_row_are_allowed(self):
+        s = self.statement()
+        boolean = f"((({s}) ? 1 : 0) != 0)"
+        for good in (s, f"({s}) || (t__0 > 0)", f"(!(t__0 > 0)) || ({s})", f"(true && (!{boolean})) ==> (t__0 > 0)", f"(!({boolean} || (t__0 > 0))) ==> (t__0 > 0)", f"(!{boolean}) ==> ((t__0 > 0) && ({s}))"):
+            with self.subTest(good=good):
+                self.assert_clean(self.program([f"  assert {good}"], requires=[good], decl=False))
+        self.assert_refused(self.program([f"  assert (t__0 > 0) ==> (!({s}))"], requires=[], decl=False), "under a `!`")
+
+    def test_a_negated_ordering_of_integers_or_a_measure_is_no_contract_meaning(self):
+        a, b = self.A, self.B
+        nulls = f"(({a} != null) && ({b} != null))"
+        same = f"(block_of({a}) == block_of({b}))"
+        for good in ("!(t__0 < t__1)", f"!({same} && (offset_of({a}) < offset_of({b})))", f"!({nulls} && (offset_of({a}) < offset_of({b})))", f"!((offset_of({b}) - offset_of({a})) < old_m)",
+                     f"!({same} && (offset_of({a}) < (offset_of({b}) + t__0)) && (offset_of({b}) < (offset_of({a}) + t__0)))", f"!({nulls} && {same})",
+                     f"!(({self.one()}) && ({self.order()}))"):
+            with self.subTest(good=good):
+                self.assert_clean(self.program([f"  assert {good}"], requires=[], decl="rank(" in good))
+
+    def test_a_negation_beside_blocks_and_offsets_that_cannot_be_read_is_refused(self):
+        self.assert_refused(self.program([f"  res := !({self.statement()}) @@"], requires=[], decl=False), "cannot read")
+
+    # -- the declaration ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    def test_the_declaration_stands_exactly_where_it_is_used(self):
+        self.assert_refused(self.program(["  res := true"], requires=[]), "in a file that orders no pointers")
+        self.assert_refused(self.program(self.body(), decl=False), "does not declare `function rank")
+        self.assert_clean(self.program(["  res := true"], requires=[], decl=False))
+
+    def domain_problems(self, extra, head=None):
+        text = "\n".join(self.program(self.body(), decl=False, domain_extra=extra, head=head)) + "\n"
+        src, decls, _seq, _blocks = lv.masked_source(text)
+        found = []
+        lv._lint_argv_domain(src, decls, any("ARGV_LIVE" in e for e in extra), lambda n, why: found.append(why))
+        return found
+
+    def test_the_closed_list_holds_rank_after_the_fixed_functions_and_before_the_globals(self):
+        live, gb, lit = "  function ARGV_LIVE(b: Block): Bool", "  unique function GB_g__0(): Block", "  function LIT_1(): Ref"
+        for good in ([self.DECL], [self.DECL, gb, lit], [live, self.DECL, gb]):
+            with self.subTest(good=good):
+                self.assertEqual(self.domain_problems(good), [])
+        for bad, fragment in (([gb, self.DECL], "before the `GB_`"), ([lit, self.DECL], "before the `GB_`"), ([self.DECL, self.DECL], "declared twice"),
+                              ([self.DECL, live], "before `rank`"), (["  function rank(r: Ref, k: Int): Int"], "a closed list")):
+            with self.subTest(bad=bad):
+                found = self.domain_problems(bad)
+                self.assertTrue(any(fragment in p for p in found), (fragment, found))
+        self.assertTrue(any("after `ARGV_LIVE`, `rank`" in p for p in self.domain_problems([self.DECL, self.HEAD[-1]], head=self.HEAD[:-1])), "a fixed function behind `rank`")
+        self.assert_refused(self.program(self.body(), decl=False, domain_extra=["  unique function rank(r: Ref): Int"]), "does not declare `function rank")
+
+    # -- the dispatch ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    def test_the_whole_lint_runs_the_rule(self):
+        def problems(lines):
+            text = "\n".join(lines) + "\n"
+            return [p for p in lv.lint_vpr(text, "", "t.vpr", "t.vpr.map") if "record 0088" in p]
+        self.assertEqual(problems(self.program(self.body())), [])
+        self.assertTrue(problems(self.program([self.body()[1]])))
+
 
 if __name__ == "__main__":
     unittest.main()

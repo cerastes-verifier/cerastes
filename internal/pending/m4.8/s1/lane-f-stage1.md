@@ -1,12 +1,11 @@
 # Lane F stage 1: Silicon flags (question 1707 (a)); limit 300 s
 
-**Answer so far (cost set still running, see the end of this block).**
-1. Neither flag removes a false alarm. No time-out is removed by `--exhaleMode=2`; `--moreJoins=2` turns one time-out (`i01_owning_both_correct.c`, c++20) into a false alarm (exit 1 on a correct program), which is no gain.
-2. Other outcomes: `--exhaleMode=2` changes no exit status; two pinned false alarms (`heap_loop_replace`, `heap_loop_swap`) gain one more wrong `invalid-free` row. `--moreJoins=2` turns verified correct programs into exit 3 (`c1_reads4`, `c2_params_drop`, `c2_params_quiet`) and many right-exit-1 reports into exit 3 "internal check"/unmapped rows. No program that is reported today verifies under either flag.
-
-C1: `c1_reads4` (wrapper + callee) verifies in 123 s today (record 0037 had 5.7 s for its shape); five and six `reads` and four with a loop pass 300 s today and under `--exhaleMode=2`. C2: all four shapes verify today in 11 to 64 s; `--exhaleMode=2` is within noise (load 30 to 110), so no speed-up either.
-Times are from a shared host (load 30 to 110), so compare outcomes, not seconds. The first form of the C1 programs was invalid (its `ensures` read through an atom stated after it); its rows are left out.
-
+**Answer of stage 1 (complete, 2026-12-30: 150 rows, three settings; the box at load 30 to 140; the close cases measured again on the workstation).**
+1. **`--moreJoins=2` is out:** it ends verified, correct programs with status 3 (`c1_reads4`, `c2_params_drop`, `c2_params_quiet`, `call_struct2_cell_R`), and reports that are right today with status 3 too.
+2. **`--exhaleMode=2` for every unit** (today only for a unit with a predicate): no false alarm goes; no verdict changes but one. **It removes one time-out:** `l1.c` in C23 (a structure and arrays with `const` in a loop) has no verdict in 900 s today, and a verdict in 140 s and 278 s
+   with the flag (C++20: 173 s today, 209 s with it). `j06t.c` 113 s and 176 s today, 79 s and 75 s with it. Elsewhere within the noise. *Against it:* two pinned false alarms (`heap_loop_replace`, `heap_loop_swap`) gain one more wrong `invalid-free` row.
+3. **By the plan's letter stage 2 is due** (a time-out removed): the tests stage of the whole suite under `--exhaleMode=2`, every outcome compared. NOT run: it needs the box's uncapped hours (21:00 to 05:00 UTC), which the mutation run has. Then the owner's word, with both tables.
+4. C1, C2 and F6 themselves gain nothing from either flag: C1 verifies with four `reads` in 123 s, five and six have no verdict in 300 s; C2's four shapes verify in 11 s to 64 s; F6 stays a false alarm.
 Cells: exit status, `category@line` of each error, wall time. `NOT MEASURED` is a kill by a limit.
 
 | set | program | mode | today | --exhaleMode=2 | --moreJoins=2 |
@@ -119,16 +118,50 @@ Cells: exit status, `category@line` of each error, wall time. `NOT MEASURED` is 
 | c4 | four_outputs_no_verdict | c23 | 3 timeout (300 s) | 3 timeout (301 s) | 3 four_outputs_no_verdict.c:47: internal check: Silicon's own  (19 s) |
 | c4 | i01_owning_both_correct | c++20 | 3 timeout (302 s) | 3 timeout (302 s) | 1 permission@11 permission@17 permission@19 permission@19 permission@19 (161 s) |
 | c4 | i01_owning_both_correct | c23 | 3 timeout (301 s) | 3 timeout (302 s) | 3 timeout (303 s) |
-| cost | c12t | c++20 | not run | not run | 3 timeout (300 s) |
-| cost | c12t | c23 | not run | not run | 3 timeout (300 s) |
-| cost | call_struct2_cell_R | c++20 | not run | not run | 3 call_struct2_cell_R.c:29: internal check: Silicon's own chec (8 s) |
-| cost | call_struct2_cell_R | c23 | not run | not run | 3 call_struct2_cell_R.c:29: internal check: Silicon's own chec (11 s) |
-| cost | call_struct2_cell_Wa | c++20 | not run | not run | 3 call_struct2_cell_Wa.c:29: internal check: Silicon's own che (8 s) |
-| cost | call_struct2_cell_Wa | c23 | not run | not run | 3 call_struct2_cell_Wa.c:29: internal check: Silicon's own che (8 s) |
-| cost | call_struct3_keep_R | c++20 | not run | not run | 0 verified (25 s) |
-| cost | call_struct3_keep_R | c23 | not run | not run | 0 verified (29 s) |
+| cost | c12t | c++20 | 3 timeout (300 s) | 3 timeout (300 s) | 3 timeout (300 s) |
+| cost | c12t | c23 | 3 timeout (300 s) | 3 timeout (300 s) | 3 timeout (300 s) |
+| cost | call_struct2_cell_R | c++20 | 0 verified (110 s) | 0 verified (81 s) | 3 call_struct2_cell_R.c:29: internal check: Silicon's own chec (8 s) |
+| cost | call_struct2_cell_R | c23 | 0 verified (131 s) | 0 verified (82 s) | 3 call_struct2_cell_R.c:29: internal check: Silicon's own chec (11 s) |
+| cost | call_struct2_cell_Wa | c++20 | 3 timeout (300 s) | 3 timeout (300 s) | 3 call_struct2_cell_Wa.c:29: internal check: Silicon's own che (8 s) |
+| cost | call_struct2_cell_Wa | c23 | 3 timeout (300 s) | 3 timeout (300 s) | 3 call_struct2_cell_Wa.c:29: internal check: Silicon's own che (8 s) |
+| cost | call_struct3_keep_R | c++20 | 0 verified (24 s) | 0 verified (29 s) | 0 verified (25 s) |
+| cost | call_struct3_keep_R | c23 | 0 verified (22 s) | 0 verified (26 s) | 0 verified (29 s) |
+| cost | call_struct3_keep_Wa | c++20 | 1 check@34 (34 s) | 1 check@34 (37 s) | 1 check@34 (202 s) |
+| cost | call_struct3_keep_Wa | c23 | 3 timeout (300 s) | 3 timeout (300 s) | 3 timeout (300 s) |
+| cost | d6s | c++20 | 3 timeout (301 s) | 3 timeout (301 s) | 3 d6s.c:15: internal check: Silicon's own check of the precond permission@15 (10 s) |
+| cost | d6s | c23 | 3 timeout (300 s) | 3 timeout (301 s) | 3 d6s.c:15: internal check: Silicon's own check of the precond permission@15 (11 s) |
+| cost | j06t | c++20 | 1 precondition@21 (236 s) | 1 precondition@21 (91 s) | 3 j06t.c:20: internal check: Silicon's own check of the precon (8 s) |
+| cost | j06t | c23 | 1 precondition@21 (239 s) | 1 precondition@21 (91 s) | 3 j06t.c:20: internal check: Silicon's own check of the precon (8 s) |
+| cost | l1 | c++20 | 1 overflow@17 postcondition@20 (173 s) | 1 overflow@17 postcondition@20 (209 s) | 1 overflow@17 postcondition@20 (135 s) |
+| cost | l1 | c23 | 3 timeout (300 s) | 1 overflow@17 postcondition@20 (274 s) | 1 overflow@17 postcondition@20 (136 s) |
+| cost | pf5 | c++20 | 3 timeout (301 s) | 3 timeout (301 s) | 3 timeout (300 s) |
+| cost | pf5 | c23 | 3 timeout (301 s) | 3 timeout (301 s) | 3 timeout (300 s) |
+| cost | s1h | c++20 | 3 timeout (300 s) | 3 timeout (300 s) | 3 timeout (300 s) |
+| cost | s1h | c23 | 3 timeout (300 s) | 3 timeout (300 s) | 3 timeout (300 s) |
+| cost | w4_pass | c++20 | 0 verified (18 s) | 0 verified (16 s) | 0 verified (16 s) |
+| cost | w4_pass | c23 | 0 verified (16 s) | 0 verified (15 s) | 0 verified (17 s) |
+| cost | w4_unwritten | c++20 | 1 uninitialized@22 (34 s) | 1 uninitialized@22 (33 s) | 1 uninitialized@22 (33 s) |
+| cost | w4_unwritten | c23 | 1 uninitialized@22 (59 s) | 1 uninitialized@22 (56 s) | 1 uninitialized@22 (52 s) |
+| cost | w4_writes_only | c++20 | 0 verified (12 s) | 0 verified (11 s) | 0 verified (12 s) |
+| cost | w4_writes_only | c23 | 0 verified (11 s) | 0 verified (11 s) | 0 verified (11 s) |
+| cost | w4_wrong | c++20 | 1 check@23 (47 s) | 1 check@23 (44 s) | 1 check@23 (44 s) |
+| cost | w4_wrong | c23 | 1 check@23 (115 s) | 1 check@23 (107 s) | 1 check@23 (116 s) |
+| cost | w8_nocheck | c++20 | 0 verified (278 s) | 0 verified (281 s) | 0 verified (235 s) |
+| cost | w8_nocheck | c23 | 3 timeout (300 s) | 3 timeout (300 s) | 3 timeout (300 s) |
+| cost | w8_pass | c++20 | 3 timeout (300 s) | 3 timeout (300 s) | 3 timeout (300 s) |
+| cost | w8_pass | c23 | 3 timeout (300 s) | 3 timeout (300 s) | 3 timeout (300 s) |
+| cost | w8_pure_only | c++20 | 0 verified (4 s) | 0 verified (4 s) | 0 verified (4 s) |
+| cost | w8_pure_only | c23 | 0 verified (4 s) | 0 verified (4 s) | 0 verified (4 s) |
+| cost | w8_unwritten | c++20 | 3 timeout (300 s) | 3 timeout (300 s) | 3 timeout (300 s) |
+| cost | w8_unwritten | c23 | 3 timeout (300 s) | 3 timeout (300 s) | 3 timeout (300 s) |
+| cost | w8_writes_only | c++20 | 0 verified (250 s) | 0 verified (254 s) | 0 verified (239 s) |
+| cost | w8_writes_only | c23 | 3 timeout (300 s) | 3 timeout (300 s) | 0 verified (296 s) |
+| cost | w8_wrong | c++20 | 3 timeout (300 s) | 3 timeout (300 s) | 3 timeout (300 s) |
+| cost | w8_wrong | c23 | 3 timeout (300 s) | 3 timeout (300 s) | 3 timeout (300 s) |
+| cost | z01_two_members | c++20 | 3 timeout (300 s) | 3 timeout (301 s) | 3 timeout (301 s) |
+| cost | z01_two_members | c23 | 3 timeout (301 s) | 3 timeout (301 s) | 3 timeout (301 s) |
 
-## Rows whose exit status or error lines differ between settings (40)
+## Rows whose exit status or error lines differ between settings (50)
 
 ### fa/array_loop_self_write_false_alarm.c++20
 - today: exit 1, 13 s
@@ -732,3 +765,98 @@ Cells: exit status, `category@line` of each error, wall time. `NOT MEASURED` is 
     - `i01_owning_both_correct.c:19: error: permission: calls `next2`, which needs to own the `static` local `s` of `next2`, without owning it`
     - `i01_owning_both_correct.c:19: error: permission: returns without owning the `static` local `s` of `next2`, which its contract promises`
 
+### cost/call_struct2_cell_R.c++20
+- today: exit 0, 110 s
+- eh2: exit 0, 81 s
+- mj2: exit 3, 8 s
+    - `cerastes: error: call_struct2_cell_R.c:29: internal check: Silicon's own check of the precondition of `keep_slot` (cerastes bug: The precondition of method f_keep_slot__1 might not hold. There might be insufficient permission to access lvloc(block_of(loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + 1), 1), 0))).lv (program.vpr@191.3--191.913))`
+
+### cost/call_struct2_cell_R.c23
+- today: exit 0, 131 s
+- eh2: exit 0, 82 s
+- mj2: exit 3, 11 s
+    - `cerastes: error: call_struct2_cell_R.c:29: internal check: Silicon's own check of the precondition of `keep_slot` (cerastes bug: The precondition of method f_keep_slot__1 might not hold. There might be insufficient permission to access lvloc(block_of(loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + 1), 1), 0))).lv (program.vpr@191.3--191.913))`
+
+### cost/call_struct2_cell_Wa.c++20
+- today: exit 3, 300 s
+    - `cerastes: error: Silicon did not finish within 300 seconds (--timeout)`
+- eh2: exit 3, 300 s
+    - `cerastes: error: Silicon did not finish within 300 seconds (--timeout)`
+- mj2: exit 3, 8 s
+    - `cerastes: error: call_struct2_cell_Wa.c:29: internal check: Silicon's own check of the precondition of `keep_slot` (cerastes bug: The precondition of method f_keep_slot__1 might not hold. There might be insufficient permission to access lvloc(block_of(loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + 1), 1), 0))).lv (program.vpr@191.3--191.913))`
+
+### cost/call_struct2_cell_Wa.c23
+- today: exit 3, 300 s
+    - `cerastes: error: Silicon did not finish within 300 seconds (--timeout)`
+- eh2: exit 3, 300 s
+    - `cerastes: error: Silicon did not finish within 300 seconds (--timeout)`
+- mj2: exit 3, 8 s
+    - `cerastes: error: call_struct2_cell_Wa.c:29: internal check: Silicon's own check of the precondition of `keep_slot` (cerastes bug: The precondition of method f_keep_slot__1 might not hold. There might be insufficient permission to access lvloc(block_of(loc(member(loc(block_of(v_p__0), offset_of(v_p__0) + 1), 1), 0))).lv (program.vpr@191.3--191.913))`
+
+### cost/d6s.c++20
+- today: exit 3, 301 s
+    - `cerastes: error: Silicon did not finish within 300 seconds (--timeout)`
+- eh2: exit 3, 301 s
+    - `cerastes: error: Silicon did not finish within 300 seconds (--timeout)`
+- mj2: exit 3, 10 s
+    - `cerastes: error: d6s.c:15: internal check: Silicon's own check of the precondition of `gives` (cerastes bug: The precondition of method f_gives__1 might not hold. There might be insufficient permission to access lvloc(block_of(t__0)).lv (program.vpr@303.3--303.25))`
+    - `d6s.c:15: error: permission: calls `gives`, which needs to own `*h->q`, without owning it`
+
+### cost/d6s.c23
+- today: exit 3, 300 s
+    - `cerastes: error: Silicon did not finish within 300 seconds (--timeout)`
+- eh2: exit 3, 301 s
+    - `cerastes: error: Silicon did not finish within 300 seconds (--timeout)`
+- mj2: exit 3, 11 s
+    - `cerastes: error: d6s.c:15: internal check: Silicon's own check of the precondition of `gives` (cerastes bug: The precondition of method f_gives__1 might not hold. There might be insufficient permission to access lvloc(block_of(t__0)).lv (program.vpr@303.3--303.25))`
+    - `d6s.c:15: error: permission: calls `gives`, which needs to own `*h->q`, without owning it`
+
+### cost/j06t.c++20
+- today: exit 1, 236 s
+    - `j06t.c:21: error: precondition: the precondition of `ghead` may not hold`
+- eh2: exit 1, 91 s
+    - `j06t.c:21: error: precondition: the precondition of `ghead` may not hold`
+- mj2: exit 3, 8 s
+    - `cerastes: error: j06t.c:20: internal check: Silicon's own check of the precondition of `head` (cerastes bug: The precondition of method f_head__1 might not hold. There might be insufficient permission to access lvloc(block_of(t__2)).lv (program.vpr@219.3--219.32))`
+
+### cost/j06t.c23
+- today: exit 1, 239 s
+    - `j06t.c:21: error: precondition: the precondition of `ghead` may not hold`
+- eh2: exit 1, 91 s
+    - `j06t.c:21: error: precondition: the precondition of `ghead` may not hold`
+- mj2: exit 3, 8 s
+    - `cerastes: error: j06t.c:20: internal check: Silicon's own check of the precondition of `head` (cerastes bug: The precondition of method f_head__1 might not hold. There might be insufficient permission to access lvloc(block_of(t__2)).lv (program.vpr@219.3--219.32))`
+
+### cost/l1.c23
+- today: exit 3, 300 s
+    - `cerastes: error: Silicon did not finish within 300 seconds (--timeout)`
+- eh2: exit 1, 274 s
+    - `l1.c:17: error: overflow: signed `int` addition may overflow`
+    - `l1.c:20: error: postcondition: the postcondition of `f` may not hold`
+- mj2: exit 1, 136 s
+    - `l1.c:17: error: overflow: signed `int` addition may overflow`
+    - `l1.c:20: error: postcondition: the postcondition of `f` may not hold`
+
+### cost/w8_writes_only.c23
+- today: exit 3, 300 s
+    - `cerastes: error: Silicon did not finish within 300 seconds (--timeout)`
+- eh2: exit 3, 300 s
+    - `cerastes: error: Silicon did not finish within 300 seconds (--timeout)`
+- mj2: exit 0, 296 s
+
+
+## Measured again on the workstation (900 s limit, two runs beside each other)
+```
+l1 c23 eh2 run1 exit 1 140s
+j06t c23 today run1 exit 1 113s
+j06t c23 eh2 run1 exit 1 79s
+w8_writes_only c23 today run1 exit 0 148s
+w8_writes_only c23 eh2 run1 exit 0 169s
+l1 c23 today run1 exit 3 900s
+l1 c23 eh2 run2 exit 1 278s
+j06t c23 today run2 exit 1 176s
+j06t c23 eh2 run2 exit 1 75s
+l1 c23 today run2 exit 3 901s
+w8_writes_only c23 today run2 exit 0 217s
+w8_writes_only c23 eh2 run2 exit 0 182s
+```

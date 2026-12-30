@@ -3760,5 +3760,74 @@ class CmCarrClassTests(unittest.TestCase):
         self.assertLessEqual(set(self.NETS), seen)
 
 
+class RankClassTests(unittest.TestCase):
+    """Record 0088 item 1a: the `rank-` classes over one order in a contract, one in code behind its row and one behind a guarded row, and a second method with two rows behind opposite guards; the lint's own
+    rule refuses every mutant."""
+
+    CLASSES = ("rank-axiom", "rank-edge-dropped", "rank-index-turned", "rank-index-weak", "rank-one-dropped", "rank-one-weakened", "rank-op", "rank-plain-offsets", "rank-refs-swapped",
+               "rank-row-of-two-dropped")
+
+    def setUp(self):
+        import test_lint_viper as tlv
+        fx = tlv.PointerOrderTests("test_the_shapes_are_accepted")
+        guard = f"((({fx.order(fx.A, fx.B, '<=')}) ? 1 : 0) != 0)"
+        self.lines = fx.program([f"  assert {fx.one()}", f"  res := (({fx.order()}) ? 1 : 0) != 0", f"  assert {fx.one(fx.B, fx.A)}", f"  res := {guard} && (({fx.order(fx.B, fx.A, '>=')}) ? 1 : 0) != 0"],
+                                requires=[f"!(({fx.one()}) && ({fx.order(fx.A, fx.B, '>')}))"])
+        value = f"((({fx.order()}) ? 1 : 0) != 0)"
+        self.pair = ["method g__2(p_p__0: Ref, p_q__1: Ref)", "  decreases", "{", "  var v_p__0: Ref", "  var v_q__1: Ref", f"  assert (v_c__9 != 0) ==> ({fx.one()})",
+                     f"  res := ((v_c__9 != 0) && {value}) ? 1 : 0", f"  assert (!(v_c__9 != 0)) ==> ({fx.one()})", f"  res := ((v_c__9 != 0) || {value}) ? 1 : 0", "}"]
+        self.lines = self.lines + self.pair
+
+    @staticmethod
+    def problems(lines):
+        import lint_viper as lv
+        src, decls, _seq, _blocks = lv.masked_source("\n".join(lines))
+        found = []
+        lv.lint_pointer_order(src, decls, lambda n, why: found.append(why))
+        return found
+
+    def test_the_classes(self):
+        self.assertEqual(sorted(lm.RANK_CLASSES), sorted(self.CLASSES))
+        self.assertTrue(lm.RANK_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.RANK_CLASSES & (lm.LEND_CLASSES | lm.HELD_CLASSES | lm.KEPT_CLASSES))
+
+    def test_every_class_has_mutants_and_the_rule_refuses_them(self):
+        self.assertEqual(self.problems(self.lines), [])
+        made = lm.generate(self.lines, lm.RANK_CLASSES, "contracts")
+        self.assertEqual(sorted({m.cls for m in made}), sorted(self.CLASSES))
+        self.assertEqual(lm.generate(self.lines, lm.RANK_CLASSES, "trusted"), [])
+        for m in made:
+            with self.subTest(m.cls, what=m.desc, line=m.line):
+                text, _map = lm.apply(self.lines, None, m)
+                self.assertNotEqual(text, "\n".join(self.lines))
+                self.assertNotEqual(self.problems(text.split("\n")), [], (m.cls, m.desc))
+
+    def test_a_file_without_an_order_has_no_mutant(self):
+        self.assertEqual(lm.generate(["method f()", "  requires true", "{", "}"], lm.RANK_CLASSES, "contracts"), [])
+
+    def test_each_of_two_rows_of_opposite_guards_is_dropped_alone(self):
+        made = lm.generate(self.lines, frozenset({"rank-row-of-two-dropped"}), "contracts")
+        rows = [n for n, l in enumerate(self.lines, start=1) if "(v_c__9 != 0)" in l and l.startswith("  assert")]
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(sorted(sorted(m.drops) for m in made), [[k] for k in rows])
+        for m in made:
+            text, _map = lm.apply(self.lines, None, m)
+            self.assertTrue(any("in code with no row" in p for p in self.problems(text.split("\n"))), m.desc)
+
+    def test_rows_of_one_guard_or_a_single_row_are_no_pair(self):
+        cls = frozenset({"rank-row-of-two-dropped"})
+        same = [l.replace("(!(v_c__9 != 0))", "(v_c__9 != 0)") for l in self.lines]
+        self.assertEqual(lm.generate(same, cls, "contracts"), [])
+        single = [l for l in self.lines if "(!(v_c__9 != 0))" not in l]
+        self.assertEqual(lm.generate(single, cls, "contracts"), [])
+
+    def test_conjuncts_that_a_row_already_stated_are_not_mutated(self):
+        fx_lines = self.lines[:-len(self.pair)]
+        at = next(i for i, l in enumerate(fx_lines) if l.startswith("  res :="))
+        fx_lines.insert(at + 1, fx_lines[next(i for i, l in enumerate(fx_lines) if "requires" in l)].replace("requires", "assert"))
+        made = lm.generate(fx_lines, frozenset({"rank-one-dropped", "rank-one-weakened"}), "contracts")
+        self.assertFalse([m for m in made if m.line == at + 2], "the `assert` behind the row of the same two")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,7 @@
   `.claude/plans/m4-8-c-parity-close-out.md`, approved by the owner on 2026-12-29 (questions 1709, 1710, 2201), after the
   tables T-P and T-0 of Step 0 and the advisor's read (Fable; "proceed after the changes", all entered):
   `internal/pending/m4.8/s1/` (`t-p-table.md`, `t0-table.md`, `advisor-report-1.md`). Settled without the owner, for his
-  review: 2340 to 2342 (`internal/questions.md`).
+  review: 2340 to 2342 before the code, 2344 and 2345 after Audit P (`internal/questions.md`). **Accepted as built, both items** (2026-12-30; "As built" below).
 - **Amends.** Item 1: records 0028 items 3 and 16 ("Completeness costs"), 0065 items 5 and 7 (the bullets "An ordering
   comparison in an annotation is a statement" and "'One object' in an ordering or a difference is one BLOCK"), 0037 item 12 (why a
   negated ordering in the `ensures` of a function without a body only weakens rests on 1a now). Item 2:
@@ -59,7 +59,8 @@ that lies in it). `lvloc` of a member's block is its parent's (`member_lv`), and
   nodes that keep a truth value looked through (`ReportAt`, `ToBool`, `BoolToInt`). (There is no implication operator: `!a || b`
   is a negation left of `||`, so `a` has C's order and `b` today's meaning.) In a loop's `keeps` clause the condition has C's
   order and the kept statement today's meaning (every accepted `keeps` that orders pointers compares the walking pointer with itself or
-  with null, where the two agree: probes and a reading of the refusals, not a proof). *C's order* holds for every other ordering in
+  with null, where the two agree: probes and a reading of the refusals, not a proof; their pair is held out of `tests/`, because the
+  Viper lint has never known an ordering in a kept walk: `internal/pending/m4.8/s1/keeps-held/`, `s9.md`). *C's order* holds for every other ordering in
   an annotation: under a negation, in the condition of a `?:`, as an operand of `==`,
   `!=` or arithmetic, as an argument; in a `check`, a ghost statement and a statement of a lemma's body. In the body of a
   `pure` function and in a function that a quantifier names an ordering of pointers stays refused (0065 item 1, M8); a
@@ -177,3 +178,19 @@ cerastes decides. Flips (2201): `ptr_spec_order_members_wrong.c` becomes a verif
 `ptr_arith_order_two_objects.c` loses its line for L28. Tests of item 2: one for each covered entry, a program with an
 internal failure in a function without a user error (status 3; by the driver's self-test, no C program reaches it on
 purpose), a must-fail test with an unlisted note (the harness's self-test).
+
+**As built** (M4.8 session 1, 2026-12-30; base `6a648313a2`)
+- *Item 2* is Commit 2 (`692dcdc525`). `src/driver/report.cpp` finds a row's function by the nearest head above it in the `.vpr`; 2,321 self-test checks. Audit N (Opus): nothing blocking; its rule
+  agreed with an independent oracle on 235,406 pairs of rows; two cases more in the driver's self-test, and `rejections.py` reads the note. Nine must-fail tests list a note, each with a verified
+  partner. Not covered, with programs: 2e (E8, and E14's first form), `m8.md`.
+- *Item 1* is Commit 1 (`efde8c268a`), in seven files: `lower.cpp`, `prelude.cpp` and the self-test as the plan says, and `lowered.h`, `lowered.cpp`, `emit.cpp`, `prelude.h` for the flag that declares `rank` only where it is used.
+  Audit P (Fable): no wrong program verifies through it; its blocking finding was on the evidence: the inverse tool gave back, and the lint's draft let pass, a complete-object test beside the plain comparison of
+  offsets (two members compared by their offsets in two blocks). The tool never emits it; both now refuse it.
+- *Proof.* 19,893 programs regenerated: 19,841 identical, 52 (26 tests, two modes) given back by `internal/pending/m4.8/tools/unorder.py`, none failed; 7,516 refusal runs alike in tag, line and text; of the
+  self-test's files 6,199 identical, 17 given back, 14 new. The only expectations that changed are 2201's two.
+- *Time.* A function that calls one with two pointer parameters costs the same as before (`internal/notes/m4.8.md`, "From M4.8 session 1").
+- *The lint* is Commit 1L. A complete-object test stands only before C's order of the same two operands, the plain comparison of offsets only behind the one-block test; `rank` stands in method lines alone (a contract's
+  too), never in an axiom, a predicate or a prelude function; each ordering in code has its row under the same guard, with its sign (a row falls when a
+  name in it or in its guard is assigned). Audit L (Opus, 7,066 mutants): no text with Audit P's shape passes both the lint and the inverse tool.
+  *What the lint does not see:* a row whose guard reads memory still counts after a store to that place (`s.f && a < b; s.f = 1; s.f && a < b` with the second row lost; `s9.md`). *What neither sees:* one meaning written for the other (1c) where the text is otherwise right. The lint refuses today's meaning under a `!`, but not on the left of `==>`, where the lowering itself writes it for the right side of
+  a clause's `||`; 1c rests on its tests and on Audit P's probes.

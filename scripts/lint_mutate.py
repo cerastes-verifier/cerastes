@@ -466,6 +466,18 @@ S12's landing classes (record 0038, "Amended by S12", item 9a: the `return`s ins
   landing-exit-dropped         the liveness `exhale` of an array of structures (or rows) dropped from a landing
   landing-return-rows-dropped  the rows of a holder's literal or read-only groups dropped from a landing
 
+Record 0088's classes (item 1a: C's order of two pointers, `rank` its uninterpreted last arm; --scope contracts, a use stands in a contract or a body):
+  rank-edge-dropped            the edge test taken out of the sibling test
+  rank-index-weak              the index comparison not strict
+  rank-index-turned            the index comparison turned round
+  rank-refs-swapped            the two references exchanged in the offset, the index or the rank arm
+  rank-op                      another operator in the rank arm than in the offset arm
+  rank-plain-offsets           the whole order replaced by `offset_of(a) OP offset_of(b)`, its complete-object test left (audit P, B1)
+  rank-one-dropped             "non-null and one complete object" taken away: the conjuncts before the order, or every row of the two in the method
+  rank-one-weakened            the same test weakened: no `lvloc` equality, no null test, or (a row) behind `false ==>`
+  rank-row-of-two-dropped      one of two rows of the two that stand behind opposite guards (`G`, `!G`) dropped, the other left
+  rank-axiom                   an axiom that names `rank` in `domain Block`
+
 With --base, a mutant clean under NEW and refused under BASE on a file that both lints judge clean is a REGRESSION: the NEW lint lets a
 mutant pass that the previous lint refused.  --expect-refused lists the classes of the rule under test: a clean mutant of one is a
 failure.  Exit status: 0 when there is no regression and no clean mutant of an expected class, 1 otherwise, 2 for usage.  The job count
@@ -521,6 +533,8 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "kr-conjunct-addend", "kr-elsewhere", "kr-var", "kr-label", "kr-between", "kr-kb", "kr-part",
            # record 0081 item 4 (order D): no slice below names it, `ORDERD_CLASSES` takes it by its prefix
            "orderd-row-behind-shape",
+           # record 0088 item 1a: no slice below names these, `RANK_CLASSES` takes them by their prefix
+           "rank-edge-dropped", "rank-index-weak", "rank-index-turned", "rank-refs-swapped", "rank-op", "rank-plain-offsets", "rank-one-dropped", "rank-one-weakened", "rank-row-of-two-dropped", "rank-axiom",
            "kept-step-guard-dropped", "kept-script-line-dropped", "kept-sides-swapped", "kept-wand-row-dropped", "kept-wand-row-weakened", "kept-giveback-line-dropped", "kept-giveback-fold-dropped",
            "kept-package-outside",
            "kept-link-row-dropped", "kept-link-row-weakened", "kept-link-row-reaimed",
@@ -701,6 +715,7 @@ TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("a
 ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
+RANK_CLASSES = frozenset(c for c in CLASSES if c.startswith("rank-"))
 RO_CAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-cast-"))
 LEAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("least-"))
 KR_CLASSES = frozenset(c for c in CLASSES if c.startswith("kr-"))
@@ -7815,6 +7830,107 @@ def wf_own_tie_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
     return out
 
 
+def _rank_operand(s: str, i: int) -> str:
+    """The balanced text that starts at `s[i]` and ends before the first unmatched `)`."""
+    depth = 0
+    j = i
+    while j < len(s) and (s[j] != ")" or depth):
+        depth += {"(": 1, ")": -1}.get(s[j], 0)
+        j += 1
+    return s[i:j]
+
+
+def _rank_parts(a: str, b: str, op: str) -> dict[str, str]:
+    """The arms of the emitter's order of `a` and `b` (record 0088 item 1a), as text."""
+    strict = "<" if op[0] == "<" else ">"
+    edge = (f"(!((index_of(block_of({a})) < index_of(block_of({b}))) ? ((offset_of({a}) == len(block_of({a}))) && (offset_of({b}) == 0)) : "
+            f"((offset_of({b}) == len(block_of({b}))) && (offset_of({a}) == 0))))")
+    return {"block": f"(block_of({a}) == block_of({b}))", "offsets": f"(offset_of({a}) {op} offset_of({b}))",
+            "sibling": f"(parent_of(block_of({a})) == parent_of(block_of({b})))", "edge": edge,
+            "index": f"(index_of(block_of({a})) {strict} index_of(block_of({b})))", "rank": f"(rank({a}) {op} rank({b}))"}
+
+
+def _rank_text(q: dict[str, str]) -> str:
+    return f"{q['block']} ? {q['offsets']} : (({q['sibling']} && {q['edge']}) ? {q['index']} : {q['rank']})"
+
+
+def _rank_uses(line: str) -> list[tuple[str, str, str, str]]:
+    """(a, b, op, the order's text) of every order in `line`."""
+    out = []
+    for m in re.finditer(r"\(rank\(", line):
+        a = _rank_operand(line, m.end())
+        rest = line[m.end() + len(a):]
+        if not (o := re.match(r"\) (<=|<|>=|>) rank\(", rest)):
+            continue
+        b = _rank_operand(line, m.end() + len(a) + o.end())
+        whole = _rank_text(_rank_parts(a, b, o.group(1)))
+        if whole in line:
+            out.append((a, b, o.group(1), whole))
+    return out
+
+
+def rank_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """Record 0088 item 1a: one change of one order of two pointers, of the test of one complete object that stands for it, or of `rank`'s declaration."""
+    out: list[Mutant] = []
+    dropped: set[int] = set()  # the rows that `rank-row-of-two-dropped` has taken, one mutant a row
+    for n, line in enumerate(lines, start=1):
+        if "rank-axiom" in classes and line.strip() == "function rank(r: Ref): Int":
+            out.append(Mutant("rank-axiom", n, "`rank` given an axiom", inserts=[(n, "  axiom rank_mutant { forall r: Ref :: { rank(r) } rank(r) > 0 }", 0)]))
+        for a, b, op, whole in dict.fromkeys(_rank_uses(line)):
+            parts = _rank_parts(a, b, op)
+            def change(cls: str, what: str, **new: str) -> None:
+                if cls in classes and a != b:
+                    out.append(Mutant(cls, n, f"the order of `{a}` and `{b}`: {what}", {n: line.replace(whole, _rank_text({**parts, **new}), 1)}))
+            strict = "<" if op[0] == "<" else ">"
+            change("rank-edge-dropped", "the edge test taken out", edge="true")
+            change("rank-index-weak", "the index comparison not strict", index=parts["index"].replace(f")) {strict} index_of", f")) {strict}= index_of"))
+            change("rank-index-turned", "the index comparison turned round", index=parts["index"].replace(f")) {strict} index_of", f")) {'>' if strict == '<' else '<'} index_of"))
+            swapped = _rank_parts(b, a, op)
+            for arm in ("offsets", "index", "rank"):
+                change("rank-refs-swapped", f"the references exchanged in the {arm} arm", **{arm: swapped[arm]})
+            if "rank-plain-offsets" in classes and a != b:
+                out.append(Mutant("rank-plain-offsets", n, f"the order of `{a}` and `{b}`: the offsets alone", {n: line.replace(whole, f"offset_of({a}) {op} offset_of({b})", 1)}))
+            other = {"<": "<=", "<=": "<", ">": ">=", ">=": ">"}[op]
+            change("rank-op", "another operator in the rank arm", rank=_rank_parts(a, b, other)["rank"])
+            if not classes & {"rank-one-dropped", "rank-one-weakened", "rank-row-of-two-dropped"}:
+                continue
+            nonnull = f"(({a} != null) && ({b} != null))"
+            same = f"(lvloc(block_of({a})) == lvloc(block_of({b})))"
+            one = f"{nonnull} && {same}"
+            changes = [("rank-one-dropped", "the test taken away", one, "true"), ("rank-one-weakened", "no `lvloc` equality", one, f"{nonnull} && true"),
+                       ("rank-one-weakened", "no null test", one, f"true && {same}")]
+            joined = f"(({one}) && ({whole}))"
+            starts = [m.line for m in meths if m.line <= n]
+            first = max(starts) if starts else 1
+            last = min([m.line - 1 for m in meths if m.line > n], default=len(lines))
+            rows = [k for k in range(first, last + 1) if lines[k - 1].strip().startswith("assert") and lines[k - 1].rstrip().endswith((one, f"({one})"))]
+            if joined in line:
+                # a row of the two earlier in the method states the same fact: the conjuncts are then no news, the mutant would be an equivalent one
+                for cls, what, old, new in [] if any(k < n for k in rows) else changes:
+                    if cls in classes:
+                        out.append(Mutant(cls, n, f"the order of `{a}` and `{b}`: {what}", {n: line.replace(joined, f"(({new}) && ({whole}))", 1)}))
+                continue
+            if not rows:
+                continue
+            if "rank-row-of-two-dropped" in classes:
+                tail = f" ==> ({one})"
+                guards = [lines[k - 1].strip()[len("assert "):-len(tail)] for k in rows if lines[k - 1].rstrip().endswith(tail)]
+                if len(rows) == 2 == len(guards) and (guards[1] == f"(!{guards[0]})" or guards[0] == f"(!{guards[1]})"):
+                    # the row nearest before the use is the one the use leans on: without it only the row of the opposite guard is left
+                    k = max((k for k in rows if k < n), default=None)
+                    if k is not None and k not in dropped:
+                        dropped.add(k)
+                        out.append(Mutant("rank-row-of-two-dropped", n, f"the order of `{a}` and `{b}`: its row at line {k} dropped, the row of the opposite guard left", drops={k}))
+            if "rank-one-dropped" in classes:
+                out.append(Mutant("rank-one-dropped", n, f"the order of `{a}` and `{b}`: its {len(rows)} row(s) dropped", drops=set(rows)))
+            if "rank-one-weakened" in classes:
+                for _cls, what, old, new in changes[1:]:
+                    out.append(Mutant("rank-one-weakened", n, f"the order of `{a}` and `{b}`: its rows with {what}", {k: lines[k - 1].replace(old, new) for k in rows}))
+                edits = {k: re.sub(r"^(\s*assert )(.*)$", r"\1false ==> (\2)", lines[k - 1]) for k in rows}
+                out.append(Mutant("rank-one-weakened", n, f"the order of `{a}` and `{b}`: its rows behind `false ==>`", edits))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -8020,6 +8136,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
                 if "witness-entry-doubled" in classes:
                     new = entries[:k + 1] + [entry] + entries[k + 1:]
                     out.append(Mutant("witness-entry-doubled", n, f"{meth.name}: the entry for `{ref}` stated twice", {n: rebuild(before, new, after)}))
+    if classes & RANK_CLASSES and scope == "contracts":
+        out += rank_mutants(lines, meths, classes)
     return out
 
 

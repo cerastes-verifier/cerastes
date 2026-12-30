@@ -558,6 +558,16 @@ such rule: `for (;;) { if (..) break; .. }` whose condition reads a list node is
 
 A comment is `//` to the end of the line.  The lexical gate (record 0067 item 15 (h)) refuses on the raw text any `\r`, any `/*` or `*/`, and a `"` or `@` on a
 line that does not start with `//` after spaces and tabs: the lint and Silicon then read the same comments.  Exit status: 0 clean, 1 problems, 2 usage error, or a file whose result did not arrive from its process.
+
+The order of two pointers (record 0088 item 1a; `lint_pointer_order`).  `function rank(r: Ref): Int`, uninterpreted and with no axiom, is one of the closed list of `domain Block`: declared once, after `lvloc` and
+`ARGV_LIVE` and before the `GB_` and `LIT_` functions, only in a file that orders pointers (a comparison whose value is thrown away has its row and no use).  `rank` stands only as the last arm of C's order of the two references `A`, `B` with the operator `OP` (one block: the offsets;
+two members of one structure not at the edge: the member indices, `<` or `>` strictly; else `rank(A) OP rank(B)`), in the lines of a method: never in an axiom, a trigger, under `old` or in a quantifier, and in a
+clause never in a permission or an index (a body's line may hold one there: `arr[p < q]`).  In one expression with the three conjuncts of "non-null and one complete object" (`A != null`, `B != null`, `lvloc(block_of(A)) == lvloc(block_of(B))`) directly before it, or else in a method's body
+behind a row `assert [G ==>] <those three>` of the same two that stands earlier in every path to the line, with no assignment of a name of `A`, `B` or `G` in between, and whose conditions `G` the order's place in the line
+states with the same sign (right of `g &&` and in the then-arm of `g`: `g`; right of `g ||` and in the else-arm: `!g`).  `index_of` and a comparison of two `parent_of`
+stand only in that shape.  The other way round: that complete-object test stands only before C's order of the same two (one conjunction) or as such a row, never with `offset_of(A) OP offset_of(B)`, which stands only
+behind the one-block test `block_of(A) == block_of(B)` where a row of the two is in force.  A contract's meaning of an ordering (the two null tests, the one-block test and the offsets) never stands under a `!` of a
+method's line outside the antecedent of `==>`, where the lowering states a row's path: a negated ordering has C's order (item 1c).
 """
 
 from __future__ import annotations
@@ -32631,6 +32641,7 @@ BLOCK_FIXED_FUNCTIONS = (
     "function lvloc(b: Block): Ref",
 )
 ARGV_DECL_TEXT = "function ARGV_LIVE(b: Block): Bool"
+RANK_DECL_TEXT = "function rank(r: Ref): Int"  # record 0088 item 1a: uninterpreted, no axiom
 ARGV_START_HEAD_RE = re.compile(r"^method program_start\((?P<a>p_[\w$']+__0): Int, (?P<v>p_[\w$']+__1): Ref\)$")
 ARGV_START_HEAD_LOOSE_RE = re.compile(r"^method program_start\([A-Za-z_$][\w$']*: Int, [A-Za-z_$][\w$']*: Ref\)$")
 ARGV_CALL_SHAPE_RE = re.compile(r"^program_start\(\s*[A-Za-z_$][\w$']*\s*,\s*[A-Za-z_$][\w$']*\s*\)$")
@@ -32779,14 +32790,15 @@ class EntryArgs:
 
 def _lint_argv_domain(src: Source, decls: list[Decl], present: bool, add: Callable[[int, str], None]) -> int:
     """Rule D; the line of the accepted declaration (0: none).  The functions of `domain Block` are a closed list: the eight of the memory model (each once; the emitter writes them in a fixed order, and a hand-written
-    fixture may hold some of them), then `ARGV_LIVE` (iff the entry takes `argc` and `argv`, once, before every `GB_` and `LIT_` function), then the `unique function GB_<x>(): Block` and `function LIT_<k>(): Ref` the rules of
-    the globals and the literals read; any other function line is refused."""
+    fixture may hold some of them), then `ARGV_LIVE` (iff the entry takes `argc` and `argv`, once, before every `GB_` and `LIT_` function), then `rank` (record 0088 item 1a: once, only in a file that uses it, which
+    `lint_pointer_order` asks), then the `unique function GB_<x>(): Block` and `function LIT_<k>(): Ref` the rules of the globals and the literals read; any other function line is refused."""
     decl_line = 0
     for d in decls:
         if d.kind != "domain" or not lint_domain(src, d, lambda _l, _w: None):
             continue
         fixed: set[str] = set()
-        later = False  # an `ARGV_LIVE`, `GB_` or `LIT_` line has been read: the memory model's own functions come first
+        later = False  # an `ARGV_LIVE`, `rank`, `GB_` or `LIT_` line has been read: the memory model's own functions come first
+        ranked = False
         for n in range(d.line + 1, block_close_line(src, d) + 1):
             code = src.code[n - 1]
             if not re.search(r"(?<![\w$'])function(?![\w$'])", code):
@@ -32794,7 +32806,7 @@ def _lint_argv_domain(src: Source, decls: list[Decl], present: bool, add: Callab
             text = " ".join(code.split())
             if text in BLOCK_FIXED_FUNCTIONS:
                 if text in fixed or later:
-                    add(n, f"`{text}` {'twice' if text in fixed else 'after `ARGV_LIVE`, a `GB_` or a `LIT_` function'} in `domain Block`: its functions are a closed list, the memory model's eight first, each once "
+                    add(n, f"`{text}` {'twice' if text in fixed else 'after `ARGV_LIVE`, `rank`, a `GB_` or a `LIT_` function'} in `domain Block`: its functions are a closed list, the memory model's eight first, each once "
                            "(record 0075 item 17)")
                 fixed.add(text)
             elif text == ARGV_DECL_TEXT:
@@ -32802,17 +32814,23 @@ def _lint_argv_domain(src: Source, decls: list[Decl], present: bool, add: Callab
                     add(n, "`function ARGV_LIVE` in a program whose `program_start` does not take the entry's `argc` and `argv`: it is declared iff the entry has them (record 0075 item 17)")
                 elif decl_line:
                     add(n, "`function ARGV_LIVE` declared twice (record 0075 item 17)")
-                elif any(re.match(r"^\s*(?:unique\s+)?function\s+(?:GB_|LIT_)", src.code[k - 1]) for k in range(d.line + 1, n)):
-                    add(n, "`function ARGV_LIVE` is the first function after `lvloc`, before the `GB_` and `LIT_` ones (record 0075 item 17)")
+                elif any(re.match(r"^\s*(?:unique\s+)?function\s+(?:GB_|LIT_)", src.code[k - 1]) for k in range(d.line + 1, n)) or ranked:
+                    add(n, "`function ARGV_LIVE` is the first function after `lvloc`, before `rank` and the `GB_` and `LIT_` ones (record 0075 item 17)")
                 else:
                     decl_line = n
                 later = True
+            elif text == RANK_DECL_TEXT:
+                if ranked:
+                    add(n, "`function rank` declared twice (record 0088 item 1a)")
+                elif any(re.match(r"^\s*(?:unique\s+)?function\s+(?:GB_|LIT_)", src.code[k - 1]) for k in range(d.line + 1, n)):
+                    add(n, "`function rank` stands after `lvloc` and `ARGV_LIVE`, before the `GB_` and `LIT_` functions (record 0088 item 1a)")
+                ranked = later = True
             elif GB_DECL_RE.match(code) is not None or LIT_DECL_RE.match(code) is not None:
                 later = True
             elif UNIQUE_RE.search(code) or GB_FUNCTION_RE.match(code):
                 later = True  # a `unique` or `GB_` function that is not the global's declaration: the globals' rule reports it
             else:
-                add(n, "a function of `domain Block` that is none of the memory model's eight, `ARGV_LIVE`, `unique function GB_<x>(): Block` or `function LIT_<k>(): Ref`: the domain's functions are a "
+                add(n, "a function of `domain Block` that is none of the memory model's eight, `ARGV_LIVE`, `rank`, `unique function GB_<x>(): Block` or `function LIT_<k>(): Ref`: the domain's functions are a "
                        "closed list (record 0075 item 17)")
         if present and not decl_line:
             add(d.line, "a program whose `program_start` takes the entry's `argc` and `argv` declares `function ARGV_LIVE(b: Block): Bool` in `domain Block`, right after `lvloc` (record 0075 item 17)")
@@ -33019,6 +33037,410 @@ def lint_entry_args(src: Source, decls: list[Decl], add: Callable[[int, str], No
         _lint_argv_use_rows(src, decls, out, allowed, add)
     _lint_argv_sweep(src, allowed, add)
     return out
+
+
+# ---------------------------------------------------------------------------
+# The order of two pointers (record 0088 item 1a)
+# ---------------------------------------------------------------------------
+#
+# `rank` is uninterpreted and has no axiom, so a proof over it holds for every reading; what must hold is that it stands only where the lowering's order puts it, behind the facts that make `parent_of` and
+# `lvloc` readable.  Positive identification: a use is the whole `ite` of the two references, compared as trees (`_pointer_order`), and every `rank`, `index_of` and comparison of two `parent_of` of the file
+# stands inside a use (or is the declaration or an axiom of the accepted `domain Block`, which the closed list and `tagged_axiom_lines` pin).  A line that holds one of them and cannot be read is refused.
+
+RANK_WORD_RE = re.compile(r"(?<![\w$'.])rank(?![\w$'])")
+ORDER_MARK_RE = re.compile(r"(?<![\w$'.])(?:rank|index_of)(?![\w$'])|[=!]=[\s(]*(?<![\w$'.])parent_of\s*\(")  # a comparison of two `parent_of` is seen by its right side
+ORDER_OPS = ("<", "<=", ">", ">=")
+ORDER_TEST = "!= null)) && (lvloc(block_of("  # the joint of the three conjuncts of "non-null and one complete object", as the emitter writes them
+ORDER_RECURSION = 100_000  # the parser takes about 11 frames a level of parentheses, and a contract over a large structure nests them by the hundred
+
+
+class _OrderParser(_CanonParser):
+    """`_CanonParser` with `unfolding P in e` and the division `\\`, both of which a clause beside an ordering may hold."""
+
+    def mulx(self):
+        l = self.unary()
+        while self.peek() in ("*", "/", "%", "\\"):
+            op = self.take()
+            l = ("mul", op, l, self.unary())
+        return l
+
+    def primary(self):
+        if self.peek() == "unfolding":
+            self.take()
+            pred = self.expr()
+            self.take("in")
+            return ("unfolding", pred, self.expr())
+        return super().primary()
+
+
+def _order_tree(text: str):
+    """The tree of the expression `text`, or None if it cannot be read."""
+    try:
+        p = _OrderParser(_canon_tokens(re.sub(r"(?<![\w$'.])old\[([A-Za-z_$][\w$']*)\]\(", r"old_at_\1(", text)))
+        e = p.expr()
+        return e if p.i == len(p.t) else None
+    except ValueError:
+        return None
+
+
+def _call(name: str, arg):
+    return ("call", name, arg)
+
+
+def _pointer_order(a, b, op: str):
+    """C's order of the references `a`, `b` with the operator `op`, as the lowering writes it (`c_order` in src/vir/lower.cpp)."""
+    ba, bb = _call("block_of", a), _call("block_of", b)
+    oa, ob = _call("offset_of", a), _call("offset_of", b)
+    ia, ib = _call("index_of", ba), _call("index_of", bb)
+    edge = ("ite", ("rel", "<", ia, ib),
+            ("and", ("rel", "==", oa, _call("len", ba)), ("rel", "==", ob, ("atom", "0"))),
+            ("and", ("rel", "==", ob, _call("len", bb)), ("rel", "==", oa, ("atom", "0"))))
+    siblings = ("and", ("rel", "==", _call("parent_of", ba), _call("parent_of", bb)), ("unary", "!", edge))
+    other = ("rel", op, _call("rank", a), _call("rank", b))
+    return ("ite", ("rel", "==", ba, bb), ("rel", op, oa, ob),
+            ("ite", siblings, ("rel", "<" if op[0] == "<" else ">", ia, ib), other))
+
+
+def _one_complete(a, b) -> list:
+    """The three conjuncts of "both non-null and into one complete object"."""
+    return [("rel", "!=", a, ("atom", "null")), ("rel", "!=", b, ("atom", "null")),
+            ("rel", "==", _call("lvloc", _call("block_of", a)), _call("lvloc", _call("block_of", b)))]
+
+
+def _order_match(node) -> tuple | None:
+    """(a, b) if `node` is C's order of two references, else None."""
+    if node[0] != "ite":
+        return None
+    c, value = node[1], node[2]
+    if c[0] != "rel" or c[1] != "==" or c[2][:2] != ("call", "block_of") or c[3][:2] != ("call", "block_of") or len(c[2]) != 3 or len(c[3]) != 3:
+        return None
+    if value[0] != "rel" or value[1] not in ORDER_OPS:
+        return None
+    a, b = c[2][2], c[3][2]
+    return (a, b) if node == _pointer_order(a, b, value[1]) else None
+
+
+def _order_atoms(node) -> Iterator[tuple]:
+    """Every subtree of `node`."""
+    if isinstance(node, tuple):
+        if node and isinstance(node[0], str):
+            yield node
+        for x in node:
+            yield from _order_atoms(x)
+    elif isinstance(node, list):
+        for x in node:
+            yield from _order_atoms(x)
+
+
+def _order_literals(node, holds: bool = True) -> list[tuple]:
+    """The signed conditions that `node` being true (`holds`) or false states, as (tree, truth value): `!` turns the value, a true `&&` and a false `||` split."""
+    if node[0] == "unary" and node[1] == "!":
+        return _order_literals(node[2], not holds)
+    if node[0] == ("and" if holds else "or"):
+        return [x for p in node[1:] for x in _order_literals(p, holds)]
+    return [(node, holds)]
+
+
+def _negated_statements(node, negated: bool = False) -> Iterator[bool]:
+    """One for each statement `A != null && B != null && block_of(A) == block_of(B) && offset_of(A) OP offset_of(B)` (a contract's meaning of an ordering, record 0088 item 1c) of `node` that stands under a `!`.
+    The antecedent of `==>` is not read: the lowering states the path to a row there, and `!` of the left of a `||` is such a path."""
+    kind = node[0]
+    if kind == "unary" and node[1] == "!":
+        negated = True
+    if kind == "implies":
+        yield from _negated_statements(node[2], negated)
+        return
+    if kind == "and" and negated:
+        parts = list(node[1:])
+        for i, p in enumerate(parts):
+            if (i >= 3 and (pair := _offset_comparison(p)) is not None and parts[i - 1] in _one_block_test(*pair)
+                    and parts[i - 3:i - 1] == _one_complete(*pair)[:2]):
+                yield True
+    for x in node[1:]:
+        if isinstance(x, tuple):
+            yield from _negated_statements(x, negated)
+
+
+def _negation_marked(code: str) -> bool:
+    """Whether a line can hold a contract's meaning of an ordering under a `!`."""
+    return "!(" in code and "== block_of(" in code and "offset_of(" in code
+
+
+def _lvloc_pair(node) -> tuple | None:
+    """(a, b) if `node` is `lvloc(block_of(a)) == lvloc(block_of(b))`."""
+    if node[0] != "rel" or node[1] != "==" or any(x[:2] != ("call", "lvloc") or len(x) != 3 or x[2][:2] != ("call", "block_of") or len(x[2]) != 3 for x in node[2:]):
+        return None
+    return (node[2][2][2], node[3][2][2])
+
+
+def _offset_comparison(node) -> tuple | None:
+    """(a, b) if `node` compares `offset_of(a)` and `offset_of(b)` for order."""
+    if node[0] != "rel" or node[1] not in ORDER_OPS or any(x[:2] != ("call", "offset_of") or len(x) != 3 for x in node[2:]):
+        return None
+    return (node[2][2], node[3][2])
+
+
+def _one_block_test(a, b) -> list:
+    return [("rel", "==", _call("block_of", x), _call("block_of", y)) for x, y in ((a, b), (b, a))]
+
+
+def _plain_comparisons(node, behind: tuple = ()) -> Iterator[tuple]:
+    """The comparisons `offset_of(a) OP offset_of(b)` of `node` that stand behind no one-block test of the two (a conjunct before them, or an antecedent above them).  C's order holds one behind its own."""
+    if _order_match(node) is not None:
+        return
+    if (pair := _offset_comparison(node)) is not None:
+        if not any(t in behind for t in _one_block_test(*pair)):
+            yield pair
+        return
+    if node[0] == "and":
+        for p in node[1:]:
+            yield from _plain_comparisons(p, behind)
+            behind = (*behind, p)
+        return
+    if node[0] == "implies":
+        yield from _plain_comparisons(node[1], behind)
+        yield from _plain_comparisons(node[2], (*behind, *(node[1][1:] if node[1][0] == "and" else (node[1],))))
+        return
+    for x in node[1:]:
+        if isinstance(x, tuple):
+            yield from _plain_comparisons(x, behind)
+
+
+def _lvloc_then_offsets(code: str) -> bool:
+    """Whether the line has a `lvloc` equality of two blocks with an offset directly behind it in the same conjunction: no line the emitter writes does (a text filter for the lines to read)."""
+    return re.search(r"== lvloc\(block_of\((?:[^()]|\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*\))*\)\)\)+ && \(*offset_of\(", code) is not None
+
+
+def _order_marked(code: str) -> bool:
+    """Whether a line of a method is one this rule reads: it names a part of C's order, or holds a complete-object test."""
+    return ORDER_MARK_RE.search(code) is not None or "lvloc(block_of(" in code and (ORDER_TEST in code or _lvloc_then_offsets(code))
+
+
+def _order_names(node) -> set[str]:
+    return {x[1] for x in _order_atoms(node) if x[0] == "atom"}
+
+
+class _OrderWalk:
+    """One expression: its uses of the order (`uses`: (a, b, conjoined, path)) and what stands outside them (`bad`: reasons).  `path` is the signed conditions (`_order_literals`) that the position of a use in
+    the expression states.  `clause`: the expression is a clause's (`requires`, `ensures`, `invariant`), where an index and a permission hold no ordering; a body's line may (`arr[p < q]`)."""
+
+    def __init__(self, clause: bool) -> None:
+        self.clause = clause
+        self.uses: list[tuple[object, object, bool, tuple]] = []
+        self.bad: list[str] = []
+        self.alone: list[tuple] = []  # the complete-object tests that no C's order follows: only a row of code may be one
+
+    def walk(self, node, place: str = "", conjoined: bool = False, path: tuple = ()) -> None:
+        if (m := _order_match(node)) is not None:
+            a, b = m
+            if place:
+                self.bad.append(f"an ordering of two pointers in {place}")
+            self.uses.append((a, b, conjoined, path))
+            self.walk(a, place, path=path)
+            self.walk(b, place, path=path)
+            return
+        kind = node[0]
+        if kind == "call":
+            name = node[1]
+            if name in ("rank", "index_of"):
+                self.bad.append(f"`{name}` outside C's order of two pointers")
+            args = node[2:]
+            for i, arg in enumerate(args):
+                inner = place
+                if name in ("acc", "perm", "forperm", "wildcard") and self.clause:
+                    inner = "a permission"
+                elif name == "old" or name.startswith("old_at_"):
+                    inner = "`old`"
+                elif name in ("loc", "member") and i == 1 and self.clause:
+                    inner = "an index"
+                self.walk(arg, inner, path=path)
+            return
+        if kind == "rel" and node[2][:2] == ("call", "parent_of") and node[3][:2] == ("call", "parent_of"):
+            self.bad.append("a comparison of two `parent_of` outside C's order of two pointers")
+        if kind == "quant":
+            for ts in node[3]:
+                for t in ts:
+                    self.walk(t, "a trigger", path=path)
+            self.walk(node[4], "a quantifier's body", path=path)
+            return
+        if kind == "and":
+            parts = list(node[1:])
+            for i, p in enumerate(parts):
+                if (pair := _lvloc_pair(p)) is not None:
+                    if any(_offset_comparison(q) is not None for q in parts):
+                        self.bad.append("an offset comparison beside a test of one complete object (it stands only with the one-block test)")
+                    if i >= 2 and parts[i - 2:i] == _one_complete(*pair)[:2] and not (i + 1 < len(parts) and _order_match(parts[i + 1]) == pair):
+                        self.alone.append(pair)
+                joined = (m := _order_match(p)) is not None and i >= 3 and parts[i - 3:i] == _one_complete(*m)
+                self.walk(p, place, joined, path)
+                path = (*path, *_order_literals(p))
+            return
+        if kind == "or":
+            for p in node[1:]:
+                self.walk(p, place, path=path)
+                path = (*path, *_order_literals(p, False))
+            return
+        if kind == "ite":
+            self.walk(node[1], place, path=path)
+            self.walk(node[2], place, path=(*path, *_order_literals(node[1])))
+            self.walk(node[3], place, path=(*path, *_order_literals(node[1], False)))
+            return
+        if kind == "implies":
+            self.walk(node[1], place, path=path)
+            self.walk(node[2], place, path=(*path, *_order_literals(node[1])))
+            return
+        for x in node[1:]:
+            if isinstance(x, tuple):
+                self.walk(x, place, path=path)
+
+
+def _order_statement(code: str) -> list[str] | None:
+    """The expressions of one line of a method, or None if the line is no statement or clause this rule reads."""
+    s = code.strip()
+    while s.startswith("}"):
+        s = s[1:].strip()
+    if m := re.match(r"^(?:assert|requires|ensures|invariant)\b(.*)$", s):
+        return [m.group(1)]
+    if m := re.match(r"^(?:else\s*if|elseif|if|while)\s*\(", s):
+        depth = 0
+        for i in range(m.end() - 1, len(s)):
+            depth += {"(": 1, ")": -1}.get(s[i], 0)
+            if depth == 0:
+                return [s[m.end():i]] if re.fullmatch(r"[\s{}]*", s[i + 1:]) else None
+        return None
+    if (k := s.find(":=")) >= 0:
+        return [s[k + 2:]] if not RANK_WORD_RE.search(s[:k]) else None
+    return [s]
+
+
+def _order_row(expressions: list[str], code: str) -> tuple | None:
+    """(a, b, the guard's signed conditions) if the line is a row `assert [G ==>] <one complete object>`."""
+    if not code.strip().startswith("assert") or (tree := _order_tree(expressions[0])) is None:
+        return None
+    guards: list = []
+    while tree[0] == "implies":
+        guards += _order_literals(tree[1])
+        tree = tree[2]
+    if tree[0] != "and" or len(tree) != 4 or tree[1][0] != "rel" or tree[2][0] != "rel":
+        return None
+    a, b = tree[1][2], tree[2][2]
+    if list(tree[1:]) != _one_complete(a, b):
+        return None
+    return (a, b, guards)
+
+
+def lint_pointer_order(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> None:
+    """Record 0088 item 1a, on the file as written (no view blanks a line of it)."""
+    declared = [n for n, c in enumerate(src.code, start=1) if " ".join(c.split()) == RANK_DECL_TEXT]
+    if not declared and not any(_order_marked(c) or _negation_marked(c) for c in src.code):
+        return
+    limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(max(limit, ORDER_RECURSION))
+    try:
+        _lint_pointer_order(src, decls, declared, add)
+    finally:
+        sys.setrecursionlimit(limit)
+
+
+def _lint_pointer_order(src: Source, decls: list[Decl], declared: list[int], add: Callable[[int, str], None]) -> None:
+    pinned: set[int] = set()  # a domain's lines are its own rules' (accepted and pinned, or refused: the closed list, `tagged_axiom_lines`, the ghost domains' shapes); of `rank` only the declaration stands there
+    for d in decls:
+        if d.kind == "domain":
+            pinned |= {n for n in range(d.line, d.end_line + 1) if n in declared or not RANK_WORD_RE.search(src.code[n - 1])}
+    methods = [d for d in decls if d.kind == "method"]
+    in_method = {n for d in methods for n in range(d.line, d.end_line + 1)}
+    for n, code in enumerate(src.code, start=1):
+        if n not in in_method and n not in pinned and ORDER_MARK_RE.search(code):
+            add(n, "`rank`, `index_of` or a comparison of two `parent_of` outside a method: they stand only in C's order of two pointers in a method's lines, never in an axiom or a function (record 0088 item 1a)")
+    used = False  # an order, or the row of one (a comparison whose value is thrown away has only its row)
+    for d in methods:
+        _lint_negated(src, d, add)
+        if not any(_order_marked(src.code[n - 1]) for n in range(d.line, d.end_line + 1)):
+            continue
+        used |= _lint_order_method(src, d, add)
+    ranks = any(RANK_WORD_RE.search(c) for n, c in enumerate(src.code, start=1) if n not in declared)
+    if declared and not used:
+        add(declared[0], "`function rank` in a file that orders no pointers: it is declared only where an ordering uses it or has its row (record 0088 item 1a)")
+    if ranks and not declared:
+        add(next(n for n, c in enumerate(src.code, start=1) if RANK_WORD_RE.search(c)), "`rank` is used and `domain Block` does not declare `function rank(r: Ref): Int` (record 0088 item 1a)")
+
+
+def _lint_negated(src: Source, d: Decl, add: Callable[[int, str], None]) -> None:
+    """A negated ordering has C's order (record 0088 item 1c): a contract's meaning under a `!` is that order written with the other meaning."""
+    for n in range(d.line, d.end_line + 1):
+        if not _negation_marked(src.code[n - 1]):
+            continue
+        expressions = _order_statement(src.code[n - 1].strip())
+        trees = None if expressions is None else [_order_tree(e) for e in expressions]
+        if trees is None or any(t is None for t in trees):
+            add(n, "a line with a `!` beside pointers' blocks and offsets that this rule cannot read (record 0088 item 1c)")
+        elif any(True for t in trees for _ in _negated_statements(t)):
+            add(n, "an ordering of two pointers with the meaning of a contract's statement under a `!`: a negated ordering has C's order (record 0088 item 1c)")
+
+
+def _lint_order_method(src: Source, d: Decl, add: Callable[[int, str], None]) -> bool:
+    """The uses of one method, in line order with the rows that stand before each; True if it has a use or a row."""
+    used = False
+    scopes: list[list[tuple]] = [[]]  # per brace level of the body: (a, b, the row's guard, the names of a, b and the guard)
+    body = [src.code[n - 1] for n in range(d.body_line, d.end_line + 1)] if d.has_body else []
+    targets = set(re.findall(r"(?<![\w$'])goto\s+([A-Za-z_$][\w$']*)", "\n".join(body)))
+    for n in range(d.line, d.end_line + 1):
+        code = src.code[n - 1]
+        in_body = d.has_body and n > d.body_line
+        stripped = code.strip()
+        if in_body:
+            while stripped.startswith("}"):
+                if len(scopes) > 1:
+                    scopes.pop()
+                stripped = stripped[1:].strip()
+        marked = _order_marked(code)
+        expressions = _order_statement(stripped) if marked or stripped.startswith("assert") else None
+        row = _order_row(expressions, stripped) if in_body and expressions is not None else None
+        rows = [r for scope in scopes for r in scope]
+        if rows and "offset_of(" in code and (found := _order_statement(stripped)) is not None:
+            for tree in filter(None, map(_order_tree, found)):
+                if any((x == a and y == b) or (x == b and y == a) for x, y in _plain_comparisons(tree) for a, b, _guards, _names in rows):
+                    add(n, "two pointers compared by their offsets alone behind the row of their complete object: there the value is C's order (record 0088 item 1a)")
+        if marked:
+            trees = None if expressions is None else [_order_tree(e) for e in expressions]
+            if trees is None or any(t is None for t in trees):
+                add(n, "a line with a part of C's order of two pointers or a test of one complete object that this rule cannot read (record 0088 item 1a)")
+            else:
+                clause = re.match(r"^\s*(?:requires|ensures|invariant|decreases)\b", code) is not None
+                for tree in trees:
+                    walk = _OrderWalk(clause or not in_body)
+                    walk.walk(tree)
+                    for why in walk.bad:
+                        add(n, f"{why} (record 0088 item 1a)")
+                    if walk.alone and (row is None or walk.alone != [row[:2]]):
+                        add(n, "a test of one complete object that neither stands before C's order of the same two nor is a row of code (record 0088 item 1a)")
+                    for a, b, conjoined, path in walk.uses:
+                        used = True
+                        if conjoined:
+                            continue
+                        if clause or not in_body:
+                            add(n, "an ordering of two pointers in a contract or an invariant without `A != null`, `B != null` and `lvloc(block_of(A)) == lvloc(block_of(B))` of the same two directly before it (record 0088 item 1a)")
+                        elif not any(x == a and y == b and all(g in path for g in guards) for scope in scopes for x, y, guards, _names in scope):
+                            add(n, "an ordering of two pointers in code with no row `A != null && B != null && lvloc(block_of(A)) == lvloc(block_of(B))` of the same two before it (record 0088 item 1a)")
+        if not in_body:
+            continue
+        if (m := re.match(r"^label\s+([A-Za-z_$][\w$']*)", stripped)) and m.group(1) in targets or re.match(r"^while\b", stripped):
+            scopes = [[] for _ in scopes]
+        if row is not None:
+            used = True
+            # an assignment to a name of `A`, `B` or of the guard ends the row: the guard then speaks of another value
+            scopes[-1].append((*row, _order_names(row[0]) | _order_names(row[1]) | {x for g, _holds in row[2] for x in _order_names(g)}))
+        if (k := stripped.find(":=")) >= 0 or stripped.startswith("havoc"):
+            lhs = stripped[:k] if k >= 0 else stripped[5:]
+            assigned = {m.group(1) for part in lhs.split(",") if (m := re.fullmatch(r"\s*(?:var\s+)?([A-Za-z_$][\w$']*)\s*(?::\s*[A-Za-z_$][\w$']*(?:\[\w+\])?\s*)?", part))}
+            if assigned:
+                scopes = [[r for r in scope if not r[3] & assigned] for scope in scopes]
+        for ch in stripped:
+            if ch == "{":
+                scopes.append([])
+            elif ch == "}" and len(scopes) > 1:
+                scopes.pop()
+    return used
 
 
 # ---------------------------------------------------------------------------
@@ -36285,6 +36707,8 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
                    map_name: str | None = None) -> list[str]:
     """One run of `lint_vpr` over the tables that `_ONLY_ALLOC` lets the readers see."""
     src, decls, seq_problems, blocks = masked_source(text)
+    written = src  # the lines as written, for the rules that no view may blank
+    written_decls = decls
     has_block = blocks.seq
     problems: list[str] = []
     seq_lines = seq_declaration_lines(src, decls)
@@ -36299,6 +36723,7 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
 
     for lineno, why in seq_problems:
         add(lineno, why)
+    lint_pointer_order(written, written_decls, add)  # record 0088 item 1a: where `rank` may stand
     least = lint_least(text, src, decls, add)  # record 0081 item 7: the least statements, read before every view; an accepted one is gone below, its binding with the first slot's `perm(..)`
     src = least.view(src)
     consts = lint_const_leaves(src, decls, add)  # record 0078 item 10: the words of the `const` members; an accepted member half of a contract, `program_start` or a loop is read below without its amount
