@@ -1425,6 +1425,10 @@ doc example holds.
       invariant that READS an element of a moved written atom's array, or of a `calloc`ed block the loop
       holds (`p->a[0]` in the invariant), is `permission` ("this loop invariant reads `p->a[0]`, which this
       loop does not hold").
+      *Measured again by M4.8 (session 2, 2026-12-30; question 2209):* over two *locals* that the atom moves between, the read
+      verifies (`loop_written_moved_atom_array_read.c`, with its wrong twin); over blocks from `malloc` the false alarm stands, with the atom or
+      without it (`heap_struct_array_member_moved_read_false_alarm.c`, `heap_struct_array_member_inv_read_false_alarm.c`; M8), and each has a
+      way out that verifies.
     - **Owners in loops** (amends 0055 item 7, 0054 items 5 and 6; built with Part D's loop column). The
       carriers of an owner's block across a loop (the written `owns_block` sites, the full-owner carriers of
       an owning local, global and member, and a marked closure's kept-flag row) take the block's array parts
