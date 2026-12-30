@@ -1,0 +1,276 @@
+diff --git a/src/driver/pipeline.cpp b/src/driver/pipeline.cpp
+index 28bc2bb855..fce8225a83 100644
+--- a/src/driver/pipeline.cpp
++++ b/src/driver/pipeline.cpp
+@@ -6,6 +6,7 @@
+ 
+ #include "report.h"
+ #include "silicon_output.h"
++#include "lowered.h"
+ 
+ namespace cerastes {
+ namespace {
+@@ -36,6 +37,12 @@ PipelineResult run_pipeline(const PipelineOptions& options, const std::string& v
+             fail("cannot write " + options.keep_vpr + " (--keep-vpr)");
+             return r;
+         }
++        // private patch
++        if (!low::g_origin_sidecar.empty() && !write_file(options.keep_vpr + ".origin", low::g_origin_sidecar))
++        {
++            fail("cannot write " + options.keep_vpr + ".origin");
++            return r;
++        }
+     }
+     std::string problem;
+     std::vector<MapRow> rows {parse_position_map(map, &problem)};
+diff --git a/src/viper/emit.cpp b/src/viper/emit.cpp
+index ea851e900a..55035715aa 100644
+--- a/src/viper/emit.cpp
++++ b/src/viper/emit.cpp
+@@ -2,6 +2,9 @@
+ // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+ #include "emit.h"
+ 
++#include <cstdio>
++#include <dlfcn.h>
++
+ #include <map>
+ #include <set>
+ #include <stdexcept>
+@@ -191,9 +194,48 @@ std::string expr(const E& e, bool top = false)
+     return "?";
+ }
+ 
++// private patch: the frames of the main executable as offsets (the call instruction: return address minus one)
++std::string origin_frames(const low::Origin& o)
++{
++    std::string s;
++    if (!o.frames)
++    {
++        return s;
++    }
++    Dl_info self {};
++    dladdr(reinterpret_cast<const void*>(&origin_frames), &self);
++    for (void* a : *o.frames)
++    {
++        Dl_info d {};
++        if (dladdr(a, &d) == 0 || d.dli_fbase != self.dli_fbase)
++        {
++            continue;
++        }
++        char buf[32];
++        std::snprintf(buf, sizeof buf, "%zx", static_cast<size_t>(static_cast<char*>(a) - static_cast<char*>(d.dli_fbase)) - 1U);
++        s += (s.empty() ? "" : ",");
++        s += buf;
++    }
++    return s;
++}
++
+ class Printer
+ {
+ public:
++    void at(const low::Origin& o)
++    {
++        at_ = o;
++    }
++    void note_origin(const char* kind, const low::Origin& o)
++    {
++        const std::string f {origin_frames(o)};
++        if (!f.empty())
++        {
++            low::g_origin_sidecar += std::to_string(line_) + "\t" + kind + "\t" + f + "\n";
++        }
++    }
++    low::Origin at_;
++
+     explicit Printer(const EmitOptions& o)
+     {
+         raw(o.header);
+@@ -215,8 +257,12 @@ public:
+     void line(int indent, const std::string& text, const std::vector<low::Check>& checks = {})
+     {
+         out_ += std::string(static_cast<size_t>(indent) * 2U, ' ') + text + "\n";
++        note_origin("stmt", at_);
+         for (const low::Check& c : checks)
+         {
++            note_origin("obl", c.meta.obligation);
++            note_origin("meta", c.meta.made);
++            note_origin("check", c.origin);
+             MapEntry m;
+             m.vpr_line = line_;
+             m.viper_id = c.viper_id;
+@@ -555,6 +601,7 @@ void least(Printer& p, const low::LStmt& s, int indent)
+ void stmt(Printer& p, const low::LStmt& s, int indent)
+ {
+     using K = low::LStmt::Kind;
++    p.at(s.origin);
+     switch (s.kind)
+     {
+         case K::Assign:
+@@ -605,6 +652,7 @@ void stmt(Printer& p, const low::LStmt& s, int indent)
+             p.line(indent, "while (" + expr(s.expr, true) + ")");
+             for (const low::LInvariant& inv : s.invariants)
+             {
++                p.at(inv.origin);
+                 p.line(indent + 1, "invariant " + expr(inv.expr, true), inv.checks);
+             }
+             {
+@@ -619,6 +667,7 @@ void stmt(Printer& p, const low::LStmt& s, int indent)
+                 {
+                     measure_checks.push_back(s.decreases_instance);
+                 }
++                p.at(s.origin);
+                 p.line(indent + 1, "decreases " + measure, measure_checks);
+             }
+             p.line(indent, "{");
+@@ -792,15 +841,18 @@ void method(Printer& p, const low::LMethod& m)
+     };
+     for (const low::LClause& c : m.requires_)
+     {
++        p.at(c.origin);
+         p.line(1, "requires " + expr(c.expr, true) + mark(c), c.checks);
+     }
+     for (const low::LClause& c : m.ensures_)
+     {
++        p.at(c.origin);
+         p.line(1, "ensures " + expr(c.expr, true) + mark(c), c.checks);
+     }
+     // Every method has a `decreases` clause (decision 0013): Silicon checks termination only where one is present.
+     if (m.decreases_assumed)
+     {
++        p.at(low::Origin {});
+         p.line(1, "decreases _"); // a trusted contract is assumed to terminate (the trusted-contract tag above says so)
+     }
+     else
+@@ -819,6 +871,7 @@ void method(Printer& p, const low::LMethod& m)
+                 checks.push_back(m.decreases_instance);
+             }
+         }
++        p.at(low::Origin {});
+         p.line(1, "decreases" + measure, checks);
+     }
+     if (!m.has_body)
+@@ -886,10 +939,12 @@ void function(Printer& p, const low::LFunction& f, std::vector<std::string>& pro
+     p.line(0, head);
+     for (const low::LClause& c : f.requires_)
+     {
++        p.at(c.origin);
+         p.line(1, "requires " + expr(c.expr, true), c.checks);
+     }
+     for (const low::LClause& c : f.ensures_)
+     {
++        p.at(c.origin);
+         p.line(1, "ensures " + expr(c.expr, true), c.checks);
+     }
+     {
+@@ -951,6 +1006,7 @@ void function(Printer& p, const low::LFunction& f, std::vector<std::string>& pro
+ 
+ Emitted emit(const low::LProgram& program, const EmitOptions& options)
+ {
++    low::g_origin_sidecar.clear();
+     Printer p(options);
+     p.line(0, "// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit");
+     if (program.memory)
+diff --git a/src/vir/lower.cpp b/src/vir/lower.cpp
+index 4e0ffa2fa9..6f3806c990 100644
+--- a/src/vir/lower.cpp
++++ b/src/vir/lower.cpp
+@@ -4026,6 +4026,10 @@ private:
+         o.guard = guard;
+         o.cond = std::move(cond);
+         o.meta = std::move(m);
++        if (!o.meta.obligation.frames)
++        {
++            o.meta.obligation = low::Origin::here();
++        }
+         // floor_: after the left operand of a comma, what it depends on came first (E6)
+         o.dep = join(join(gdep, cdep), floor_);
+         if (exact_set != nullptr)
+diff --git a/src/vir/lowered.h b/src/vir/lowered.h
+index ecd14ea309..ee05acf0a9 100644
+--- a/src/vir/lowered.h
++++ b/src/vir/lowered.h
+@@ -11,6 +11,8 @@
+ #include <set>
+ #include <string>
+ #include <vector>
++#include <cstdlib>
++#include <execinfo.h>
+ 
+ #include "vir.h"
+ 
+@@ -202,6 +204,33 @@ E in_range_atomic(E e, const std::string& lo, const std::string& hi);
+ 
+ // ---- what a user is told about a failed check -----------------------------------------------------------------
+ 
++// private patch: who built an object (return addresses, innermost first); empty unless CERASTES_ORIGIN is set
++struct Origin
++{
++    std::shared_ptr<const std::vector<void*>> frames;
++    static bool wanted()
++    {
++        static const bool w {std::getenv("CERASTES_ORIGIN") != nullptr};
++        return w;
++    }
++    static Origin here()
++    {
++        Origin o;
++        if (wanted())
++        {
++            void* buf[48];
++            const int n {backtrace(buf, 48)};
++            o.frames = std::make_shared<const std::vector<void*>>(buf, buf + n);
++        }
++        return o;
++    }
++    bool operator==(const Origin&) const
++    {
++        return true;
++    }
++};
++inline std::string g_origin_sidecar;
++
+ struct Meta
+ {
+     // One of the driver's categories (0011 item 10), or "internal" for a check whose failure is a bug of the
+@@ -212,6 +241,8 @@ struct Meta
+     bool has_note {false};
+     SrcLoc note_loc;
+     std::string note_text;
++    Origin made {Origin::here()};
++    Origin obligation {};
+ };
+ 
+ // A check the emitter writes on its own line and records in the position map: the Viper error id Silicon's
+@@ -226,6 +257,7 @@ struct Check
+     // A marked range row (decision 0059 item 7): the one Silicon reason (`insufficient.permission`) the driver accepts as this row's failure, besides the
+     // id's own.  The position map writes the row's id as `<viper_id>[<expected_reason>]`.  Empty: none, as every check before decision 0059.
+     std::string expected_reason;
++    Origin origin {Origin::here()};
+ };
+ 
+ // ---- statements ---------------------------------------------------------------------------------------------------
+@@ -236,6 +268,7 @@ struct LInvariant
+ {
+     E expr;
+     std::vector<Check> checks; // usually both invariant.not.established and invariant.not.preserved
++    Origin origin {Origin::here()};
+ };
+ 
+ struct LStmt
+@@ -290,6 +323,7 @@ struct LStmt
+     // While, an instance measure only (record 0074 item 20): the second row of the line, for Silicon's predicateinstance.no.access (empty `viper_id`: none)
+     Check decreases_instance;
+     std::vector<LStmt> stmts; // Block
++    Origin origin {Origin::here()};
+ };
+ 
+ // ---- methods and the program ------------------------------------------------------------------------------------
+@@ -298,6 +332,7 @@ struct LClause
+ {
+     E expr;
+     std::vector<Check> checks; // the failures Silicon can report at this clause's line
++    Origin origin {Origin::here()};
+     // a line of a clause that the typedef of a function type writes, on `fnptr_call_<k>` or `fnptr_ext_<k>` (record 0076 item 5): the emitter ends it in the lint's mark
+     bool type_clause {false};
+ };

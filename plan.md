@@ -135,7 +135,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 |---|---|---|---|
 | 3 | **S10 Security evaluation** | row 9: **the last row of M4** (deferred, the owner, 2026-12-24) | 1, and one for its fixes |
 | 8 | **S15 `const` objects** | M4.6 (before row 9) | **sessions 1 to 5 of 5 (likely 6) are built** (2026-12-25 to 12-28; `.claude/plans/s15-const-objects.md`, record 0078; what they built: `done.md`). **Session 6 built Part E** (2026-12-29, `.claude/plans/s15-session-6-const-member-arrays.md`; questions 1546 (a), 1551, 1552, 1560): arrays of structures with `const` members; on the branch `s15`, its full check owed. **Session 7** (same plan): Part W, `cerastes_owns(*c)` over such a structure in a loop, written but not proved or audited; then the row closes. 6 used |
-| 9 | **M4.8 C parity close-out** | session 1: done sessions only; its last session: rows 14 to 16, S15 and the C++ library row's session 3 | **planned again 2026-12-29 as four flat rows that run beside each other** (rows 9 and 14 to 16; `.claude/plans/m4-8-c-parity-close-out.md`; the owner's 2200 to 2203; `internal/notes/m4.8-triage.md`, section 12): 3 (4), its section §6, record 0088; **1 used** (2026-12-30: Parts P and N, lanes V and A); session 2: the mutation run's survivors and lane F's stage 2 (`internal/notes/m4.8-s2.md`); the last session joins the four branches and hosts the one full check |
+| 9 | **M4.8 C parity close-out** | session 1: done sessions only; its last session: rows 14 to 16, S15 and the C++ library row's session 3 | **planned again 2026-12-29 as four flat rows that run beside each other** (rows 9 and 14 to 16; `.claude/plans/m4-8-c-parity-close-out.md`; the owner's 2200 to 2203; `internal/notes/m4.8-triage.md`, section 12): 3 (4), its section §6, record 0088; **1 used** (2026-12-30: Parts P and N, lanes V and A); session 2: the mutation run read, lane F's stage 2 (`internal/notes/m4.8-s2.md`); the last session joins the four branches and hosts the one full check |
 | 14 | **S19 Repairs at calls** | done sessions only | 3 (4); the same plan, §3; branch `s19`; record 0086 |
 | 15 | **S20 Loop values** | done sessions only | 2 (3); §4; branch `s20`; record 0085 |
 | 16 | **S21 Loop owners** | done sessions only | 2 (3); §5; branch `s21`; record 0087 |
@@ -221,7 +221,7 @@ pointers in M4.7.
 pass/fail pairs for every construct, including swap, a struct field update, a
 linked list (push/pop/length with a recursive predicate), array sum/max with a quantifier (the exact sum, by a
 recursive `pure` function: question 227), and an aliasing trap that must fail; the ported VeriFast C examples and
-their outcomes in `internal/differential.md`; the mutation run over the M4 tests with zero unexplained survivors;
+their outcomes in `internal/differential.md`; the mutation run over the M4 tests, its open list handed to S22 (owner, 2026-12-30, question 2348; before: "with zero unexplained survivors");
 lint clean; every error category documented with a must-fail example; self-framing diagnostics in source terms (for
 example "reads `c->val` without owning it"). We will also perform security evaluations using a Claude Mythos 5.2 agent since this is a security critical application. We must ensure that any analysis of pointers must be correct so that we do not introduce any vulnerabilities with memory management. Once we have completed the security evaluation of the entire application, and any bugfixes as required, we will be able to accept this work.
 
@@ -318,6 +318,10 @@ is M5a → M5c → M5d → M5e → M5f → M5g. M5b is built, its pin move (M4's
 | **M5e Instances, call sites, fallback** | callers call each instance's method; one Silicon run holds the generic method and the instances; the driver decides per template and reports fallbacks as notes |
 | **M5f Specializations, recursion, headers** | explicit specializations, the call graph keyed by instance, templates in user headers, `internal/soundness/prototype-correspondence.md` |
 | **M5g Gate G2** | the ports with line maps, VeriFast on originals and mutants, `internal/differential.md` |
+
+**Beside M5: S22 Tests for lost checks** (owner, 2026-12-30, question 2348 (a)): each check of the encoder whose loss no M4 test
+notices gets a test or a reason of 2212's classes; about 590 (400 to 750) of 1,099 after the peel; 4 to 10 sessions, tests only.
+Needs M4.8's joined tree; M4 and M5 do not wait for it. `internal/notes/s22.md`.
 
 **Gate G2:** the six tests, ported to `[[cerastes::]]` syntax, plus their mutants reproduce VeriFast's outcomes, recorded in `internal/differential.md`. That includes `integral_fallback`, where the proof holds for `int` but not `signed char` and only `int` is instantiated. Any disagreement is either explained in a decision record or blocks M6. **Deferred to M7** (owner, 2026-10-20): `generic_body`'s `assign` and `same_ref` (references) and all of `function_template_general_contract` (constructors and destructors); they are ported and compared there. Pointers (`pick(1, p)`) and bitwise operators (`low_bit`) come from M4 and are in G2.
 

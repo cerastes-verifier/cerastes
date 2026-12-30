@@ -261,8 +261,11 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
       them beside the map; it is never committed, and its Viper is the base's byte for byte.
     - For a dropped row only a mutant that loses an expected error or verifies counts as a kill. One that keeps every expected error and reports another does
       not (item 9 counts it): an `assert` that passes is also assumed, so its loss can show in a later row without the check being noticed.
-    - A unit without a kill gets a test, or a reason of one of question 2212's named classes shown by hand; anything else is unexplained and blocks M4's close.
+    - A unit without a kill gets a test, or a reason of one of question 2212's named classes shown by hand. **Amended 2026-12-30 (question 2348, the owner):** M4's close does not wait for this; the open units are the work of the row
+      S22, which runs beside M5 and closes when none is unexplained. A new part's own debt (items 10 and 16) still closes before that part's commit.
       An origin that no row with an expected error reaches has no mutant at all: such origins are listed and treated the same way.
+    - The text of a string literal in a message is folded too (it is program text in quotes: 1,150 open units became 1,070). The function-type form of a
+      check (`_ does not satisfy _: [permission] ..`) is another category and stays a unit of its own, although the same code writes it.
     - **What this does not show.** One line of the lowering can write a check in several forms (another kind of place, a guard, a quantifier), and one
       noticed form covers the others. The list of forms without a kill and the list by whole text are published with the run (`internal/pending/m4.8/mutation/`)
       and are inputs for S10. A part's own debt (items 10 and 16) is counted as before: this item is for the reading of the corpus.

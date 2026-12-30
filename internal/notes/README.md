@@ -31,6 +31,7 @@ to the handoff.
 | `s14.md` | S14 Walks that keep their structure (built, 2026-12-25): where its rule, reports and leftovers are, and what a session that touches the code should know |
 | `s15.md` | S15 `const` objects (planned 2026-12-25): what its plan does not say: the corrected inventory, pins by form, the surveys' silent traps |
 | `s18.md` | S18 (closed): questions 842 (b) and 1210 (b), where each is built and what it leaves |
+| `s22.md` | S22 Tests for lost checks (beside M5; the owner's 2348, 2026-12-30): the rule, the numbers, what its planning needs first |
 | `s9.md` | the Viper lint's open list (S9 as planned before record 0067) |
 | `side-sessions.md` | the EDG box session, the vlibc shim session, the claims audit |
 | `standard-contracts.md` | C++26 contracts (`pre`, `post`, `contract_assert`) beside the attributes: what g++ 16 and EDG do, measured; Part A is S17 (done 2026-12-24), Part B, reading them in `cerastes verify`, stands beside M6 |

@@ -51,7 +51,8 @@ between members; 1528 (a) the lend of a whole structure is repaired here. **At t
 - **2212** The mutation run is the whole corpus over the expected rows (about 147,000 mutants by scaling: two to three
   uncapped windows on clang4). A survivor is explained by a kill elsewhere in the corpus, by a twin, or by a reason of a
   named class shown once by hand (a shadowed pair, a row redundant with a named row, a backstop behind a named row, a row
-  that C cannot reach); anything else is unexplained and blocks the close.
+  that C cannot reach); anything else is unexplained and blocks the close. **Amended 2026-12-30 (2348, the owner): it
+  blocks the close of the row S22, beside M5, not M4's** (`internal/notes/s22.md`).
 - **2213** Records: 0085 S20, 0086 S19, 0087 S21, 0088 M4.8 (each names the older items it amends; if a branch has taken
   a number by Step 0, the next free one). Questions: this planning 2200 to 2219; S19 2220 to 2259; S20 2260 to 2299;
   S21 2300 to 2339; M4.8 2340 to 2399. Self-test files `selftest_cases119`, `120` S19; `121`, `122` S20; `123`,
@@ -456,8 +457,8 @@ lanes' reading where session 1 stopped.
    refusals in tag and line as before, the raw texts differing in those messages alone.
 3. **Pages** (the orchestrator; Audit D, Opus, 45). The Memory page against the final triage: every "not yet" names
    what is true; the false alarms and costs that stay, each with its way out. The 23 categories against their sections.
-4. **The mutation's rest** (test-mutator-M): the tests whose Viper the join changed and the rows' new tests; the
-   final table without an unexplained survivor.
+4. **The mutation's rest** (test-mutator-M): the owed groups of the rows' new tests (record 0067 items 10 and 16). *The
+   corpus's final table is S22's (2348, 2026-12-30);* here only its state is published, as open.
 5. **Lists** (the orchestrator): `m8.md`, "The deferred list at M4's close" (every M8 row of the triage with its pin
    or program); `s10.md` (2211, the triage's T4, what no audit reached); `m4.8.md` becomes a pointer.
 6. **The one full check** of the joined tree with the long tier, in parts over clang4 and this workstation (the
@@ -485,7 +486,8 @@ diagnostic at its C line, or closed by T-0 with evidence; a must-verify and a mu
 by its rule and no other expectation changed; the proofs; its audits passed; the lint's commit behind each tool commit;
 its page passages; the full check recorded as owed, never as passed.
 **M4 (the last session's status entry, item by item):** a pass/fail pair for every construct (lane A); the ports'
-outcomes in `internal/differential.md`; the mutation run without an unexplained survivor; lint clean (record 0067's
+outcomes in `internal/differential.md`; the mutation run's results and its list of open checks published, their tests
+handed to S22 (2348; before: "without an unexplained survivor"); lint clean (record 0067's
 gate, in the full check); 23 of 23 categories documented with a must-fail example; diagnostics in source terms (the
 texts of the last session's step 2); the full check green on the joined tree. The security evaluation is S10, after it.
 
