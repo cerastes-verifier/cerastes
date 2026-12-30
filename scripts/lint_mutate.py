@@ -498,6 +498,8 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
            # record 0087 item 5 (M4.8, S21): the held groups' rows at a loop; no slice below names these, `GL_CLASSES` takes them by their prefix
            "gl-row-dropped", "gl-row-doubled", "gl-rows-swapped", "gl-share", "gl-live-compared", "gl-live-elsewhere", "gl-entry-run-dropped", "gl-end-run-dropped", "gl-runs-dropped", "gl-run-early", "gl-run-planted", "gl-category",
+           # record 0087 item 5: the joined rows after a loop's group rows; `GJ_CLASSES` takes them by their prefix
+           "gj-dropped", "gj-operand", "gj-const-field",
            # record 0082 item 11 (M4.5e3): a user quantifier's reads, triggers, ghosts and literals; no slice below names these, `FQ_CLASSES` takes them by their prefix
            "fq-read-root", "fq-read-slot", "fq-read-member-index", "fq-read-leaf", "fq-read-crossed", "fq-read-field", "fq-free-receiver", "fq-wf-slot-root", "fq-ghost-suffix", "fq-ghost-root",
            "fq-trigger-root", "fq-false-guard", "fq-false-prior", "fq-true-consequent", "fq-false-consequent", "fq-false-condition", "fq-cover-moved",
@@ -679,6 +681,7 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "lend-div-appended")
 FQ_CLASSES = frozenset(c for c in CLASSES if c.startswith("fq-"))
 GL_CLASSES = frozenset(c for c in CLASSES if c.startswith("gl-"))
+GJ_CLASSES = frozenset(c for c in CLASSES if c.startswith("gj-"))
 OFFSET_CLASSES = frozenset(CLASSES[CLASSES.index("offset-dropped-hi"):CLASSES.index("call-row-offset-dropped-lo")])
 CALL_CLASSES = frozenset(CLASSES[CLASSES.index("call-row-offset-dropped-lo"):CLASSES.index("loop-row-offset-dropped-lo")])
 LOOP_CLASSES = frozenset(CLASSES[CLASSES.index("loop-row-offset-dropped-lo"):CLASSES.index("tie-true")])
@@ -3867,7 +3870,7 @@ def held_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
             blk = re.search(r"GB_[\w$']+\(\)|LIT_[0-9]+\(\)", t)
             if blk:
                 emit("held-block-other", f"term {k + 1} of another group", terms[:k] + [t.replace(blk.group(), "LIT_9()" if blk.group().startswith("GB_") else "GB_Z__9()")] + terms[k + 1:])
-            x = re.search(r"p_[\w$']+", t)
+            x = re.search(r"(?<![\w$'])[pv]_[\w$']+", t)
             if x:
                 emit("held-place-other", f"term {k + 1} about another place", terms[:k] + [t.replace(x.group(), "p_other__9")] + terms[k + 1:])
             emit("held-cond-changed", f"term {k + 1} with `!=`", terms[:k] + [t.replace("==", "!=", 1)] + terms[k + 1:])
@@ -7825,6 +7828,10 @@ _GL_HELD = re.compile(r"^(\s*)assert acc\((lvloc\((?:GB_[\w$']+\(\)|block_of\(LI
 _GL_COMPARED = re.compile(r"^(\s*)assert perm\((lvloc\((?:GB_[\w$']+\(\)|block_of\(LIT_[0-9]+\(\)\))\)\.lv)\) >= \((write / [0-9]+)\)$")
 
 
+# record 0087 item 5: a joined row, the conjunction of the rows of one field
+_GL_JOINED = re.compile(r"^\s*assert .*\) && (?:acc\(|\(forall )")
+
+
 def gl_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
     """The `gl-` classes (record 0087 item 5): the group's rows directly before a loop's `while` and at the end of its body, dropped (one row, one run, both), doubled, two permission rows exchanged, at another share,
     moved above the statement before them, stated at the two places of a loop that has none, or mapped to another category; a loop's liveness row restated as the comparison of a return, and that comparison,
@@ -7832,18 +7839,25 @@ def gl_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -
     out: list[Mutant] = []
     heads = [(n, len(t) - len(t.lstrip())) for n, t in enumerate(lines, start=1) if t.lstrip().startswith("while (")]
     loops = []
+    joins_of: dict[int, tuple[list[int], list[int]]] = {}
     for head, indent in heads:
         close = next((m for m in range(head + 1, len(lines) + 1) if lines[m - 1] == " " * indent + "}"), 0)
         if not close:
             continue
         entry: list[int] = []
         end: list[int] = []
-        for run, at in ((entry, head - 1), (end, close - 1)):
-            while at >= 1 and (_GL_ROW.match(lines[at - 1]) is not None or (run is entry and not run and lines[at - 1].lstrip().startswith("label "))):
+        joined: tuple[list[int], list[int]] = ([], [])
+        for run, joins, at in ((entry, joined[0], head - 1), (end, joined[1], close - 1)):
+            while at >= 1 and (_GL_JOINED.match(lines[at - 1]) is not None or (run is entry and not joins and lines[at - 1].lstrip().startswith("label "))):
+                if _GL_JOINED.match(lines[at - 1]) is not None:
+                    joins.insert(0, at)
+                at -= 1
+            while at >= 1 and ((_GL_ROW.match(lines[at - 1]) is not None and _GL_JOINED.match(lines[at - 1]) is None) or (run is entry and not run and lines[at - 1].lstrip().startswith("label "))):
                 if _GL_ROW.match(lines[at - 1]) is not None:
                     run.insert(0, at)
                 at -= 1
         loops.append((head, close, entry, end))
+        joins_of[head] = joined
 
     def add(cls: str, line: int, desc: str, **kw) -> None:
         if cls in classes:
@@ -7851,7 +7865,16 @@ def gl_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -
 
     with_runs = [x for x in loops if x[2] or x[3]]
     for head, close, entry, end in with_runs:
-        for name, run in (("before the loop", entry), ("at the end of the body", end)):
+        for name, run, joins in (("before the loop", entry, joins_of[head][0]), ("at the end of the body", end, joins_of[head][1])):
+            for n in joins:
+                add("gj-dropped", n, f"a joined row {name} dropped", drops={n})
+                add("gj-operand", n, f"a joined row {name} without its last operand", edits={n: lines[n - 1].rpartition(" && ")[0]})
+            # a conjunction over a field of `const` objects alone, after the run: no literal among its rows, so it is not due
+            const = next((n for n in run if "acc(loc(" in lines[n - 1] and "GB_" in lines[n - 1]), 0)
+            if const:
+                row = lines[const - 1].split("assert ", 1)[1]
+                after = (joins or run)[-1]
+                add("gj-const-field", after, f"a joined row over a field of `const` objects alone {name}", inserts=[(after, f"{lines[const - 1]} && {row}", const)])
             if not run:
                 continue
             for n in run:
@@ -7868,16 +7891,17 @@ def gl_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -
                     add("gl-rows-swapped", a, f"two permission rows {name} exchanged", edits={a: lines[b - 1], b: lines[a - 1]})
             # above the line that stands before the run
             above = run[0] - 1
-            add("gl-run-early", run[0], f"the rows {name} stand above the statement before them", drops=set(run), inserts=[(above - 1, lines[n - 1], n) for n in run], carry=True)
-        add("gl-entry-run-dropped", head, "the rows before the loop dropped", drops=set(entry))
-        add("gl-end-run-dropped", head, "the rows at the end of the body dropped", drops=set(end))
-        add("gl-runs-dropped", head, "the rows at both places dropped", drops=set(entry) | set(end))
-    at_loops = {n for _h, _c, entry, end in loops for n in entry + end}
+            add("gl-run-early", run[0], f"the rows {name} stand above the statement before them", drops=set(run) | set(joins), inserts=[(above - 1, lines[n - 1], n) for n in run + joins], carry=True)
+        add("gl-entry-run-dropped", head, "the rows before the loop dropped", drops=set(entry) | set(joins_of[head][0]))
+        add("gl-end-run-dropped", head, "the rows at the end of the body dropped", drops=set(end) | set(joins_of[head][1]))
+        add("gl-runs-dropped", head, "the rows at both places dropped", drops=set(entry) | set(end) | set(joins_of[head][0]) | set(joins_of[head][1]))
+    at_loops = {n for _h, _c, entry, end in loops for n in entry + end} | {n for two in joins_of.values() for n in two[0] + two[1]}
     if with_runs:
         for n, t in enumerate(lines, start=1):
             if n not in at_loops and (m := _GL_COMPARED.match(t)) is not None:
                 add("gl-live-elsewhere", n, "the liveness comparison of a return or a call as a permission row", edits={n: f"{m[1]}assert acc({m[2]}, {m[3]})"})
-        _h, _c, entry, end = with_runs[0]
+        first, _c, entry, end = with_runs[0]
+        entry, end = entry + joins_of[first][0], end + joins_of[first][1]
         for head, close, a, b in loops:
             if a or b:
                 continue
@@ -7935,7 +7959,7 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += ro_copy_mutants(lines, classes) if scope == "contracts" else []
     if classes & RO_GP_CLASSES:
         out += ro_gp_mutants(lines, meths, classes, scope)
-    if classes & GL_CLASSES and scope == "contracts":
+    if classes & (GL_CLASSES | GJ_CLASSES) and scope == "contracts":
         out += gl_mutants(lines, meths, classes)
     if "wf-own-tie" in classes and scope == "contracts":
         out += wf_own_tie_mutants(lines, meths)

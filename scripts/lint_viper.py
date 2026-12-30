@@ -22996,7 +22996,7 @@ def loop_place_conjunct_problem(src: Source, d: Decl, guard: str | None, q, line
         return "the quantifier is not over `0 <= k < len(block_of(B))` of a variable", []
     if whole_block_row_x(q) != b:
         return f"a conjunct of a loop place runs over exactly `0 <= k < len(block_of({b}))`, the whole block of `{b}`", []
-    loops = viper_loops(src, d)
+    loops = viper_loops(src, d, blank_ok=True)
     loop = _loop_of_invariant(loops, lineno)
     if loop is None:
         return "an invariant line outside a loop", []
@@ -23094,7 +23094,8 @@ def loop_place_row_problem(src: Source, d: Decl, kw: str, guard: str | None, q, 
     conds = enclosing_conditions(src, d, lineno)
     if not conds or conds[-1] is None:
         return "the row stands outside an `if (G) {` block: a loop place's rows stand under the guard of its invariants"
-    loops = viper_loops(src, d)
+    # `blank_ok`: in a loop that also carries a held group, the group's rows of the header have been read and blanked by their own rule
+    loops = viper_loops(src, d, blank_ok=True)
     enclosing = [lp for lp in loops if lp.open < lineno < lp.close]
     following = [lp for lp in loops if lp.head > lineno]
     candidates = ([max(enclosing, key=lambda lp: lp.open)] if enclosing else []) + ([min(following, key=lambda lp: lp.head)] if following else [])
@@ -29114,6 +29115,87 @@ def _lit_loop_rows(src: Source, d: Decl, want: list[int], table: dict[int, tuple
     return Source(["" if i in taken else c for i, c in enumerate(src.code, start=1)], src.comments)
 
 
+# Record 0087 item 5, the joined rows: at the two places of a loop, after the last group's liveness row, for each field with two or more of the run's rows, a literal's among them, one `assert` of the conjunction of all
+# the field's rows, so that two literals that may be one block fail there and not at the loop's invariant.  Due ones all, no others, in the order of each field's first row.
+GROUP_SHARE_RE = re.compile(r"\.(?P<f>[A-Za-z_$][\w$']*),\s*write / [0-9]+\)$")
+GROUP_NAME_RE = re.compile(r"(?<![\w$'])(?:GB_[\w$']+|LIT_[0-9]+)\(\)")
+
+
+def _conjuncts(text: str) -> list[str]:
+    """The operands of the `&&` chain `text`, the parentheses around an operand or around a chain taken off."""
+    text = text.strip()
+    while text.startswith("(") and _group_end(text, 0) == len(text) - 1:
+        text = text[1:-1].strip()
+    depth = 0
+    for i, ch in enumerate(text):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0 and text.startswith("&&", i):
+            return _conjuncts(text[:i]) + _conjuncts(text[i + 2:])
+    return [text]
+
+
+def _group_row(code: str) -> list[str] | None:
+    """The permission rows that the `assert` line `code` asserts of read-only or literal blocks, one (a row of a group) or several (a joined row), else None."""
+    s = code.strip()
+    if not s.startswith("assert "):
+        return None
+    ops = _conjuncts(s[len("assert "):])
+    for op in ops:
+        if not (op.startswith(("acc(", "forall ")) and GROUP_NAME_RE.search(op) and GROUP_SHARE_RE.search(op)):
+            return None
+    return ops
+
+
+def _due_joins(rows: list[str]) -> list[str]:
+    """The joined rows that the group rows `rows` (each without its `assert`) call for, as the printer writes them: an operand that is no bare `acc(..)` in parentheses, a chain on the left too."""
+    fields: dict[str, list[str]] = {}
+    for row in rows:
+        fields.setdefault(GROUP_SHARE_RE.search(row).group("f"), []).append(row)
+    out: list[str] = []
+    for of in fields.values():
+        if len(of) < 2 or not any("LIT_" in r for r in of):
+            continue
+        text, bare = of[0], of[0].startswith("acc(")
+        for r in of[1:]:
+            right = r if r.startswith("acc(") else f"({r})"
+            text, bare = f"{text if bare else f'({text})'} && {right}", False
+        out.append(f"assert {text}")
+    return out
+
+
+def lint_group_joins(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> set[int]:
+    """The lines of the joined rows after a run of group rows at a loop's place; what is not as due is refused here.  A joined row anywhere else stays unread here, and the rules of the groups refuse it as a line that
+    names their blocks."""
+    out: set[int] = set()
+    for d in decls:
+        if d.kind != "method" or not d.has_body or d.name.endswith("__wf"):
+            continue
+        end = d.end_line or d.line
+        if not any(GROUP_NAME_RE.search(src.code[n - 1]) and src.code[n - 1].lstrip().startswith("assert ") for n in range(d.body_line + 1, end + 1)):
+            continue
+        gate = LoopRowGate(viper_loops(src, d, blank_ok=True))
+        n = d.body_line + 1
+        while n <= end:
+            run: list[tuple[int, list[str]]] = []
+            while n <= end and (ops := _group_row(src.code[n - 1])) is not None:
+                run.append((n, ops))
+                n += 1
+            if not run:
+                n += 1
+                continue
+            if gate.place(src, n) is None:
+                continue
+            k = next((i for i, (_ln, ops) in enumerate(run) if len(ops) > 1), len(run))
+            want = [LIT_BLANKS_RE.sub("", t) for t in _due_joins([ops[0] for _ln, ops in run[:k]])]
+            got = [LIT_BLANKS_RE.sub("", src.code[ln - 1]) for ln, _ops in run[k:]]
+            if got != want:
+                add(run[0][0], f"`method {d.name}`: after the group rows at a loop stands one joined row for each field that has two or more of them, a literal's among them, the `&&` of the field's rows in their order, "
+                               f"and no other (here {len(want)} due, {len(got)} found or not as due; record 0087 item 5)")
+            # (read here, right or wrong: the rules of the groups then judge the rows the joined ones are made of)
+            out.update(ln for ln, ops in run[k:] if len(ops) > 1)
+    return out
+
+
 def lint_literals(src: Source, decls: list[Decl], add: Callable[[int, str], None]) -> LiteralRows:
     """The rules R1 to R5 above (record 0075 items 8 to 10 and 18; part-c-vir.md section 4).  The lines of every row it reads (even a refused one) are in `masked`: the rules that read a method's clauses
     run on the source without them."""
@@ -33324,6 +33406,27 @@ SNAPSHOT_PLACE = rf"(?:{IDENT}|loc\((?:member\(loc\()*member\({IDENT}, [0-9]+\)(
 SNAPSHOT_BASE_RE = re.compile(rf"^\(*(?:perm\(lvloc\(block_of\((?P<xl>{SNAPSHOT_PLACE})\)\)\.lv\)|perm\((?P<xc>{SNAPSHOT_PLACE})\.(?P<kind>[vd])_(?P<f>[\w$']+)\))")
 
 
+# a heap place's snapshot (record 0087 item 5): its pointer is a local's or was loaded, so it may be any pointer term, not only a formal's place
+HEAP_SNAPSHOT_NAME_RE = re.compile(r"^k[lvd]_h[0-9]+__[0-9]+$")
+HEAP_CELL_RE = re.compile(r"^(?P<x>.+)\.(?P<kind>[vd])_(?P<f>[\w$']+)$")
+
+
+def heap_snapshot_base(rhs: str, kind: str) -> tuple[str, str, str] | None:
+    """(X, `v` or `d` or ``, F or ``) of the first `perm(..)` of a heap place's snapshot `rhs`: the liveness cell of the block of `X` (kind `l`), or the value or flag cell `X.v_F` / `X.d_F` of the name's kind."""
+    start = len(rhs) - len(rhs.lstrip("("))
+    if not rhs.startswith("perm(", start):
+        return None
+    end = _lend_group_end(rhs, start + len("perm"))
+    if end <= 0:
+        return None
+    inner = rhs[start + len("perm("):end - 1]
+    if kind == "l":
+        m = re.fullmatch(r"lvloc\(block_of\((?P<x>.+)\)\)\.lv", inner)
+        return None if m is None else (m.group("x"), "", "")
+    m = HEAP_CELL_RE.match(inner)
+    return None if m is None or m.group("kind") != kind else (m.group("x"), kind, m.group("f"))
+
+
 def snapshot_root(x: str) -> str:
     """The formal a place of `SNAPSHOT_PLACE` is rooted at."""
     m = re.search(rf"member\((?P<p>{IDENT}), ", x)
@@ -33388,13 +33491,21 @@ def lint_held_snapshots(src: Source, decls: list[Decl], add: Callable[[int, str]
             if am is None:
                 continue
             name, rhs = am.group("name"), " ".join(am.group("rhs").split())
-            bm = SNAPSHOT_BASE_RE.match(rhs)
-            if bm is None:
-                continue
             kind = name[1]
-            x = bm.group("xl") if kind == "l" else bm.group("xc")
-            if x is None or snapshot_root(x) not in formals or (kind != "l" and bm.group("kind") != ("v" if kind == "v" else "d")):
-                continue
+            heap = HEAP_SNAPSHOT_NAME_RE.match(name) is not None
+            if heap:
+                # record 0087 item 5: a heap place may lie in a literal's or a `const` block, so it has the terms of a parameter's place
+                if (found := heap_snapshot_base(rhs, kind)) is None:
+                    continue
+                x, _side, field = found
+            else:
+                bm = SNAPSHOT_BASE_RE.match(rhs)
+                if bm is None:
+                    continue
+                x = bm.group("xl") if kind == "l" else bm.group("xc")
+                if x is None or snapshot_root(x) not in formals or (kind != "l" and bm.group("kind") != ("v" if kind == "v" else "d")):
+                    continue
+                field = "" if kind == "l" else bm.group("f")
             word = re.compile(rf"(?<![\w$'.]){re.escape(name)}(?![\w$'])")
             loop = next((lp for lp in loops if any(word.search(t) for _l, t in lp.invariants)), None)
             if loop is None or n > loop.head:
@@ -33406,7 +33517,6 @@ def lint_held_snapshots(src: Source, decls: list[Decl], add: Callable[[int, str]
                 base = f"perm(lvloc(block_of({x})).lv)"
                 terms = held_snapshot_terms_live(x, carried)
             else:
-                field = bm.group("f")
                 carried_c = [c[:4] for t in rows if (c := held_cell_row(t)) is not None and c[4] == field]
                 ids = [b for b, _lo, _hi, _s in carried_c]
                 base = f"perm({x}.{'v' if kind == 'v' else 'd'}_{field})"
@@ -33417,7 +33527,8 @@ def lint_held_snapshots(src: Source, decls: list[Decl], add: Callable[[int, str]
                 add(n, f"the loop of line {loop.head} carries a held group twice: the snapshot `{name}` has one term per group (record 0075 item 9, \"Amended in session 7\")")
                 continue
             if _held_snapshot_problem(rhs, held_snapshot_expected(base, terms)):
-                add(n, f"`{name}`, the snapshot of the parameter `{snapshot_root(x)}`'s place in the loop of line {loop.head}, is `{held_snapshot_expected(base, terms)}`: the place's own amount less one term per held group "
+                whose = f"the heap place `{x}`" if heap else f"the parameter `{snapshot_root(x)}`'s place"
+                add(n, f"`{name}`, the snapshot of {whose} in the loop of line {loop.head}, is `{held_snapshot_expected(base, terms)}`: the place's own amount less one term per held group "
                        "the loop carries, in the order of the loop's group rows, as the lowering writes it (record 0075 item 9, \"Amended in session 7\"; decision 0038 item 9)")
                 continue
             out.rewritten[n] = f"{am.group('head')}{base}"
@@ -36561,8 +36672,12 @@ def _lint_vpr_once(text: str, map_text: str | None, name: str = "<vpr>",
     args = lint_entry_args(src, decls, add)  # record 0075 items 17 and 18 (Part M): the entry's arguments; its thirteen rows of `program_start` are read here and blanked for the rules that read that method's clauses
     global _ENTRY_AMOUNTS, _ENTRY_AMT_LINES
     _ENTRY_AMOUNTS, _ENTRY_AMT_LINES = (frozenset({args.entry}) if args.amt_line else frozenset()), (frozenset({args.amt_line}) if args.amt_line else frozenset())
-    lits = lint_literals(args.view(src), decls, add)  # record 0075 item 18 (C1): the literal blocks' rows are read here and blanked for the rules that read a method's clauses (`full` keeps them for the position map)
-    ro = lint_read_only(args.view(src), decls, add, kept_by_line, unviewed)  # record 0075 items 11 and 18 (C2): the same for the read-only blocks' groups
+    joins = lint_group_joins(args.view(src), decls, add)  # record 0087 item 5: the joined rows at a loop, blank for the two rules below, which read the rows they are made of
+    grouped = args.view(src) if not joins else Source(["" if n in joins else c for n, c in enumerate(args.view(src).code, start=1)], src.comments)
+    lits = lint_literals(grouped, decls, add)  # record 0075 item 18 (C1): the literal blocks' rows are read here and blanked for the rules that read a method's clauses (`full` keeps them for the position map)
+    ro = lint_read_only(grouped, decls, add, kept_by_line, unviewed)  # record 0075 items 11 and 18 (C2): the same for the read-only blocks' groups
+    ro.masked |= joins
+    ro.marked_rows |= joins  # the map pins them as the other permission rows at a loop
     lint_entry_account(args, lits.masked | ro.masked, add)  # rule P's account: no clause of `program_start` is read by no rule (Audit ML B1)
     lits.masked |= ro.masked | args.masked
     full = src

@@ -1875,8 +1875,7 @@ class HeldClassTests(unittest.TestCase):
 
     DATA = Path(__file__).resolve().parent / "testdata" / "held_snapshots"
     FILES = sorted(p.name for p in DATA.glob("snap_*.vpr"))
-    COUNTS = {"held-term-dropped": 17, "held-term-doubled": 17, "held-share-changed": 51, "held-block-other": 17, "held-place-other": 17, "held-cond-changed": 25, "held-else-changed": 17,
-              "held-order-swapped": 2, "held-term-extra": 15}
+    COUNTS = {"held-term-dropped": 20, "held-term-doubled": 20, "held-share-changed": 60, "held-block-other": 20, "held-place-other": 20, "held-cond-changed": 32, "held-else-changed": 20, "held-order-swapped": 2, "held-term-extra": 18}
 
     def all_mutants(self, scope="contracts"):
         out = []
@@ -3810,6 +3809,50 @@ class GroupLoopRowClassTests(unittest.TestCase):
         import test_lint_viper as tl
 
         self.assertEqual(lm.generate(tl.HELD_LOOP_VPR.split("\n"), lm.GL_CLASSES, "trusted"), [])
+
+
+class JoinedRowClassTests(unittest.TestCase):
+    """Record 0087 item 5 (M4.8, S21): the `gj-` classes over the joined rows at a loop, on `test_lint_viper.HELD_LOOP_VPR`."""
+
+    def test_every_class_has_mutants_and_the_rule_refuses_them(self):
+        import lint_viper as lv
+        import test_lint_viper as tl
+
+        self.assertEqual(sorted(lm.GJ_CLASSES), ["gj-const-field", "gj-dropped", "gj-operand"])
+        self.assertFalse(lm.GJ_CLASSES & lm.GL_CLASSES)
+        lines = tl.HELD_LOOP_VPR.split("\n")
+        mp = tl.HeldGroupLoopRowTests.mapped(tl.HELD_LOOP_VPR)
+        made = lm.generate(lines, lm.GJ_CLASSES, "contracts", mp)
+        # two places of `f`'s loop with one joined row and of the entry's with three; a `const` cell stands in each of the four runs
+        self.assertEqual({c: sum(1 for m in made if m.cls == c) for c in lm.GJ_CLASSES}, {"gj-dropped": 8, "gj-operand": 8, "gj-const-field": 4})
+        for m in made:
+            with self.subTest(m.cls, line=m.line):
+                text, mapped = lm.apply(lines, mp, m)
+                self.assertNotEqual(text + str(mapped), tl.HELD_LOOP_VPR + mp, m.desc)
+                self.assertTrue([p for p in lv.lint_vpr(text, mapped, "t.vpr", "t.vpr.map") if "one joined row for each field" in p], m.desc)
+
+    def test_no_mutant_of_the_trusted_scope(self):
+        import test_lint_viper as tl
+
+        self.assertEqual(lm.generate(tl.HELD_LOOP_VPR.split("\n"), lm.GJ_CLASSES, "trusted"), [])
+
+
+class HeapSnapshotClassTests(unittest.TestCase):
+    """Record 0087 item 5 (M4.8, S21): the `held-` classes over the snapshot of a heap place, on `test_lint_viper.HELD_HEAP_VPR`."""
+
+    def test_every_mutant_is_refused(self):
+        import lint_viper as lv
+        import test_lint_viper as tl
+
+        lines = tl.HELD_HEAP_VPR.split("\n")
+        mp = tl.HeldHeapSnapshotTests.mapped(tl.HELD_HEAP_VPR)
+        self.assertEqual(lv.lint_vpr(tl.HELD_HEAP_VPR, mp, "t.vpr", "t.vpr.map"), [])
+        made = lm.generate(lines, lm.HELD_CLASSES, "contracts", mp)
+        self.assertTrue({"held-term-dropped", "held-term-doubled", "held-share-changed", "held-block-other", "held-place-other", "held-cond-changed"} <= {m.cls for m in made})
+        for m in made:
+            with self.subTest(m.cls, line=m.line):
+                text, mapped = lm.apply(lines, mp, m)
+                self.assertNotEqual(lv.lint_vpr(text, mapped, "t.vpr", "t.vpr.map"), [], m.desc)
 
 
 if __name__ == "__main__":

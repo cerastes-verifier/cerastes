@@ -1,4 +1,4 @@
-// the same beside a read-only global `K`
+// the same beside a read-only global `K`: liveness, value and flag snapshots each subtract `K`'s share
 // expect: verified
 // cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
 
@@ -97,13 +97,13 @@ method f_f__2()
     v_p__0.d_int := true
     v_i__1 := 0
     v_t__2 := 0
-    kl_h0__0 := perm(lvloc(block_of(v_p__0)).lv)
+    kl_h0__0 := perm(lvloc(block_of(v_p__0)).lv) - ((lvloc(block_of(v_p__0)) == lvloc(GB_K__0())) ? (write / 2) : none)
     if (kl_h0__0 > none) { }
     kt_h0__0 := perm(loc(block_of(v_p__0), (-1)).tok)
     if (kt_h0__0 > none) { }
-    kv_h0__0 := perm(v_p__0.v_int)
+    kv_h0__0 := perm(v_p__0.v_int) - ((((block_of(v_p__0) == GB_K__0()) && (0 <= offset_of(v_p__0))) && (offset_of(v_p__0) < 2)) ? (write / 2) : none)
     if (kv_h0__0 > none) { }
-    kd_h0__0 := perm(v_p__0.d_int)
+    kd_h0__0 := perm(v_p__0.d_int) - ((((block_of(v_p__0) == GB_K__0()) && (0 <= offset_of(v_p__0))) && (offset_of(v_p__0) < 2)) ? (write / 2) : none)
     if (kd_h0__0 > none) { }
     ds_h0__0 := false
     if (kd_h0__0 > none) {

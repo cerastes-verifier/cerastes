@@ -1,0 +1,138 @@
+35	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+35	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+36	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `K`
+36	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+37	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `K`
+37	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+38	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `K`
+38	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+39	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `K`
+39	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+40	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `K`
+40	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+41	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `K`
+41	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+42	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `K`
+42	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+43	not.wellformed	internal	t.c	1	3	internal check: well-formedness of the trusted contract of program_start for `K`
+43	postcondition.violated	internal	t.c	1	3	internal check: Silicon's own check of the trusted contract of program_start for `K`
+49	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `malloc`
+50	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `malloc`
+51	not.wellformed	internal	t.c	11	3	internal check: well-formedness of the contract of `malloc`
+52	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `malloc`
+52	postcondition.violated	internal	t.c	6	3	internal check: Silicon's own check of the postcondition of `malloc`
+53	not.wellformed	internal	t.c	19	3	internal check: well-formedness of the contract of `malloc`
+53	postcondition.violated	internal	t.c	19	3	internal check: Silicon's own check of the postcondition of `malloc`
+59	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `free`
+60	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `free`
+61	not.wellformed	internal	t.c	29	3	internal check: well-formedness of the contract of `free`
+66	not.wellformed	internal	t.c	31	3	internal check: well-formedness of the contract of `u_heap`
+76	assert.failed	precondition	t.c	34	3	the precondition of `malloc` may not hold	t.c:11:this is the requirement of `malloc`
+77	call.precondition	internal	t.c	34	3	internal check: Silicon's own check of the precondition of `malloc`
+78	assert.failed	lifetime	t.c	34	3	uses the pointer after the object it points to may have ended
+80	assert.failed	internal	t.c	37	3	frees `p`, which may not point to an allocation
+81	assert.failed	invalid-free	t.c	37	3	frees `p`, which may already be freed or may not be an allocation (a local, a global or a member)
+82	assert.failed	invalid-free	t.c	37	3	frees `p`, which may not be the start of an allocation
+83	assert.failed	internal	t.c	37	3	the liveness cell of a block is at slot -2
+84	assert.failed	invalid-free	t.c	37	3	frees `p` while a pointer to it may still be in use elsewhere
+89	assert.failed[insufficient.permission]	invalid-free	t.c	37	3	frees `p` without owning all of it: `*p` is not owned here
+95	assert.failed[insufficient.permission]	invalid-free	t.c	37	3	frees `p` without owning all of it: `*p` is not owned here
+100	assert.failed	internal	t.c	37	3	the range of the value under its flag
+101	call.precondition	internal	t.c	37	3	internal check: Silicon's own check of the precondition of `free`
+103	assert.failed	leak	t.c	41	3	`u_heap` may return while it still owns an allocation that its `ensures` does not hand back
+108	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+109	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+110	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+111	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+112	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+113	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+114	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+115	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+116	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+117	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+117	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `f`
+118	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+118	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `f`
+119	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+119	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `f`
+120	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+120	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `f`
+121	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+121	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `f`
+122	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+122	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `f`
+123	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+123	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `f`
+124	not.wellformed	internal	t.c	42	3	internal check: well-formedness of the contract of `f`
+124	postcondition.violated	internal	t.c	42	3	internal check: Silicon's own check of the postcondition of `f`
+141	assert.failed	out-of-bounds	t.c	46	3	forms `&K[1]` beyond one past the end of `K`
+165	assert.failed[insufficient.permission]	permission	t.c	73	3	this loop begins without the permission to `*c`
+166	assert.failed[insufficient.permission]	permission	t.c	73	3	this loop begins without the permission to `*c`
+170	invariant.not.established	internal	t.c	73	3	internal check: automatic range invariant of `i`
+170	invariant.not.preserved	internal	t.c	73	3	internal check: automatic range invariant of `i`
+171	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+177	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+177	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+178	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+178	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+179	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+179	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+180	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+180	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+181	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+181	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+182	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+182	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+183	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+183	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+184	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+184	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+185	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+185	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+186	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+186	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+187	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+187	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+188	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+188	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+189	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+189	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+190	invariant.not.established	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+190	invariant.not.preserved	internal	t.c	73	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+191	invariant.not.established	invariant-entry	t.c	68	3	this loop invariant may not hold on entry
+191	invariant.not.preserved	invariant-preserved	t.c	68	3	this loop invariant may not be preserved by an iteration
+192	invariant.not.established	overflow	t.c	71	3	signed `int` subtraction may overflow
+192	invariant.not.preserved	overflow	t.c	71	3	signed `int` subtraction may overflow
+193	termination.failed	termination	t.c	72	3	the measure of this loop may not decrease, or may not be bounded below by zero
+195	assert.failed	null-dereference	t.c	50	3	dereferences `c`, which may be null
+196	assert.failed	permission	t.c	50	3	reads `*c` without owning it: the object it points to may have ended, or `c` may be one past the end of its object
+197	assert.failed	uninitialized	t.c	50	3	`*c` may be read here before it is given a value
+199	assert.failed	overflow	t.c	55	3	signed `int` addition may overflow
+202	assert.failed[insufficient.permission]	permission	t.c	57	3	an iteration of this loop ends without the permission to `*c` that it began with
+203	assert.failed[insufficient.permission]	permission	t.c	57	3	an iteration of this loop ends without the permission to `*c` that it began with
+206	assert.failed	permission	t.c	57	3	an iteration of this loop ends without the permission to `*c` that it began with
+209	assert.failed	permission	t.c	57	3	an iteration of this loop ends without the permission to `*c` that it began with
+212	assert.failed	permission	t.c	57	3	an iteration of this loop ends without the allocation `*c` that it began with
+214	assert.failed	permission	t.c	57	3	an iteration of this loop ends with `*c` holding something other than what it began with
+215	assert.failed	permission	t.c	57	3	an iteration of this loop ends with `*c` holding something other than what it began with
+216	assert.failed	permission	t.c	57	3	an iteration of this loop ends with `*c` holding something other than what it began with
+218	assert.failed[insufficient.permission]	permission	t.c	76	3	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+219	assert.failed[insufficient.permission]	permission	t.c	76	3	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+220	assert.failed	permission	t.c	76	3	`f` does not give back the share of the read-only array `K` it holds (record 0075 item 9)
+222	assert.failed	leak	t.c	76	3	`f` may return while it still owns an allocation that its `ensures` does not hand back
+227	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+228	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+229	not.wellformed	internal	t.c	6	3	internal check: well-formedness of the contract of `malloc (well-formedness)`
+237	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `free (well-formedness)`
+238	not.wellformed	internal	t.c	21	3	internal check: well-formedness of the contract of `free (well-formedness)`

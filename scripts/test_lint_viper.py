@@ -40144,7 +40144,7 @@ class HeldSnapshotTests(unittest.TestCase):
     FRAGMENT = "less one term per held group the loop carries"
     # the programs whose snapshot lines are of the new form, with the number of such lines
     NEW_FORM = {"mb_entry_lit": 1, "mb_entry_lit_two": 1, "mb_entry_lit_ro": 1, "mb_cell_char_lit": 3, "mb_cell_int_ro": 3, "mb_range_lit": 1, "mb_range_ro": 1, "mb_owns_range_lit": 1, "mb_range_lit_consume": 1,
-                 "real_main_args_loop_literal_callee_keeps": 1, "real_heldgroup_loop_callee_keeps": 1}
+                 "real_main_args_loop_literal_callee_keeps": 1, "real_heldgroup_loop_callee_keeps": 1, "mb_beside_heap_ro": 3}
 
     def problems(self, name, text):
         return lv.lint_vpr(text, self.MAP[name], f"{name}.vpr", f"{name}.vpr.map")
@@ -52244,6 +52244,7 @@ method f_f__1() returns (res: Int)
   assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)
   assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)
   assert acc(lvloc(block_of(LIT_1())).lv, write / 4)
+  assert acc(lvloc(GB_N__0()).lv, write / 2) && acc(lvloc(block_of(LIT_1())).lv, write / 4)
   while (((v_i__1 < 1) ? 1 : 0) != 0)
     invariant ((-2147483648) <= v_s__0) && (v_s__0 <= 2147483647)
     invariant ((-2147483648) <= v_i__1) && (v_i__1 <= 2147483647)
@@ -52275,6 +52276,7 @@ method f_f__1() returns (res: Int)
     assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)
     assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)
     assert acc(lvloc(block_of(LIT_1())).lv, write / 4)
+    assert acc(lvloc(GB_N__0()).lv, write / 2) && acc(lvloc(block_of(LIT_1())).lv, write / 4)
   }
   v_j__2 := 0
   while (((v_j__2 < 1) ? 1 : 0) != 0)
@@ -52391,6 +52393,9 @@ method f_main__3() returns (res: Int)
   assert forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).v_schar, write / 4)
   assert forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).d_schar, write / 4)
   assert acc(lvloc(block_of(LIT_3())).lv, write / 4)
+  assert ((acc(lvloc(GB_N__0()).lv, write / 2) && acc(lvloc(block_of(LIT_1())).lv, write / 4)) && acc(lvloc(block_of(LIT_2())).lv, write / 4)) && acc(lvloc(block_of(LIT_3())).lv, write / 4)
+  assert ((forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)) && (forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 4))) && (forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).v_schar, write / 4))
+  assert ((forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)) && (forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 4))) && (forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).d_schar, write / 4))
   while (((v_i__1 < 1) ? 1 : 0) != 0)
     invariant ((-2147483648) <= v_s__0) && (v_s__0 <= 2147483647)
     invariant ((-2147483648) <= v_i__1) && (v_i__1 <= 2147483647)
@@ -52440,6 +52445,9 @@ method f_main__3() returns (res: Int)
     assert forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).v_schar, write / 4)
     assert forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).d_schar, write / 4)
     assert acc(lvloc(block_of(LIT_3())).lv, write / 4)
+    assert ((acc(lvloc(GB_N__0()).lv, write / 2) && acc(lvloc(block_of(LIT_1())).lv, write / 4)) && acc(lvloc(block_of(LIT_2())).lv, write / 4)) && acc(lvloc(block_of(LIT_3())).lv, write / 4)
+    assert ((forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 4)) && (forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).v_schar, write / 4))) && (forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).v_schar, write / 4))
+    assert ((forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 2))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 4)) && (forall k: Int :: { loc(block_of(LIT_2()), k) } ((offset_of(LIT_2()) <= k) && (k < (offset_of(LIT_2()) + 2))) ==> acc(loc(block_of(LIT_2()), k).d_schar, write / 4))) && (forall k: Int :: { loc(block_of(LIT_3()), k) } ((offset_of(LIT_3()) <= k) && (k < (offset_of(LIT_3()) + 2))) ==> acc(loc(block_of(LIT_3()), k).d_schar, write / 4))
   }
   res := 0
   goto l_end
@@ -52468,6 +52476,9 @@ class HeldGroupLoopRowTests(unittest.TestCase):
     COMPARED = re.compile(r"^(\s*)assert perm\((lvloc\((?:GB_[\w$']+\(\)|block_of\(LIT_[0-9]+\(\)\))\)\.lv)\) >= \((write / [0-9]+)\)$")
     HELD = re.compile(r"^(\s*)assert acc\((lvloc\((?:GB_[\w$']+\(\)|block_of\(LIT_[0-9]+\(\)\))\)\.lv), (write / [0-9]+)\)$")
 
+    # a joined row (record 0087 item 5): a conjunction of the rows of one field, after the rows themselves
+    JOINED = re.compile(r"^\s*assert .*\) && (?:acc\(|\(forall )")
+
     @classmethod
     def mapped(cls, text, category="permission"):
         lines = text.split("\n")
@@ -52475,7 +52486,7 @@ class HeldGroupLoopRowTests(unittest.TestCase):
         for row in string_map(text).rstrip("\n").split("\n"):
             f = row.split("\t")
             code = lines[int(f[0]) - 1]
-            if f[1].startswith("assert.failed") and cls.ROW.match(code):
+            if f[1].startswith("assert.failed") and (cls.ROW.match(code) or cls.JOINED.match(code)):
                 f[1] = "assert.failed" if code.lstrip().startswith("assert perm(") else "assert.failed[insufficient.permission]"
                 f[2] = category
             out.append("\t".join(f))
@@ -52499,7 +52510,9 @@ class HeldGroupLoopRowTests(unittest.TestCase):
         close = next(i for i in range(head, len(lines)) if lines[i] == "  }")
         entry, end = [], []
         for out, at in ((entry, head - 1), (end, close - 1)):
-            while self.ROW.match(lines[at]):
+            while self.JOINED.match(lines[at]):
+                at -= 1
+            while self.ROW.match(lines[at]) and not self.JOINED.match(lines[at]):
                 out.insert(0, at)
                 at -= 1
         return entry, end, head, close
@@ -52686,7 +52699,35 @@ class HeldGroupLoopRowTests(unittest.TestCase):
             entry, end, _h, _c = self.places(lines, method)
             for i in sorted(entry + end, reverse=True):
                 del lines[i]
+        # the joined rows are made of those rows
+        lines = [l for l in lines if not self.JOINED.match(l)]
         self.assertEqual(self.problems("\n".join(lines)), [])
+
+    def test_the_joined_rows_are_those_due_and_no_others(self):
+        lines = self.base()
+        joined = [i for i, l in enumerate(lines) if self.JOINED.match(l)]
+        # `f`: one field with two rows, the liveness (two places); the entry: `v_schar`, `d_schar` and the liveness (two places)
+        self.assertEqual(len(joined), 1 * 2 + 3 * 2)
+        due = "after the group rows at a loop stands one joined row"
+        for i in joined:
+            with self.subTest("dropped", line=i + 1):
+                self.refused(lines[:i] + lines[i + 1:], due)
+            with self.subTest("twice", line=i + 1):
+                self.refused(lines[:i] + [lines[i]] + lines[i:], due)
+            with self.subTest("an operand missing", line=i + 1):
+                left, _sep, _right = lines[i].rpartition(" && ")
+                self.assertNotEqual(left, lines[i])
+                self.refused(lines[:i] + [left] + lines[i + 1:], due)
+        main = [i for i in joined if lines[i - 1] and self.JOINED.match(lines[i - 1])]
+        with self.subTest("two joined rows exchanged"):
+            i = main[0]
+            self.refused(lines[:i - 1] + [lines[i], lines[i - 1]] + lines[i + 1:], due)
+        with self.subTest("a field of the const object alone"):
+            entry, _end, head, _close = self.places(lines, "f_f__1")
+            cell = next(lines[i] for i in entry if "(), 0).v_int" in lines[i])
+            planted = cell + " && " + cell.split("assert ", 1)[1]
+            at = next(i for i in joined if i > entry[-1])
+            self.refused(lines[:at + 1] + [planted] + lines[at + 1:], due)
 
     def test_what_a_contract_keeps(self):
         cell = "p.v_int, {0}) && acc(p.d_int, {0}"
@@ -52731,6 +52772,312 @@ class HeldGroupLoopRowTests(unittest.TestCase):
         for name, requires, ensures, want in cases:
             with self.subTest(name):
                 self.assertEqual(keeps(requires, ensures), want)
+
+
+# the C source of HELD_HEAP_VPR, emitted by the lowering of record 0087 (C23):
+#
+#   #include <cerastes.h>
+#   #include <stddef.h>
+#   #include <stdlib.h>
+#   int f(void)
+#   {
+#     const char *c = "abc";
+#     int i = 0;
+#     CERASTES_INVARIANT(0 <= i && i <= 3)
+#     CERASTES_DECREASES(3 - i)
+#     while (i < 3) {
+#       if (*c == 'a') { }
+#       i += 1;
+#     }
+#     return 0;
+#   }
+#   void u_heap(void)
+#   {
+#     int *p = (int *)malloc(sizeof(int));
+#     free(p);
+#   }
+HELD_HEAP_VPR = r'''// cerastes: Viper emitted from VIR (internal/encoding.md); do not edit
+
+// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell
+field v_int: Int
+field d_int: Bool
+field v_schar: Int
+field d_schar: Bool
+field tok: Bool
+field lv: Bool
+
+// cerastes:domain-ok 0028
+domain Block {
+  function loc(b: Block, i: Int): Ref
+  function len(b: Block): Int
+  function block_of(r: Ref): Block
+  function offset_of(r: Ref): Int
+  function member(r: Ref, k: Int): Block
+  function parent_of(b: Block): Ref
+  function index_of(b: Block): Int
+  function lvloc(b: Block): Ref
+  function LIT_1(): Ref
+  // cerastes:axiom-ok 0033
+  axiom loc_inv { forall b: Block, i: Int :: { loc(b, i) } block_of(loc(b, i)) == b && offset_of(loc(b, i)) == i }
+  // cerastes:axiom-ok 0034
+  axiom loc_nonnull { forall b: Block, i: Int :: { loc(b, i) } loc(b, i) != null }
+  // cerastes:axiom-ok 0035
+  axiom member_inv { forall r: Ref, k: Int :: { member(r, k) } parent_of(member(r, k)) == r && index_of(member(r, k)) == k }
+  // cerastes:axiom-ok 0036
+  axiom member_lv { forall r: Ref, k: Int :: { lvloc(member(r, k)) } lvloc(member(r, k)) == lvloc(block_of(r)) }
+}
+
+// cerastes:trusted-contract program start: every global and static local holds its initial value with full permission, and its liveness cell (decision 0041 item 4), and every string literal block holds its bytes and liveness cell at the fixed share write / (L + 1) (record 0075 item 8); the pure facts first
+method program_start()
+  ensures ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 4) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  decreases _
+
+// C/C++ function `f`
+method f_f__0() returns (res: Int)
+  requires ((LIT_1() == loc(block_of(LIT_1()), offset_of(LIT_1()))) && (0 <= offset_of(LIT_1()))) && (((offset_of(LIT_1()) + 4) <= len(block_of(LIT_1()))) && (lvloc(block_of(LIT_1())) == loc(block_of(LIT_1()), (-2))))
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  requires forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  requires loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+  requires acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  ensures ((-2147483648) <= res) && (res <= 2147483647)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  ensures forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+  ensures loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+  ensures acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  decreases
+{
+  var v_c__0: Ref
+  var v_i__1: Int
+  var kl_h0__0: Perm
+  var kt_h0__0: Perm
+  var kv_h0__0: Perm
+  var kd_h0__0: Perm
+  var vs_h0__0: Int
+  var ds_h0__0: Bool
+  v_c__0 := LIT_1()
+  v_i__1 := 0
+  kl_h0__0 := perm(lvloc(block_of(v_c__0)).lv) - ((lvloc(block_of(v_c__0)) == lvloc(block_of(LIT_1()))) ? (write / 2) : none)
+  if (kl_h0__0 > none) { }
+  kt_h0__0 := perm(loc(block_of(v_c__0), (-1)).tok)
+  if (kt_h0__0 > none) { }
+  kv_h0__0 := perm(v_c__0.v_schar) - ((((block_of(v_c__0) == block_of(LIT_1())) && (offset_of(LIT_1()) <= offset_of(v_c__0))) && (offset_of(v_c__0) < (offset_of(LIT_1()) + 4))) ? (write / 2) : none)
+  if (kv_h0__0 > none) { }
+  kd_h0__0 := perm(v_c__0.d_schar) - ((((block_of(v_c__0) == block_of(LIT_1())) && (offset_of(LIT_1()) <= offset_of(v_c__0))) && (offset_of(v_c__0) < (offset_of(LIT_1()) + 4))) ? (write / 2) : none)
+  if (kd_h0__0 > none) { }
+  ds_h0__0 := false
+  if (kd_h0__0 > none) {
+    ds_h0__0 := v_c__0.d_schar
+  }
+  if (kv_h0__0 > none) {
+    vs_h0__0 := v_c__0.v_schar
+  }
+  while (((v_i__1 < 3) ? 1 : 0) != 0)
+    invariant ((-2147483648) <= v_i__1) && (v_i__1 <= 2147483647)
+    invariant (v_c__0 != null) ==> (acc(v_c__0.v_schar, kv_h0__0) && acc(v_c__0.d_schar, kd_h0__0))
+    invariant (v_c__0 != null) ==> acc(lvloc(block_of(v_c__0)).lv, kl_h0__0)
+    invariant (v_c__0 != null) ==> acc(loc(block_of(v_c__0), (-1)).tok, kt_h0__0)
+    invariant ((v_c__0 != null) && (kt_h0__0 > none)) ==> loc(block_of(v_c__0), (-1)).tok
+    invariant ((v_c__0 != null) && (kv_h0__0 > none)) ==> (v_c__0.v_schar == vs_h0__0)
+    invariant ((v_c__0 != null) && (((kv_h0__0 > none) && (kd_h0__0 > none)) && v_c__0.d_schar)) ==> (((-128) <= v_c__0.v_schar) && (v_c__0.v_schar <= 127))
+    invariant ((v_c__0 != null) && ((kd_h0__0 > none) && ds_h0__0)) ==> v_c__0.d_schar
+    invariant forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+    invariant forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+    invariant forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> loc(block_of(LIT_1()), k).d_schar
+    invariant loc(block_of(LIT_1()), offset_of(LIT_1()) + 0).v_schar == 97
+    invariant loc(block_of(LIT_1()), offset_of(LIT_1()) + 1).v_schar == 98
+    invariant loc(block_of(LIT_1()), offset_of(LIT_1()) + 2).v_schar == 99
+    invariant loc(block_of(LIT_1()), offset_of(LIT_1()) + 3).v_schar == 0
+    invariant acc(lvloc(block_of(LIT_1())).lv, write / 2)
+    invariant (((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 3) ? 1 : 0) != 0)) ? 1 : 0) != 0
+    invariant ((((((0 <= v_i__1) ? 1 : 0) != 0) && (((v_i__1 <= 3) ? 1 : 0) != 0)) ? 1 : 0) != 0) ==> (!(((3 - v_i__1) < (-2147483648)) || (2147483647 < (3 - v_i__1))))
+    decreases 3 - v_i__1
+  {
+    assert v_c__0 != null
+    assert perm(v_c__0.v_schar) > none
+    assert v_c__0.d_schar
+    if (((v_c__0.v_schar == 97) ? 1 : 0) != 0) {
+    }
+    assert !(((v_i__1 + 1) < (-2147483648)) || (2147483647 < (v_i__1 + 1)))
+    v_i__1 := v_i__1 + 1
+    if (!((v_c__0 != null) ==> (!((perm(v_c__0.v_schar) < kv_h0__0) || (perm(v_c__0.d_schar) < kd_h0__0))))) {
+      assert false
+    }
+    if (!((v_c__0 != null) ==> (!(perm(lvloc(block_of(v_c__0)).lv) < kl_h0__0)))) {
+      assert false
+    }
+    if (!((v_c__0 != null) ==> (!(perm(loc(block_of(v_c__0), (-1)).tok) < kt_h0__0)))) {
+      assert false
+    }
+    assert ((v_c__0 != null) && ((kd_h0__0 > none) && ds_h0__0)) ==> v_c__0.d_schar
+    assert ((v_c__0 != null) && (kv_h0__0 > none)) ==> (v_c__0.v_schar == vs_h0__0)
+    assert ((v_c__0 != null) && (((kv_h0__0 > none) && (kd_h0__0 > none)) && v_c__0.d_schar)) ==> (((-128) <= v_c__0.v_schar) && (v_c__0.v_schar <= 127))
+  }
+  res := 0
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 4))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  assert perm(lvloc(block_of(LIT_1())).lv) >= (write / 2)
+  goto l_end
+  assert false
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+}
+
+// C/C++ function `u_heap`
+method f_u_heap__1()
+  decreases
+{
+  var v_p__0: Ref
+  var t__0: Ref
+  t__0 := f_malloc__2()
+  assert (t__0 != null) ==> (perm(lvloc(block_of(t__0)).lv) > none)
+  v_p__0 := t__0
+  assert (!(v_p__0 == null)) ==> ((v_p__0 == null) || (((v_p__0 == loc(block_of(v_p__0), offset_of(v_p__0))) && (0 <= offset_of(v_p__0))) && (offset_of(v_p__0) <= len(block_of(v_p__0)))))
+  assert (!(v_p__0 == null)) ==> (!((perm(loc(block_of(v_p__0), (-1)).tok) != write) || (!loc(block_of(v_p__0), (-1)).tok)))
+  assert (!(v_p__0 == null)) ==> (offset_of(v_p__0) == 0)
+  assert (!(v_p__0 == null)) ==> (lvloc(block_of(v_p__0)) == loc(block_of(v_p__0), (-2)))
+  assert (!(v_p__0 == null)) ==> (perm(lvloc(block_of(v_p__0)).lv) == write)
+  assert (!(v_p__0 == null)) ==> (len(block_of(v_p__0)) == 1)
+  assert (!(v_p__0 == null)) ==> (!((perm(v_p__0.v_int) != write) || (perm(v_p__0.d_int) != write)))
+  assert (!(v_p__0 == null)) ==> (v_p__0.d_int ==> (((-2147483648) <= v_p__0.v_int) && (v_p__0.v_int <= 2147483647)))
+  f_free__3(v_p__0)
+  label l_end
+  assert forperm t: Ref [t.tok] :: false
+}
+
+// C/C++ function `malloc`
+// cerastes:trusted-contract vlibc: malloc returns NULL or the start of a new allocation of size bytes, its contents indeterminate (C23 7.24.3.6); typed view: one int (4 bytes), decision 0047
+method f_malloc__2() returns (res: Ref)
+  ensures (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
+  ensures (!(res == null)) ==> (((((((((((res != null) && ((res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res)))))) && (offset_of(res) == 0)) && acc(loc(block_of(res), (-1)).tok)) && loc(block_of(res), (-1)).tok) && (lvloc(block_of(res)) == loc(block_of(res), (-2)))) && acc(lvloc(block_of(res)).lv)) && (len(block_of(res)) == 1)) && acc(res.v_int)) && acc(res.d_int)) && (res.d_int ==> (((-2147483648) <= res.v_int) && (res.v_int <= 2147483647))))
+  decreases _
+
+// C/C++ function `free`
+// cerastes:trusted-contract vlibc: free ends the allocation ptr is the start of; free(NULL) does nothing (C23 7.24.3.3); typed view: one int (4 bytes), decision 0047
+method f_free__3(p_ptr__0: Ref)
+  requires (p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))
+  requires (!(p_ptr__0 == null)) ==> (((((((((((p_ptr__0 != null) && ((p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0)))))) && (offset_of(p_ptr__0) == 0)) && acc(loc(block_of(p_ptr__0), (-1)).tok)) && loc(block_of(p_ptr__0), (-1)).tok) && (lvloc(block_of(p_ptr__0)) == loc(block_of(p_ptr__0), (-2)))) && acc(lvloc(block_of(p_ptr__0)).lv)) && (len(block_of(p_ptr__0)) == 1)) && acc(p_ptr__0.v_int)) && acc(p_ptr__0.d_int)) && (p_ptr__0.d_int ==> (((-2147483648) <= p_ptr__0.v_int) && (p_ptr__0.v_int <= 2147483647))))
+  decreases _
+
+// well-formedness of the contract of C/C++ function `malloc`
+method f_malloc__2__wf(res: Ref)
+  requires (res == null) || (((res == loc(block_of(res), offset_of(res))) && (0 <= offset_of(res))) && (offset_of(res) <= len(block_of(res))))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+
+// well-formedness of the contract of C/C++ function `free`
+method f_free__3__wf(p_ptr__0: Ref)
+  requires (p_ptr__0 == null) || (((p_ptr__0 == loc(block_of(p_ptr__0), offset_of(p_ptr__0))) && (0 <= offset_of(p_ptr__0))) && (offset_of(p_ptr__0) <= len(block_of(p_ptr__0))))
+  decreases
+{
+  // the contract has nothing that can be undefined
+}
+'''
+
+class HeldHeapSnapshotTests(unittest.TestCase):
+    """Record 0087 item 5 (M4.8, S21): the snapshot of a heap place in a loop that carries a group is the place's permission less the group's share, as a parameter's place is.  `HELD_HEAP_VPR`: a pointer local
+    into a literal read in a loop, in a program with a heap call (the defect E4: the unsubtracted form demands the share twice)."""
+
+    NAMES = ("kl_h0__0", "kv_h0__0", "kd_h0__0")
+
+    def line(self, lines, name):
+        return next(i for i, l in enumerate(lines) if l.lstrip().startswith(name + " := "))
+
+    def problems(self, lines):
+        text = "\n".join(lines)
+        return lv.lint_vpr(text, self.mapped(text), "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def mapped(text):
+        # (this program has the heap's leak rows, which `string_map` maps as `check` rows)
+        lines = text.split("\n")
+        out = []
+        for row in HeldGroupLoopRowTests.mapped(text).rstrip("\n").split("\n"):
+            f = row.split("\t")
+            if lines[int(f[0]) - 1].lstrip().startswith("assert forperm "):
+                f[2] = "leak"
+            out.append("\t".join(f))
+        return "\n".join(out) + "\n"
+
+    def refused(self, name, change):
+        lines = HELD_HEAP_VPR.split("\n")
+        i = self.line(lines, name)
+        changed = change(lines[i])
+        self.assertNotEqual(changed, lines[i])
+        lines[i] = changed
+        found = self.problems(lines)
+        self.assertTrue(any("the snapshot of the heap place `v_c__0`" in p for p in found), (name, changed, [p[:300] for p in found]))
+
+    def test_the_subtracted_form_is_clean(self):
+        lines = HELD_HEAP_VPR.split("\n")
+        for name in self.NAMES:
+            self.assertIn("? (write / 2) : none)", lines[self.line(lines, name)])
+        self.assertEqual(self.problems(lines), [])
+
+    def test_the_unsubtracted_form_is_refused(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.refused(name, lambda l: l[:l.index(" - ((")])
+
+    def test_another_share_block_condition_or_place_is_refused(self):
+        def doubled(l):
+            head, term = l.split(" - ", 1)
+            name, base = head.split(" := ")
+            return f"{name} := ({base} - {term}) - {term}"
+
+        def other_place(l):
+            at = l.index(" - ")
+            return l[:at] + l[at:].replace("v_c__0", "v_i__1", 1)
+
+        changes = (("share", lambda l: l.replace("(write / 2)", "(write / 3)")), ("block", lambda l: l.replace("LIT_1()", "LIT_2()", 1)), ("condition", lambda l: l.replace(" == ", " != ", 1)),
+                   ("else arm", lambda l: l.replace(": none)", ": write)")), ("term doubled", doubled), ("place in the term", other_place))
+        for name in self.NAMES:
+            for what, change in changes:
+                with self.subTest(name=name, change=what):
+                    self.refused(name, change)
+
+class HeapWholeBlockBesideGroupTests(unittest.TestCase):
+    """Record 0065 item 19 beside record 0087 item 5 (M4.8, S21): a loop that carries a group and holds a heap place has the whole-block rows of the place as well; the group's rows of the header are blanked
+    by their own rule, and the two rules of a loop place read past them.  `testdata/loop_group_heap`: the self-test's `loopshare_heap_const`, as emitted."""
+
+    TEXT = (Path(__file__).resolve().parent / "testdata" / "loop_group_heap" / "loopshare_heap_const.vpr").read_text()
+    MAP = (Path(__file__).resolve().parent / "testdata" / "loop_group_heap" / "loopshare_heap_const.vpr.map").read_text()
+    GUARD = "if ((v_c__0 != null) && tk_h0__0) {"
+    INVARIANT = "invariant ((v_c__0 != null) && tk_h0__0) ==> (forall k"
+
+    def problems(self, text):
+        return lv.lint_vpr(text, self.MAP, "t.vpr", "t.vpr.map")
+
+    def test_the_emitted_loop_is_clean(self):
+        self.assertIn(self.GUARD, self.TEXT)
+        self.assertEqual(self.problems(self.TEXT), [])
+
+    def test_the_whole_block_rows_under_another_guard_are_refused(self):
+        found = self.problems(self.TEXT.replace(self.GUARD, "if (v_c__0 != null) {", 1))
+        self.assertTrue(any("a marked row over the whole block of a loop place" in p for p in found), [p[:200] for p in found])
+
+    def test_a_whole_block_invariant_without_the_token_guard_is_refused(self):
+        self.assertIn(self.INVARIANT, self.TEXT)
+        found = self.problems(self.TEXT.replace(self.INVARIANT, "invariant (v_c__0 != null) ==> (forall k", 1))
+        self.assertTrue(any("loop place" in p for p in found), [p[:200] for p in found])
+
 
 
 if __name__ == "__main__":
