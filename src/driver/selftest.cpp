@@ -4522,6 +4522,318 @@ void test_empty_braces(Checks& c)
              "empty braces, refused: a text that cannot be split");
 }
 
+// Record 0084 C9 (written_list_findings): a template argument list of a verified file.  `s.h` is a system file, `l.h` one of
+// the chosen library.
+void test_written_lists(Checks& c)
+{
+    using namespace written_name;
+    constexpr unsigned tmpl {kTypeTemplate | kOtherEntity | kStdTemplate};
+    constexpr unsigned cls {kAcceptedType | kOtherEntity};
+    const BracedNames names {
+        {"std", kNamespace | kLibraryNamespace},
+        {"cerastes", kNamespace | kLibraryNamespace},
+        {"app", kNamespace | kProgramNamespace},
+        {"vec", tmpl},
+        {"pair", tmpl},
+        {"tuple", tmpl},
+        {"cond", tmpl},
+        {"seq", tmpl},
+        {"same_v", kOtherTemplate | kConstant | kOtherEntity | kStdTemplate | kStdConstant},
+        {"fn", kOtherTemplate | kOtherEntity | kStdTemplate},
+        {"less", tmpl | kConstant},
+        {"mine", tmpl | kProgramValue},
+        {"Global", kTypeTemplate | kFindable | kOtherEntity},
+        {"Node", cls},
+        // (`<cerastes.h>` has a function of the name)
+        {"string", cls | kFunctionName | kCerastesFunction},
+        {"Alias", cls},
+        {"size_type", cls},
+        {"Computed", kOtherType | kOtherEntity},
+        {"Mixed", kAcceptedType | kOtherType | kOtherEntity},
+        {"Both", cls | kProgramValue},
+        {"value", kConstant | kOtherEntity},
+        {"N", kProgramValue | kOtherEntity},
+        {"old", kExplicitHeader | kOtherEntity},
+        {"first", kExplicitMember | kOtherEntity},
+        // (a function template is no more than an entity)
+        {"count", kOtherEntity},
+        {"Limits", kAcceptedType | kVerifiedClass},
+        {"Both2", kAcceptedType | kVerifiedClass | kOtherEntity},
+        {"T", cls},
+        {"U", cls},
+        // a template that `std` does not have itself
+        {"duration", kTypeTemplate | kOtherEntity},
+        // a class template that a class also has as a static member
+        {"signedness", tmpl | kConstant},
+        {"numeric_limits", tmpl},
+        // a type that is a constant of a library class, of `std` and of no namespace
+        {"data", cls | kConstant},
+        {"in_std", cls | kConstant | kStdConstant},
+        {"global", cls | kConstant | kGlobalConstant},
+        {"stat", cls | kFunctionName | kGlobalFunction},
+        // (a function of a namespace inside a library one, `std::filesystem::status`)
+        {"status", cls | kFunctionName},
+        {"own", kNamespace | kProgramNamespace},
+        // a class template and an alias template of one name, `std::pmr::vector`; an alias template of `std`
+        {"wide", tmpl | kAliasTemplate},
+        {"remove_t", tmpl | kAliasTemplate},
+        {"std::remove_t", kAliasTemplate},
+        // traits, and the typedef of one
+        {"is_same", tmpl | kTraitTemplate},
+        {"is_invocable", tmpl},
+        {"conjunction", tmpl},
+        {"__and_", tmpl},
+        {"true_type", cls | kInstanceName},
+        {"type", cls},
+        {"value_type", cls},
+        // a type that is a member function or a static member of a library class, and one that is a value of the program's
+        {"eps", cls | kMemberFunction},
+        {"lm", cls | kLibraryMember},
+        {"epsm", cls | kProgramValue},
+        {"loc", cls | kProgramLocal},
+    };
+    auto system_file = [](const std::string& name)
+    {
+        return name == "s.h" || name == "l.h";
+    };
+    auto library_file = [](const std::string& name)
+    {
+        return name == "l.h";
+    };
+    const std::string head {"# 1 \"p.cpp\"\n"};
+    auto findings = [&](const std::string& text)
+    {
+        return written_list_findings(head + text, names, system_file, library_file);
+    };
+    auto accepted = [&](const std::string& text, const std::string& what)
+    {
+        const std::vector<ReadingDifference> d {findings(text)};
+        c.expect(d.empty(), "written list, accepted: " + what + ": " + text +
+                                (d.empty() ? std::string() : " (" + d.front().what + ")"));
+    };
+    auto refused = [&](const std::string& text, const std::string& at, const std::string& what)
+    {
+        const std::vector<ReadingDifference> d {findings(text)};
+        c.expect(d.size() == 1U && d.front().token == at,
+                 "written list, refused: " + what + ": " + text +
+                     (d.empty() ? std::string(" (nothing)") : " (" + d.front().token + ")"));
+    };
+    // (ii): types written out
+    for (const std::string list : {"int",
+                                   "unsigned long long",
+                                   "const char * *",
+                                   "int &&",
+                                   "Node *",
+                                   "struct Node *",
+                                   "std :: string",
+                                   "std :: string , int",
+                                   "int ( const char * )",
+                                   "void ( ) noexcept",
+                                   "int [ 3 ]",
+                                   "char [ ]",
+                                   "Node , 3",
+                                   "true",
+                                   "42 , false",
+                                   "typename std :: Alias :: size_type",
+                                   "app :: Node",
+                                   ":: Node",
+                                   "std :: vec < int > :: size_type",
+                                   "std :: vec < std :: pair < int , Node > >",
+                                   "std :: less < Node * >",
+                                   "std :: less < >",
+                                   "struct Both",
+                                   "int ( app :: Node :: * ) ( int ) const",
+                                   "wchar_t , char8_t , bool",
+                                   "void ( * ) ( int )",
+                                   "int ( & ) [ 3 ]",
+                                   "void ( ) const &",
+                                   "void ( ) && noexcept",
+                                   "int Node :: *",
+                                   "int app :: Node :: * const *",
+                                   "std :: vec < int > Node :: *",
+                                   "int ( * [ 3 ] ) ( int )",
+                                   "int ( * ( * ) ( int ) ) [ 3 ]",
+                                   "int ( const char * , ... )",
+                                   "int ( ... )",
+                                   "int ( int count , const char * s )",
+                                   "int ( Node & node , T && value )",
+                                   "T ( )",
+                                   "bool ( T ( ) )",
+                                   "struct stat ( )",
+                                   "stat * , stat",
+                                   "int const * volatile & "})
+    {
+        accepted("std :: vec < " + list + " > x ;\n", "types written out");
+    }
+    // (ii): everything else
+    for (const std::string list :
+         {"decltype ( x )", "sizeof ( int )", "noexcept ( f ( ) )", "void ( ) noexcept ( true )",
+          "__is_same ( int , int )", "N", "Both", "value", "Computed", "Mixed", "nothing", "2 + 2", "- 1", "'a'",
+          "1 == 1", "int [ N ]", "int [ 1 + 2 ]", "std :: same_v < int , int >", "std :: fn < int >", "std :: vec",
+          "std :: cond < N , int , char >", "mine < int >", "std :: less < 0 , int >", "std :: less < true >", "app",
+          "Node ... ", "x . y", "f ( )", "typename std :: vec < int > :: value",
+          "std :: vec < int > :: template x < int >", "auto", "int = 1", "int & &",
+          // (a value made of types alone is no type)
+          "( T ( ) )", "( T ( ) ) , int", "T ( ) && U ( )", "bool ( T ( ) & U ( ) )", "bool ( T ( ) && U )  x",
+          "( bool ) T ( )", "( std :: vec < T > ( ) )", "int , ( T ( ) )", "* T", "& T", "&& T", "T ( ) x", "T ( ) *",
+          "void ( * ) ( int ) x", "T * U", "int ( x y )", "int ( int ( ) x )", "int ( ( T ) )", "int ( T ( ) , )",
+          "bool ( stat )", "stat ( )", "int [ 3 ] ( T ( ) ) ( )", "T ( ) noexcept ( true )", "T and U"})
+    {
+        refused("std :: vec < " + list + " > x ;\n", "vec", "computed");
+    }
+    refused("std :: vec < std :: vec < int >\n", "vec", "no end of the list");
+    accepted("std :: vec < int ;\n", "no `>` before the `;`: a comparison");
+    // main's rows: a library constant read as a comparison cannot close the lists around it
+    for (
+        const std::string text :
+        {"std :: pair < short , std :: cond < std :: less < 0 , int , char > > x ;\n",
+         "std :: tuple < std :: pair < short , std :: cond < std :: less < 0 , int , char > > , std :: vec < int >> x ;\n",
+         "std :: pair < short , std :: cond < std :: less < 0 , int , char > > ( 2 > 1 ) ;\n",
+         "std :: tuple < std :: pair < short , std :: cond < std :: less < ( 2 > 1 ) , int , char > > x ;\n",
+         "std :: same_v < std :: cond < std :: less < 0 , int , char > , int > > 0 ;\n"})
+    {
+        c.expect(!findings(text).empty(), "written list, refused: a library constant in a comparison: " + text);
+    }
+    refused("std :: vec < ( 2 > 1 ) > x ;\n", "vec", "a `>` inside a bracket closes no list outside it");
+    // (i): which `<` begin a list
+    accepted("vec < N > x ;\n", "a name of a namespace, unqualified without a using");
+    refused("using namespace std ;\nvec < N > x ;\n", "vec", "a using-directive");
+    refused("using std :: vec ;\nvec < N > x ;\n", "vec", "a using-declaration");
+    refused("using app :: a , std :: vec ;\nvec < N > x ;\n", "vec", "a list of using-declarations");
+    refused("namespace std { vec < N > x ; }\n", "vec", "a library's namespace that the program opens");
+    accepted("namespace app { vec < N > x ; }\n", "the program's own namespace");
+    accepted("using vec = int ;\nb = vec < N > x ;\n", "an alias declaration");
+    refused("Global < N > x ;\n", "Global", "a template outside every namespace");
+    refused("x . template vec < N > ( ) ;\n", "vec", "behind `template`");
+    accepted("b = p . vec < n && m > 0 ;\n", "a member");
+    refused("s . first < N > ( ) ;\n", "first", "a member of the header's that a list is written on");
+    accepted("using namespace std ;\nb = first < n && n > 0 ;\n", "an own name like a member of the header's");
+    accepted("using namespace std ;\nb = count < n && n > 0 ;\n", "an own name like a function template");
+    accepted("using std :: count ;\nb = count < n && n > 0 ;\n", "a function template through a using-declaration");
+    accepted("s . first < unsigned char > ( 3 ) ;\n", "a list of types on a member of the header's");
+    accepted("b = Limits :: vec < n && m > 0 ;\n", "a member of the program's class");
+    refused("b = Both2 :: vec < n && m > 0 ;\n", "vec", "a qualifier that is more than a class");
+    accepted("b = x < n && m > 0 ;\n", "a variable");
+    accepted("b = operator < ( a , b ) > 0 ;\n", "an operator's own `<`");
+    accepted("for ( i = 0 ; i < n ; ++ i ) { }\n", "no list without a `>`");
+    accepted("b = ( std :: vec < n ) ;\n", "no `>` before the bracket that ends the group");
+    // finding 1 of Audit X: whatever stands between `namespace` and the name
+    for (const std::string open :
+         {"namespace [ [ ] ] std", "namespace [ [ maybe_unused ] ] std", "inline namespace std",
+          "namespace std :: inline __cxx11", "namespace __attribute__ ( ( x ) ) std"})
+    {
+        refused(open + " { vec < N > x ; }\n", "vec", "a library's namespace behind other words");
+    }
+    accepted("namespace X = std ;\nvec < N > x ;\n", "an alias alone");
+    refused("namespace X = std ;\nusing namespace X ;\nvec < N > x ;\n", "vec", "a using-directive for an alias");
+    accepted("using namespace own ;\nvec < N > x ;\n", "a using-directive for the program's namespace");
+    refused("using namespace own :: other ;\nvec < N > x ;\n", "vec", "a using-directive for one that is not known");
+    refused("using namespace std :: chrono ;\nduration < N > x ;\n", "duration", "a nested namespace of `std`");
+    // a function of `cerastes` hides a type only where the name finds it
+    accepted("std :: vec < void ( const std :: string & ) > x ;\n", "behind another namespace");
+    accepted("std :: vec < void ( string & ) > x ;\n", "not found unqualified");
+    refused("using namespace cerastes ;\nstd :: vec < void ( string & ) > x ;\n", "vec", "found unqualified");
+    refused("std :: vec < void ( cerastes :: string & ) > x ;\n", "vec", "behind its own namespace");
+    accepted("using namespace cerastes ;\nstd :: vec < struct string > x ;\n", "an elaborated name");
+    accepted("std :: vec < void ( status ) > x ;\n", "a function of a nested namespace, not found unqualified");
+    refused("using namespace std :: filesystem ;\nstd :: vec < void ( status ) > x ;\n", "vec", "found by a directive");
+    refused("std :: vec < void ( std :: filesystem :: status ) > x ;\n", "vec", "behind its namespace");
+    // finding 3: a constant that a class has is compared with
+    refused("std :: vec < numeric_limits < int > :: signedness < T ( ) , int > x ;\n", "vec", "a member compared");
+    accepted("std :: vec < std :: signedness < T > > x ;\n", "the class template in a namespace");
+    // finding 4: what `using namespace std;` and a library's constants do not take from the program
+    accepted("using namespace std ;\nb = duration < 10 && n > 0 ;\n", "no template of `std` itself");
+    accepted("std :: vec < data > x ;\n", "a library's constant of a class");
+    accepted("using namespace std ;\nstd :: vec < data > x ;\n", "a library's constant of a class, under a directive");
+    accepted("std :: vec < own :: data > x ;\n", "a library's constant behind a namespace of the program's");
+    refused("std :: vec < std :: data > x ;\n", "vec", "a library's constant behind a namespace of the library's");
+    refused("std :: vec < Node :: data > x ;\n", "vec", "a library's constant behind a class");
+    // no type is computed from types: alias templates, traits, and a member that hands on nothing
+    for (const std::string list :
+         {"std :: remove_t < int >", "app :: wide < int >", "Node :: wide < int >", "std :: is_same < int , int >",
+          "std :: conjunction < int >", "std :: is_invocable < int >", "std :: __and_ < int >",
+          "std :: vec < int > :: type", "std :: vec < int > :: value_type :: type", "std :: true_type :: type",
+          "std :: vec < int > :: type Node :: *", "typename std :: vec < int > :: type ( )"})
+    {
+        refused("std :: vec < " + list + " > x ;\n", "vec", "a type computed from types");
+    }
+    for (const std::string list :
+         {"std :: wide < int >", "wide < int >", "std :: vec < int > :: value_type", "std :: true_type",
+          "std :: true_type :: value_type", "std :: eps", "eps", "std :: lm", "lm", "std :: epsm", "struct epsm",
+          "own :: eps", "std :: loc", "Node :: loc", "app :: loc", "std :: vec < int > :: size_type"})
+    {
+        accepted("std :: vec < " + list + " > x ;\n", "types written out");
+    }
+    accepted("using namespace std ;\nvec < vec < int > > x ;\n", "a class template of `std` under a directive");
+    refused("using namespace std ;\nvec < remove_t < int > > x ;\n", "vec", "an alias template of `std`");
+    refused("using namespace std :: pmr ;\nstd :: vec < wide < int > > x ;\n", "vec", "an alias found by a directive");
+    refused("namespace std = own ;\nstd :: vec < std :: wide < int > > x ;\n", "vec", "behind an alias `std`");
+    for (const std::string list :
+         {"Node :: eps ( )", "std :: vec < int > :: eps", "Node :: lm", "epsm", "app :: epsm", "void ( epsm & )"})
+    {
+        refused("std :: vec < " + list + " > x ;\n", "vec", "a type that is a value too");
+    }
+    // a local or a parameter counts where one can be seen: in a function, and behind the `(` of a declaration
+    for (const std::string before :
+         {"int g ( ) { ", "int g ( int loc , int k = sizeof ( ", "auto g ( int loc ) -> decltype ( ", "struct s { ",
+          "auto l = [ ] ( int loc ) { ", "namespace [ [ x ] ] p { ", "extern { ", "namespace p <% ",
+          "int g ( int loc ) <% ", "s :: s ( int loc ) : a { 1 } , b ( ", "s :: s ( int loc ) : a { 1 } , B < ",
+          "int g ( int loc ) try { } catch ( ... ) { ", "auto g ( int loc ) -> A < int { 2 } > :: "})
+    {
+        refused(before + "std :: vec < loc > x ;\n", "vec", "a local or a parameter can be seen");
+    }
+    for (const std::string before :
+         {"", "int g ( int loc ) ; ", "int g ( int loc ) { return 0 ; } ", "int g ( struct s * loc ) ; ",
+          "namespace p { int g ( int loc ) ; ", "inline namespace p :: q { ", "extern \"C\" { ",
+          "extern \"C++\" { namespace p { void g ( int loc ) { } ", "s :: s ( int loc ) : a { 1 } { } ",
+          "struct s { int m ( int loc ) { return 0 ; } } ; ", "int g ( int loc ) { return 0 ; } [ [ x ] ] ",
+          "int g ( int loc ) { return 0 ; } :: s "})
+    {
+        accepted(before + "std :: vec < loc > x ;\n", "no local or parameter can be seen");
+    }
+    // a verified file declares something in a library's namespace: its names are found unqualified
+    {
+        BracedNames scoped {names};
+        scoped[""] = kLibraryScope;
+        const std::string text {"struct std :: s { vec < Computed > a ; } ;\n"};
+        accepted(text, "no entity of the program in a library namespace");
+        c.expect(written_list_findings(head + text, scoped, system_file, library_file).size() == 1U,
+                 "written list, refused: an entity of the program in a library namespace: " + text);
+    }
+    refused("using namespace std ;\nstd :: vec < in_std > x ;\n", "vec", "a constant of `std`");
+    accepted("std :: vec < in_std > x ;\n", "a constant of `std`, not found unqualified");
+    refused("std :: vec < global > x ;\n", "vec", "a constant of no namespace");
+    refused("using enum std :: errc ;\nstd :: vec < data > x ;\n", "vec", "a using-enum-declaration");
+    // (iii)
+    accepted("static_assert ( std :: same_v < decltype ( x ) , int > , \"m\" ) ;\n", "in a static_assert");
+    refused("static_assert ( 1 , \"m\" ) ; std :: vec < decltype ( x ) > y ;\n", "vec", "behind a static_assert");
+    // (iv)
+    refused("r == cerastes :: old < int > ( n )\n", "old", "a list on a function template of the header");
+    refused("using cerastes :: old ;\nold < int > ( n ) ;\n", "old", "through a using-declaration");
+    accepted("b = cerastes :: old ( n ) ;\n", "no list");
+    // (without an instance of the header's member template that a list was written on there is no such list)
+    {
+        const BracedNames plain {{"first", kOtherTemplate | kOtherEntity}, {"size", kOtherTemplate | kOtherEntity}};
+        for (const std::string text : {"b = p . first < n && m > 0 ;\n", "b = q -> size < n && n > 1 ;\n"})
+        {
+            c.expect(written_list_findings(head + text, plain, system_file, library_file).empty(),
+                     "written list, accepted: a member named like one of the header's: " + text);
+        }
+    }
+    // files and errors
+    accepted("# 1 \"s.h\"\nstd :: vec < N > x ;\n", "in a system header");
+    accepted("# 1 \"l.h\"\nusing namespace std ;\n# 2 \"p.cpp\"\nvec < N > x ;\n", "a using-directive of the library");
+    refused("# 1 \"s.h\"\nusing namespace std ;\n# 2 \"p.cpp\"\nvec < N > x ;\n", "vec", "one of another header");
+    c.expect(findings("int a = '1;\n").size() == 1U, "written list, refused: a text that cannot be split");
+    {
+        const TwoReadings none;
+        c.expect(none.check_written_lists(system_file, library_file, nullptr).exit_code == 3,
+                 "written list, a tool failure: the names are missing");
+        c.expect(none.check_written_lists(system_file, library_file, &names).exit_code == 3,
+                 "written list, a tool failure: the reading is missing");
+    }
+}
+
 // The front end's output shows every token boundary that a macro expansion makes (--separate_pp_tokens), and tokenize takes it
 // there: each pair of spellings, both from expansions (`ID(T1)ID(T2)`) and one followed by source text (`ID(T1)y`), comes out
 // of the front end as the two tokens.
@@ -5182,6 +5494,7 @@ int run_selftest(const SiliconTools& tools)
     test_computed_noexcept(c);
     test_empty_braces(c);
     test_formed_names(c);
+    test_written_lists(c);
     test_noreturn_mentions(c);
     test_pp_directives(c);
     test_include_stream(c);

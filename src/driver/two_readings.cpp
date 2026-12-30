@@ -1390,6 +1390,870 @@ private:
     const BracedNames& m_names;
 };
 
+// ---- a template argument list, as written (record 0084 C9) --------------------------------------
+
+// The lists of the reading that the front end keeps nothing of once another naming made the same instance.  `t` is the reading
+// without its directive lines, `names` the back end's (verify_config.h).  Every question is answered by the tokens and by what
+// all entities of a name are: each argument is parsed by the grammar of C9 (ii), and what does not parse is refused.
+class WrittenLists
+{
+public:
+    // (the empty name: the back end saw an entity of the program's in a namespace of the library's, and with it a place
+    // where an unqualified name finds the library's)
+    WrittenLists(const std::vector<Token>& tokens, const BracedNames& names)
+        : t {tokens}, m_names {names}, m_library_open {names.count("") != 0U}
+    {}
+
+    struct Refusal
+    {
+        size_t at {0U}; // the template's name
+        std::string what;
+    };
+
+    // What the text of the program says about which names an unqualified lookup finds.  `written` says whether the token `i`
+    // stands outside the chosen library's files, `program` whether it stands in a verified file.
+    void read_text(const std::function<bool(size_t)>& written, const std::function<bool(size_t)>& program)
+    {
+        read_scopes();
+        for (size_t i {0U}; i < t.size(); ++i)
+        {
+            if (is(i, "using") && written(i))
+            {
+                read_using(i);
+            }
+            if (is(i, "namespace") && !is(i - 1U, "using"))
+            {
+                read_namespace(i, program(i));
+            }
+        }
+    }
+
+    // Marks the parentheses of every `static_assert`, where each compiler judges a list with its own types.
+    std::vector<bool> asserted() const
+    {
+        std::vector<bool> out(t.size(), false);
+        for (size_t i {0U}; i + 1U < t.size(); ++i)
+        {
+            if (is(i, "static_assert") && is(i + 1U, "("))
+            {
+                const size_t end {group_end(t, i + 1U)};
+                for (size_t k {i + 1U}; k < t.size() && k <= end; ++k)
+                {
+                    out[k] = true;
+                }
+            }
+        }
+        return out;
+    }
+
+    // Nothing where the `<` at `i` begins no list, or one that the rule accepts.
+    std::optional<Refusal> judge(size_t i)
+    {
+        using namespace written_name;
+        if (i == 0U || !is(i, "<") || !is_word(i - 1U))
+        {
+            return std::nullopt;
+        }
+        const size_t n {i - 1U};
+        const unsigned what {bits(n)};
+        constexpr unsigned kNamesList {kTypeTemplate | kOtherTemplate | kExplicitHeader};
+        if (is(n - 1U, "operator") || (what & (kNamesList | kExplicitMember)) == 0U)
+        {
+            return std::nullopt;
+        }
+        const bool member {is(n - 1U, ".") || is(n - 1U, "->")};
+        const bool qualified {is(n - 1U, "::")};
+        // (a member template of <cerastes.h> is named through its class only)
+        if ((what & kNamesList) == 0U && !member && !qualified && !is(n - 1U, "template"))
+        {
+            return std::nullopt;
+        }
+        const bool found {(what & kFindable) != 0U || found_by_text(n, kStdTemplate)};
+        // (a member template that a `.` names is judged where a list is written on the header's of that name)
+        if (member ? (what & (kExplicitHeader | kExplicitMember)) == 0U
+                   : !(qualified || is(n - 1U, "template") || found))
+        {
+            return std::nullopt;
+        }
+        if (!closes_somewhere(i))
+        {
+            return std::nullopt;
+        }
+        // `C::name <` where every `C` is a class of the program names a member of it
+        if (qualified && n > 1U && is_word(n - 2U) && (bits(n - 2U) & kVerifiedClass) != 0U &&
+            (bits(n - 2U) & kOtherEntity) == 0U)
+        {
+            return std::nullopt;
+        }
+        if ((what & kExplicitHeader) != 0U)
+        {
+            return Refusal {n, "a template argument list on `" + std::string(t[n].text) +
+                                   "` of <cerastes.h>, of which the front end keeps the instance alone (write the call "
+                                   "without the list; record 0084 C9)"};
+        }
+        m_k = i;
+        m_half = false;
+        m_local = i >= m_locals.size() || m_locals[i];
+        if (list())
+        {
+            return std::nullopt;
+        }
+        return Refusal {
+            n, "a template argument that is computed: the front end keeps only what the first naming of "
+               "the same type wrote (" +
+                   (m_k < t.size() ? shown(t, m_k) + " in the list of `" : std::string("no end of the list of `")) +
+                   std::string(t[n].text) + "`; record 0084 C9)"};
+    }
+
+private:
+    bool is(size_t i, std::string_view text) const
+    {
+        return i < t.size() && t[i].text == text;
+    }
+
+    bool is_word(size_t i) const
+    {
+        return i < t.size() && (is_id_start(t[i].text[0U]) || t[i].text[0U] == '\\') && t[i].text.back() != '"' &&
+               t[i].text.back() != '\'';
+    }
+
+    unsigned bits(size_t i) const
+    {
+        const auto it {m_names.find(t[i].text)};
+        return it == m_names.end() ? 0U : it->second;
+    }
+
+    // Record 0084 C9 (ii): whether a local variable or a parameter can be seen at each token.  None can where no bracket
+    // is open but the braces of namespaces and of `extern "C"` and no `(` was read since the declaration began.
+    void read_scopes()
+    {
+        m_locals.assign(t.size(), true);
+        std::vector<bool> open; // of every open bracket: whether it is such a brace
+        size_t others {0U};
+        bool parameters {false};
+        for (size_t i {0U}; i < t.size(); ++i)
+        {
+            m_locals[i] = others > 0U || parameters;
+            if (opener(i))
+            {
+                open.push_back(namespace_brace(i));
+                parameters = !open.back() && (parameters || (others == 0U && is(i, "(")));
+                others += open.back() ? 0U : 1U;
+            }
+            else if (closer(i) && !open.empty())
+            {
+                others -= open.back() ? 0U : 1U;
+                open.pop_back();
+                // (a `}` ends a declaration where one can follow it, not before a member initializer's `,`, a body's
+                // `{` or the `>` of a list that holds braces)
+                parameters =
+                    parameters && !((is(i, "}") || is(i, "%>")) && others == 0U && declaration_follows(i + 1U));
+            }
+            else if (others == 0U && is(i, ";"))
+            {
+                parameters = false;
+            }
+        }
+    }
+
+    bool declaration_follows(size_t i) const
+    {
+        return i >= t.size() || is_word(i) || is(i, "}") || is(i, "%>") || is(i, ";") || is(i, "[") || is(i, "::");
+    }
+
+    // Whether the `{` at `i` is surely that of a namespace or of a linkage block.
+    bool namespace_brace(size_t i) const
+    {
+        if (!is(i, "{"))
+        {
+            return false;
+        }
+        size_t k {i};
+        while (k > 0U && (is_word(k - 1U) || is(k - 1U, "::")) && !is(k - 1U, "namespace"))
+        {
+            --k;
+        }
+        const bool linkage {i >= 2U && (is(i - 1U, "\"C\"") || is(i - 1U, "\"C++\"")) && is(i - 2U, "extern")};
+        return linkage || (k > 0U && is(k - 1U, "namespace"));
+    }
+
+    // `namespace ..`: every word up to the `{`, `=` or `;` is read, whatever stands between (`namespace [[]] std`).  One
+    // that opens a library's namespace in a verified file lets its names be found there; the words before a `=` are an
+    // alias's own.
+    void read_namespace(size_t i, bool program)
+    {
+        std::vector<std::string_view> words;
+        size_t depth {0U};
+        size_t k {i + 1U};
+        for (; k < t.size() && !(depth == 0U && (is(k, "{") || is(k, "<%") || is(k, "=") || is(k, ";"))); ++k)
+        {
+            if (is(k, "(") || is(k, "[") || is(k, "<:"))
+            {
+                ++depth;
+            }
+            else if ((is(k, ")") || is(k, "]") || is(k, ":>")) && depth > 0U)
+            {
+                --depth;
+            }
+            else if (is_word(k))
+            {
+                words.push_back(t[k].text);
+            }
+        }
+        if (is(k, "="))
+        {
+            m_aliases.insert(words.begin(), words.end());
+        }
+        else if (program)
+        {
+            for (const std::string_view w : words)
+            {
+                const auto it {m_names.find(w)};
+                m_library_open =
+                    m_library_open || (it != m_names.end() && (it->second & written_name::kLibraryNamespace) != 0U);
+            }
+        }
+    }
+
+    // What a using-directive for the namespace at `j` lets an unqualified name find: `std` and `cerastes` what these have,
+    // a namespace of the program's alone nothing that its own declarations do not say, and any other everything.
+    void read_directive(size_t j)
+    {
+        std::vector<size_t> words;
+        if (is(j, "::"))
+        {
+            ++j;
+        }
+        while (is_word(j))
+        {
+            words.push_back(j);
+            if (!is(j + 1U, "::"))
+            {
+                ++j;
+                break;
+            }
+            j += 2U;
+        }
+        const bool whole {!words.empty() && is(j, ";") &&
+                          std::none_of(words.begin(), words.end(),
+                                       [&](size_t w)
+                                       {
+                                           return m_aliases.count(t[w].text) != 0U;
+                                       })};
+        if (whole && words.size() == 1U && is(words.front(), "std"))
+        {
+            m_std = true;
+            return;
+        }
+        if (whole && words.size() == 1U && is(words.front(), "cerastes"))
+        {
+            m_cerastes = true;
+            return;
+        }
+        const bool own {
+            whole && std::all_of(words.begin(), words.end(),
+                                 [&](size_t w)
+                                 {
+                                     return (bits(w) & (written_name::kNamespace | written_name::kLibraryNamespace)) ==
+                                            written_name::kNamespace;
+                                 })};
+        m_every = m_every || !own;
+    }
+
+    // `using namespace ..;` as above; `using a::b, c::d;` makes the names that end its parts findable, and `using enum` the
+    // enumerators of an enumeration.
+    void read_using(size_t i)
+    {
+        if (is(i + 1U, "namespace"))
+        {
+            read_directive(i + 2U);
+            return;
+        }
+        m_every_constant = m_every_constant || is(i + 1U, "enum");
+        std::string_view last;
+        for (size_t k {i + 1U}; k < t.size() && !is(k, ";"); ++k)
+        {
+            if (is(k, "="))
+            {
+                return; // an alias declares a name of its own
+            }
+            if (is(k, ","))
+            {
+                m_declared.insert(last);
+            }
+            else if (is_word(k))
+            {
+                last = t[k].text;
+            }
+        }
+        m_declared.insert(last);
+    }
+
+    // Whether what the text says lets the name at `n` be found unqualified; `in_std` is the bit that `using namespace std`
+    // asks for.
+    bool found_by_text(size_t n, unsigned in_std) const
+    {
+        return m_every || m_library_open || m_declared.count(t[n].text) != 0U || (m_std && (bits(n) & in_std) != 0U) ||
+               (m_cerastes && (bits(n) & written_name::kCerastesName) != 0U);
+    }
+
+    bool opener(size_t i) const
+    {
+        return is(i, "(") || is(i, "[") || is(i, "{") || is(i, "<:") || is(i, "<%");
+    }
+
+    bool closer(size_t i) const
+    {
+        return is(i, ")") || is(i, "]") || is(i, "}") || is(i, ":>") || is(i, "%>");
+    }
+
+    // Whether a token that begins with `>` stands behind the `<` at `i` before the `;` or the bracket that ends its group.
+    // Without one the `<` is a comparison.  Counting the `<` between would be led astray by one in parentheses.
+    bool closes_somewhere(size_t i) const
+    {
+        size_t depth {0U};
+        for (size_t k {i + 1U}; k < t.size(); ++k)
+        {
+            if (opener(k))
+            {
+                ++depth;
+            }
+            else if (closer(k))
+            {
+                if (depth == 0U)
+                {
+                    break;
+                }
+                --depth;
+            }
+            else if (depth == 0U && is(k, ";"))
+            {
+                break;
+            }
+            else if (depth == 0U && t[k].text[0U] == '>')
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ---- C9 (ii), the grammar: one function a rule.  Each reads from `m_k` and says whether what it read is of its form;
+    // where not, `m_k` stands at the token that does not fit.
+
+    bool take(std::string_view text)
+    {
+        if (!is(m_k, text))
+        {
+            return false;
+        }
+        ++m_k;
+        return true;
+    }
+
+    // The `>` that ends a list; a `>>` ends two.
+    bool close()
+    {
+        if (take(">"))
+        {
+            return true;
+        }
+        if (!is(m_k, ">>"))
+        {
+            return false;
+        }
+        m_half = !m_half;
+        if (!m_half)
+        {
+            ++m_k;
+        }
+        return true;
+    }
+
+    // list: `<` [ argument { `,` argument } ] `>`
+    bool list()
+    {
+        ++m_k;
+        if (close())
+        {
+            return true;
+        }
+        while (argument())
+        {
+            if (!take(","))
+            {
+                return close();
+            }
+        }
+        return false;
+    }
+
+    // argument: an integer literal, `true`, `false`, or a type
+    bool argument()
+    {
+        if (m_k < t.size() && is_truth_or_integer_literal(t[m_k].text))
+        {
+            ++m_k;
+            return true;
+        }
+        Declarator d;
+        return type(d, /*parameter=*/false);
+    }
+
+    // What a declarator was, for what may stand behind it
+    struct Declarator
+    {
+        bool composite {false}; // a group, a bound or a parameter list
+    };
+
+    // type: { `const` | `volatile` } among the words of a fundamental type or one name, then a declarator without a name
+    bool type(Declarator& d, bool parameter)
+    {
+        bool fundamental {false};
+        bool named {false};
+        while (true)
+        {
+            if (take("const") || take("volatile"))
+            {
+                continue;
+            }
+            if (!named && is_fundamental(m_k))
+            {
+                fundamental = true;
+                ++m_k;
+                continue;
+            }
+            if (!named && !fundamental && (is_word(m_k) || is(m_k, "::")) && !is(m_k, "noexcept"))
+            {
+                if (!name(parameter))
+                {
+                    return false;
+                }
+                named = true;
+                continue;
+            }
+            break;
+        }
+        return (named || fundamental) && declarator(d);
+    }
+
+    static bool is_one_of(std::string_view word, const std::set<std::string_view>& words)
+    {
+        return words.count(word) != 0U;
+    }
+
+    bool is_fundamental(size_t i) const
+    {
+        static const std::set<std::string_view> words {"bool",    "char",    "signed",   "unsigned", "short",
+                                                       "int",     "long",    "float",    "double",   "void",
+                                                       "wchar_t", "char8_t", "char16_t", "char32_t", "__int128"};
+        return i < t.size() && is_one_of(t[i].text, words);
+    }
+
+    // a word that names no parameter
+    bool is_keyword(size_t i) const
+    {
+        static const std::set<std::string_view> words {
+            "const",    "volatile", "noexcept", "__restrict", "__restrict__", "struct",   "class",    "union",   "enum",
+            "typename", "sizeof",   "alignof",  "decltype",   "new",          "delete",   "throw",    "typeid",  "true",
+            "false",    "nullptr",  "this",     "and",        "or",           "not",      "bitand",   "bitor",   "xor",
+            "compl",    "and_eq",   "or_eq",    "xor_eq",     "not_eq",       "operator", "requires", "template"};
+        return is_one_of(t[i].text, words);
+    }
+
+    // What stands in front of a part of a name: nothing, the leading `::`, namespaces alone (which may be the program's,
+    // the library's, or both), or something whose members the text does not tell (a class, an instance, a typedef).
+    struct Qualifier
+    {
+        enum class Kind
+        {
+            None,
+            Global,
+            Namespace,
+            Member
+        };
+        Kind kind {Kind::None};
+        bool program {false};
+        bool library {false};
+        bool std_namespace {false}; // the namespace is `std` itself
+    };
+
+    Qualifier qualifier_of(size_t n, bool templated, const Qualifier& before) const
+    {
+        using namespace written_name;
+        const unsigned what {bits(n)};
+        if (templated || before.kind == Qualifier::Kind::Member || (what & kNamespace) == 0U ||
+            (what & (kAcceptedType | kOtherType | kVerifiedClass)) != 0U)
+        {
+            return Qualifier {Qualifier::Kind::Member};
+        }
+        const bool std_namespace {before.kind != Qualifier::Kind::Namespace && is(n, "std") &&
+                                  m_aliases.count("std") == 0U};
+        return Qualifier {Qualifier::Kind::Namespace, (what & kProgramNamespace) != 0U,
+                          (what & kLibraryNamespace) != 0U, std_namespace};
+    }
+
+    // name: [ `struct` | `class` | `union` | `enum` | `typename` ] [ `::` ] part { `::` part }, a part being a word with or
+    // without a list; the parts before the last are namespaces or types.  Behind an instance only a member that hands on
+    // what it was given.
+    bool name(bool parameter)
+    {
+        const bool elaborated {take("struct") || take("class") || take("union") || take("enum")};
+        if (!elaborated)
+        {
+            take("typename");
+        }
+        Qualifier q {take("::") ? Qualifier {Qualifier::Kind::Global} : Qualifier {}};
+        bool instance {false};
+        while (true)
+        {
+            if (!is_word(m_k))
+            {
+                return false;
+            }
+            const size_t n {m_k++};
+            if (instance && !written_name::handed_on(t[n].text))
+            {
+                m_k = n;
+                return false;
+            }
+            const bool templated {is(m_k, "<")};
+            if (templated)
+            {
+                if (!template_named(n, q))
+                {
+                    m_k = n;
+                    return false;
+                }
+                if (!list())
+                {
+                    return false;
+                }
+                instance = true;
+            }
+            if (is(m_k, "::") && is_word(m_k + 1U))
+            {
+                if (!templated)
+                {
+                    if (!qualifies(n))
+                    {
+                        m_k = n;
+                        return false;
+                    }
+                    instance = instance || (bits(n) & written_name::kInstanceName) != 0U;
+                }
+                q = qualifier_of(n, templated, q);
+                ++m_k;
+                continue;
+            }
+            if (!templated && !type_named(n, q, elaborated, parameter))
+            {
+                m_k = n;
+                return false;
+            }
+            return true;
+        }
+    }
+
+    // Whether a value of the program's of the name at `n` can be what this naming finds.
+    bool program_value(size_t n, const Qualifier& q) const
+    {
+        // (no `::` finds a local or a parameter)
+        return ((bits(n) & written_name::kProgramValue) != 0U &&
+                (q.kind != Qualifier::Kind::Namespace || q.program || m_library_open)) ||
+               ((bits(n) & written_name::kProgramLocal) != 0U && q.kind == Qualifier::Kind::None && m_local);
+    }
+
+    // Whether the name at `n` can be a value behind `q`: a program's, or one of the library's where this naming can reach
+    // it, a member behind a class alone, any other behind `::` or where an unqualified name finds it.
+    bool value_named(size_t n, const Qualifier& q) const
+    {
+        using namespace written_name;
+        const unsigned what {bits(n)};
+        if (program_value(n, q))
+        {
+            return true;
+        }
+        if (q.kind == Qualifier::Kind::Member)
+        {
+            return (what & (kConstant | kLibraryMember | kMemberFunction)) != 0U;
+        }
+        // (`using enum` brings an enumeration's constants to where no class is written)
+        if ((what & kLibraryMember) != 0U && m_every_constant && q.kind == Qualifier::Kind::None)
+        {
+            return true;
+        }
+        return (what & kConstant) != 0U &&
+               ((q.kind == Qualifier::Kind::Namespace && q.library) || (what & kGlobalConstant) != 0U ||
+                m_every_constant || found_by_text(n, kStdConstant));
+    }
+
+    // Whether the name at `n` is a type wherever it stands for one.  A function's name hides the type's: in a parameter, or
+    // with `(` behind, the text would be a value.
+    bool type_named(size_t n, const Qualifier& q, bool elaborated, bool parameter) const
+    {
+        using namespace written_name;
+        const unsigned what {bits(n)};
+        const bool type {(what & kAcceptedType) != 0U && (what & kOtherType) == 0U};
+        return type && (elaborated || (!value_named(n, q) && !((parameter || is(m_k, "(")) && function_hides(n))));
+    }
+
+    // Whether a function of the name at `n` can be what the name finds.  Behind `std::` or `cerastes::` only one of that
+    // namespace; unqualified, one of the program's or of no namespace, and one of another namespace where the text lets it
+    // be found.
+    bool function_hides(size_t n) const
+    {
+        using namespace written_name;
+        const unsigned what {bits(n)};
+        if ((what & kFunctionName) == 0U)
+        {
+            return false;
+        }
+        const bool qualified {is(n - 1U, "::")};
+        if (qualified && n > 1U && is(n - 2U, "std"))
+        {
+            return (what & kStdFunction) != 0U;
+        }
+        if (qualified && n > 1U && is(n - 2U, "cerastes"))
+        {
+            return (what & kCerastesFunction) != 0U;
+        }
+        return (what & kGlobalFunction) != 0U || qualified || m_every || m_library_open ||
+               m_declared.count(t[n].text) != 0U || (m_std && (what & kStdFunction) != 0U) ||
+               (m_cerastes && (what & kCerastesFunction) != 0U);
+    }
+
+    bool qualifies(size_t n) const
+    {
+        using namespace written_name;
+        const unsigned what {bits(n)};
+        return (what & kOtherType) == 0U && (what & (kAcceptedType | kNamespace)) != 0U;
+    }
+
+    // Whether an alias template of the name at `n` can be what this naming finds: `std::name` one of `std`'s, an
+    // unqualified name one of the program's or of no namespace, or one of a namespace that the text lets it be found in.
+    bool alias_named(size_t n, const Qualifier& q) const
+    {
+        using namespace written_name;
+        const unsigned what {bits(n)};
+        if ((what & kAliasTemplate) == 0U)
+        {
+            return false;
+        }
+        const auto std_has {[&]
+                            {
+                                const auto it {m_names.find("std::" + std::string(t[n].text))};
+                                return it != m_names.end() && (it->second & kAliasTemplate) != 0U;
+                            }};
+        if (q.kind == Qualifier::Kind::None)
+        {
+            return m_every || m_library_open || m_declared.count(t[n].text) != 0U ||
+                   (what & (kProgramAlias | kFindable)) != 0U || (m_std && std_has()) ||
+                   (m_cerastes && (what & kCerastesName) != 0U);
+        }
+        return !q.std_namespace || m_library_open || std_has();
+    }
+
+    // Whether the name at `n` with the list behind it is a class template that a list may hold: no alias template, no
+    // trait.  A library's constant of the name, `std::partial_ordering::greater`, does not stand where a list follows;
+    // where a class qualifies it (`std::numeric_limits<T>::is_signed < ..`, `X<T>::name<..>()`) or a literal follows
+    // (`std::less < 0`) the `<` is no list of it.
+    bool template_named(size_t n, const Qualifier& q) const
+    {
+        using namespace written_name;
+        const unsigned what {bits(n)};
+        if ((what & kTypeTemplate) == 0U || (what & kTraitTemplate) != 0U || refused_template(t[n].text) ||
+            alias_named(n, q) || program_value(n, q))
+        {
+            return false;
+        }
+        const bool member {q.kind == Qualifier::Kind::Member};
+        if ((what & (kConstant | kLibraryMember)) == 0U && !(member && (what & kMemberFunction) != 0U))
+        {
+            return true;
+        }
+        const bool literal {n + 2U < t.size() && is_truth_or_integer_literal(t[n + 2U].text)};
+        return !literal && !member;
+    }
+
+    // `C::*`, the class of a pointer to member; reads nothing where there is none
+    bool member_pointer()
+    {
+        const size_t at {m_k};
+        const bool half {m_half};
+        Qualifier q {take("::") ? Qualifier {Qualifier::Kind::Global} : Qualifier {}};
+        bool instance {false};
+        while (is_word(m_k))
+        {
+            const size_t n {m_k++};
+            if (instance && !written_name::handed_on(t[n].text))
+            {
+                break;
+            }
+            const bool templated {is(m_k, "<")};
+            if (templated && !(template_named(n, q) && list()))
+            {
+                break;
+            }
+            instance = instance || templated;
+            if (!is(m_k, "::"))
+            {
+                break;
+            }
+            if (is(m_k + 1U, "*"))
+            {
+                if (!templated && !type_named(n, q, /*elaborated=*/false, /*parameter=*/false))
+                {
+                    break;
+                }
+                m_k += 2U;
+                return true;
+            }
+            if (!templated)
+            {
+                if (!qualifies(n))
+                {
+                    break;
+                }
+                instance = instance || (bits(n) & written_name::kInstanceName) != 0U;
+            }
+            q = qualifier_of(n, templated, q);
+            ++m_k;
+        }
+        m_k = at;
+        m_half = half;
+        return false;
+    }
+
+    void pointer_qualifiers()
+    {
+        while (take("const") || take("volatile") || take("__restrict") || take("__restrict__"))
+        {
+        }
+    }
+
+    // declarator: { `*` | `C::*` } [ `&` | `&&` ] [ `(` declarator `)` ] { `[` [ integer ] `]` | parameters }, the group
+    // beginning with `*`, `&`, `&&` or `C::*`, and at most one parameter list
+    bool declarator(Declarator& d)
+    {
+        while (take("*") || member_pointer())
+        {
+            pointer_qualifiers();
+        }
+        if (!take("&"))
+        {
+            take("&&");
+        }
+        if (is(m_k, "("))
+        {
+            ++m_k;
+            const size_t inner {m_k};
+            const bool half {m_half};
+            const bool pointer {is(m_k, "*") || is(m_k, "&") || is(m_k, "&&") || member_pointer()};
+            m_k = inner;
+            m_half = half;
+            if (pointer)
+            {
+                Declarator grouped;
+                if (!declarator(grouped) || !take(")"))
+                {
+                    return false;
+                }
+                d.composite = true;
+            }
+            else
+            {
+                --m_k;
+            }
+        }
+        bool parameters {false};
+        while (true)
+        {
+            if (take("[") || take("<:"))
+            {
+                if (m_k < t.size() && is_digit(t[m_k].text[0U]) && is_truth_or_integer_literal(t[m_k].text))
+                {
+                    ++m_k;
+                }
+                if (!take("]") && !take(":>"))
+                {
+                    return false;
+                }
+            }
+            else if (!parameters && take("("))
+            {
+                if (!parameter_list())
+                {
+                    return false;
+                }
+                parameters = true;
+                while (take("const") || take("volatile") || take("&") || take("&&") ||
+                       (!is(m_k + 1U, "(") && take("noexcept")))
+                {
+                }
+            }
+            else
+            {
+                return true;
+            }
+            d.composite = true;
+        }
+    }
+
+    // parameters, behind `(`: [ parameter { `,` parameter } ] [ [ `,` ] `...` ] `)`, a parameter being a type with a name
+    // behind it or none
+    bool parameter_list()
+    {
+        if (take(")"))
+        {
+            return true;
+        }
+        while (true)
+        {
+            if (take("..."))
+            {
+                return take(")");
+            }
+            Declarator d;
+            if (!type(d, /*parameter=*/true))
+            {
+                return false;
+            }
+            // (a name stands behind the type only, not behind a declarator that would hold it)
+            if (!d.composite && is_word(m_k) && !is_keyword(m_k))
+            {
+                ++m_k;
+            }
+            if (take("..."))
+            {
+                return take(")");
+            }
+            if (take(")"))
+            {
+                return true;
+            }
+            if (!take(","))
+            {
+                return false;
+            }
+        }
+    }
+
+    const std::vector<Token>& t;
+    const BracedNames& m_names;
+    std::set<std::string_view> m_declared; // names of using-declarations
+    std::set<std::string_view> m_aliases;  // names of namespace aliases
+    bool m_std {false};                    // `using namespace std;`
+    bool m_cerastes {false};               // `using namespace cerastes;`
+    bool m_every {false};                  // a using-directive of another namespace
+    bool m_every_constant {false};         // `using enum`
+    bool m_library_open;
+    std::vector<bool> m_locals; // of every token: whether a local or a parameter can be seen there
+    bool m_local {true};        // that of the list that is read
+    size_t m_k {0U};            // where the grammar reads
+    bool m_half {false};        // the first `>` of the `>>` at `m_k` is taken
+};
+
 // The column in `line` of the one `name` that braces or template arguments follow.
 size_t column_before_braces(const std::string& line, const std::string& name)
 {
@@ -4347,6 +5211,89 @@ std::vector<std::string> optimized_call_errors(const std::vector<ReadingDifferen
         errors.push_back(render_error(d, "config_macro_read", d.what, cplusplus));
     }
     return errors;
+}
+
+std::vector<ReadingDifference> written_list_findings(const std::string& annotated, const BracedNames& names,
+                                                     const std::function<bool(const std::string&)>& system_file,
+                                                     const std::function<bool(const std::string&)>& library_file)
+{
+    std::vector<ReadingDifference> found;
+    Stream s;
+    unsigned long line {0U};
+    size_t file {0U};
+    if (!tokenize(annotated, true, s, line, file))
+    {
+        ReadingDifference d;
+        d.file = s.files[file].name;
+        d.line = line;
+        d.what = "text that cannot be split into tokens";
+        found.push_back(std::move(d));
+        return found;
+    }
+    std::vector<Token> t;
+    std::copy_if(s.tokens.begin(), s.tokens.end(), std::back_inserter(t),
+                 [](const Token& k)
+                 {
+                     return !k.directive;
+                 });
+    SystemFiles in_system_file {s, system_file};
+    SystemFiles in_library_file {s, library_file};
+    WrittenLists lists {t, names};
+    lists.read_text(
+        [&](size_t i)
+        {
+            return !in_library_file(t[i].file);
+        },
+        [&](size_t i)
+        {
+            return !in_system_file(t[i].file);
+        });
+    const std::vector<bool> asserted {lists.asserted()};
+    std::set<std::pair<std::string, unsigned long>> lines;
+    for (size_t i {0U}; i < t.size(); ++i)
+    {
+        if (asserted[i] || in_system_file(t[i].file))
+        {
+            continue;
+        }
+        const std::optional<WrittenLists::Refusal> r {lists.judge(i)};
+        if (!r || !lines.emplace(s.files[t[r->at].file].name, t[r->at].line).second)
+        {
+            continue;
+        }
+        found.push_back(at_token(s, t[r->at], r->what));
+        found.back().column =
+            column_before_braces(source_line(found.back().file, found.back().line), std::string(t[r->at].text));
+    }
+    return found;
+}
+
+ReadingsResult TwoReadings::check_written_lists(const std::function<bool(const std::string&)>& system_file,
+                                                const std::function<bool(const std::string&)>& library_file,
+                                                const BracedNames* names) const
+{
+    if (names == nullptr)
+    {
+        return ReadingsResult {
+            3, "cerastes: error: internal error: the names of the program are missing (the program was not checked)\n"};
+    }
+    const std::optional<std::string> annotated {output(false)};
+    if (!annotated)
+    {
+        return ReadingsResult {
+            3, "cerastes: error: cannot read the preprocessor's output (the program was not checked)\n"};
+    }
+    const std::vector<ReadingDifference> found {written_list_findings(*annotated, *names, system_file, library_file)};
+    if (found.empty())
+    {
+        return ReadingsResult {};
+    }
+    std::string err;
+    for (const ReadingDifference& d : found)
+    {
+        err += render_error(d, "unsupported_expression", filled(kExpressionMessage, {d.what}), m_cplusplus);
+    }
+    return ReadingsResult {2, err + summary(found.size(), m_primary)};
 }
 
 std::vector<std::string> noreturn_errors(const std::string& erased,

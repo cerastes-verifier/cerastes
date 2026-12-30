@@ -1051,6 +1051,22 @@ int verify_command(int argc, char** argv)
     const std::optional<std::string> annotated {readings.output(false)};
     // (and the erased one, the text that a compiler reads, for the check of `noreturn` below)
     const std::optional<std::string> erased {readings.output(true)};
+    // Record 0084 C9: in C++, every template argument list of a verified file.  Judged here, where the reading is still there,
+    // and reported behind the gates below, so that a program refused by one of them keeps that error.
+    cerastes::ReadingsResult lists;
+    if (a.std_mode != "c23")
+    {
+        lists = readings.check_written_lists(
+            [](const std::string& name)
+            {
+                return cerastes::is_system_file(name);
+            },
+            [&cfg](const std::string& name)
+            {
+                return !cfg.cxx_libraries.empty() && cerastes::is_library_file(cfg.cxx_libraries.front().dirs, name);
+            },
+            cfg.out.written_names_known ? &cfg.out.written_names : nullptr);
+    }
     // Record 0017's closed list of pragmas, after everything else (a last gate): a pragma line that is not on it, unless the
     // front end skipped it in both readings.
     if (!cfg.out.unlisted_pragmas.empty())
@@ -1203,6 +1219,14 @@ int verify_command(int argc, char** argv)
             std::fflush(stderr);
             return r.exit_code;
         }
+    }
+
+    // Record 0084 C9, judged above.
+    if (lists.exit_code != 0)
+    {
+        std::fputs(lists.err.c_str(), stderr);
+        std::fflush(stderr);
+        return lists.exit_code;
     }
 
     // Decision 0083 item 10, "Another compiler's build, compared": the program that is built, which reads the platform's headers

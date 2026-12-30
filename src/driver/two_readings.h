@@ -110,6 +110,16 @@ std::vector<ReadingDifference> formed_name_findings(const std::string& reading,
 // The findings of the two above as the errors of a run, one text each, without the summary line
 std::vector<std::string> optimized_call_errors(const std::vector<ReadingDifference>& found, bool cplusplus);
 
+// Record 0084 C9: of a template argument list the front end keeps what the first naming of the same type wrote.  In the
+// annotated reading of a C++ program, every `<` of a verified file that begins the list of a class, alias or variable template
+// or a concept of the program, or one on a function template of <cerastes.h> (`names`, the back end's, with the `written_name`
+// bits of verify_config.h), and holds more than types written out.  `library_file` says
+// which files are the chosen C++ library's.  One report a line, at the template's name.  A text that cannot be split is
+// reported too.
+std::vector<ReadingDifference> written_list_findings(const std::string& annotated, const BracedNames& names,
+                                                     const std::function<bool(const std::string&)>& system_file,
+                                                     const std::function<bool(const std::string&)>& library_file);
+
 // Record 0011, amendment of 2026-12-28 (session 2), (8) (question 2042): in the erased reading of a C++ program, at the
 // tokens of a file that `system_file` does not take for a system file.  Only where the front end may drop an operand, so that
 // the back end sees no mention there: behind `decltype`, `sizeof`, `alignof`, `noexcept`, `typeid`, a type trait builtin and
@@ -289,6 +299,12 @@ public:
     // `names` is null where the back end did not gather them: a tool failure, for nothing can be judged then.
     ReadingsResult check_empty_braces(const std::function<bool(const std::string&)>& system_file,
                                       const BracedNames* names) const;
+
+    // After finish() has accepted: written_list_findings over the annotated reading, its refusals rendered (C++ only).
+    // `names` is null where the back end did not gather them: a tool failure.
+    ReadingsResult check_written_lists(const std::function<bool(const std::string&)>& system_file,
+                                       const std::function<bool(const std::string&)>& library_file,
+                                       const BracedNames* names) const;
 
     // Both readings again, each also writing the front end's raw listing of every line it reads (`--list`), for the lines
     // that it skips (pragma_gate.h).  `fail_one`: the second run is given a listing it cannot open (a self-test hook).

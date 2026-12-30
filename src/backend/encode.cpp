@@ -31154,7 +31154,12 @@ private:
     {
         NodeSearch& s {*node_search()};
         an_expr_node_ptr x {c != nullptr && !is_enumerator(c) ? written_expr(c) : nullptr};
-        if (x != nullptr && s.depth < 64)
+        // (a tree nested past reading is a finding, record 0084 C9 (v))
+        if (x != nullptr && s.depth >= 64)
+        {
+            s.found = true;
+        }
+        else if (x != nullptr)
         {
             ++s.depth;
             search_tree(x);
@@ -31559,7 +31564,12 @@ private:
                     }
                     for (a_param_type_ptr p {extra->param_type_list}; p != nullptr; p = p->next)
                     {
-                        if (unjudged_type_in_later_contract(p->type, depth + 1))
+                        // (the front end drops a parameter's outermost `const`, and with it the name that gave it; an
+                        // array's written type is the parameter's before it decays)
+                        const a_type_ptr written {p->declared_type};
+                        if (unjudged_type_in_later_contract(p->type, depth + 1) ||
+                            (written != nullptr && skip_typerefs(written)->kind != tk_array &&
+                             unjudged_type_in_later_contract(written, depth + 1)))
                         {
                             return true;
                         }
@@ -63497,6 +63507,618 @@ private:
                 return braced_name::kOtherType;
         }
     }
+    // Record 0084 C9 (ii): a typedef of a library file is taken however the library writes it (libc++'s `size_t` is a
+    // `decltype`): no argument of the program's is lost in the library's text.  A local one names nothing to the program.
+    static unsigned library_alias(a_type_ptr t)
+    {
+        const a_scope_ptr in {t->source_corresp.parent_scope};
+        return in == nullptr || in->kind == sck_file || in->kind == sck_namespace ||
+                       in->kind == sck_class_struct_union || in->kind == sck_class_reactivation
+                   ? written_name::kAcceptedType
+                   : 0U;
+    }
+    // Whether the bound of the array type `t` is written as a literal, or nothing was computed for it.
+    static bool literal_bound(a_type_ptr t)
+    {
+        const auto& arr {t->variant.array};
+        if (arr.is_variable_size_array || arr.is_template_dependent_size_array)
+        {
+            return false;
+        }
+        const a_constant_ptr c {arr.bound_constant};
+        an_expr_node_ptr x {nullptr};
+        if (arr.constant_bound_expr_in_local_expr_node_ref)
+        {
+            x = find_local_expr_node(reinterpret_cast<char*>(t), lerk_array_bound);
+        }
+        else if (c != nullptr && (c->expr != nullptr || c->local_expr_ref))
+        {
+            x = written_expr(c);
+        }
+        else
+        {
+            return true;
+        }
+        const an_expr_node_ptr w {x != nullptr ? written_operand(x) : nullptr};
+        if (w == nullptr || w->kind != enk_constant || w->variant.constant.ptr == nullptr)
+        {
+            return false;
+        }
+        const a_constant_ptr l {w->variant.constant.ptr};
+        return l->origin == cno_literal && l->expr == nullptr && !l->local_expr_ref;
+    }
+    static bool is_class_scope(a_scope_ptr s)
+    {
+        return s != nullptr && (s->kind == sck_class_struct_union || s->kind == sck_class_reactivation);
+    }
+    static bool is_class(a_type_ptr t)
+    {
+        return t->kind == tk_class || t->kind == tk_struct || t->kind == tk_union;
+    }
+    // Whether `t` is a member of an instance of a class template, itself or through the classes around it.
+    static bool member_of_instance(a_type_ptr t)
+    {
+        for (a_scope_ptr s {t->source_corresp.parent_scope}; is_class_scope(s);
+             s = s->variant.assoc_type->source_corresp.parent_scope)
+        {
+            if (s->variant.assoc_type->variant.class_struct_union.is_template_class)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Whether the class `t` is `std::integral_constant`, or derives from an instance of it at any depth.
+    static bool is_trait_class(a_type_ptr t)
+    {
+        auto named = [](a_type_ptr c)
+        {
+            const char* n {c->source_corresp.name};
+            return n != nullptr && std::strcmp(n, "integral_constant") == 0;
+        };
+        if (!is_class(t))
+        {
+            return false;
+        }
+        if (named(t))
+        {
+            return true;
+        }
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        for (a_base_class_ptr b {extra != nullptr ? extra->base_classes : nullptr}; b != nullptr; b = b->next)
+        {
+            if (named(skip_typerefs(b->type)))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // The class templates of which the program has an instance, the pattern included, that is such a trait.
+    static std::set<std::string> trait_templates(const IlEntities& ents)
+    {
+        std::set<std::string> out;
+        auto see = [&out](a_type_ptr t)
+        {
+            if (t != nullptr && t->source_corresp.name != nullptr && is_trait_class(t))
+            {
+                out.insert(t->source_corresp.name);
+            }
+        };
+        for (a_template_ptr t : ents.templates)
+        {
+            if (t->kind == templk_class)
+            {
+                see(t->prototype_instantiation.type);
+            }
+        }
+        for (a_type_ptr t : ents.types)
+        {
+            if (is_class(t) && t->variant.class_struct_union.is_template_class)
+            {
+                see(t);
+            }
+        }
+        return out;
+    }
+    // Whether every step from the typedef `t` of a verified file is written out: a plain typedef or alias, a library's
+    // typedef that is taken, no alias template, no member of an instance but those that hand on what it was given, no trait
+    // and no array bound that is computed.
+    static bool written_out(a_type_ptr t, const std::set<std::string>& traits, int depth = 0)
+    {
+        for (; t != nullptr && depth < 32; ++depth)
+        {
+            const char* name {t->source_corresp.name};
+            if ((t->kind == tk_typeref || t->kind == tk_integer || is_class(t)) && name != nullptr &&
+                member_of_instance(t) && !written_name::handed_on(name))
+            {
+                return false;
+            }
+            switch (t->kind)
+            {
+                case tk_typeref:
+                    if (t->variant.typeref.kind == trk_is_template_alias)
+                    {
+                        return false;
+                    }
+                    if (name != nullptr && !in_a_verified_place(t->source_corresp.decl_position))
+                    {
+                        return library_alias(t) == written_name::kAcceptedType;
+                    }
+                    if (t->variant.typeref.kind != trk_none && t->variant.typeref.kind != trk_is_alias)
+                    {
+                        return false;
+                    }
+                    t = t->variant.typeref.type;
+                    break;
+                case tk_pointer:
+                    t = t->variant.pointer.type;
+                    break;
+                case tk_array:
+                    if (!literal_bound(t))
+                    {
+                        return false;
+                    }
+                    t = t->variant.array.element_type;
+                    break;
+                case tk_ptr_to_member:
+                    t = t->variant.ptr_to_member.type;
+                    break;
+                case tk_routine:
+                {
+                    const a_routine_type_supplement_ptr extra {t->variant.routine.extra_info};
+                    for (a_param_type_ptr p {extra != nullptr ? extra->param_type_list : nullptr}; p != nullptr;
+                         p = p->next)
+                    {
+                        if (!written_out(p->type, traits, depth + 1))
+                        {
+                            return false;
+                        }
+                    }
+                    t = t->variant.routine.return_type;
+                    break;
+                }
+                default:
+                    return !(is_class(t) && t->variant.class_struct_union.is_template_class && name != nullptr &&
+                             (traits.count(name) != 0U || written_name::refused_template(name)));
+            }
+        }
+        return false;
+    }
+    // The `written_name` bits of the type `t` under its own name.  An instance of a template is judged with its template; a
+    // template's parameter stands in its template alone.
+    static unsigned written_type(a_type_ptr t, const std::set<std::string>& traits)
+    {
+        using namespace written_name;
+        const bool verified {in_a_verified_place(t->source_corresp.decl_position)};
+        switch (t->kind)
+        {
+            case tk_class:
+            case tk_struct:
+            case tk_union:
+            {
+                const auto& cs {t->variant.class_struct_union};
+                if (cs.is_template_class && cs.extra_info != nullptr && cs.extra_info->template_arg_list != nullptr)
+                {
+                    return 0U;
+                }
+                return kAcceptedType | (verified ? kVerifiedClass : kOtherEntity);
+            }
+            case tk_integer:
+                return t->variant.integer.enum_type ? kAcceptedType | (verified ? kVerifiedClass : kOtherEntity)
+                                                    : kOtherType | kOtherEntity;
+            case tk_typeref:
+            {
+                if (t->variant.typeref.kind == trk_is_template_alias)
+                {
+                    return 0U;
+                }
+                const a_type_ptr end {skip_typerefs(t)};
+                const bool instance {is_class(end) &&
+                                     (end->variant.class_struct_union.is_template_class || member_of_instance(end))};
+                return kOtherEntity | (instance ? kInstanceName : 0U) |
+                       (!verified                ? library_alias(t)
+                        : written_out(t, traits) ? kAcceptedType
+                                                 : kOtherType);
+            }
+            case tk_template_param:
+                return 0U;
+            default:
+                return kOtherType | kOtherEntity;
+        }
+    }
+    // Whether the template stands in no namespace (itself or through its class), so that an unqualified name finds it.
+    static bool outside_every_namespace(a_scope_ptr s)
+    {
+        while (s != nullptr && (s->kind == sck_class_struct_union || s->kind == sck_class_reactivation))
+        {
+            s = s->variant.assoc_type->source_corresp.parent_scope;
+        }
+        return s == nullptr || s->kind != sck_namespace;
+    }
+    // The namespaces whose names a using-directive for `std` or for `cerastes` finds: the namespace itself, its inline
+    // namespaces, and those that a using-directive in one of these names.
+    using Homes = std::map<const a_namespace*, unsigned>;
+    static unsigned home_of(a_scope_ptr s, const Homes& homes)
+    {
+        if (s == nullptr ||
+            (s->kind != sck_namespace && s->kind != sck_namespace_extension && s->kind != sck_namespace_reactivation))
+        {
+            return 0U;
+        }
+        const auto it {homes.find(s->variant.assoc_namespace)};
+        return it == homes.end() ? 0U : it->second;
+    }
+    static Homes written_homes(const IlEntities& ents)
+    {
+        std::vector<a_namespace_ptr> spaces;
+        for (const auto& [entry, kind] : ents.entities)
+        {
+            if (kind == iek_namespace && !reinterpret_cast<a_namespace_ptr>(entry)->is_namespace_alias)
+            {
+                spaces.push_back(reinterpret_cast<a_namespace_ptr>(entry));
+            }
+        }
+        Homes homes;
+        for (a_namespace_ptr ns : spaces)
+        {
+            // (an inline namespace's names are those of the one around it)
+            a_namespace_ptr at {ns};
+            a_scope_ptr in {at->source_corresp.parent_scope};
+            for (int guard {0}; at->is_inline && in != nullptr && in->kind != sck_file && guard < 256; ++guard)
+            {
+                at = in->variant.assoc_namespace;
+                in = at->source_corresp.parent_scope;
+            }
+            const char* name {at->source_corresp.name};
+            if (name != nullptr && (in == nullptr || in->kind == sck_file))
+            {
+                const unsigned h {std::strcmp(name, "std") == 0        ? written_name::kStdTemplate
+                                  : std::strcmp(name, "cerastes") == 0 ? written_name::kCerastesName
+                                                                       : 0U};
+                if (h != 0U)
+                {
+                    homes[ns] = h;
+                }
+            }
+        }
+        for (bool more {true}; more;)
+        {
+            more = false;
+            for (a_namespace_ptr ns : spaces)
+            {
+                const auto from {homes.find(ns)};
+                if (from == homes.end() || ns->variant.assoc_scope == nullptr)
+                {
+                    continue;
+                }
+                const unsigned h {from->second};
+                for (a_using_decl_ptr u {ns->variant.assoc_scope->using_declarations}; u != nullptr; u = u->next)
+                {
+                    if (!u->is_using_directive || u->entity.kind != iek_namespace || u->entity.ptr == nullptr)
+                    {
+                        continue;
+                    }
+                    a_namespace_ptr to {reinterpret_cast<a_namespace_ptr>(u->entity.ptr)};
+                    while (to->is_namespace_alias)
+                    {
+                        to = to->variant.assoc_namespace;
+                    }
+                    unsigned& have {homes[to]};
+                    more = more || (have | h) != have;
+                    have |= h;
+                }
+            }
+        }
+        return homes;
+    }
+    // The bits of an entity of the kind `what` that a namespace of `home` has, or that stands in none.
+    static unsigned written_home(unsigned home, unsigned what)
+    {
+        using namespace written_name;
+        unsigned out {home & kCerastesName};
+        if ((home & kStdTemplate) != 0U)
+        {
+            out |= ((what & (kTypeTemplate | kOtherTemplate)) != 0U ? kStdTemplate : 0U) |
+                   ((what & kConstant) != 0U ? kStdConstant : 0U);
+        }
+        return out;
+    }
+    // Which lookups find the function `r`, no member, of a namespace of `home`: any behind its own qualifier; unqualified,
+    // one of the program's or of no namespace, and one of `std` or `cerastes` where the text lets those be found.
+    static unsigned written_function(a_routine_ptr r, unsigned home)
+    {
+        using namespace written_name;
+        const a_scope_ptr in {r->source_corresp.parent_scope};
+        const bool global {in == nullptr || in->kind == sck_file ||
+                           in_a_verified_place(r->source_corresp.decl_position)};
+        return kFunctionName | (global ? kGlobalFunction : 0U) | ((home & kStdTemplate) != 0U ? kStdFunction : 0U) |
+               ((home & kCerastesName) != 0U ? kCerastesFunction : 0U);
+    }
+    // Whether a value in the scope `s` is found unqualified from anywhere: it stands in no namespace and in no class.
+    static unsigned global_constant(a_scope_ptr s)
+    {
+        return s == nullptr || s->kind == sck_file ? written_name::kGlobalConstant : 0U;
+    }
+    // Which value of the name a value in the scope `s` is: the program's; a member of a library class, which only a
+    // qualifier finds; or a library's in no class.
+    static unsigned written_value(a_scope_ptr s, bool verified)
+    {
+        return verified            ? written_name::kProgramValue
+               : is_class_scope(s) ? written_name::kLibraryMember
+                                   : written_name::kConstant;
+    }
+    // Whether the class template `t` is an alias template: its pattern is a name of another type.
+    static bool is_alias_template(a_template_ptr t)
+    {
+        const a_type_ptr pattern {t->kind == templk_class ? t->prototype_instantiation.type : nullptr};
+        return pattern != nullptr && pattern->kind == tk_typeref;
+    }
+    static unsigned written_template(a_template_ptr t, const std::set<std::string>& traits)
+    {
+        using namespace written_name;
+        const a_scope_ptr in {t->source_corresp.parent_scope};
+        const unsigned found {outside_every_namespace(in) ? kFindable : 0U};
+        const bool verified {in_a_verified_place(t->source_corresp.decl_position)};
+        const char* name {t->source_corresp.name};
+        switch (t->kind)
+        {
+            case templk_class:
+            case templk_template_template_param:
+                return found | kTypeTemplate | kOtherEntity |
+                       (is_alias_template(t) ? kAliasTemplate | (verified ? kProgramAlias : 0U) : 0U) |
+                       (name != nullptr && traits.count(name) != 0U ? kTraitTemplate : 0U);
+            case templk_function:
+            case templk_member_function:
+            {
+                // (record 0084 C9 (i) reads no list behind a function template; a member one is a value behind its class,
+                // a constructor, which bears the class's name, is none)
+                const a_routine_ptr r {t->prototype_instantiation.routine};
+                const bool value {is_class_scope(in) && (r == nullptr || named_in_expressions(r))};
+                return kOtherEntity | (!value ? 0U : verified ? kProgramValue : kMemberFunction);
+            }
+            case templk_concept:
+                return found | kOtherTemplate | kOtherEntity;
+            case templk_variable:
+                return found | kOtherTemplate | kOtherEntity | written_value(in, verified);
+            case templk_static_data_member:
+                return kOtherEntity | written_value(in, verified);
+            default:
+                return kOtherEntity; // the members of a class template that are no templates themselves
+        }
+    }
+    // Record 0084 C9 (i): whether the scope `s`, or a class around it, is a namespace that a library header declares.  A
+    // name in such a scope is found unqualified, also in the body of a class or enumeration that the program defines there
+    // under a qualified name (`struct std::ios_base { .. };`), where no `namespace std {` stands in the text.
+    static bool in_library_namespace(a_scope_ptr s)
+    {
+        while (is_class_scope(s))
+        {
+            s = s->variant.assoc_type->source_corresp.parent_scope;
+        }
+        for (int guard {0}; s != nullptr && guard < 256; ++guard)
+        {
+            if (s->kind != sck_namespace && s->kind != sck_namespace_extension && s->kind != sck_namespace_reactivation)
+            {
+                return false;
+            }
+            a_namespace_ptr ns {s->variant.assoc_namespace};
+            const a_scope_ptr parent {ns->source_corresp.parent_scope};
+            // (the three that a program can declare before the header that the library's declaration stands in)
+            const char* name {ns->source_corresp.name};
+            const bool known {(parent == nullptr || parent->kind == sck_file) && name != nullptr &&
+                              (std::strcmp(name, "std") == 0 || std::strcmp(name, "cerastes") == 0 ||
+                               std::strcmp(name, "__gnu_cxx") == 0)};
+            if (known || !in_a_verified_place(ns->source_corresp.decl_position))
+            {
+                return true;
+            }
+            s = parent;
+        }
+        return false;
+    }
+    // Record 0084 C9: what each name of the program is to a written template argument list (verify_config.h).
+    static void record_written_names(const IlEntities& ents)
+    {
+        using namespace written_name;
+        VerifyOutput& out {verify_config().out};
+        auto add = [&out](const std::string& name, unsigned what)
+        {
+            if (what != 0U)
+            {
+                out.written_names[name] |= what;
+            }
+        };
+        const std::set<std::string> traits {trait_templates(ents)};
+        const Homes homes {written_homes(ents)};
+        // an entity of the kind `what` in the scope `s`, with what a namespace there adds
+        auto at_home = [&homes](a_scope_ptr s, unsigned what)
+        {
+            return what | written_home(home_of(s, homes), what) | ((what & kConstant) != 0U ? global_constant(s) : 0U);
+        };
+        for (a_type_ptr t : ents.types)
+        {
+            if (t->source_corresp.name != nullptr)
+            {
+                add(t->source_corresp.name, written_type(t, traits));
+            }
+            if (t->kind == tk_integer && t->variant.integer.enum_type)
+            {
+                // (the enumerators of a scoped enumeration are named through it alone)
+                const bool scoped {t->variant.integer.is_scoped_enum};
+                const a_scope_ptr in {t->source_corresp.parent_scope};
+                for (a_constant_ptr c : enumerators_of(t))
+                {
+                    const bool verified {in_a_verified_place(c->source_corresp.decl_position)};
+                    const unsigned value {scoped && !verified ? kLibraryMember : written_value(in, verified)};
+                    if (c->source_corresp.name != nullptr)
+                    {
+                        add(c->source_corresp.name, kOtherEntity | (scoped ? value : at_home(in, value)));
+                    }
+                }
+            }
+        }
+        for (a_template_ptr t : ents.templates)
+        {
+            if (t->source_corresp.name == nullptr)
+            {
+                continue;
+            }
+            const unsigned what {written_template(t, traits)};
+            const unsigned home {home_of(t->source_corresp.parent_scope, homes)};
+            add(t->source_corresp.name, what | written_home(home, what));
+            if ((what & kAliasTemplate) != 0U && (home & kStdTemplate) != 0U)
+            {
+                add(std::string("std::") + t->source_corresp.name, kAliasTemplate);
+            }
+        }
+        for (const auto& [entry, kind] : ents.entities)
+        {
+            if (kind == iek_namespace)
+            {
+                const a_source_correspondence* s {source_corresp_for_il_entry(entry, kind)};
+                a_namespace_ptr ns {reinterpret_cast<a_namespace_ptr>(entry)};
+                while (ns->is_namespace_alias)
+                {
+                    ns = ns->variant.assoc_namespace;
+                }
+                if (s->name != nullptr)
+                {
+                    add(s->name, kNamespace | kOtherEntity |
+                                     (in_a_verified_place(ns->source_corresp.decl_position) ? kProgramNamespace
+                                                                                            : kLibraryNamespace));
+                }
+            }
+            else if (kind == iek_variable)
+            {
+                const a_variable_ptr v {reinterpret_cast<a_variable_ptr>(entry)};
+                const a_scope_ptr in {v->source_corresp.parent_scope};
+                const bool verified {in_a_verified_place(v->source_corresp.decl_position)};
+                const bool local {v->is_parameter ||
+                                  (in != nullptr && (in->kind == sck_block || in->kind == sck_function ||
+                                                     in->kind == sck_func_prototype || in->kind == sck_condition))};
+                // (a local of the library's names nothing to the program)
+                if (v->source_corresp.name != nullptr)
+                {
+                    add(v->source_corresp.name, kOtherEntity | (!local     ? at_home(in, written_value(in, verified))
+                                                                : verified ? kProgramLocal
+                                                                           : 0U));
+                }
+            }
+            else if (kind == iek_field || kind == iek_constant)
+            {
+                // (the enumerators are read with their types, above; a template's parameter is no entity)
+                const a_source_correspondence* s {source_corresp_for_il_entry(entry, kind)};
+                const a_constant_ptr c {kind == iek_constant ? reinterpret_cast<a_constant_ptr>(entry) : nullptr};
+                if (s->name == nullptr || (c != nullptr && c->kind == ck_template_param))
+                {
+                    continue;
+                }
+                const bool value {c != nullptr && enumeration_of_type(c->type) == nullptr};
+                add(s->name, kOtherEntity |
+                                 (value ? at_home(s->parent_scope,
+                                                  written_value(s->parent_scope, in_a_verified_place(s->decl_position)))
+                                        : 0U));
+            }
+            else if (kind == iek_routine)
+            {
+                const a_routine_ptr r {reinterpret_cast<a_routine_ptr>(entry)};
+                if (named_in_expressions(r) && r->source_corresp.name != nullptr)
+                {
+                    const a_scope_ptr in {r->source_corresp.parent_scope};
+                    const bool member {is_class_scope(in)};
+                    add(r->source_corresp.name,
+                        kOtherEntity |
+                            (!member ? written_function(r, home_of(in, homes))
+                             : in_a_verified_place(r->source_corresp.decl_position) ? kProgramValue
+                                                                                    : kMemberFunction) |
+                            written_home(home_of(in, homes), 0U) |
+                            (r->expl_template_arg_list_used &&
+                                     declared_in_cerastes_header(r->source_corresp.decl_position)
+                                 ? member ? kExplicitMember : kExplicitHeader
+                                 : 0U));
+                }
+            }
+        }
+        // what a using-declaration brings into `std` or `cerastes` from elsewhere
+        for (const auto& [ns, home] : homes)
+        {
+            if (ns->variant.assoc_scope == nullptr)
+            {
+                continue;
+            }
+            for (a_using_decl_ptr u {ns->variant.assoc_scope->using_declarations}; u != nullptr; u = u->next)
+            {
+                if (u->is_using_directive || u->entity.ptr == nullptr)
+                {
+                    continue;
+                }
+                const a_source_correspondence* sc {
+                    source_corresp_for_il_entry(static_cast<char*>(u->entity.ptr), u->entity.kind)};
+                if (sc == nullptr || sc->name == nullptr)
+                {
+                    continue;
+                }
+                const unsigned what {u->entity.kind == iek_template
+                                         ? written_template(reinterpret_cast<a_template_ptr>(u->entity.ptr), traits)
+                                     : u->entity.kind == iek_constant || u->entity.kind == iek_variable ? kConstant
+                                                                                                        : 0U};
+                add(sc->name, written_home(home, what));
+                if ((what & kAliasTemplate) != 0U && (home & kStdTemplate) != 0U)
+                {
+                    add(std::string("std::") + sc->name, kAliasTemplate);
+                }
+            }
+        }
+        // a declaration or a definition that a verified file places in a library's namespace
+        auto scoped = [&add](a_scope_ptr in, const a_source_position& at)
+        {
+            if (in_a_verified_place(at) && in_library_namespace(in))
+            {
+                add("", kLibraryScope);
+            }
+        };
+        for (const auto& [entry, kind] : ents.entities)
+        {
+            const a_source_correspondence* s {source_corresp_for_il_entry(entry, kind)};
+            if (s != nullptr && (s->name != nullptr || kind == iek_routine))
+            {
+                scoped(s->parent_scope, s->decl_position);
+            }
+        }
+        // (a redeclaration under a qualified name leaves the entity's own position where the library declared it)
+        for (const auto& [t, at] : ents.type_secondary_decls)
+        {
+            for (const a_source_position& p : at)
+            {
+                scoped(t->source_corresp.parent_scope, p);
+            }
+        }
+        for (const auto& [r, at] : ents.secondary_decls)
+        {
+            for (const auto& d : at)
+            {
+                scoped(r->source_corresp.parent_scope, d.position);
+            }
+        }
+        for (const auto& [v, at] : ents.variable_secondary_decls)
+        {
+            for (const a_source_position& p : at)
+            {
+                scoped(v->source_corresp.parent_scope, p);
+            }
+        }
+        // the front end's own templates that make a type, and the namespaces that a program may reopen before a header
+        for (const char* name : {"__type_pack_element", "__make_integer_seq", "__builtin_common_type"})
+        {
+            add(name, kTypeTemplate | kFindable);
+        }
+        for (const char* name : {"std", "cerastes", "__gnu_cxx"})
+        {
+            add(name, kNamespace | kLibraryNamespace);
+        }
+        out.written_names_known = true;
+    }
     // Record 0084 C7 (v): what each name of the program is (verify_config.h).
     static void record_braced_names(const IlEntities& ents)
     {
@@ -66110,6 +66732,7 @@ void Encoder::run(const IlEntities& ents)
     ents_ = &ents;
     vouched_entities() = &ents;
     record_braced_names(ents);       // record 0084 C7 (v), for the driver's scan behind the macro expansion
+    record_written_names(ents);      // record 0084 C9, for the driver's scan of template argument lists
     collect_contract_types(ents);    // record 0076 item 1: before any signature is read
     reject_merged_fn_typedefs(ents); // item 12, question 735
     declaration_level_checks(ents);

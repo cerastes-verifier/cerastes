@@ -6,9 +6,12 @@
 // the driver's unit tests (`cerastes --selftest`) use the path classifier without a front end.
 #pragma once
 
+#include <algorithm>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <tuple>
 #include <set>
 #include <utility>
@@ -126,6 +129,73 @@ constexpr unsigned kValue {16U};        // a variable, a member or an enumerator
 constexpr unsigned kFunction {32U};
 } // namespace braced_name
 
+// Record 0084 C9: what a name of the program is to a template argument list that the program writes (the driver's scan behind
+// the macro expansion)
+namespace written_name {
+constexpr unsigned kTypeTemplate {1U};        // a class or alias template: a list that may stand in a list
+constexpr unsigned kOtherTemplate {2U};       // a variable template or a concept: a list, but no argument
+constexpr unsigned kFindable {4U};            // such a template outside every namespace: an unqualified name finds it
+constexpr unsigned kExplicitHeader {8U};      // a function template of <cerastes.h> that a list was written on
+constexpr unsigned kAcceptedType {16U};       // a type that is written out (C9 (ii))
+constexpr unsigned kOtherType {32U};          // a type that is not
+constexpr unsigned kConstant {64U};           // a value of the library's in no class: a variable or an enumerator
+constexpr unsigned kNamespace {128U};         // a namespace
+constexpr unsigned kLibraryNamespace {256U};  // one that a library header declares
+constexpr unsigned kVerifiedClass {512U};     // a class or enumeration of a verified file
+constexpr unsigned kOtherEntity {1024U};      // anything else
+constexpr unsigned kProgramValue {2048U};     // a value that a verified file declares: a variable, a parameter, an
+                                              // enumerator, a static member, a member function or a variable template
+constexpr unsigned kExplicitMember {4096U};   // a member template of <cerastes.h> that a list was written on
+constexpr unsigned kStdTemplate {8192U};      // a template that `std` has (its inline namespaces counted)
+constexpr unsigned kStdConstant {16384U};     // a constant that `std` has
+constexpr unsigned kCerastesName {32768U};    // a name that `cerastes` has
+constexpr unsigned kGlobalConstant {65536U};  // a value in no namespace and no class
+constexpr unsigned kFunctionName {131072U};   // a function, no member
+constexpr unsigned kGlobalFunction {262144U}; // one of the program's, or in no namespace
+constexpr unsigned kStdFunction {524288U};    // one that `std` has
+constexpr unsigned kCerastesFunction {1048576U}; // one that `cerastes` has
+constexpr unsigned kProgramNamespace {2097152U}; // a namespace that a verified file declares
+constexpr unsigned kLibraryMember {4194304U};    // a static member or member enumerator of the library's
+constexpr unsigned kMemberFunction {8388608U};   // a member function of the library's
+constexpr unsigned kAliasTemplate {16777216U};   // an alias template; on a key `std::name`, one that `std` has
+constexpr unsigned kProgramAlias {33554432U};    // one that a verified file declares
+constexpr unsigned kTraitTemplate {67108864U};   // a class template with an instance that is or derives from
+                                                 // `std::integral_constant`
+constexpr unsigned kInstanceName {134217728U};   // a typedef that leads to an instance of a class template
+constexpr unsigned kProgramLocal {268435456U};   // a local variable or a parameter of a verified file
+
+constexpr unsigned kLibraryScope {536870912U}; // on the empty name: a verified file declares something in a namespace
+                                               // of a library header's, or in a class of one
+
+// The members of an instance that hand on what it was given: the only ones that a written list may name
+inline bool handed_on(std::string_view name)
+{
+    static constexpr std::string_view kNames[] {"value_type",      "size_type",
+                                                "difference_type", "pointer",
+                                                "const_pointer",   "reference",
+                                                "const_reference", "iterator",
+                                                "const_iterator",  "reverse_iterator",
+                                                "local_iterator",  "const_reverse_iterator",
+                                                "key_type",        "const_local_iterator",
+                                                "mapped_type",     "node_type",
+                                                "allocator_type",  "element_type",
+                                                "first_type",      "second_type",
+                                                "char_type",       "traits_type",
+                                                "container_type"};
+    return std::find(std::begin(kNames), std::end(kNames), name) != std::end(kNames);
+}
+
+// A class template that no written list may name, whatever it is given: the three that derive from the class that a trait
+// picks, a trait by its name (one that the front end has not instantiated shows no base: libstdc++'s `is_invocable`), and
+// any with a reserved name
+inline bool refused_template(std::string_view name)
+{
+    return name == "conjunction" || name == "disjunction" || name == "negation" || name.substr(0U, 3U) == "is_" ||
+           name.substr(0U, 4U) == "has_" ||
+           (name.size() > 1U && name[0] == '_' && (name[1] == '_' || (name[1] >= 'A' && name[1] <= 'Z')));
+}
+} // namespace written_name
+
 // What the encoder produced (set by verify_encode(), read by the driver after edg_main returns).
 struct VerifyOutput
 {
@@ -156,6 +226,9 @@ struct VerifyOutput
     // were gathered (without them the driver's scan cannot judge, and the run is a tool failure).
     std::map<std::string, unsigned, std::less<>> braced_names;
     bool braced_names_known {false};
+    // Record 0084 C9: every name of the program's IL with its `written_name` bits, and that they were gathered
+    std::map<std::string, unsigned, std::less<>> written_names;
+    bool written_names_known {false};
     // The `#pragma` lines of verified files that record 0017's closed list does not have (its amendment), live or not: the
     // scan of the files' text finds them.  The driver refuses the ones that the front end did not skip, last of all.
     std::vector<UnlistedPragma> unlisted_pragmas;
