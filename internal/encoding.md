@@ -3599,3 +3599,43 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   that it says of every `const` leaf that it kept its value: `reject_unrestated_const_leaves`, `const_restated_rule`. The checker's are internal errors behind the encoder's. A restatement is
   `L == cerastes_old(L)`, either side first, with nothing between `==` and the read but, on both sides alike, `ReportAt`, `bool` as 0 or 1 and a `Convert` that holds every value of the operand's
   representation and has no `conversion` row (`whole_conversion`; Audits M3 and M4: no `ToBool`, no lossy cast, not even of an enumeration whose range fits).
+
+## Loop owners (record 0087)
+
+### The group's rows at a loop (item 5, E21; `lower.cpp`)
+
+A function that holds a group (a string literal's, a `const` object's; record 0075) states it in the invariants of every loop that carries the groups (`held_group_rows`, `loop_carries_groups`). The
+invariants themselves are unchanged.
+
+**The group's rows are asserted where a callee may have kept part of a share** (`held_group_loop_rows`), so that the program gets a `permission` error where the invariant alone would be an internal check. Each row is
+asserted alone, so where two literals may be one block the rows can hold and the invariant still fail (record 0087 item 5, "Limit").
+
+- **When:** `loop_carries_groups(s)` and `may_have_kept_share(f)`: some call of the function (the calls that `keeping_calls` walks) is of a function whose contract keeps a share (`keeps_share`) or keeps a
+  `live` atom (`keeps_liveness`: a `live` atom of the `requires` with no unguarded partner in the `ensures`). It is a test of its own; record 0081's count of keeping calls is not changed.
+- **Where:** as the last statements of the loop's entry (before the `while`, and before what the lowering writes between them: a kept walk's entry and `label lh_<n>`) and as the last statements of its body.
+- **What,** for each held group (`const` globals by id, then literals by id): of a `const` object its value and flag permission rows (`ReadOnlyGroup::perms`) and its liveness row; of a literal its two
+  quantified permission rows and its liveness row. Each is the invariant's own text, asserted as a permission: `assert acc(lvloc(B).lv, share)` for the liveness.
+  The liveness row is a permission assertion and not the comparison of `perm` that a `return` makes: Silicon goes on after a failed comparison with it as a fact, which with two groups, one of them a literal, only says
+  that their blocks are one, so that the exhale of the invariant would fail once more, as an internal check.
+- **Map:** category `permission`; every row `assert.failed[insufficient.permission]`; the position is the `while` at the entry and the body's closing brace at
+  its end; the text is "the loop needs the share of <the object> that `f` holds, but a callee may have kept part of it (record 0075 item 9)".
+
+```
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 5))) ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+  assert forall k: Int :: { loc(block_of(LIT_1()), k) } ((offset_of(LIT_1()) <= k) && (k < (offset_of(LIT_1()) + 5))) ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+  assert acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  label lh_0
+  while (..)
+    ..
+    invariant acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  {
+    ..
+    assert forall k: Int :: { loc(block_of(LIT_1()), k) } .. ==> acc(loc(block_of(LIT_1()), k).v_schar, write / 2)
+    assert forall k: Int :: { loc(block_of(LIT_1()), k) } .. ==> acc(loc(block_of(LIT_1()), k).d_schar, write / 2)
+    assert acc(lvloc(block_of(LIT_1())).lv, write / 2)
+  }
+```
+
+**What the lint asks** (`scripts/lint_viper.py`): the rows' rules of a `return` and of a call (`ro_body`, `lint_literals`) know these two places too. A run is admitted there only where the loop's invariants hold
+the group, the method calls a function that may keep a share, and the run is whole; it is demanded at both places where a call surely keeps one, or where some loop of the method has it. The lint reads "keeps" from
+the callee's own clauses.

@@ -16707,6 +16707,86 @@ private:
         }
         return rows;
     }
+    // Record 0087 item 5, "may have kept a share": a call in the body of `f` (the list of `keeping_calls`) of a function whose contract keeps a share (`keeps_share`) or a `live` atom of its
+    // `requires` that has no unguarded partner in the `ensures`.  A test of its own: the count of record 0081 is not touched
+    bool may_have_kept_share(const Function& f)
+    {
+        if (f.body == nullptr || f.fn_dispatch != nullptr)
+        {
+            return false;
+        }
+        std::vector<const Function*> callees;
+        vir::calls_in_stmt(f.body, callees, false, true);
+        return std::any_of(callees.begin(), callees.end(),
+                           [&](const Function* c)
+                           {
+                               return keeps_share(*c) || keeps_liveness(*c);
+                           });
+    }
+    // Whether the contract of `c` keeps a liveness share: a `live` atom of its `requires` has no unguarded partner in its `ensures` (the partner relation of `keeps_share`)
+    bool keeps_liveness(const Function& c)
+    {
+        if (c.pure)
+        {
+            return false;
+        }
+        const FnAtoms& fa {atoms_of(c)};
+        const size_t nreq {static_cast<size_t>(fa.nreq)};
+        for (size_t j {0U}; j < nreq; ++j)
+        {
+            if (fa.sites[j].atom->atom != AtomKind::Live)
+            {
+                continue;
+            }
+            bool returned {false};
+            for (size_t z {nreq}; z < fa.sites.size(); ++z)
+            {
+                returned = returned || (fa.sites[z].atom->amount == static_cast<int>(j) && fa.sites[z].guards.empty() &&
+                                        fa.sites[j].guards.empty());
+            }
+            if (!returned)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // The rows a loop of a holder that carries the groups asserts before Viper exhales its invariant, as `permission` (record 0087): a callee may have kept part of a group's share.  A `const`
+    // block: its value and flag permission rows and its liveness row; a literal: its value, flag and liveness rows; each the invariant's own text.  The liveness row is a permission assertion and
+    // not the comparison of `perm` that a `return` makes: Silicon goes on after a failed comparison with it as a fact, which with two groups only says that their blocks are one, so that the
+    // exhale of the invariant fails once more, as an internal check.
+    void held_group_loop_rows(const SrcLoc& at, std::vector<low::LStmt>& out)
+    {
+        const Function& f {*fn_.f};
+        const std::string tail {" that `" + f.c_name +
+                                "` holds, but a callee may have kept part of it (record 0075 item 9)"};
+        for (const int id : held_globals(f))
+        {
+            const Global& g {prog_.globals()[static_cast<size_t>(id)]};
+            const ReadOnlyGroup group {read_only_group(g)};
+            if (group.perms.empty())
+            {
+                internal_error(g.loc, "a read-only global's group has fewer than three rows (record 0075 item 11)");
+                return;
+            }
+            const std::string text {"the loop needs the share of " + read_only_noun(g) + tail};
+            for (const E& row : group.perms)
+            {
+                emit_marked_row(out, row, meta("permission", at, text));
+            }
+            // the block's one liveness row, the group's last
+            emit_marked_row(out, group.rows.back(), meta("permission", at, text));
+        }
+        for (const int id : held_literals(f))
+        {
+            const Literal& lit {literal_by_id(id)};
+            const std::vector<E> rows {literal_group_rows(lit)};
+            const std::string text {"the loop needs the share of the string literal " + literal_display(lit) + tail};
+            emit_marked_row(out, rows[0U], meta("permission", at, text));
+            emit_marked_row(out, rows[1U], meta("permission", at, text));
+            emit_marked_row(out, rows.back(), meta("permission", at, text));
+        }
+    }
     // Record 0075 item 10 (b): whether the loop `s` of a holder carries the groups the function holds, in its invariants (`held_group_rows`): a loop that touches memory, or leaves the loop by a
     // `return` or a jump out of it.  One decision for the group rows and for the place snapshots that subtract the groups' shares (record 0075 item 9, "Amended in session 7")
     bool loop_carries_groups(const Stmt& s)
@@ -36788,6 +36868,10 @@ private:
         {
             emit_assert(entry, f.cond, f.meta);
         }
+        if (loop_carries_groups(s) && may_have_kept_share(*fn_.f))
+        {
+            held_group_loop_rows(loop_at, entry);
+        }
         entry.insert(entry.begin(), lbstmts.begin(), lbstmts.end());
         entry.insert(entry.begin(), hbstmts.begin(), hbstmts.end());
         for (low::LStmt& st : entry)
@@ -37137,6 +37221,10 @@ private:
         for (const Framing& f : framings)
         {
             emit_assert(w.then_body, f.cond, f.meta); // also when the loop has no place: the read is then unframed
+        }
+        if (loop_carries_groups(s) && may_have_kept_share(*fn_.f))
+        {
+            held_group_loop_rows(s.body != nullptr && s.body->end_loc.known() ? s.body->end_loc : loop_at, w.then_body);
         }
         out.push_back(std::move(w));
         for (const low::LStmt& st : wsplits)

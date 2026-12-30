@@ -1099,9 +1099,15 @@ still has the same share.
 
 A function that uses a `const` array or object with static storage, or a string literal,
 gives back the share it holds of it when it returns, so it cannot call a function that keeps
-one (it is reported at the `return`); `main` can. In `main` and elsewhere, a loop that
-touches memory after such a call ends without a verdict (exit status 3); and in `main`,
-lending the whole array after two such calls is reported although it is right.
+one (it is reported at the `return`); `main` can. A loop that touches memory after such a
+call is reported at its `while`, `for` or `do` as xref:error-messages.adoc#_permission[`permission`]
+("the loop needs the share of ..."), and a loop with such a call in its body at the closing
+brace of the body. In `main` the program may be right all the same (a known limit): run the
+loops first, and call the function that keeps a share last. Two shapes can still end without a
+verdict (exit status 3): in a program that also allocates memory, a loop that reads a string
+literal or a `const` array through a pointer local; and after such a call, a loop in a function
+where two literals may be one object, as two with the same characters may. In `main`, lending
+the whole array after two such calls is reported too although it is right.
 
 In a loop, the ranges of a function's parameters are carried as its arrays are
 (<<loops>>): the loop holds every element of each range the `requires` gives a

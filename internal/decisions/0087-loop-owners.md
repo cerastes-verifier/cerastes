@@ -104,16 +104,22 @@
    - The pair rows keep one block from being owned by both sites, and the `forperm` row of the back edge reports a
      block dropped through `*pv = ..`.
 5. **The group's share at a loop** (E4 and E21; amends 0075 item 9).
-   - **Once** (E4). The snapshot of a heap place (record 0047 item 10) is its permission less the share of every carried
-     group that the cell lies in, as a parameter's place already has it. Each term stands under the test that the cell
-     is one of that group's, so a cell of a `malloc`ed block keeps its whole amount. Cells of locals and of globals
-     are apart from every group and keep their text. The two limits that record 0075 item 9 lists (a place through a
-     loaded pointer of a parameter, or through a global pointer) stand.
+   - **Once** (E4; **held**: two old self-test cases pin the plain text, question 2304, the owner's). The snapshot of
+     a heap place (record 0047 item 10) is its permission less the share of every carried group that the cell lies in,
+     as a parameter's place already has it. Each term stands under the test that the cell is one of that group's, so a
+     cell of a `malloc`ed block keeps its whole amount. Cells of locals and of globals are apart from every group and
+     keep their text. The two limits that record 0075 item 9 lists (a place through a loaded pointer of a parameter,
+     or through a global pointer) stand.
    - **As the user's error** (E21). In a loop that carries the groups, in a function where a callee **may have kept a
      share**, the rows that the group's invariant needs are asserted before the loop, at the `while`, and at the end of
      its body, at the closing brace; category `permission`, with a text that names the loop and the keep. For a `const`
-     object they are the group's rows and its liveness row, as at a call; for a literal the three rows that a `return`
-     checks. The invariant itself is unchanged and stays the backstop.
+     object they are the group's rows and its liveness row; for a literal its two permission rows and its liveness row.
+     The liveness row is the invariant's own permission, `acc(lvloc(B).lv, share)`, and not the comparison of amounts
+     that a call and a `return` use: after a failed comparison Silicon goes on, and in a function with two groups the
+     invariant then fails too, as an internal check (Audit I). The invariant itself is unchanged and stays the backstop.
+     **Limit:** each row is asserted alone, and the invariant asks for all groups together. Where two literals may be one
+     object, the rows can hold and the invariant fail: exit 3, as before this record. The repair, each group's row with
+     the earlier groups' rows of its kind, is measured and is held with E4, whose last exit 3 it repairs too.
    - **"May have kept a share"** is a test of its own; the count of keeping calls that record 0081 uses is not
      touched. It holds for a call, in the body, in a ghost statement, an invariant or a measure or through a function
      pointer, of a function whose `requires` has a `reads`, `reads_range` or `live` atom without an unguarded partner
