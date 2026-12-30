@@ -11,7 +11,7 @@
 
 **The root.** The flag is one constant that is chosen before the loop from the loop's text: `true` asks each iteration that ends to leave a value in the block, `false` gives up the knowledge that a non-null block has one. The second build also refuses `programs/counsel3/k1_new_block_then_break.c` (verified on the base), whose member is never unwritten when an iteration ends: the unwritten block is stored right before a `break`. The same holds for `return` and `goto`.
 
-**If it is built again** (only with the owner's yes to question 2310 (a); by reading, not built):
+**To build in session 2** (the owner's answer to question 2310 is (a), 2026-12-30; by reading, not built):
 1. Start the flag false **only where the loop surely ends an iteration with an unwritten block in the member**: the store of a new block without a value stands in the loop's own list of statements, under no condition; nothing after it touches the member or can fill the block; no `break`, `continue`, `goto` or `return` follows it; and the conditions of the second build hold too. Everything unknown keeps today's value.
    There today's row at the end of an iteration fails whenever that point is reached, so what verifies today is lost only where no iteration gets past the store. The pin has this form. A store under an `if` keeps today's false alarm.
 2. Must keep today's Viper: `programs/audit9/r*.c`, `programs/audit10/a*.c`, `programs/counsel3/`. Must-fail twins: w13 and w01 of audit 10.

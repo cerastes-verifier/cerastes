@@ -17,7 +17,8 @@
   plan's §2 stop). Their code, tests and reports are in `internal/pending/s21/f3/`, `f4/` and `part3/`; the texts of items 1
   to 4 below are the ones from before the code; the patches of documents there hold what the audits made of them, and
   `part3/record-0087-with-2307.md` item 4 with the limit of question 2307. The
-  owner's 2308 allows F3 to refuse a right loop that uses the inner member only in code that never runs; 2310 asks about F4.
+  owner's 2308 allows F3 to refuse a right loop that uses the inner member only in code that never runs; his 2310 (a) allows one more
+  version of F4, which may lose a right loop in which no iteration gets past the store of the unwritten block.
 - **Milestone:** M4, row S21 (plan `.claude/plans/m4-8-c-parity-close-out.md`, §5).
 - **Amends:** 0056 item 2 (what a fill flag starts with), item 6 ("The places test is broader than the rule") and item
   8 (the pin that cannot write its invariant) and item 7 (the order of the pre-reads); 0054 item 3 (what a loop's flag

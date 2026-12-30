@@ -143,3 +143,4 @@
 - 19:00 clang4: container cerastes-s21 (--init, idle) and ~/cerastes-lanes/s21 (8.6 GB) removed; zombies 0 before, 0 after.
 - 19:06 COUNSEL 3 (S/counsel-report-3.md): proceed after the changes; all taken (texts; 2310's class; f3/list.txt, part3 base, programs of F5, E9, Audit I saved; handoff §5 to §7 restored). Its program for 2310 run by me: verified on base, uninitialized on f4b.
 - 19:15 base/rej-out had been deleted with the scratch (my slip): made again from base-wt with frozen/base, 7516 runs, 0 mismatches, record identical to the kept rejections.txt. Close-out commit next.
+- 19:21 THE OWNER ANSWERED 2310, typed here: "2310 a" -> (a): session 2 builds one more version of F4 with one audit. Logged in every document; commit follows.

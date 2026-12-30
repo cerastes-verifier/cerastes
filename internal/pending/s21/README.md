@@ -3,7 +3,7 @@
 | Folder | What | Waits for |
 |---|---|---|
 | `f3/` | F3 (record items 1 and 2): code, 86 tests, reports, programs. Not committed: right programs that verified before are refused | session 2: one repair and one audit (the owner's answer to 2308 is in its README) |
-| `f4/` | F4 (record item 3): code, 20 tests, reports, programs. Not committed, for the same reason | the owner's 2310 |
+| `f4/` | F4 (record item 3): code, 20 tests, reports, programs. Not committed, for the same reason | session 2, after F3: one version and one audit (the owner's 2310 (a)) |
 | `lint/` | `2L.patch`: the lint of F3 and of the first F4, on top of `6c2ac6d9fa`. On `288adb303d` it needs a three-way merge: `git apply --3way` (both sides add to `lint_mutate.py`, `test_lint_mutate.py`, `test_lint_viper.py`) | F3 |
 | `part3/` | F5 (record item 4), written and not audited | F3 |
 | `tools/` | the session's tools (`tools/README`, `tools/LANE.md`); `unlive.py` is the row's inverse tool | – |
