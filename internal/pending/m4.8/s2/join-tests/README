@@ -1,0 +1,15 @@
+F18 (iv-a) (question 2209): the pair that can pass only with S20's code. Written by test-mutator-V, M4.8 session 2.
+
+Files, and where they go at the join:
+  struct_framed_loop_member.c                -> tests/memory/struct_framed_loop_member.c
+  negative/struct_framed_loop_member_wrong.c -> tests/memory/negative/struct_framed_loop_member_wrong.c
+
+Expected on the joined tree (pre-registered, never run there), both modes:
+  struct_framed_loop_member.c                verified
+  negative/struct_framed_loop_member_wrong.c one error: check at L27 (`t.n == 0`)
+
+Outcome today (HEAD of m4.8 without S20's code; build/cerastes, c23 and c++20 alike):
+  struct_framed_loop_member.c                error check at L26 (`s.n == 3`: the loop's write of t.n reaches s.n)
+  negative/struct_framed_loop_member_wrong.c errors check at L26 and at L27
+
+At the join also run run_contracts.py (--sweep, --level 1 and 2) if a `main` is wanted, and viper_mutate.py over the twin.
