@@ -250,6 +250,23 @@ the advisor; the lint-owner's reports and the table in `internal/pending/m4.5e2/
 19. **A break label has a jump to it** (S14, re-read R2; G rule, every method): each `label l_brk__N` has a `goto l_brk__N` before it in its method. Without it a text whose loop lost its test linted clean, and everything behind that
     loop held vacuously: two programs that divide by zero after the loop verified in Silicon (`internal/pending/s14/s1/audit-r2/`). The encoder never wrote such a text. It does not see every loop that lost its test: `internal/notes/s9.md` lists the texts that still pass (re-read R3).
 
+**Amended by M4.8 (session 2, 2026-12-30), before the reading of the corpus run** (the owner's answer (b) to question 2347; `counsel`'s report,
+`internal/pending/m4.8/s2/counsel-report-2.md`):
+20. **What "a kill elsewhere" compares when the whole corpus is read.** Item 9's group is the whole folded text of a row, which differs from program to
+    program (item 16 found the same of the newness key): at 60 % of the run's first phase 3,823 of 5,837 such groups had no kill, and of 40 looked at 34 were
+    rows that no test tried makes fail. For M4's acceptance (question 2212) the unit is **(origin, mutant class, error category, message)**:
+    - *Origin* is the line of the lowering that builds the check: the `obl` call of a check that a full expression collects (never the line of `emit_full`
+      that writes them all), else the `emit_*` call, else the `add` line of `block_rows`; for an `exhale` its line and the jump that it stands before.
+      *Message* is the diagnostic of the position map with quoted names and digits folded. The origins come from a private patch of the base that writes
+      them beside the map; it is never committed, and its Viper is the base's byte for byte.
+    - For a dropped row only a mutant that loses an expected error or verifies counts as a kill. One that keeps every expected error and reports another does
+      not (item 9 counts it): an `assert` that passes is also assumed, so its loss can show in a later row without the check being noticed.
+    - A unit without a kill gets a test, or a reason of one of question 2212's named classes shown by hand; anything else is unexplained and blocks M4's close.
+      An origin that no row with an expected error reaches has no mutant at all: such origins are listed and treated the same way.
+    - **What this does not show.** One line of the lowering can write a check in several forms (another kind of place, a guard, a quantifier), and one
+      noticed form covers the others. The list of forms without a kill and the list by whole text are published with the run (`internal/pending/m4.8/mutation/`)
+      and are inputs for S10. A part's own debt (items 10 and 16) is counted as before: this item is for the reading of the corpus.
+
 ## Consequences
 
 - `check.sh`'s two lint commands gate on G only; R warnings appear in their output.
