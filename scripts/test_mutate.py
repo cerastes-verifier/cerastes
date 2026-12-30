@@ -627,8 +627,11 @@ for rule in json.load(open(os.environ["FAKE_MUTATE_RULES"])):
     if text in src and mode in (None, std):
         status = code
         # a fourth element is what the driver prints on stdout
-        if len(rule) > 3:
+        if len(rule) > 3 and rule[3] is not None:
             print(rule[3], flush=True)
+        # a fifth element is what it prints on stderr
+        if len(rule) > 4:
+            print(rule[4], file=sys.stderr, flush=True)
         break
 if status == -9:
     os.kill(os.getpid(), 9)
@@ -4111,6 +4114,153 @@ class GuardChangedPinTests(unittest.TestCase):
                 at = kept.index(opening) + len(opening) + len("x == ")
                 (mutant,) = [m for m in mu.mutants_of(kept, "x.c") if m.start == at and m.new == "6"]
                 self.assertTrue(mu.is_safe_direction(mutant, kept))  # `y` is a typed local
+
+
+# ---------------------------------------------------------------------------
+# The initialization markers, and mask constants past the time limit (M4.8)
+# ---------------------------------------------------------------------------
+
+def marker_ids(src):
+    return [(m.id, m.apply(src)) for m in mu.mutants_of(src, "t.c") if m.op in ("drop-marker", "swap-marker")]
+
+
+class MarkerTests(unittest.TestCase):
+    MACROS = ("void f(CERASTES_REF_TO_UNINIT int* p, CERASTES_MUST_INIT int* q)\n"
+              "{\n  CERASTES_UNINIT int x;\n  *p = 1;\n}\n")
+
+    def test_the_macros_are_dropped_and_the_two_pointer_markers_swapped(self):
+        made = marker_ids(self.MACROS)
+        self.assertEqual([i for i, _ in made],
+                         ["t.c:1:8:drop-marker:CERASTES_REF_TO_UNINIT->",
+                          "t.c:1:8:swap-marker:CERASTES_REF_TO_UNINIT->CERASTES_MUST_INIT",
+                          "t.c:1:39:drop-marker:CERASTES_MUST_INIT->",
+                          "t.c:1:39:swap-marker:CERASTES_MUST_INIT->CERASTES_REF_TO_UNINIT"])
+        self.assertIn("void f( int* p, CERASTES_MUST_INIT int* q)", made[0][1])
+        self.assertIn("void f(CERASTES_MUST_INIT int* p, CERASTES_MUST_INIT int* q)", made[1][1])
+        self.assertIn("int* p,  int* q)", made[2][1])
+        self.assertIn("CERASTES_REF_TO_UNINIT int* q)", made[3][1])
+
+    def test_uninit_is_dropped_only_under_strict_init(self):
+        strict = "// expect: verified\n// verify-options: --strict-init\n" + self.MACROS
+        self.assertIn("t.c:5:3:drop-marker:CERASTES_UNINIT->", [i for i, _ in marker_ids(strict)])
+        other = "// expect: verified\n// verify-options: --strict-owner\n" + self.MACROS
+        self.assertNotIn("CERASTES_UNINIT", " ".join(i for i, _ in marker_ids(other)))
+
+    def test_the_sole_attribute_is_dropped_whole_and_swapped_by_name(self):
+        src = "void f([[cerastes::must_init]] int* p)\n{\n  *p = 1;\n}\n"
+        made = marker_ids(src)
+        self.assertEqual([i for i, _ in made],
+                         ["t.c:1:8:drop-marker:[[cerastes::must_init]]->",
+                          "t.c:1:20:swap-marker:must_init->ref_to_uninit"])
+        self.assertIn("void f( int* p)", made[0][1])
+        self.assertIn("void f([[cerastes::ref_to_uninit]] int* p)", made[1][1])
+
+    def test_other_spellings_and_other_markers_give_none(self):
+        for src in ("void f([[cerastes::must_init, maybe_unused]] int* p)\n{\n  g();\n}\n",
+                    "void f([[using cerastes: must_init]] int* p)\n{\n  g();\n}\n",
+                    "#define M CERASTES_MUST_INIT\nvoid f(int* p)\n{\n  g();\n}\n",
+                    "// CERASTES_MUST_INIT\nvoid f(int* p)\n{\n  g(\"CERASTES_MUST_INIT\");\n}\n",
+                    "void f(CERASTES_OWNING int* p, CERASTES_NOT_INVALIDATING int* q, [[cerastes::owning]] int* r)\n"
+                    "{\n  g();\n}\n"):
+            self.assertEqual(marker_ids(src), [], src)
+
+    def test_the_new_operators_are_listed(self):
+        for op in ("drop-marker", "swap-marker"):
+            self.assertIn(op, mu.OPS)
+
+
+def masks(expr):
+    """The literals of `expr` whose mutants are of a mask constant."""
+    src = f"int f(int x, int y)\n{{\n  return {expr};\n}}\n"
+    made = mu.mutants_of(src, "t.c")
+    found = mu.mask_constant_mutants(src, made)
+    return sorted({m.original for m in made if m.id in found})
+
+
+class MaskConstantTests(unittest.TestCase):
+    def test_the_operands_of_a_bitwise_operator(self):
+        for expr, want in (("x & 255", ["255"]), ("255 | x", ["255"]), ("x ^ (15)", ["15"]),
+                           ("x & ~7", ["7"]), ("x | -2", ["2"]), ("x & (~(3)) | y", ["3"]),
+                           ("(x ^ 255) ^ 16", ["16", "255"]), ("g(x & 8, 1)", ["8"]), ("y == (x & 9)", ["9"])):
+            self.assertEqual(masks(expr), want, expr)
+
+    def test_a_literal_that_another_operator_takes_is_no_mask_constant(self):
+        for expr in ("x + 255", "x & y + 255", "x & 255 * y", "x & 255 == y", "x && 255", "x | g(255)",
+                     "x ^ a[255]", "x << 3", "x & (y + 1)", "g(x) % 256", "a[0](255) & x", "(*h)(255) | x",
+                     "g(255) & x"):
+            self.assertEqual(masks(expr), [], expr)
+
+    def test_a_compound_assignment(self):
+        src = "void f(int x)\n{\n  x &= 12;\n  x += 13;\n}\n"
+        made = mu.mutants_of(src, "t.c")
+        found = mu.mask_constant_mutants(src, made)
+        self.assertEqual(sorted({m.original for m in made if m.id in found}), ["12"])
+
+
+DRIVER_LIMIT = "cerastes: error: Silicon did not finish within 300 seconds (--timeout)"
+
+MASKED = """\
+// expect: verified
+int f(int x)
+{
+  return (x & 255) + 7;
+}
+"""
+
+
+class UndecidedTests(RunCase):
+    """Question 49: only a mutant of a mask constant, and only past a time limit, is `undecided`."""
+
+    KILLED_RULES = [["x | 255", 1, None], ["+ 8", 1, None], ["+ 6", 1, None], ["  ;\n", 1, None]]
+
+    def outcomes(self, mask_rules):
+        self.set_rules(mask_rules + self.KILLED_RULES)
+        return self.run_main(self.put("a.c", MASKED))
+
+    def test_a_mask_constant_past_the_drivers_limit_is_undecided_and_the_run_is_clean(self):
+        status, out, _ = self.outcomes([["x & 256", 3, None, None, DRIVER_LIMIT], ["x & 254", 1, None]])
+        self.assertEqual(status, 0, out)
+        self.assertIn("UNDECIDED " + self.mid("a.c", 4, 15, "literal", "255->256"), out)
+        self.assertNotIn("TOOL FAILURE", out)
+        self.assertIn("0 tool failures, 1 undecided (mask constants past the time limit)", out)
+
+    def test_a_mask_constant_that_verifies_survived(self):
+        status, out, _ = self.outcomes([["x & 256", 0, None], ["x & 254", 1, None]])
+        self.assertEqual(status, 1, out)
+        self.assertIn("SURVIVED " + self.mid("a.c", 4, 15, "literal", "255->256"), out)
+        self.assertNotIn("UNDECIDED", out)
+
+    def test_another_status_3_of_a_mask_constant_is_a_tool_failure(self):
+        for stderr in ("cerastes: error: Silicon was killed by a signal",
+                       DRIVER_LIMIT + "\ncerastes: internal error: x"):
+            status, out, _ = self.outcomes([["x & 256", 3, None, None, stderr], ["x & 254", 1, None]])
+            self.assertEqual(status, 3, out)
+            self.assertNotIn("UNDECIDED", out)
+
+    def test_a_time_limit_on_another_mutant_or_on_the_original_is_a_tool_failure(self):
+        status, out, _ = self.outcomes([["+ 8", 3, None, None, DRIVER_LIMIT], ["x & 256", 1, None],
+                                        ["x & 254", 1, None]])
+        self.assertEqual(status, 3, out)
+        self.assertIn("TOOL FAILURE", out)
+        self.assertNotIn("UNDECIDED", out)
+        status, out, _ = self.outcomes([["x & 255", 3, None, None, DRIVER_LIMIT]])
+        self.assertEqual(status, 3, out)
+        self.assertIn("(the original)", out)
+        self.assertNotIn("UNDECIDED", out)
+
+    def test_only_the_driver_line_is_a_time_limit_and_the_harness_limit_and_a_crash_are_not(self):
+        self.assertFalse(mu.timed_out(rt.ToolRun(None, error="timed out after 600s")))
+        self.assertFalse(mu.timed_out(rt.ToolRun(None, error="could not be run (x): y")))
+        self.assertFalse(mu.timed_out(rt.ToolRun(-9)))
+        self.assertTrue(mu.timed_out(rt.ToolRun(3, "", DRIVER_LIMIT + "\n")))
+        self.assertFalse(mu.timed_out(rt.ToolRun(3, "text", DRIVER_LIMIT + "\n")))
+        self.assertFalse(mu.timed_out(rt.ToolRun(1, "", DRIVER_LIMIT + "\n")))
+
+    def test_killed_in_one_mode_and_undecided_in_another_is_killed_and_survival_wins(self):
+        self.assertEqual(mu.combine([mu.UNDECIDED, mu.KILLED]), mu.KILLED)
+        self.assertEqual(mu.combine([mu.UNDECIDED, mu.SURVIVED]), mu.SURVIVED)
+        self.assertEqual(mu.combine([mu.UNDECIDED, mu.FAILED]), mu.FAILED)
+        self.assertEqual(mu.combine([mu.UNDECIDED, mu.STILLBORN]), mu.UNDECIDED)
 
 
 class SelfTestHygieneTests(unittest.TestCase):

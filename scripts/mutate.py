@@ -72,14 +72,27 @@ attributes), never in comments, strings, preprocessor lines or declarations:
   modelled by the safe-direction grid (`&`, `|`, `^`, `~` are not in `_LINEAR_OPS`: Python's precedence of `&`, `^`,
   `|` differs from C's), so these mutants are never bucketed: each is killed or listed.
 
+* `drop-marker` and `swap-marker` (the initialization markers, record 0042; M4.8) apply wherever the marker stands, a
+  parameter or a local of a declaration included.  `drop-marker` removes `CERASTES_REF_TO_UNINIT`, `CERASTES_MUST_INIT` or
+  `CERASTES_UNINIT`, or the attribute `[[cerastes::ref_to_uninit]]`, `[[cerastes::must_init]]` or `[[cerastes::uninit]]` when
+  it is the only one in its brackets (the id is the marker -> empty); `uninit` only in a test whose `// verify-options:` has
+  `--strict-init`, since without it the marker changes nothing.  `swap-marker` turns `ref_to_uninit` into `must_init` and
+  back.  No other spelling (`[[using cerastes: ...]]`, a list of attributes, a `#define` of the file) is mutated, and the
+  markers of ownership (`owning`, `owning(n)`, `not_invalidating`) are not.
+
 Mutant ids have the form `<path>:<line>:<column>:<op>:<original>-><new>`, with the
 position of the first changed character and the changed text on one line (a
 statement is shortened to 40 characters; `new` is empty for a dropped operand).
 
 Outcomes, by the verifier's exit status (decision 0011): 1 killed; 0 survived;
 2 stillborn (not accepted: listed, not counted); 3, any other status, a crash
-or a timeout: a tool failure, which fails the run (exit status 3).  A mutant
-that survives in any mode is a survivor; one that is killed in some mode and
+or a timeout: a tool failure, which fails the run (exit status 3).  One exception (the
+owner's question 49; record 0027 item 7): a `literal` mutant of a *mask constant*, a literal that is an operand of `&`, `|`,
+`^` (or `&=`, `|=`, `^=`), in parentheses or under `~` or a unary `-`, whose run ends at the time limit (the driver's
+"Silicon did not finish"; not the harness's own limit) is `undecided`: the new constant makes a shape Z3 does not decide.  It is
+listed by id and counted apart, it is not a survivor, and it does not fail the run.  A verdict is never changed by this: such
+a mutant that verifies survived, and one that the verifier rejects with errors was killed.  A time limit on the original, or
+on any other mutant, stays a tool failure.  A mutant that survives in any mode is a survivor; one that is killed in some mode and
 survives in none is killed; one that is stillborn in every mode is stillborn.
 The original must verify in every mode first, or the run fails.
 
@@ -239,7 +252,7 @@ REVIEWED_RE = re.compile(r"^#\s*reviewed:\s*(?P<who>\S.*)$")
 ID_RE = re.compile(r"^(?P<path>.+?):(?P<line>\d+):(?P<col>\d+):(?P<op>[a-z][a-z-]*):"
                    r"(?P<orig>.*)->(?P<new>.*)$")
 OPS = ("relop", "literal", "drop-conjunct", "swap-logic", "delete-stmt", "drop-store", "swap-incdec",
-       "drop-comma", "swap-logical", "swap-arms", "swap-bitwise", "drop-complement")
+       "drop-comma", "swap-logical", "swap-arms", "swap-bitwise", "drop-complement", "drop-marker", "swap-marker")
 # the operators of side effects and calls in expressions: mutants of code only, never bucketed
 EFFECT_OPS = ("drop-store", "swap-incdec", "drop-comma", "swap-logical", "swap-arms")
 STATEMENT_ID_CHARS = 40
@@ -576,6 +589,52 @@ def is_binary_bitwise(tokens: list[Token], rev_pair: dict[int, int], k: int) -> 
     return False
 
 
+_MARKERS = ("uninit", "ref_to_uninit", "must_init")
+_MARKER_SWAP = {"ref_to_uninit": "must_init", "must_init": "ref_to_uninit"}
+_MARKER_MACROS = {f"CERASTES_{name.upper()}": name for name in _MARKERS}
+_MARKER_MACRO_OF = {name: macro for macro, name in _MARKER_MACROS.items()}
+
+
+def strict_init(src: str) -> bool:
+    """Whether the test's `// verify-options:` has `--strict-init` (without it `uninit` changes nothing)."""
+    return any("--strict-init" in m.group(1).split() for m in _VERIFY_OPTIONS_LINE_RE.finditer(src))
+
+
+_MASK_OPS = {"&", "|", "^", "&=", "|=", "^="}
+# what may stand on the other side of a mask constant: nothing that binds tighter than the bitwise operator
+_MASK_BOUNDS = {"(", ")", ",", ";", "?", ":", "&&", "||", "=", "{", "}", "[", "]", "return"}
+
+
+def _is_mask_constant(tokens: list[Token], rev_pair: dict[int, int], k: int) -> bool:
+    """Whether the literal `tokens[k]` is an operand of a bitwise operator, through its own parentheses, `~` and unary
+    `-` (`x & 255`, `x ^ (~7)`, `(255) | x`)."""
+    lo = hi = k
+    while lo > 0 and hi + 1 < len(tokens):
+        before = tokens[lo - 1].text
+        if before == "~" or (before == "-" and lo > 1 and tokens[lo - 2].text in _MASK_OPS | {"(", ",", "=", "return"}):
+            lo -= 1
+        elif before == "(" and tokens[hi + 1].text == ")" and not (lo > 1 and tokens[lo - 2].text in (")", "]")):
+            # (a `(` after `)` or `]` may be a call's: `a[0](255) & x` has no mask constant; after a name the name
+            # itself then stands before the literal, and a name bounds nothing)
+            lo, hi = lo - 1, hi + 1
+        else:
+            break
+    if lo == 0 or hi + 1 >= len(tokens):
+        return False
+    before, after = tokens[lo - 1].text, tokens[hi + 1].text
+    left = before in _MASK_OPS and (before != "&" or is_binary_bitwise(tokens, rev_pair, lo - 1))
+    right = after in ("&", "|", "^")
+    return (left or right) and (left or before in _MASK_BOUNDS) and (right or after in _MASK_BOUNDS)
+
+
+def mask_constant_mutants(src: str, mutants: list["Mutant"]) -> frozenset:
+    """The ids of the `literal` mutants of a mask constant: the only ones that may be `undecided`."""
+    tokens = lex(src)
+    rev_pair = {c: o for o, c in matching(tokens).items()}
+    index = {t.start: k for k, t in enumerate(tokens)}
+    return frozenset(m.id for m in mutants if m.op == "literal" and _is_mask_constant(tokens, rev_pair, index[m.start]))
+
+
 def mutants_of(src: str, path: str) -> list[Mutant]:
     """Every mutant of `src` (see the module docstring), in source order."""
     tokens = lex(src)
@@ -632,6 +691,27 @@ def mutants_of(src: str, path: str) -> list[Mutant]:
                 if left_start < k:
                     text = src[tokens[left_start].start:t.end]
                     add("drop-conjunct", tokens[left_start].start, t.end, text, "", "")
+
+    strict = strict_init(src)
+    for k, t in enumerate(tokens):
+        if t.kind != "ident":
+            continue
+        if t.text in _MARKER_MACROS:
+            start, end, spelled, name, names = t.start, t.end, t.text, _MARKER_MACROS[t.text], _MARKER_MACRO_OF
+            at_start, at_end = t.start, t.end
+        elif t.text == "cerastes" and k >= 2 and k + 4 < len(tokens) \
+                and [u.text for u in tokens[k - 2:k]] == ["[", "["] and tokens[k + 1].text == "::" \
+                and tokens[k + 2].text in _MARKERS and [u.text for u in tokens[k + 3:k + 5]] == ["]", "]"]:
+            start, end = tokens[k - 2].start, tokens[k + 4].end
+            spelled, name, names = src[start:end], tokens[k + 2].text, None
+            at_start, at_end = tokens[k + 2].start, tokens[k + 2].end
+        else:
+            continue
+        if name != "uninit" or strict:
+            add("drop-marker", start, end, spelled, "", "")
+        if name in _MARKER_SWAP:
+            other = _MARKER_SWAP[name] if names is None else names[_MARKER_SWAP[name]]
+            add("swap-marker", at_start, at_end, src[at_start:at_end], other, other)
 
     for o, c in bodies:
         out += statement_mutants(src, tokens, pair, o, c, position, path)
@@ -2215,6 +2295,7 @@ class Subject:
     mutants: list[Mutant]
     safe: frozenset = frozenset()  # ids of the mutants in the safe-direction bucket (when they survive)
     verify_options: tuple = ()  # the test's `// verify-options:`, passed to every run of its mutants too
+    masks: frozenset = frozenset()  # ids of the mutants of a mask constant (`undecided` when they pass the time limit)
 
 
 class Problem(Exception):
@@ -2308,7 +2389,7 @@ def generate(chosen: list[tuple[Path, list[str]]]) -> tuple[list[Subject], list[
         exp = rt.read_header(f)
         options = tuple(exp.verify_options) if isinstance(exp, rt.Expectation) else ()
         subjects.append(Subject(f, modes, src, muts, frozenset(m.id for m in muts if is_safe_direction(m, src)),
-                                options))
+                                options, mask_constant_mutants(src, muts)))
     return subjects, problems
 
 
@@ -2356,6 +2437,16 @@ def run_verifier(env: dict[str, str], file: Path, mode: str, include_dir: Path,
 
 
 KILLED, SURVIVED, STILLBORN, FAILED = "killed", "survived", "stillborn", "tool failure"
+UNDECIDED = "undecided"  # a mutant of a mask constant past the time limit (question 49)
+
+
+def timed_out(run: rt.ToolRun) -> bool:
+    """Whether the run ended only at Silicon's time limit: the driver's line for it (exit status 3, its last line on
+    stderr).  Anything else is not: a crash, a memory kill, and the harness's own limit (`returncode is None`: the driver
+    stops Silicon well before it, so such a run hung outside Silicon; `run_tests.py`'s `time_limit_failure`)."""
+    if run.returncode != rt.VERIFY_TOOL_FAILURE or run.stdout.strip():
+        return False
+    return rt._DRIVER_TIME_LIMIT_RE.fullmatch(run.stderr.rstrip("\n").split("\n")[-1]) is not None
 
 
 def status_of(run: rt.ToolRun) -> tuple[str, str]:
@@ -2389,6 +2480,8 @@ def combine(outcomes: list[str]) -> str:
         return SURVIVED
     if KILLED in outcomes:
         return KILLED
+    if UNDECIDED in outcomes:
+        return UNDECIDED
     return STILLBORN
 
 
@@ -2417,7 +2510,10 @@ def run_all(subjects: list[Subject], env: dict[str, str], jobs: int, workdir: Pa
         # (no fifth argument for a test without options: the verifier's signature stays the four-argument one)
         run = run_verifier(env, f, mode, s.path.parent, *([s.verify_options] if s.verify_options else []))
         shutil.rmtree(d, ignore_errors=True)
-        return item, status_of(run)
+        outcome, detail = status_of(run)
+        if outcome == FAILED and m is not None and m.id in s.masks and timed_out(run):
+            outcome = UNDECIDED
+        return item, (outcome, detail)
 
     def run_batch(pool, items):
         """The outcomes of `items`, in the order of `items`.  One line per finished verifier run goes
@@ -2627,6 +2723,9 @@ def main(argv: list[str] | None = None) -> int:
         print(line)
     for line in unmutated:
         print(line)
+    undecided = sorted(mid for mid, o in result.outcomes.items() if o == UNDECIDED)
+    for mid in undecided:
+        print("UNDECIDED " + mid)
     for subject in subjects:
         n = sum(1 for mid in safe_survivors if mid in subject.safe and any(m.id == mid for m in subject.mutants))
         if n:
@@ -2640,7 +2739,8 @@ def main(argv: list[str] | None = None) -> int:
           f"{counts[SURVIVED] - len(unexplained) - len(safe_survivors)} equivalent (reviewed), "
           f"{len(safe_survivors)} safe-direction, "
           f"{len(unexplained)} unexplained survivors, {counts[STILLBORN]} stillborn, "
-          f"{counts[FAILED]} tool failures")
+          f"{counts[FAILED]} tool failures"
+          + (f", {len(undecided)} undecided (mask constants past the time limit)" if undecided else ""))
     if result.failures:
         return 3
     return 1 if (unexplained or stale or unmutated or result.baseline_failures) else 0

@@ -981,7 +981,10 @@ expression statement; never an argument or declarator separator, and no mutant a
 value, such as `x = 1;`, `i++;` or `(void)x++;`), and, for calls in expressions and also in code only,
 `swap-logical` (the two operands of an `&&` or `||` swapped when one of them contains a call:
 `a > 0 && pos(a) > 1` becomes `pos(a) > 1 && a > 0`, which pins that a call's guard is placed right) and
-`swap-arms` (`c ? a : b` becomes `c ? b : a`), and, for the bitwise operators (decision 0023) in code and in
+`swap-arms` (`c ? a : b` becomes `c ? b : a`), and, for the initialization markers of record 0042 (questions 10 and
+49), `drop-marker` (`CERASTES_REF_TO_UNINIT`, `CERASTES_MUST_INIT`, `CERASTES_UNINIT` or the sole-attribute
+`[[cerastes::...]]` form removed; `uninit` only in a file that verifies with `--strict-init`, without which the marker
+changes nothing) and `swap-marker` (`ref_to_uninit` and `must_init` swapped), and, for the bitwise operators (decision 0023) in code and in
 contracts alike, `swap-bitwise` (a binary `&` becomes `|`, `|` becomes `&`, `^` becomes `|`; never `&&`, `||`, a
 compound assignment or a unary `&`) and `drop-complement` (`~e` becomes `e`); clauses with bitwise operators are never
 modelled by the safe-direction grid, and hex literals are not mutated, so a mask that must be reached is written in
@@ -1107,8 +1110,15 @@ break the body), a stronger `ensures` or `check` (the body may not prove it), an
 **Progress.** A run writes one line to stderr, flushed, when each verifier run finishes (in finishing order):
 `mutate: [k/N] <mutant id or "<path> (original)"> [<mode>]: <outcome>`. k and N count the originals and the
 mutants apart (outcomes `verified`, `does not verify`, `rejected`, `tool failure` for an original; `killed`,
-`survived`, `stillborn`, `tool failure` for a mutant). Stdout is the report and does not change. A run stopped by a
+`survived`, `stillborn`, `undecided`, `tool failure` for a mutant). Stdout is the report and does not change. A run stopped by a
 time cap still leaves its outcomes in the log: `python3 scripts/mutate.py -j 8 2> build/mutate.log`.
+
+**Undecided** (question 49; record 0027 item 7): a `literal` mutant of a *mask constant*, a literal that is an operand
+of `&`, `|`, `^`, `&=`, `|=` or `^=` (in parentheses or under `~` or a unary `-` too), whose run ends at Silicon's time
+limit (the driver's `Silicon did not finish` line) is `undecided`: the new constant makes a shape Z3 does not decide.  It is
+listed by id and counted apart; it is not a survivor and does not fail the run.  No verdict is changed by this (such a
+mutant that verifies survived, one rejected with errors was killed), and a time limit on the original or on any other
+mutant, or the harness's own limit on any run, stays a tool failure.
 
 **The equivalence list and the selection.** A run over some of the tests checks only the entries whose file it
 selected. `--validate` (the `check.sh` step, `tests/scalar` by default, a few seconds of work) also generates every

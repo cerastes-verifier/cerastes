@@ -1371,6 +1371,12 @@ class NewnessTests(unittest.TestCase):
         w = vm.Result("t", "c23", "bound-widened", 4, weak, "lost", 1.0, 1.0, "", "assert G ==> 0 <= k")
         self.assertEqual(vm.effective_class(w, w.row), "bound-widened")
         self.assertEqual(vm.effective_class(w, ""), "bound-widened")
+        # the later older name of the same mutation in a guard: never a weakened row, whether or not the row can be read again
+        g = vm.Result("t", "c23", "guard-widened", 4, "line 4: `0 <= k`: the right operand raised by one (a stronger row: in a guard)", "lost", 1.0, 1.0, "", row)
+        self.assertEqual([vm.effective_class(g, t) for t in (row, "")], ["bound-strengthened", "bound-strengthened"])
+        moved = "assert (0 <= k) <==> b"
+        self.assertEqual(vm.effective_class(g, moved), "bound-moved")
+        self.assertEqual(sorted(k.key[0] for k in vm.owed_groups([g, self.result("a", "bound-widened", "same", row)], None, set())[0]), ["bound-widened"])
 
     def test_without_new_vs_every_unkilled_group_is_new(self):
         new, older = vm.owed_groups([self.result("a", "assert-dropped", "same", "assert 1 <= 3")], None, None)

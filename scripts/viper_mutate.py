@@ -159,6 +159,8 @@ DROPS_OR_WEAKENS = frozenset({"assert-dropped", "exhale-dropped", "clause-droppe
 # the classes of which one row holds more than one comparison's mutant: their group is keyed by the comparison too (`row_key`)
 BOUND_CLASSES = frozenset({"bound-widened", "bound-strengthened", "bound-moved"})
 COMPARED_RE = re.compile(r"`([^`]*)`")
+# the class names an older tool wrote for the bound mutation (`effective_class`), each with what it is where the row does not say
+OLD_BOUND_NAMES = {"bound-widened": "bound-widened", "guard-widened": "bound-strengthened"}
 # JVM options of the mutation runs: a run is dominated by the JVM's own JIT and collector threads (11 CPU-s against 3 with these, measured on one test
 # of the suite); no verdict depends on them.  `--plain-jvm` runs the harness's command line instead.
 JVM_OPTS = ["-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC"]
@@ -1262,19 +1264,20 @@ def shape(desc_line: str) -> str:
 
 def effective_class(r: Result, row: str) -> str:
     """`r.cls`; but a `bound-widened` of an older result file (which said "a weaker row" wherever the `<` or `<=` stood) is read again from the row
-    and may be a `bound-strengthened` or a `bound-moved` (without the row, the old name stands)."""
-    m = CHECK_LINE_RE.match(row)
-    if r.cls != "bound-widened" or m is None:
+    and may be a `bound-strengthened` or a `bound-moved` (without the row, the old name stands).  `guard-widened` is what a later older tool wrote for
+    the same mutation in a guard of `==>`: it is read again in the same way and is never a weakened row (without the row: `bound-strengthened`)."""
+    if r.cls not in OLD_BOUND_NAMES:
         return r.cls
 
     def change(desc: str) -> str:
         return desc.rpartition(" (")[0]  # what the mutant did, without the sentence on its strength
 
+    m = CHECK_LINE_RE.match(row)
     mine = change(r.desc.partition(": ")[2])  # without the leading `line N: `
-    for cls, desc, _new in body_variants(m.group(3), "", m.group(2)):
+    for cls, desc, _new in body_variants(m.group(3), "", m.group(2)) if m else ():
         if cls in ("bound-strengthened", "bound-moved") and change(desc) == mine:
             return cls
-    return r.cls
+    return OLD_BOUND_NAMES[r.cls]
 
 
 def summarize(results: list[Result]) -> str:

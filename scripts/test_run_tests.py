@@ -13637,6 +13637,10 @@ class RealNativeTests(MemoisedStamp, unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name).resolve()
         self.env = rt.load_env()
+        # rt.main records the inherited variables it warned about, once a process: each test starts with none, and none stays
+        patcher = mock.patch.object(rt, "_ignored_inherited", set())
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def families(self):
         out = [rt.CLANG_FAMILY]
@@ -13868,6 +13872,13 @@ class HermeticEnvironmentTests(unittest.TestCase):
 
 
 class NativeEnvironmentAuthorityTests(NativeCase):
+    def setUp(self):
+        super().setUp()
+        # as RealNativeTests: what one test warned about stays its own
+        patcher = mock.patch.object(rt, "_ignored_inherited", set())
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_an_empty_inherited_gcc_does_not_drop_gcc(self):
         t = self.native_test("a.cpp", "int f();")
         with mock.patch.dict(os.environ, {"CERASTES_GCC_CC": "", "CERASTES_GCC_CXX": ""}):
@@ -15836,6 +15847,8 @@ class VerifierMixin:
                         mock.patch.object(rt, "VPR_DIR", self.vpr_dir)):
             patcher.start()
             self.addCleanup(patcher.stop)
+        # rt.main keeps the lock of the VPR folder it cleared until the process ends: the temporary ones are let go
+        self.addCleanup(rt.release_vpr_locks)
 
     def verify_calls(self):
         if not self.verify_log.exists():
@@ -17768,6 +17781,10 @@ class StdlibFrontEndTests(DiagRunCase):
     def setUp(self):
         super().setUp()
         self.set_env(**library_table())
+        # `--stdlib=libc++` in this process moves rt.VPR_DIR to the second pass's folder: it is put back after each test
+        patcher = mock.patch.object(rt, "VPR_DIR", self.dir.parent / "build" / "vpr")
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def test_the_commands(self):
         path = self.dir / "a.cpp"
@@ -17835,6 +17852,10 @@ class LibraryGoldenTests(FakeFrontEndCase):
     def setUp(self):
         super().setUp()
         self.set_env(**library_table("libstdc++ libc++"))
+        # `--stdlib=libc++` in this process moves rt.VPR_DIR to the second pass's folder: it is put back after each test
+        patcher = mock.patch.object(rt, "VPR_DIR", self.dir.parent / "build" / "vpr")
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def printed(self, t, mode="--c++20", library=None):
         option = f" --stdlib={library}" if library else ""
