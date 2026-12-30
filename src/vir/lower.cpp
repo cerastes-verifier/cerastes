@@ -33135,7 +33135,8 @@ private:
                     slots.emplace_back(key_pointee(k), rootref);
                 }
             }
-            else if (vcells.empty() && global && value_params.count(k) != 0U)
+            // A structure global of which only array parts are held has no value cell: its key keeps the liveness place (`range_places` carries the parts).
+            else if (vcells.empty() && global && value_params.count(k) != 0U && !key_pointee(k).is_struct())
             {
                 vcells.push_back(VCell {Cell {rootref, key_pointee(k), label, {}, ""}, {}});
             }
@@ -33203,8 +33204,9 @@ private:
                 }
                 tp.ptee = block_pointee(*token_site);
             };
+            // No value cell (only a `live` atom, or a structure global of which only array parts are held): the liveness place
             if (vcells.empty())
-            { // only a `live` atom: the liveness place, as before
+            {
                 Place pl;
                 pl.recv = rootref;
                 pl.type = (global || derived) ? key_pointee(k) : *f.params[static_cast<size_t>(k)].type.pointee;
