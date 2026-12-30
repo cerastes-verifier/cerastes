@@ -2248,6 +2248,7 @@ int main(int argc, char** argv)
     define_fqc_cases();
     define_looplst_cases();
     define_loopshare_cases();
+    define_loopshare_heap_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

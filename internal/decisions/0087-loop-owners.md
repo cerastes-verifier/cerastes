@@ -104,12 +104,12 @@
    - The pair rows keep one block from being owned by both sites, and the `forperm` row of the back edge reports a
      block dropped through `*pv = ..`.
 5. **The group's share at a loop** (E4 and E21; amends 0075 item 9).
-   - **Once** (E4; **held**: two old self-test cases pin the plain text, question 2304, the owner's). The snapshot of
-     a heap place (record 0047 item 10) is its permission less the share of every carried group that the cell lies in,
+   - **Once** (E4; the owner's 2304 allowed the new text of four old self-test cases). The snapshot of a heap place (record 0047 item 10) is its permission less the share of every carried group that the cell lies in,
      as a parameter's place already has it. Each term stands under the test that the cell is one of that group's, so a
      cell of a `malloc`ed block keeps its whole amount. Cells of locals and of globals are apart from every group and
      keep their text. The two limits that record 0075 item 9 lists (a place through a loaded pointer of a parameter,
-     or through a global pointer) stand.
+     or through a global pointer) stand; and a loop that writes through a local that may hold a parameter or point into
+     a `const` array still ends as exit 3 in a program with a heap call, beside its `permission` error (Audit I, h57).
    - **As the user's error** (E21). In a loop that carries the groups, in a function where a callee **may have kept a
      share**, the rows that the group's invariant needs are asserted before the loop, at the `while`, and at the end of
      its body, at the closing brace; category `permission`, with a text that names the loop and the keep. For a `const`
@@ -117,9 +117,14 @@
      The liveness row is the invariant's own permission, `acc(lvloc(B).lv, share)`, and not the comparison of amounts
      that a call and a `return` use: after a failed comparison Silicon goes on, and in a function with two groups the
      invariant then fails too, as an internal check (Audit I). The invariant itself is unchanged and stays the backstop.
-     **Limit:** each row is asserted alone, and the invariant asks for all groups together. Where two literals may be one
-     object, the rows can hold and the invariant fail: exit 3, as before this record. The repair, each group's row with
-     the earlier groups' rows of its kind, is measured and is held with E4, whose last exit 3 it repairs too.
+   - **The joined rows** (Audit I's re-read). Each of these rows is asserted alone, and the invariant asks for all groups
+     together: where two literals may be one object, the rows can hold and the invariant fail, as an internal check. So
+     for each field that two or more rows of the run ask for, a literal's among them, one more row of category
+     `permission` asserts all of them together, after the groups' rows, at both places. Its text names the objects and
+     says "together"; it claims no aliasing. The first form, each group's row with all earlier ones, was right too, but
+     its cost grew with the square of the number of groups (twelve literals: 1.5 to 2.2 times the time); one row a field is
+     within the noise. A program can get two or three `permission` lines for one loop, where its paths fail at different
+     rows. At a `return` nothing is joined: after a kept `live` share, two equal literals are exit 3 there (Audit I, e55).
    - **"May have kept a share"** is a test of its own; the count of keeping calls that record 0081 uses is not
      touched. It holds for a call, in the body, in a ghost statement, an invariant or a measure or through a function
      pointer, of a function whose `requires` has a `reads`, `reads_range` or `live` atom without an unguarded partner
@@ -145,7 +150,7 @@
 - Item 4 admits a clause that is asserted at the entry and at the back edge like every written site. What it must not
   do is own one block twice or lose one: the pair rows and the leak row are the ones of record 0054 item 4, unchanged.
 - Item 5 adds assertions and subtracts a share that the group already holds: the sum over the block is what the function
-  held before.
+  held before. The joined rows are assertions too: they can only report earlier what the invariant would refuse.
 - No row of a `free`, of the leak check or of a pair is removed or weakened by this record. What gets weaker, and what
   stays behind it: under items 3 and 4 a flag's back-edge row asks for less, together with the invariant that it checks
   in advance, and a read still needs its own flag; under item 5 the row of a heap place asks for its amount less the
@@ -159,7 +164,7 @@
   |---|---|---|
   | E4: a pointer into a literal, read in a loop; the same into a `const` array | exit 3 | verified |
   | E4: a literal and a `malloc`ed cell in one loop, the cell written | exit 3 | verified |
-  | E4: a write through the pointer into the literal, or into the `const` array | exit 3 | `permission` |
+  | E4: a write through the pointer into the literal, or into the `const` array | exit 3 | `permission` (into the array, with exit 3 beside it, where the pointer may hold a parameter: h57) |
   | E21: a loop after a keep, over the array, over another array, over the literal, with the keep in the body, after a keep of a `const int`, in a function that is not `main` | exit 3 | `permission` |
   | the same loops without the keep, or with the keep after the loop | verified where run (four programs) | verified |
   | E9, a quantifier over the filled part and an application over the whole range | none in 600 | `uninitialized`'s row fails; 166 in all |
@@ -195,7 +200,7 @@
   or a place over a ghost without its conjuncts is a finding.
 - Item 5: the group's whole run before a `while` and at the end of its body (`ro_body`, `lint_literals`), at both
   places or at neither; the subtracted snapshot of a heap place, and the plain one refused where the function carries
-  a group.
+  a group; one joined row a field, at both places or at neither, over exactly the rows of the run.
 - `wea_snapshots`: a flag that starts false.
 
 ## Not built

@@ -9,7 +9,9 @@ Part 1 (record 0087 item 5):
   (a) the run of group rows directly before a `while` (or before what the lowering writes between them: a kept walk's
       entry and the `label lh_N`) and at the end of its body: for each group the loop's invariants
       carry, its value and flag `assert acc(..)` rows and its liveness row `assert acc(lvloc(B).lv, write / N)`, each the
-      invariant's own text, with their map rows.  The run stands at both places or at neither.
+      invariant's own text; then, for each field with two or more rows in the run, a string literal's among them, one
+      `assert` of the conjunction of the field's rows (one liveness field for all blocks), the fields in the order of
+      their first row; all with their map rows.  The run stands at both places or at neither.
   (b) the terms `- (<the cell is the group's> ? (write / N) : none)` of a carried group in the entry snapshot of a heap
       place (`kl_h*`, `kv_h*`, `kd_h*`): the line must be exactly the one the loop's invariants give.
 
@@ -113,9 +115,19 @@ class Loop:
                 pending = [p for p in pending if p not in mine]
 
     def run(self) -> list[tuple[str, str]]:
-        """The rows the loop asserts at its entry and at the end of its body: (text, the map's reason)."""
-        return [(f"assert {r.text}", "assert.failed[insufficient.permission]")
-                for live, rows in self.groups for r in rows + [live]]
+        """The rows the loop asserts at its entry and at the end of its body: (text, the map's reason).  After the groups'
+        own rows, for each field with two or more of them, a literal's among them, the conjunction of the field's."""
+        texts = []
+        fields: dict[str, list[tuple[Row, bool]]] = {}
+        for live, rows in self.groups:
+            literal = live.block.startswith("block_of(LIT_")
+            for r in rows + [live]:
+                texts.append(r.text)
+                fields.setdefault("lv" if r is live else f"{r.field}_{r.sfx}", []).append((r, literal))
+        for mine in fields.values():
+            if len(mine) > 1 and any(literal for _, literal in mine):
+                texts.append(conjoined([r for r, _ in mine]))
+        return [(f"assert {t}", "assert.failed[insufficient.permission]") for t in texts]
 
     def terms(self, kind: str, cell: str) -> list[str]:
         """The subtracted terms of the entry snapshot of the place whose `perm` argument is `cell`, the first group first."""
@@ -141,6 +153,15 @@ class Loop:
                           f"(offset_of({head}) < {upper}))")
                 out.append(f"({inside} ? {r.share} : none)")
         return out
+
+
+def conjoined(rows: list[Row]) -> str:
+    """The rows' left-nested `&&` as the printer writes it: an operand that is no bare `acc(..)` in parentheses."""
+    out, bare = rows[0].text, rows[0].kind in ("live", "cell")
+    for r in rows[1:]:
+        right = r.text if r.kind in ("live", "cell") else f"({r.text})"
+        out, bare = f"{out if bare else f'({out})'} && {right}", False
+    return out
 
 
 def names(text: str, block: str) -> bool:
@@ -337,6 +358,10 @@ _GIN = ("(((block_of(v_h__3) == member(loc(GB_A__0(), 0), 0)) && (0 <= offset_of
 _LIN = (f"(((block_of(v_h__3) == {_LB}) && (offset_of(LIT_1()) <= offset_of(v_h__3))) && "
         "(offset_of(v_h__3) < (offset_of(LIT_1()) + 5)))")
 _HALF = "(write / 2)"
+# the run as the build writes it: the groups' rows, then one row a field joining the `const` object's and the literal's
+_PLAIN = len(_RUN)
+_WHOLE = _RUN + [f"assert {_GV} && ({_LIT_V})", f"assert {_GD} && ({_LIT_D})",
+                 f"assert acc(lvloc(GB_A__0()).lv, write / 2) && acc(lvloc({_LB}).lv, write / 2)"]
 
 
 def _snap(new: bool, var: str, cell: str) -> str:
@@ -359,7 +384,7 @@ def _sample(new: bool) -> str:
            f"invariant acc(lvloc({_LB}).lv, write / 2)"]
 
     def run(pad: str) -> list[str]:
-        return [pad + x for x in _RUN] if new else []
+        return [pad + x for x in _WHOLE] if new else []
 
     lines = ["method f__0() returns (res: Int)", "{", "  var v_h__3: Ref",
              _snap(new, "kl_h3__0", "lvloc(block_of(v_h__3)).lv"), _snap(new, "kv_h3__0", "v_h__3.v_schar"),
@@ -380,7 +405,7 @@ def _map(vpr: str, message: str = "", live_reason: str = "assert.failed[insuffic
         s = line.strip()
         if not s.startswith("assert "):
             continue
-        if s in _RUN:
+        if s in _WHOLE:
             reason = live_reason if s.startswith("assert acc(lvloc(") else "assert.failed[insufficient.permission]"
             text = message or ("the loop needs the share of the `const` object `A` that `f` holds, but a callee may "
                                "have kept part of it (record 0075 item 9)")
@@ -413,15 +438,15 @@ def self_test() -> int:
     expect("identical", compare((base, bm), (base, bm)), "identical")
     expect("no-op on the base text", "same" if apply(base, bm) == (base, bm) else "changed", "same")
     lines = new.split("\n")
-    rows = [i for i, x in enumerate(lines) if x.strip() in _RUN]
+    rows = [i for i, x in enumerate(lines) if x.strip() in _WHOLE]
     for i in rows:
         expect(f"a row missing from a run (line {i + 1})", compare((one(new, i), None), (base, None)), "refused")
-    first = rows[:len(_RUN)]
+    first = rows[:len(_WHOLE)]
     for i in first:
         share = "\n".join(lines[:i] + [lines[i].replace("write / 2", "write / 3")] + lines[i + 1:])
         expect(f"a wrong share (line {i + 1})", compare((share, None), (base, None)), "refused")
     moved = lines[:first[0]] + lines[first[-1] + 1:]
-    moved[moved.index("  var v_h__3: Ref") + 1:1 + moved.index("  var v_h__3: Ref")] = ["  " + x for x in _RUN]
+    moved[moved.index("  var v_h__3: Ref") + 1:1 + moved.index("  var v_h__3: Ref")] = ["  " + x for x in _WHOLE]
     expect("a run elsewhere", compare(("\n".join(moved), None), (base, None)), "refused: line")
     both = new
     for pad in ("  ", "    ", "      "):
@@ -458,8 +483,29 @@ def self_test() -> int:
         return f"// expect: error assert:assertion.false @ L{n}\n{text}", "".join(rows)
 
     expect("a header line follows its line", compare(headed(new, nm, extra), headed(base, bm, extra)), "restored")
-    expect("a header line naming a removed row", compare(headed(new, nm, "  " + _RUN[0]), (base, bm)),
+    expect("a header line naming a removed row", compare(headed(new, nm, "  " + _WHOLE[0]), (base, bm)),
            "refused: a header line")
+    # the joined rows: absent, out of order, joined otherwise, or where only one block has the field
+    unjoined = new
+    for row in _WHOLE[_PLAIN:]:
+        unjoined = "\n".join(x for x in unjoined.split("\n") if x.strip() != row)
+    expect("no joined rows", compare((unjoined, None), (base, None)), "refused")
+    turned = new.replace(_WHOLE[_PLAIN], f"assert ({_LIT_V}) && {_GV}")
+    expect("a joined row in another order", compare((turned, None), (base, None)), "refused")
+    nested = new.replace(_WHOLE[_PLAIN + 2], _WHOLE[_PLAIN + 2].replace("assert ", "assert (") + ")")
+    expect("a joined row written otherwise", compare((nested, None), (base, None)), "refused")
+    other = new.replace(_WHOLE[_PLAIN], f"assert {_GV} && ({_LIT_D})")
+    expect("a joined row over two fields", compare((other, None), (base, None)), "refused")
+    before = new
+    for pad in ("  ", "    ", "      "):
+        before = before.replace(f"{pad}{_WHOLE[_PLAIN - 1]}\n{pad}{_WHOLE[_PLAIN]}",
+                                f"{pad}{_WHOLE[_PLAIN]}\n{pad}{_WHOLE[_PLAIN - 1]}")
+    expect("a joined row before the last plain row", compare((before, None), (base, None)), "refused")
+    loop = Loop.__new__(Loop)
+    consts = [Row("live", t, LIVE_ROW.match(t)) for t in
+              ("acc(lvloc(GB_A__0()).lv, write / 2)", "acc(lvloc(GB_B__1()).lv, write / 2)")]
+    loop.groups = [(r, []) for r in consts]
+    expect("`const` objects only: no joined row", str(len(loop.run())), "2")
     for p in problems:
         print(f"FAIL {p}")
     print(f"self-test: {count} cases, " + ("ok" if not problems else f"{len(problems)} failed"))

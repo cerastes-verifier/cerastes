@@ -1102,12 +1102,15 @@ gives back the share it holds of it when it returns, so it cannot call a functio
 one (it is reported at the `return`); `main` can. A loop that touches memory after such a
 call is reported at its `while`, `for` or `do` as xref:error-messages.adoc#_permission[`permission`]
 ("the loop needs the share of ..."), and a loop with such a call in its body at the closing
-brace of the body. In `main` the program may be right all the same (a known limit): run the
-loops first, and call the function that keeps a share last. Two shapes can still end without a
-verdict (exit status 3): in a program that also allocates memory, a loop that reads a string
-literal or a `const` array through a pointer local; and after such a call, a loop in a function
-where two literals may be one object, as two with the same characters may. In `main`, lending
-the whole array after two such calls is reported too although it is right.
+brace of the body. Such a loop can be reported more than once, naming one array or literal and
+then several. In `main` the program may be right all the same (a known limit): run the
+loops first, and call the function that keeps a share last. Some programs can still end without
+a verdict (exit status 3): in a program that also allocates memory, a loop that writes through a
+local pointer that may hold a parameter or point into a `const` array (the write is reported as
+`permission` as well); after a call that keeps a `cerastes_live` share, the `return` of a
+function that uses two string literals with the same characters (`permission` as well); and some
+calls that lend a place beside a literal or a `const` global (<<string-literals>>). In `main`,
+lending the whole array after two such calls is reported too although it is right.
 
 In a loop, the ranges of a function's parameters are carried as its arrays are
 (<<loops>>): the loop holds every element of each range the `requires` gives a

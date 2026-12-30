@@ -39,6 +39,23 @@ Global* share_array(Kit& k)
     return g;
 }
 
+// `static const char K2[4] = "abc";`
+Global* share_chars(Kit& k)
+{
+    Global* g {k.prog.add_global("K2", k.prog.array_of(k.i8, 4U), k.at(), nullptr)};
+    for (const char* v : {"97", "98", "99", "0"})
+    {
+        GlobalLeaf l;
+        l.kind = GlobalInit::Value;
+        l.value = v;
+        l.init = k.num(k.i8, v);
+        g->elems.push_back(l);
+    }
+    g->rest = ArrayRest::Zero;
+    g->read_only = true;
+    return g;
+}
+
 // `void <name>(int *x) requires(A) [ensures(B)] {}`: the atoms' kinds; `after` is skipped when `none`.  `reads` in the `ensures` of an `owns` has an amount of its own
 Function* share_callee(Kit& k, const char* name, Type ptr, AtomKind before, const AtomKind* after)
 {
@@ -161,6 +178,76 @@ ShareLoop share_two_literals(Kit& k)
     return at;
 }
 
+// `void f() { const char *p = "abc"; const char *q = "abc"; [const char *r = "xyz";] if (p == q) { [callee(p);] loop { char x = *q; [char y = *r; callee(p);] } } }`: the blocks of the first two
+// literals may be one.  With the third literal the keep stands in the body
+struct ShareEqual
+{
+    ShareCall call {ShareCall::Live};
+    bool three {false};
+};
+ShareLoop share_equal(Kit& k, const ShareEqual& s)
+{
+    const Type ip {k.ptr(k.i8)};
+    Function* c {share_call(k, ip, s.call)};
+    Function* f {k.fn("f", k.vd)};
+    std::vector<const Stmt*> st;
+    std::vector<const Var*> ptrs;
+    std::vector<std::vector<int>> texts {{'a', 'b', 'c'}, {'a', 'b', 'c'}};
+    if (s.three)
+    {
+        texts.push_back({'x', 'y', 'z'});
+    }
+    const std::vector<std::string> names {"p", "q", "r"};
+    for (size_t j {0U}; j < texts.size(); ++j)
+    {
+        const Literal* lit {k.prog.add_literal(texts[j], k.i8, k.at())};
+        Var* v {k.local(f, names[j], ip)};
+        st.push_back(k.decl(v, k.b.literal_addr(lit, k.at())));
+        ptrs.push_back(v);
+    }
+    std::vector<const Stmt*> then;
+    std::vector<const Stmt*> round;
+    if (!s.three)
+    {
+        then.push_back(k.es(k.call(c, {k.pn(ptrs[0U])})));
+    }
+    Var* x {k.local(f, "x", k.i8)};
+    round.push_back(k.decl(x, k.deref(k.pn(ptrs[1U]))));
+    if (s.three)
+    {
+        Var* y {k.local(f, "y", k.i8)};
+        round.push_back(k.decl(y, k.deref(k.pn(ptrs[2U]))));
+        round.push_back(k.es(k.call(c, {k.pn(ptrs[0U])})));
+    }
+    const ShareLoop at {share_loop(k, f, then, std::move(round))};
+    st.push_back(k.iff(k.eq(k.pn(ptrs[0U]), k.pn(ptrs[1U])), k.blkc(std::move(then))));
+    f->body = k.blkc(std::move(st));
+    k.done(f);
+    return at;
+}
+
+// `void f() { const char *p = "abc"; const char *q = K2; if (p == q) { keep_live(p); loop { char x = K2[0]; } } }`: a `const` array's block may be the literal's
+ShareLoop share_const_literal(Kit& k)
+{
+    Global* g {share_chars(k)};
+    const Type ip {k.ptr(k.i8)};
+    Function* c {share_call(k, ip, ShareCall::Live)};
+    Function* f {k.fn("f", k.vd)};
+    const Literal* lit {k.prog.add_literal({'a', 'b', 'c'}, k.i8, k.at())};
+    Var* p {k.local(f, "p", ip)};
+    Var* q {k.local(f, "q", ip)};
+    std::vector<const Stmt*> st {k.decl(p, k.b.literal_addr(lit, k.at())),
+                                 k.decl(q, k.b.elem_addr(k.b.global_addr(g, k.at()), least_n(k, "0"), k.at()))};
+    std::vector<const Stmt*> then {k.es(k.call(c, {k.pn(p)}))};
+    Var* x {k.local(f, "x", k.i8)};
+    const ShareLoop at {share_loop(
+        k, f, then, {k.decl(x, k.deref(k.b.elem_addr(k.b.global_addr(g, k.at()), least_n(k, "0"), k.at())))})};
+    st.push_back(k.iff(k.eq(k.pn(p), k.pn(q)), k.blkc(std::move(then))));
+    f->body = k.blkc(std::move(st));
+    k.done(f);
+    return at;
+}
+
 void define_loopshare_cases()
 {
     // the three rows of a group at one place (value, flag, liveness), in that order
@@ -237,8 +324,50 @@ void define_loopshare_cases()
        [](Kit& k)
        {
            const ShareLoop at {share_two_literals(k)};
-           k.rows("permission", at.end, 6U);
-           k.fail_only("permission", at.loop, 6U, 2U);
+           k.rows("permission", at.end, 9U);
+           k.fail_only("permission", at.loop, 9U, 2U);
+       });
+    lc("loopshare_equal_literals_after_live_keep",
+       "two equal literals compared, one's liveness share kept: the joined liveness row, which asks for both shares, fails alone",
+       [](Kit& k)
+       {
+           const ShareLoop at {share_equal(k, {ShareCall::Live})};
+           k.rows("permission", at.end, 9U);
+           k.fail_only("permission", at.loop, 9U, 8U);
+           // equal literals have one name: the joined row's message is the plain row's
+           k.forbid_map("together that `f` holds");
+       });
+    lc("loopshare_equal_literals_after_keep",
+       "two equal literals compared, a read share of one kept: the joined value row, which asks for both shares, fails alone",
+       [](Kit& k)
+       {
+           const ShareLoop at {share_equal(k, {ShareCall::Reads})};
+           k.rows("permission", at.end, 9U);
+           k.fail_only("permission", at.loop, 9U, 6U);
+       });
+    lc("loopshare_three_literals_keep_inside",
+       "three groups, two of equal literals compared, the keep in the loop's body: the joined liveness row fails at the closing brace",
+       [](Kit& k)
+       {
+           const ShareLoop at {share_equal(k, {ShareCall::Live, true})};
+           k.rows("permission", at.loop, 12U);
+           k.fail_only("permission", at.end, 12U, 11U);
+           k.require_map(
+               "permission",
+               "the loop needs the share of each string literal \"abc\" and of the string literal \"xyz\" together "
+               "that `f` holds, but a callee may have kept part of it");
+       });
+    lc("loopshare_const_literal_after_live_keep",
+       "a `const` array compared with a literal, the liveness share kept: the joined liveness row, over both groups, fails alone",
+       [](Kit& k)
+       {
+           const ShareLoop at {share_const_literal(k)};
+           k.rows("permission", at.end, 9U);
+           k.fail_only("permission", at.loop, 9U, 8U);
+           k.require_map(
+               "permission",
+               "the loop needs the share of the read-only array `K2` and of the string literal \"abc\" together "
+               "that `f` holds, but a callee may have kept part of it");
        });
     lc("loopshare_literal_reads_back", "the callee gives its `reads` of the literal back: no row at the loop",
        [](Kit& k)
@@ -246,6 +375,73 @@ void define_loopshare_cases()
            const ShareLoop at {share_literal(k, ShareCall::ReadsBack)};
            k.rows("permission", at.loop, 0U);
            k.rows("permission", at.end, 0U);
+       });
+}
+
+} // namespace
+
+namespace {
+
+// ---- record 0087 item 5, "Once": `loopshare_heap_*`, a heap place beside a carried group subtracts the group's share once.  The views are selftest_cases17.inc's ----
+
+// `void u_heap() { int *p = malloc(1); free(p); }` and `void f() { const T *c = "abc" or &K[1]; loop { [*(T *)c = 0;] T x = *c; } }`: the loop's place is a heap place beside the group; returns the
+// store's position
+SrcLoc share_heap(Kit& k, bool literal, bool store)
+{
+    Global* g {literal ? nullptr : share_array(k)};
+    const Literal* lit {literal ? k.prog.add_literal({'a', 'b', 'c'}, k.i8, k.at()) : nullptr};
+    const Type t {literal ? k.i8 : k.i32};
+    const Type pt {k.ptr(t)};
+    Function* make {heap_alloc_counted_view(k, "malloc", k.i32)};
+    Function* release {heap_free_view(k, k.i32)};
+    Function* u {k.fn("u_heap", k.vd)};
+    Var* p {k.local(u, "p", k.ptr(k.i32))};
+    u->body = k.blkc({k.decl(p, k.call(make, {k.num(k.i32, "1")})), k.es(k.call(release, {k.pn(p)}))});
+    k.done(u);
+    Function* f {k.fn("f", k.vd)};
+    Var* c {k.local(f, "c", pt)};
+    std::vector<const Stmt*> st {k.decl(c, literal
+                                               ? k.b.literal_addr(lit, k.at())
+                                               : k.b.elem_addr(k.b.global_addr(g, k.at()), least_n(k, "1"), k.at()))};
+    std::vector<const Stmt*> round;
+    SrcLoc stored;
+    if (store)
+    {
+        const Stmt* w {k.store(k.pn(c), k.num(t, "1"))};
+        stored = w->loc;
+        round.push_back(w);
+    }
+    Var* x {k.local(f, "x", t)};
+    round.push_back(k.decl(x, k.deref(k.pn(c))));
+    share_loop(k, f, st, std::move(round));
+    f->body = k.blkc(std::move(st));
+    k.done(f);
+    return stored;
+}
+
+void define_loopshare_heap_cases()
+{
+    lc("loopshare_heap_literal", "a pointer into a literal read in a loop of a program with a heap: a heap place",
+       [](Kit& k)
+       {
+           share_heap(k, true, false);
+       });
+    lc("loopshare_heap_literal_store", "a write through it has no permission",
+       [](Kit& k)
+       {
+           const SrcLoc w {share_heap(k, true, true)};
+           k.fail("permission", w);
+       });
+    lc("loopshare_heap_const", "the same into a `const` array",
+       [](Kit& k)
+       {
+           share_heap(k, false, false);
+       });
+    lc("loopshare_heap_const_store", "a write through it has no permission",
+       [](Kit& k)
+       {
+           const SrcLoc w {share_heap(k, false, true)};
+           k.fail("permission", w);
        });
 }
 

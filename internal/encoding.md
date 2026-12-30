@@ -3602,19 +3602,42 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
 
 ## Loop owners (record 0087)
 
-### The group's rows at a loop (item 5, E21; `lower.cpp`)
+### The group's share at a loop (item 5: E4 and E21; `lower.cpp`)
 
-A function that holds a group (a string literal's, a `const` object's; record 0075) states it in the invariants of every loop that carries the groups (`held_group_rows`, `loop_carries_groups`). The
-invariants themselves are unchanged.
+A function that holds a group (a string literal's, a `const` object's; record 0075) states it in the invariants of every loop that carries the groups (`held_group_rows`, `loop_carries_groups`). Item 5
+changes two things around such a loop; the invariants themselves are unchanged.
 
-**The group's rows are asserted where a callee may have kept part of a share** (`held_group_loop_rows`), so that the program gets a `permission` error where the invariant alone would be an internal check. Each row is
-asserted alone, so where two literals may be one block the rows can hold and the invariant still fail (record 0087 item 5, "Limit").
+**The snapshot of a heap place subtracts the carried groups** (`place_beside_groups`: a parameter's place, as before, or a heap place; never a local cell or a global). A heap place's pointer may be a
+local's into a literal or into a `const` array, where `perm` already counts the group's share that the group's own invariant asks for again. The terms and their tests are those of a parameter's place
+(`own_live_perm`, `own_cell_perm`): one a group for the liveness cell, one a group (of an element or a structure, one a leaf) of the cell's field for the value and the flag, in the order of the
+groups (`const` globals by id, then literals by id), each under the test that the cell is one of that group's. A cell of a `malloc`ed block keeps its whole amount. A member place subtracts from its
+cells only beside a `const` scalar's or structure's group, as a parameter's does.
+
+```
+kl_h3__0 := perm(lvloc(block_of(v_h__3)).lv) - ((lvloc(block_of(v_h__3)) == lvloc(block_of(LIT_1()))) ? (write / 2) : none)
+kv_h3__0 := perm(v_h__3.v_schar) - ((((block_of(v_h__3) == block_of(LIT_1())) && (offset_of(LIT_1()) <= offset_of(v_h__3))) && (offset_of(v_h__3) < (offset_of(LIT_1()) + 5))) ? (write / 2) : none)
+```
+
+**The group's rows are asserted where a callee may have kept part of a share** (`held_group_loop_rows`), so that the program gets a `permission` error where the invariant alone would be an internal check.
 
 - **When:** `loop_carries_groups(s)` and `may_have_kept_share(f)`: some call of the function (the calls that `keeping_calls` walks) is of a function whose contract keeps a share (`keeps_share`) or keeps a
   `live` atom (`keeps_liveness`: a `live` atom of the `requires` with no unguarded partner in the `ensures`). It is a test of its own; record 0081's count of keeping calls is not changed.
 - **Where:** as the last statements of the loop's entry (before the `while`, and before what the lowering writes between them: a kept walk's entry and `label lh_<n>`) and as the last statements of its body.
 - **What,** for each held group (`const` globals by id, then literals by id): of a `const` object its value and flag permission rows (`ReadOnlyGroup::perms`) and its liveness row; of a literal its two
   quantified permission rows and its liveness row. Each is the invariant's own text, asserted as a permission: `assert acc(lvloc(B).lv, share)` for the liveness.
+- **The joined rows,** directly after all the groups' rows, at both places. The invariant asks for all groups together, and a literal's block may be an earlier group's (two equal literals, a literal compared with a
+  `const` array, two literals the lowering compares itself): each row alone then holds where the invariant fails. So for each field with two or more rows in the run, a literal's among them, one more marked row is the
+  conjunction of all of that field's rows, left to right in the order they stand (`v_<sfx>`, `d_<sfx>`, and `lv`, one field for all blocks); the fields in the order of their first row.
+  `assert acc(lvloc(block_of(LIT_1())).lv, write / 3) && acc(lvloc(block_of(LIT_2())).lv, write / 3)`. Silicon consumes the conjuncts one after another from the same heap, as the invariant's exhale does. Rows of
+  `const` objects only are not joined (their block functions are `unique`, so no two are one block); a function that holds only one group gets no joined row. Text and work grow with the number of groups, not with its square.
+- **The joined rows' map:** category and reason as the rows'. The text is for the whole row (`joined_group_text`), since no one object of it is the one a callee was given. Where all its objects have one name (equal
+  literals), it is the plain row's text. Else it is "the loop needs the share of <a>, of <b> and of <c> together that `f` holds, but a callee may have kept part of it (record 0075 item 9)":
+  each name once ("each string literal "abc"" where two or more blocks have it) and, of five or more names, the first three and "<n> more objects". "Together" claims no aliasing. The row fails alone only where the verifier cannot rule out that two of the blocks are one, which need not be so in C (two literals of different characters, or a literal and a `const` array,
+  are distinct objects, but literal blocks are not declared distinct here), and the `lv` row of a function that also holds a `const` object names that object.
+- **Two errors at one loop.** Where one row alone fails, Silicon ends that path there, so one path reports one row. A loop can be reached on two paths: where the lowering writes `if (v_p == v_q) { }` itself (a heap
+  program, or a file with a predicate over `cerastes_owns_block`), the pointers differ on one, where the kept group's own row fails, and are equal on the other, where the plain rows hold and a joined row fails. The
+  driver shows one line where the two texts are equal (equal literals) and two where they differ: `"abc"` with a share kept, beside `"xyz"`, gives one line for `"abc"` and one for the joined row, and with the keep in the body there can be a
+  third, at the closing brace (a known limit; no text for the joined row removes it in every case).
   The liveness row is a permission assertion and not the comparison of `perm` that a `return` makes: Silicon goes on after a failed comparison with it as a fact, which with two groups, one of them a literal, only says
   that their blocks are one, so that the exhale of the invariant would fail once more, as an internal check.
 - **Map:** category `permission`; every row `assert.failed[insufficient.permission]`; the position is the `while` at the entry and the body's closing brace at
@@ -3638,4 +3661,4 @@ asserted alone, so where two literals may be one block the rows can hold and the
 
 **What the lint asks** (`scripts/lint_viper.py`): the rows' rules of a `return` and of a call (`ro_body`, `lint_literals`) know these two places too. A run is admitted there only where the loop's invariants hold
 the group, the method calls a function that may keep a share, and the run is whole; it is demanded at both places where a call surely keeps one, or where some loop of the method has it. The lint reads "keeps" from
-the callee's own clauses.
+the callee's own clauses. The joined rows stand behind the run, one a field, over exactly the run's rows, at both places or at neither. On a heap place the snapshot subtracts one term a carried group (`lint_held_snapshots`), and the plain one is refused where the function carries a group.

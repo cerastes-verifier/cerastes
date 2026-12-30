@@ -16751,15 +16751,83 @@ private:
         }
         return false;
     }
+    // The field of the one `acc` of a permission row of a group, under its quantifier and guard too
+    static std::string acc_field(const E& e)
+    {
+        if (!e)
+        {
+            return {};
+        }
+        if (e->kind == low::LExpr::Kind::Acc)
+        {
+            return e->text;
+        }
+        std::string found {acc_field(e->a)};
+        return found.empty() ? acc_field(e->b) : found;
+    }
     // The rows a loop of a holder that carries the groups asserts before Viper exhales its invariant, as `permission` (record 0087): a callee may have kept part of a group's share.  A `const`
-    // block: its value and flag permission rows and its liveness row; a literal: its value, flag and liveness rows; each the invariant's own text.  The liveness row is a permission assertion and
-    // not the comparison of `perm` that a `return` makes: Silicon goes on after a failed comparison with it as a fact, which with two groups only says that their blocks are one, so that the
-    // exhale of the invariant fails once more, as an internal check.
+    // block: its value and flag permission rows and its liveness row; a literal: its value, flag and liveness rows; each the invariant's own text.  The invariant exhales all groups together, and
+    // a literal's block may be an earlier group's (two equal literals, a literal compared with a `const` array), where each row alone holds and the invariant fails.  So after them, for each field
+    // that has two or more rows with a literal's among them (there is one liveness field for all blocks), one more row asks for all of the field's rows together.  Rows of `const` objects only are
+    // never joined: their block functions are `unique`.  The liveness row is a permission assertion and not the comparison of `perm` that a `return` makes: Silicon goes on after a failed comparison
+    // with it as a fact, which with two groups, one of them a literal, only says that their blocks are one, so that the exhale of the invariant fails once more, as an internal check.
+    // A joined row's message is for the whole row (`joined_group_text`): no one object among them is the one a callee was given.
     void held_group_loop_rows(const SrcLoc& at, std::vector<low::LStmt>& out)
     {
         const Function& f {*fn_.f};
         const std::string tail {" that `" + f.c_name +
                                 "` holds, but a callee may have kept part of it (record 0075 item 9)"};
+        // the rows of one field, in the order they stand
+        struct Field
+        {
+            std::string name;
+            E all;
+            size_t rows {0U};
+            // a literal's row is among them
+            bool literal {false};
+            // the objects of the rows, as a message calls them, each once, in order, with the number of blocks of that name
+            std::vector<std::pair<std::string, size_t>> objects;
+            // the block of the last row taken (a block has several rows of one field: the leaves of a `const` object)
+            int block {-1};
+        };
+        std::vector<Field> fields;
+        const auto row = [&](const E& e, const std::string& object, int block, bool literal)
+        {
+            emit_marked_row(out, e, meta("permission", at, "the loop needs the share of " + object + tail));
+            const std::string name {acc_field(e)};
+            auto it = std::find_if(fields.begin(), fields.end(),
+                                   [&](const Field& x)
+                                   {
+                                       return x.name == name;
+                                   });
+            if (it == fields.end())
+            {
+                fields.push_back(Field {name, E {}, 0U, false, {}, -1});
+                it = std::prev(fields.end());
+            }
+            it->all = low::and_(it->all, e);
+            ++it->rows;
+            it->literal = it->literal || literal;
+            if (it->block != block)
+            {
+                it->block = block;
+                auto known = std::find_if(it->objects.begin(), it->objects.end(),
+                                          [&](const std::pair<std::string, size_t>& o)
+                                          {
+                                              return o.first == object;
+                                          });
+                if (known == it->objects.end())
+                {
+                    it->objects.emplace_back(object, 1U);
+                }
+                else
+                {
+                    ++known->second;
+                }
+            }
+        };
+        // the blocks in the order of their rows, one number for each
+        int block {0};
         for (const int id : held_globals(f))
         {
             const Global& g {prog_.globals()[static_cast<size_t>(id)]};
@@ -16769,23 +16837,66 @@ private:
                 internal_error(g.loc, "a read-only global's group has fewer than three rows (record 0075 item 11)");
                 return;
             }
-            const std::string text {"the loop needs the share of " + read_only_noun(g) + tail};
-            for (const E& row : group.perms)
+            const std::string object {read_only_noun(g)};
+            for (const E& perm : group.perms)
             {
-                emit_marked_row(out, row, meta("permission", at, text));
+                row(perm, object, block, false);
             }
             // the block's one liveness row, the group's last
-            emit_marked_row(out, group.rows.back(), meta("permission", at, text));
+            row(group.rows.back(), object, block, false);
+            ++block;
         }
         for (const int id : held_literals(f))
         {
             const Literal& lit {literal_by_id(id)};
             const std::vector<E> rows {literal_group_rows(lit)};
-            const std::string text {"the loop needs the share of the string literal " + literal_display(lit) + tail};
-            emit_marked_row(out, rows[0U], meta("permission", at, text));
-            emit_marked_row(out, rows[1U], meta("permission", at, text));
-            emit_marked_row(out, rows.back(), meta("permission", at, text));
+            const std::string object {"the string literal " + literal_display(lit)};
+            row(rows[0U], object, block, true);
+            row(rows[1U], object, block, true);
+            row(rows.back(), object, block, true);
+            ++block;
         }
+        for (const Field& x : fields)
+        {
+            if (x.rows > 1U && x.literal)
+            {
+                emit_marked_row(out, x.all, meta("permission", at, joined_group_text(x.objects, tail)));
+            }
+        }
+    }
+    // The message of a joined row of `held_group_loop_rows`.  Where all its objects have one name (equal literals), it is the plain row's, so that the two paths of a program report one line.
+    // Else it names them all, or the first three and the number of the others; "each" stands where a name is that of two or more blocks
+    static std::string joined_group_text(const std::vector<std::pair<std::string, size_t>>& objects,
+                                         const std::string& tail)
+    {
+        const std::string head {"the loop needs the share of "};
+        if (objects.size() == 1U)
+        {
+            return head + objects.front().first + tail;
+        }
+        // at most four names; of five or more, three and the rest
+        const size_t shown {objects.size() > 4U ? 3U : objects.size()};
+        std::vector<std::string> parts;
+        for (size_t j {0U}; j < shown; ++j)
+        {
+            // every name begins with "the "
+            parts.push_back(objects[j].second > 1U ? "each " + objects[j].first.substr(4U) : objects[j].first);
+        }
+        size_t more {0U};
+        for (size_t j {shown}; j < objects.size(); ++j)
+        {
+            more += objects[j].second;
+        }
+        if (more > 0U)
+        {
+            parts.push_back(std::to_string(more) + " more objects");
+        }
+        std::string list {parts.front()};
+        for (size_t j {1U}; j < parts.size(); ++j)
+        {
+            list += (j + 1U == parts.size() ? " and of " : ", of ") + parts[j];
+        }
+        return head + list + " together" + tail;
     }
     // Record 0075 item 10 (b): whether the loop `s` of a holder carries the groups the function holds, in its invariants (`held_group_rows`): a loop that touches memory, or leaves the loop by a
     // `return` or a jump out of it.  One decision for the group rows and for the place snapshots that subtract the groups' shares (record 0075 item 9, "Amended in session 7")
@@ -17066,11 +17177,11 @@ private:
     {
         return own_cell_perm(pl.recv, pl.type, pl.suffix, held, flag);
     }
-    // Whether the snapshots of `pl` subtract the carried groups: a parameter's place (the entry's `argv` included), never a local cell, a heap place or a global (their blocks are provably apart from a
-    // group's; their Viper stays as it was)
+    // Whether the snapshots of `pl` subtract the carried groups: a parameter's place (the entry's `argv` included) or a heap place, whose pointer may be a local's into a string literal or a `const`
+    // block; never a local cell or a global (their blocks are provably apart from a group's; their Viper stays as it was)
     bool place_beside_groups(const Place& pl) const
     {
-        return !pl.cell && !pl.heap && pl.param >= 0 && pl.param < static_cast<int>(fn_.f->params.size());
+        return !pl.cell && (pl.heap || (pl.param >= 0 && pl.param < static_cast<int>(fn_.f->params.size())));
     }
     // Whether the address a store writes through is a literal itself (`*"abc" = 'x'`) or an element of one (`"abc"[0] = 'x'`): the store's permission row is the one that fails (no group has `write`)
     static bool literal_rooted(const Expr* a)
