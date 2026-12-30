@@ -1,0 +1,130 @@
+
+=== part main: 1528 tests; runs today {'ok': 2739}; flag {'ok': 2736, 'FAIL': 3}; confirmed in a second round: 0; kills by memory: 0
+
+--- differences (today != flag, last round): 3
+* tests/viper-smoke/memory/s33_j_depth3_adjacent_fail.vpr  (rounds: 1)
+    today [vpr] ok 11s
+    flag  [vpr] FAIL 11s
+            wrong line: expected invariant-entry:insufficient.permission @ L113, got invariant-entry:insufficient.permission @ L121: Loop invariant acc(loc(member(s, 1), 0).v_int, kvw) && acc(loc(member(s, 1), 0).d_int, kdw) might n
+* tests/viper-smoke/memory/s37_c_member_alias_nofix_fail.vpr  (rounds: 1)
+    today [vpr] ok 13s
+    flag  [vpr] FAIL 11s
+            expected errors, but the program verified
+* tests/viper-smoke/memory/s37_e_loop_replace_nosplit_fail.vpr  (rounds: 1)
+    today [vpr] ok 17s
+    flag  [vpr] FAIL 19s
+            missing error: expected assert:insufficient.permission @ L177
+            unexpected error: assert:assertion.false @ L178: Assert might fail. Assertion !(v_q__2 == null) ==> offset_of(v_q__2) == 0 might not hold. (s37_e_loop_replace_nosplit_fail.vpr@178.12--178.60)
+
+--- the same under both, and not ok: 0
+
+--- the same verdict, another output text: 0
+
+--- wall time, first round, 1528 tests (summed over modes): today 34965 s, flag 35085 s (+0.3%)
+    tests with today in [0, 10) s: 160, today 1287 s, flag 1313 s (+2.0%)
+    tests with today in [10, 60) s: 1337, today 30782 s, flag 30847 s (+0.2%)
+    tests with today in [60, inf) s: 31, today 2895 s, flag 2925 s (+1.0%)
+
+    the 50 largest slower (change, today, flag):
+       +43.0     67.5    110.5  tests/run_contracts/atoms_ranges.cpp
+       +19.0     55.2     74.2  tests/memory/negative/own_tree_adopt_left_no_store.c
+       +16.4     84.2    100.6  tests/memory/negative/char_forall_copy_check_differs.c
+       +14.4     32.4     46.7  tests/memory/global_pointer_loop.c
+       +13.9     34.9     48.8  tests/memory/negative/fnptr_str_one_plain_claims.c
+       +12.7     57.7     70.4  tests/memory/str_term_range_count.c
+       +12.5    137.8    150.3  tests/scalar/constant_written_literals.cpp
+       +12.2     10.3     22.5  tests/viper-smoke/memory/s43_c_sum.vpr
+       +11.1     43.2     54.3  tests/memory/matrix_loop_reach.c
+       +10.3    110.2    120.6  tests/memory/negative/pure_ensures_before_write.c
+       +10.1    107.8    117.9  tests/memory/negative/forall_not_or_chain_lax_check.c
+        +9.4     19.0     28.5  tests/viper-smoke/memory/s57_d_popn_oblig_fail.vpr
+        +9.0     47.3     56.3  tests/memory/array_rows_param_depth3_sequencing.c
+        +8.7     26.9     35.6  tests/memory/negative/const_mem_arr_local_vacuity.c
+        +8.6     23.0     31.6  tests/memory/negative/const_mem_two_atoms_same.c
+        +8.3     22.0     30.4  tests/memory/negative/struct_global_member_termination.c
+        +8.2     48.9     57.1  tests/memory/negative/matrix_depth3_member_through_pointer_wrong.c
+        +8.2     16.8     24.9  tests/viper-smoke/memory/s52_a_vacuity_fail.vpr
+        +7.9     36.2     44.1  tests/memory/str_result_tail.c
+        +7.8     34.2     42.0  tests/memory/negative/heldgroup_lend_loop_owns_char_lit_wrong.c
+        +7.8     25.2     33.0  tests/memory/ptrptr_owns_inner.c
+        +7.7     24.2     32.0  tests/memory/negative/const_array_range_arg_wrong.c
+        +7.4     33.2     40.5  tests/scalar/bit_compound.c
+        +7.2    109.2    116.4  tests/memory/own_walk_return_behind_inner.c
+        +7.2     10.1     17.3  tests/scalar/empty_braces_of_a_structure_alias.cpp
+        +7.2     61.7     68.9  tests/vlibc/string_subobject_pointer_local_memcpy.c
+        +7.1     92.7     99.8  tests/memory/negative/ptr_spec_loop_offset_apply_wrong.c
+        +6.9     17.9     24.8  tests/memory/range_cell_contract_element_index.c
+        +6.5     36.9     43.4  tests/memory/forall_struct_check_code.c
+        +6.5     34.5     41.1  tests/memory/own_via_switch_link.c
+        +6.4     10.7     17.2  tests/scalar/negative/noreturn_two_declarators_returns.c
+        +6.3     40.3     46.7  tests/vlibc/negative/string_memset_owned_string_zero.c
+        +6.3     18.7     25.0  tests/memory/negative/fnptr_ext_no_recursion_helper_needs.c
+        +6.3     21.8     28.1  tests/memory/negative/static_array_bound_wrap.c
+        +6.2     40.2     46.4  tests/memory/negative/pred_rec_push_value_unset.c
+        +6.2     35.6     41.8  tests/memory/array_rows_param_depth3_bounds.c
+        +6.2     26.7     32.9  tests/memory/negative/fnptr_tab_global_init_null_call.c
+        +6.1     18.6     24.8  tests/memory/fnptr_loop_call.c
+        +5.8     48.5     54.3  tests/memory/negative/pred_walk_limit_second_from_cursor.c
+        +5.7     27.9     33.7  tests/memory/heldgroup_pred_reads_kept_call_abort.c
+        +5.6     33.7     39.3  tests/memory/negative/pred_addr_loop_pop_twice.c
+        +5.5     18.1     23.6  tests/memory/const_stat_scalar_loop_three.c
+        +5.3     33.8     39.0  tests/memory/own_tree_callarg_clear.c
+        +5.2     35.1     40.3  tests/memory/struct_array_owner_global.c
+        +5.2     22.8     28.0  tests/memory/negative/static_local_ext_sign_char_signed_checked.c
+        +5.1     34.6     39.7  tests/memory/char_array_static_local.c
+        +5.0     35.3     40.4  tests/memory/own_tree_holder.c
+        +5.0     35.0     40.0  tests/memory/own_tree_leaf.c
+        +5.0     50.6     55.6  tests/memory/const_arr_local_struct.c
+        +5.0     51.4     56.4  tests/memory/const_mem_arr_loop_places.c
+
+    the 50 largest faster (change, today, flag):
+       -14.6     46.8     32.2  tests/memory/negative/array_struct_access_index_high.c
+       -12.1    140.2    128.1  tests/memory/own_via_cond_ways_out.c
+       -11.5     37.4     26.0  tests/memory/pred_fold_unfold_local.c
+       -10.8     76.1     65.2  tests/memory/negative/fnptr_join_element_lend_wrong.c
+       -10.1     52.2     42.1  tests/memory/own_deep_swap_first_two.c
+       -10.0     36.2     26.2  tests/memory/negative/own_via_limit_loop_cond_holder_chain.c
+        -9.6    139.5    129.9  tests/memory/matrix_value_copy_u.c
+        -9.5    107.2     97.8  tests/memory/negative/matrix_value_elems_copy_wrong.c
+        -9.2     33.8     24.5  tests/memory/negative/array_struct_access_nested_wrong.c
+        -9.1     36.9     27.8  tests/memory/negative/matrix_depth3_member_unatomed.c
+        -8.9     58.0     49.2  tests/memory/negative/own_walk_payload_unset.c
+        -8.4     99.6     91.2  tests/memory/negative/own_walk_limit_second_under_if.c
+        -8.4     84.0     75.7  tests/memory/const_mem_arr_ranges.c
+        -8.1     35.5     27.4  tests/memory/static_local_ext_sign_char_signed.c
+        -8.0     99.5     91.5  tests/memory/negative/memcmp_equal_no_compare.c
+        -7.7     27.6     19.9  tests/memory/negative/const_array_reject_ptr_global_init.c
+        -7.6     53.0     45.4  tests/memory/own_tree_holder_dispose_root.c
+        -7.4     56.9     49.5  tests/memory/negative/own_payload_mixed_null_reads_rec.c
+        -7.4     29.4     22.1  tests/memory/negative/own_list_limit_conditional_free.c
+        -7.3     32.7     25.4  tests/memory/negative/struct_value_member_of_call_check.c
+        -7.1     30.1     23.0  tests/annotations/negative/lemma_sum_cat_wrong_ensures.c
+        -7.0     25.3     18.2  tests/memory/struct_dispose.c
+        -7.0     37.3     30.3  tests/memory/forall_guards.c
+        -7.0    108.2    101.2  tests/memory/fnptr_str_static_init.c
+        -6.9     29.8     22.9  tests/memory/owning_loop_invariant_reads.c
+        -6.9     33.7     26.8  tests/memory/negative/own_block_site_two_sites_same_pair_swapped.c
+        -6.9     36.5     29.6  tests/memory/negative/struct_array_reads_owns_alias.c
+        -6.8     59.2     52.5  tests/viper-smoke/memory/s61_c_memcmp.vpr
+        -6.7     35.0     28.4  tests/memory/negative/pred_seq_stack_pop_at_one.c
+        -6.7     37.9     31.2  tests/memory/negative/owning_loop_replace_leak.c
+        -6.5     16.4      9.9  tests/viper-smoke/memory/s36_c2_loop_leaks_vacuity_fail.vpr
+        -6.5     45.5     39.0  tests/memory/negative/pred_place_loop_for_bound.c
+        -6.5     20.5     14.1  tests/viper-smoke/memory/s46_d_local_ten.vpr
+        -6.3     44.8     38.5  tests/memory/negative/pred_arg_arithmetic_value.c
+        -6.3     81.9     75.6  tests/memory/negative/own_via_cond_ghost_negated.c
+        -6.3     39.0     32.7  tests/memory/array_rows_param_seq.c
+        -6.3     22.3     16.1  tests/memory/negative/struct_value_result_uninit.c
+        -5.7     36.3     30.6  tests/memory/negative/own_list_loop_detach_all_no_detach.c
+        -5.5     46.1     40.6  tests/memory/heap_loop_param_cursor.c
+        -5.5     41.7     36.2  tests/memory/negative/own_list_loop_entry_open_drop_rest.c
+        -5.5     40.6     35.1  tests/memory/negative/forall_unindexed_root_wrong.c
+        -5.2     36.2     30.9  tests/memory/own_walk_switch.c
+        -5.2     30.9     25.7  tests/viper-smoke/memory/s46_d_inv_i_plus1_noens_fail.vpr
+        -5.1     22.4     17.2  tests/annotations/negative/seq_of_conversion_requires_fail.c
+        -5.0     28.9     23.9  tests/memory/negative/fnptr_pred_clause_fn_ne_no_test.c
+        -5.0     33.7     28.7  tests/memory/negative/sum_full_seq_sum_no_len_guard.c
+        -5.0     21.9     17.0  tests/viper-smoke/memory/s37_c_adv_member_holder.vpr
+        -4.8     23.8     19.0  tests/memory/negative/struct_array_global_wrong.c
+        -4.8     18.6     13.8  tests/viper-smoke/memory/s44_b_caller_orderB.vpr
+        -4.8     31.1     26.4  tests/memory/forall_neighbours.c

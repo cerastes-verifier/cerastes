@@ -208,7 +208,8 @@ table at the end maps each outcome to the branch taken.
     Viper file that declares a predicate (a user's or a list's), by the driver, by `run_tests.py`'s `silicon_command`
     and by `viper_mutate.py` alike (the harness's rule: the three pass the same options). Greedy first; a consume
     that fails is tried again with Silicon's more complete exhale. No Viper changes. A user error at a held row then
-    reports that row alone.
+    reports that row alone. *For every file: measured and dropped* (question 2349, the owner, 2026-12-30): it cures one time-out
+    and no false alarm, and two pinned false alarms report one error more.
 14. **The lint** (G rules, default deny; 0067). Every G rule of 0069 and 0070 reads the list predicate's prefix as
     it reads `P_`, except that the leak-row presence rule expects `x == null` and no `<= write` row for it. New: the
     list predicate's declaration; the unit over a loaded leaf right after its site, with its rows and the

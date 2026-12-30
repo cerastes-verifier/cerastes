@@ -1,3 +1,15 @@
-The corpus mutation run of M4 (record 0067 item 20; questions 2212, 2346 to 2348).
-owed-s2/   the unkilled groups of M4.8 session 2's own new tests, by commit (viper_mutate.py --owed); the reasons: internal/pending/m4.8/s2/test-mutator-V-report-1, -2 and -4
-The corpus's own lists (units.tsv, forms.tsv, summary.txt) are written here when phase 1 has ended; until then the state at 65,555 of 95,825 mutants is in internal/notes/s22.md.
+The corpus mutation run of M4 (record 0067 item 20; questions 2212, 2346 to 2348). STATE at the close of M4.8's session 2, 2026-12-30: 81,593 of the 95,825
+mutants of phase 1, 6,181 of 6,249 tests. OPEN: nothing here is explained; the row S22 does that (internal/notes/s22.md).
+
+units.tsv      every unit (origin line of the base's lower.cpp, 6a648313a2; class; category; message) with its state
+open.txt.xz    each open unit with one example, and whether a must-fail test expects its message
+forms.tsv      the forms without a kill inside a unit that has one (published, not part of the rule)
+summary.txt    the counts
+owed-s2/       the unkilled groups of M4.8 session 2's own new tests, by commit; the reasons: internal/pending/m4.8/s2/test-mutator-V-report-1, -2 and -4
+
+To renew (T = ../s2/mutation-tools, B = the regeneration and the tree of 6a648313a2: build/m4.8/s1/base/vpr and base-wt while they stand):
+  1. ssh matt@clang4.cpp.al 'tar -C cerastes-lanes/m4.8-mut/out -czf - .' | tar -xzf - -C out; cat out/*.jsonl > all.jsonl
+  2. origins.tsv: python3 build/m4.8/s2/origin/origins.py in the worktree m4.8 (kept there with its Viper, 3 GB; it reads build/m4.8/s2/lane-m/all.jsonl; about 3 minutes);
+     if that folder is gone: a build with T/origin.patch and its regeneration first, about 20 minutes
+  3. python3 T/bymessage.py --results all.jsonl --vpr B/vpr --tests B/tree --origins origins.tsv --by-caller --unreached origins-unreached.tsv --out units
+  4. read by hand: base_differs.txt, failed_tests.txt, not_measured.txt on the lane; 12 tests have no mutant (../s1/test-mutator-M-report-1.md)

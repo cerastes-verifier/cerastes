@@ -320,7 +320,7 @@ is M5a → M5c → M5d → M5e → M5f → M5g. M5b is built, its pin move (M4's
 | **M5g Gate G2** | the ports with line maps, VeriFast on originals and mutants, `internal/differential.md` |
 
 **Beside M5: S22 Tests for lost checks** (owner, 2026-12-30, question 2348 (a)): each check of the encoder whose loss no M4 test
-notices gets a test or a reason of 2212's classes; about 590 (400 to 750) of 1,099 after the peel; 4 to 10 sessions, tests only.
+notices gets a test or a reason of 2212's classes; about 590 (400 to 750) of 1,138 after the peel; 4 to 10 sessions, tests only.
 Needs M4.8's joined tree; M4 and M5 do not wait for it. `internal/notes/s22.md`.
 
 **Gate G2:** the six tests, ported to `[[cerastes::]]` syntax, plus their mutants reproduce VeriFast's outcomes, recorded in `internal/differential.md`. That includes `integral_fallback`, where the proof holds for `int` but not `signed char` and only `int` is instantiated. Any disagreement is either explained in a decision record or blocks M6. **Deferred to M7** (owner, 2026-10-20): `generic_body`'s `assign` and `same_ref` (references) and all of `function_template_general_contract` (constructors and destructors); they are ported and compared there. Pointers (`pick(1, p)`) and bitwise operators (`low_bit`) come from M4 and are in G2.

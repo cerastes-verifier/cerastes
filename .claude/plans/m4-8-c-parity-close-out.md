@@ -415,7 +415,7 @@ original by script (`carrays.c` and `malloc_block.c` are wrong today). The orche
 on the edited original and the same failing line), each disagreement in a named class (the overflow check,
 `functions.c`'s duplicate name), and CH2O's table. The runner stays in `internal/pending/m4.8/tools/`.
 
-**Lane F: the flags (1707 (a)).** edg-backend freezes a measuring binary that takes Silicon options from the
+**Lane F: the flags (1707 (a)).** *Closed 2026-12-30: both options dropped (2349, the owner); stage 2 not run to its end.* edg-backend freezes a measuring binary that takes Silicon options from the
 environment (never committed). Stage 1, minutes: C1's six `reads` parameters, C2's two written sites, F6's pin, the 42
 `*_false_alarm*` tests and S19's cost programs under `--exhaleMode=2` for every unit and under `--moreJoins=2`. Stage 2
 only if stage 1 removes a failure or a time-out: the tests stage of the whole suite under that flag on the lane, every
@@ -458,7 +458,8 @@ lanes' reading where session 1 stopped.
 3. **Pages** (the orchestrator; Audit D, Opus, 45). The Memory page against the final triage: every "not yet" names
    what is true; the false alarms and costs that stay, each with its way out. The 23 categories against their sections.
 4. **The mutation's rest** (test-mutator-M): the owed groups of the rows' new tests (record 0067 items 10 and 16). *The
-   corpus's final table is S22's (2348, 2026-12-30);* here only its state is published, as open.
+   corpus's final table is S22's (2348, 2026-12-30);* here only its state is published, as open. And once, on the joined
+   tree: `mutate.py` over the verified doc examples and the mask positives (questions 10, 49; moved here by 2349).
 5. **Lists** (the orchestrator): `m8.md`, "The deferred list at M4's close" (every M8 row of the triage with its pin
    or program); `s10.md` (2211, the triage's T4, what no audit reached); `m4.8.md` becomes a pointer.
 6. **The one full check** of the joined tree with the long tier, in parts over clang4 and this workstation (the
