@@ -16241,6 +16241,264 @@ class VprDirOptionTests(unittest.TestCase):
         self.assertEqual(rt.VPR_DIR, self.root / "build" / "vpr")
 
 
+# Decision 0088 item 2c: the internal note.  Its text as the driver's render_note writes it, pinned here; the real driver's own
+# line is read by RealDriverTests.test_the_harness_reads_the_drivers_own_internal_note.
+NOTE_TAIL = " (mend the errors of this function first; a note that stays without them is a bug in cerastes)"
+NOTE_MESSAGE = "internal check: Silicon's own check of the postcondition of `g`"
+OTHER_MESSAGE = "internal check: a pointer parameter points into its block"
+
+
+def note_line(lineno, message=NOTE_MESSAGE, file=VF):
+    return f"{file}:{lineno}: note: an internal check of cerastes failed as well: {message}{NOTE_TAIL}\n"
+
+
+class InternalNoteHeaderTests(unittest.TestCase):
+    def parse(self, *lines, suffix=".c"):
+        return rt.parse_header("".join(f"// expect: {l}\n" for l in lines), suffix)
+
+    def test_a_note_line_beside_an_error_line(self):
+        for suffix in (".c", ".cpp"):
+            exp = self.parse("error overflow @ L5", f"internal-note {NOTE_MESSAGE} @ L7", suffix=suffix)
+            self.assertEqual(exp.kind, "error")
+            self.assertEqual(exp.errors, [expected("overflow", 5)])
+            self.assertEqual(exp.internal_notes, [rt.ExpectedNote(NOTE_MESSAGE, 7)])
+        # the order of the header lines does not matter, and a test without a line lists none
+        first = self.parse(f"internal-note {NOTE_MESSAGE} @ L7", "error overflow @ L5")
+        self.assertEqual(first.internal_notes, [rt.ExpectedNote(NOTE_MESSAGE, 7)])
+        self.assertEqual(self.parse("error overflow @ L5").internal_notes, [])
+
+    def test_the_message_is_the_whole_text_before_the_line(self):
+        message = "returns without owning `*b->pp`, which its contract (at @ L1) promises"
+        exp = self.parse("error overflow @ L5", f"internal-note {message} @ L12", f"internal-note {OTHER_MESSAGE} @ L12")
+        self.assertEqual(exp.internal_notes, [rt.ExpectedNote(message, 12), rt.ExpectedNote(OTHER_MESSAGE, 12)])
+
+    def test_it_stands_only_beside_error_lines(self):
+        note = f"internal-note {NOTE_MESSAGE} @ L7"
+        for others in ((), ("verified",), ("rejected undefined_identifier @ L3",), ("golden",), ("frontend-ok",),
+                       ("frontend-error undefined_identifier @ L3",), ("frontend-warning assign_where_compare_meant @ L3",),
+                       ("native-ok",)):
+            with self.subTest(others), self.assertRaises(rt.HeaderError) as ctx:
+                self.parse(*others, note)
+            self.assertIn("internal-note", str(ctx.exception))
+
+    def test_not_in_a_vpr_test_and_not_twice(self):
+        with self.assertRaises(rt.HeaderError) as ctx:
+            self.parse("error assert:assertion.false @ L2", f"internal-note {NOTE_MESSAGE} @ L7", suffix=".vpr")
+        self.assertIn(".vpr", str(ctx.exception))
+        with self.assertRaises(rt.HeaderError) as ctx:
+            self.parse("error overflow @ L5", f"internal-note {NOTE_MESSAGE} @ L7", f"internal-note {NOTE_MESSAGE} @ L7")
+        self.assertIn("twice", str(ctx.exception))
+        # the same message at another line is another note
+        self.assertEqual(len(self.parse("error overflow @ L5", f"internal-note {NOTE_MESSAGE} @ L7",
+                                        f"internal-note {NOTE_MESSAGE} @ L8").internal_notes), 2)
+
+    def test_the_form_is_message_and_line_only(self):
+        for body in ("internal-note @ L7", "internal-note", f"internal-note {NOTE_MESSAGE}",
+                     f"internal-note {NOTE_MESSAGE} @ L0", f"internal-note {NOTE_MESSAGE} @ none",
+                     f"internal-note {NOTE_MESSAGE} @ inc/h.h:L7", f"internal-note: {NOTE_MESSAGE} @ L7",
+                     "internal-note  @ L7"):
+            with self.subTest(body), self.assertRaises(rt.HeaderError):
+                self.parse("error overflow @ L5", body)
+
+
+class InternalNoteParseTests(unittest.TestCase):
+    def test_a_note_behind_the_errors_is_collected_and_is_no_note_of_an_error(self):
+        p = rt.parse_verify_output(POST_ERROR + note_line(7) + note_line(9, OTHER_MESSAGE), "")
+        self.assertEqual(p.problems, [])
+        self.assertEqual([(n.file, n.line, n.message) for n in p.internal_notes],
+                         [(VF, 7, NOTE_MESSAGE), (VF, 9, OTHER_MESSAGE)])
+        self.assertEqual([e.category for e in p.errors], ["postcondition"])
+        # a plain run has none
+        self.assertEqual(rt.parse_verify_output(POST_ERROR, "").internal_notes, [])
+
+    def test_a_line_that_begins_like_a_note_and_has_another_form_is_a_problem(self):
+        whole = note_line(7)
+        for bad in (whole.replace("failed as well:", "failed too:"), whole.replace(NOTE_TAIL, ""),
+                    whole.replace(NOTE_TAIL, NOTE_TAIL + " and more"), whole.replace("; a note", ", a note"),
+                    whole.replace(f"{VF}:7: note: ", "note: "), whole.replace(f"{VF}:7:", f"{VF}:0:"),
+                    whole.replace(": note: ", ": error: "), "  " + whole, "\t" + whole):
+            with self.subTest(bad):
+                p = rt.parse_verify_output(OVERFLOW_ERROR + bad, "")
+                self.assertTrue(any("internal note" in problem for problem in p.problems), p.problems)
+                self.assertEqual(p.internal_notes, [])
+
+    def test_an_error_behind_a_note_is_a_problem(self):
+        p = rt.parse_verify_output(OVERFLOW_ERROR + note_line(7) + POST_ERROR, "")
+        self.assertTrue(any("behind an internal note" in problem for problem in p.problems), p.problems)
+        # a `note:` of an error behind a note has no error before it
+        p = rt.parse_verify_output(OVERFLOW_ERROR + note_line(7) + f"{VF}:3: note: the clause\n", "")
+        self.assertTrue(any("with no error before it" in problem for problem in p.problems), p.problems)
+
+    def test_a_note_on_stderr_is_a_problem_with_or_without_listed_warnings(self):
+        for listed in (False, True):
+            with self.subTest(listed=listed):
+                p = rt.parse_verify_output(OVERFLOW_ERROR, note_line(7), warnings_listed=listed)
+                self.assertTrue(any("internal note on stderr" in problem for problem in p.problems), p.problems)
+
+
+class InternalNoteEvaluateTests(unittest.TestCase):
+    """The verdict of one run against the header's `internal-note` lines, with a fake `ToolRun`."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        write_gen(tmp.name)
+        self.reg = rt.TagRegistry.load(tmp.name)
+
+    def evaluate(self, expects, stdout, code=1, stderr="", suffix=".c"):
+        exp = rt.parse_header("".join(f"// expect: {e}\n" for e in expects), suffix)
+        return rt.evaluate_verify(rt.ToolRun(code, stdout, stderr), exp, self.reg, VF)
+
+    def assertFails(self, problems, needle):
+        self.assertTrue(any(needle in p for p in problems), problems)
+
+    ERROR = "error overflow @ L5"
+
+    def listed(self, lineno=7, message=NOTE_MESSAGE):
+        return f"internal-note {message} @ L{lineno}"
+
+    def test_a_listed_note_passes(self):
+        self.assertEqual(self.evaluate([self.ERROR, self.listed()], OVERFLOW_ERROR + note_line(7)), [])
+        two = [self.ERROR, self.listed(), self.listed(9, OTHER_MESSAGE)]
+        self.assertEqual(self.evaluate(two, OVERFLOW_ERROR + note_line(7) + note_line(9, OTHER_MESSAGE)), [])
+
+    def test_a_note_that_is_not_listed_fails(self):
+        # the twin of the rule: weaken compare_internal_notes and this one passes a run it must not
+        problems = self.evaluate([self.ERROR], OVERFLOW_ERROR + note_line(7))
+        self.assertFails(problems, "the header does not list")
+        self.assertEqual(len(problems), 1, problems)
+        problems = self.evaluate([self.ERROR, self.listed()], OVERFLOW_ERROR + note_line(7) + note_line(9, OTHER_MESSAGE))
+        self.assertFails(problems, "the header does not list")
+
+    def test_a_listed_note_that_is_not_printed_fails(self):
+        self.assertFails(self.evaluate([self.ERROR, self.listed()], OVERFLOW_ERROR), "was not printed")
+        two = [self.ERROR, self.listed(), self.listed(9, OTHER_MESSAGE)]
+        self.assertFails(self.evaluate(two, OVERFLOW_ERROR + note_line(7)), "was not printed")
+
+    def test_the_line_and_the_whole_message_must_agree(self):
+        for header in (self.listed(8), self.listed(7, OTHER_MESSAGE), self.listed(7, NOTE_MESSAGE[:-1]),
+                       self.listed(7, NOTE_MESSAGE[len("internal check: "):]), self.listed(7, NOTE_MESSAGE + " too"),
+                       self.listed(7, NOTE_MESSAGE.lower())):
+            with self.subTest(header):
+                problems = self.evaluate([self.ERROR, header], OVERFLOW_ERROR + note_line(7))
+                self.assertFails(problems, "the header does not list")
+                self.assertFails(problems, "was not printed")
+
+    def test_a_note_in_another_file_fails(self):
+        problems = self.evaluate([self.ERROR, self.listed()], OVERFLOW_ERROR + note_line(7, file="inc/h.h"))
+        self.assertFails(problems, "the header does not list")
+        self.assertFails(problems, "was not printed")
+
+    def test_status_0_with_a_note_fails(self):
+        for expects in (["verified"], [self.ERROR, self.listed()]):
+            with self.subTest(expects):
+                self.assertFails(self.evaluate(expects, VERIFIED_LINE + note_line(7), code=0),
+                                 "exit status 0 with an internal note")
+        self.assertEqual(self.evaluate(["verified"], VERIFIED_LINE, code=0), [])
+
+    def test_a_verified_or_rejected_test_fails_on_a_note(self):
+        self.assertFails(self.evaluate(["verified"], OVERFLOW_ERROR + note_line(7)), "the header does not list")
+        rejected = ["rejected undefined_identifier @ L4"]
+        self.assertFails(self.evaluate(rejected, "", code=2, stderr=REJECTION + note_line(7)), "internal note on stderr")
+
+    def test_notes_out_of_order_or_twice_fail(self):
+        expects = [self.ERROR, self.listed(), self.listed(9, OTHER_MESSAGE)]
+        problems = self.evaluate(expects, OVERFLOW_ERROR + note_line(9, OTHER_MESSAGE) + note_line(7))
+        self.assertFails(problems, "not sorted")
+        problems = self.evaluate(expects[:2], OVERFLOW_ERROR + note_line(7) + note_line(7))
+        self.assertFails(problems, "printed twice")
+        # by line as a number, not as text, and by message at one line
+        expects = [self.ERROR, self.listed(9), self.listed(10), self.listed(10, "b"), self.listed(10, "a")]
+        self.assertEqual(self.evaluate(expects, OVERFLOW_ERROR + note_line(9) + note_line(10, "a") + note_line(10, "b")
+                                       + note_line(10)), [])
+
+    def test_a_tool_failure_fails_whatever_is_listed(self):
+        expects = [self.ERROR, self.listed()]
+        problems = self.evaluate(expects, OVERFLOW_ERROR + note_line(7), code=3,
+                                 stderr="cerastes: error: t.c:7: internal check: x (cerastes bug: y)\n")
+        self.assertFails(problems, "a tool failure")
+
+
+class InternalNoteRunTests(FakeVerifierCase):
+    """End to end through rt.main with a fake `cerastes verify`, and the list of the files that may carry a note."""
+
+    def write_noted(self, name, *expects, printed=True):
+        error = self.line(name, 5, "overflow")
+        note = note_line(7, file=rt.rel(self.dir / name)).rstrip("\n")
+        return self.vtest(name, ["error overflow @ L5", *expects], "// exit: 1", f"// out: {error}",
+                          *([f"// out: {note}"] if printed else []))
+
+    def listing(self, *paths):
+        patcher = mock.patch.object(rt, "INTERNAL_NOTE_FILES", {rt.rel(p): "E0" for p in paths})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_a_listed_note_of_a_listed_file_passes(self):
+        t = self.write_noted("a.c", f"internal-note {NOTE_MESSAGE} @ L7")
+        self.listing(t)
+        status, out, _ = self.run_harness(t)
+        self.assertEqual(status, 0, out)
+
+    def test_an_unlisted_note_fails_the_run(self):
+        t = self.write_noted("a.c")
+        self.listing()
+        status, out, _ = self.run_harness(t)
+        self.assertEqual(status, 1, out)
+        self.assertIn("an internal note that the header does not list", out)
+
+    def test_a_note_line_in_a_file_that_is_not_listed_fails_the_run_and_check_headers(self):
+        t = self.write_noted("a.c", f"internal-note {NOTE_MESSAGE} @ L7")
+        self.listing()
+        for args in ([t], ["--check-headers", t]):
+            with self.subTest(args):
+                status, out, _ = self.run_harness(*args)
+                self.assertEqual(status, 1, out)
+                self.assertIn("not in INTERNAL_NOTE_FILES", out)
+
+    def test_a_listed_file_without_a_note_line_fails_check_headers(self):
+        t = self.write_noted("a.c", printed=False)
+        self.listing(t)
+        status, out, _ = self.run_harness("--check-headers", t)
+        self.assertEqual(status, 1, out)
+        self.assertIn("carries no `expect: internal-note` line", out)
+        self.listing()
+        status, out, _ = self.run_harness("--check-headers", t)
+        self.assertEqual(status, 0, out)
+
+
+class InternalNoteFileListTests(unittest.TestCase):
+    """rt.INTERNAL_NOTE_FILES on the real tree: a new entry is a reviewed change (decision 0088 items 2c, 2e)."""
+
+    PINNED = {
+        "tests/memory/negative/reads_beside_range_loop_write_wrong.c": "E10",
+        "tests/memory/negative/guarded_second_owns_other_guard_wrong.c": "E11",
+        "tests/memory/negative/pass_through_untied_wrong.c": "E12",
+        "tests/memory/negative/return_member_past_range_wrong.c": "E13",
+        "tests/memory/negative/call_member_address_past_range_wrong.c": "E13",
+        "tests/memory/negative/fnptr_result_after_fill_untied_wrong.c": "E14",
+        "tests/memory/negative/forall_ensures_without_atom_wrong.c": "E23",
+        "tests/memory/negative/forall_ensures_off_range_wrong.c": "E23",
+        "tests/memory/negative/requires_count_unheld_wrong.c": "E24",
+    }
+
+    def test_the_list_is_pinned_with_its_entries(self):
+        self.assertEqual(sorted(rt.INTERNAL_NOTE_FILES), sorted(self.PINNED))
+        for path, entry in self.PINNED.items():
+            with self.subTest(path):
+                self.assertTrue(rt.INTERNAL_NOTE_FILES[path].startswith((f"{entry}:", f"{entry},")),
+                                rt.INTERNAL_NOTE_FILES[path])
+
+    def test_every_listed_file_is_a_must_fail_test_that_lists_a_note(self):
+        for path in rt.INTERNAL_NOTE_FILES:
+            with self.subTest(path):
+                exp = rt.read_header(REAL_ROOT / path)
+                self.assertIsInstance(exp, rt.Expectation, str(exp))
+                self.assertEqual(exp.kind, "error")
+                self.assertTrue(exp.internal_notes)
+                self.assertIsNotNone(exp.twin, "its repaired twin")
+                self.assertEqual(rt.read_header(REAL_ROOT / exp.twin).kind, "verified")
+
+
 class VerifyRunTests(FakeVerifierCase):
     # -- the three verdicts through rt.main -----------------------------------
 
@@ -21566,9 +21824,9 @@ class VlibcSourceFixtureTests(unittest.TestCase):
         self.assertGreaterEqual(len(list(self.NEGATIVE.glob("string_src_*"))), 20)
 
 
-# The fewest checks `cerastes --selftest` may run (it printed 94 when this was written).  Raise it
+# The fewest checks `cerastes --selftest` may run (it printed 2321 with record 0088's internal-note cases).  Raise it
 # with the driver's own tests; a driver whose self-test silently runs fewer fails here.
-DRIVER_SELFTEST_MIN = 94
+DRIVER_SELFTEST_MIN = 2321
 
 # A nested call: the argument of `f1` is a call of `g`, and `f1` has a `requires`, so lowering must
 # order the two calls (0021); the hook perturb_fixed_order breaks that order.
@@ -21836,6 +22094,17 @@ class RealDriverTests(unittest.TestCase):
         m = re.search(r"selftest: (\d+) checks passed", run.stdout + run.stderr)
         self.assertIsNotNone(m, run.stdout + run.stderr)
         self.assertGreaterEqual(int(m.group(1)), DRIVER_SELFTEST_MIN)
+
+    def test_the_harness_reads_the_drivers_own_internal_note(self):
+        # Decision 0088 item 2c: the driver's self-test prints one note rendered by its own render function, on stdout at
+        # column 0, and the harness must read that line as an internal note: a text that drifts in the driver fails here.
+        run = subprocess.run([self.driver, "--selftest"], capture_output=True, text=True, timeout=600)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        lines = [l for l in run.stdout.splitlines() if rt._INTERNAL_NOTE_MARK in l]
+        self.assertTrue(lines, "`cerastes --selftest` prints no internal note on stdout: " + run.stdout + run.stderr)
+        parsed = rt.parse_verify_output("".join(f"{l}\n" for l in lines), "")
+        self.assertEqual(parsed.problems, [])
+        self.assertEqual(len(parsed.internal_notes), len(lines))
 
     def test_a_one_function_program_verifies(self):
         # the base case of the hook tests below
@@ -23614,6 +23883,14 @@ class RejectionsFailureTests(RejectionsCase):
     def test_exit_three_fails(self):
         self.assertIn("exit status 3 (a tool failure)", self.assert_fails("// err: internal", "// exit: 3"))
 
+    def test_an_internal_note_beside_an_error_fails(self):
+        # record 0088 item 2c: status 1 with a note is a tool failure, never a record of `<error:...>`
+        err = self.assert_fails(
+            "// verror: overflow @ 4",
+            "// out: tests/scalar/negative/bad.cpp:4: note: an internal check of cerastes failed as well: x (mend the "
+            "errors of this function first; a note that stays without them is a bug in cerastes)", "// exit: 1")
+        self.assertIn("exit status 1 with an internal note (a tool failure)", err)
+
     def test_another_exit_status_fails(self):
         self.assertIn("exit status 7", self.assert_fails("// exit: 7"))
 
@@ -24599,6 +24876,114 @@ int rest(void)
                 text = ("#include <cerastes.h>\n#define STR(...) #__VA_ARGS__\n#define XSTR(...) STR(__VA_ARGS__)\n"
                         f"int told(void) {{ char a[sizeof(XSTR({invocation}))]; return (int)sizeof(a); }}\n")
                 self.assert_accepted(self.verify(text))
+
+
+@e2e_gate(_real_verifier_available(), "CERASTES_VERIFY missing; run scripts/bootstrap.sh")
+@e2e_gate(sys.platform.startswith("linux"), "reads the driver's children under /proc: Linux only", require=False)
+class TwoReadingsFailurePathTests(unittest.TestCase):
+    """A reading that cannot be made is a tool failure (exit 3), never a skip.  A FIFO named `stdlib.h` in a `-I` directory
+    is opened by the reading with the user's directories first alone (cerastes itself reads vlibc's), which then waits for a
+    writer: the child is killed, or the driver is signalled, or the reading passes its time limit."""
+
+    # The third path, a reading past its time limit (300 s), has no test: it needs a hook in src/driver that sets the
+    # limit to 0 s, as `silicon_timeout` does for Silicon's.
+
+    REGEN = "--cerastes_verify_selftest=silicon_timeout"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.env = rt.load_env()
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        (self.tmp / "inc").mkdir()
+        os.mkfifo(self.tmp / "inc" / "stdlib.h")
+        (self.tmp / "p.c").write_text("#include <cerastes.h>\n#include <stdlib.h>\nint main(void) { return 0; }\n")
+
+    def start(self, *options):
+        p = subprocess.Popen([self.env["CERASTES_VERIFY"], "verify", "p.c", "--std=c23", "-I", str(self.tmp / "inc"), self.REGEN,
+                              *options], cwd=self.tmp, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=self.env,
+                             start_new_session=True)
+        self.addCleanup(lambda: p.poll() is None and (os.killpg(p.pid, signal.SIGKILL), p.wait()))
+        return p
+
+    @staticmethod
+    def children(pid):
+        out = []
+        for d in os.listdir("/proc"):
+            if d.isdigit():
+                try:
+                    with open(f"/proc/{d}/stat") as f:
+                        fields = f.read().rsplit(")", 1)[1].split()
+                    if int(fields[1]) == pid and fields[0] != "Z":
+                        out.append(int(d))
+                except OSError:
+                    pass
+        return sorted(out)
+
+    def blocked(self, p):
+        # the other readings finish; the one that opened the FIFO stays: wait until the set of children has stood for 2 s
+        stable, last, end = 0, None, time.monotonic() + 60
+        while p.poll() is None and time.monotonic() < end:
+            kids = self.children(p.pid)
+            stable = stable + 1 if kids and kids == last else 0
+            last = kids
+            if stable >= 20 and len(kids) == 1:
+                return kids[0]
+            time.sleep(0.1)
+        self.fail("no single reading stayed blocked on the FIFO")
+
+    def reading_dir(self, child):
+        for a in Path(f"/proc/{child}/cmdline").read_bytes().split(b"\0"):
+            if a.startswith(b"/tmp/cerastes-readings-"):
+                return Path(a.decode()).parent
+        self.fail("the child's listing is not under /tmp/cerastes-readings-*")
+
+    @staticmethod
+    def gone(pid):
+        # the driver sends SIGKILL and exits without waiting: give the kernel a moment
+        end = time.monotonic() + 10
+        while time.monotonic() < end:
+            try:
+                if Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0] == "Z":
+                    return True
+            except OSError:
+                return True
+            time.sleep(0.05)
+        return False
+
+    def end(self, p):
+        out, err = p.communicate(timeout=rt.VERIFY_TIMEOUT_S)
+        self.assertEqual(p.returncode, 3, out + err)
+        self.assertNotIn("error #", err)
+        return err
+
+    def test_a_reading_killed_by_a_signal_is_a_tool_failure(self):
+        p = self.start()
+        child = self.blocked(p)
+        work = self.reading_dir(child)
+        os.kill(child, signal.SIGKILL)
+        self.assertIn("the preprocessor was killed by a signal (the program was not checked)", self.end(p))
+        self.assertFalse(work.exists())
+
+    def test_a_signal_to_the_driver_ends_the_reading_and_removes_its_directory(self):
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            with self.subTest(sig=sig):
+                p = self.start()
+                child = self.blocked(p)
+                work = self.reading_dir(child)
+                os.kill(p.pid, sig)
+                self.assertIn("interrupted (the program was not checked)", self.end(p))
+                self.assertTrue(self.gone(child), "the reading outlived the driver")
+                self.assertFalse(work.exists())
+
+    def test_twin_a_plain_header_is_read_and_nothing_fails(self):
+        # the twin of both: with nothing in the directory the same program passes the readings and reaches Silicon's hook
+        (self.tmp / "inc" / "stdlib.h").unlink()
+        p = self.start()
+        self.assertIn("Silicon did not finish", p.communicate(timeout=rt.VERIFY_TIMEOUT_S)[1])
 
 
 @e2e_gate(_real_verifier_available(), "CERASTES_VERIFY missing; run scripts/bootstrap.sh")

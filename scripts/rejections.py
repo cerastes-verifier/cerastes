@@ -228,6 +228,11 @@ def evaluate_verify_run(run: Run, proc: "rt.ToolRun", registry: rt.TagRegistry, 
         if parsed.problems:
             res.failure = f"{run.mode}: output does not parse: " + " | ".join(parsed.problems)[:400]
             return res
+        # record 0088 item 2c: a note says that an internal check of cerastes failed, a tool failure here as status 3 is
+        if parsed.internal_notes:
+            res.failure = (f"{run.mode}: exit status {code} with an internal note (a tool failure): "
+                           f"{parsed.internal_notes[0].raw[:300]}")
+            return res
         if code == rt.VERIFY_OK:
             if len(parsed.verified) != 1 or parsed.errors:
                 res.failure = f"{run.mode}: exit status 0 without exactly one `verified` line"

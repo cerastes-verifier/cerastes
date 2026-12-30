@@ -62,10 +62,15 @@ PipelineResult run_pipeline(const PipelineOptions& options, const std::string& v
         return r;
     }
     SiliconVerdict verdict {parse_silicon_output(run.output, run.exit_code)};
-    MappedVerdict mapped {map_errors(verdict, rows, run.vpr_name)};
+    // Record 0088 item 2b: with a self-test hook the program's text is withheld, so no internal row is explained.
+    MappedVerdict mapped {map_errors(verdict, rows, run.vpr_name, options.hook.empty() ? vpr : std::string())};
     for (const UserError& e : mapped.errors)
     {
         r.out += render_error(e);
+    }
+    for (const InternalNote& n : mapped.notes)
+    {
+        r.out += render_note(n);
     }
     for (const std::string& f : mapped.failures)
     {

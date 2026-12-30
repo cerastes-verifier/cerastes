@@ -50,6 +50,11 @@ the harness says whether a miss was the wrong line, the wrong category, a missin
 |`error <category> @ L<n>`
 |Verification fails with exactly these errors, each with that category at that line.
 
+|`internal-note <message> @ L<n>`
+|Only beside `error` lines: the run also prints the note that an internal check of cerastes failed in the same function
+(xref:verifying.adoc#internal-note[Exit status]). A note that no line lists fails the test, and so does a listed note that is not
+printed; only the files that `scripts/run_tests.py` names may carry the line.
+
 |`rejected <diag> @ L<n>`
 |`cerastes verify` does not accept the program and prints exactly these diagnostics (an EDG tag, or `cerastes-` and the
 tag of a back-end diagnostic).

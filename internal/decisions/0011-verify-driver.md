@@ -885,3 +885,7 @@ program's called `err`, `exit` or `abort` is no mention elsewhere. *Flips:* none
 
 (1), (2), (5), (7) and (8) are reported among the last gates, in a run that has no other report, so that a program refused for another reason keeps
 its error; an existing test whose outcome changes is a question to the owner.
+
+*2026-12-30, amended by record 0088 item 2 (M4.8):* items 8, 9 and 11: a failed row of category `internal` in a C function in which the run
+also reports an error of the user's is printed after the errors as a note, on standard output, and the run ends with status 1. Every other
+internal failure is status 3 as before, and none ever ends in status 0.

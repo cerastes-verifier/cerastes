@@ -139,6 +139,34 @@ class MapTests(unittest.TestCase):
         self.assertEqual((mapped, len(problems)), (vm.Counts(), 1))
 
 
+class InternalNoteTests(unittest.TestCase):
+    """Record 0088 item 2c: a listed `internal-note` row is expected in the base run and is never a row to mutate."""
+
+    HEADER = "// expect: error check @ L5\n// expect: internal-note the framing of a read @ L9\n"
+    LINES = ["method f_g__0()", "{", "  assert a == b", "  assert c == d", "}"]
+    MAP = "3\tassert.failed\tcheck\tt.c\t5\t1\tm\n4\tassert.failed\tinternal\tt.c\t9\t1\tthe framing of a read\n"
+
+    def case(self, rows_map=MAP, header=HEADER, lines=None):
+        exp = rt.parse_header(header, ".c")
+        return vm.Case("t.c", "c23", lines or self.LINES, rows_map, vm.parse_map(rows_map), vm.expected_mapped(exp, "t.c"))
+
+    def test_a_listed_note_is_an_internal_report_of_the_base_run(self):
+        self.assertEqual(self.case().expected, vm.Counts([("check", "t.c", 5), ("internal", "t.c", 9)]))
+        two = self.HEADER + "// expect: internal-note another row @ L9\n"
+        self.assertEqual(self.case(header=two).expected[("internal", "t.c", 9)], 2)
+        errs = [rt.ReportedError("assert", "assertion.false", n, "t.vpr", f"Assert might fail. Assertion might not hold. (t.vpr@{n}.3)") for n in (3, 4)]
+        mapped, problems = vm.map_errors(errs, self.case().rows)
+        self.assertEqual((mapped, problems), (self.case().expected, []))
+
+    def test_the_note_s_row_is_never_a_target_and_its_line_makes_none(self):
+        self.assertEqual(vm.row_targets(self.case(), frozenset(["assert-dropped"]), "expected")[0], [3])
+        self.assertEqual(vm.row_targets(self.case(), frozenset(["assert-dropped"]), "all")[0], [3])
+        # a user row at the note's line, where no error is expected: not a target for the note's sake
+        other = "2\tassert.failed\tcheck\tt.c\t9\t1\tother\n"
+        lines = ["method f_g__0()", "  assert e == f", "  assert a == b", "  assert c == d", "}"]
+        self.assertEqual(vm.row_targets(self.case(rows_map=other + self.MAP, lines=lines), frozenset(["assert-dropped"]), "expected")[0], [3])
+
+
 class FunctionTypeMapTests(unittest.TestCase):
     """Record 0076 item 5: the row's category is part of a `function-type` entry, as the harness compares it, so that a
     mutant that turns one row of an implementer into another at the same conversion is not a survivor."""

@@ -50,16 +50,33 @@ struct UserError
     std::string note_text;
 };
 
+// An internal check that failed in a C function which has a user error of its own (decision 0088 item 2): printed as a note behind the errors.
+struct InternalNote
+{
+    std::string file;
+    int line {0};
+    std::string message; // the row's message
+};
+
 struct MappedVerdict
 {
     std::vector<UserError> errors;     // sorted, without duplicates
     std::vector<std::string> failures; // reasons for exit status 3 (tool failures), one line each
+    // Set only when every failure of the run is an internal row that the errors of its function explain; `failures` is then empty, and there is at least one
+    // error.  Sorted by file, line and message, without duplicates.
+    std::vector<InternalNote> notes;
 };
 
-// `vpr_name` is the file name Silicon was given (its positions must name it).
-MappedVerdict map_errors(const SiliconVerdict& verdict, const std::vector<MapRow>& map, const std::string& vpr_name);
+// `vpr_name` is the file name Silicon was given (its positions must name it) and `vpr` the text of that file, which says in which method a row stands
+// (decision 0088 item 2a).  Without the text no internal row is explained: that is how the caller turns the rule off.
+MappedVerdict map_errors(const SiliconVerdict& verdict, const std::vector<MapRow>& map, const std::string& vpr_name,
+                         const std::string& vpr = std::string());
 
 // `<file>:<line>: error: <category>: <message>` and the `note:` line, each ending in a newline.
 std::string render_error(const UserError& e);
+
+// `<file>:<line>: note: an internal check of cerastes failed as well: <message> (...)`, ending in a newline (decision 0088 item 2a).  The harness reads this
+// line and fails a test that does not list it (scripts/run_tests.py).
+std::string render_note(const InternalNote& n);
 
 } // namespace cerastes

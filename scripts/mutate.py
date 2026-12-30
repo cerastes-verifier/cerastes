@@ -179,7 +179,8 @@ are never bucketed: each must be killed or listed.
 Progress.  A run writes one line to stderr, flushed, as soon as each verifier run finishes (in the
 order they finish): `mutate: [k/N] <mutant id or "<path> (original)"> [<mode>]: <outcome>`.  k and N count
 the originals (outcome `verified`, `does not verify`, `rejected` or `tool failure`) and the mutants (outcome
-`killed`, `survived`, `stillborn` or `tool failure`) apart.  A run that a time cap stops therefore still
+`killed`, `survived`, `stillborn` or `tool failure`) apart.  A run that ends with status 1 and prints an internal
+note (an internal check of cerastes failed beside the errors, decision 0088 item 2) is a tool failure, as status 3 is, never `killed`.  A run that a time cap stops therefore still
 leaves its outcomes in a log; stdout is the report, unchanged, in a deterministic order.
 
 `tests/mutants-equivalent.txt` lists the survivors that were reviewed and are
@@ -2367,6 +2368,12 @@ def status_of(run: rt.ToolRun) -> tuple[str, str]:
     if code == rt.VERIFY_OK:
         return SURVIVED, ""
     if code == rt.VERIFY_ERRORS:
+        # decision 0088 item 2c: a mutant has a user error by construction, so an internal row that it breaks would read as a kill; the
+        # harness's parser finds the note, a malformed or misplaced one too (its problems hold the mark)
+        parsed = rt.parse_verify_output(run.stdout, run.stderr)
+        notes = [n.raw for n in parsed.internal_notes] + [p for p in parsed.problems if rt._INTERNAL_NOTE_MARK in p]
+        if notes:
+            return FAILED, "cerastes verify printed an internal note beside the errors: " + " | ".join(notes)[:200]
         return KILLED, ""
     if code == rt.VERIFY_REJECTED:
         return STILLBORN, ""

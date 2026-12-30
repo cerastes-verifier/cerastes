@@ -638,6 +638,219 @@ void test_report(Checks& c)
     }
 }
 
+// ---- an internal check that fails beside the user's own error (decision 0088 item 2) --------------------------
+
+void test_internal_note(Checks& c, const SiliconTools& tools)
+{
+    // The program's lines, numbered from 1: only the heads and the rows' lines matter to the driver.
+    const std::string vpr {"// cerastes: Viper emitted from VIR\n"      // 1
+                           "method program_start()\n"                   // 2
+                           "{\n"                                        // 3
+                           "  assert false\n"                           // 4
+                           "}\n"                                        // 5
+                           "method f_f__0(p: Int) returns (res: Int)\n" // 6
+                           "  ensures true\n"                           // 7
+                           "{\n"                                        // 8
+                           "  assert false\n"                           // 9
+                           "  assert false\n"                           // 10
+                           "}\n"                                        // 11
+                           "method f_f__0__wf(p: Int, res: Int)\n"      // 12
+                           "  requires true\n"                          // 13
+                           "{\n"                                        // 14
+                           "  assert false\n"                           // 15
+                           "}\n"                                        // 16
+                           "method f_g__1()\n"                          // 17
+                           "{\n"                                        // 18
+                           "  assert false\n"                           // 19
+                           "  assert false\n"                           // 20
+                           "}\n"                                        // 21
+                           "method fnptr_call_3(p: Int)\n"              // 22
+                           "{\n"                                        // 23
+                           "  assert false\n"                           // 24
+                           "  assert false\n"                           // 25
+                           "}\n"                                        // 26
+                           "function pf_h__2(x: Int): Int\n"            // 27
+                           "  requires true\n"                          // 28
+                           "method f_x__wf__3()\n"                      // 29
+                           "{\n"                                        // 30
+                           "  assert false\n"                           // 31
+                           "}\n"                                        // 32
+                           "method f_x__wf__3__wf()\n"                  // 33
+                           "  requires true\n"                          // 34
+                           "predicate P(r: Ref) {\n"                    // 35
+                           "  true\n"                                   // 36
+                           "}\n"                                        // 37
+                           "method pf_h__2__wf(x: Int)\n"               // 38
+                           "{\n"                                        // 39
+                           "  assert false\n"                           // 40
+                           "  assert false\n"                           // 41
+                           "}\n"                                        // 42
+                           "method f_f__9()\n"                          // 43
+                           "{\n"                                        // 44
+                           "  assert false\n"                           // 45
+                           "}\n"                                        // 46
+                           "function pf_k__10(x: Int): Int\n"           // 47
+                           "  requires true\n"};                        // 48
+    // one `assert.failed` row per line that can fail; `u` is a user row (the check category), `i` an internal row with the same text wherever it stands
+    auto user = [](int line, const char* message)
+    {
+        return std::to_string(line) + "\tassert.failed\tcheck\tt.c\t" + std::to_string(line) + "\t1\t" + message + "\n";
+    };
+    auto internal = [](int line, int c_line, const char* message)
+    {
+        return std::to_string(line) + "\tassert.failed\tinternal\tt.c\t" + std::to_string(c_line) + "\t1\t" + message +
+               "\n";
+    };
+    auto error = [](int line, const char* reason = "assertion.false")
+    {
+        SiliconError e;
+        e.viper_id = "assert.failed";
+        e.reason = reason;
+        e.file = "program.vpr";
+        e.line = line;
+        e.message = "Assert might fail";
+        return e;
+    };
+    auto run = [](const std::string& map, std::vector<SiliconError> errors, const std::string& text)
+    {
+        std::string problem;
+        const std::vector<MapRow> rows {parse_position_map(map, &problem)};
+        SiliconVerdict v;
+        v.errors = std::move(errors);
+        return map_errors(v, rows, "program.vpr", text);
+    };
+    auto notes = [](const MappedVerdict& m)
+    {
+        std::string s;
+        for (const InternalNote& n : m.notes)
+        {
+            s += render_note(n);
+        }
+        return s;
+    };
+    const std::string tail {
+        " (mend the errors of this function first; a note that stays without them is a bug in cerastes)\n"};
+    auto note = [&tail](int line, const char* message)
+    {
+        return "t.c:" + std::to_string(line) + ": note: an internal check of cerastes failed as well: " + message +
+               tail;
+    };
+    // explained: the status of the run is that of its errors, and the failures are notes
+    auto covered =
+        [&](const std::string& map, std::vector<SiliconError> errors, const std::string& expected, const char* what)
+    {
+        const MappedVerdict m {run(map, std::move(errors), vpr)};
+        c.expect(m.failures.empty() && !m.errors.empty(), std::string(what) + ": no tool failure, an error");
+        c.eq(notes(m), expected, what);
+    };
+    // not explained: every failure stays, and there is no note
+    auto refused = [&](const std::string& map, std::vector<SiliconError> errors, size_t failures, const char* what)
+    {
+        const MappedVerdict m {run(map, std::move(errors), vpr)};
+        c.expect(m.notes.empty() && m.failures.size() == failures,
+                 std::string(what) + ": no note, " + std::to_string(failures) + " tool failures, got " +
+                     std::to_string(m.failures.size()));
+    };
+    covered(user(9, "u") + internal(7, 3, "the check"), {error(9), error(7)}, note(3, "the check"),
+            "a row beside an error of its method");
+    covered(user(15, "u") + internal(7, 3, "the check"), {error(15), error(7)}, note(3, "the check"),
+            "the error in `__wf`, the row in the body");
+    covered(user(9, "u") + internal(13, 3, "the check"), {error(9), error(13)}, note(3, "the check"),
+            "the error in the body, the row in `__wf`");
+    covered(user(34, "u") + internal(31, 3, "the check"), {error(34), error(31)}, note(3, "the check"),
+            "a C function whose name ends in `__wf`");
+    // sorted by file, line and message, each once
+    covered(user(9, "u") + internal(10, 8, "b") + internal(7, 8, "a") + internal(13, 2, "c") + internal(15, 8, "a"),
+            {error(10), error(9), error(7), error(13), error(15)}, note(2, "c") + note(8, "a") + note(8, "b"),
+            "notes in order and once");
+    refused(user(9, "u") + internal(19, 3, "the check"), {error(9), error(19)}, 1U,
+            "the error in one function, the row in another");
+    refused(internal(7, 3, "the check"), {error(7)}, 1U, "an internal row alone");
+    refused(user(24, "u") + internal(25, 3, "the check"), {error(24), error(25)}, 1U,
+            "a dispatcher of function pointers");
+    refused(user(9, "u") + internal(24, 3, "the check"), {error(9), error(24)}, 1U,
+            "a row in a dispatcher behind a method with an error");
+    refused(user(9, "u") + internal(28, 3, "the check"), {error(9), error(28)}, 1U, "a row in a Viper function");
+    // the function stands behind a method of a C function, and two methods of one name are two functions (overloads)
+    refused(user(45, "u") + internal(48, 3, "the check"), {error(45), error(48)}, 1U,
+            "a row in a Viper function behind a C function");
+    refused(user(9, "u") + internal(45, 3, "the check"), {error(9), error(45)}, 1U, "one name, two ids");
+    refused(user(34, "u") + internal(36, 3, "the check"), {error(34), error(36)}, 1U, "a row in a predicate");
+    refused(user(40, "u") + internal(41, 3, "the check"), {error(40), error(41)}, 1U,
+            "the method of a `pure` function");
+    refused(user(4, "u") + internal(4, 3, "the check"), {error(4)}, 1U, "two rows on one line");
+    refused(user(4, "u") + internal(3, 3, "the check"), {error(4), error(3)}, 1U, "`program_start`");
+    // the same text in two functions, one of them unexplained: the test is made before equal texts are merged
+    refused(user(9, "u") + internal(10, 3, "the check") + internal(19, 3, "the check"),
+            {error(9), error(10), error(19)}, 1U, "one text in two functions, one of them without an error");
+    refused(user(9, "u") + internal(10, 3, "one") + internal(19, 3, "two"), {error(9), error(10), error(19)}, 2U,
+            "two internal rows, one explained and one not: both stay");
+    refused(user(9, "u") + internal(7, 3, "the check"), {error(9), error(7), error(10, "timeout")}, 2U,
+            "beside a time-out");
+    refused(user(9, "u") + internal(7, 3, "the check"), {error(9), error(7), error(20)}, 2U, "beside an unmapped line");
+    refused(user(9, "u") + user(10, "w") + internal(7, 3, "the check"),
+            {error(9), error(7), error(10, "insufficient.permission")}, 2U,
+            "beside a user row that fails for another reason");
+    refused(user(9, "u") + internal(7, 3, "the check"), {error(9, "insufficient.permission"), error(7)}, 2U,
+            "beside an error that fails for another reason, the only one of the function");
+    {
+        SiliconVerdict v;
+        v.problem = "Silicon did not produce a verdict (exit status 7)";
+        v.errors = {error(9), error(7)};
+        std::string problem;
+        const std::vector<MapRow> rows {parse_position_map(user(9, "u") + internal(7, 3, "the check"), &problem)};
+        const MappedVerdict m {map_errors(v, rows, "program.vpr", vpr)};
+        c.expect(m.notes.empty() && m.failures.size() == 2U, "output that is not a verdict covers nothing");
+    }
+    {
+        // without the program's text nothing is explained: what a run with a self-test hook passes
+        const MappedVerdict m {run(user(9, "u") + internal(7, 3, "the check"), {error(9), error(7)}, std::string())};
+        c.expect(m.notes.empty() && m.failures.size() == 1U && m.errors.size() == 1U,
+                 "without the program's text no row is a note");
+    }
+    {
+        // a marked pair that picks an internal row: two rows on one line
+        const std::string map {user(9, "u") + "10\tfold.failed[assertion.false]\tinternal\tt.c\t3\t1\ta\n" +
+                               "10\tfold.failed[insufficient.permission]\tleak\tt.c\t3\t1\tb\n"};
+        SiliconError fold {error(10)};
+        fold.viper_id = "fold.failed";
+        refused(map, {error(9), fold}, 1U, "a row picked from a pair");
+    }
+    {
+        // One note as the driver prints it, for the harness's self-test (record 0088 item 2c): rendered by `render_note`, the function that prints it for users.
+        const MappedVerdict m {
+            run(user(9, "u") + internal(7, 3, "internal check: Silicon's own check of the postcondition of `f`"),
+                {error(9), error(7)}, vpr)};
+        c.expect(m.notes.size() == 1U, "the note that is printed for the harness");
+        if (m.notes.size() == 1U)
+        {
+            std::printf("%s", render_note(m.notes[0U]).c_str());
+        }
+    }
+    {
+        // through the pipeline, on a program Silicon reads: status 1 with the note; with a hook, status 3 and the failure on standard error
+        const std::string program {"method f_f__0(x: Int, y: Int)\n{\n  assert x > 0\n  assert y > 0\n}\n"};
+        const std::string map {"3\tassert.failed\tcheck\tt.c\t2\t1\tcheck may not hold\n"
+                               "4\tassert.failed\tinternal\tt.c\t3\t1\tinternal check: the second\n"};
+        PipelineOptions po;
+        po.tools = tools;
+        po.timeout_seconds = 300;
+        po.primary_file = "t.c";
+        po.functions = 1;
+        const PipelineResult r {run_pipeline(po, program, map)};
+        c.eq(r.exit_code, 1, "a note does not make the run a tool failure (exit status)");
+        c.eq(r.out, std::string("t.c:2: error: check: check may not hold\n") + note(3, "internal check: the second"),
+             "the error, then the note");
+        c.eq(r.err, std::string(), "nothing on standard error");
+        po.hook = "a_hook";
+        const PipelineResult h {run_pipeline(po, program, map)};
+        c.eq(h.exit_code, 3, "with a hook the internal row is a tool failure");
+        c.eq(h.out, std::string("t.c:2: error: check: check may not hold\n"), "with a hook: the error only");
+        c.expect(h.err.find("cerastes: error: t.c:3: internal check: the second (cerastes bug: ") == 0U,
+                 "with a hook: the failure: " + h.err);
+    }
+}
+
 // ---- marked range rows (decision 0059 item 7) ---------------------------------------------------------
 
 void test_marked_rows(Checks& c)
@@ -4946,6 +5159,7 @@ int run_selftest(const SiliconTools& tools)
     test_marked_rows(c);
     test_marked_pair(c);
     test_instance_measure_row(c);
+    test_internal_note(c, tools);
     test_emit_plumbing(c);
     test_emit_function(c);
     test_array_types(c);

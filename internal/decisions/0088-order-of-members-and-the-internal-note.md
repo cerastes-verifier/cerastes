@@ -120,7 +120,9 @@ that lies in it). `lvloc` of a member's block is its parent's (`member_lv`), and
   and ends with status 1. In every other case nothing changes: status 3, all failures on standard error.
 - **2b. What it never does.** It never gives status 0 (that needs a run without an error and without a failure). It does not
   cover a time-out, an unmapped line, an unknown error, two rows on one line, a user row that fails for another reason
-  than its own, or output that is not a verdict. It is off when a self-test hook is active (0011 item 13).
+  than its own, or output that is not a verdict. It is off when a self-test hook is active (0011 item 13). (The hooks
+  `library_fixture`, `vlibc_source_fixture`, `system_fixture` and `include_evidence` are not handed to the pipeline, today as before:
+  the rule stays on under them.)
 - **2c. The harness.** A test in which the note is printed fails unless its header lists it, by line and by its message:
   `// expect: internal-note <message> @ L<n>`, the row's whole message, allowed only beside `expect: error` lines, never in a `.vpr` test; one header line
   for one note; a listed note that is not printed fails too, and so do a note with status 0, a note on standard error, an error

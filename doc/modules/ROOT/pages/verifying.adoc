@@ -502,10 +502,23 @@ that is meant to verify cleanly should compile without warnings.
 | Status | Meaning
 
 | 0 | Every function verified.
-| 1 | Verification errors, printed on standard output.
+| 1 | Verification errors, printed on standard output, possibly with a note that an internal check failed as well (below).
 | 2 | The program is not accepted: a front-end error, a construct cerastes does not verify, a refused option or a missing file.
 | 3 | The tool failed: the prover crashed, timed out or gave no verdict, an error could not be traced to a source line, the front end aborted with an internal error, or cerastes found an inconsistency in its own encoding (reported as "an internal inconsistency"). This is never a statement about your program.
 |===
+
+[#internal-note]
+A mistake in a function can also break a check that cerastes makes of its own translation of that function. The run then prints your errors, and
+after them a note, and the status is 1:
+
+[source,console]
+----
+<file>:<line>: note: an internal check of cerastes failed as well: <message> (mend the errors of this function first; a note that stays without them is a bug in cerastes)
+----
+
+Mend the errors and run again: the note usually goes with them. If the internal check still fails when its function has no error of
+yours, the run ends with status 3, as every other failure of the tool does: that is a bug in cerastes. An internal check that fails
+never ends in `verified`.
 
 == Loops and termination
 

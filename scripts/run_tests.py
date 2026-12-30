@@ -357,6 +357,18 @@ class ExpectedDiag:
         return f"{self.tag} @ {where}L{self.line}"
 
 
+@dataclasses.dataclass(frozen=True)
+class ExpectedNote:
+    """`// expect: internal-note <message> @ L<n>` (decision 0088 item 2c): one internal check that the driver reports as a
+    note beside the test's errors, by line of the test file and by the row's whole message."""
+
+    message: str
+    line: int
+
+    def __str__(self) -> str:
+        return f"internal-note {self.message} @ L{self.line}"
+
+
 @dataclasses.dataclass
 class Expectation:
     # "verified", "error", "rejected", "frontend-ok", "frontend-diag" (any
@@ -386,6 +398,7 @@ class Expectation:
     # every mode the header names, when a run takes only some of them (the second pass takes c++20): a golden is named by
     # the header's list, not by the run's.  None: `modes` is the header's list.
     all_modes: list[str] | None = None
+    internal_notes: list[ExpectedNote] = dataclasses.field(default_factory=list)
 
 
 # Kinds that stand alone: each must be the only outcome line of its test
@@ -445,6 +458,8 @@ _REFUSED_FE_RE = re.compile(r"^frontend-refused\s+(?P<substring>\S.*)$")
 # `@ L<n>` is a line of the test file; `@ <repository-relative file>:L<n>` a line of a
 # user header the test includes (decision 0011 item 4: headers are verified too).
 _AT = (r"\s+@\s+(?:(?P<file>[A-Za-z0-9_][A-Za-z0-9_./+-]*):)?L(?P<line>[1-9][0-9]*)$")
+# The whole message of the internal row, exact, and a line of the test file (decision 0088 item 2c).
+_INTERNAL_NOTE_RE = re.compile(r"^internal-note\s+(?P<message>\S.*?)\s+@\s+L(?P<line>[1-9][0-9]*)$")
 _ERROR_RE = re.compile(
     r"^error\s+(?P<category>[a-z][a-z0-9-]*)(?::(?P<reason>[a-z][a-z0-9.-]*))?" + _AT)
 # An EDG tag is [A-Za-z0-9_]+ (some start with a digit, some have capitals);
@@ -543,6 +558,32 @@ ERROR_TWIN_AREAS = (Path("tests/scalar"), Path("tests/memory"), Path("tests/vlib
 _CERASTES_H_RE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"]cerastes\.h[>"]', re.MULTILINE)
 
 
+# The files that may carry an `expect: internal-note` line (decision 0088 item 2c), each with the record's entry (item 2e)
+# that it tests.  An internal note says that an internal check of cerastes failed, so a test that lists one is written only for
+# such an entry: any other file with the line fails the run and --check-headers, and so does a listed file without one (a
+# line cannot leave its test unseen).  A new entry needs a record that names it, and its line here.
+INTERNAL_NOTE_FILES: dict[str, str] = {
+    "tests/memory/negative/reads_beside_range_loop_write_wrong.c":
+        "E10: a write through a `reads` element beside a second range, in a loop",
+    "tests/memory/negative/guarded_second_owns_other_guard_wrong.c":
+        "E11: an `ensures` atom under another guard than its `requires` partner's",
+    "tests/memory/negative/pass_through_untied_wrong.c":
+        "E12: a pass-through without its tie (question 2342: known cost, the way out is the tie)",
+    "tests/memory/negative/return_member_past_range_wrong.c":
+        "E13: `return &p[3].x;` past the range",
+    "tests/memory/negative/call_member_address_past_range_wrong.c":
+        "E13: a member of an element past the range passed to a call",
+    "tests/memory/negative/fnptr_result_after_fill_untied_wrong.c":
+        "E14, second form (a declared-only function): the contract returns `*b->pp` without the tie",
+    "tests/memory/negative/forall_ensures_without_atom_wrong.c":
+        "E23: a quantified `ensures` that no atom holds (a contract without a `requires`)",
+    "tests/memory/negative/forall_ensures_off_range_wrong.c":
+        "E23: a quantified `ensures` that no atom holds (beside a `reads_range` of the `requires`)",
+    "tests/memory/negative/requires_count_unheld_wrong.c":
+        "E24: an unheld `*n` in a `requires`",
+}
+
+
 def header_file(file: str | None, lineno: int, suffix: str) -> str | None:
     """The file of `@ <file>:L<n>` after its checks: C and C++ tests only, a
     repository-relative path without `..` or `.` components, normalized."""
@@ -627,6 +668,7 @@ def parse_header(text: str, suffix: str) -> Expectation:
     refused = None
     native_ok = False
     fe_error_lines = False  # a `frontend-error` line (a `frontend-warning` may accompany `rejected`)
+    notes: list[ExpectedNote] = []
     for lineno, body in expects:
         if body == "native-ok":
             if suffix == ".vpr":
@@ -637,6 +679,14 @@ def parse_header(text: str, suffix: str) -> Expectation:
             native_ok = True
         elif body in _SOLE_KINDS:
             kinds.add(body)
+        elif m := _INTERNAL_NOTE_RE.match(body):
+            if suffix == ".vpr":
+                raise HeaderError(f"L{lineno}: `expect: internal-note` does not apply to .vpr files (no driver runs there)")
+            note = ExpectedNote(m.group("message"), int(m.group("line")))
+            if note in notes:
+                raise HeaderError(f"L{lineno}: `expect: {body}` is listed twice; the driver prints a note once "
+                                  "(record 0088 item 2c)")
+            notes.append(note)
         elif m := _ERROR_RE.match(body):
             kinds.add("error")
             category, reason = m.group("category"), m.group("reason")
@@ -697,6 +747,10 @@ def parse_header(text: str, suffix: str) -> Expectation:
                         f"`frontend-warning {d.tag}` is not allowed in a `verified` or `error` test "
                         "(allowed: " + ", ".join(sorted(VERIFY_WARNING_TAGS)) + "); fix the warning, "
                         "or ask for the tag to be added to VERIFY_WARNING_TAGS with a decision")
+    # A note is printed only beside errors, so its line stands only beside `error` lines: not alone, not beside `verified`,
+    # `rejected`, `golden` or a front-end expectation (decision 0088 item 2c).
+    if notes and kinds != {"error"}:
+        raise HeaderError("`expect: internal-note` stands only beside `expect: error` lines (decision 0088 item 2c)")
     if not kinds:
         raise HeaderError("`expect: native-ok` accompanies an outcome (golden, "
                           "frontend-error, ...); it is not a test by itself")
@@ -861,7 +915,24 @@ def parse_header(text: str, suffix: str) -> Expectation:
         raise HeaderError("more than one `platform:`")
     return Expectation(kind, errors, modes, diags, native_ok, twin, twin_exempt,
                        refused, fe_options, c_only, platforms[0] if platforms else None,
-                       verify_options, timeout)
+                       verify_options, timeout, internal_notes=notes)
+
+
+def internal_note_problems(headers: dict) -> list[tuple[Path, str]]:
+    """The tests whose `internal-note` lines and INTERNAL_NOTE_FILES disagree (decision 0088 item 2c)."""
+    problems = []
+    for f, exp in headers.items():
+        if not isinstance(exp, Expectation):
+            continue
+        listed = rel(f) in INTERNAL_NOTE_FILES
+        if exp.internal_notes and not listed:
+            problems.append((f, "carries an `expect: internal-note` line and is not in INTERNAL_NOTE_FILES of "
+                                "scripts/run_tests.py (decision 0088 item 2c: a note is listed only for an entry that a "
+                                "record names)"))
+        elif listed and not exp.internal_notes:
+            problems.append((f, "is in INTERNAL_NOTE_FILES of scripts/run_tests.py and carries no `expect: internal-note` "
+                                "line (decision 0088 item 2c)"))
+    return problems
 
 
 def _under(path: Path, directory: Path) -> bool:
@@ -2072,6 +2143,22 @@ _VERIFIED_LINE_RE = re.compile(
 _VERIFY_DIAG_RE = re.compile(
     r"^(?P<file>.+?):(?P<line>[1-9][0-9]*): (?P<kind>error|note): (?P<rest>.*)$")
 _VERIFY_ERROR_REST_RE = re.compile(r"^(?P<category>[a-z][a-z0-9-]*): (?P<message>.*)$")
+# Decision 0088 item 2: an internal check that failed beside the user's own errors, as a note behind them.  The driver's
+# render_note prints this form; its text is fixed, and the harness's self-test reads the line the driver's own self-test
+# prints.  Any line that holds the mark and does not have the whole form, at column 0, is a problem: a changed text, or a
+# prefix or indentation, must not turn a note into ignored output.
+_INTERNAL_NOTE_MARK = "an internal check of cerastes failed"
+_INTERNAL_NOTE_LINE_RE = re.compile(
+    r"(?P<file>.+?):(?P<line>[1-9][0-9]*): note: an internal check of cerastes failed as well: (?P<message>.+)"
+    r" \(mend the errors of this function first; a note that stays without them is a bug in cerastes\)")
+
+
+@dataclasses.dataclass
+class ReportedNote:
+    file: str
+    line: int
+    message: str
+    raw: str
 
 
 @dataclasses.dataclass
@@ -2080,6 +2167,13 @@ class VerifyParse:
     functions: list[int]  # the number of functions of each `verified` line
     errors: list[ReportedError]
     problems: list[str]  # output that cannot be classified
+    internal_notes: list[ReportedNote] = dataclasses.field(default_factory=list)
+
+
+def internal_note_on_stderr(stderr: str) -> list[str]:
+    """The problems of the internal notes printed on stderr: a note goes to stdout, behind the errors (0088 item 2a)."""
+    return [f"an internal note on stderr (it goes to stdout, decision 0088 item 2a): {raw}"
+            for raw in stderr.split("\n") if _INTERNAL_NOTE_MARK in raw]
 
 
 def parse_verify_output(stdout: str, stderr: str, warnings_listed: bool = False) -> VerifyParse:
@@ -2095,13 +2189,28 @@ def parse_verify_output(stdout: str, stderr: str, warnings_listed: bool = False)
     verdict or an error there is on the wrong stream, and a front-end diagnostic
     (a warning in a test) is unexpected output, unless the test lists its warnings
     (`warnings_listed`: the caller compares stderr with them; decision 0025 item 4).
+
+    Decision 0088 item 2: an internal note is collected in `internal_notes`, not dropped as a `note` of an error; it
+    comes behind the last error, so an `error` line after it is a problem, and so is a line that begins like the note
+    and does not have its form, or a note on stderr.
     """
     verified: list[str] = []
     functions: list[int] = []
     errors: list[ReportedError] = []
     problems: list[str] = []
+    notes: list[ReportedNote] = []
     after_error = False
     for raw in stdout.split("\n"):
+        if _INTERNAL_NOTE_MARK in raw:
+            # before the continuation rule: an indented note is not dropped as a continuation of the line above
+            after_error = False
+            m = None if raw[:1] in (" ", "\t") else _INTERNAL_NOTE_LINE_RE.fullmatch(raw)
+            if m is None:
+                problems.append("a line that begins like an internal note and does not have its form (decision 0088 "
+                                f"item 2a): {raw}")
+            else:
+                notes.append(ReportedNote(m.group("file"), int(m.group("line")), m.group("message"), raw))
+            continue
         if not raw.strip() or raw[0] in " \t":
             continue
         if m := _VERIFY_DIAG_RE.match(raw):
@@ -2110,6 +2219,9 @@ def parse_verify_output(stdout: str, stderr: str, warnings_listed: bool = False)
                     problems.append(f"a `note:` line with no error before it: {raw}")
                 continue
             after_error = True
+            if notes:
+                problems.append("an `error:` line behind an internal note (the notes come after the errors, decision "
+                                f"0088 item 2a): {raw}")
             rest = _VERIFY_ERROR_REST_RE.match(m.group("rest"))
             if rest is None:
                 problems.append(f"an `error:` line without `<category>: <message>`: {raw}")
@@ -2152,7 +2264,29 @@ def parse_verify_output(stdout: str, stderr: str, warnings_listed: bool = False)
                             f"is unexpected output; tests are warning-free): {raw}")
         else:
             problems.append(f"unexpected output on stderr: {raw}")
-    return VerifyParse(verified, functions, errors, problems)
+    problems += internal_note_on_stderr(stderr)
+    return VerifyParse(verified, functions, errors, problems, notes)
+
+
+def compare_internal_notes(expected: list[ExpectedNote], reported: list[ReportedNote], test_file: str) -> list[str]:
+    """Problems of one run's internal notes against the header's `internal-note` lines (decision 0088 item 2c): exact
+    multisets of (line of the test file, whole message); the order and duplicates of the output are checked apart."""
+    problems = []
+    remaining = list(reported)
+    missing = []
+    for e in expected:
+        hit = next((r for r in remaining if r.line == e.line and r.message == e.message and same_file(r.file, test_file)),
+                   None)
+        if hit is None:
+            missing.append(e)
+        else:
+            remaining.remove(hit)
+    for r in remaining:
+        problems.append("an internal note that the header does not list (an internal check of cerastes failed; a note is "
+                        "listed only for an entry that a record names, as `// expect: internal-note <message> @ L<n>`, "
+                        f"decision 0088 item 2c): {r.raw}")
+    problems += [f"the header expects an internal note that was not printed: {e}" for e in missing]
+    return problems
 
 
 def _verify_tail(run: ToolRun) -> str:
@@ -2194,7 +2328,7 @@ def evaluate_verify(run: ToolRun, exp: Expectation, registry: TagRegistry | None
                     "errors") + ", but the program was rejected (exit status 2):"] \
                 + (shown or [f"  {_verify_tail(run)}"])
         assert registry is not None
-        problems = []
+        problems = internal_note_on_stderr(run.stderr)
         if run.stdout:
             problems.append("cerastes verify printed on stdout (a rejection prints "
                             f"nothing there): {run.stdout.strip().splitlines()[0]}")
@@ -2209,6 +2343,8 @@ def evaluate_verify(run: ToolRun, exp: Expectation, registry: TagRegistry | None
     if code == VERIFY_OK:
         if parsed.errors:
             problems.append("exit status 0 but the output has `error:` lines")
+        if parsed.internal_notes:
+            problems.append("exit status 0 with an internal note (a note means status 1, decision 0088 item 2a)")
         if len(parsed.verified) != 1:
             problems.append(f"exit status 0 needs exactly one `{filename}: verified (...)` "
                             f"line, found {len(parsed.verified)}")
@@ -2236,6 +2372,12 @@ def evaluate_verify(run: ToolRun, exp: Expectation, registry: TagRegistry | None
     lines = [e.message for e in parsed.errors]
     for twice in sorted({l for l in lines if lines.count(l) > 1}):
         problems.append(f"an error is printed twice (decision 0011 item 9): {twice}")
+    note_keys = [(n.file, n.line, n.message) for n in parsed.internal_notes]
+    if note_keys != sorted(note_keys):
+        problems.append("the internal notes are not sorted by printed path, line and message (decision 0088 item 2a)")
+    if len(set(note_keys)) != len(note_keys):
+        problems.append("an internal note is printed twice (decision 0088 item 2a)")
+    problems += compare_internal_notes(exp.internal_notes, parsed.internal_notes, filename)
     if exp.kind == "verified":
         problems.append("expected verified, but verification errors were reported:")
         problems += [f"  {e}" for e in parsed.errors]
@@ -4012,6 +4154,7 @@ def main(argv: list[str] | None = None) -> int:
     cross = cross_file_problems([(area, neg) for area, neg in TWIN_AREAS
                                  if any(under_area(f, area) for f in headers)])
     helper_probs = helper_problems(sel.helpers)
+    note_probs = internal_note_problems(headers)
 
     if args.check_headers:
         bad = 0
@@ -4022,6 +4165,8 @@ def main(argv: list[str] | None = None) -> int:
         for f, message in cross:
             print(f"{rel(f)}: bad header: {message}")
         for f, message in helper_probs:
+            print(f"{rel(f)}: {message}")
+        for f, message in note_probs:
             print(f"{rel(f)}: {message}")
         for g in orphans:
             print(f"{rel(g)}: {ORPHAN_MESSAGE}")
@@ -4035,12 +4180,14 @@ def main(argv: list[str] | None = None) -> int:
             summary += f", {len(cross)} positive tests without a must-fail twin"
         if helper_probs:
             summary += f", {len(helper_probs)} problems with helper headers"
+        if note_probs:
+            summary += f", {len(note_probs)} problems with internal-note lines"
         if sel.unrecognized:
             summary += f", {len(sel.unrecognized)} files with an unrecognized suffix"
         if sel.hidden:
             summary += f", {len(sel.hidden)} tests hidden in skipped directories"
         print(summary)
-        return 1 if bad or cross or helper_probs or orphans or sel.unrecognized \
+        return 1 if bad or cross or helper_probs or note_probs or orphans or sel.unrecognized \
             or sel.hidden else 0
 
     if args.jobs is None:  # an explicit -j wins: the variable is consulted only here
@@ -4106,7 +4253,7 @@ def main(argv: list[str] | None = None) -> int:
         sel.tests = [f for f in sel.tests if f in headers]
         print(f"second pass ({STDLIB_OPTION}{args.stdlib}): {len(sel.tests)} tests; {len(outside)} others have no C++ run "
               "with a C++ library header and are not part of it")
-        if not (sel.tests or orphans or cross or helper_probs or sel.unrecognized or sel.hidden):
+        if not (sel.tests or orphans or cross or helper_probs or note_probs or sel.unrecognized or sel.hidden):
             print(f"run_tests.py: the second pass ({STDLIB_OPTION}{args.stdlib}) selects no test", file=sys.stderr)
             return 2
 
@@ -4178,7 +4325,7 @@ def main(argv: list[str] | None = None) -> int:
         o = Outcome(rel(g), [ORPHAN_MESSAGE])
         outcomes.append(o)
         print_outcome(o, args.verbose)
-    for f, message in cross + helper_probs:
+    for f, message in cross + helper_probs + note_probs:
         o = Outcome(rel(f), [message])
         outcomes.append(o)
         print_outcome(o, args.verbose)

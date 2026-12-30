@@ -63,6 +63,7 @@ line of code is an error, so an expectation can never be silently ignored.
 // expect: error <category> @ L<line>
 // expect: error <category>[:<reason>] @ L<line>      (.vpr files: Viper reasons)
 // expect: error function-type:<row category> @ L<line>   (.c and .cpp: the only C and C++ `:` form)
+// expect: internal-note <message> @ L<line>   (.c and .cpp, beside error lines only: see Internal notes)
 // expect: rejected <diag> @ L<line>      (may be followed by frontend-warning lines: its expected warnings)
                                        (so may verified and error: see Verify tests)
 // expect: rejected <diag> @ none          (an error the driver prints with no position; see below)
@@ -99,6 +100,11 @@ line of code is an error, so an expectation can never be silently ignored.
   `function-type` header and a `:<row>` on any other category are header errors.
   Several expected rows at one line are written as several lines: they are a
   multiset.
+- **`internal-note <message> @ L<line>`**: one internal check of cerastes that
+  the run reports as a note beside the errors (decision 0088 item 2c). Only
+  beside `error` lines, `.c` and `.cpp` only, and only in the files that
+  `INTERNAL_NOTE_FILES` of `scripts/run_tests.py` names: see
+  [Internal notes](#internal-notes-internal-note).
 - **`rejected <diag> @ L<line>`**: one line per diagnostic. `cerastes verify`
   does not accept the program (exit status 2) and prints exactly these errors.
   `<diag>` is an EDG tag or `cerastes-<tag>`, as for `frontend-error`
@@ -306,7 +312,7 @@ only if every mode passes. The exit status says what happened:
 | Exit | Meaning | What the harness reads |
 |---|---|---|
 | 0 | verified | on stdout exactly one line `<test path>: verified (<n> functions; one translation unit: ...)` with `n >= 1`, no `error:` line, nothing on stderr |
-| 1 | verification errors | on stdout one or more lines `<file>:<line>: error: <category>: <message>`, each possibly followed by `<file>:<line>: note: ...` lines, sorted by printed path (byte order), line and category (byte order) and none twice; nothing on stderr |
+| 1 | verification errors | on stdout one or more lines `<file>:<line>: error: <category>: <message>`, each possibly followed by `<file>:<line>: note: ...` lines, sorted by printed path (byte order), line and category (byte order) and none twice; behind the last error, the [internal notes](#internal-notes-internal-note) if any, each one listed by the header; nothing on stderr |
 | 2 | the program is not accepted (a front-end error, a cerastes rejection) | EDG-format diagnostics on stderr, as in [Front-end diagnostics](#front-end-diagnostics) (`"file", line N: error #<id>: ...`, with the `N errors detected` summary), nothing on stdout |
 | 3 | tool failure (Silicon crashed or timed out, an error the position map does not explain, an internal inconsistency in cerastes's own encoding: decision 0022 item 12) | always a failing test, whatever the test expects |
 
@@ -320,6 +326,40 @@ line continues the previous line and is ignored, and a `note:` line is ignored b
 must follow an error. Any other line in column 0 of stdout (a note with no error,
 a line the harness does not know) fails the test as unrecognized driver output.
 Errors out of order, or printed twice, fail it too.
+
+### Internal notes (`internal-note`)
+
+A failed row of category `internal` holds in every correct program, so a run that fails one of them ends with status 3
+and the words "cerastes bug". Decision 0088 item 2: when **every** failure of a run is such a row in the method of a C
+function that also has a user error, the run prints the errors as always and then, behind them and sorted by printed
+path, line and message, none twice,
+
+```
+<file>:<line>: note: an internal check of cerastes failed as well: <message> (mend the errors of this function first; a note that stays without them is a bug in cerastes)
+```
+
+and ends with status 1. A test in which the note is printed **fails** unless its header lists it, one line for one note:
+
+```
+// expect: internal-note <message> @ L<line>
+```
+
+`<message>` is the row's whole message, exact (the text between `as well: ` and ` (mend the errors`; it often begins
+`internal check: `), and `<line>` a line of the test file. There is no `@ <file>:L<line>` form: a note at a line of a user
+header cannot be listed, so a test whose run prints one always fails. A listed note that is not printed fails too, and so does a note
+with status 0, a note on stderr, an `error:` line behind a note, notes out of order or printed twice, and any line that
+holds "an internal check of cerastes failed" without the whole form at column 0. The line stands only beside
+`expect: error` lines, not in a `.vpr` test, and once for one note.
+
+**An `internal-note` line is an expectation** (CLAUDE.md, invariant 1): it is written only in the test of an entry that a
+record names (decision 0088 item 2e), never to make an existing test pass. `INTERNAL_NOTE_FILES` in
+`scripts/run_tests.py` holds the files that carry one, each with its entry; the run and `--check-headers` fail on a test
+with such a line that the list does not name, and on a listed test without one. A must-fail test of such an entry has, as
+always, a twin that verifies. The other readers of the driver's status read the note too: `scripts/mutate.py` counts a
+mutant whose run ends with status 1 and a note as a tool failure, and `scripts/viper_mutate.py` counts a listed note's row
+as expected in the base run and never mutates it. In `scripts/rejections.py` a run with a note is a failure, never a
+record. A tool that sorts runs by status (a differential runner, a table) gives
+a run with a note a class of its own.
 
 **Where an error is.** `@ L<n>` is a line of the test file. An error in a user
 header (decision 0011 item 4 verifies them) is expected with

@@ -622,9 +622,13 @@ assert args[0] == "verify", args
 src = open(args[1]).read()
 std = [a for a in args[2:] if a.startswith("--std=")][0][len("--std="):]
 status = 0
-for text, code, mode in json.load(open(os.environ["FAKE_MUTATE_RULES"])):
+for rule in json.load(open(os.environ["FAKE_MUTATE_RULES"])):
+    text, code, mode = rule[:3]
     if text in src and mode in (None, std):
         status = code
+        # a fourth element is what the driver prints on stdout
+        if len(rule) > 3:
+            print(rule[3], flush=True)
         break
 if status == -9:
     os.kill(os.getpid(), 9)
@@ -842,6 +846,24 @@ class RunTests(RunCase):
                 status, out, _ = self.run_main(t)
                 self.assertEqual(status, 3, out)
                 self.assertIn("TOOL FAILURE", out)
+                self.assertIn(self.mid("a.c", 4, 12, "relop", "<-><="), out)
+
+    def test_a_mutant_that_ends_with_status_one_and_an_internal_note_is_a_tool_failure(self):
+        error = "a.c:4: error: overflow: arithmetic overflow"
+        note = ("a.c:4: note: an internal check of cerastes failed as well: the framing of a read (mend the errors of this function first; "
+                "a note that stays without them is a bug in cerastes)")
+        t = self.put("a.c")
+        # the control: the errors alone are a kill
+        self.set_rules([["x <= 5", 1, None, error]])
+        status, out, _ = self.run_main(t)
+        self.assertNotIn("TOOL FAILURE", out)
+        for output in (error + "\n" + note, error + "\n  " + note, error + "\n" + note.replace(" failed as well:", " failed:")):
+            with self.subTest(output):
+                self.set_rules([["x <= 5", 1, None, output]])
+                status, out, _ = self.run_main(t)
+                self.assertEqual(status, 3, out)
+                self.assertIn("TOOL FAILURE", out)
+                self.assertIn("internal note", out)
                 self.assertIn(self.mid("a.c", 4, 12, "relop", "<-><="), out)
 
     def test_a_crash_and_a_timeout_are_tool_failures(self):

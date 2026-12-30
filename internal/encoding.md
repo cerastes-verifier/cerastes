@@ -1830,6 +1830,16 @@ One line per check, tab-separated, UTF-8, `\n`-terminated:
   table pinned to the Silicon version; a self-test runs both on the same recorded outputs and requires
   agreement.
 
+**Who owns a row (decision 0088 item 2).** The map has no column for the method: the driver reads it from the `.vpr` text. The owner of the row on line `n` is
+given by the nearest declaration head at column 0 at or above `n`: `method f_<name>__<id>` or `method f_<name>__<id>__wf` give the C function `f_<name>__<id>`
+(`__wf` is stripped at the end only); every other head (a `function`, a `predicate`, a `domain`, a `field`, `program_start`, `fnptr_call_N`, `fnptr_ext_N`, a `pf_`
+or `pg_` method) gives none. An `internal` row is *explained* when the same run reports a user error whose own row has the same owner; the test is made for each
+Silicon error, before equal texts are merged, and an internal row picked from a marked pair is never explained. When every failure of a run is an explained row, the
+driver prints the errors, then one note for each row (sorted by file, line and message, each once) and ends with status 1; in every other case the output is that of
+a run without the rule. With a self-test hook the driver passes no `.vpr` text, so no row is explained. The rule stays on under the hooks `library_fixture` and
+`vlibc_source_fixture` (as under `system_fixture` and `include_evidence`), which `verify_main.cpp` does not hand to the pipeline. A change of `emit.cpp` that puts a new kind of declaration at column 0, or a new name
+shape for a C function's method, changes `report.cpp` (`declaration_heads`, `c_function_of`) with it.
+
 ## 6. Linting (`scripts/lint_viper.py`) *(M3-7)*
 
 Fails on: `inhale`/`assume` without `// cerastes:inhale-ok <reason>` (invariant 4); a bodyless method without

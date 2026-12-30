@@ -1144,9 +1144,10 @@ def judge_measure(base: Counts, run: Run, rows: list[MapRow]) -> tuple[str, str]
 
 
 def expected_mapped(exp: rt.Expectation, test_path: str) -> Counts:
-    """The reports the test's `expect:` lines ask for: one for each line, two lines of one category at one line are two."""
-    return Counts((f"{e.category}:{e.reason}" if e.category == rt.FUNCTION_TYPE else e.category, e.file or test_path, e.line)
-                  for e in exp.errors)
+    """The reports the test's `expect:` lines ask for: one for each line, two lines of one category at one line are two.  A listed
+    `internal-note` line is an `internal` report of the base run at its line of the test (decision 0088 item 2c)."""
+    return Counts([(f"{e.category}:{e.reason}" if e.category == rt.FUNCTION_TYPE else e.category, e.file or test_path, e.line)
+                   for e in exp.errors] + [("internal", test_path, n.line) for n in exp.internal_notes])
 
 
 @dataclasses.dataclass
@@ -1186,7 +1187,8 @@ def row_targets(case: Case, classes: frozenset[str], rows_mode: str) -> tuple[li
     """The check rows and method measures to mutate: none for a `verified` case (dropping a row of a verifying program shows nothing)."""
     if not case.expected:
         return [], None
-    expected_lines = {(f, n) for _c, f, n in case.expected}
+    # a note's line is not a line the test expects an error at: its `internal` row is never mutated, and no other row is for it
+    expected_lines = {(f, n) for c, f, n in case.expected if c != "internal"}
     targets = check_rows(case.lines, case.rows, expected_lines if rows_mode == "expected" else None, case.test)
     measures = measure_rows(case.lines, case.rows, case.expected if rows_mode == "expected" else None, case.test) if "measure-dropped" in classes else None
     if measures is not None:
