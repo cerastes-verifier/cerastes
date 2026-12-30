@@ -482,6 +482,322 @@ void define_lend_cases()
            held(k, Held::Scalar, true, true);
            lacks(k, " < ((none < t__");
        });
+
+    // ---- item 10 (b) and (c) (Part C): the local a call passes where the lent place holds a conditional; a pointer local a loop writes, passed or returned ----
+    // `struct S { int n; int m[2]; }; void gs(struct S *w) requires(owns(*w) [&& w->n == 1]) ensures(owns(*w));`, declared elsewhere, and
+    // `void f(struct S *v, int c) requires(owns_range(v, 2)) ensures(owns_range(v, 2)) { gs(&v[c != 0 ? 1 : 0]); }`
+    auto bound = [=](Kit& k, bool asks)
+    {
+        const StructType* st {k.strukt("S", {{"n", k.i32}, {"m", k.prog.array_of(k.i32, 2U)}})};
+        const Type SP {k.ptr(k.st(st))};
+        Function* g {k.fn("gs", k.vd, {{"w", SP}})};
+        const auto whole = [&]
+        {
+            return atom(k, AtomKind::Owns, k.b.text(k.F(g, 0), "w"), 0);
+        };
+        k.req(g, asks ? k.land(whole(), k.eq(k.leaf(k.F(g, 0), 0), N(k, "1"))) : whole());
+        k.ens(g, whole());
+        k.trusted(g);
+        k.done(g);
+        Function* f {k.fn("f", k.vd, {{"v", SP}, {"c", k.i32}})};
+        k.req(f, range(k, AtomKind::OwnsRange, k.F(f, 0), N(k, "2"), 0));
+        k.ens(f, range(k, AtomKind::OwnsRange, k.F(f, 0), N(k, "2"), 0));
+        const Expr* index {k.cond(k.ne(k.pv(f, 1), N(k, "0")), N(k, "1"), N(k, "0"))};
+        const Expr* call {k.call(g, {k.b.elem_addr(k.pv(f, 0), index, k.at(), ElemForm::Subscript)})};
+        f->body = k.blk({k.es(call)});
+        k.done(f);
+        if (asks)
+        {
+            k.fail("precondition", call->loc);
+        }
+        has(k, "f_gs__0(t__");
+    };
+    lc("lend_bound_conditional",
+       "item 10 (b): the lent place's index holds a conditional: the call passes the local the rows bind it to",
+       [=](Kit& k)
+       {
+           bound(k, false);
+       });
+    lc("lend_bound_conditional_asks",
+       "the twin: the callee asks for a value the element may not have: `precondition` at the call",
+       [=](Kit& k)
+       {
+           bound(k, true);
+       });
+    // `void sink(int *);` and `q = p; while (i < n) { sink(q); q = &p[i]; i = i + 1; }` (or `return q;` after the loop)
+    auto stepped = [=](Kit& k, bool returned, bool says)
+    {
+        Function* g {k.fn("sink", k.vd, {{"p", IP(k)}})};
+        k.trusted(g);
+        k.done(g);
+        Function* f {k.fn("f", returned ? IP(k) : k.vd, {{"p", IP(k)}, {"n", k.i32}})};
+        k.req(f, k.land(range(k, AtomKind::OwnsRange, k.F(f, 0), k.F(f, 1), 0), k.le(N(k, "1"), k.F(f, 1))));
+        k.ens(f, range(k, AtomKind::OwnsRange, k.F(f, 0), k.F(f, 1), 0));
+        Var* q {k.local(f, "q", IP(k))};
+        Var* i {k.local(f, "i", k.i32)};
+        const Expr* use {k.v(q)};
+        std::vector<Clause> inv {k.cl(k.land(k.ge(k.v(i), N(k, "0")), k.le(k.v(i), k.pv(f, 1))))};
+        if (says)
+        {
+            inv.push_back(k.cl(k.eq(k.v(q), k.pv(f, 0))));
+        }
+        const Expr* next {says ? k.pv(f, 0) : k.b.elem_addr(k.pv(f, 0), k.v(i), k.at(), ElemForm::Subscript)};
+        std::vector<const Stmt*> step {k.asg(q, next), k.incS(i)};
+        if (!returned)
+        {
+            step.insert(step.begin(), k.es(k.call(g, {use})));
+        }
+        const Stmt* loop {k.whl(k.lt(k.v(i), k.pv(f, 1)), inv, {k.cl(k.sub(k.pv(f, 1), k.v(i)))}, k.blk(step))};
+        std::vector<const Stmt*> body {k.decl(q, k.pv(f, 0)), k.decl(i, N(k, "0")), loop};
+        if (returned)
+        {
+            body.push_back(k.ret(use));
+        }
+        f->body = k.blk(std::move(body));
+        k.done(f);
+        if (!says)
+        {
+            k.fail("lifetime", use->loc);
+        }
+    };
+    lc("lend_loop_pointer_passed",
+       "item 10 (c): a pointer local a loop writes is passed: its use states `WF`, `lifetime` and no internal row",
+       [=](Kit& k)
+       {
+           stepped(k, false, false);
+       });
+    lc("lend_loop_pointer_passed_kept", "the way out: the invariant says where the pointer is: verified",
+       [=](Kit& k)
+       {
+           stepped(k, false, true);
+       });
+    lc("lend_loop_pointer_returned",
+       "item 10 (c): a pointer local a loop writes is returned: its use states `WF`, `lifetime` and no internal row",
+       [=](Kit& k)
+       {
+           stepped(k, true, false);
+       });
+    // question 2240: a copy of such a local. After the loop `int* r = q; sink(r);` (form 0), `r = q; return r;` (1), `r = q; int* s = r; sink(s);` (2), `sink((r = q));` (3);
+    // `says` as above.  No row stands at the copy but the use of `q` there (`lifetime` of its own where the invariant says nothing of `q`); the pass or return states `WF`.
+    auto copied = [=](Kit& k, int form, bool says)
+    {
+        Function* g {k.fn("sink", k.vd, {{"p", IP(k)}})};
+        k.trusted(g);
+        k.done(g);
+        Function* f {k.fn("f", form == 1 ? IP(k) : k.vd, {{"p", IP(k)}, {"n", k.i32}})};
+        k.req(f, k.land(range(k, AtomKind::OwnsRange, k.F(f, 0), k.F(f, 1), 0), k.le(N(k, "1"), k.F(f, 1))));
+        k.ens(f, range(k, AtomKind::OwnsRange, k.F(f, 0), k.F(f, 1), 0));
+        Var* q {k.local(f, "q", IP(k))};
+        Var* i {k.local(f, "i", k.i32)};
+        Var* r {k.local(f, "r", IP(k))};
+        Var* s {k.local(f, "s", IP(k))};
+        std::vector<Clause> inv {k.cl(k.land(k.ge(k.v(i), N(k, "0")), k.le(k.v(i), k.pv(f, 1))))};
+        if (says)
+        {
+            inv.push_back(k.cl(k.eq(k.v(q), k.pv(f, 0))));
+        }
+        const Expr* next {says ? k.pv(f, 0) : k.b.elem_addr(k.pv(f, 0), k.v(i), k.at(), ElemForm::Subscript)};
+        const Stmt* loop {k.whl(k.lt(k.v(i), k.pv(f, 1)), inv, {k.cl(k.sub(k.pv(f, 1), k.v(i)))},
+                                k.blk({k.asg(q, next), k.incS(i)}))};
+        std::vector<const Stmt*> body {k.decl(q, k.pv(f, 0)), k.decl(i, N(k, "0")), loop};
+        const Expr* from {k.v(q)};
+        const Expr* use {nullptr};
+        switch (form)
+        {
+            case 0:
+                use = k.v(r);
+                body.push_back(k.decl(r, from));
+                body.push_back(k.es(k.call(g, {use})));
+                break;
+            case 1:
+                use = k.v(r);
+                body.push_back(k.decl(r, k.pv(f, 0)));
+                body.push_back(k.asg(r, from));
+                body.push_back(k.ret(use));
+                break;
+            case 2:
+                use = k.v(s);
+                body.push_back(k.decl(r, k.pv(f, 0)));
+                body.push_back(k.asg(r, from));
+                body.push_back(k.decl(s, k.v(r)));
+                body.push_back(k.es(k.call(g, {use})));
+                break;
+            default:
+                use = k.asgE(r, from);
+                body.push_back(k.decl(r, k.pv(f, 0)));
+                body.push_back(k.es(k.call(g, {use})));
+                break;
+        }
+        f->body = k.blk(std::move(body));
+        k.done(f);
+        if (!says)
+        {
+            k.fail("lifetime", from->loc);
+            k.fail("lifetime", use->loc);
+        }
+    };
+    lc("lend_loop_pointer_copied",
+       "item 10 (c): a copy (by a declaration) of a pointer a loop writes is passed: the pass states `WF`, `lifetime`",
+       [=](Kit& k)
+       {
+           copied(k, 0, false);
+       });
+    lc("lend_loop_pointer_copied_kept", "the way out: the invariant says where the pointer is: verified",
+       [=](Kit& k)
+       {
+           copied(k, 0, true);
+       });
+    lc("lend_loop_pointer_assigned_returned", "item 10 (c): a copy by an assignment is returned: `lifetime`",
+       [=](Kit& k)
+       {
+           copied(k, 1, false);
+       });
+    lc("lend_loop_pointer_chain", "item 10 (c): a copy of a copy is passed: `lifetime`",
+       [=](Kit& k)
+       {
+           copied(k, 2, false);
+       });
+    lc("lend_loop_pointer_assign_value",
+       "item 10 (c): an assignment used as the value is passed, which `loop_stepped_value` answers for: `lifetime`",
+       [=](Kit& k)
+       {
+           copied(k, 3, false);
+       });
+    // `sink(q++)` after `q = p; while (i < n) { q = &p[i]; i++; }`: the old value `q` is passed; `says` as above (then `q == p` and `q + 1` is in the range)
+    auto incremented = [=](Kit& k, bool says)
+    {
+        Function* g {k.fn("sink", k.vd, {{"p", IP(k)}})};
+        k.trusted(g);
+        k.done(g);
+        Function* f {k.fn("f", k.vd, {{"p", IP(k)}, {"n", k.i32}})};
+        k.req(f, k.land(range(k, AtomKind::OwnsRange, k.F(f, 0), k.F(f, 1), 0), k.le(N(k, "1"), k.F(f, 1))));
+        k.ens(f, range(k, AtomKind::OwnsRange, k.F(f, 0), k.F(f, 1), 0));
+        Var* q {k.local(f, "q", IP(k))};
+        Var* i {k.local(f, "i", k.i32)};
+        std::vector<Clause> inv {k.cl(k.land(k.ge(k.v(i), N(k, "0")), k.le(k.v(i), k.pv(f, 1))))};
+        if (says)
+        {
+            inv.push_back(k.cl(k.eq(k.v(q), k.pv(f, 0))));
+        }
+        const Expr* next {says ? k.pv(f, 0) : k.b.elem_addr(k.pv(f, 0), k.v(i), k.at(), ElemForm::Subscript)};
+        const Stmt* loop {k.whl(k.lt(k.v(i), k.pv(f, 1)), inv, {k.cl(k.sub(k.pv(f, 1), k.v(i)))},
+                                k.blk({k.asg(q, next), k.incS(i)}))};
+        const Expr* use {k.incE(q)};
+        f->body = k.blk({k.decl(q, k.pv(f, 0)), k.decl(i, N(k, "0")), loop, k.es(k.call(g, {use}))});
+        k.done(f);
+        if (!says)
+        {
+            // the arithmetic's own rows (null, `q` alive, bounds), then the passed old value's `WF` row; `q + 1` alive is assumed after the first
+            k.fail("null-dereference", use->loc);
+            k.fail("lifetime", use->loc, 1U, "", "uses `q` after");
+            k.fail("out-of-bounds", use->loc);
+            k.fail("lifetime", use->loc, 1U, "", "uses the pointer after");
+        }
+    };
+    lc("lend_loop_pointer_incremented",
+       "item 10 (c): `q++` passed: the old value states `WF`, `lifetime` and no internal row (the arithmetic has its own row)",
+       [=](Kit& k)
+       {
+           incremented(k, false);
+       });
+    lc("lend_loop_pointer_incremented_kept", "the way out: the invariant says where the pointer is: verified",
+       [=](Kit& k)
+       {
+           incremented(k, true);
+       });
+    // `int gs(struct S *w) requires(owns(*w) && w != 0 [&& w->n == 1]) ensures(owns(*w));` and `int h1(void); int h2(void);`, declared elsewhere, and two parameters `v`, `u` of two structures.
+    // Form 0: `gs(&v[c != 0 ? 1 : 0], h1()) + gs(&u[c != 0 ? 1 : 0], (h2(), 1));`, whose exact sets form no chain, so each row stands where its base set lets it: none before the local it reads.
+    // Form 1: `h1() + gs(&v[c != 0 ? 1 : 0], 1);`, where the sibling call stands between the binding and the call: the value reads variables alone, so the call still passes the local.
+    auto sibling = [=](Kit& k, int form, bool asks)
+    {
+        const StructType* st {k.strukt("S", {{"n", k.i32}, {"m", k.prog.array_of(k.i32, 2U)}})};
+        const Type SP {k.ptr(k.st(st))};
+        Function* h1 {k.fn("h1", k.i32)};
+        k.trusted(h1);
+        k.done(h1);
+        Function* h2 {k.fn("h2", k.i32)};
+        k.trusted(h2);
+        k.done(h2);
+        Function* g {k.fn("gs", k.i32, {{"w", SP}, {"x", k.i32}})};
+        const auto whole = [&]
+        {
+            return atom(k, AtomKind::Owns, k.b.text(k.F(g, 0), "w"), 0);
+        };
+        const Expr* need {k.land(whole(), k.ne(k.F(g, 0), k.nul(SP)))};
+        k.req(g, asks ? k.land(need, k.eq(k.leaf(k.F(g, 0), 0), N(k, "1"))) : need);
+        k.ens(g, whole());
+        k.trusted(g);
+        k.done(g);
+        Function* f {k.fn("f", k.vd, {{"v", SP}, {"u", SP}, {"c", k.i32}})};
+        for (const int at : {0, 1})
+        {
+            k.req(f, range(k, AtomKind::OwnsRange, k.F(f, at), N(k, "2"), at));
+            k.ens(f, range(k, AtomKind::OwnsRange, k.F(f, at), N(k, "2"), at));
+        }
+        const auto lent = [&](int at)
+        {
+            const Expr* index {k.cond(k.ne(k.pv(f, 2), N(k, "0")), N(k, "1"), N(k, "0"))};
+            return k.b.elem_addr(k.pv(f, at), index, k.at(), ElemForm::Subscript);
+        };
+        const Expr* first {form == 0 ? k.call(g, {lent(0), k.call(h1, {})}) : k.call(h1, {})};
+        const Expr* second {form == 0 ? k.call(g, {lent(1), k.comma(k.call(h2, {}), N(k, "1"))})
+                                      : k.call(g, {lent(0), N(k, "1")})};
+        f->body = k.blk({k.es(k.eq(first, second))});
+        k.done(f);
+        if (asks)
+        {
+            k.fail("precondition", second->loc);
+        }
+        has(k, "f_gs__");
+    };
+    lc("lend_bound_conditional_order",
+       "item 10 (b): two calls whose sets form no chain: a row that reads the bound local waits for the binding",
+       [=](Kit& k)
+       {
+           sibling(k, 0, false);
+       });
+    lc("lend_bound_conditional_sibling",
+       "item 10 (b): a sibling call between the binding and the call changes no value that reads variables alone: the call passes the local",
+       [=](Kit& k)
+       {
+           sibling(k, 1, false);
+       });
+    lc("lend_bound_conditional_sibling_asks",
+       "the twin: the callee asks for a value the element may not have: `precondition` at the call",
+       [=](Kit& k)
+       {
+           sibling(k, 1, true);
+       });
+    // `void sink(struct S *w);` and `q = p; while (i < n) { q = &p[i]; i = i + 1; } sink(q);` under an invariant that only orders `q` (`p <= q && q <= p + n - 1`): the structure's own
+    // `permission` row speaks (record 0065 item 11), and no `WF` turns the error into `lifetime`
+    lc("lend_loop_pointer_structure",
+       "item 10 (c): a pointer to a structure that a loop writes states no `WF`: `permission`, as without item 10 (c)",
+       [=](Kit& k)
+       {
+           const StructType* st {k.strukt("S", {{"n", k.i32}, {"m", k.prog.array_of(k.i32, 2U)}})};
+           const Type SP {k.ptr(k.st(st))};
+           Function* g {k.fn("sink", k.vd, {{"w", SP}})};
+           k.trusted(g);
+           k.done(g);
+           Function* f {k.fn("f", k.vd, {{"p", SP}, {"n", k.i32}})};
+           k.req(f, k.land(range(k, AtomKind::OwnsRange, k.F(f, 0), k.F(f, 1), 0), k.le(N(k, "1"), k.F(f, 1))));
+           k.ens(f, range(k, AtomKind::OwnsRange, k.F(f, 0), k.F(f, 1), 0));
+           Var* q {k.local(f, "q", SP)};
+           Var* i {k.local(f, "i", k.i32)};
+           std::vector<Clause> inv {k.cl(k.land(k.ge(k.v(i), N(k, "0")), k.le(k.v(i), k.pv(f, 1)))),
+                                    k.cl(k.land(k.ge(k.v(q), k.pv(f, 0)),
+                                                k.le(k.v(q), k.b.elem_addr(k.pv(f, 0), k.sub(k.pv(f, 1), N(k, "1")),
+                                                                           k.at(), ElemForm::Subscript))))};
+           const Stmt* loop {
+               k.whl(k.lt(k.v(i), k.pv(f, 1)), inv, {k.cl(k.sub(k.pv(f, 1), k.v(i)))},
+                     k.blk({k.asg(q, k.b.elem_addr(k.pv(f, 0), k.v(i), k.at(), ElemForm::Subscript)), k.incS(i)}))};
+           const Expr* call {k.call(g, {k.v(q)})};
+           f->body = k.blk({k.decl(q, k.pv(f, 0)), k.decl(i, N(k, "0")), loop, k.es(call)});
+           k.done(f);
+           // the row is the structure's own (`msg`: such a row is matched by its text alone), and the use of `q` states no `WF`
+           k.fail("permission", call->loc, 1U, "", "passes a pointer");
+           lacks(k, " != null) ==> (!((!(");
+       });
 }
 
 } // namespace

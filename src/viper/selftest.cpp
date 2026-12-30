@@ -2011,6 +2011,16 @@ int main(int argc, char** argv)
         return 2;
     }
     const std::string dir {argv[1]};
+    // record 0086 item 10 (e): an option is no directory name, and this program takes none
+    if (!dir.empty() && dir.front() == '-')
+    {
+        std::fprintf(
+            stderr,
+            "cerastes-vir-selftest: the output directory %s starts with `-`; this program takes no option (write ./%s "
+            "for a directory of that name)\n",
+            dir.c_str(), dir.c_str());
+        return 2;
+    }
     {
         std::error_code ec;
         std::filesystem::create_directories(dir, ec);

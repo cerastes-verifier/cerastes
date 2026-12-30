@@ -837,6 +837,13 @@ private:
             r.name += " (more than " + std::to_string(kMaxValueArrayElements) +
                       " array elements passed by value: array values: M8, decision 0063 item 13)";
         }
+        else if (const std::string too_big {r.ok && !reading_fn_type_ ? value_cell_reason(r.t) : ""}; !too_big.empty())
+        {
+            // record 0086 item 10 (a)
+            r.ok = false;
+            r.diag = Diag::unsupported_type;
+            r.name += " (" + too_big + ")";
+        }
         return r;
     }
     // Whether `type` is an array of one dimension of cells: `bool`, integers, characters, enumerations or pointers.
@@ -17353,6 +17360,8 @@ private:
     // The contract types whose contract is not read yet: one first met while a structure was being read (its members are not all there), record 0076 item 9.
     std::map<const vir::FnType*, a_type_ptr> pending_type_contracts_;
     std::set<a_type_ptr> fn_types_read_;
+    // record 0086 item 10 (a): a function type is being read (no value of a structure is passed there)
+    bool reading_fn_type_ {false};
     std::map<std::pair<int, a_routine_ptr>, a_source_position>
         fn_sites_; // the first conversion of a function to a type
     // the calls `add_static_local_atoms` alone follows, beside `edges_`, and the functions that are no routine (a dispatcher and its trusted method) with what they
@@ -26682,6 +26691,33 @@ private:
     {
         return t.is_struct() && t.struct_type != nullptr &&
                vir_value_array_elements(*t.struct_type) > kMaxValueArrayElements;
+    }
+    // Record 0086 item 10 (a) (question 2226): the most scalar cells (members, array elements) a structure VALUE may have where it is a by-value parameter or
+    // result, counted for one structure type.  signature_vtype reads it for parameters and results, and indirect_call for a call through a pointer: reading a function
+    // type alone (of a member, a parameter, a typedef) passes no value and is not limited.  Literals and values assigned to an object are not limited.  A call's facts of such a value grow with the cells, and past about 2,000 of them the emitter's
+    // recursion over the `&&` chain ends the process's stack; far below that no verdict comes within the time limit.
+    static constexpr unsigned long long kMaxByValueCells {256U};
+    // Why a value of type `t` is past the limit; empty within it and for a type that is no structure.
+    static std::string value_cell_reason(const vir::Type& t)
+    {
+        if (!t.is_struct() || t.struct_type == nullptr)
+        {
+            return "";
+        }
+        // the cells are counted up to value_cells' own cut-off (4,096 cells, 64 levels); a list that is not complete is past the limit
+        bool complete {true};
+        const std::size_t cells {vir::value_cells(t, "", false, &complete).size()};
+        if (complete && cells <= kMaxByValueCells)
+        {
+            return "";
+        }
+        const std::string found {
+            complete ? "a structure of " + std::to_string(cells) + " scalar cells"
+                     : "a structure whose scalar cells cannot all be counted (more than 4096 of them, or "
+                       "more than 64 levels of structures)"};
+        return found + ", and at most " + std::to_string(kMaxByValueCells) +
+               " are passed or returned by value: pass a pointer to the structure and own the members the function uses (record "
+               "0086 item 10)";
     }
     // The value view's leaf `lf` of the structure `st` as a cell address over `root` (a structure's address): the member chain of its path with the element
     // index of its array member (`lf.elem >= 0`) after the first array-typed member on the path (decision 0063 item 13; for an array member of structures, decision
@@ -41373,6 +41409,17 @@ private:
             r.name += " (" + why + ")";
             return false;
         }
+        // record 0086 item 10 (a): the limit of signature_vtype does not bind a function type that is only read
+        const struct Restore
+        {
+            bool& flag;
+            const bool was;
+            ~Restore()
+            {
+                flag = was;
+            }
+        } restore {reading_fn_type_, reading_fn_type_};
+        reading_fn_type_ = true;
         // a structure by value that holds a cell is not read here: it may be the structure whose member is being read (record 0076 item 9)
         const auto by_value_cell = [&](a_type_ptr t)
         {
@@ -43343,6 +43390,22 @@ private:
             return nullptr;
         }
         vir::Function* f {fn_dispatcher(k)};
+        // record 0086 item 10 (a): a call through the pointer passes the values, so the limit of a structure passed or returned by value stands here
+        const vir::Type* too_big {value_cell_reason(f->ret).empty() ? nullptr : &f->ret};
+        for (const vir::Param& param : f->params)
+        {
+            if (too_big == nullptr && !value_cell_reason(param.type).empty())
+            {
+                too_big = &param.type;
+            }
+        }
+        if (too_big != nullptr)
+        {
+            reject(Diag::unsupported_type, e->position,
+                   too_big->str() + " (a call through a function pointer passes or returns it by value; it is " +
+                       value_cell_reason(*too_big) + ")");
+            return nullptr;
+        }
         // a callee with no source text is left without one: a row then says "a function pointer", without backquotes
         if (fp->c_text.empty() && callee->kind == enk_variable && callee->variant.variable.ptr != nullptr &&
             callee->variant.variable.ptr->source_corresp.name != nullptr)

@@ -534,6 +534,9 @@ destination must be owned whole. It may also be passed and returned by value, an
 `out-of-bounds` check, as long as the structure holds at most 7 array elements in
 all: a larger one is rejected as a parameter, a result or an argument passed by
 value, and in C as a compound literal used as a value (a copy has no such limit).
+A structure of more than 256 values, the members of nested structures counted, is rejected as a parameter or a result of a function,
+declared or called: pass a pointer, and own the members that the function uses (`cerastes_reads(p->total)`). From about 2,000 values on, `cerastes verify` cannot handle the structure through a pointer either (a known limit, for a later milestone). From a few dozen values on, a structure
+passed by value already takes minutes.
 In pass:[C++], a temporary of such a structure may be the whole initializer of a variable
 (`+S s = S{{1, 2}, 3};+`), and an element of it is a value like `f().data[i]` (`+S{{1, 2}, 3}.data[i]+`); as the argument
 of a call inside a larger initializer (`+int v = first(S{{1, 2}, 3});+`) it is not supported yet.
@@ -1527,8 +1530,8 @@ milestone): without `t[0].value = 0;` this `check` is reported as
 xref:error-messages.adoc#_uninitialized[`uninitialized`], although item 0 is free.
 
 An array of structures takes longer to check the more members the structure has, with a quantifier or without. For a
-local array of structures with about eight members `cerastes verify` may end without an answer (exit status 3), also
-when the program is correct (a known limit, for a later milestone).
+local array of two structures with four `int` members and a `check` over all of them it takes about 20 seconds; with eight members
+`cerastes verify` may end without an answer (exit status 3), also when the program is correct (a known limit, for a later milestone).
 
 xref:annotations.adoc#forall[forall] lists what the function may read.
 
@@ -1742,7 +1745,9 @@ include::example$memory/pointer_step.c[tag=source]
 
 An invariant that only places the pointer between the ends of the array
 (`+a <= q && q <= a + n+`), or states a difference (`q - a == i`), does not say which
-element the pointer reaches, and the access is reported although the program is correct.
+element the pointer reaches, and the access is reported although the program is correct. The same goes for a pointer that
+a loop has moved and that the function then passes on or returns, itself or a copy of it (`int *r = q;`): without the equality it is reported as
+xref:error-messages.adoc#_lifetime[`lifetime`] (a pointer to a structure as xref:error-messages.adoc#_permission[`permission`]).
 
 A pointer whose variable owns a block (`CERASTES_OWNING`) cannot be moved: it
 must point to the start of the block it owns, so stepping it is reported at the
