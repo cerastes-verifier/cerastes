@@ -1,7 +1,8 @@
 # As tools/rt.py, and every `cerastes verify` run's time is printed (run with CERASTES_TIME_SCALE=1).
 import os, sys
 from pathlib import Path
-W = Path('/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s20')
+# RT_ROOT: the checkout whose scripts and tests are run (the lane holds no worktree, only the shipped checkouts)
+W = Path(os.environ.get('RT_ROOT', '/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s20'))
 sys.path.insert(0, str(W / 'scripts'))
 import run_tests
 args = sys.argv[1:]

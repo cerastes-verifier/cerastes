@@ -278,6 +278,8 @@ struct LoopAccess
     std::vector<std::pair<const StructType*, int>> steps;
     // the innermost step is a row of a matrix, which the prelude writes as it writes a first member: rule B does not compare it
     bool row {false};
+    // record 0085 item 6, of a store only: the integer local that indexes the one element step from the named object; -1 for every other chain
+    int index {-1};
 };
 
 // Structural equality of two lowered expressions (a null is "true", equal only to a null).
@@ -32239,6 +32241,9 @@ private:
                               (e->kind == Expr::Kind::ElemAddr ||
                                (e->type.pointee->element != nullptr && e->type.pointee->element->is_array()))};
         w.row = row_cell || row_whole;
+        // record 0085 item 6: the element steps of the chain, and the index of the last one where the walk ends at it
+        int elements {0};
+        const Expr* index {nullptr};
         while (e != nullptr)
         {
             const Expr* b {strip(e->a)};
@@ -32251,10 +32256,16 @@ private:
                 }
                 w.steps.push_back({&*b->type.pointee->struct_type, e->index});
                 w.path.insert(w.path.begin(), e->index);
+                index = nullptr;
             }
             else if (e->kind != Expr::Kind::ElemAddr || b == nullptr || !to_array(*b))
             {
                 break;
+            }
+            else
+            {
+                ++elements;
+                index = e->elem_form == ElemForm::Sub ? nullptr : e->b;
             }
             e = b;
         }
@@ -32266,6 +32277,12 @@ private:
         {
             // held by name or not: a cell of this object is no cell of another, nor of another member of it (only a PLACE has to be held by name)
             w.global = e->global->id;
+        }
+        const Expr* i {loop_value(index)};
+        if ((w.local >= 0 || w.global >= 0) && elements == 1 && i != nullptr && i->kind == Expr::Kind::Local &&
+            i->var != nullptr && loop_index_var(*i->var))
+        {
+            w.index = i->var->id;
         }
         return w;
     }
@@ -32319,6 +32336,479 @@ private:
                                return leaf.first == at.global && paths_nested(leaf.second, at.path);
                            });
     }
+
+    // record 0085 item 6: a variable that can be the index of the elements a loop keeps (the one place of the type test)
+    static bool loop_index_var(const Var& v)
+    {
+        return v.type.is_int() && !v.type.int_type->is_enum && !v.type.int_type->is_fn && !v.address_taken && !v.ghost;
+    }
+
+    // The value of `e` behind the report positions and the conversions, each of which is exact (record 0022 item 3)
+    static const Expr* loop_value(const Expr* e)
+    {
+        while (e != nullptr && (e->kind == Expr::Kind::ReportAt || e->kind == Expr::Kind::Convert))
+        {
+            e = e->a;
+        }
+        return e;
+    }
+
+    // `value` is `v + c` with a positive constant `c`
+    static bool loop_adds_positive(const Var& v, const Expr* value)
+    {
+        const Expr* e {loop_value(value)};
+        if (e == nullptr || e->kind != Expr::Kind::Binary || e->bop != BinaryOp::Add)
+        {
+            return false;
+        }
+        const Expr* x {loop_value(e->a)};
+        const Expr* c {loop_value(e->b)};
+        if (x != nullptr && x->kind == Expr::Kind::Const)
+        {
+            std::swap(x, c);
+        }
+        return x != nullptr && x->kind == Expr::Kind::Local && x->var != nullptr && x->var->id == v.id &&
+               c != nullptr && c->kind == Expr::Kind::Const && !c->value.empty() && c->value != "0" &&
+               c->value.front() != '-';
+    }
+
+    // The kinds of expression that write nothing (StoreE, AssignE and Call write; every other kind not named here refuses)
+    static bool loop_writes_nothing(Expr::Kind k)
+    {
+        switch (k)
+        {
+            case Expr::Kind::Const:
+            case Expr::Kind::Local:
+            case Expr::Kind::Formal:
+            case Expr::Kind::Result:
+            case Expr::Kind::Old:
+            case Expr::Kind::Unary:
+            case Expr::Kind::Binary:
+            case Expr::Kind::Cond:
+            case Expr::Kind::Convert:
+            case Expr::Kind::ToBool:
+            case Expr::Kind::BoolToInt:
+            case Expr::Kind::ReportAt:
+            case Expr::Kind::Comma:
+            case Expr::Kind::Null:
+            case Expr::Kind::AddrOf:
+            case Expr::Kind::Deref:
+            case Expr::Kind::GlobalAddr:
+            case Expr::Kind::MemberAddr:
+            case Expr::Kind::Field:
+            case Expr::Kind::Aggregate:
+            case Expr::Kind::ElemAddr:
+            case Expr::Kind::Forall:
+            case Expr::Kind::Bound:
+            case Expr::Kind::ForallArg:
+            case Expr::Kind::Apply:
+            case Expr::Kind::ElemValue:
+            case Expr::Kind::PtrDiff:
+            case Expr::Kind::OldValue:
+            case Expr::Kind::SeqEmpty:
+            case Expr::Kind::SeqOne:
+            case Expr::Kind::SeqLen:
+            case Expr::Kind::SeqAt:
+            case Expr::Kind::SeqCat:
+            case Expr::Kind::SeqTake:
+            case Expr::Kind::SeqDrop:
+            case Expr::Kind::SeqEq:
+            case Expr::Kind::StrLen:
+            case Expr::Kind::LiteralAddr:
+            case Expr::Kind::StrResult:
+            case Expr::Kind::StrRest:
+                return true;
+            case Expr::Kind::Call:
+            case Expr::Kind::AssignE:
+            case Expr::Kind::StoreE:
+            case Expr::Kind::Atom:
+            case Expr::Kind::Instance:
+            case Expr::Kind::Unfolding:
+                break;
+        }
+        return false;
+    }
+
+    // record 0085 item 6: what a walk over a loop's statements finds for one leaf of the elements of a named array of structures
+    struct LoopIndexWalk
+    {
+        LoopAccess at;     // the place
+        std::string field; // its Viper field
+        int index {-1};    // the index of the stores that reach the leaf
+        bool ok {true};    // false: a write that reaches the leaf in another way, or a kind the walk does not know
+        std::set<int> unstepped; // the variables declared in the loop or assigned by something else than `v + c`
+        std::set<int>
+            at_index; // every variable the loop stores the leaf at, `ok` or not: what `loop_below_leaf_cap` counts
+    };
+
+    void index_walk_target(const LoopAccess& to, const std::string& field, LoopIndexWalk& w)
+    {
+        if (field != w.field || loop_store_misses(to, w.at))
+        {
+            return;
+        }
+        if (to.index >= 0 && to.local == w.at.local && to.global == w.at.global)
+        {
+            w.at_index.insert(to.index);
+        }
+        if (to.index < 0 || to.local != w.at.local || to.global != w.at.global || (w.index >= 0 && w.index != to.index))
+        {
+            w.ok = false;
+            return;
+        }
+        w.index = to.index;
+    }
+
+    // A store of a value of type `st` through `addr`
+    void index_walk_store(const Expr* addr, const Type& st, LoopIndexWalk& w)
+    {
+        const LoopAccess to {loop_store_access(addr)};
+        if (st.is_struct())
+        {
+            for (const StructLeaf& l : checked_value_leaves(*st.struct_type))
+            {
+                index_walk_target(loop_leaf_access(to, st, l.path), cell_suffix(l.type), w);
+            }
+            return;
+        }
+        index_walk_target(to, cell_suffix(st), w);
+    }
+
+    // What the call writes is what `writes_in_expr` records of it, and no index
+    void index_walk_call(const Expr& call, LoopIndexWalk& w)
+    {
+        LoopWrites one;
+        writes_in_expr(&call, one);
+        if (one.opaque || (w.at.local >= 0 && one.cells.count(w.at.local) != 0U) ||
+            (w.at.global >= 0 && one.globals.count(w.at.global) != 0U))
+        {
+            w.ok = false;
+        }
+        for (const LoopAccess& to : one.targets[w.field])
+        {
+            index_walk_target(to, w.field, w);
+        }
+    }
+
+    void index_walk_assign(const Var* v, const Expr* value, LoopIndexWalk& w)
+    {
+        if (v == nullptr)
+        {
+            w.ok = false;
+        }
+        else if (!loop_adds_positive(*v, value))
+        {
+            w.unstepped.insert(v->id);
+        }
+    }
+
+    void index_walk_expr(const Expr* e, LoopIndexWalk& w)
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (e->kind == Expr::Kind::StoreE)
+        {
+            index_walk_store(e->c, e->type, w);
+        }
+        else if (e->kind == Expr::Kind::AssignE)
+        {
+            index_walk_assign(e->var, e->a, w);
+        }
+        else if (e->kind == Expr::Kind::Call)
+        {
+            index_walk_call(*e, w);
+        }
+        else if (!loop_writes_nothing(e->kind))
+        {
+            w.ok = false;
+        }
+        for (const Expr* x : {e->a, e->b, e->c})
+        {
+            index_walk_expr(x, w);
+        }
+        for (const Expr* x : e->args)
+        {
+            index_walk_expr(x, w);
+        }
+    }
+
+    // Every statement of the loop; a kind not named refuses (`fold`, `unfold` and a give-back among them)
+    void index_walk_stmt(const Stmt* s, LoopIndexWalk& w)
+    {
+        if (s == nullptr)
+        {
+            return;
+        }
+        w.ok = w.ok && s->kept_actions.empty();
+        switch (s->kind)
+        {
+            case Stmt::Kind::Store:
+                if (s->addr == nullptr || s->addr->type.pointee == nullptr)
+                {
+                    w.ok = false;
+                    return;
+                }
+                index_walk_store(s->addr, *s->addr->type.pointee, w);
+                index_walk_expr(s->addr, w);
+                index_walk_expr(s->expr, w);
+                return;
+            case Stmt::Kind::ArrayZero:
+            case Stmt::Kind::ArrayCopy:
+            {
+                if (s->addr == nullptr || s->addr->type.pointee == nullptr ||
+                    s->addr->type.pointee->element == nullptr || s->addr->type.pointee->element->is_struct() ||
+                    s->addr->type.pointee->element->is_array())
+                {
+                    w.ok = false;
+                    return;
+                }
+                LoopAccess to {loop_store_access(s->addr)};
+                to.index = -1;
+                index_walk_target(to, elem_cell_suffix(*s->addr->type.pointee->element), w);
+                index_walk_expr(s->addr, w);
+                index_walk_expr(s->expr, w);
+                return;
+            }
+            case Stmt::Kind::Decl:
+                if (s->var == nullptr)
+                {
+                    w.ok = false;
+                    return;
+                }
+                w.unstepped.insert(s->var->id);
+                index_walk_expr(s->expr, w);
+                return;
+            case Stmt::Kind::Assign:
+                index_walk_assign(s->var, s->expr, w);
+                index_walk_expr(s->expr, w);
+                return;
+            case Stmt::Kind::If:
+                index_walk_expr(s->expr, w);
+                index_walk_stmt(s->then_body, w);
+                index_walk_stmt(s->else_body, w);
+                return;
+            case Stmt::Kind::While:
+                index_walk_expr(s->expr, w);
+                index_walk_stmt(s->body, w);
+                index_walk_stmt(s->step, w);
+                return;
+            case Stmt::Kind::Switch:
+                index_walk_expr(s->expr, w);
+                index_walk_stmt(s->body, w);
+                return;
+            case Stmt::Kind::Block:
+                for (const Stmt* c : s->stmts)
+                {
+                    index_walk_stmt(c, w);
+                }
+                return;
+            case Stmt::Kind::ExprStmt:
+            case Stmt::Kind::Return:
+            case Stmt::Kind::Check:
+            case Stmt::Kind::GhostDecl:
+            case Stmt::Kind::GhostAssign:
+            case Stmt::Kind::GhostCall:
+                index_walk_expr(s->expr, w);
+                return;
+            case Stmt::Kind::Case:
+            case Stmt::Kind::Break:
+            case Stmt::Kind::Continue:
+            case Stmt::Kind::Goto:
+            case Stmt::Kind::Label:
+                return;
+            case Stmt::Kind::Fold:
+            case Stmt::Kind::Unfold:
+            case Stmt::Kind::GiveBack:
+                break;
+        }
+        w.ok = false;
+    }
+
+    // record 0085 item 6: the index of the loop `s` for the leaf `at` of the elements of a named array of structures, null where the rule does not apply: every store of the loop that
+    // reaches the leaf is `v[i].m = ..` or a whole-structure store that holds it, at one variable `i`, `i` only ever grows, and the loop does not start at the literal 0
+    const Var* loop_element_index(const Stmt& s, const LoopAccess& at, const Type& element, std::set<int>& at_index)
+    {
+        if (at.local < 0 && at.global < 0)
+        {
+            return nullptr;
+        }
+        LoopIndexWalk w;
+        w.at = at;
+        w.field = elem_cell_suffix(element);
+        index_walk_stmt(&s, w);
+        at_index = std::move(w.at_index);
+        if (!w.ok || w.index < 0 || w.unstepped.count(w.index) != 0U)
+        {
+            return nullptr;
+        }
+        const Var& i {*fn_.f->locals()[static_cast<size_t>(w.index)]};
+        // question 2266: nothing lies below a start of 0, and the element line costs Z3 all the same
+        return loop_starts_at_zero(s, i) ? nullptr : &i;
+    }
+
+    // record 0085 item 6: the loop `s` starts `i` at the literal 0, read from the text alone: of the statements before it in the list that holds it (the first clause of a `for`
+    // is one), the last that writes `i` writes the constant 0.  A label or a `case` between the two is another way in, and no start.
+    bool loop_starts_at_zero(const Stmt& s, const Var& i) const
+    {
+        std::vector<const Stmt*> work {fn_.f->body};
+        while (!work.empty())
+        {
+            const Stmt* const list {work.back()};
+            work.pop_back();
+            if (list == nullptr)
+            {
+                continue;
+            }
+            auto at {std::find(list->stmts.begin(), list->stmts.end(), &s)};
+            if (at == list->stmts.end())
+            {
+                work.insert(work.end(), {list->then_body, list->else_body, list->body, list->step});
+                work.insert(work.end(), list->stmts.begin(), list->stmts.end());
+                continue;
+            }
+            while (at != list->stmts.begin())
+            {
+                const Stmt& before {**--at};
+                if ((before.kind == Stmt::Kind::Decl || before.kind == Stmt::Kind::Assign) && before.var->id == i.id)
+                {
+                    const Expr* value {loop_value(before.expr)};
+                    return value != nullptr && value->kind == Expr::Kind::Const && value->value == "0";
+                }
+                std::set<int> assigned;
+                std::set<int> declared;
+                scan_assigned(before, assigned, declared);
+                if (before.kind == Stmt::Kind::Label || before.kind == Stmt::Kind::Case || assigned.count(i.id) != 0U)
+                {
+                    break;
+                }
+            }
+            break;
+        }
+        return false;
+    }
+
+    // Record 0085 item 6, question 2267: of one array, at one index, a loop that stores more than this many leaves of one Viper field gets no row for that field's leaves.  Measured on
+    // `v[i] = z` over `int` leaves (clang4, three paired rounds): four leaves took 246 to 375 s without the rows and 460 to 540 s with them; up to three leaves the rows cost 0 to 8 s
+    static constexpr size_t loop_below_leaf_cap {3U};
+
+    // The automatic conjuncts of item 6 for the loop `s`.  An enclosing loop's `i0 <= i` where this loop assigns `i`; then, for each index of its own, `i0 <= i` and the values of the
+    // elements below `i0`, `i0` a ghost the caller sets to `i` right before the loop's label (the returned pairs).  The places' permissions must stand before these lines.
+    std::vector<std::pair<int, std::string>> loop_below_invariants(const Stmt& s, const std::vector<ArrayPlace>& arrays,
+                                                                   const std::vector<RangePlace>& ranges,
+                                                                   const std::set<int>& assigned, int loop_number,
+                                                                   const std::string& array_label,
+                                                                   std::vector<low::LInvariant>& invariants)
+    {
+        auto grows = [&](const std::pair<int, std::string>& kept)
+        {
+            const Var& i {*fn_.f->locals()[static_cast<size_t>(kept.first)]};
+            invariants.push_back(
+                auto_invariant(low::bin(low::BinOp::Le, low::var(kept.second), low::var(var_name(i))), s.loc));
+        };
+        for (const auto& outer : loop_below_)
+        {
+            if (assigned.count(outer.first) != 0U)
+            {
+                grows(outer);
+            }
+        }
+        std::vector<std::pair<int, std::string>> own;
+        // the ghost of the index `i`, with its `i0 <= i` the first time
+        auto ghost_of = [&](const Var& i)
+        {
+            const std::pair<int, std::string> kept {i.id, "li_" + var_name(i) + "__" + std::to_string(loop_number)};
+            if (std::find(own.begin(), own.end(), kept) == own.end())
+            {
+                own.push_back(kept);
+                fn_.snapshots.push_back(low::LVar {kept.second, low::LType::Int});
+                grows(kept);
+            }
+            return low::var(kept.second);
+        };
+        // an element of the place below the slot `end` has the value it had when the loop was entered
+        auto below = [&](const Type& element, const E& end)
+        {
+            return [this, &element, &array_label, end](const E& slot, const E& in)
+            {
+                const E value {cell_value(slot, element)};
+                return low::implies(low::and_(in, low::bin(low::BinOp::Lt, low::var("k"), end)),
+                                    low::bin(low::BinOp::Eq, value, low::old_(value, array_label)));
+            };
+        };
+        // collected first, for the cap: the leaves that would get a row, and per array (a range's atom, else the object), Viper field and index variable how many leaves the loop stores.  What is
+        // counted is the stores and not the rows: an inner loop stores a part of what its enclosing loop stores, so a row that the cap takes from an inner loop it takes from the enclosing loop
+        // too, and no row of an enclosing loop waits for one that an inner loop does not have.
+        using Group = std::tuple<const AtomSite*, int, int, std::string, int>;
+        struct Row
+        {
+            const ArrayPlace* ap;
+            const RangePlace* rp;
+            const Var* index;
+            Group group;
+        };
+        std::map<Group, size_t> stored;
+        std::vector<Row> rows;
+        auto consider = [&](const ArrayPlace* ap, const RangePlace* rp, const AtomSite* site, const LoopAccess& at,
+                            const Type& element)
+        {
+            const std::string field {elem_cell_suffix(element)};
+            std::set<int> at_index;
+            const Var* i {loop_element_index(s, at, element, at_index)};
+            for (const int id : at_index)
+            {
+                ++stored[Group {site, at.local, at.global, field, id}];
+            }
+            if (i != nullptr)
+            {
+                rows.push_back({ap, rp, i, Group {site, at.local, at.global, field, i->id}});
+            }
+        };
+        for (const ArrayPlace& ap : arrays)
+        {
+            // a scalar leaf of a named array of structures whose values are not all kept already
+            if (!ap.agg || !ap.loc_name.empty() || ap.cells != 0U || ap.cells2 != 0U || !ap.reach ||
+                (ap.const_leaf && !ap.unsaid))
+            {
+                continue;
+            }
+            consider(&ap, nullptr, nullptr, ap.at, ap.element);
+        }
+        for (const RangePlace& rp : ranges)
+        {
+            // the same for a global that a function other than `main` holds as a whole range by name (`owns(ga)`), under the atom's guard
+            if (!site_array(*rp.site) || rp.elem_st == nullptr || rp.cells != 0U || rp.cells2 != 0U || !rp.owns ||
+                !rp.reach || (rp.const_leaf && !rp.unsaid))
+            {
+                continue;
+            }
+            consider(nullptr, &rp, rp.site, rp.at, rp.element);
+        }
+        for (const Row& row : rows)
+        {
+            if (stored[row.group] > loop_below_leaf_cap)
+            {
+                continue;
+            }
+            if (row.ap != nullptr)
+            {
+                const ArrayPlace& ap {*row.ap};
+                const E end {ghost_of(*row.index)};
+                invariants.push_back(auto_invariant(ap_quant(ap, below(ap.element, end), true), s.loc));
+                continue;
+            }
+            const RangePlace& rp {*row.rp};
+            const E end {low::bin(low::BinOp::Add, rp.lo, ghost_of(*row.index))};
+            E kept {rp_quant(rp, below(rp.element, end), true)};
+            invariants.push_back(
+                auto_invariant(rp.guard ? low::implies(rp.guard, std::move(kept)) : std::move(kept), s.loc));
+        }
+        return own;
+    }
+
+    // the (index, ghost) pairs of item 6 of the loops whose bodies are being lowered
+    std::vector<std::pair<int, std::string>> loop_below_;
 
     // The range places of the loop being lowered: every `requires` range atom of a parameter the function never assigns (a function that assigns it has no place for it, a pinned
     // false alarm: question 237).  Called only where the loop carries places.
@@ -36583,6 +37073,8 @@ private:
                 }
             }
         }
+        const std::vector<std::pair<int, std::string>> below {
+            loop_below_invariants(s, arrays, ranges, assigned, loop_number, array_label, w.invariants)};
         // decision 0064 item 15 (Part D): the conjuncts of a heap array part, under its guard: the permissions at the entry amounts, then the flags kept, the type's range and the values
         // kept, where the amount is held (the values of a part a write can reach only below `write`)
         for (const HeapArr& h : harrs)
@@ -37123,6 +37615,10 @@ private:
                                            kept->instance->loc));
             }
         }
+        for (const auto& [id, ghost] : below)
+        {
+            assign(out, ghost, low::var(var_name(*fn_.f->locals()[static_cast<size_t>(id)])));
+        }
         if (!arrays.empty() || !ranges.empty() || !harrs.empty() || !wars.empty())
         {
             label(out, array_label);
@@ -37198,6 +37694,8 @@ private:
         {
             w.expr = low::bool_lit(true);
         }
+        const size_t enclosing {loop_below_.size()};
+        loop_below_.insert(loop_below_.end(), below.begin(), below.end());
         stmt(*s.body, w.then_body);
         if (continues.count(s.jump_id) != 0U)
         {
@@ -37207,6 +37705,7 @@ private:
         {
             stmt(*s.step, w.then_body);
         }
+        loop_below_.resize(enclosing);
         if (is_do)
         {
             // C evaluates the condition here, after the body and after each `continue`; its obligations are asserts.

@@ -30,7 +30,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-CHECKOUT = re.compile(r"/[^\s\"]*?/\.claude/worktrees/[^/\s]+(?:/build/s20/s1/[A-Za-z0-9_-]+-wt)?/")
+CHECKOUT = re.compile(r"/[^\s\"]*?/\.claude/worktrees/[^/\s]+(?:/build/s20/s[0-9]+/[A-Za-z0-9_-]+-wt)?/")
 ID = r"[A-Za-z_][A-Za-z0-9_]*"
 METHOD = re.compile(rf"^method ({ID})\(")
 LABEL = re.compile(r"^label (lh_\d+)$")
@@ -240,7 +240,9 @@ def ghosts(new: list[str], base: list[str]) -> tuple[set[int], Counter]:
             q = BINDERS.match(quant)
             cond = implication(q.group(3))[0] if q else None
             operands = top_split(unparen(cond), " && ") if cond else []
-            if not operands or not re.match(rf"^\(k < {g}\)$", operands[-1]) or not value_conjunct(body):
+            # the last operand bounds the slot: `k < li` for an array place, `k < offset_of(base) + li` for a range place
+            if (not operands or not re.match(rf"^\(k < (?:{g}|\(offset_of\({ID}\) \+ {g}\))\)$", operands[-1])
+                    or not value_conjunct(body)):
                 raise Refused(f"`{method}`: a line with a ghost of no known shape: {s[:160]!r}")
             c["used"] += 1
         drop.add(i)

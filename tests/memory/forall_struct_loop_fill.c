@@ -1,7 +1,7 @@
 // expect: verified
 // expect: native-ok
 // mode: c23, c++20
-// Pins: 0082 items 2 and 4 (F1b): a fill of one member over a parameter's range with a quantified invariant over that member and one that keeps the other member; the same fill over a local array of structures declared without an initializer, whose element is read after the loop; and the positives beside range_struct_loop_keep.c (whose false alarm record 0085 lifted) and negative/array_struct_loop_keep_false_alarm.c, with a quantified invariant that states the kept values (needed where the automatic conjuncts lose them)
+// Pins: 0082 items 2 and 4 (F1b): a fill of one member over a parameter's range with a quantified invariant over that member and one that keeps the other member; the same fill over a local array of structures declared without an initializer, whose element is read after the loop; and the positives beside range_struct_loop_keep.c (whose false alarm record 0085 lifted) and loop_below_index.c (whose false alarm record 0085 item 6 lifted), each with a quantified invariant that states kept values (needed where the automatic conjuncts lose them)
 // Pre-registered from record 0082 items 2 and 4 (F1b), before the code: verifies
 #include <cerastes.h>
 #include <stddef.h>
