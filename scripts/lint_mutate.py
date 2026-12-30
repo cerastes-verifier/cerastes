@@ -39,6 +39,13 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   The classes of record 0086 item 11 (contracts scope, the assignments of named amounts and steps; every one to be refused): amt-doubled, amt-after-row, amt-cap-alone (`write` or `amt_0` alone),
   amt-max, amt-turned, amt-sum, amt-step-skipped, amt-guard-dropped, amt-guard-swapped, amt-not-output, amt-wildcard, amt-barrier, amt-between-call, amt-second-call
 
+  The classes of record 0086 item 10 (b) (contracts scope, a temporary that holds a conditional and that a call takes; every one to be refused):
+  ba-doubled               assigned twice
+  ba-after-row             assigned behind the row that reads it
+  ba-operand-assigned      a variable that the value reads assigned between the assignment and the call
+  ba-memory-written        for a value that reads memory, a field write between the assignment and the call
+  ba-written-out           the value written out in the call, in the place of the local
+
   The classes of record 0082 item 11 (a user quantifier, `forall q0: Int ...`; contracts scope, every one to be refused):
   fq-read-root / -slot / -member-index / -leaf   a read of the body over another root, at `member(X, 0)`, with the binder as a member number, at a member of its trigger term
   fq-read-crossed          a read at the other class's binder, where the two trigger terms are over two roots (over one root the read is a trigger term too: no rule reads which class it is)
@@ -49,6 +56,9 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   fq-trigger-root          the trigger term over another root
   fq-false-guard / -prior  a literal `false` conjunct in the antecedent, or in the condition before the quantifier
   fq-true-consequent       the whole consequent `true`
+  fq-pos-not / -implies / -condition / -eq / -ne / -iff   record 0086 item 11: a claim's quantifier under guards or arms put under a `!`, left of a `==>`, in the condition of a
+                           conditional, or as an operand of `==`, `!=` or `<==>`
+  fq-pos-sibling           a row of the sibling of a claim's quantifier under `&&` guarded by the quantifier too (question 2229)
   fq-arg-*                 record 0082 items 8 and 11 (Part A1), a count read from memory: the `check`'s bound local from a literal or the flag field, never, twice, late, early (before its
                            rows, or with them above the assignment before them) or stale, the permission or flag row of each read of the value dropped from the rows directly before the binding, a row
                            or the fact reading the heap in the local's place; a loop's flag line or framing rows (every row that names the read, or its own rows alone) dropped; a global read at
@@ -495,7 +505,8 @@ CLAUSE_RE = re.compile(r"^(\s*)(requires|ensures) (.*)$")
 KEYWORDS = ("requires", "ensures", "decreases")
 CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
 # (the ten `ro-cast-*` stand first: every slice below starts at a later name, and `LEND_CLASSES` ends the tuple)
-CLASSES = (  # record 0086 item 11 (S19): the named amounts of a call, in front, where no slice below takes them (`AMOUNT_CLASSES` takes them by their prefix)
+CLASSES = (  # record 0086 items 10 and 11 (S19): the bound arguments and named amounts of a call, in front, where no slice below takes them (`BOUND_CLASSES`, `AMOUNT_CLASSES`: by their prefix)
+           "ba-doubled", "ba-after-row", "ba-operand-assigned", "ba-memory-written", "ba-written-out",
            "amt-doubled", "amt-after-row", "amt-cap-alone", "amt-max", "amt-turned", "amt-sum", "amt-step-skipped", "amt-guard-dropped", "amt-guard-swapped", "amt-not-output",
            "amt-wildcard", "amt-barrier", "amt-between-call", "amt-second-call",
            "ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign", "ro-cast-row-field", "ro-cast-reassigned", "ro-cast-category", "ro-cast-receiver", "ro-cast-given", "ro-cast-freeze-between", "ro-cast-two-statements",
@@ -517,6 +528,8 @@ CLASSES = (  # record 0086 item 11 (S19): the named amounts of a call, in front,
            # record 0082 items 8 and 11 (Part A1): a count read from memory: a `check`'s bound local, a loop's flag line and framing rows, a global's receiver, a read chain
            "fq-arg-local-src", "fq-arg-local-never", "fq-arg-local-twice", "fq-arg-local-late", "fq-arg-local-early", "fq-arg-local-stale", "fq-arg-fact-heap", "fq-arg-perm-row",
            "fq-arg-flag-row", "fq-arg-loop-flag", "fq-arg-loop-framing", "fq-arg-receiver", "fq-arg-arm", "fq-arg-dummy",
+           # record 0086 item 11 (S19): a claim's quantifier moved to a position the record refuses
+           "fq-pos-not", "fq-pos-implies", "fq-pos-condition", "fq-pos-eq", "fq-pos-ne", "fq-pos-iff", "fq-pos-sibling",
            "loop-test-dropped",
            # record 0081 (M4.5e1f): the least statement; no slice below names these, `LEAST_CLASSES` takes them by their prefix
            "least-guard-dropped", "least-guard-weak", "least-bound-op", "least-witness-op", "least-witness-range", "least-witness-field", "least-inner-bound", "least-split",
@@ -708,6 +721,7 @@ ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index(
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 AMOUNT_CLASSES = frozenset(c for c in CLASSES if c.startswith("amt-"))
+BOUND_CLASSES = frozenset(c for c in CLASSES if c.startswith("ba-"))
 RO_CAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-cast-"))
 LEAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("least-"))
 KR_CLASSES = frozenset(c for c in CLASSES if c.startswith("kr-"))
@@ -4740,6 +4754,41 @@ def _fq_cover_mutants(lines: list[str]) -> list[Mutant]:
     return out
 
 
+def _fq_position_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """Record 0086 item 11 (S19): a claim of an `invariant` or an `assert` whose quantifier stands under guards or arms, its first quantifier moved to a position the record refuses: under a `!`, on the
+    left of a `==>`, in the condition of a conditional, as an operand of `==`, `!=` or `<==>`, and in the guard of a row of its method beside it (question 2229)."""
+    forms = (("fq-pos-not", "a quantifier of a claim under a `!`", "!{g}"), ("fq-pos-implies", "a quantifier of a claim on the left of a `==>`", "({g} ==> true)"),
+             ("fq-pos-condition", "a quantifier of a claim in the condition of a conditional", "({g} ? true : true)"), ("fq-pos-eq", "a quantifier of a claim as an operand of `==`", "({g} == true)"),
+             ("fq-pos-ne", "a quantifier of a claim as an operand of `!=`", "({g} != true)"), ("fq-pos-iff", "a quantifier of a claim as an operand of `<==>`", "({g} <==> true)"))
+    out: list[Mutant] = []
+    heads = [i for i, t in enumerate(lines, start=1) if _FQ_HEAD.match(t)] + [len(lines) + 1]
+    for head, stop in zip(heads, heads[1:]):
+        for n in range(head, stop):
+            line = lines[n - 1]
+            text = line.strip()
+            kw = text.split(" ", 1)[0]
+            at = line.find("(forall q")
+            # a claim is a line whose quantifier stands behind a guard or in an arm: `(G) ==> (forall ..)`, `v_g ==> (..)`, `C ? (forall ..) : ..`
+            if kw not in ("invariant", "assert") or at < 0 or text.startswith(f"{kw} forall") or "wildcard" in text:
+                continue
+            end = _fq_group_end(line, at)
+            if end < 0 or "==>" not in line[:at] and "?" not in line[:at]:
+                continue
+            group = line[at:end + 1]
+            for cls, desc, form in forms:
+                if cls in classes:
+                    out.append(Mutant(cls, n, desc, edits={n: line[:at] + form.format(g=group) + line[end + 1:]}))
+            # (a `__wf` row's prior may hold the quantifiers of the clauses before it: the sibling rule is a claim's alone)
+            if "fq-pos-sibling" in classes and line.startswith(" && ", end + 1) and not _FQ_HEAD.match(lines[head - 1]).group("name").endswith("__wf"):
+                for k in range(head, stop):
+                    other = lines[k - 1]
+                    m = re.match(r"^(\s*(?:invariant|assert) )(\(.*?) ==> (\(.*\))$", other)
+                    if m is not None and "forall" not in other and k != n:
+                        out.append(Mutant("fq-pos-sibling", k, "a row of the quantifier's sibling under its quantifier too", edits={k: f"{m.group(1)}({m.group(2)} && {group}) ==> {m.group(3)}"}))
+                        break
+    return out
+
+
 def fq_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
     out: list[Mutant] = []
     heads = [(i + 1, m.group("name")) for i, t in enumerate(lines) if (m := _FQ_HEAD.match(t))]
@@ -7882,6 +7931,48 @@ def amount_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
     return out
 
 
+# record 0086 item 10 (b): a temporary assigned an expression that holds a conditional, as the lowering writes it
+_BOUND_LINE = re.compile(r"^(?P<ind>\s*)(?P<x>(?:t|b|bl)__\d+) := (?P<rhs>.*\?.*)$")
+
+
+def bound_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """The bound-argument classes: per temporary of a conditional that a call takes, its assignment (twice, behind the row that reads it), what its value reads (assigned or written between) and the call
+    that takes it (the value written out)."""
+    out: list[Mutant] = []
+    heads = [i for i, l in enumerate(lines) if l.startswith("method ")] + [len(lines)]
+    for start, end in zip(heads, heads[1:]):
+        body = range(start + 1, end + 1)
+        types = {m.group(1): m.group(2) for n in body if (m := re.match(r"^\s*var ([\w$']+): (\w+)", lines[n - 1]))}
+        name = lines[start].split("(")[0].removeprefix("method ")
+        for n in body:
+            m = _BOUND_LINE.match(lines[n - 1])
+            if m is None or types.get(m.group("x")) not in ("Ref", "Int", "Bool"):
+                continue
+            ind, x, rhs = m.group("ind"), m.group("x"), m.group("rhs")
+            w = re.compile(rf"(?<![\w$']){x}(?![\w$'])")
+            readers = [k for k in body if k > n and w.search(lines[k - 1])]
+            call = next((k for k in readers if re.match(r"^\s*(?:[\w$']+(?:, [\w$']+)* := )?f_[\w$']+\(", lines[k - 1])), 0)
+            if not call:
+                continue
+
+            def add(cls: str, desc: str, **kw) -> None:
+                if cls in classes:
+                    out.append(Mutant(cls, n, f"{name}: {x}: {desc}", **kw))
+
+            add("ba-doubled", "assigned twice", double_after=n)
+            if readers[0] != call and lines[readers[0] - 1].strip().startswith("assert "):
+                add("ba-after-row", "assigned behind the row that reads it", drops={n}, inserts=[(readers[0], lines[n - 1], 0)], carry=True)
+            operand = next((v for v in re.findall(r"(?<![\w$'.])[\w$']+", rhs) if types.get(v) in ("Ref", "Int", "Bool")), None)
+            if operand is not None:
+                zero = {"Ref": "null", "Int": "0", "Bool": "false"}[types[operand]]
+                add("ba-operand-assigned", f"`{operand}` assigned before the call", inserts=[(call - 1, f"{ind}{operand} := {zero}", 0)])
+            if re.search(r"\.\s*[A-Za-z_]", rhs):
+                add("ba-memory-written", "a field assignment before the call", inserts=[(call - 1, f"{ind}v_amt__0.v_int := 0", 0)])
+            line = lines[call - 1]
+            add("ba-written-out", "the call takes the value written out", edits={call: line[:line.index("(")] + w.sub(lambda _m: rhs, line[line.index("("):])})
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -7968,7 +8059,7 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
     if classes & DEEP_CLASSES and scope == "contracts":
         out += deep_mutants(lines, meths, classes)
     if classes & FQ_CLASSES and scope == "contracts":
-        out += fq_mutants(lines, classes) + fq_leaf_mutants(lines, classes) + fq_leaf_frame_mutants(lines, classes, map_text) + fq_leaf_row_mutants(lines, classes, map_text) + _fq_block_mutants(lines, classes) + _fq_member_mutants(lines, classes) + _fq_wf_rows_dropped(lines, classes, _FQ_BLOCK_GHOST) + _fq_wf_rows_dropped(lines, classes, _FQ_MEMBER_GHOST)
+        out += fq_mutants(lines, classes) + _fq_position_mutants(lines, classes) + fq_leaf_mutants(lines, classes) + fq_leaf_frame_mutants(lines, classes, map_text) + fq_leaf_row_mutants(lines, classes, map_text) + _fq_block_mutants(lines, classes) + _fq_member_mutants(lines, classes) + _fq_wf_rows_dropped(lines, classes, _FQ_BLOCK_GHOST) + _fq_wf_rows_dropped(lines, classes, _FQ_MEMBER_GHOST)
         out += _fq_arg_mutants(lines, classes, map_text)
     if "loop-test-dropped" in classes and scope == "contracts":
         out += loop_test_mutants(lines, meths, classes)
@@ -7993,6 +8084,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += kr_mutants(lines, classes)
     if classes & AMOUNT_CLASSES and scope == "contracts":
         out += amount_mutants(lines, classes)
+    if classes & BOUND_CLASSES and scope == "contracts":
+        out += bound_mutants(lines, classes)
     for meth in in_scope:
         for n in meth.rows:
             text = lines[n - 1]

@@ -1,0 +1,36 @@
+30	not.wellformed	internal	w4.c	5	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	not.wellformed	internal	w4.c	5	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	postcondition.violated	internal	w4.c	5	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+32	not.wellformed	internal	w4.c	5	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+32	postcondition.violated	internal	w4.c	5	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	w4.c	5	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	w4.c	5	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	w4.c	5	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	w4.c	5	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	w4.c	5	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	w4.c	5	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	w4.c	5	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	w4.c	5	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	w4.c	5	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	w4.c	5	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	w4.c	5	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	w4.c	5	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	w4.c	5	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	w4.c	5	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+48	call.precondition	internal	w4.c	5	25	internal check: Silicon's own check of the allocation of `a`
+50	assert.failed	check	w4.c	5	63	this `check` may not hold
+51	assert.failed	overflow	w4.c	5	69	negating the smallest value of `int` overflows
+53	assert.failed	out-of-bounds	w4.c	5	103	in `anyx`: reads `s[i].x`, whose index may be outside `a`	w4.c:3:this is the operation in `anyx`
+54	assert.failed[insufficient.permission]	permission	w4.c	5	103	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	w4.c:3:this is the operation in `anyx`
+55	assert.failed[insufficient.permission]	permission	w4.c	5	103	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	w4.c:3:this is the operation in `anyx`
+56	assert.failed	uninitialized	w4.c	5	103	in `anyx`: `s[i].x` may be read here before it is given a value	w4.c:3:this is the operation in `anyx`
+57	assert.failed	out-of-bounds	w4.c	5	103	in `anyx`: reads `s[i].x`, whose index may be outside `a`	w4.c:3:this is the operation in `anyx`
+58	assert.failed[insufficient.permission]	permission	w4.c	5	103	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	w4.c:3:this is the operation in `anyx`
+59	assert.failed[insufficient.permission]	permission	w4.c	5	103	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	w4.c:3:this is the operation in `anyx`
+60	assert.failed	uninitialized	w4.c	5	103	in `anyx`: `s[i].x` may be read here before it is given a value	w4.c:3:this is the operation in `anyx`
+61	assert.failed	check	w4.c	5	116	this `check` may not hold
+62	assert.failed[insufficient.permission]	lifetime	w4.c	5	118	the address of an element of `a` may still be in use when its lifetime ends
+63	assert.failed[insufficient.permission]	lifetime	w4.c	5	118	the address of an element of `a` may still be in use when its lifetime ends
+64	assert.failed[insufficient.permission]	lifetime	w4.c	5	118	the address of an element of `a` may still be in use when its lifetime ends
+65	assert.failed[insufficient.permission]	lifetime	w4.c	5	118	the address of an element of `a` may still be in use when its lifetime ends
+66	assert.failed	lifetime	w4.c	5	118	the address of `a` may still be in use when its lifetime ends

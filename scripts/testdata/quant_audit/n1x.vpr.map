@@ -1,0 +1,35 @@
+30	not.wellformed	internal	n1x.c	6	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	not.wellformed	internal	n1x.c	6	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	postcondition.violated	internal	n1x.c	6	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+32	not.wellformed	internal	n1x.c	6	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+32	postcondition.violated	internal	n1x.c	6	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	n1x.c	6	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	n1x.c	6	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	n1x.c	6	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	n1x.c	6	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	n1x.c	6	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	n1x.c	6	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	n1x.c	6	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	n1x.c	6	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	n1x.c	6	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	n1x.c	6	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	n1x.c	6	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	n1x.c	6	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	n1x.c	6	25	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	n1x.c	6	25	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+48	call.precondition	internal	n1x.c	6	25	internal check: Silicon's own check of the allocation of `a`
+50	assert.failed	check	n1x.c	6	65	this `check` may not hold
+51	assert.failed	out-of-bounds	n1x.c	6	102	in `anyx`: reads `s[i].x`, whose index may be outside `a`	n1x.c:3:this is the operation in `anyx`
+52	assert.failed[insufficient.permission]	permission	n1x.c	6	102	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	n1x.c:3:this is the operation in `anyx`
+53	assert.failed[insufficient.permission]	permission	n1x.c	6	102	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	n1x.c:3:this is the operation in `anyx`
+54	assert.failed	uninitialized	n1x.c	6	102	in `anyx`: `s[i].x` may be read here before it is given a value	n1x.c:3:this is the operation in `anyx`
+55	assert.failed	out-of-bounds	n1x.c	6	102	in `anyx`: reads `s[i].x`, whose index may be outside `a`	n1x.c:3:this is the operation in `anyx`
+56	assert.failed[insufficient.permission]	permission	n1x.c	6	102	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	n1x.c:3:this is the operation in `anyx`
+57	assert.failed[insufficient.permission]	permission	n1x.c	6	102	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	n1x.c:3:this is the operation in `anyx`
+58	assert.failed	uninitialized	n1x.c	6	102	in `anyx`: `s[i].x` may be read here before it is given a value	n1x.c:3:this is the operation in `anyx`
+59	assert.failed	check	n1x.c	6	115	this `check` may not hold
+60	assert.failed[insufficient.permission]	lifetime	n1x.c	6	117	the address of an element of `a` may still be in use when its lifetime ends
+61	assert.failed[insufficient.permission]	lifetime	n1x.c	6	117	the address of an element of `a` may still be in use when its lifetime ends
+62	assert.failed[insufficient.permission]	lifetime	n1x.c	6	117	the address of an element of `a` may still be in use when its lifetime ends
+63	assert.failed[insufficient.permission]	lifetime	n1x.c	6	117	the address of an element of `a` may still be in use when its lifetime ends
+64	assert.failed	lifetime	n1x.c	6	117	the address of `a` may still be in use when its lifetime ends

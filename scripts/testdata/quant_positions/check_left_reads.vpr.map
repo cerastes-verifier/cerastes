@@ -1,0 +1,55 @@
+30	not.wellformed	internal	q5_left.c	4	20	internal check: well-formedness of the contract of `readsp`
+31	not.wellformed	internal	q5_left.c	4	20	internal check: well-formedness of the contract of `readsp`
+32	not.wellformed	internal	q5_left.c	4	20	internal check: well-formedness of the contract of `readsp`
+33	not.wellformed	internal	q5_left.c	4	20	internal check: well-formedness of the contract of `readsp`
+34	not.wellformed	internal	q5_left.c	4	20	internal check: well-formedness of the contract of `readsp`
+35	not.wellformed	internal	q5_left.c	4	20	internal check: well-formedness of the contract of `readsp`
+36	not.wellformed	internal	q5_left.c	4	20	internal check: well-formedness of the contract of `readsp`
+44	not.wellformed	internal	q5_left.c	5	20	internal check: well-formedness of the contract of `pos5`
+45	not.wellformed	internal	q5_left.c	5	20	internal check: well-formedness of the contract of `pos5`
+46	not.wellformed	internal	q5_left.c	5	20	internal check: well-formedness of the contract of `pos5`
+47	not.wellformed	internal	q5_left.c	5	20	internal check: well-formedness of the contract of `pos5`
+48	not.wellformed	internal	q5_left.c	5	20	internal check: well-formedness of the contract of `pos5`
+49	not.wellformed	internal	q5_left.c	5	20	internal check: well-formedness of the contract of `pos5`
+50	not.wellformed	internal	q5_left.c	5	20	internal check: well-formedness of the contract of `pos5`
+51	not.wellformed	internal	q5_left.c	5	20	internal check: well-formedness of the contract of `pos5`
+52	not.wellformed	internal	q5_left.c	5	20	internal check: well-formedness of the contract of `pos5`
+60	not.wellformed	internal	q5_left.c	6	6	internal check: well-formedness of the contract of `f`
+61	not.wellformed	internal	q5_left.c	6	6	internal check: well-formedness of the contract of `f`
+62	not.wellformed	internal	q5_left.c	6	6	internal check: well-formedness of the contract of `f`
+63	not.wellformed	internal	q5_left.c	6	36	internal check: well-formedness of the contract of `f`
+64	not.wellformed	internal	q5_left.c	6	36	internal check: well-formedness of the contract of `f`
+65	not.wellformed	internal	q5_left.c	6	36	internal check: well-formedness of the contract of `f`
+66	not.wellformed	internal	q5_left.c	6	36	internal check: well-formedness of the contract of `f`
+67	not.wellformed	internal	q5_left.c	6	36	internal check: well-formedness of the contract of `f`
+68	not.wellformed	internal	q5_left.c	6	36	internal check: well-formedness of the contract of `f`
+69	not.wellformed	internal	q5_left.c	6	36	internal check: well-formedness of the contract of `f`
+70	not.wellformed	internal	q5_left.c	6	36	internal check: well-formedness of the contract of `f`
+71	not.wellformed	internal	q5_left.c	6	36	internal check: well-formedness of the contract of `f`
+80	assert.failed	null-dereference	q5_left.c	6	114	in `nonneg`: dereferences `b`, which may be null	q5_left.c:3:this is the operation in `nonneg`
+82	assert.failed	lifetime	q5_left.c	6	114	in `nonneg`: uses `b` after the object it points to may have ended	q5_left.c:3:this is the operation in `nonneg`
+83	assert.failed[insufficient.permission]	permission	q5_left.c	6	114	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	q5_left.c:3:this is the operation in `nonneg`
+84	assert.failed[insufficient.permission]	permission	q5_left.c	6	114	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	q5_left.c:3:this is the operation in `nonneg`
+85	assert.failed	uninitialized	q5_left.c	6	114	in `nonneg`: `a[i]` may be read here before it is given a value	q5_left.c:3:this is the operation in `nonneg`
+86	assert.failed	internal	q5_left.c	6	138	internal check: an argument of the application of `readsp` is a value of its parameter's type
+87	assert.failed	precondition	q5_left.c	6	138	this `check` calls `readsp`, whose `requires` may not hold: `p[0..1)` needs a pointer that is not null and a count that is not negative and within the object	q5_left.c:4:this is the `reads` of `readsp`
+88	assert.failed	precondition	q5_left.c	6	138	this `check` calls `readsp`, whose `requires` may not hold: `p[0..1)` needs a pointer that is not null and a count that is not negative and within the object	q5_left.c:4:this is the `reads` of `readsp`
+89	assert.failed	precondition	q5_left.c	6	138	this `check` calls `readsp`, whose `requires` may not hold: `p[0..1)` needs a pointer that is not null and a count that is not negative and within the object	q5_left.c:4:this is the `reads` of `readsp`
+90	assert.failed	precondition	q5_left.c	6	138	this `check` calls `readsp`, whose `requires` may not hold: `p[0..1)` needs a pointer that is not null and a count that is not negative and within the object	q5_left.c:4:this is the `reads` of `readsp`
+91	assert.failed	null-dereference	q5_left.c	6	138	in `readsp(p)`: reads through `p`, which may be null
+93	assert.failed	lifetime	q5_left.c	6	138	in `readsp(p)`: uses `p` after the object it points to may have ended
+94	assert.failed[insufficient.permission]	permission	q5_left.c	6	138	in `readsp(p)`: reads `p` without owning it: the object it points to may have ended
+95	assert.failed[insufficient.permission]	permission	q5_left.c	6	138	in `readsp(p)`: reads `p` without owning it: the object it points to may have ended
+96	assert.failed	uninitialized	q5_left.c	6	138	in `readsp(p)`: reads an element of `p` before it is given a value
+97	assert.failed	internal	q5_left.c	6	138	internal check: the elements an application reads are values of their type
+98	assert.failed	check	q5_left.c	6	142	this `check` may not hold
+104	not.wellformed	internal	q5_left.c	4	20	internal check: well-formedness of the contract of `readsp (well-formedness)`
+105	not.wellformed	internal	q5_left.c	4	20	internal check: well-formedness of the contract of `readsp (well-formedness)`
+108	assert.failed	permission	q5_left.c	4	96	in `readsp`: reads `*p`, which its `requires` does not own
+113	not.wellformed	internal	q5_left.c	5	20	internal check: well-formedness of the contract of `pos5 (well-formedness)`
+114	not.wellformed	internal	q5_left.c	5	20	internal check: well-formedness of the contract of `pos5 (well-formedness)`
+115	not.wellformed	internal	q5_left.c	5	20	internal check: well-formedness of the contract of `pos5 (well-formedness)`
+118	assert.failed	permission	q5_left.c	5	110	in `pos5`: reads `*p`, which its `requires` does not own
+123	not.wellformed	internal	q5_left.c	6	6	internal check: well-formedness of the contract of `f (well-formedness)`
+124	not.wellformed	internal	q5_left.c	6	6	internal check: well-formedness of the contract of `f (well-formedness)`
+125	not.wellformed	internal	q5_left.c	6	6	internal check: well-formedness of the contract of `f (well-formedness)`

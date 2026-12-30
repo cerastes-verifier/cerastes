@@ -1,0 +1,188 @@
+30	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total`
+31	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total`
+32	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total`
+33	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total`
+34	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total`
+35	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total`
+36	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total`
+37	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total`
+38	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total`
+39	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total`
+47	not.wellformed	internal	app_loop_invariant.cpp	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+48	not.wellformed	internal	app_loop_invariant.cpp	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+48	postcondition.violated	internal	app_loop_invariant.cpp	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+49	not.wellformed	internal	app_loop_invariant.cpp	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+49	postcondition.violated	internal	app_loop_invariant.cpp	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+50	not.wellformed	internal	app_loop_invariant.cpp	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+50	postcondition.violated	internal	app_loop_invariant.cpp	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+51	not.wellformed	internal	app_loop_invariant.cpp	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+51	postcondition.violated	internal	app_loop_invariant.cpp	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+52	not.wellformed	internal	app_loop_invariant.cpp	11	7	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+52	postcondition.violated	internal	app_loop_invariant.cpp	11	7	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+66	call.precondition	internal	app_loop_invariant.cpp	11	7	internal check: Silicon's own check of the allocation of `b`
+67	assert.failed	out-of-bounds	app_loop_invariant.cpp	11	15	writes `b[0]`, whose index may be outside `b`
+69	assert.failed	permission	app_loop_invariant.cpp	11	15	writes `b[0]` without owning it: a callee may have kept its object
+72	assert.failed	out-of-bounds	app_loop_invariant.cpp	11	18	writes `b[1]`, whose index may be outside `b`
+74	assert.failed	permission	app_loop_invariant.cpp	11	18	writes `b[1]` without owning it: a callee may have kept its object
+77	assert.failed	out-of-bounds	app_loop_invariant.cpp	11	21	writes `b[2]`, whose index may be outside `b`
+79	assert.failed	permission	app_loop_invariant.cpp	11	21	writes `b[2]` without owning it: a callee may have kept its object
+82	assert.failed	out-of-bounds	app_loop_invariant.cpp	11	24	writes `b[3]`, whose index may be outside `b`
+84	assert.failed	permission	app_loop_invariant.cpp	11	24	writes `b[3]` without owning it: a callee may have kept its object
+88	assert.failed[insufficient.permission]	permission	app_loop_invariant.cpp	15	3	this loop begins without the permission to every element of `b`
+89	assert.failed[insufficient.permission]	permission	app_loop_invariant.cpp	15	3	this loop begins without the permission to every element of `b`
+91	assert.failed	permission	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, which reads `b[0..4)`, which this loop does not hold
+92	assert.failed	permission	app_loop_invariant.cpp	13	47	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	app_loop_invariant.cpp:3:this is the operation in `nonneg`
+95	invariant.not.established	internal	app_loop_invariant.cpp	13	3	internal check: automatic range invariant of `i`
+95	invariant.not.preserved	internal	app_loop_invariant.cpp	13	3	internal check: automatic range invariant of `i`
+96	invariant.not.established	internal	app_loop_invariant.cpp	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.preserved	internal	app_loop_invariant.cpp	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.established	internal	app_loop_invariant.cpp	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.preserved	internal	app_loop_invariant.cpp	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.established	internal	app_loop_invariant.cpp	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.preserved	internal	app_loop_invariant.cpp	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.established	internal	app_loop_invariant.cpp	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.preserved	internal	app_loop_invariant.cpp	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.established	internal	app_loop_invariant.cpp	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.preserved	internal	app_loop_invariant.cpp	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.established	internal	app_loop_invariant.cpp	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	app_loop_invariant.cpp	13	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	out-of-bounds	app_loop_invariant.cpp	13	47	in `nonneg`: this loop invariant reads `a[i]`, whose index may be outside `b`	app_loop_invariant.cpp:3:this is the operation in `nonneg`
+102	invariant.not.preserved	out-of-bounds	app_loop_invariant.cpp	13	47	in `nonneg`: this loop invariant reads `a[i]`, whose index may be outside `b`	app_loop_invariant.cpp:3:this is the operation in `nonneg`
+103	invariant.not.established	uninitialized	app_loop_invariant.cpp	13	47	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	app_loop_invariant.cpp:3:this is the operation in `nonneg`
+103	invariant.not.preserved	uninitialized	app_loop_invariant.cpp	13	47	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	app_loop_invariant.cpp:3:this is the operation in `nonneg`
+104	invariant.not.established	precondition	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, whose `requires` may not hold: `b[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+104	invariant.not.preserved	precondition	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, whose `requires` may not hold: `b[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+105	invariant.not.established	precondition	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, whose `requires` may not hold: `b[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+105	invariant.not.preserved	precondition	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, whose `requires` may not hold: `b[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+106	invariant.not.established	precondition	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, whose `requires` may not hold: `b[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+106	invariant.not.preserved	precondition	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, whose `requires` may not hold: `b[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+107	invariant.not.established	precondition	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, whose `requires` may not hold: `b[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+107	invariant.not.preserved	precondition	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, whose `requires` may not hold: `b[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+108	invariant.not.established	out-of-bounds	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, which reads an element of `b`, whose index may be outside the array
+108	invariant.not.preserved	out-of-bounds	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, which reads an element of `b`, whose index may be outside the array
+109	invariant.not.established	uninitialized	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, which reads an element of `b` before it is given a value
+109	invariant.not.preserved	uninitialized	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, which reads an element of `b` before it is given a value
+110	invariant.not.established	precondition	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, whose `requires` may not hold	app_loop_invariant.cpp:5:this is the `requires` of `total`
+110	invariant.not.preserved	precondition	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, whose `requires` may not hold	app_loop_invariant.cpp:5:this is the `requires` of `total`
+111	invariant.not.established	precondition	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, whose `requires` may not hold: `forall(nonneg, a, n)`	app_loop_invariant.cpp:5:this is the `requires` of `total`
+111	invariant.not.preserved	precondition	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, whose `requires` may not hold: `forall(nonneg, a, n)`	app_loop_invariant.cpp:5:this is the `requires` of `total`
+112	invariant.not.established	invariant-entry	app_loop_invariant.cpp	13	3	this loop invariant may not hold on entry
+112	invariant.not.preserved	invariant-preserved	app_loop_invariant.cpp	13	3	this loop invariant may not be preserved by an iteration
+113	invariant.not.established	overflow	app_loop_invariant.cpp	14	24	signed `int` subtraction may overflow
+113	invariant.not.preserved	overflow	app_loop_invariant.cpp	14	24	signed `int` subtraction may overflow
+114	termination.failed	termination	app_loop_invariant.cpp	14	3	the measure of this loop may not decrease, or may not be bounded below by zero
+116	assert.failed	overflow	app_loop_invariant.cpp	15	25	signed `int` addition may overflow
+118	assert.failed[insufficient.permission]	permission	app_loop_invariant.cpp	15	30	an iteration of this loop ends without the permission to `b` that it began with
+119	assert.failed[insufficient.permission]	permission	app_loop_invariant.cpp	15	30	an iteration of this loop ends without the permission to `b` that it began with
+120	assert.failed	permission	app_loop_invariant.cpp	15	30	an iteration of this loop ends without the permission to `b` that it began with
+121	assert.failed	permission	app_loop_invariant.cpp	13	47	this loop invariant calls `total`, which reads `b[0..4)`, which this loop does not hold
+122	assert.failed	permission	app_loop_invariant.cpp	13	47	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	app_loop_invariant.cpp:3:this is the operation in `nonneg`
+124	assert.failed[insufficient.permission]	lifetime	app_loop_invariant.cpp	16	1	the address of an element of `b` may still be in use when its lifetime ends
+125	assert.failed[insufficient.permission]	lifetime	app_loop_invariant.cpp	16	1	the address of an element of `b` may still be in use when its lifetime ends
+126	assert.failed	lifetime	app_loop_invariant.cpp	16	1	the address of `b` may still be in use when its lifetime ends
+135	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h`
+136	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h`
+137	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+138	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+139	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+140	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+141	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+142	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+143	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+144	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+145	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+146	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+147	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+148	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+149	not.wellformed	internal	app_loop_invariant.cpp	18	5	internal check: well-formedness of the contract of `h`
+150	not.wellformed	internal	app_loop_invariant.cpp	19	5	internal check: well-formedness of the contract of `h`
+150	postcondition.violated	internal	app_loop_invariant.cpp	19	5	internal check: Silicon's own check of the postcondition of `h`
+151	not.wellformed	internal	app_loop_invariant.cpp	19	5	internal check: well-formedness of the contract of `h`
+151	postcondition.violated	internal	app_loop_invariant.cpp	19	5	internal check: Silicon's own check of the postcondition of `h`
+152	not.wellformed	internal	app_loop_invariant.cpp	19	5	internal check: well-formedness of the contract of `h`
+152	postcondition.violated	internal	app_loop_invariant.cpp	19	5	internal check: Silicon's own check of the postcondition of `h`
+153	not.wellformed	internal	app_loop_invariant.cpp	19	5	internal check: well-formedness of the contract of `h`
+153	postcondition.violated	internal	app_loop_invariant.cpp	19	5	internal check: Silicon's own check of the postcondition of `h`
+154	not.wellformed	internal	app_loop_invariant.cpp	19	5	internal check: well-formedness of the contract of `h`
+154	postcondition.violated	internal	app_loop_invariant.cpp	19	5	internal check: Silicon's own check of the postcondition of `h`
+155	not.wellformed	internal	app_loop_invariant.cpp	19	5	internal check: well-formedness of the contract of `h`
+155	postcondition.violated	internal	app_loop_invariant.cpp	19	5	internal check: Silicon's own check of the postcondition of `h`
+156	not.wellformed	internal	app_loop_invariant.cpp	19	5	internal check: well-formedness of the contract of `h`
+156	postcondition.violated	internal	app_loop_invariant.cpp	19	5	internal check: Silicon's own check of the postcondition of `h`
+157	not.wellformed	internal	app_loop_invariant.cpp	19	5	internal check: well-formedness of the contract of `h`
+157	postcondition.violated	internal	app_loop_invariant.cpp	19	5	internal check: Silicon's own check of the postcondition of `h`
+158	not.wellformed	internal	app_loop_invariant.cpp	19	5	internal check: well-formedness of the contract of `h`
+158	postcondition.violated	internal	app_loop_invariant.cpp	19	5	internal check: Silicon's own check of the postcondition of `h`
+167	assert.failed[insufficient.permission]	permission	app_loop_invariant.cpp	24	3	this loop begins without the permission to every element of `p[0..4)`
+168	assert.failed[insufficient.permission]	permission	app_loop_invariant.cpp	24	3	this loop begins without the permission to every element of `p[0..4)`
+169	assert.failed	permission	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, which reads `p[0..4)`, which this loop does not hold
+170	assert.failed	permission	app_loop_invariant.cpp	22	47	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	app_loop_invariant.cpp:3:this is the operation in `nonneg`
+173	invariant.not.established	internal	app_loop_invariant.cpp	22	3	internal check: automatic range invariant of `i`
+173	invariant.not.preserved	internal	app_loop_invariant.cpp	22	3	internal check: automatic range invariant of `i`
+174	invariant.not.established	internal	app_loop_invariant.cpp	22	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.preserved	internal	app_loop_invariant.cpp	22	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.established	internal	app_loop_invariant.cpp	22	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+175	invariant.not.preserved	internal	app_loop_invariant.cpp	22	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.established	internal	app_loop_invariant.cpp	22	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+176	invariant.not.preserved	internal	app_loop_invariant.cpp	22	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+177	invariant.not.established	internal	app_loop_invariant.cpp	22	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+177	invariant.not.preserved	internal	app_loop_invariant.cpp	22	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+178	invariant.not.established	internal	app_loop_invariant.cpp	22	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+178	invariant.not.preserved	internal	app_loop_invariant.cpp	22	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+179	invariant.not.established	internal	app_loop_invariant.cpp	22	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+179	invariant.not.preserved	internal	app_loop_invariant.cpp	22	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+180	invariant.not.established	uninitialized	app_loop_invariant.cpp	22	47	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	app_loop_invariant.cpp:3:this is the operation in `nonneg`
+180	invariant.not.preserved	uninitialized	app_loop_invariant.cpp	22	47	in `nonneg`: this loop invariant reads `a[i]` before it is given a value	app_loop_invariant.cpp:3:this is the operation in `nonneg`
+181	invariant.not.established	precondition	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, whose `requires` may not hold: `p[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+181	invariant.not.preserved	precondition	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, whose `requires` may not hold: `p[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+182	invariant.not.established	precondition	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, whose `requires` may not hold: `p[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+182	invariant.not.preserved	precondition	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, whose `requires` may not hold: `p[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+183	invariant.not.established	precondition	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, whose `requires` may not hold: `p[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+183	invariant.not.preserved	precondition	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, whose `requires` may not hold: `p[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+184	invariant.not.established	precondition	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, whose `requires` may not hold: `p[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+184	invariant.not.preserved	precondition	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, whose `requires` may not hold: `p[0..4)` needs a pointer that is not null and a count that is not negative and within the object	app_loop_invariant.cpp:5:this is the `reads` of `total`
+185	invariant.not.established	uninitialized	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, which reads an element of `p` before it is given a value
+185	invariant.not.preserved	uninitialized	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, which reads an element of `p` before it is given a value
+186	invariant.not.established	precondition	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, whose `requires` may not hold	app_loop_invariant.cpp:5:this is the `requires` of `total`
+186	invariant.not.preserved	precondition	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, whose `requires` may not hold	app_loop_invariant.cpp:5:this is the `requires` of `total`
+187	invariant.not.established	precondition	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, whose `requires` may not hold: `forall(nonneg, a, n)`	app_loop_invariant.cpp:5:this is the `requires` of `total`
+187	invariant.not.preserved	precondition	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, whose `requires` may not hold: `forall(nonneg, a, n)`	app_loop_invariant.cpp:5:this is the `requires` of `total`
+188	invariant.not.established	invariant-entry	app_loop_invariant.cpp	22	3	this loop invariant may not hold on entry
+188	invariant.not.preserved	invariant-preserved	app_loop_invariant.cpp	22	3	this loop invariant may not be preserved by an iteration
+189	invariant.not.established	overflow	app_loop_invariant.cpp	23	24	signed `int` subtraction may overflow
+189	invariant.not.preserved	overflow	app_loop_invariant.cpp	23	24	signed `int` subtraction may overflow
+190	termination.failed	termination	app_loop_invariant.cpp	23	3	the measure of this loop may not decrease, or may not be bounded below by zero
+192	assert.failed	overflow	app_loop_invariant.cpp	24	25	signed `int` addition may overflow
+194	assert.failed	permission	app_loop_invariant.cpp	24	30	an iteration of this loop ends without the permission to `p[0..4)` that it began with
+195	assert.failed[insufficient.permission]	permission	app_loop_invariant.cpp	24	30	an iteration of this loop ends without the permission to `p[0..4)` that it began with
+196	assert.failed[insufficient.permission]	permission	app_loop_invariant.cpp	24	30	an iteration of this loop ends without the permission to `p[0..4)` that it began with
+197	assert.failed	permission	app_loop_invariant.cpp	22	47	this loop invariant calls `total`, which reads `p[0..4)`, which this loop does not hold
+198	assert.failed	permission	app_loop_invariant.cpp	22	47	in `nonneg`: this loop invariant reads `a[i]`, which this loop does not hold	app_loop_invariant.cpp:3:this is the operation in `nonneg`
+200	assert.failed[insufficient.permission]	permission	app_loop_invariant.cpp	25	1	returns without the permission to read `p[0..4)` it borrowed	app_loop_invariant.cpp:19:this is the postcondition
+201	assert.failed[insufficient.permission]	permission	app_loop_invariant.cpp	25	1	returns without the permission to read `p[0..4)` it borrowed	app_loop_invariant.cpp:19:this is the postcondition
+202	assert.failed	permission	app_loop_invariant.cpp	25	1	returns without the permission to read `p[0..4)` it borrowed	app_loop_invariant.cpp:19:this is the postcondition
+203	assert.failed	permission	app_loop_invariant.cpp	25	1	returns without the permission to read `p[0..4)` it borrowed	app_loop_invariant.cpp:19:this is the postcondition
+204	assert.failed	permission	app_loop_invariant.cpp	25	1	returns without the permission to read `p[0..4)` it borrowed	app_loop_invariant.cpp:19:this is the postcondition
+205	assert.failed	permission	app_loop_invariant.cpp	25	1	returns without the permission to read `p[0..4)` it borrowed	app_loop_invariant.cpp:19:this is the postcondition
+216	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total (well-formedness)`
+217	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total (well-formedness)`
+218	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total (well-formedness)`
+219	not.wellformed	internal	app_loop_invariant.cpp	4	19	internal check: well-formedness of the contract of `total (well-formedness)`
+222	assert.failed	permission	app_loop_invariant.cpp	5	77	in `nonneg`: the contract of `total` reads `a[i]` without owning it	app_loop_invariant.cpp:3:this is the operation in `nonneg`
+223	assert.failed	overflow	app_loop_invariant.cpp	7	12	signed `int` multiplication may overflow
+228	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h (well-formedness)`
+229	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h (well-formedness)`
+230	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h (well-formedness)`
+231	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h (well-formedness)`
+232	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h (well-formedness)`
+233	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h (well-formedness)`
+234	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h (well-formedness)`
+235	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h (well-formedness)`
+236	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h (well-formedness)`
+237	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h (well-formedness)`
+238	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h (well-formedness)`
+239	not.wellformed	internal	app_loop_invariant.cpp	17	6	internal check: well-formedness of the contract of `h (well-formedness)`
+242	assert.failed	permission	app_loop_invariant.cpp	18	54	the contract of `h` reads `p[0]` without owning it
+243	assert.failed	permission	app_loop_invariant.cpp	18	67	the contract of `h` reads `p[1]` without owning it
+244	assert.failed	permission	app_loop_invariant.cpp	18	80	the contract of `h` reads `p[2]` without owning it
+245	assert.failed	permission	app_loop_invariant.cpp	18	93	the contract of `h` reads `p[3]` without owning it

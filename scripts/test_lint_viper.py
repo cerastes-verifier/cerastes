@@ -52490,5 +52490,541 @@ class LeastRunTests(unittest.TestCase):
         self.refused("  mn__9 := (mn__8 < amt_0) ? mn__8 : amt_0", f"  mn__9 := (mn__8 < {slot}) ? mn__8 : {slot}", "beside the least that stands for it")
 
 
+class QuantifierPositionTests(unittest.TestCase):
+    """Record 0086 items 8 and 11 (S19 Part B): a quantified claim under guards and arms.  `quantifier_chain` marks the positions it reads; the fixtures of `testdata/quant_positions` are the lowering's own
+    text, and each twin changes one thing of one of them."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "quant_positions"
+    Q = "(forall q0: Int :: { loc(block_of(v_p), q0) } A ==> B)"
+
+    def chain(self, text):
+        return lv.quantifier_chain(text.replace("Q", self.Q))
+
+    def test_a_chain_of_guards_and_arms(self):
+        for text in ("Q", "(!v_g) ==> Q", "v_g ==> Q", "(!v_g) ==> ((!v_h) ==> Q)", "v_g ? Q : true", "v_g ? true : (v_h ? true : Q)", "v_g ? Q : (v_c > 0)", "v_g ? Q : Q",
+                     "(!v_g) ==> (v_h ? Q : (v_c > 0))", "(!v_g) ==> (Q && (v_x >= 0))", "(!v_g) ==> (Q && Q)", "v_g ? (Q && (v_x >= 0)) : true", "(!v_g) ==> ((!v_h) ==> (Q && (v_c > 0)))",
+                     "v_p__0.v_bool ==> Q", "(!pf_even___1(v_c)) ==> Q"):
+            with self.subTest(text=text):
+                self.assertIsNotNone(self.chain(text))
+
+    def test_no_other_position(self):
+        for text in ("!Q", "(!v_g) ==> (!Q)", "Q ==> v_g", "(!Q) ==> Q", "Q ? v_g : true", "(Q && v_g) ? Q : true", "Q == true", "Q != v_g", "Q <==> v_g", "v_g <==> Q", "Q && v_x", "Q || v_g",
+                     "v_g || Q", "(!v_g) ==> (Q || v_h)", "v_g && v_h ==> Q", "!v_g ==> Q", "v_g ==> v_h ? Q : true", "v_g ? Q : v_c > 0 && v_h", "false ==> Q", "(v_h && false) ==> Q",
+                     "false ? Q : true", "true ? true : Q", "old[lh_0](Q)", "pf_f___1(Q)", "(!v_g) ==> (Q && acc(v_x.v_int))", "(!(forall q0: Int :: { f(q0) } f(q0) > 0)) ==> Q",
+                     "v_g ? true : true", "(!v_g) ==> (v_c > 0)"):
+            with self.subTest(text=text):
+                self.assertIsNone(self.chain(text))
+
+    def test_the_conditions_of_a_guard(self):
+        self.assertEqual(lv._condition_atoms("!(a > 0 || b)"), ["!(a > 0)".replace(" ", ""), "!(b)"])
+        self.assertEqual(lv._condition_atoms("!(a > 0)", True), ["a>0"])
+        self.assertEqual(lv._condition_atoms("x && y"), ["x", "y"])
+        reads = []
+        self.assertTrue(lv._condition_reads("!((r.v_int > 0) || (s.v_int > 0))", frozenset(), reads))
+        self.assertEqual(reads, [("r.v_int", frozenset()), ("s.v_int", frozenset({"!(r.v_int>0)"}))])
+        reads = []
+        self.assertTrue(lv._condition_reads("c ? loc(block_of(p), 0).v_int > 0 : false", frozenset(), reads))
+        self.assertEqual(reads, [("loc(block_of(p),0).v_int", frozenset({"c"}))])
+
+    def text(self, name):
+        return (self.DATA / f"{name}.vpr").read_text()
+
+    def lint(self, name, text=None):
+        return lv.lint_vpr(self.text(name) if text is None else text, (self.DATA / f"{name}.vpr.map").read_text(), "t.vpr", "t.vpr.map")
+
+    def test_the_lowerings_text_is_clean(self):
+        names = sorted(p.stem for p in self.DATA.glob("*.vpr"))
+        self.assertEqual(len(names), 20)
+        for name in names:
+            with self.subTest(name=name):
+                self.assertEqual(self.lint(name), [])
+
+    def refused(self, name, edit, message="decision 0061"):
+        text = self.text(name)
+        new = edit(text)
+        self.assertNotEqual(new, text, "the edit matched nothing")
+        probs = self.lint(name, new)
+        self.assertTrue(any(message in p for p in probs), probs)
+
+    @staticmethod
+    def lines(text, pattern):
+        return [i for i, line in enumerate(text.split("\n")) if re.search(pattern, line)]
+
+    def on_line(self, pattern, change, nth=0):
+        def edit(text):
+            out = text.split("\n")
+            i = self.lines(text, pattern)[nth]
+            out[i] = change(out[i])
+            return "\n".join(out)
+        return edit
+
+    def claim(self, change):
+        """`change(indent, quantifier)` in place of the claim line of `inv_arms` (`v_g__1 ? true : (v_h__2 ? true : forall)`)."""
+        def edit(line):
+            quant = lv._quantifier_spans(line)[0]
+            return change(line[:line.index("invariant")], quant)
+        return self.on_line(r"^\s*invariant v_g__1 \?", edit)
+
+    def test_a_claim_under_a_position_outside_the_record(self):
+        for what, change in (("under a `!`", lambda s, q: f"{s}invariant v_g__1 ? true : !({q})"), ("left of `==>`", lambda s, q: f"{s}invariant ({q}) ==> v_g__1"),
+                             ("a condition", lambda s, q: f"{s}invariant ({q}) ? true : v_g__1"), ("`==`", lambda s, q: f"{s}invariant ({q}) == v_g__1"),
+                             ("`!=`", lambda s, q: f"{s}invariant ({q}) != v_g__1"), ("`<==>`", lambda s, q: f"{s}invariant ({q}) <==> v_g__1"),
+                             ("`||`", lambda s, q: f"{s}invariant v_g__1 || ({q})"), ("a literal `false`", lambda s, q: f"{s}invariant false ? ({q}) : true"),
+                             ("a literal `true`", lambda s, q: f"{s}invariant true ? true : ({q})"), ("an unparenthesized guard", lambda s, q: f"{s}invariant v_g__1 && v_h__2 ==> ({q})")):
+            with self.subTest(what=what):
+                self.refused("inv_arms", self.claim(change))
+
+    def test_an_obligation_names_the_whole_claim(self):
+        prior = r"^\s*invariant .*\(v_g__1 \? true : \(v_h__2 \? true : \(forall"
+        other = lambda line: line.replace("(v_g__1 ? true : (v_h__2 ? true : (", "(v_h__2 ? true : (v_h__2 ? true : (")
+        self.refused("inv_arms", self.on_line(prior, other), "earlier `invariant` clause")
+
+        def bare(line):
+            quant = lv._quantifier_spans(line)[0]
+            return line.replace(f"(v_g__1 ? true : (v_h__2 ? true : ({quant})))", f"({quant})")
+        self.refused("inv_arms", self.on_line(prior, bare), "earlier `invariant` clause")
+
+    def test_a_guard_that_reads_memory_has_its_rows(self):
+        row = r"^\s*assert .*==> \(perm\(loc\(block_of\(v_p__3\), offset_of\(v_p__3\) \+ 1\)\.v_int\) > none\)$"
+        claim_read = "the guard of an `assert` reads the heap"
+        self.refused("check_heap_guard", self.on_line(row, lambda l: "  assert true"), claim_read)
+        self.refused("check_heap_guard", self.on_line(row, lambda l: l.replace("(!(loc", "(!(!(loc").replace("> 0)) ==>", "> 0))) ==>")), claim_read)
+        self.refused("check_heap_guard", self.on_line(r"^\s*assert perm\(loc\(block_of\(v_p__3\), offset_of\(v_p__3\) \+ 0\)\.v_int\) > none$", lambda l: "  assert true"), claim_read)
+        # a write between the rows and the claim: they no longer speak of the state the guard is read in
+        self.refused("check_heap_guard", self.on_line(row, lambda l: l + "\n  t__0.v_int := 1"), claim_read)
+        # a framing `assert` of a loop: a heap read in its guard is one a clause of the loop states, or one that a permission row above asks
+        self.refused("inv_heap_guard", self.on_line(r"^\s*assert \(\(\(0 <= v_i__6\).*v_int : 0\)\)\) != 0\)\) ==> \(forall", lambda l: l.replace("!= 0)) ==> (forall", "!= 1)) ==> (forall")), claim_read)
+
+    def test_a_member_claim_under_an_arm_asks_its_rows(self):
+        flag = r"^\s*invariant .*forall q0.*\.d_int\)$"
+        self.refused("inv_member_arm", self.on_line(flag, lambda l: "    invariant true"), "flag line")
+
+    def test_the_reach_of_a_marked_row(self):
+        mark = r"^\s*assert forall q0.*\.d_int, wildcard\)$"
+        self.refused("check_member_or", self.on_line(mark, lambda l: l.replace("&& (!v_g__0)", "&& v_g__0")), "no flag row")
+        self.refused("check_member_or", self.on_line(mark, lambda l: l.replace("&& (!v_g__0)", "&& ((!v_g__0) && v_h__1)")), "no flag row")
+        # an application of a `pure` function counts as reading no memory there, also where the function asks a permission (record 0086 item 8)
+        asks = self.on_line(r"^\s*requires .*p_x__0 <= 2147483647\)$", lambda l: "  requires acc(lvloc(member(null, 0)).lv, wildcard)")
+        self.assertFalse([p for p in self.lint("check_pure_guard", asks(self.text("check_pure_guard"))) if "reads no heap" in p])
+        # a read of a field is one
+        self.refused("check_member_or", self.on_line(mark, lambda l: l.replace("&& (!v_g__0)", "&& (!(v_a__1.v_bool))")), "reads no heap")
+
+    def test_the_framing_row_of_a_left_operand_holds_only_what_the_function_states(self):
+        row = r"^\s*assert .*==> \(forall q0: Int :: \{ hvq_"
+        self.refused("pure_ensures_left", self.on_line(row, lambda l: l.replace(") ==> (forall q0", ") && res) ==> (forall q0", 1).replace("  assert (", "  assert ((", 1)), "no framing row")
+        self.refused("pure_ensures_left", self.on_line(row, lambda l: "  assert true"), "no framing row")
+
+    def on_lines(self, pattern, change, which=slice(None)):
+        """`change` on each line that `pattern` finds (those of `which` of them)."""
+        def edit(text):
+            out = text.split("\n")
+            found = self.lines(text, pattern)[which]
+            self.assertTrue(found, pattern)
+            for i in found:
+                out[i] = change(out[i])
+            return "\n".join(out)
+        return edit
+
+    # the rows of the four kinds, of one element that a claim reads
+    ROWS = {"bound": r"^\s*(assert|invariant) .*==>.*\(len\(block_of\(v_a__1\)\) <= q0\)\)\)\)?$", "flag": r"^\s*(assert|invariant) .*==>.*q0.*\.d_int\)?$",
+            "value permission": r"^\s*assert forall q0.*\.v_int, wildcard\)$", "flag permission": r"^\s*assert forall q0.*\.d_int, wildcard\)$",
+            "framing": r"^\s*assert .*==> \(\(\(block_of\(loc\("}
+    CLAIM_GUARD = "the claim under a guard reads"
+
+    def test_the_rows_of_a_read_under_a_guard_stand_under_it(self):
+        # the rows moved to the other arm (audit QL, blocking 2): each kind alone, and all of them
+        def swap(line):
+            return line.replace("(!v_g__0) ==>", "v_g__0 ==>").replace("!= 0) && (!v_g__0)) ==>", "!= 0) && v_g__0) ==>").replace("&& (!v_g__0)) ==> acc(", "&& v_g__0) ==> acc(")
+
+        for name, kinds in (("check_member_guard", {"bound": "no bound row", "flag": "no flag row", "value permission": "no permission row", "flag permission": "no permission row"}),
+                            ("loop_member_guard", {"bound": "no bound row", "flag": "no flag row"}), ("loop_plain_guard", {"bound": "no bound row", "flag": "no flag row"})):
+            for kind, message in kinds.items():
+                with self.subTest(name=name, kind=kind):
+                    self.refused(name, self.on_lines(self.ROWS[kind], swap), message)
+                    self.refused(name, self.on_lines(self.ROWS[kind], lambda l: "  assert true" if l.lstrip().startswith("assert") else "    invariant true"), message)
+
+    def test_a_loop_claim_under_a_guard_has_its_framing_rows_in_both_runs(self):
+        for name in ("loop_member_guard", "loop_plain_guard"):
+            count = len(self.lines(self.text(name), self.ROWS["framing"]))
+            self.assertEqual(count % 2, 0)
+            for words, which in (("before the loop", slice(0, count // 2)), ("at the end of its body", slice(count // 2, None))):
+                with self.subTest(name=name, run=words):
+                    self.refused(name, self.on_lines(self.ROWS["framing"], lambda l: "  assert true", which), f"no framing row {words}")
+                    self.refused(name, self.on_lines(self.ROWS["framing"], lambda l: l.replace("&& (!v_g__0)) ==>", "&& v_g__0) ==>"), which), f"no framing row {words}")
+
+    def test_each_arm_of_a_claim_has_its_own_conditions(self):
+        self.assertEqual([sorted(u) for u in self.chain("v_g ? Q : Q").under], [["v_g"], ["!(v_g)"]])
+        self.assertEqual([sorted(u) for u in self.chain("(!v_h) ==> (v_c && Q && Q)").under], [["!(v_h)", "v_c"], ["!(v_h)", "v_c"]])
+        rows = lv._element_rows("v_i ==> (v_g ? (forall q0: Int :: { loc(block_of(v_p), q0) } A ==> B) : true)")
+        self.assertEqual([sorted(r.prior) for r in rows], [["v_g", "v_i"]])
+
+    def test_a_guard_that_is_always_false_is_no_position(self):
+        for text in ("(!true) ==> Q", "(v_h && (!v_h)) ==> Q", "(false || false) ==> Q", "(!(true || v_h)) ==> Q", "(!true) ? Q : true", "(v_h || (!false)) ? true : Q"):
+            with self.subTest(text=text):
+                self.assertIsNone(self.chain(text))
+        for text in ("(!false) ==> Q", "(v_h && (!v_c)) ==> Q", "(false || v_h) ==> Q"):
+            with self.subTest(text=text):
+                self.assertIsNotNone(self.chain(text))
+        self.refused("check_member_or", self.on_lines(r"^\s*assert \(!v_g__0\) ==> \(forall", lambda l: l.replace("(!v_g__0) ==>", "(v_g__0 && (!v_g__0)) ==>")), "always false")
+
+    def test_a_guard_that_reads_a_value_has_its_flag_row(self):
+        claim_read = "the guard of an `assert` reads the heap"
+        self.refused("check_guard_flag", self.on_line(r"^\s*assert v_p__1\.d_int$", lambda l: "  assert true"), claim_read)
+        self.refused("check_heap_guard", self.on_line(r"^\s*assert loc\(block_of\(v_p__3\), offset_of\(v_p__3\) \+ 0\)\.d_int$", lambda l: "  assert true"), claim_read)
+        self.refused("check_heap_guard", self.on_line(r"^\s*assert .*==> loc\(block_of\(v_p__3\), offset_of\(v_p__3\) \+ 1\)\.d_int$", lambda l: "  assert true"), claim_read)
+
+    def test_a_framing_row_of_one_ensures_is_not_anothers(self):
+        # audit QL, blocking 1: the second clause's row goes, and the first's is no substitute
+        row = r"^\s*assert .*==> \(forall q0: Int :: \{ hvq_.*==> \(\(\(block_of\("
+        for nth in (0, 1):
+            with self.subTest(nth=nth):
+                self.refused("pure_ensures_old_two", self.on_line(row, lambda l: "  assert true", nth), "no framing row")
+
+    def test_a_value_conjunct_of_two_is_stated_by_two_requires(self):
+        text = self.text("pure_ensures_two_values")
+        self.assertIn("? 1 : 0) != 0) && (((p_n__1 < 1000)", text)
+        self.refused("pure_ensures_two_values", self.on_line(r"^\s*requires p_n__1 < 1000$", lambda l: "  requires true"), "no framing row")
+
+    def test_the_claim_of_a_do_once_invariant_has_its_rows(self):
+        rows = r"^\s*assert \(!\(\(\(v_n__1 == 0\).*q0.*\.d_int\)$"
+        self.refused("do_once_guard", self.on_lines(rows, lambda l: "  assert true"), "no flag row")
+        self.refused("do_once_guard", self.on_lines(rows, lambda l: l.replace("assert (!(((v_n__1 == 0) ? 1 : 0) != 0)) ==>", "assert ((((v_n__1 == 0) ? 1 : 0) != 0)) ==>")), "no flag row")
+
+    def test_a_framing_row_without_a_guard_states_only_earlier_ensures(self):
+        row = r"^\s*assert .*==> \(forall q0: Int :: \{ hvq_"
+        clause = r"^\s*ensures \(!\(\(\(!result\)"
+
+        def edit(text):
+            out = text.split("\n")
+            i = self.lines(text, clause)[0]
+            out.insert(i + 1, "  ensures result == result")
+            text = "\n".join(out)
+            return self.on_line(row, lambda l: l.replace(") ==> (forall q0", ") && (res == res)) ==> (forall q0", 1).replace("  assert (", "  assert ((", 1))(text)
+
+        self.refused("pure_ensures_left", edit, "no framing row")
+
+    def test_only_a_negated_guard_takes_a_framing_row_without_it(self):
+        clause = r"^\s*ensures \(!\(\(\(!result\)"
+        edit = self.on_line(clause, lambda l: l.replace("ensures (!(((!result) ? 1 : 0) != 0)) ==>", "ensures (result) ==>"))
+        self.refused("pure_ensures_left", edit, "no framing row")
+
+    def test_an_interval_of_another_count_holds_no_cell(self):
+        line = r"^\s*invariant .*pf_least__0\(v_s__0, 2\)"
+        read = "(offset_of(p_s__0) + 2))) ? loc(block_of(v_s__0), offset_of(v_s__0) + 0)"
+        self.refused("app_loop_first_cell", self.on_line(line, lambda l: l.replace(read, read.replace("+ 2", "+ 3"))), "the quantified clause of the `requires`")
+
+    def test_a_call_that_writes_a_row_root_ends_the_rows_of_the_call(self):
+        first = r"^\s*t__12 := f_g__1\(t__11, t__10\)$"
+        self.refused("app_member_call", self.on_line(first, lambda l: "  t__11 := f_g__1(t__13, t__15)\n" + l), "a call's row")
+
+    def test_a_wildcard_in_a_claim_under_a_guard_is_no_claim(self):
+        self.refused("inv_arms", self.claim(lambda s, q: f"{s}invariant v_g__1 ? true : (v_h__2 ? true : ({q} && (wildcard > none)))"), "unguarded and unwrapped")
+
+    def test_each_quantifier_of_a_claim_under_an_arm_is_a_member_quantifier(self):
+        line = self.lines(self.text("inv_member_arm"), r"^\s*invariant v_g__0 \? \(forall")[0]
+        rest = lv.QUANT_STMT_RE.match(self.text("inv_member_arm").split("\n")[line]).group("rest")
+        self.assertEqual(len(lv._leaf_quants(rest)), len(lv.quantifier_chain(rest).leaves))
+        self.assertTrue(lv._leaf_quants(rest))
+
+    def test_an_obligation_names_no_bare_body_of_a_guarded_clause(self):
+        prior = r"^\s*invariant .*&& \(\(!v_g__0\) ==> \(forall"
+
+        def bare(line):
+            quant = lv._quantifier_spans(line)[0]
+            return line.replace(f"((!v_g__0) ==> ({quant}))", f"({quant})")
+
+        self.refused("loop_plain_guard", self.on_line(prior, bare), "earlier `invariant` clause")
+
+    def test_a_loop_invariant_holds_an_applications_clause_over_in_block_reads(self):
+        line = r"^\s*invariant .*pf_least__0\(v_s__0, 4\)"
+        clause = "the quantified clause of the `requires`"
+        # the cell read at a constant offset: another offset, another block, another field than the clause's
+        cell = "len(block_of(v_s__0)) <= (offset_of(v_s__0) + 0)))) ? loc(block_of(v_s__0), offset_of(v_s__0) + 0).v_int"
+        for what, new in (("the offset", cell.replace("+ 0", "+ 1")), ("the upper bound", cell.replace("<= (offset", "< (offset")), ("the field", cell.replace(".v_int", ".d_int"))):
+            with self.subTest(what=what):
+                self.refused("app_loop_first_cell", self.on_line(line, lambda l, n=new: l.replace(cell, n)), clause)
+        # a membership test of the site atom's interval holds that atom's count
+        other = r"^\s*invariant .*pf_least__0\(v_s__0, 2\)"
+        self.refused("app_loop_first_cell", self.on_line(other, lambda l: l.replace("(offset_of(p_s__0) + 2)", "(offset_of(p_s__0) + 3)")), clause)
+        # outside an `invariant` line the clause's reads are its own
+        self.refused("app_loop_invariant", self.on_line(r"^\s*invariant .*pf_total__0", lambda l: l.replace("invariant", "assert", 1)), "decision 0061")
+
+    def test_a_calls_member_rows_stand_before_the_first_call_of_the_expression(self):
+        first, second = r"^\s*t__12 := f_g__1\(t__11, t__10\)$", r"^\s*t__17 := f_g__1\(t__16, t__15\)$"
+        row = "a call's row"
+        self.refused("app_member_call", self.on_line(first, lambda l: l.replace("(t__11,", "(t__16,")), row)
+        self.refused("app_member_call", self.on_line(second, lambda l: l.replace("(t__16,", "(t__11,")), row)
+        # a statement that is no local's assignment ends the run of the rows
+        self.refused("app_member_call", self.on_line(first, lambda l: "  t__11.v_int := 0\n" + l), row)
+        self.refused("app_member_call", self.on_line(first, lambda l: "  t__11 := null\n" + l), row)
+
+
+class BoundArgumentTests(unittest.TestCase):
+    """Record 0086 item 10 (b) (S19, Commit 3L): a `Ref` or count temporary that holds a conditional and that a call takes is the value the call passes.  The fixtures of `testdata/bound_args` are the
+    lowering's own text (its README), and each twin changes one thing of one of them; the small texts below show the rule's own edges."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "bound_args"
+    RULE = "decision 0086 item 10"
+
+    def text(self, name):
+        return (self.DATA / f"{name}.vpr").read_text()
+
+    def lint(self, name, text=None):
+        return lv.lint_vpr(self.text(name) if text is None else text, (self.DATA / f"{name}.vpr.map").read_text(), "t.vpr", "t.vpr.map")
+
+    def test_the_lowerings_text_is_clean(self):
+        names = sorted(p.stem for p in self.DATA.glob("*.vpr"))
+        self.assertEqual(names, ["count", "fallback", "leaf", "loop", "param", "two"])
+        for name in names:
+            with self.subTest(name=name):
+                self.assertEqual(self.lint(name), [])
+
+    def edited(self, name, edit):
+        lines = self.text(name).split("\n")
+        edit(lines)
+        new = "\n".join(lines)
+        self.assertNotEqual(new, self.text(name), "the edit changed nothing")
+        return [p for p in self.lint(name, new) if self.RULE in p]
+
+    def refused(self, name, edit, message):
+        probs = self.edited(name, edit)
+        self.assertTrue(any(message in p for p in probs), probs)
+
+    def accepted(self, name, edit):
+        self.assertEqual(self.edited(name, edit), [])
+
+    @staticmethod
+    def at(lines, pattern, nth=0):
+        return [i for i, line in enumerate(lines) if re.search(pattern, line)][nth]
+
+    def insert(self, before, text):
+        def edit(lines):
+            i = self.at(lines, before)
+            lines.insert(i, text)
+        return edit
+
+    def test_a_second_assignment(self):
+        def edit(lines):
+            i = self.at(lines, r"^\s*b__0 := .*\?")
+            lines.insert(i + 1, lines[i])
+        self.refused("two", edit, "the local `b__0` that a call takes is assigned 2 times")
+
+    def test_a_row_above_the_assignment(self):
+        for name, x in (("two", "b__0"), ("param", "t__0"), ("loop", "b__0"), ("count", "t__4"), ("leaf", "t__1")):
+            with self.subTest(name=name):
+                self.refused(name, self.insert(rf"^\s*{x} := .*\?", f"  assert {x} == {x}"), f"the local `{x}` is read on line")
+
+    def test_the_assignment_swapped_with_the_row_behind_it(self):
+        for name, x in (("two", "b__0"), ("param", "b__0"), ("loop", "b__0")):
+            with self.subTest(name=name):
+                def edit(lines, x=x):
+                    i = self.at(lines, rf"^\s*{x} := .*\?")
+                    j = next(n for n in range(i + 1, len(lines)) if re.search(rf"^\s*assert .*\b{x}\b", lines[n]))
+                    lines[i], lines[j] = lines[j], lines[i]
+                self.refused(name, edit, f"the local `{x}` is read on line")
+
+    def test_an_operand_assigned_between(self):
+        call = r"^\s*f_gw2__0\(b__0, b__1"
+        for stmt in ("  v_c__0 := 0", "  v_v__1 := null", "  v_q__9, v_c__0 := f_other()"):
+            with self.subTest(stmt=stmt):
+                self.refused("two", self.insert(call, stmt), "assigns a variable that the value reads")
+        # an assignment of a variable that the value does not read changes nothing
+        self.accepted("two", self.insert(call, "  v_q__9 := 0"))
+
+    def test_a_loop_or_a_jump_between(self):
+        for stmt in ("  label l_x", "  goto l_x", "  while (false) { }"):
+            with self.subTest(stmt=stmt):
+                self.refused("two", self.insert(r"^\s*f_gw2__0\(b__0", stmt), "is a loop or a jump")
+
+    def test_memory_changed_between(self):
+        # `b__0` of `param` reads `h->v`; `b__0` of `two` reads variables alone, so the same statements change nothing there
+        stmts = ("  loc(member(v_h__0, 0), 0).v_int := 1", "  exhale acc(loc(member(v_h__0, 0), 0).v_int)", "  inhale true", "  fold acc(P(v_h__0))", "  unfold acc(P(v_h__0))",
+                 "  f_gs__0(v_a__9, amt__9)")
+        for stmt in stmts:
+            with self.subTest(stmt=stmt):
+                self.refused("param", self.insert(r"^\s*f_gw__2\(b__0", stmt), "may change the memory that the value reads")
+                self.accepted("two", self.insert(r"^\s*f_gw2__0\(b__0", stmt))
+
+    def test_the_block_of_the_assignment_closes(self):
+        def edit(lines):
+            i = self.at(lines, r"^\s*b__0 := .*\?")
+            lines[i:i + 1] = ["  if (v_c__0 != 0) {", lines[i], "  }"]
+        self.refused("two", edit, "the block of the assignment closes")
+
+    def test_the_rest_of_the_assignments_own_line(self):
+        # Audit QL3, should-fix 1: the assignment inside an `if` of one line, and a change written behind it on its line
+        def on_its_line(before, after):
+            def edit(lines):
+                i = self.at(lines, r"^\s*b__0 := .*\?")
+                lines[i] = f"  {before}{lines[i].strip()}{after}"
+            return edit
+
+        self.refused("two", on_its_line("if (v_c__0 != 0) { ", " }"), "the block of the assignment closes")
+        self.refused("two", on_its_line("", "  v_c__0 := 0"), "assigns a variable that the value reads")
+        self.refused("param", on_its_line("", "  inhale true"), "may change the memory that the value reads")
+
+    def written_out(self, x):
+        def edit(lines):
+            rhs = lines[self.at(lines, rf"^\s*{x} := .*\?")].split(":= ", 1)[1]
+            j = self.at(lines, rf"^\s*{x} := .*\?")
+            i = next(n for n in range(j + 1, len(lines)) if re.search(rf"f_\w+\(.*\b{x}\b", lines[n]))
+            lines[i] = re.sub(rf"\b{x}\b", lambda _m: rhs, lines[i])
+        return edit
+
+    def test_the_call_passes_the_conditional_written_out(self):
+        for name, x in (("two", "b__0"), ("two", "b__1"), ("param", "t__0"), ("param", "b__0"), ("loop", "b__0"), ("count", "t__4"), ("leaf", "t__1")):
+            with self.subTest(name=name, local=x):
+                self.refused(name, self.written_out(x), f"written out while the local `{x}`")
+
+    def test_the_fallback_needs_its_reason(self):
+        # without the call between, the written-out expression of `fallback` is the defect: the local could be passed
+        def edit(lines):
+            del lines[self.at(lines, r"^\s*t__1 := f_one__0\(\)")]
+        self.refused("fallback", edit, "written out while the local `b__0`")
+
+    def small(self, *body, refs=("t__0",)):
+        head = ["method f_g(x: Ref, a: Perm)", "method f_h()", "method f(c: Int, p: Ref)", "{"] + [f"  var {r}: Ref" for r in refs] + ["  var t__9: Perm"]
+        src = lv.split_source("\n".join(head + [f"  {s}" for s in body] + ["}"]))
+        out = []
+        lv.lint_bound_arguments(src, lv.declarations(src), lambda _n, m: out.append(m))
+        return out
+
+    VALUE = "loc(block_of(p), c != 0 ? 1 : 0)"
+
+    def test_the_edges(self):
+        bind = f"t__0 := {self.VALUE}"
+        self.assertEqual(self.small(bind, "assert t__0 != null", "f_g(t__0, write)"), [])
+        # a local that only an amount row reads is held to the same
+        row = "assert perm(lvloc(block_of(t__0)).lv) >= t__9"
+        self.assertEqual(self.small(bind, row, "f_h()"), [])
+        self.assertTrue(self.small("assert t__0 != null", bind, row, "f_h()"))
+        self.assertTrue(self.small(bind, row, "c := 1", "f_h()"))
+        # an amount row above the assignment of its local
+        self.assertTrue(self.small(row, bind, "f_h()"))
+        # a call that reads the local above its assignment
+        self.assertTrue(self.small("f_g(t__0, write)", bind, "f_g(t__0, write)"))
+        # a local nobody takes is left alone, and so is a program's variable
+        self.assertEqual(self.small("assert t__0 != null", bind), [])
+        self.assertEqual(self.small("v_q := c != 0 ? p : null", "v_q := p", "f_g(v_q, write)", refs=("v_q",)), [])
+        # written out: refused only where the rows of the call read a local that holds it
+        self.assertTrue(self.small(bind, "assert t__0 != null", f"f_g({self.VALUE}, write)"))
+        self.assertEqual(self.small(bind, f"f_g({self.VALUE}, write)"), [])
+        self.assertEqual(self.small(bind, "assert t__0 != null", "f_g(loc(block_of(p), c != 0 ? 0 : 1), write)"), [])
+        # a value that reads a function of the program reads memory
+        value = "c != 0 ? pf_of(p) : p"
+        src = lv.split_source("\n".join(["function pf_of(p: Ref): Ref", "method f_h()", "method f_g(x: Ref)", "method f(c: Int, p: Ref)", "{", "  var t__0: Ref", f"  t__0 := {value}",
+                                          "  f_h()", "  f_g(t__0)", "}"]))
+        out = []
+        lv.lint_bound_arguments(src, lv.declarations(src), lambda _n, m: out.append(m))
+        self.assertTrue(any("may change the memory" in m for m in out), out)
+
+
+class QuantifierAuditTests(unittest.TestCase):
+    """S19 Audit QL2: the neighbours of Audit QL's findings.  The fixtures of `testdata/quant_audit` are the lowering's own text (its README); each edit is one the audit made."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "quant_audit"
+
+    def text(self, name):
+        return (self.DATA / f"{name}.vpr").read_text()
+
+    def lint(self, name, text=None):
+        return lv.lint_vpr(self.text(name) if text is None else text, (self.DATA / f"{name}.vpr.map").read_text(), "t.vpr", "t.vpr.map")
+
+    def test_the_lowerings_text_is_clean(self):
+        names = sorted(p.stem for p in self.DATA.glob("*.vpr"))
+        self.assertEqual(names, ["e9", "g1x", "g3", "k4t", "k5b", "k8l", "l3", "n1x", "n6r", "w1", "w4"])
+        for name in names:
+            with self.subTest(name=name):
+                self.assertEqual(self.lint(name), [])
+
+    def edited(self, name, lines, change):
+        """`name` with `change` applied to each of the 1-based `lines`, each of which it changes."""
+        text = self.text(name).split("\n")
+        for n in lines:
+            new = change(text[n - 1])
+            self.assertNotEqual(new, text[n - 1], (name, n))
+            text[n - 1] = new
+        return self.lint(name, "\n".join(text))
+
+    def refused(self, name, lines, change, message):
+        probs = self.edited(name, lines, change)
+        self.assertTrue(any(message in p for p in probs), probs)
+
+    @staticmethod
+    def swap(old, new):
+        return lambda line: line.replace(old, new)
+
+    def test_the_rows_under_a_guard_that_no_longer_holds_are_none(self):
+        # Audit QL3, blocking 1: the guard an earlier `check` stated, taken from before its variable was assigned (w1: the rows under the other arm; w4: under the guard, the claim bare) ...
+        s = "(((v_x__1 > 0) ? 1 : 0) != 0)"
+        self.refused("w1", range(53, 61), self.swap(f"(!{s})", s), "no flag row of it stands under the claim's conditions")
+
+        def guard(line):
+            if not line.endswith("wildcard)"):
+                return f"  assert {s} ==> ({line.removeprefix('  assert ')})"
+            head, ante = line.split(" } ", 1)
+            ante, cons = ante.split(" ==> acc(", 1)
+            return f"{head} }} ({s} && {ante}) ==> acc({cons}"
+
+        self.refused("w4", range(53, 61), guard, "no flag row of it stands under the claim's conditions")
+        # ... and from before a label that a `goto` of the method names (l3)
+        self.refused("l3", range(69, 77), self.swap("(!v_g__0)", "v_g__0"), "no flag row of it stands under the claim's conditions")
+
+    def test_the_run_before_a_claim_ends_at_a_change_of_its_conditions(self):
+        def rows(*body):
+            src = lv.split_source("\n".join(["method f(c: Int, g: Bool)", "{", *body, "  assert true", "}"]))
+            return [n for n, _under in lv._rows_run_before(src, lv.declarations(src)[0], len(body) + 3, set())]
+
+        # the block of a condition that reads a local assigned further down gives no row, not even one that does not name the local
+        block = ["  if (c > 0) {", "    assert g", "  }"]
+        self.assertEqual(rows(*block), [4])
+        self.assertEqual(rows(*block, "  c := 0"), [])
+        # a label that no `goto` names is passed through
+        self.assertEqual(rows("  assert g", "  label l"), [3])
+
+    def test_a_spare_framing_row_does_not_stand_for_a_missing_one(self):
+        # blocking 1: the second clause's only framing row dropped, the first clause's spare one left
+        self.refused("e9", [60], lambda _line: "  assert true", "has no framing row")
+
+    def test_a_claim_whose_guard_an_earlier_clause_states_is_asked(self):
+        # blocking 2: the rows under the other arm, and all of them gone
+        other = self.swap("((v_x__0 > 0) ? 1 :", "((v_x__0 <= 0) ? 1 :")
+        self.refused("g1x", range(65, 73), other, "no flag row of it stands under the claim's conditions")
+        rows = [62, 63, 75, 76, 77, 78, 88, 89]
+        self.refused("g3", rows, other, "no flag row of it stands under the claim's conditions")
+        self.refused("g3", rows, lambda line: re.match(r" *(?:invariant|assert)", line).group() + " true", "no flag row of it stands under the claim's conditions")
+
+    def test_a_member_claim_without_a_guard_is_asked(self):
+        # blocking 3: the claim made bare while its rows keep their guard
+        bare = self.swap("assert (!pf_readsp__0(v_p__0)) ==> (forall", "assert (forall")
+        self.refused("k5b", [97], bare, "no flag row of it stands under the claim's conditions")
+
+        def unguard(line):
+            return line.replace("assert (!v_g__1) ==> (forall", "assert (forall") if "==> (forall" in line and "&&" not in line.split("==> (forall")[0] else line.replace("(!v_g__1)", "v_g__1")
+
+        self.refused("n1x", [59], unguard, "no flag row of it stands under the claim's conditions")
+
+    def test_the_guard_of_a_read_that_names_no_binder_is_compared(self):
+        # should-fix 1: `b[0]` beside the quantifier, and in its argument: its rows under the other arm
+        for name, lines in (("k4t", range(102, 106)), ("k8l", range(110, 112))):
+            with self.subTest(name=name):
+                self.refused(name, lines, self.swap("(!v_g__0)", "v_g__0"), "which names no binder, and every flag row of it stands under a condition")
+
+    def test_the_marked_rows_inside_the_if_of_another_condition_are_none(self):
+        # should-fix 2: the rows count inside the `if` of the earlier clause's condition (the text as it is, above), not of another one
+        self.refused("n6r", [62, 68], self.swap("if (((0 <= v_i__2) ? 1 : 0) != 0) {", "if (((v_i__2 <= 9) ? 1 : 0) != 0) {"), "no permission row")
+        self.refused("n6r", [71], self.swap("}", "} else { }"), "no flag row")
+
+    def test_a_clause_of_two_wrappers_is_no_one_of_them(self):
+        # should-fix 3
+        src = lv.split_source("\n".join(["function pf_f(n: Int): Bool", "  requires ((0 < n) ? 1 : 0) != 0", "{", "  true", "}"]))
+        d = lv.declarations(src)[0]
+        stated, other = "((0 < n) ? 1 : 0) != 0", "((n < 9) ? 1 : 0) != 0"
+        self.assertTrue(lv.pf_unguarded_prior(src, d, 9, "res", stated))
+        for prior in (f"{stated} ==> {other}", f"{stated} || {other}", f"{stated} ? true : {other}"):
+            with self.subTest(prior=prior):
+                self.assertFalse(lv.pf_unguarded_prior(src, d, 9, "res", prior))
+
+
 if __name__ == "__main__":
     unittest.main()

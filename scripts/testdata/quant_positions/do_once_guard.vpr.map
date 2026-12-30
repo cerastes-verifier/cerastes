@@ -1,0 +1,105 @@
+30	not.wellformed	internal	forall_do_while.c	14	6	internal check: well-formedness of the contract of `use`
+31	not.wellformed	internal	forall_do_while.c	14	6	internal check: well-formedness of the contract of `use`
+32	not.wellformed	internal	forall_do_while.c	14	6	internal check: well-formedness of the contract of `use`
+33	not.wellformed	internal	forall_do_while.c	15	5	internal check: well-formedness of the contract of `use`
+34	not.wellformed	internal	forall_do_while.c	15	5	internal check: well-formedness of the contract of `use`
+35	not.wellformed	internal	forall_do_while.c	15	5	internal check: well-formedness of the contract of `use`
+36	not.wellformed	internal	forall_do_while.c	15	5	internal check: well-formedness of the contract of `use`
+37	not.wellformed	internal	forall_do_while.c	15	5	internal check: well-formedness of the contract of `use`
+38	not.wellformed	internal	forall_do_while.c	15	5	internal check: well-formedness of the contract of `use`
+39	not.wellformed	internal	forall_do_while.c	15	5	internal check: well-formedness of the contract of `use`
+40	not.wellformed	internal	forall_do_while.c	15	5	internal check: well-formedness of the contract of `use`
+41	not.wellformed	internal	forall_do_while.c	15	5	internal check: well-formedness of the contract of `use`
+42	not.wellformed	internal	forall_do_while.c	15	5	internal check: well-formedness of the contract of `use`
+43	not.wellformed	internal	forall_do_while.c	15	5	internal check: well-formedness of the contract of `use`
+44	not.wellformed	internal	forall_do_while.c	15	5	internal check: well-formedness of the contract of `use`
+45	not.wellformed	internal	forall_do_while.c	16	5	internal check: well-formedness of the contract of `use`
+45	postcondition.violated	internal	forall_do_while.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+46	not.wellformed	internal	forall_do_while.c	16	5	internal check: well-formedness of the contract of `use`
+46	postcondition.violated	internal	forall_do_while.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+47	not.wellformed	internal	forall_do_while.c	16	5	internal check: well-formedness of the contract of `use`
+47	postcondition.violated	internal	forall_do_while.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+48	not.wellformed	internal	forall_do_while.c	16	5	internal check: well-formedness of the contract of `use`
+48	postcondition.violated	internal	forall_do_while.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+49	not.wellformed	internal	forall_do_while.c	16	5	internal check: well-formedness of the contract of `use`
+49	postcondition.violated	internal	forall_do_while.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+50	not.wellformed	internal	forall_do_while.c	16	5	internal check: well-formedness of the contract of `use`
+50	postcondition.violated	internal	forall_do_while.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+51	not.wellformed	internal	forall_do_while.c	16	5	internal check: well-formedness of the contract of `use`
+51	postcondition.violated	internal	forall_do_while.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+52	not.wellformed	internal	forall_do_while.c	16	5	internal check: well-formedness of the contract of `use`
+52	postcondition.violated	internal	forall_do_while.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+53	not.wellformed	internal	forall_do_while.c	16	5	internal check: well-formedness of the contract of `use`
+53	postcondition.violated	internal	forall_do_while.c	16	5	internal check: Silicon's own check of the postcondition of `use`
+61	assert.failed	invariant-entry	forall_do_while.c	18	3	this loop invariant may not hold on entry
+62	assert.failed	null-dereference	forall_do_while.c	18	47	in `nonneg`: dereferences `a`, which may be null	tests/memory/forall_do_while.c:11:this is the operation in `nonneg`
+65	assert.failed	lifetime	forall_do_while.c	18	47	in `nonneg`: uses `a` after the object it points to may have ended	tests/memory/forall_do_while.c:11:this is the operation in `nonneg`
+68	assert.failed[insufficient.permission]	permission	forall_do_while.c	18	47	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	tests/memory/forall_do_while.c:11:this is the operation in `nonneg`
+69	assert.failed[insufficient.permission]	permission	forall_do_while.c	18	47	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	tests/memory/forall_do_while.c:11:this is the operation in `nonneg`
+71	assert.failed	uninitialized	forall_do_while.c	18	47	in `nonneg`: `a[i]` may be read here before it is given a value	tests/memory/forall_do_while.c:11:this is the operation in `nonneg`
+72	assert.failed	invariant-entry	forall_do_while.c	18	3	this loop invariant may not hold on entry
+73	assert.failed	lifetime	forall_do_while.c	20	11	uses `a` after the object it points to may have ended
+74	assert.failed	internal	forall_do_while.c	19	3	internal check: the condition of a do-once loop is not false
+75	assert.failed[insufficient.permission]	permission	forall_do_while.c	23	1	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_do_while.c:16:this is the postcondition
+76	assert.failed[insufficient.permission]	permission	forall_do_while.c	23	1	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_do_while.c:16:this is the postcondition
+77	assert.failed	permission	forall_do_while.c	23	1	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_do_while.c:16:this is the postcondition
+78	assert.failed	permission	forall_do_while.c	23	1	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_do_while.c:16:this is the postcondition
+79	assert.failed	permission	forall_do_while.c	23	1	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_do_while.c:16:this is the postcondition
+80	assert.failed	permission	forall_do_while.c	23	1	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_do_while.c:16:this is the postcondition
+86	not.wellformed	internal	forall_do_while.c	25	6	internal check: well-formedness of the contract of `under_guard`
+87	not.wellformed	internal	forall_do_while.c	25	6	internal check: well-formedness of the contract of `under_guard`
+88	not.wellformed	internal	forall_do_while.c	25	6	internal check: well-formedness of the contract of `under_guard`
+89	not.wellformed	internal	forall_do_while.c	26	5	internal check: well-formedness of the contract of `under_guard`
+90	not.wellformed	internal	forall_do_while.c	26	5	internal check: well-formedness of the contract of `under_guard`
+91	not.wellformed	internal	forall_do_while.c	26	5	internal check: well-formedness of the contract of `under_guard`
+92	not.wellformed	internal	forall_do_while.c	26	5	internal check: well-formedness of the contract of `under_guard`
+93	not.wellformed	internal	forall_do_while.c	26	5	internal check: well-formedness of the contract of `under_guard`
+94	not.wellformed	internal	forall_do_while.c	26	5	internal check: well-formedness of the contract of `under_guard`
+95	not.wellformed	internal	forall_do_while.c	26	5	internal check: well-formedness of the contract of `under_guard`
+96	not.wellformed	internal	forall_do_while.c	26	5	internal check: well-formedness of the contract of `under_guard`
+97	not.wellformed	internal	forall_do_while.c	26	5	internal check: well-formedness of the contract of `under_guard`
+98	not.wellformed	internal	forall_do_while.c	26	5	internal check: well-formedness of the contract of `under_guard`
+99	not.wellformed	internal	forall_do_while.c	26	5	internal check: well-formedness of the contract of `under_guard`
+100	not.wellformed	internal	forall_do_while.c	26	5	internal check: well-formedness of the contract of `under_guard`
+101	not.wellformed	internal	forall_do_while.c	27	5	internal check: well-formedness of the contract of `under_guard`
+101	postcondition.violated	internal	forall_do_while.c	27	5	internal check: Silicon's own check of the postcondition of `under_guard`
+102	not.wellformed	internal	forall_do_while.c	27	5	internal check: well-formedness of the contract of `under_guard`
+102	postcondition.violated	internal	forall_do_while.c	27	5	internal check: Silicon's own check of the postcondition of `under_guard`
+103	not.wellformed	internal	forall_do_while.c	27	5	internal check: well-formedness of the contract of `under_guard`
+103	postcondition.violated	internal	forall_do_while.c	27	5	internal check: Silicon's own check of the postcondition of `under_guard`
+104	not.wellformed	internal	forall_do_while.c	27	5	internal check: well-formedness of the contract of `under_guard`
+104	postcondition.violated	internal	forall_do_while.c	27	5	internal check: Silicon's own check of the postcondition of `under_guard`
+105	not.wellformed	internal	forall_do_while.c	27	5	internal check: well-formedness of the contract of `under_guard`
+105	postcondition.violated	internal	forall_do_while.c	27	5	internal check: Silicon's own check of the postcondition of `under_guard`
+106	not.wellformed	internal	forall_do_while.c	27	5	internal check: well-formedness of the contract of `under_guard`
+106	postcondition.violated	internal	forall_do_while.c	27	5	internal check: Silicon's own check of the postcondition of `under_guard`
+107	not.wellformed	internal	forall_do_while.c	27	5	internal check: well-formedness of the contract of `under_guard`
+107	postcondition.violated	internal	forall_do_while.c	27	5	internal check: Silicon's own check of the postcondition of `under_guard`
+108	not.wellformed	internal	forall_do_while.c	27	5	internal check: well-formedness of the contract of `under_guard`
+108	postcondition.violated	internal	forall_do_while.c	27	5	internal check: Silicon's own check of the postcondition of `under_guard`
+109	not.wellformed	internal	forall_do_while.c	27	5	internal check: well-formedness of the contract of `under_guard`
+109	postcondition.violated	internal	forall_do_while.c	27	5	internal check: Silicon's own check of the postcondition of `under_guard`
+117	assert.failed	null-dereference	forall_do_while.c	29	47	in `nonneg`: dereferences `a`, which may be null	tests/memory/forall_do_while.c:11:this is the operation in `nonneg`
+119	assert.failed	lifetime	forall_do_while.c	29	47	in `nonneg`: uses `a` after the object it points to may have ended	tests/memory/forall_do_while.c:11:this is the operation in `nonneg`
+120	assert.failed[insufficient.permission]	permission	forall_do_while.c	29	47	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	tests/memory/forall_do_while.c:11:this is the operation in `nonneg`
+121	assert.failed[insufficient.permission]	permission	forall_do_while.c	29	47	in `nonneg`: reads `a[i]` without owning it: the object it points to may have ended	tests/memory/forall_do_while.c:11:this is the operation in `nonneg`
+122	assert.failed	uninitialized	forall_do_while.c	29	47	in `nonneg`: `a[i]` may be read here before it is given a value	tests/memory/forall_do_while.c:11:this is the operation in `nonneg`
+123	assert.failed	invariant-entry	forall_do_while.c	29	3	this loop invariant may not hold on entry
+124	assert.failed	lifetime	forall_do_while.c	31	11	uses `a` after the object it points to may have ended
+125	assert.failed	internal	forall_do_while.c	30	3	internal check: the condition of a do-once loop is not false
+126	assert.failed[insufficient.permission]	permission	forall_do_while.c	34	1	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_do_while.c:27:this is the postcondition
+127	assert.failed[insufficient.permission]	permission	forall_do_while.c	34	1	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_do_while.c:27:this is the postcondition
+128	assert.failed	permission	forall_do_while.c	34	1	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_do_while.c:27:this is the postcondition
+129	assert.failed	permission	forall_do_while.c	34	1	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_do_while.c:27:this is the postcondition
+130	assert.failed	permission	forall_do_while.c	34	1	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_do_while.c:27:this is the postcondition
+131	assert.failed	permission	forall_do_while.c	34	1	returns without the permission to read `a[0..n)` it borrowed	tests/memory/forall_do_while.c:27:this is the postcondition
+142	not.wellformed	internal	forall_do_while.c	14	6	internal check: well-formedness of the contract of `use (well-formedness)`
+143	not.wellformed	internal	forall_do_while.c	14	6	internal check: well-formedness of the contract of `use (well-formedness)`
+144	not.wellformed	internal	forall_do_while.c	14	6	internal check: well-formedness of the contract of `use (well-formedness)`
+145	not.wellformed	internal	forall_do_while.c	14	6	internal check: well-formedness of the contract of `use (well-formedness)`
+148	assert.failed	permission	forall_do_while.c	15	90	in `nonneg`: the contract of `use` reads `a[i]` without owning it	tests/memory/forall_do_while.c:11:this is the operation in `nonneg`
+158	not.wellformed	internal	forall_do_while.c	25	6	internal check: well-formedness of the contract of `under_guard (well-formedness)`
+159	not.wellformed	internal	forall_do_while.c	25	6	internal check: well-formedness of the contract of `under_guard (well-formedness)`
+160	not.wellformed	internal	forall_do_while.c	25	6	internal check: well-formedness of the contract of `under_guard (well-formedness)`
+161	not.wellformed	internal	forall_do_while.c	25	6	internal check: well-formedness of the contract of `under_guard (well-formedness)`
+164	assert.failed	permission	forall_do_while.c	26	101	in `nonneg`: the contract of `under_guard` reads `a[i]` without owning it	tests/memory/forall_do_while.c:11:this is the operation in `nonneg`

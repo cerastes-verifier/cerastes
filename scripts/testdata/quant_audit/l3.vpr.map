@@ -1,0 +1,39 @@
+30	not.wellformed	internal	l3.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	not.wellformed	internal	l3.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	postcondition.violated	internal	l3.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+32	not.wellformed	internal	l3.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+32	postcondition.violated	internal	l3.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	l3.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	l3.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	l3.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	l3.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	l3.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	l3.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	l3.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	l3.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	l3.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	l3.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	l3.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	l3.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	l3.c	4	27	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	l3.c	4	27	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+51	call.precondition	internal	l3.c	4	27	internal check: Silicon's own check of the allocation of `a`
+53	assert.failed	out-of-bounds	l3.c	4	49	writes `a[0]`, whose index may be outside `a`
+55	assert.failed	permission	l3.c	4	49	writes `a[0].x` without owning it: the object it points to may have ended
+58	assert.failed	out-of-bounds	l3.c	4	61	writes `a[1]`, whose index may be outside `a`
+60	assert.failed	permission	l3.c	4	61	writes `a[1].x` without owning it: the object it points to may have ended
+67	assert.failed	check	l3.c	4	104	this `check` may not hold
+69	assert.failed	out-of-bounds	l3.c	5	42	in `anyx`: reads `s[i].x`, whose index may be outside `a`	l3.c:3:this is the operation in `anyx`
+70	assert.failed[insufficient.permission]	permission	l3.c	5	42	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	l3.c:3:this is the operation in `anyx`
+71	assert.failed[insufficient.permission]	permission	l3.c	5	42	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	l3.c:3:this is the operation in `anyx`
+72	assert.failed	uninitialized	l3.c	5	42	in `anyx`: `s[i].x` may be read here before it is given a value	l3.c:3:this is the operation in `anyx`
+73	assert.failed	out-of-bounds	l3.c	5	42	in `anyx`: reads `s[i].x`, whose index may be outside `a`	l3.c:3:this is the operation in `anyx`
+74	assert.failed[insufficient.permission]	permission	l3.c	5	42	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	l3.c:3:this is the operation in `anyx`
+75	assert.failed[insufficient.permission]	permission	l3.c	5	42	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	l3.c:3:this is the operation in `anyx`
+76	assert.failed	uninitialized	l3.c	5	42	in `anyx`: `s[i].x` may be read here before it is given a value	l3.c:3:this is the operation in `anyx`
+77	assert.failed	check	l3.c	5	7	this `check` may not hold
+78	assert.failed[insufficient.permission]	lifetime	l3.c	5	57	the address of an element of `a` may still be in use when its lifetime ends
+79	assert.failed[insufficient.permission]	lifetime	l3.c	5	57	the address of an element of `a` may still be in use when its lifetime ends
+80	assert.failed[insufficient.permission]	lifetime	l3.c	5	57	the address of an element of `a` may still be in use when its lifetime ends
+81	assert.failed[insufficient.permission]	lifetime	l3.c	5	57	the address of an element of `a` may still be in use when its lifetime ends
+82	assert.failed	lifetime	l3.c	5	57	the address of `a` may still be in use when its lifetime ends

@@ -1,0 +1,71 @@
+30	not.wellformed	internal	k5b.c	6	20	internal check: well-formedness of the contract of `readsp`
+31	not.wellformed	internal	k5b.c	6	20	internal check: well-formedness of the contract of `readsp`
+32	not.wellformed	internal	k5b.c	6	20	internal check: well-formedness of the contract of `readsp`
+33	not.wellformed	internal	k5b.c	6	20	internal check: well-formedness of the contract of `readsp`
+34	not.wellformed	internal	k5b.c	6	20	internal check: well-formedness of the contract of `readsp`
+35	not.wellformed	internal	k5b.c	6	20	internal check: well-formedness of the contract of `readsp`
+36	not.wellformed	internal	k5b.c	6	20	internal check: well-formedness of the contract of `readsp`
+44	not.wellformed	internal	k5b.c	7	89	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+45	not.wellformed	internal	k5b.c	7	89	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+45	postcondition.violated	internal	k5b.c	7	89	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+46	not.wellformed	internal	k5b.c	7	89	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+46	postcondition.violated	internal	k5b.c	7	89	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+47	not.wellformed	internal	k5b.c	7	89	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+47	postcondition.violated	internal	k5b.c	7	89	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+48	not.wellformed	internal	k5b.c	7	89	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+48	postcondition.violated	internal	k5b.c	7	89	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+49	not.wellformed	internal	k5b.c	7	89	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+49	postcondition.violated	internal	k5b.c	7	89	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+50	not.wellformed	internal	k5b.c	7	89	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+50	postcondition.violated	internal	k5b.c	7	89	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+51	not.wellformed	internal	k5b.c	7	89	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+51	postcondition.violated	internal	k5b.c	7	89	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+52	not.wellformed	internal	k5b.c	7	89	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+52	postcondition.violated	internal	k5b.c	7	89	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+53	not.wellformed	internal	k5b.c	7	89	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+53	postcondition.violated	internal	k5b.c	7	89	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+58	not.wellformed	internal	k5b.c	7	6	internal check: well-formedness of the contract of `f`
+59	not.wellformed	internal	k5b.c	7	6	internal check: well-formedness of the contract of `f`
+60	not.wellformed	internal	k5b.c	7	22	internal check: well-formedness of the contract of `f`
+61	not.wellformed	internal	k5b.c	7	22	internal check: well-formedness of the contract of `f`
+62	not.wellformed	internal	k5b.c	7	22	internal check: well-formedness of the contract of `f`
+63	not.wellformed	internal	k5b.c	7	22	internal check: well-formedness of the contract of `f`
+64	not.wellformed	internal	k5b.c	7	22	internal check: well-formedness of the contract of `f`
+65	not.wellformed	internal	k5b.c	7	22	internal check: well-formedness of the contract of `f`
+66	not.wellformed	internal	k5b.c	7	22	internal check: well-formedness of the contract of `f`
+67	not.wellformed	internal	k5b.c	7	22	internal check: well-formedness of the contract of `f`
+68	not.wellformed	internal	k5b.c	7	22	internal check: well-formedness of the contract of `f`
+69	not.wellformed	internal	k5b.c	7	22	internal check: well-formedness of the contract of `f`
+76	call.precondition	internal	k5b.c	7	89	internal check: Silicon's own check of the allocation of `a`
+77	assert.failed	internal	k5b.c	7	116	internal check: an argument of the application of `readsp` is a value of its parameter's type
+78	assert.failed	precondition	k5b.c	7	116	this `check` calls `readsp`, whose `requires` may not hold: `p[0..1)` needs a pointer that is not null and a count that is not negative and within the object	k5b.c:6:this is the `reads` of `readsp`
+79	assert.failed	precondition	k5b.c	7	116	this `check` calls `readsp`, whose `requires` may not hold: `p[0..1)` needs a pointer that is not null and a count that is not negative and within the object	k5b.c:6:this is the `reads` of `readsp`
+80	assert.failed	precondition	k5b.c	7	116	this `check` calls `readsp`, whose `requires` may not hold: `p[0..1)` needs a pointer that is not null and a count that is not negative and within the object	k5b.c:6:this is the `reads` of `readsp`
+81	assert.failed	precondition	k5b.c	7	116	this `check` calls `readsp`, whose `requires` may not hold: `p[0..1)` needs a pointer that is not null and a count that is not negative and within the object	k5b.c:6:this is the `reads` of `readsp`
+82	assert.failed	null-dereference	k5b.c	7	116	in `readsp(p)`: reads through `p`, which may be null
+84	assert.failed	lifetime	k5b.c	7	116	in `readsp(p)`: uses `p` after the object it points to may have ended
+85	assert.failed[insufficient.permission]	permission	k5b.c	7	116	in `readsp(p)`: reads `p` without owning it: the object it points to may have ended
+86	assert.failed[insufficient.permission]	permission	k5b.c	7	116	in `readsp(p)`: reads `p` without owning it: the object it points to may have ended
+87	assert.failed	uninitialized	k5b.c	7	116	in `readsp(p)`: reads an element of `p` before it is given a value
+88	assert.failed	internal	k5b.c	7	116	internal check: the elements an application reads are values of their type
+89	assert.failed	out-of-bounds	k5b.c	7	138	in `anyx`: reads `s[i].x`, whose index may be outside `a`	k5b.c:3:this is the operation in `anyx`
+90	assert.failed[insufficient.permission]	permission	k5b.c	7	138	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	k5b.c:3:this is the operation in `anyx`
+91	assert.failed[insufficient.permission]	permission	k5b.c	7	138	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	k5b.c:3:this is the operation in `anyx`
+92	assert.failed	uninitialized	k5b.c	7	138	in `anyx`: `s[i].x` may be read here before it is given a value	k5b.c:3:this is the operation in `anyx`
+93	assert.failed	out-of-bounds	k5b.c	7	138	in `anyx`: reads `s[i].x`, whose index may be outside `a`	k5b.c:3:this is the operation in `anyx`
+94	assert.failed[insufficient.permission]	permission	k5b.c	7	138	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	k5b.c:3:this is the operation in `anyx`
+95	assert.failed[insufficient.permission]	permission	k5b.c	7	138	in `anyx`: reads `s[i].x` without owning it: a callee may have kept its object	k5b.c:3:this is the operation in `anyx`
+96	assert.failed	uninitialized	k5b.c	7	138	in `anyx`: `s[i].x` may be read here before it is given a value	k5b.c:3:this is the operation in `anyx`
+97	assert.failed	check	k5b.c	7	151	this `check` may not hold
+98	assert.failed[insufficient.permission]	lifetime	k5b.c	7	153	the address of an element of `a` may still be in use when its lifetime ends
+99	assert.failed[insufficient.permission]	lifetime	k5b.c	7	153	the address of an element of `a` may still be in use when its lifetime ends
+100	assert.failed[insufficient.permission]	lifetime	k5b.c	7	153	the address of an element of `a` may still be in use when its lifetime ends
+101	assert.failed[insufficient.permission]	lifetime	k5b.c	7	153	the address of an element of `a` may still be in use when its lifetime ends
+102	assert.failed	lifetime	k5b.c	7	153	the address of `a` may still be in use when its lifetime ends
+113	not.wellformed	internal	k5b.c	6	20	internal check: well-formedness of the contract of `readsp (well-formedness)`
+114	not.wellformed	internal	k5b.c	6	20	internal check: well-formedness of the contract of `readsp (well-formedness)`
+117	assert.failed	permission	k5b.c	6	96	in `readsp`: reads `*p`, which its `requires` does not own
+122	not.wellformed	internal	k5b.c	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+123	not.wellformed	internal	k5b.c	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+124	not.wellformed	internal	k5b.c	7	6	internal check: well-formedness of the contract of `f (well-formedness)`
+127	assert.failed	permission	k5b.c	7	70	the contract of `f` reads `*p` without owning it

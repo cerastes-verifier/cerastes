@@ -1,0 +1,31 @@
+30	not.wellformed	internal	n6r.c	6	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	not.wellformed	internal	n6r.c	6	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+31	postcondition.violated	internal	n6r.c	6	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+32	not.wellformed	internal	n6r.c	6	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+32	postcondition.violated	internal	n6r.c	6	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+33	not.wellformed	internal	n6r.c	6	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+33	postcondition.violated	internal	n6r.c	6	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+34	not.wellformed	internal	n6r.c	6	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+34	postcondition.violated	internal	n6r.c	6	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+35	not.wellformed	internal	n6r.c	6	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+35	postcondition.violated	internal	n6r.c	6	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+48	call.precondition	internal	n6r.c	6	22	internal check: Silicon's own check of the allocation of `a`
+49	assert.failed	out-of-bounds	n6r.c	6	30	writes `a[0]`, whose index may be outside `a`
+51	assert.failed	permission	n6r.c	6	30	writes `a[0]` without owning it: a callee may have kept its object
+54	assert.failed	out-of-bounds	n6r.c	6	33	writes `a[1]`, whose index may be outside `a`
+56	assert.failed	permission	n6r.c	6	33	writes `a[1]` without owning it: a callee may have kept its object
+60	assert.failed	invariant-entry	n6r.c	7	3	this loop invariant may not hold on entry
+61	assert.failed	out-of-bounds	n6r.c	7	69	in `any`: reads `s[i]`, whose index may be outside `a`	n6r.c:4:this is the operation in `any`
+63	assert.failed[insufficient.permission]	permission	n6r.c	7	69	in `any`: reads `s[i]` without owning it: a callee may have kept its object	n6r.c:4:this is the operation in `any`
+64	assert.failed[insufficient.permission]	permission	n6r.c	7	69	in `any`: reads `s[i]` without owning it: a callee may have kept its object	n6r.c:4:this is the operation in `any`
+66	assert.failed	uninitialized	n6r.c	7	69	in `any`: `s[i]` may be read here before it is given a value	n6r.c:4:this is the operation in `any`
+67	assert.failed	out-of-bounds	n6r.c	7	69	in `any`: reads `s[i]`, whose index may be outside `a`	n6r.c:4:this is the operation in `any`
+69	assert.failed[insufficient.permission]	permission	n6r.c	7	69	in `any`: reads `s[i]` without owning it: a callee may have kept its object	n6r.c:4:this is the operation in `any`
+70	assert.failed[insufficient.permission]	permission	n6r.c	7	69	in `any`: reads `s[i]` without owning it: a callee may have kept its object	n6r.c:4:this is the operation in `any`
+72	assert.failed	uninitialized	n6r.c	7	69	in `any`: `s[i]` may be read here before it is given a value	n6r.c:4:this is the operation in `any`
+73	assert.failed	invariant-entry	n6r.c	7	30	this loop invariant may not hold on entry
+74	assert.failed	overflow	n6r.c	8	8	signed `int` addition may overflow
+76	assert.failed	internal	n6r.c	8	3	internal check: the condition of a do-once loop is not false
+77	assert.failed[insufficient.permission]	lifetime	n6r.c	8	26	the address of an element of `a` may still be in use when its lifetime ends
+78	assert.failed[insufficient.permission]	lifetime	n6r.c	8	26	the address of an element of `a` may still be in use when its lifetime ends
+79	assert.failed	lifetime	n6r.c	8	26	the address of `a` may still be in use when its lifetime ends

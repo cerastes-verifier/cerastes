@@ -1,0 +1,95 @@
+30	not.wellformed	internal	k8l.c	6	20	internal check: well-formedness of the contract of `readsp`
+31	not.wellformed	internal	k8l.c	6	20	internal check: well-formedness of the contract of `readsp`
+32	not.wellformed	internal	k8l.c	6	20	internal check: well-formedness of the contract of `readsp`
+33	not.wellformed	internal	k8l.c	6	20	internal check: well-formedness of the contract of `readsp`
+34	not.wellformed	internal	k8l.c	6	20	internal check: well-formedness of the contract of `readsp`
+35	not.wellformed	internal	k8l.c	6	20	internal check: well-formedness of the contract of `readsp`
+36	not.wellformed	internal	k8l.c	6	20	internal check: well-formedness of the contract of `readsp`
+44	not.wellformed	internal	k8l.c	7	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+45	not.wellformed	internal	k8l.c	7	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+45	postcondition.violated	internal	k8l.c	7	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+46	not.wellformed	internal	k8l.c	7	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+46	postcondition.violated	internal	k8l.c	7	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+47	not.wellformed	internal	k8l.c	7	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+47	postcondition.violated	internal	k8l.c	7	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+48	not.wellformed	internal	k8l.c	7	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+48	postcondition.violated	internal	k8l.c	7	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+49	not.wellformed	internal	k8l.c	7	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+49	postcondition.violated	internal	k8l.c	7	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+66	call.precondition	internal	k8l.c	7	22	internal check: Silicon's own check of the allocation of `a`
+67	call.precondition	internal	k8l.c	7	41	internal check: Silicon's own check of the allocation of `b`
+68	assert.failed	out-of-bounds	k8l.c	7	30	writes `a[0]`, whose index may be outside `a`
+70	assert.failed	permission	k8l.c	7	30	writes `a[0]` without owning it: a callee may have kept its object
+73	assert.failed	out-of-bounds	k8l.c	7	33	writes `a[1]`, whose index may be outside `a`
+75	assert.failed	permission	k8l.c	7	33	writes `a[1]` without owning it: a callee may have kept its object
+79	assert.failed	out-of-bounds	k8l.c	7	61	writes `b[0]`, whose index may be outside `b`
+81	assert.failed	permission	k8l.c	7	61	writes `b[0]` without owning it: a callee may have kept its object
+86	assert.failed[insufficient.permission]	permission	k8l.c	9	3	this loop begins without the permission to every element of `a`
+87	assert.failed[insufficient.permission]	permission	k8l.c	9	3	this loop begins without the permission to every element of `a`
+89	assert.failed[insufficient.permission]	permission	k8l.c	9	3	this loop begins without the permission to every element of `b`
+90	assert.failed[insufficient.permission]	permission	k8l.c	9	3	this loop begins without the permission to every element of `b`
+92	assert.failed	permission	k8l.c	8	79	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	k8l.c:4:this is the operation in `any`
+93	assert.failed	permission	k8l.c	8	79	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	k8l.c:4:this is the operation in `any`
+96	invariant.not.established	internal	k8l.c	9	3	internal check: automatic range invariant of `i`
+96	invariant.not.preserved	internal	k8l.c	9	3	internal check: automatic range invariant of `i`
+97	invariant.not.established	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.preserved	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.established	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.preserved	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.established	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.preserved	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.established	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.preserved	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.established	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.preserved	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.established	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.preserved	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.established	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.preserved	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.established	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.preserved	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.established	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.preserved	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.established	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.preserved	internal	k8l.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.established	invariant-entry	k8l.c	8	3	this loop invariant may not hold on entry
+109	invariant.not.preserved	invariant-preserved	k8l.c	8	3	this loop invariant may not be preserved by an iteration
+110	invariant.not.established	out-of-bounds	k8l.c	8	89	this loop invariant reads `b[0]`, whose index may be outside `b`
+110	invariant.not.preserved	out-of-bounds	k8l.c	8	89	this loop invariant reads `b[0]`, whose index may be outside `b`
+111	invariant.not.established	uninitialized	k8l.c	8	89	this loop invariant reads `b[0]` before it is given a value
+111	invariant.not.preserved	uninitialized	k8l.c	8	89	this loop invariant reads `b[0]` before it is given a value
+112	invariant.not.established	out-of-bounds	k8l.c	8	79	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	k8l.c:4:this is the operation in `any`
+112	invariant.not.preserved	out-of-bounds	k8l.c	8	79	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	k8l.c:4:this is the operation in `any`
+113	invariant.not.established	uninitialized	k8l.c	8	79	in `any`: this loop invariant reads `s[i]` before it is given a value	k8l.c:4:this is the operation in `any`
+113	invariant.not.preserved	uninitialized	k8l.c	8	79	in `any`: this loop invariant reads `s[i]` before it is given a value	k8l.c:4:this is the operation in `any`
+114	invariant.not.established	out-of-bounds	k8l.c	8	79	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	k8l.c:4:this is the operation in `any`
+114	invariant.not.preserved	out-of-bounds	k8l.c	8	79	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	k8l.c:4:this is the operation in `any`
+115	invariant.not.established	uninitialized	k8l.c	8	79	in `any`: this loop invariant reads `s[i]` before it is given a value	k8l.c:4:this is the operation in `any`
+115	invariant.not.preserved	uninitialized	k8l.c	8	79	in `any`: this loop invariant reads `s[i]` before it is given a value	k8l.c:4:this is the operation in `any`
+116	invariant.not.established	invariant-entry	k8l.c	8	40	this loop invariant may not hold on entry
+116	invariant.not.preserved	invariant-preserved	k8l.c	8	40	this loop invariant may not be preserved by an iteration
+117	invariant.not.established	overflow	k8l.c	8	128	signed `int` subtraction may overflow
+117	invariant.not.preserved	overflow	k8l.c	8	128	signed `int` subtraction may overflow
+118	termination.failed	termination	k8l.c	8	107	the measure of this loop may not decrease, or may not be bounded below by zero
+120	assert.failed	overflow	k8l.c	9	19	signed `int` addition may overflow
+122	assert.failed[insufficient.permission]	permission	k8l.c	9	24	an iteration of this loop ends without the permission to `a` that it began with
+123	assert.failed[insufficient.permission]	permission	k8l.c	9	24	an iteration of this loop ends without the permission to `a` that it began with
+124	assert.failed	permission	k8l.c	9	24	an iteration of this loop ends without the permission to `a` that it began with
+125	assert.failed[insufficient.permission]	permission	k8l.c	9	24	an iteration of this loop ends without the permission to `b` that it began with
+126	assert.failed[insufficient.permission]	permission	k8l.c	9	24	an iteration of this loop ends without the permission to `b` that it began with
+127	assert.failed	permission	k8l.c	9	24	an iteration of this loop ends without the permission to `b` that it began with
+128	assert.failed	permission	k8l.c	8	79	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	k8l.c:4:this is the operation in `any`
+129	assert.failed	permission	k8l.c	8	79	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	k8l.c:4:this is the operation in `any`
+131	assert.failed[insufficient.permission]	lifetime	k8l.c	9	26	the address of an element of `b` may still be in use when its lifetime ends
+132	assert.failed[insufficient.permission]	lifetime	k8l.c	9	26	the address of an element of `b` may still be in use when its lifetime ends
+133	assert.failed	lifetime	k8l.c	9	26	the address of `b` may still be in use when its lifetime ends
+137	assert.failed[insufficient.permission]	lifetime	k8l.c	9	26	the address of an element of `a` may still be in use when its lifetime ends
+138	assert.failed[insufficient.permission]	lifetime	k8l.c	9	26	the address of an element of `a` may still be in use when its lifetime ends
+139	assert.failed	lifetime	k8l.c	9	26	the address of `a` may still be in use when its lifetime ends
+148	not.wellformed	internal	k8l.c	6	20	internal check: well-formedness of the contract of `readsp (well-formedness)`
+149	not.wellformed	internal	k8l.c	6	20	internal check: well-formedness of the contract of `readsp (well-formedness)`
+152	assert.failed	permission	k8l.c	6	96	in `readsp`: reads `*p`, which its `requires` does not own

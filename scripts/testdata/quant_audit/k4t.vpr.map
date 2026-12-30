@@ -1,0 +1,95 @@
+30	not.wellformed	internal	k4t.c	6	20	internal check: well-formedness of the contract of `readsp`
+31	not.wellformed	internal	k4t.c	6	20	internal check: well-formedness of the contract of `readsp`
+32	not.wellformed	internal	k4t.c	6	20	internal check: well-formedness of the contract of `readsp`
+33	not.wellformed	internal	k4t.c	6	20	internal check: well-formedness of the contract of `readsp`
+34	not.wellformed	internal	k4t.c	6	20	internal check: well-formedness of the contract of `readsp`
+35	not.wellformed	internal	k4t.c	6	20	internal check: well-formedness of the contract of `readsp`
+36	not.wellformed	internal	k4t.c	6	20	internal check: well-formedness of the contract of `readsp`
+44	not.wellformed	internal	k4t.c	7	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+45	not.wellformed	internal	k4t.c	7	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+45	postcondition.violated	internal	k4t.c	7	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+46	not.wellformed	internal	k4t.c	7	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+46	postcondition.violated	internal	k4t.c	7	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+47	not.wellformed	internal	k4t.c	7	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+47	postcondition.violated	internal	k4t.c	7	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+48	not.wellformed	internal	k4t.c	7	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+48	postcondition.violated	internal	k4t.c	7	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+49	not.wellformed	internal	k4t.c	7	22	internal check: well-formedness of the trusted contract of the allocation of an array of `int`
+49	postcondition.violated	internal	k4t.c	7	22	internal check: Silicon's own check of the trusted contract of the allocation of an array of `int`
+64	call.precondition	internal	k4t.c	7	22	internal check: Silicon's own check of the allocation of `a`
+65	call.precondition	internal	k4t.c	7	32	internal check: Silicon's own check of the allocation of `b`
+67	assert.failed	out-of-bounds	k4t.c	7	52	writes `b[0]`, whose index may be outside `b`
+69	assert.failed	permission	k4t.c	7	52	writes `b[0]` without owning it: a callee may have kept its object
+74	assert.failed[insufficient.permission]	permission	k4t.c	9	3	this loop begins without the permission to every element of `a`
+75	assert.failed[insufficient.permission]	permission	k4t.c	9	3	this loop begins without the permission to every element of `a`
+77	assert.failed[insufficient.permission]	permission	k4t.c	9	3	this loop begins without the permission to every element of `b`
+78	assert.failed[insufficient.permission]	permission	k4t.c	9	3	this loop begins without the permission to every element of `b`
+80	assert.failed	permission	k4t.c	8	80	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	k4t.c:4:this is the operation in `any`
+81	assert.failed	permission	k4t.c	8	80	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	k4t.c:4:this is the operation in `any`
+84	invariant.not.established	internal	k4t.c	9	3	internal check: automatic range invariant of `i`
+84	invariant.not.preserved	internal	k4t.c	9	3	internal check: automatic range invariant of `i`
+85	invariant.not.established	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+85	invariant.not.preserved	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.established	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+86	invariant.not.preserved	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.established	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+87	invariant.not.preserved	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.established	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+88	invariant.not.preserved	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.established	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+89	invariant.not.preserved	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.established	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+90	invariant.not.preserved	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.established	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+91	invariant.not.preserved	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.established	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.preserved	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.established	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.preserved	internal	k4t.c	9	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.established	invariant-entry	k4t.c	8	3	this loop invariant may not hold on entry
+97	invariant.not.preserved	invariant-preserved	k4t.c	8	3	this loop invariant may not be preserved by an iteration
+98	invariant.not.established	out-of-bounds	k4t.c	8	80	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	k4t.c:4:this is the operation in `any`
+98	invariant.not.preserved	out-of-bounds	k4t.c	8	80	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	k4t.c:4:this is the operation in `any`
+99	invariant.not.established	uninitialized	k4t.c	8	80	in `any`: this loop invariant reads `s[i]` before it is given a value	k4t.c:4:this is the operation in `any`
+99	invariant.not.preserved	uninitialized	k4t.c	8	80	in `any`: this loop invariant reads `s[i]` before it is given a value	k4t.c:4:this is the operation in `any`
+100	invariant.not.established	out-of-bounds	k4t.c	8	80	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	k4t.c:4:this is the operation in `any`
+100	invariant.not.preserved	out-of-bounds	k4t.c	8	80	in `any`: this loop invariant reads `s[i]`, whose index may be outside `a`	k4t.c:4:this is the operation in `any`
+101	invariant.not.established	uninitialized	k4t.c	8	80	in `any`: this loop invariant reads `s[i]` before it is given a value	k4t.c:4:this is the operation in `any`
+101	invariant.not.preserved	uninitialized	k4t.c	8	80	in `any`: this loop invariant reads `s[i]` before it is given a value	k4t.c:4:this is the operation in `any`
+102	invariant.not.established	out-of-bounds	k4t.c	8	97	this loop invariant reads `b[0]`, whose index may be outside `b`
+102	invariant.not.preserved	out-of-bounds	k4t.c	8	97	this loop invariant reads `b[0]`, whose index may be outside `b`
+103	invariant.not.established	uninitialized	k4t.c	8	97	this loop invariant reads `b[0]` before it is given a value
+103	invariant.not.preserved	uninitialized	k4t.c	8	97	this loop invariant reads `b[0]` before it is given a value
+104	invariant.not.established	out-of-bounds	k4t.c	8	110	this loop invariant reads `b[0]`, whose index may be outside `b`
+104	invariant.not.preserved	out-of-bounds	k4t.c	8	110	this loop invariant reads `b[0]`, whose index may be outside `b`
+105	invariant.not.established	uninitialized	k4t.c	8	110	this loop invariant reads `b[0]` before it is given a value
+105	invariant.not.preserved	uninitialized	k4t.c	8	110	this loop invariant reads `b[0]` before it is given a value
+106	invariant.not.established	invariant-entry	k4t.c	8	40	this loop invariant may not hold on entry
+106	invariant.not.preserved	invariant-preserved	k4t.c	8	40	this loop invariant may not be preserved by an iteration
+107	invariant.not.established	overflow	k4t.c	8	142	signed `int` subtraction may overflow
+107	invariant.not.preserved	overflow	k4t.c	8	142	signed `int` subtraction may overflow
+108	termination.failed	termination	k4t.c	8	121	the measure of this loop may not decrease, or may not be bounded below by zero
+110	assert.failed	overflow	k4t.c	9	19	signed `int` addition may overflow
+112	assert.failed[insufficient.permission]	permission	k4t.c	9	24	an iteration of this loop ends without the permission to `a` that it began with
+113	assert.failed[insufficient.permission]	permission	k4t.c	9	24	an iteration of this loop ends without the permission to `a` that it began with
+114	assert.failed	permission	k4t.c	9	24	an iteration of this loop ends without the permission to `a` that it began with
+115	assert.failed[insufficient.permission]	permission	k4t.c	9	24	an iteration of this loop ends without the permission to `b` that it began with
+116	assert.failed[insufficient.permission]	permission	k4t.c	9	24	an iteration of this loop ends without the permission to `b` that it began with
+117	assert.failed	permission	k4t.c	9	24	an iteration of this loop ends without the permission to `b` that it began with
+118	assert.failed	permission	k4t.c	8	80	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	k4t.c:4:this is the operation in `any`
+119	assert.failed	permission	k4t.c	8	80	in `any`: this loop invariant reads `s[i]`, which this loop does not hold	k4t.c:4:this is the operation in `any`
+121	assert.failed[insufficient.permission]	lifetime	k4t.c	9	26	the address of an element of `b` may still be in use when its lifetime ends
+122	assert.failed[insufficient.permission]	lifetime	k4t.c	9	26	the address of an element of `b` may still be in use when its lifetime ends
+123	assert.failed	lifetime	k4t.c	9	26	the address of `b` may still be in use when its lifetime ends
+127	assert.failed[insufficient.permission]	lifetime	k4t.c	9	26	the address of an element of `a` may still be in use when its lifetime ends
+128	assert.failed[insufficient.permission]	lifetime	k4t.c	9	26	the address of an element of `a` may still be in use when its lifetime ends
+129	assert.failed	lifetime	k4t.c	9	26	the address of `a` may still be in use when its lifetime ends
+138	not.wellformed	internal	k4t.c	6	20	internal check: well-formedness of the contract of `readsp (well-formedness)`
+139	not.wellformed	internal	k4t.c	6	20	internal check: well-formedness of the contract of `readsp (well-formedness)`
+142	assert.failed	permission	k4t.c	6	96	in `readsp`: reads `*p`, which its `requires` does not own
