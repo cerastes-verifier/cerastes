@@ -1,0 +1,3 @@
+The corpus mutation run of M4 (record 0067 item 20; questions 2212, 2346 to 2348).
+owed-s2/   the unkilled groups of M4.8 session 2's own new tests, by commit (viper_mutate.py --owed); the reasons: internal/pending/m4.8/s2/test-mutator-V-report-1, -2 and -4
+The corpus's own lists (units.tsv, forms.tsv, summary.txt) are written here when phase 1 has ended; until then the state at 65,555 of 95,825 mutants is in internal/notes/s22.md.
