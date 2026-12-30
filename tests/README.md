@@ -434,8 +434,8 @@ what a call that takes a block releases must be an owner by name, P4417R0's p4 a
   names it, and the driver refuses it when the directory is missing. The native-ok compile of such a test gets the directory
   too (`-isystem`), so it builds with ordinary compilers as cerastes reads it. Pinned by `SystemFixtureTests` in `scripts/test_run_tests.py` (each fixture header
   used by a test: `sysfix_own_condition*.h`, `sysfix_stdint_shapes.h`, `sysfix_nonascii_*.h` and `sysfix_raw_*.h` by
-  tests of `tests/scalar/` (record 0011 item 4 (c), (d), (f) and (i)), and `sysfix_computed.h`, `sysfix_generic.h` and
-  `sysfix_pop_macro.h` by tests of `tests/scalar/` too (record 0084 C1 and C6, question 2014), the others by tests of `tests/memory/`; nothing else in the directory);
+  tests of `tests/scalar/` (record 0011 item 4 (c), (d), (f) and (i)), and `sysfix_computed.h`, `sysfix_generic.h`,
+  `sysfix_pop_macro.h` and `sysfix_template_namespaces.h` by tests of `tests/scalar/` too (record 0084 C1, C6 and C9, question 2014), the others by tests of `tests/memory/`; nothing else in the directory);
 - `--stdlib=libc++`, `--stdlib=libstdc++` or `--stdlib=libstdc++-<N>` **ties** the test to one C++ library (record 0083
   item 9): for a test that rests on one library's own macros, names or numbers. Only a test that runs in C++ alone may carry
   one. The test is skipped, by name, on a host without that library (`build/env.sh` lists the installed ones; macOS has

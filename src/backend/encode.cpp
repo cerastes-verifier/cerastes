@@ -63728,12 +63728,33 @@ private:
         }
     }
     // Whether the template stands in no namespace (itself or through its class), so that an unqualified name finds it.
+    static bool is_namespace_scope(a_scope_ptr s)
+    {
+        return s != nullptr && (s->kind == sck_namespace || s->kind == sck_namespace_extension ||
+                                s->kind == sck_namespace_reactivation);
+    }
+    // The first scope from `s` outwards that is no inline and no unnamed namespace: an unqualified name finds what those
+    // have where it finds what is around them.
+    static a_scope_ptr around_transparent(a_scope_ptr s)
+    {
+        for (int guard {0}; is_namespace_scope(s) && guard < 256; ++guard)
+        {
+            const a_namespace_ptr ns {s->variant.assoc_namespace};
+            if (!ns->is_inline && ns->source_corresp.name != nullptr)
+            {
+                break;
+            }
+            s = ns->source_corresp.parent_scope;
+        }
+        return s;
+    }
     static bool outside_every_namespace(a_scope_ptr s)
     {
         while (s != nullptr && (s->kind == sck_class_struct_union || s->kind == sck_class_reactivation))
         {
             s = s->variant.assoc_type->source_corresp.parent_scope;
         }
+        s = around_transparent(s);
         return s == nullptr || s->kind != sck_namespace;
     }
     // The namespaces whose names a using-directive for `std` or for `cerastes` finds: the namespace itself, its inline
@@ -63741,8 +63762,7 @@ private:
     using Homes = std::map<const a_namespace*, unsigned>;
     static unsigned home_of(a_scope_ptr s, const Homes& homes)
     {
-        if (s == nullptr ||
-            (s->kind != sck_namespace && s->kind != sck_namespace_extension && s->kind != sck_namespace_reactivation))
+        if (!is_namespace_scope(s))
         {
             return 0U;
         }
@@ -63793,20 +63813,25 @@ private:
                     continue;
                 }
                 const unsigned h {from->second};
-                for (a_using_decl_ptr u {ns->variant.assoc_scope->using_declarations}; u != nullptr; u = u->next)
+                // (the front end keeps the directives apart from the declarations)
+                const a_scope_ptr in {ns->variant.assoc_scope};
+                for (a_using_decl_ptr list : {in->using_declarations, in->using_directives})
                 {
-                    if (!u->is_using_directive || u->entity.kind != iek_namespace || u->entity.ptr == nullptr)
+                    for (a_using_decl_ptr u {list}; u != nullptr; u = u->next)
                     {
-                        continue;
+                        if (!u->is_using_directive || u->entity.kind != iek_namespace || u->entity.ptr == nullptr)
+                        {
+                            continue;
+                        }
+                        a_namespace_ptr to {reinterpret_cast<a_namespace_ptr>(u->entity.ptr)};
+                        while (to->is_namespace_alias)
+                        {
+                            to = to->variant.assoc_namespace;
+                        }
+                        unsigned& have {homes[to]};
+                        more = more || (have | h) != have;
+                        have |= h;
                     }
-                    a_namespace_ptr to {reinterpret_cast<a_namespace_ptr>(u->entity.ptr)};
-                    while (to->is_namespace_alias)
-                    {
-                        to = to->variant.assoc_namespace;
-                    }
-                    unsigned& have {homes[to]};
-                    more = more || (have | h) != have;
-                    have |= h;
                 }
             }
         }
@@ -63829,7 +63854,7 @@ private:
     static unsigned written_function(a_routine_ptr r, unsigned home)
     {
         using namespace written_name;
-        const a_scope_ptr in {r->source_corresp.parent_scope};
+        const a_scope_ptr in {around_transparent(r->source_corresp.parent_scope)};
         const bool global {in == nullptr || in->kind == sck_file ||
                            in_a_verified_place(r->source_corresp.decl_position)};
         return kFunctionName | (global ? kGlobalFunction : 0U) | ((home & kStdTemplate) != 0U ? kStdFunction : 0U) |
@@ -63838,6 +63863,7 @@ private:
     // Whether a value in the scope `s` is found unqualified from anywhere: it stands in no namespace and in no class.
     static unsigned global_constant(a_scope_ptr s)
     {
+        s = around_transparent(s);
         return s == nullptr || s->kind == sck_file ? written_name::kGlobalConstant : 0U;
     }
     // Which value of the name a value in the scope `s` is: the program's; a member of a library class, which only a
@@ -63887,33 +63913,118 @@ private:
                 return kOtherEntity; // the members of a class template that are no templates themselves
         }
     }
-    // Record 0084 C9 (i): whether the scope `s`, or a class around it, is a namespace that a library header declares.  A
-    // name in such a scope is found unqualified, also in the body of a class or enumeration that the program defines there
-    // under a qualified name (`struct std::ios_base { .. };`), where no `namespace std {` stands in the text.
-    static bool in_library_namespace(a_scope_ptr s)
+    // Every declaration of the program and of its headers, as the scope it declares in and its position; a redeclaration
+    // leaves the entity's own position where it was.  `named`: the entity has a name, or is a function.
+    template <typename F>
+    static void each_declaration(const IlEntities& ents, F f)
+    {
+        for (const auto& [entry, kind] : ents.entities)
+        {
+            const a_source_correspondence* s {source_corresp_for_il_entry(entry, kind)};
+            if (s != nullptr)
+            {
+                f(s->parent_scope, s->decl_position, s->name != nullptr || kind == iek_routine);
+            }
+        }
+        for (const auto& [t, at] : ents.type_secondary_decls)
+        {
+            for (const a_source_position& p : at)
+            {
+                f(t->source_corresp.parent_scope, p, true);
+            }
+        }
+        for (const auto& [t, d] : ents.template_secondary_decls)
+        {
+            f(t->source_corresp.parent_scope, d.position, true);
+        }
+        for (const auto& [r, at] : ents.secondary_decls)
+        {
+            for (const auto& d : at)
+            {
+                f(r->source_corresp.parent_scope, d.position, true);
+            }
+        }
+        for (const auto& [v, at] : ents.variable_secondary_decls)
+        {
+            for (const a_source_position& p : at)
+            {
+                f(v->source_corresp.parent_scope, p, true);
+            }
+        }
+    }
+    // Record 0084 C9 (i): the namespaces that a file which is not verified declares something in, in any of their parts or
+    // in a namespace inside them.  Such a namespace is a library's, whoever opened it first.  A using-declaration or a
+    // directive that such a file writes counts too.
+    using LibrarySpaces = std::set<const a_namespace*>;
+    static LibrarySpaces library_spaces(const IlEntities& ents)
+    {
+        LibrarySpaces out;
+        auto mark = [&out](a_scope_ptr s, const a_source_position& at)
+        {
+            if (at.seq == 0U || in_verified_file(at))
+            {
+                return;
+            }
+            while (is_class_scope(s))
+            {
+                s = s->variant.assoc_type->source_corresp.parent_scope;
+            }
+            for (int guard {0}; is_namespace_scope(s) && guard < 256; ++guard)
+            {
+                out.insert(s->variant.assoc_namespace);
+                s = s->variant.assoc_namespace->source_corresp.parent_scope;
+            }
+        };
+        each_declaration(ents,
+                         [&mark](a_scope_ptr s, const a_source_position& at, bool)
+                         {
+                             mark(s, at);
+                         });
+        for (const auto& [entry, kind] : ents.entities)
+        {
+            const a_namespace_ptr ns {reinterpret_cast<a_namespace_ptr>(entry)};
+            if (kind != iek_namespace || ns->is_namespace_alias || ns->variant.assoc_scope == nullptr)
+            {
+                continue;
+            }
+            const a_scope_ptr in {ns->variant.assoc_scope};
+            for (a_using_decl_ptr list : {in->using_declarations, in->using_directives})
+            {
+                for (a_using_decl_ptr u {list}; u != nullptr; u = u->next)
+                {
+                    mark(in, u->position);
+                }
+            }
+        }
+        return out;
+    }
+    // Whether the namespace `ns` is a library's: one of `spaces`, one that such a file opens first, or one of the three
+    // that are known by name.
+    static bool is_library_namespace(a_namespace_ptr ns, const LibrarySpaces& spaces)
+    {
+        const a_scope_ptr parent {ns->source_corresp.parent_scope};
+        const char* name {ns->source_corresp.name};
+        const bool known {(parent == nullptr || parent->kind == sck_file) && name != nullptr &&
+                          (std::strcmp(name, "std") == 0 || std::strcmp(name, "cerastes") == 0 ||
+                           std::strcmp(name, "__gnu_cxx") == 0)};
+        return known || !in_a_verified_place(ns->source_corresp.decl_position) || spaces.count(ns) != 0U;
+    }
+    // Whether the scope `s`, or a class around it, is in a library's namespace.  A name of it is found unqualified, also
+    // in the body of a class or enumeration that the program defines there under a qualified name
+    // (`struct std::ios_base { .. };`), where no `namespace std {` stands in the text.
+    static bool in_library_namespace(a_scope_ptr s, const LibrarySpaces& spaces)
     {
         while (is_class_scope(s))
         {
             s = s->variant.assoc_type->source_corresp.parent_scope;
         }
-        for (int guard {0}; s != nullptr && guard < 256; ++guard)
+        for (int guard {0}; is_namespace_scope(s) && guard < 256; ++guard)
         {
-            if (s->kind != sck_namespace && s->kind != sck_namespace_extension && s->kind != sck_namespace_reactivation)
-            {
-                return false;
-            }
-            a_namespace_ptr ns {s->variant.assoc_namespace};
-            const a_scope_ptr parent {ns->source_corresp.parent_scope};
-            // (the three that a program can declare before the header that the library's declaration stands in)
-            const char* name {ns->source_corresp.name};
-            const bool known {(parent == nullptr || parent->kind == sck_file) && name != nullptr &&
-                              (std::strcmp(name, "std") == 0 || std::strcmp(name, "cerastes") == 0 ||
-                               std::strcmp(name, "__gnu_cxx") == 0)};
-            if (known || !in_a_verified_place(ns->source_corresp.decl_position))
+            if (is_library_namespace(s->variant.assoc_namespace, spaces))
             {
                 return true;
             }
-            s = parent;
+            s = s->variant.assoc_namespace->source_corresp.parent_scope;
         }
         return false;
     }
@@ -63931,6 +64042,7 @@ private:
         };
         const std::set<std::string> traits {trait_templates(ents)};
         const Homes homes {written_homes(ents)};
+        const LibrarySpaces library {library_spaces(ents)};
         // an entity of the kind `what` in the scope `s`, with what a namespace there adds
         auto at_home = [&homes](a_scope_ptr s, unsigned what)
         {
@@ -63950,7 +64062,9 @@ private:
                 for (a_constant_ptr c : enumerators_of(t))
                 {
                     const bool verified {in_a_verified_place(c->source_corresp.decl_position)};
-                    const unsigned value {scoped && !verified ? kLibraryMember : written_value(in, verified)};
+                    const unsigned value {!scoped    ? written_value(in, verified)
+                                          : verified ? kScopedEnumerator
+                                                     : kLibraryMember};
                     if (c->source_corresp.name != nullptr)
                     {
                         add(c->source_corresp.name, kOtherEntity | (scoped ? value : at_home(in, value)));
@@ -63985,8 +64099,8 @@ private:
                 if (s->name != nullptr)
                 {
                     add(s->name, kNamespace | kOtherEntity |
-                                     (in_a_verified_place(ns->source_corresp.decl_position) ? kProgramNamespace
-                                                                                            : kLibraryNamespace));
+                                     (in_a_verified_place(ns->source_corresp.decl_position) ? kProgramNamespace : 0U) |
+                                     (is_library_namespace(ns, library) ? kLibraryNamespace : 0U));
                 }
             }
             else if (kind == iek_variable)
@@ -64071,43 +64185,14 @@ private:
             }
         }
         // a declaration or a definition that a verified file places in a library's namespace
-        auto scoped = [&add](a_scope_ptr in, const a_source_position& at)
-        {
-            if (in_a_verified_place(at) && in_library_namespace(in))
-            {
-                add("", kLibraryScope);
-            }
-        };
-        for (const auto& [entry, kind] : ents.entities)
-        {
-            const a_source_correspondence* s {source_corresp_for_il_entry(entry, kind)};
-            if (s != nullptr && (s->name != nullptr || kind == iek_routine))
-            {
-                scoped(s->parent_scope, s->decl_position);
-            }
-        }
-        // (a redeclaration under a qualified name leaves the entity's own position where the library declared it)
-        for (const auto& [t, at] : ents.type_secondary_decls)
-        {
-            for (const a_source_position& p : at)
-            {
-                scoped(t->source_corresp.parent_scope, p);
-            }
-        }
-        for (const auto& [r, at] : ents.secondary_decls)
-        {
-            for (const auto& d : at)
-            {
-                scoped(r->source_corresp.parent_scope, d.position);
-            }
-        }
-        for (const auto& [v, at] : ents.variable_secondary_decls)
-        {
-            for (const a_source_position& p : at)
-            {
-                scoped(v->source_corresp.parent_scope, p);
-            }
-        }
+        each_declaration(ents,
+                         [&add, &library](a_scope_ptr in, const a_source_position& at, bool named)
+                         {
+                             if (named && in_a_verified_place(at) && in_library_namespace(in, library))
+                             {
+                                 add("", kLibraryScope);
+                             }
+                         });
         // the front end's own templates that make a type, and the namespaces that a program may reopen before a header
         for (const char* name : {"__type_pack_element", "__make_integer_seq", "__builtin_common_type"})
         {

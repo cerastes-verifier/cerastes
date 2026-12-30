@@ -4574,6 +4574,11 @@ void test_written_lists(Checks& c)
         // (a function of a namespace inside a library one, `std::filesystem::status`)
         {"status", cls | kFunctionName},
         {"own", kNamespace | kProgramNamespace},
+        // `enum class Shape { circle }; struct circle {};`
+        {"Shape", cls},
+        {"circle", cls | kScopedEnumerator},
+        // a scoped enumerator of a header's enumeration with the name of a class
+        {"libe", cls | kLibraryMember},
         // a class template and an alias template of one name, `std::pmr::vector`; an alias template of `std`
         {"wide", tmpl | kAliasTemplate},
         {"remove_t", tmpl | kAliasTemplate},
@@ -4778,7 +4783,9 @@ void test_written_lists(Checks& c)
          {"int g ( ) { ", "int g ( int loc , int k = sizeof ( ", "auto g ( int loc ) -> decltype ( ", "struct s { ",
           "auto l = [ ] ( int loc ) { ", "namespace [ [ x ] ] p { ", "extern { ", "namespace p <% ",
           "int g ( int loc ) <% ", "s :: s ( int loc ) : a { 1 } , b ( ", "s :: s ( int loc ) : a { 1 } , B < ",
-          "int g ( int loc ) try { } catch ( ... ) { ", "auto g ( int loc ) -> A < int { 2 } > :: "})
+          "int g ( int loc ) try { } catch ( ... ) { ", "auto g ( int loc ) -> A < int { 2 } > :: ",
+          "auto g ( int loc ) -> A requires requires { 1 ; } and ", "int g ( int loc ) requires C < int { } or ",
+          "int g ( int loc , int k = int { 1 } bitand ", "int g ( int loc , int k = A { 1 } [ 0 ] + "})
     {
         refused(before + "std :: vec < loc > x ;\n", "vec", "a local or a parameter can be seen");
     }
@@ -4791,6 +4798,38 @@ void test_written_lists(Checks& c)
     {
         accepted(before + "std :: vec < loc > x ;\n", "no local or parameter can be seen");
     }
+    // a scoped enumerator: found behind `::`, in the enumeration's braces and through a `using`
+    for (const std::string before :
+         {"", "enum class Shape { circle } ; ", "using circle = int ; ", "using Shape :: square ; "})
+    {
+        accepted(before + "std :: vec < circle > x ;\n", "a scoped enumerator, not found unqualified");
+    }
+    for (const std::string before :
+         {"enum class Shape { circle , n = sizeof ( ", "int g ( ) { ", "using enum Shape ; ", "using enum Alias ; ",
+          "struct s { using app :: Shape :: circle ; } ; ", "using Shape :: square , Shape :: circle ; ",
+          "using Shape :: circle __attribute__ ( ( unused ) ) ; ", "using Shape :: circle [ [ x ] ] ; "})
+    {
+        refused(before + "std :: vec < circle > x ;\n", "vec", "a scoped enumerator that can be found");
+    }
+    refused("std :: vec < Shape :: circle > x ;\n", "vec", "a scoped enumerator behind its enumeration");
+    refused("std :: vec < :: circle > x ;\n", "vec", "a scoped enumerator behind `::`");
+    // a `;`, `=` or `,` inside brackets ends and parts nothing in a using-declaration
+    for (const std::string before : {"using decltype ( f ( C { . k = 1 } ) ) :: square , app :: vec ; ",
+                                     "using decltype ( f ( <% . k = 1 %> ) ) :: square , app :: vec ; ",
+                                     "using decltype ( f ( [ ] { g ( ) ; } ) ) :: square , app :: vec ; ",
+                                     "using A < x = 1 > :: square , app :: vec ; "})
+    {
+        refused(before + "vec < Computed > x ;\n", "vec", "a name of a using-declaration");
+    }
+    refused("using decltype ( f ( C { . k = 1 } ) ) :: circle ;\nstd :: vec < circle > x ;\n", "vec",
+            "a scoped enumerator behind a bracketed `=`");
+    for (const std::string before :
+         {"using x = decltype ( C { . k = 1 } ) ; ", "using x [ [ a :: b ] ] = app :: vec ; "})
+    {
+        accepted(before + "vec < Computed > x ;\n", "an alias");
+    }
+    accepted("std :: vec < libe > x ;\n", "a scoped enumerator of a header, not found unqualified");
+    refused("using lib :: E :: libe ;\nstd :: vec < libe > x ;\n", "vec", "a header's enumerator through a `using`");
     // a verified file declares something in a library's namespace: its names are found unqualified
     {
         BracedNames scoped {names};

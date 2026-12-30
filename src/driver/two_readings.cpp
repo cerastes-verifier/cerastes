@@ -1556,9 +1556,16 @@ private:
         }
     }
 
+    // (a word that stands for a binary operator continues an expression; `[[` begins an attribute, one `[` a subscript; no
+    // `}` of an expression has `::` behind it)
     bool declaration_follows(size_t i) const
     {
-        return i >= t.size() || is_word(i) || is(i, "}") || is(i, "%>") || is(i, ";") || is(i, "[") || is(i, "::");
+        static constexpr std::string_view kOperators[] {"and", "and_eq", "bitand", "bitor", "not_eq",
+                                                        "or",  "or_eq",  "xor",    "xor_eq"};
+        const bool word {is_word(i) &&
+                         std::find(std::begin(kOperators), std::end(kOperators), t[i].text) == std::end(kOperators)};
+        return i >= t.size() || word || is(i, "}") || is(i, "%>") || is(i, ";") || is(i, "::") ||
+               (is(i, "[") && is(i + 1U, "["));
     }
 
     // Whether the `{` at `i` is surely that of a namespace or of a linkage block.
@@ -1670,23 +1677,47 @@ private:
             return;
         }
         m_every_constant = m_every_constant || is(i + 1U, "enum");
+        // (twice, so that neither reading takes a word from the other)
+        read_used(i, false);
+        read_used(i, true);
+    }
+
+    // The words of the using-declaration at `i`, which a `;` ends; an alias declares a name of its own.  With `brackets` a
+    // `;`, `=` and `,` inside them end and part nothing, as in `decltype(f(C{.k = 1}))::x, a::b`, and a `=` behind a `::`
+    // or a `<` is no alias's.
+    void read_used(size_t i, bool brackets)
+    {
         std::string_view last;
-        for (size_t k {i + 1U}; k < t.size() && !is(k, ";"); ++k)
+        std::vector<std::string_view> words; // every one, since an attribute can stand behind the name
+        size_t depth {0U};
+        bool no_alias {false};
+        for (size_t k {i + 1U}; k < t.size() && !(depth == 0U && is(k, ";")); ++k)
         {
-            if (is(k, "="))
+            if (brackets && opener(k))
             {
-                return; // an alias declares a name of its own
+                ++depth;
             }
-            if (is(k, ","))
+            else if (brackets && closer(k) && depth > 0U)
+            {
+                --depth;
+            }
+            no_alias = no_alias || (brackets && depth == 0U && (is(k, "::") || is(k, "<")));
+            if (depth == 0U && is(k, "=") && !no_alias)
+            {
+                return;
+            }
+            if (depth == 0U && is(k, ","))
             {
                 m_declared.insert(last);
             }
             else if (is_word(k))
             {
                 last = t[k].text;
+                words.push_back(last);
             }
         }
         m_declared.insert(last);
+        m_used.insert(words.begin(), words.end());
     }
 
     // Whether what the text says lets the name at `n` be found unqualified; `in_std` is the bit that `using namespace std`
@@ -1961,7 +1992,10 @@ private:
         // (no `::` finds a local or a parameter)
         return ((bits(n) & written_name::kProgramValue) != 0U &&
                 (q.kind != Qualifier::Kind::Namespace || q.program || m_library_open)) ||
-               ((bits(n) & written_name::kProgramLocal) != 0U && q.kind == Qualifier::Kind::None && m_local);
+               ((bits(n) & written_name::kProgramLocal) != 0U && q.kind == Qualifier::Kind::None && m_local) ||
+               // (without `::` found in the enumeration's braces, which count as a local's do, and behind a `using`)
+               ((bits(n) & written_name::kScopedEnumerator) != 0U &&
+                (q.kind != Qualifier::Kind::None || m_local || m_every_constant || m_used.count(t[n].text) != 0U));
     }
 
     // Whether the name at `n` can be a value behind `q`: a program's, or one of the library's where this naming can reach
@@ -1978,8 +2012,9 @@ private:
         {
             return (what & (kConstant | kLibraryMember | kMemberFunction)) != 0U;
         }
-        // (`using enum` brings an enumeration's constants to where no class is written)
-        if ((what & kLibraryMember) != 0U && m_every_constant && q.kind == Qualifier::Kind::None)
+        // (a `using` brings an enumeration's constants to where no class is written)
+        if ((what & kLibraryMember) != 0U && (m_every_constant || m_used.count(t[n].text) != 0U) &&
+            q.kind == Qualifier::Kind::None)
         {
             return true;
         }
@@ -2247,6 +2282,7 @@ private:
     bool m_cerastes {false};               // `using namespace cerastes;`
     bool m_every {false};                  // a using-directive of another namespace
     bool m_every_constant {false};         // `using enum`
+    std::set<std::string_view> m_used;     // the words of every using-declaration
     bool m_library_open;
     std::vector<bool> m_locals; // of every token: whether a local or a parameter can be seen there
     bool m_local {true};        // that of the list that is read

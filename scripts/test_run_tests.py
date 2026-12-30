@@ -20914,8 +20914,8 @@ class SystemFixtureTests(unittest.TestCase):
     so that tests/memory and tests/scalar hold system headers of the shapes the rule refuses or keeps.  The directory holds
     exactly the listed headers, and each is included by a test of its area: tests/scalar for `sysfix_own_condition*.h`,
     `sysfix_stdint_*.h`, `sysfix_nonascii_*.h` and `sysfix_raw_*.h` (record 0011 item 4, rules (c), (d), (f) and (i), are
-    scalar rules) and for `sysfix_computed.h`, `sysfix_generic.h` and `sysfix_pop_macro.h` (record 0084 C1 and C6,
-    question 2014), tests/memory for the others.  Each case has a twin
+    scalar rules) and for `sysfix_computed.h`, `sysfix_generic.h`, `sysfix_pop_macro.h` and `sysfix_template_namespaces.h`
+    (record 0084 C1, C6 and C9, question 2014), tests/memory for the others.  Each case has a twin
     that differs in one thing: the same program without the option, or a program whose file query the program does or does not steer."""
 
     HOOK = SYSTEM_FIXTURE_HOOK
@@ -20962,13 +20962,13 @@ class SystemFixtureTests(unittest.TestCase):
                                  "sysfix_raw_comment_in_false.h", "sysfix_raw_has_include_slashes.h",
                                  "sysfix_raw_has_include_star.h", "sysfix_raw_hidden_define.h",
                                  "sysfix_raw_null_condition.h", "sysfix_raw_null_define.h", "sysfix_raw_raw_string.h",
-                                 "sysfix_stdint_shapes.h"])
+                                 "sysfix_stdint_shapes.h", "sysfix_template_namespaces.h"])
         self.assertEqual(sorted(p.name for p in SYSTEM_FIXTURE_DIR.iterdir()), names)
         # record 0011 item 4 (c), (d), (f) and (i) are scalar rules, and so are the tests of record 0084 and question 2014: their
         # fixture headers are used in tests/scalar
         for name in names:
             scalar = name.startswith(("sysfix_own_condition", "sysfix_stdint_", "sysfix_nonascii_", "sysfix_raw_", "sysfix_mode_",
-                                      "sysfix_computed", "sysfix_generic", "sysfix_pop_macro"))
+                                      "sysfix_computed", "sysfix_generic", "sysfix_pop_macro", "sysfix_template_"))
             area = "scalar" if scalar else "memory"
             tests = "".join(p.read_text() for pattern in ("*.c", "*.cpp") for p in (REAL_ROOT / "tests" / area).rglob(pattern))
             with self.subTest(name):

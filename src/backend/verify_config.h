@@ -167,6 +167,9 @@ constexpr unsigned kProgramLocal {268435456U};   // a local variable or a parame
 constexpr unsigned kLibraryScope {536870912U}; // on the empty name: a verified file declares something in a namespace
                                                // of a library header's, or in a class of one
 
+// (of a scoped enumeration: found unqualified in its braces and through a `using` alone; kProgramValue is not set)
+constexpr unsigned kScopedEnumerator {1073741824U};
+
 // The members of an instance that hand on what it was given: the only ones that a written list may name
 inline bool handed_on(std::string_view name)
 {
