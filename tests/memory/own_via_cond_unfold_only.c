@@ -5,7 +5,7 @@
 // the function; the reads stand directly under a `case` label and in a `switch`'s controlling expression, inside another `switch`
 // Without the condition the same program is `permission` at the `CERASTES_UNFOLD`: the link is unset where the flag is false and may be `o`
 // Written from the probe of the re-read of Audit U (S18); verifies in both modes
-// twin-exempt: it pins only which functions get a condition; the must-fail tests of the condition are the `own_via_cond_*` twins in `negative/`
+// Must-fail counterpart: negative/own_via_cond_unfold_only_wrong.c; the condition itself: the `own_via_cond_*` tests of `negative/`
 #include <cerastes.h>
 #include <stdlib.h>
 

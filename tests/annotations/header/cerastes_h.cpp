@@ -1,6 +1,6 @@
 // expect: golden
 // expect: native-ok
-// twin-exempt: header coverage test; every rule it touches (requires, ensures, invariant, check, fold, predicate, pure, spec functions) has its own negatives named by the per-attribute positives
+// Named by the `twin:` line of negative/undef_cerastes_in_source.cpp; each rule it touches has its negatives under the per-attribute positives
 // Pins: <cerastes.h> in C++: every CERASTES_* macro used once (each expands
 // to its attribute under __CERASTES__), the header included twice (guard),
 // and every cerastes:: spec function used (old in an ensures: it is an error in a predicate body, R4e).

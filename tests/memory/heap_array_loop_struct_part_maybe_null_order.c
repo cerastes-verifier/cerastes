@@ -1,7 +1,7 @@
 // expect: verified
 // expect: native-ok
 // mode: c23, c++20
-// twin-exempt: the control of the pair: its other order (the structure allocated first) has the must-fail twin negative/heap_array_loop_struct_part_maybe_null_false_check.c; the same false `check` after this order would fail the same way, and the branch this order exercises (a structure part later than the range place) is the one the emitted Viper lints clean before the fix
+// Must-fail counterpart: negative/heap_array_loop_struct_part_maybe_null_order_false_check.c (this order; M4.8 session 1)
 // Pins: 0065 item 19 (H1 audit issue 1 and re-read H1r issue 1): the other declaration order of heap_array_loop_struct_part_maybe_null.c: the n-slot block `q` is allocated and tested for null FIRST, the heap structure `s` (maybe null, its array part touched in the loop under `if (s != NULL)`) after it, so the structure's array part is the later one; the program verifies in both modes (the emitted Viper lints clean before and after the fix of the re-read: this order is the control of the pair)
 // Pre-registered from audit H1r (build/m4.5e2/s5/auditor-report-H1r.md), before any run; probe n5c_struct_part_after.c; UNSURE: none beyond the probe
 #include <cerastes.h>

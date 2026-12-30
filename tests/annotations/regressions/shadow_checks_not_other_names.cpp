@@ -1,6 +1,6 @@
 // expect: golden
 // expect: native-ok
-// twin-exempt: regression test for false positives of the shadow and member-hiding checks (CP7, CP8)
+// The must-fail side: the negative/invariant_shadowed_* and contract_hides_member_* tests that name it (false positives of CP7 and CP8)
 // Pins: a member function called through an object other than this (v.size()) is not what the
 // loop variable hides, and a global written qualified (::limit) where the class declared its
 // member before the contract is not hidden by it. (Cfg::i and Mode::i are rejected: the checks
