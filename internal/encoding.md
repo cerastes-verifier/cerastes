@@ -3599,3 +3599,14 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   that it says of every `const` leaf that it kept its value: `reject_unrestated_const_leaves`, `const_restated_rule`. The checker's are internal errors behind the encoder's. A restatement is
   `L == cerastes_old(L)`, either side first, with nothing between `==` and the read but, on both sides alike, `ReportAt`, `bool` as 0 or 1 and a `Convert` that holds every value of the operand's
   representation and has no `conversion` row (`whole_conversion`; Audits M3 and M4: no `ToBool`, no lossy cast, not even of an enumeration whose range fits).
+
+## S19: the amounts a call lends (record 0086, Part A; `src/vir/lower.cpp`)
+
+- **Names.** What a call takes of a cell or of an object's liveness stands in a `Perm` local `amt__<n>`, assigned once, right before the call's rows, and read by those rows and by the call. A minimum of
+  several places is taken in steps, `mn__<n> := (x < mn__<m>) ? x : mn__<m>`, so the text grows with the number of places and no longer doubles with each.
+- **Two caps** (each only lowers an amount). A place rooted at a parameter: no more than the caller's own share `amt_<j>` of the atom that gave it. A place in a given result: no more than the output temporary `o` of the
+  call that returned it, as `(none < o) ? o : write`, which leaves a pointer that was assigned on the other path without a cap.
+- **Where the old text stays:** no cap where `older_text` keeps the amount from before question 668 (a held group beside a keeping callee: 0075 item 9, S16's amendment; question 2234), none on a result in a function that
+  holds a group for a `reads` atom the callee does not give back; the whole call written out where its rows stand before another effect of the same expression (question 2231, `unname_gapped_lends`).
+- **The sum rows** (what two atoms take of one cell together) leave out a pair of two different globals.
+- **The lint** (`lint_viper.py`; item 11): such a local is assigned only by these forms, in the run of statements that ends at its call, and a cap is only ever an operand of a minimum.
