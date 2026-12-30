@@ -68,6 +68,19 @@ open that gap, so the freeze comes with a check that closes it with Silicon as t
    verifies or loses an expected error is a **survivor**: a row no twin exercises. A survivor in a part's new tests is
    fixed before the part's commit (a twin added, or the row shown redundant in the part's status entry); survivors in
    the older corpus are listed for M4.8's mutation run.
+   *Amended by M4.8 (session 1, 2026-12-30):* not every class weakens the row it changes. An overflow row is
+   `!(a < MIN || MAX < a)`: moving that bound outwards makes the row *stronger*; so does `true` in the place of an assertion's
+   guard, and an amount raised to `write`. A stronger copy of a row that fails often goes on failing (in a uniform sample of the
+   whole corpus 41 of 65), and where it is noticed, that does not show that a weaker row would be. The class `bound-widened` is
+   three classes by what it does to its row: `bound-widened` (weaker), `bound-strengthened`, `bound-moved` (not decided by reading);
+   old result files keep their old name readable. `--owed` counts a group as covered only by a kill of a dropped or a weakened row:
+   `guard-true`, `amount-raised`, `bound-strengthened` and `bound-moved` cover none, and their own groups are explained only by a
+   kill of a dropped or weakened mutant of the same row shape. The freeze, walk and chain classes keep their kills: they model
+   misplaced or repeated statements (records 0078, 0077 item 13, 0073 item 19). The key of a bound group holds the changed comparison
+   (a kill of `0 <= k` does not cover `k < n` of the same row), and `--not-measured` lists each group whose mutants all ended at a limit as
+   unexplained. **What the tool still does not make:** a *weakened*
+   bound under `!` or a guard (`MAX < a - 1`, which would let `MAX + 1` through), so the run says nothing about an overflow row that
+   is off by one (`s9.md`, "three gaps", (1); question 2343).
 3. **The freeze (after item 4's spike says adopt):** the R rules keep running and print their findings as warnings;
    `lint_viper.py` exits non-zero on G findings only. Byte-identical regeneration against the base (the neutrality
    gate every session already runs) catches a change to an existing program's rows; the mutation check carries the

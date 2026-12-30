@@ -74,6 +74,13 @@ class MapTests(unittest.TestCase):
         self.assertEqual((rows[0].viper_id, rows[0].reason, rows[0].line), ("assert.failed", "insufficient.permission", 3))
         self.assertEqual((rows[1].viper_id, rows[1].reason), ("assert.failed", ""))
 
+    def test_a_header_path_of_the_map_is_read_normalized_as_the_expect_line_names_it(self):
+        rows = vm.parse_map("4\tassert.failed\tpostcondition\ttests/scalar/negative/../headers/bad.h\t7\t1\tm\n5\tassert.failed\tcheck\t\t3\t1\tm\n")
+        self.assertEqual([r.file for r in rows], ["tests/scalar/headers/bad.h", ""])
+        err = rt.ReportedError("assert", "assertion.false", 4, "t.vpr", "Assert might fail. Assertion might not hold. (t.vpr@4.3)")
+        exp = rt.parse_header("// expect: error postcondition @ tests/scalar/headers/bad.h:L7\n", ".c")
+        self.assertEqual(vm.map_errors([err], rows), (vm.expected_mapped(exp, "tests/scalar/negative/t.c"), []))
+
     def test_a_malformed_map_is_refused(self):
         with self.assertRaises(ValueError):
             vm.parse_map("7\tassert.failed\tassertion\n")
@@ -189,6 +196,47 @@ class VariantTests(unittest.TestCase):
         self.assertIn("  assert 0 <= (k + 1) && k < n", v)
         self.assertIn("  assert (0 - 1) <= k && k < n", v)
         self.assertIn("  assert 0 <= k && k < (n + 1)", v)
+
+    def test_a_bound_under_a_guard_or_a_negation_makes_the_row_stronger_and_is_named_so(self):
+        v = vm.body_variants("forall k: Int :: { loc(b, k) } 0 <= k && k < n ==> loc(b, k).v <= m", "  ", "assert")
+        widened = [(c, d, t) for c, d, t in v if c.startswith("bound-")]
+        # the first `<` and the first `<=` of the row, both in the guard: no mutant weakens this row
+        self.assertEqual({c for c, _d, _t in widened}, {"bound-strengthened"})
+        self.assertTrue(all("stronger" in d and "weaker" not in d for _c, d, _t in widened), widened)
+
+        def classes(row):
+            return {c for c, _d, _t in vm.body_variants(row, "  ", "assert") if c.startswith("bound-")}
+
+        self.assertEqual(classes("G ==> a < b"), {"bound-widened"})
+        self.assertEqual(classes("a < b ==> C"), {"bound-strengthened"})
+        self.assertEqual(classes("!((x - y) < (-9) || 9 < (x - y))"), {"bound-strengthened"})
+        self.assertEqual(classes("!(!(a < b))"), {"bound-widened"})
+        self.assertEqual(classes("(a < b) == (c != 0)"), {"bound-moved"})
+        self.assertEqual(classes("(((a <= b) ? 1 : 0) != 0)"), {"bound-widened"})
+        self.assertEqual(classes("(((a <= b) ? 1 : 0) == 0)"), {"bound-strengthened"})
+
+    def test_the_polarity_of_a_comparison_counts_every_guard_and_negation_around_it(self):
+        def at(row):
+            return vm.polarity(row, row.index("<"))
+
+        self.assertEqual(at("x && (a < b ==> C) && D"), -1)
+        self.assertEqual(at("(forall k: Int :: { f(k) } k < n ==> P(k))"), -1)
+        self.assertEqual(at("(x && a < b) ==> C"), -1)
+        self.assertEqual(at("P ==> (a < b) ==> C"), -1)
+        self.assertEqual(at("(a < b ==> C) ==> D"), 1)
+        self.assertEqual(at("x && (C ==> a < b)"), 1)
+        self.assertEqual(at("(G ==> C) && a < b"), 1)
+        self.assertEqual(at("a < b"), 1)
+        self.assertEqual(at("old(a < b) && c"), 1)
+        self.assertEqual(at("G ==> !(x || a < b)"), -1)
+        self.assertEqual(at("b <==> a < c"), 0)
+        self.assertEqual(at("(a < b) ? x : y"), 0)
+        self.assertEqual(at("c ? a < b : y"), 1)
+        self.assertEqual(at("c ? x : d ? a < b : y"), 1)
+        self.assertEqual(at("f(a < b)"), 0)
+        self.assertEqual(at("x == ((a < b) ? 2 : 3)"), 0)
+        self.assertEqual(at("(((a < b) ? 1 : 0) != 0) && c"), 1)
+        self.assertEqual(at("!(((a < b) ? 1 : 0) != 0)"), -1)
 
     def test_a_permission_comparison_is_not_widened(self):
         self.assertEqual([n for c, _d, n in vm.body_variants("perm(x.f) < write", "  ", "assert") if c == "bound-widened"], [])
@@ -1123,6 +1171,178 @@ class NewnessTests(unittest.TestCase):
               self.result("c", "guard-true", "same", "assert x__1 < 3")]
         new, _ = vm.owed_groups(rs, None, set())
         self.assertEqual([g.key[0] for g in new], ["guard-true"])  # the class is part of the group
+
+    def test_the_kill_of_a_stronger_row_covers_no_group(self):
+        for cls in ("guard-true", "amount-raised", "bound-strengthened", "bound-moved"):
+            self.assertIn(cls, vm.STRENGTHENING)
+            rs = [self.result("a", cls, "same", "assert x__1 < 3"), self.result("b", cls, "new", "assert x__2 < 4"), self.result("c", cls, "lost", "assert x__2 < 4")]
+            new, _ = vm.owed_groups(rs, None, set())
+            self.assertEqual([(g.key[0], g.survived, g.killed, g.stronger_killed) for g in new], [(cls, 1, 0, 2)])
+        # a kill of a weakened or dropped row covers as before
+        rs = [self.result("a", "bound-widened", "same", "assert x__1 < 3"), self.result("b", "bound-widened", "lost", "assert x__2 < 4")]
+        self.assertEqual(vm.owed_groups(rs, None, set())[0], [])
+
+    def bounds(self, test, row, kinds):
+        """The bound mutants of `row` as the tool itself makes and describes them (the group key reads the comparison out of that description), each with
+        the kind of `kinds` for the operator it changes."""
+        classes = frozenset({"bound-widened", "bound-strengthened", "bound-moved"})
+        out = []
+        for m in vm.generate([f"  {row}"], [1], classes):
+            op = "<=" if "<=" in m.desc.split("`")[1] else "<"
+            out.append(vm.Result(test, "c23", m.cls, 1, m.desc, kinds[op], 1.0, 1.0, "", row))
+        return out
+
+    def test_the_kill_of_one_bound_of_a_row_covers_no_other_bound_of_it(self):
+        row = "assert G ==> 0 <= k && k < n"
+        rs = self.bounds("a", row, {"<=": "lost", "<": "same"})
+        self.assertEqual({r.cls for r in rs}, {"bound-widened"})
+        self.assertEqual([(g.key, g.survived) for g in vm.owed_groups(rs, None, None)[0]],
+                         [(("bound-widened", "assert", "assert G ==> 0 <= k && k < n", "k < n"), 1)])
+        # and the other way round, where the two variants of one `<=` are one comparison, so that one of them killed covers it
+        rs = self.bounds("a", row, {"<=": "same", "<": "lost"})
+        self.assertEqual([g.key[3] for g in vm.owed_groups(rs, None, None)[0]], ["0 <= k"])
+        both = [r for r in rs if "<=" in r.desc.split("`")[1]]
+        self.assertEqual(len(both), 2)
+        both[0].kind = "lost"
+        self.assertEqual(vm.owed_groups(rs, None, None)[0], [])
+        # the comparison is folded as the row is: generated names of two tests do not part a group
+        rs = self.bounds("a", "assert x__1 < y__2", {"<": "same"}) + self.bounds("b", "assert x__7 < y__9", {"<": "lost"})
+        self.assertEqual(vm.owed_groups(rs, None, None)[0], [])
+        self.assertIn("| `k < n` |", vm.owed_report("t", self.bounds("a", row, {"<=": "lost", "<": "same"}), None, None, None))
+
+    def section(self, text, head):
+        """The lines below the heading `head` (to the next heading of any level)."""
+        lines = text.split("\n")
+        at = lines.index(head) + 1
+        end = next((i for i in range(at, len(lines)) if lines[i].startswith("#")), len(lines))
+        return "\n".join(lines[at:end])
+
+    STRONG = "## Rows made stronger (amount-raised, bound-moved, bound-strengthened, guard-true)"
+
+    def test_the_strengthening_classes_have_a_section_of_their_own_and_the_main_one_holds_none(self):
+        rs = [self.result("a", cls, "same", f"assert x__1 < v_{i}") for i, cls in enumerate(("guard-true", "amount-raised", "bound-strengthened", "bound-moved"))]
+        rs += [self.result("b", "guard-true", "new", "assert x__2 < v_0", line=7)]
+        text = vm.owed_report("t", rs, None, None, None)
+        self.assertIn("**0 are NEW**", text)
+        self.assertIn("4 of their groups have a survivor, 0 explained and **4 unexplained**.", text)
+        self.assertIn("No new unkilled group is owed.", self.section(text, "## Unkilled groups of the covering classes"))
+        self.assertNotIn("guard-true", self.section(text, "## Unkilled groups of the covering classes"))
+        unexplained = self.section(text, "### Unexplained")
+        for cls in ("guard-true", "amount-raised", "bound-strengthened", "bound-moved"):
+            self.assertIn(f"| {cls} | assert | 1 |", unexplained)
+        self.assertNotIn(self.STRONG, vm.owed_report("t", [self.result("a", "assert-dropped", "same", "assert 1 <= 3")], None, None, None))
+
+    def test_a_strengthened_row_is_explained_only_by_a_kill_of_a_dropped_or_weakened_row_of_its_keyword_and_shape(self):
+        row = "assert x__1 < v_a"
+        strong = [self.result("a", "guard-true", "same", row)]
+
+        def explained(*others):
+            text = vm.owed_report("t", strong + list(others), None, None, None)
+            self.assertEqual("**1 unexplained**" in text, "**0 unexplained**" not in text, text)
+            return "**0 unexplained**" in text
+
+        self.assertFalse(explained())
+        for cls in ("assert-dropped", "conjunct-dropped", "bound-widened", "walk-linkrow-dropped"):
+            self.assertIn(cls, vm.DROPS_OR_WEAKENS)
+            self.assertTrue(explained(self.result("b", cls, "lost", "assert x__9 < v_a", line=9)), cls)
+        # not by a survivor or a mutant without a verdict of such a class, a kill of another shape or keyword, or a kill that drops nothing
+        self.assertFalse(explained(self.result("b", "assert-dropped", "same", row)))
+        self.assertFalse(explained(self.result("b", "assert-dropped", "invalid", row)))
+        self.assertFalse(explained(self.result("b", "assert-dropped", "lost", "assert x__1 < v_b")))
+        self.assertFalse(explained(self.result("b", "clause-dropped", "lost", "requires x__1 < v_a")))
+        for cls in ("guard-true", "amount-raised", "bound-strengthened", "bound-moved", "freeze-moved", "freeze-doubled", "walk-giveback-moved",
+                    "chain-cond-negated"):
+            self.assertNotIn(cls, vm.DROPS_OR_WEAKENS)
+            self.assertFalse(explained(self.result("b", cls, "lost", row)), cls)
+        self.assertFalse(vm.STRENGTHENING & vm.DROPS_OR_WEAKENS)
+        # a clause of a contract is explained by the clause dropped
+        clause = [self.result("a", "guard-true", "same", "requires x__1 < v_a"), self.result("b", "clause-dropped", "lost", "requires x__9 < v_a")]
+        self.assertIn("**0 unexplained**", vm.owed_report("t", clause, None, None, None))
+        text = vm.owed_report("t", strong + [self.result("b", "assert-dropped", "lost", row, line=9)], None, None, None)
+        self.assertIn("| guard-true | assert | 1 | assert-dropped, b V9 |", self.section(text, "### Explained"))
+        self.assertIn("None.", self.section(text, "### Unexplained"))
+
+    def not_measured(self, text):
+        return self.section(text, "## Not measured (unexplained)") if "## Not measured (unexplained)" in text else ""
+
+    def test_a_group_of_which_no_mutant_has_a_verdict_is_listed_as_unexplained(self):
+        row = "assert x__1 < v_a"
+        lost = vm.Result("a", "c23", "assert-dropped", 4, "line 4: x", "invalid", 1.0, 1.0, "timed out\nafter 300s", row)
+        text = vm.owed_report("t", [lost], None, None, None)
+        self.assertIn("1 mutants have no verdict; **1 groups have none with one and are unexplained**", text)
+        self.assertIn("| assert-dropped | assert | 1 | a V4 | timed out after 300s | `assert x__1 < v_a` |", self.not_measured(text))
+        # a strengthening mutant's kill on the row does not hide it
+        self.assertIn("assert-dropped", self.not_measured(vm.owed_report("t", [lost, self.result("b", "guard-true", "lost", row)], None, None, None)))
+        # a mutant of the group with a verdict does
+        self.assertEqual(self.not_measured(vm.owed_report("t", [lost, self.result("b", "assert-dropped", "lost", row)], None, None, None)), "")
+        # nor does another comparison of the row
+        bound = self.bounds("a", "assert 0 <= k && k < n", {"<=": "lost", "<": "invalid"})
+        self.assertIn("| `k < n` |", self.not_measured(vm.owed_report("t", bound, None, None, None)))
+        # a strengthened row without a verdict is listed unless a kill explains it, and then it is said so
+        strong = vm.Result("a", "c23", "guard-true", 4, "line 4: x", "invalid", 1.0, 1.0, "timed out", row)
+        self.assertIn("| guard-true |", self.not_measured(vm.owed_report("t", [strong], None, None, None)))
+        text = vm.owed_report("t", [strong, self.result("b", "assert-dropped", "lost", row, line=9)], None, None, None)
+        self.assertEqual(self.not_measured(text), "")
+        self.assertIn("| guard-true | assert | not measured | assert-dropped, b V9 |", self.section(text, "### Explained"))
+
+    def test_the_list_of_mutants_without_a_verdict_is_read_with_the_results_and_none_of_it_is_dropped(self):
+        import dataclasses
+        import json
+        vd = self.dir / "vpr"
+        (vd / "tests").mkdir(parents=True)
+        (vd / "tests" / "t.c.c23.vpr").write_text("method m()\n  assert q__1 < v_a\n  assert q__1 < v_b\n  assert 0 <= k && k < n\n")
+        res = self.dir / "r.jsonl"
+        # the results hold the test (its mode), a measured mutant of line 3 and one of the two comparisons of line 4
+        rows = [self.result("tests/t.c", "assert-dropped", "lost", "assert q__1 < v_b", line=3)] + self.bounds("tests/t.c", "assert 0 <= k && k < n", {"<=": "lost", "<": "lost"})[:1]
+        rows[-1].line = 4
+        res.write_text("".join(json.dumps(dataclasses.asdict(r)) + "\n" for r in rows))
+        listed = self.dir / "not_measured.txt"
+        listed.write_text("tests/t.c\tassert-dropped\t2\ttimed out after 300s\n"
+                          "tests/t.c\tassert-dropped\t3\ttimed out, and measured since\n"
+                          "tests/t.c\tbound-widened\t4\ttimed out\n"
+                          "tests/gone.c\tassert-dropped\t2\tmemory limit\n")
+        out = self.dir / "owed.md"
+        argv = ["--vpr-dir", str(vd), "--from-results", str(res), "--owed", str(out)]
+        self.assertEqual(vm.main(argv), 0)
+        self.assertEqual(self.not_measured(out.read_text()), "")
+        self.assertEqual(vm.main(argv + ["--not-measured", str(listed)]), 0)
+        text = out.read_text()
+        found = self.not_measured(text)
+        self.assertIn("| assert-dropped | assert | 1 | tests/t.c V2 | timed out after 300s | `assert q__1 < v_a` |", found)
+        # no file of the test at all: listed by test and line
+        self.assertIn("| assert-dropped | ? | 1 | tests/gone.c V2 | memory limit |", found)
+        # the comparison of a listed bound mutant is not known: it is not covered by the measured one of the same row
+        self.assertIn("| bound-widened | assert | 1 | tests/t.c V4 |", found)
+        self.assertNotIn("measured since", found)
+        self.assertIn("3 groups have none with one and are unexplained", text)
+        # an entry that the results hold as `invalid` already is counted once
+        results = vm.load_results(res) + [vm.Result("tests/t.c", "c23", "assert-dropped", 2, "d", "invalid", 1.0, 1.0, "why", "assert q__1 < v_a")]
+        self.assertEqual(len(vm.with_not_measured(results, vm.load_not_measured(listed)[:1], vd)), len(results))
+
+    def test_a_list_of_mutants_without_a_verdict_that_cannot_be_read_is_refused(self):
+        listed = self.dir / "n.txt"
+        res = self.dir / "r.jsonl"
+        res.write_text("")
+        argv = ["--vpr-dir", str(self.dir), "--from-results", str(res)]
+        for text in ("tests/t.c\tassert-dropped\n", "tests/t.c\tassert-droped\t3\tx\n", "tests/t.c\tassert-dropped\tV3\tx\n", "tests/t.c (base): boom\n"):
+            listed.write_text(text)
+            self.assertEqual(vm.main(argv + ["--owed", str(self.dir / "o.md"), "--not-measured", str(listed)]), 2, text)
+        self.assertEqual(vm.main(argv + ["--owed", str(self.dir / "o.md"), "--not-measured", str(self.dir / "none")]), 2)
+        listed.write_text("")
+        self.assertEqual(vm.main(argv + ["--not-measured", str(listed)]), 2)  # nothing would read it
+
+    def test_an_older_result_of_a_strengthened_bound_is_read_as_such_and_a_weakened_one_keeps_its_name(self):
+        row = "assert 0 <= k && k < n ==> a__1 < b"
+        old = "line 4: `0 <= k`: the right operand raised by one (a weaker row)"
+        r = vm.Result("t", "c23", "bound-widened", 4, old, "lost", 1.0, 1.0, "", row)
+        self.assertEqual(vm.effective_class(r, row), "bound-strengthened")
+        # its kill no longer covers a group of the weakened rows of this shape
+        rs = [r, self.result("a", "bound-widened", "same", row)]
+        self.assertEqual(sorted(g.key[0] for g in vm.owed_groups(rs, None, set())[0]), ["bound-widened"])
+        weak = "line 4: `0 <= k`: the right operand raised by one (a weaker row)"
+        w = vm.Result("t", "c23", "bound-widened", 4, weak, "lost", 1.0, 1.0, "", "assert G ==> 0 <= k")
+        self.assertEqual(vm.effective_class(w, w.row), "bound-widened")
+        self.assertEqual(vm.effective_class(w, ""), "bound-widened")
 
     def test_without_new_vs_every_unkilled_group_is_new(self):
         new, older = vm.owed_groups([self.result("a", "assert-dropped", "same", "assert 1 <= 3")], None, None)

@@ -20,6 +20,9 @@ The mutants model an encoder that drops or weakens one row (`CLASSES`):
   conjunct-dropped   one conjunct of a row's top-level `&&` chain (the first, or the last) dropped; the chain is the consequent after the last
                      top-level `==>`, or the whole row
   bound-widened      the first `<` and the first `<=` of the row, each weakened by one (`a < b` as `a < (b + 1)`; `a <= k` as `(a - 1) <= k` for a variable k)
+  bound-strengthened the same mutation where the `<` or `<=` stands under an odd number of `!` and guards of `==>` (`polarity`): it makes the row
+                     STRONGER (most of them: the overflow rows are `!(a < MIN || MAX < a)`)
+  bound-moved        the same mutation where the row's direction is not known (`<==>`, the condition of a `?:` that is not `(c ? 1 : 0) != 0`)
   amount-raised      an explicit amount `acc(x.f, a)` raised to `write`
   guard-true         the guard of `G ==> C` (the first top-level `==>`) replaced by `true`
   measure-dropped    the `decreases` clause of a method (record 0073 item 10: the method's instance measure, `decreases PL(p)`), the whole line, for a
@@ -88,13 +91,25 @@ NOTE for the reader of record 0067 item 2, whose sentence reads "a mutant that s
 verifies or loses an expected error is a survivor": that is the reverse of the gloss "a row no twin exercises".  This tool follows the gloss and
 the purpose (a survivor is an unexercised row); `Result.kind` keeps the raw outcome so either reading is a one-line change (`SURVIVOR_KINDS`).
 
+A STRONGER ROW.  `guard-true`, `amount-raised` and `bound-strengthened` make their row stronger, and `bound-moved` is not known to weaken it
+(`STRENGTHENING`): a kill of one shows that the change is noticed, not that a test would notice the row dropped or weakened: in `--owed` such a kill
+covers no group.  Their groups with a survivor stand in a section of their own, each explained only by a kill of a mutant that drops or weakens a row
+of the same keyword and shape (`DROPS_OR_WEAKENS`), else unexplained.  The other classes (the covering classes) are the main section.
+
 NEWNESS (record 0067 item 10).  A part owes a twin only for a (class, row shape) group that is NEW with the part and that no test kills.  The row shape is the
 row's text with generated names and numbers folded (`shape`), cut to `--shape-width` characters (default 0: the whole row; the S55 tables cut it to 160, which can hide a different tail), keyed with
 the class and the row's keyword.  `--new-vs <regen dir>` names the regeneration from BEFORE the part (the layout of scripts/regen_vpr.py: `.vpr` files below
 it): a group whose shape occurs on some `assert`, `requires`, `ensures`, `invariant` or `exhale` line of any file there is old (listed in the tool's output as
-old, owed to M4.8's list); the others are NEW.  A group is unkilled when no result of the run kills any of its mutants.  `--owed FILE.md` writes the new,
+old, owed to M4.8's list); the others are NEW.  A group is unkilled when a mutant of it survived and no result of the run kills a mutant of it that
+drops or weakens the row (above).  `--owed FILE.md` writes the new,
 unkilled groups (class, shape, survived mutants, tests, an example row with its test, Viper line and C line); `--from-results FILE.jsonl` (repeatable) reads
-the results of earlier runs (`--out`) instead of running Silicon, the row text coming from the Result or from `--vpr-dir`.
+the results of earlier runs (`--out`) instead of running Silicon, the row text coming from the Result or from `--vpr-dir`.  A group of a bound class
+also holds the changed comparison (a kill of `0 <= k` does not cover `k < n` of the same row).
+
+NOT MEASURED.  A mutant without a verdict (`invalid`: a time or memory limit, or a text Silicon refuses) covers nothing: a group of which no mutant
+has a verdict is listed as unexplained (a group of a strengthening class unless a kill explains it).  `--not-measured FILE` (repeatable, with `--owed`)
+adds a runner's list of such mutants, one `test<TAB>class<TAB>Viper line<TAB>why` a line, for those the results do not hold; the row is read from
+`--vpr-dir`, and one whose row cannot be read is listed by test and line.
 
 Silicon is run with one prover thread (`--numberOfParallelVerifiers 1`) so that `--jobs` runs share the machine honestly, and `--exhaleMode=2` when the file it runs declares a predicate (record 0071 item 13; the harness's helper `silicon_exhale_args`); the CPU time of a run is
 the user+system time of the java process tree that the harness waited for (`os.wait4`).  Exit status: 0, 2 for usage.
@@ -131,10 +146,19 @@ import run_tests as rt  # noqa: E402  (the header reader and Silicon's output pa
 WALK_CLASSES = ("walk-giveback-dropped", "walk-giveback-moved", "walk-step-dropped", "walk-linkrow-dropped", "walk-wc-dropped")
 FREEZE_CLASSES = ("freeze-dropped", "freeze-doubled", "freeze-moved", "freeze-exit-write")
 CHAIN_COND_CLASSES = ("chain-cond-false", "chain-cond-dropped", "chain-cond-negated", "chain-cond-side")
-CLASSES = ("assert-dropped", "exhale-dropped", "clause-dropped", "conjunct-dropped", "bound-widened", "amount-raised", "guard-true", "measure-dropped",
-           *WALK_CLASSES, *FREEZE_CLASSES, *CHAIN_COND_CLASSES)
+CLASSES = ("assert-dropped", "exhale-dropped", "clause-dropped", "conjunct-dropped", "bound-widened", "bound-strengthened", "bound-moved", "amount-raised", "guard-true",
+           "measure-dropped", *WALK_CLASSES, *FREEZE_CLASSES, *CHAIN_COND_CLASSES)
 # the raw outcomes that make a mutant a survivor: the one place the record's two readings differ
 SURVIVOR_KINDS = frozenset({"same"})
+# the classes whose mutant does not drop or weaken its row (it strengthens it, or its direction is not known): their kills cover no group (`groups_of`)
+STRENGTHENING = frozenset({"guard-true", "amount-raised", "bound-strengthened", "bound-moved"})
+# the classes whose mutant drops or weakens a row: only a kill of one explains a group of `STRENGTHENING` (the walk, freeze and chain classes that move
+# or repeat a statement are not among them)
+DROPS_OR_WEAKENS = frozenset({"assert-dropped", "exhale-dropped", "clause-dropped", "conjunct-dropped", "bound-widened", "measure-dropped",
+                              "walk-linkrow-dropped"})
+# the classes of which one row holds more than one comparison's mutant: their group is keyed by the comparison too (`row_key`)
+BOUND_CLASSES = frozenset({"bound-widened", "bound-strengthened", "bound-moved"})
+COMPARED_RE = re.compile(r"`([^`]*)`")
 # JVM options of the mutation runs: a run is dominated by the JVM's own JIT and collector threads (11 CPU-s against 3 with these, measured on one test
 # of the suite); no verdict depends on them.  `--plain-jvm` runs the harness's command line instead.
 JVM_OPTS = ["-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC"]
@@ -189,7 +213,9 @@ def parse_map(text: str) -> list[MapRow]:
             if row is None:
                 raise ValueError(f"the position map line {n} is a `{category}` entry without its message grammar")
             category = f"{category}:{row}"
-        rows.append(MapRow(int(f[0]), viper_id, category, f[3], int(f[4]), reason, f[6], f[7] if len(f) == 8 else ""))
+        # a header the test includes by a relative path is spelled `dir/../headers/h.h` in the map; an `expect:` line names it normalized
+        file = os.path.normpath(f[3]) if f[3] else f[3]
+        rows.append(MapRow(int(f[0]), viper_id, category, file, int(f[4]), reason, f[6], f[7] if len(f) == 8 else ""))
     return rows
 
 
@@ -331,6 +357,93 @@ def quantifier_header(body: str) -> int:
     return i
 
 
+def matching(s: str, open_at: int) -> int:
+    """The index of the bracket that closes the one at `open_at` (-1: none)."""
+    depth = 0
+    for i in range(open_at, len(s)):
+        if s[i] in "([{":
+            depth += 1
+        elif s[i] in ")]}":
+            depth -= 1
+            if depth == 0:
+                return i
+    return -1
+
+
+COMPARISONS = ("==", "!=", "<=", ">=", "<", ">")
+
+
+def polarity(s: str, at: int) -> int:
+    """How the row `s` moves when the comparison that starts at `at` is made easier to satisfy: 1, the row gets weaker (easier) with it; -1, stronger
+    (the comparison stands under an odd number of `!` and guards of `==>`); 0, neither is known (under `<==>`, in a condition of `?:` that is
+    not the emitted `(c ? 1 : 0) != 0`, in a compared or passed value): fail closed, a mutant there is not a weakening."""
+    start = len(s) - len(s.lstrip())
+    text, at = s.strip(), at - start
+    if not 0 <= at < len(text):
+        return 0
+
+    def part(lo: int, hi: int, sign: int = 1) -> int:
+        return sign * polarity(text[lo:hi], at - lo) if lo <= at < hi else 0
+
+    qh = quantifier_header(text)
+    if qh:
+        return part(qh, len(text))
+    q = top_level(text, "?")
+    if q:
+        first, depth = q[0], 0
+        colons = sorted([(i, "?") for i in q[1:]] + [(i, ":") for i in top_level(text, ":")])
+        for i, c in colons:
+            if i < first:
+                continue
+            if c == ":" and depth == 0:
+                return part(first + 3, i) if first + 3 <= at < i else part(i + 3, len(text))
+            depth += 1 if c == "?" else -1
+        return 0
+    for op in ("<==>", "==>", "||", "&&"):
+        cuts = top_level(text, op)
+        if cuts:
+            if op == "<==>":
+                return 0
+            if op == "==>":
+                return part(0, cuts[0], -1) or part(cuts[0] + 5, len(text))
+            bounds = [-len(op) - 2, *cuts, len(text)]
+            return next((part(x + len(op) + 2, y) for x, y in zip(bounds, bounds[1:]) if x + len(op) + 2 <= at < y), 0)
+    for op in COMPARISONS:
+        cuts = top_level(text, op)
+        if cuts:
+            left, right = text[:cuts[0]], text[cuts[0] + len(op) + 2:]
+            if cuts[0] + 1 == at:
+                return 1
+            if op in ("==", "!=") and right.strip() == "0" and at < cuts[0]:
+                # the emitted boolean of a C condition: `(c ? 1 : 0) != 0` is `c`, `== 0` is `!c`
+                inner = unwrap(left)
+                marks = top_level(inner, "?")
+                if marks and re.fullmatch(r" \? 1 : 0", inner[marks[0]:]):
+                    offset = left.index(inner)
+                    sign = 1 if op == "!=" else -1
+                    return sign * polarity(inner[:marks[0]], at - offset) if at - offset < marks[0] else 0
+            return 0
+    if text.startswith("!"):
+        return part(1, len(text), -1)
+    if text.startswith("("):
+        close = matching(text, 0)
+        if close == len(text) - 1:
+            return part(1, close)
+    m = re.match(r"old(\[[A-Za-z0-9_]+\])?\(", text)
+    if m and matching(text, m.end() - 1) == len(text) - 1:
+        return part(m.end(), len(text) - 1)
+    m = re.match(r"unfolding .*? in ", text)
+    if m:
+        return part(m.end(), len(text))
+    return 0
+
+
+# the class and the sentence of a mutant that makes one comparison easier to satisfy, by the polarity of where it stands
+BOUND_CLASS = {1: ("bound-widened", "a weaker row"),
+               -1: ("bound-strengthened", "a stronger row: it stands under `!` or in the guard of a `==>`"),
+               0: ("bound-moved", "a row neither weaker nor stronger by reading")}
+
+
 def body_variants(body: str, ind: str, kw: str) -> list[tuple[str, str, str]]:
     """(class, description, new line) for every textual mutation of the row `kw body` (one line of the emitted Viper)."""
     out: list[tuple[str, str, str]] = []
@@ -362,10 +475,11 @@ def body_variants(body: str, ind: str, kw: str) -> list[tuple[str, str, str]]:
         left = body[left_start:a].strip()
         if not right or NO_PERM_RE.search(right) or NO_PERM_RE.search(left):
             continue
-        out.append(("bound-widened", f"`{left} {m.group(1)} {right}`: the right operand raised by one (a weaker row)",
+        cls, strength = BOUND_CLASS[polarity(body, a)]
+        out.append((cls, f"`{left} {m.group(1)} {right}`: the right operand raised by one ({strength})",
                     line(body[:b] + f" ({right} + 1)" + body[right_end:])))
         if m.group(1) == "<=" and IDENT_RE.match(right) and left:
-            out.append(("bound-widened", f"`{left} <= {right}`: the left operand lowered by one (a weaker row)",
+            out.append((cls, f"`{left} <= {right}`: the left operand lowered by one ({strength})",
                         line(body[:left_start] + (" " if body[:left_start].endswith("}") else "") + f"({left} - 1) <= " + body[b:].lstrip())))
         seen_ops.add(m.group(1))
     # amount-raised: an explicit amount of an `acc(place, amount)` that is not `write`
@@ -1144,8 +1258,25 @@ def shape(desc_line: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+def effective_class(r: Result, row: str) -> str:
+    """`r.cls`; but a `bound-widened` of an older result file (which said "a weaker row" wherever the `<` or `<=` stood) is read again from the row
+    and may be a `bound-strengthened` or a `bound-moved` (without the row, the old name stands)."""
+    m = CHECK_LINE_RE.match(row)
+    if r.cls != "bound-widened" or m is None:
+        return r.cls
+
+    def change(desc: str) -> str:
+        return desc.rpartition(" (")[0]  # what the mutant did, without the sentence on its strength
+
+    mine = change(r.desc.partition(": ")[2])  # without the leading `line N: `
+    for cls, desc, _new in body_variants(m.group(3), "", m.group(2)):
+        if cls in ("bound-strengthened", "bound-moved") and change(desc) == mine:
+            return cls
+    return r.cls
+
+
 def summarize(results: list[Result]) -> str:
-    rows = [r for r in results if r.cls != "base"]
+    rows = [dataclasses.replace(r, cls=effective_class(r, r.row)) for r in results if r.cls != "base"]
     lines = ["| class | mutants | survivors | killed | invalid | CPU s (mean) |", "|---|---|---|---|---|---|"]
     for cls in CLASSES:
         cs = [r for r in rows if r.cls == cls]
@@ -1163,11 +1294,16 @@ SHAPE_WIDTH = 0  # the whole folded row (record 0067 item 10, the coordinator's 
 ROW_KEYWORD_RE = re.compile(r"^\s*(assert|requires|ensures|invariant|exhale|decreases)\b")
 
 
-def row_key(cls: str, row: str, width: int = SHAPE_WIDTH) -> tuple[str, str, str]:
-    """The group of a mutant: its class, the keyword of its row and the row's folded shape (cut to `width` characters; 0: whole)."""
+def row_key(cls: str, row: str, width: int = SHAPE_WIDTH, desc: str = "") -> tuple[str, ...]:
+    """The group of a mutant: its class, the keyword of its row and the row's folded shape (cut to `width` characters; 0: whole); for a bound class
+    also the changed comparison, folded, which `desc` names between backticks (the two operands of one `<=` are one comparison)."""
     text = shape(row)
     kw = text.split(" ", 1)[0] if text else "?"
-    return (cls, kw, text[:width] if width else text)
+    key = (cls, kw, text[:width] if width else text)
+    if cls in BOUND_CLASSES:
+        m = COMPARED_RE.search(desc)
+        key += (shape(m.group(1) if m else desc) or "?",)
+    return key
 
 
 def known_shapes(regen_dir: Path, width: int = SHAPE_WIDTH) -> set[str]:
@@ -1194,9 +1330,10 @@ def row_of(r: Result, vpr_dir: Path | None) -> str:
 
 @dataclasses.dataclass
 class Group:
-    key: tuple[str, str, str]
+    key: tuple[str, ...]
     survived: int = 0
     killed: int = 0
+    stronger_killed: int = 0  # kills of a STRENGTHENING mutant: they cover nothing
     tests: set[str] = dataclasses.field(default_factory=set)
     example: Result | None = None
     example_row: str = ""
@@ -1206,18 +1343,22 @@ class Group:
         return self.killed == 0 and self.survived > 0
 
 
-def groups_of(results: list[Result], vpr_dir: Path | None = None, width: int = SHAPE_WIDTH) -> dict[tuple[str, str, str], Group]:
-    """The (class, row shape) groups of the valid mutants (invalid ones and the base runs count nowhere)."""
-    out: dict[tuple[str, str, str], Group] = {}
+def groups_of(results: list[Result], vpr_dir: Path | None = None, width: int = SHAPE_WIDTH) -> dict[tuple[str, ...], Group]:
+    """The (class, row shape) groups of the valid mutants (invalid ones, `unmeasured_groups`, and the base runs count nowhere here)."""
+    out: dict[tuple[str, ...], Group] = {}
     for r in results:
         if r.cls == "base" or r.kind == "invalid":
             continue
         row = row_of(r, vpr_dir)
-        g = out.setdefault(row_key(r.cls, row, width), Group(row_key(r.cls, row, width)))
+        cls = effective_class(r, row)
+        key = row_key(cls, row, width, r.desc)
+        g = out.setdefault(key, Group(key))
         if r.verdict == "survivor":
             g.survived += 1
             if g.example is None:
                 g.example, g.example_row = r, row
+        elif cls in STRENGTHENING:
+            g.stronger_killed += 1
         else:
             g.killed += 1
         g.tests.add(r.test)
@@ -1249,28 +1390,132 @@ def c_line_of(r: Result, vpr_dir: Path | None) -> str:
     return ""
 
 
+def explanations(results: list[Result], vpr_dir: Path | None, width: int = SHAPE_WIDTH) -> dict[tuple[str, str], Result]:
+    """(keyword, row shape) -> a kill of a mutant that drops or weakens such a row: what explains a group of a strengthening class."""
+    out: dict[tuple[str, str], Result] = {}
+    for r in results:
+        if r.cls == "base" or r.verdict != "killed":
+            continue
+        row = row_of(r, vpr_dir)
+        cls = effective_class(r, row)
+        if cls in DROPS_OR_WEAKENS and row:
+            out.setdefault(row_key(cls, row, width)[1:3], dataclasses.replace(r, cls=cls))
+    return out
+
+
+def unmeasured_groups(results: list[Result], vpr_dir: Path | None, width: int = SHAPE_WIDTH) -> dict[tuple[str, ...], list[Result]]:
+    """The groups of which no mutant has a verdict, each with its `invalid` mutants.  A mutant whose row cannot be read is a group of its own, keyed
+    by its test and line."""
+    measured = set(groups_of(results, vpr_dir, width))
+    out: dict[tuple[str, ...], list[Result]] = {}
+    for r in results:
+        if r.cls == "base" or r.kind != "invalid":
+            continue
+        row = row_of(r, vpr_dir)
+        cls = effective_class(r, row)
+        key = row_key(cls, row, width, r.desc) if row else (cls, "?", f"{r.test} V{r.line}")
+        if key not in measured:
+            out.setdefault(key, []).append(dataclasses.replace(r, cls=cls, row=row))
+    return out
+
+
+def load_not_measured(path: Path) -> list[tuple[str, str, int, str]]:
+    """A runner's list of mutants without a verdict: (test, class, Viper line, why).  A line that is not that is refused."""
+    out: list[tuple[str, str, int, str]] = []
+    for n, line in enumerate(path.read_text().splitlines(), 1):
+        if not line.strip():
+            continue
+        f = line.split("\t", 3)
+        if len(f) < 3 or not f[0] or f[1] not in CLASSES or not f[2].isdigit():
+            raise ValueError(f"{path}:{n}: not `test<TAB>class<TAB>line<TAB>why`: {line[:200]}")
+        out.append((f[0], f[1], int(f[2]), f[3] if len(f) > 3 else ""))
+    return out
+
+
+def with_not_measured(results: list[Result], listed: list[tuple[str, str, int, str]], vpr_dir: Path) -> list[Result]:
+    """`results`, and an `invalid` result for each listed mutant that they do not already hold as one (test, class and line), its row read from the
+    kept Viper (empty where that cannot be done: more than one mode, no file)."""
+    have = {(r.test, r.cls, r.line) for r in results if r.kind == "invalid"}
+    modes: dict[str, set[str]] = {}
+    for r in results:
+        modes.setdefault(r.test, set()).add(r.mode)
+    out = list(results)
+    for test, cls, line, why in listed:
+        if (test, cls, line) in have:
+            continue
+        have.add((test, cls, line))
+        mine = modes.get(test) or {p.name[:-len(".vpr")].rpartition(".")[2] for p in vpr_dir.glob(f"{test}.*.vpr")}
+        mode = next(iter(mine)) if len(mine) == 1 else ""
+        out.append(Result(test, mode, cls, line, "", "invalid", 0.0, 0.0, why, row_of(Result(test, mode, cls, line, "", "invalid", 0.0, 0.0), vpr_dir)))
+    return out
+
+
 def owed_report(title: str, results: list[Result], vpr_dir: Path | None, old: set[str] | None, new_vs: Path | None, width: int = SHAPE_WIDTH) -> str:
+    """The `--owed` file: the unkilled groups of the covering classes; the groups that were not measured; and, in a section of their own, the groups of
+    the strengthening classes with a survivor, each explained by a kill of a dropped or weakened row of its keyword and shape, or unexplained."""
     new, older = owed_groups(results, vpr_dir, old, width)
     groups = groups_of(results, vpr_dir, width)
+    explained = explanations(results, vpr_dir, width)
     valid = sum(r.cls != "base" and r.kind != "invalid" for r in results)
+    covering_new = [g for g in new if g.key[0] not in STRENGTHENING]
+    covering_old = [g for g in older if g.key[0] not in STRENGTHENING]
+    strong = [g for g in new + older if g.key[0] in STRENGTHENING]
+    strong_explained = [g for g in strong if g.key[1:3] in explained]
+    open_new = [g for g in new if g.key[0] in STRENGTHENING and g.key[1:3] not in explained]
+    open_old = [g for g in older if g.key[0] in STRENGTHENING and g.key[1:3] not in explained]
+    unmeasured = sorted(unmeasured_groups(results, vpr_dir, width).items())
+    lost = [(k, rs) for k, rs in unmeasured if k[0] not in STRENGTHENING or k[1:3] not in explained]
+    lost_explained = [(k, rs) for k, rs in unmeasured if k[0] in STRENGTHENING and k[1:3] in explained]
+    strengthening = ", ".join(sorted(STRENGTHENING))
+
+    def cell(text: str, limit: int = 200) -> str:
+        return text[:limit].replace("|", "/")
+
+    def compared(key: tuple[str, ...]) -> str:
+        return f"`{cell(key[3])}`" if len(key) > 3 else ""
+
+    def where(r: Result) -> str:
+        at = c_line_of(r, vpr_dir)
+        return f"{r.test} V{r.line}" + (f" ({at})" if at else "")
+
+    def survivor_table(listed: list[Group]) -> list[str]:
+        head = ["| class | row | survived | tests | example (test, Viper line, C line) | example row | comparison |", "|---|---|---|---|---|---|---|"]
+        return head + [f"| {g.key[0]} | {g.key[1]} | {g.survived} | {len(g.tests)} | {where(g.example)} | `{cell(g.example_row)}` | {compared(g.key)} |"
+                       for g in listed]
+
     out = [f"# {title}", "",
            f"{valid} valid mutants of {len({r.test for r in results if r.cls != 'base'})} tests in {len(groups)} (class, row shape) groups "
-           f"(shape: {f'cut to {width} characters' if width else 'the whole folded row'}); {sum(g.unkilled for g in groups.values())} groups are unkilled (no test of the set kills "
-           f"any mutant of the group): **{len(new)} are NEW** (record 0067 item 10: closed before the part's commit by a twin or a stated reason)"
-           + (f" and {len(older)} are old (their shape occurs in `{new_vs}`: M4.8's list)." if old is not None else " (no `--new-vs`: all unkilled groups count as new)."),
-           "", "A survivor is a mutant after which Silicon reports exactly the base's errors.", ""]
-    if not new:
-        out.append("No new unkilled group is owed.")
-    else:
-        out += ["| class | row | survived | tests | example (test, Viper line, C line) | example row |", "|---|---|---|---|---|---|"]
-        for g in new:
-            ex = g.example
-            where = f"{ex.test} V{ex.line}" + (f" ({c_line_of(ex, vpr_dir)})" if c_line_of(ex, vpr_dir) else "")
-            out.append(f"| {g.key[0]} | {g.key[1]} | {g.survived} | {len(g.tests)} | {where} | `{g.example_row[:200].replace('|', '/')}` |")
-    if older:
+           f"(shape: {f'cut to {width} characters' if width else 'the whole folded row'}; a bound class's group also holds the changed comparison); "
+           f"{len(covering_new) + len(covering_old)} groups of the covering classes are unkilled (no test of the set kills "
+           f"any mutant of the group): **{len(covering_new)} are NEW** (record 0067 item 10: closed before the part's commit by a twin or a stated reason)"
+           + (f" and {len(covering_old)} are old (their shape occurs in `{new_vs}`: M4.8's list)." if old is not None else " (no `--new-vs`: all unkilled groups count as new)."),
+           f"Strengthening classes ({strengthening}), whose kills cover nothing: {len(strong)} of their groups have a survivor, "
+           f"{len(strong_explained)} explained and **{len(open_new) + len(open_old)} unexplained**"
+           + (f" ({len(open_old)} of them of an old shape)." if open_old else "."),
+           f"Not measured: {sum(r.cls != 'base' and r.kind == 'invalid' for r in results)} mutants have no verdict; **{len(lost)} groups have none with one "
+           f"and are unexplained**.",
+           "", "A survivor is a mutant after which Silicon reports exactly the base's errors.", "", "## Unkilled groups of the covering classes", ""]
+    out += survivor_table(covering_new) if covering_new else ["No new unkilled group is owed."]
+    if lost:
+        out += ["", "## Not measured (unexplained)", "", "| class | row | mutants | example (test, Viper line, C line) | why | example row | comparison |",
+                "|---|---|---|---|---|---|---|"]
+        out += [f"| {k[0]} | {k[1]} | {len(rs)} | {where(rs[0])} | {cell(' '.join(rs[0].detail.split()))} | `{cell(rs[0].row)}` | {compared(k)} |"
+                for k, rs in lost]
+    if strong or lost_explained:
+        out += ["", f"## Rows made stronger ({strengthening})", "",
+                "A group here is explained only by a kill of a mutant that drops or weakens a row of its keyword and shape."]
+        out += ["", "### Unexplained", ""] + (survivor_table(open_new) if open_new else ["None."])
+        if strong_explained or lost_explained:
+            out += ["", "### Explained", "", "| class | row | survived | explained by (class, test, Viper line) | example row | comparison |",
+                    "|---|---|---|---|---|---|"]
+            rows = [(g.key, str(g.survived), g.example_row) for g in strong_explained]
+            rows += [(k, "not measured", rs[0].row) for k, rs in lost_explained]
+            out += [f"| {k[0]} | {k[1]} | {n} | {explained[k[1:3]].cls}, {explained[k[1:3]].test} V{explained[k[1:3]].line} | `{cell(row, 120)}` | {compared(k)} |"
+                    for k, n, row in rows]
+    if covering_old or open_old:
         out += ["", "## Old shapes (not owed; M4.8's list)", "", "| class | row | survived | example |", "|---|---|---|---|"]
-        for g in older:
-            out.append(f"| {g.key[0]} | {g.key[1]} | {g.survived} | `{g.example_row[:120].replace('|', '/')}` |")
+        for g in covering_old + open_old:
+            out.append(f"| {g.key[0]} | {g.key[1]} | {g.survived} | `{cell(g.example_row, 120)}` |")
     return "\n".join(out) + "\n"
 
 
@@ -1307,6 +1552,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--shape-width", type=int, default=SHAPE_WIDTH, help="characters of the folded row shape that make a group (default 0: the whole row)")
     ap.add_argument("--owed", type=Path, help="write the new, unkilled groups to this markdown file")
     ap.add_argument("--from-results", type=Path, action="append", default=[], help="read the results of an earlier run (--out) instead of running Silicon")
+    ap.add_argument("--not-measured", type=Path, action="append", default=[], help="with --owed: a list of mutants without a verdict (test, class, line, why; tab-separated)")
     ap.add_argument("tests", nargs="*")
     args = ap.parse_args(argv)
     if bool(args.from_results) == bool(args.tests):
@@ -1314,6 +1560,14 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if args.new_vs is not None and not args.new_vs.is_dir():
         print(f"--new-vs: {args.new_vs} is not a directory", file=sys.stderr)
+        return 2
+    if args.not_measured and (args.owed is None or args.count_only):
+        print("--not-measured needs --owed, and not --count-only: nothing else reads the list", file=sys.stderr)
+        return 2
+    try:
+        args.listed = [m for f in args.not_measured for m in load_not_measured(f)]
+    except (OSError, ValueError) as e:
+        print(f"--not-measured: {e}", file=sys.stderr)
         return 2
     classes = frozenset(c for c in args.classes.split(",") if c)
     if not classes <= set(CLASSES):
@@ -1359,6 +1613,7 @@ def finish(args: argparse.Namespace, results: list[Result]) -> int:
         print(summarize(results) if not args.count_only else f"{len(results)} mutants")
     if args.owed and not args.count_only:
         old = known_shapes(args.new_vs, args.shape_width) if args.new_vs else None
+        results = with_not_measured(results, args.listed, args.vpr_dir)
         args.owed.write_text(owed_report(args.owed.stem, results, args.vpr_dir, old, args.new_vs, args.shape_width))
     return 0
 
