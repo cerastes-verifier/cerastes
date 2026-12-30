@@ -972,6 +972,54 @@ class RdtrigClassTests(unittest.TestCase):
         self.assertEqual(blind, 1, out.getvalue())
 
 
+class BelowClassTests(unittest.TestCase):
+    """Rule D's lines, record 0085 item 6 (scripts/testdata/below holds REAL emitted text): each class generates its mutants on the ghost's lines, and the real lint refuses every one (a twin of
+    `below_ghost_problems` and of the bound in `read_trigger_row`: weaken either and the last test fails)."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "below"
+    CLASSES = sorted(lm.BELOW_CLASSES)
+    FILES = ("nested_loops", "two_indexes", "held_guarded", "whole_element", "strlit_in_loop")
+    # per file: ghosts (assignments), rows bounded by a ghost, rows in a method with a second ghost
+    COUNTS = {"nested_loops": (1, 1, 0), "two_indexes": (3, 3, 3), "held_guarded": (1, 1, 0), "whole_element": (1, 2, 0), "strlit_in_loop": (1, 1, 0)}
+
+    def lines(self, name):
+        return (self.DATA / f"{name}.vpr").read_text().split("\n")
+
+    def test_the_classes_are_the_seven_of_the_rule(self):
+        self.assertEqual(len(self.CLASSES), 7)
+        self.assertTrue(lm.BELOW_CLASSES <= set(lm.CLASSES))
+        self.assertFalse(lm.BELOW_CLASSES & (lm.LEND_CLASSES | lm.RDTRIG_CLASSES | lm.LOOP_CLASSES))
+
+    def test_each_class_generates_its_mutants(self):
+        for name in self.FILES:
+            ghosts, rows, crossed = self.COUNTS[name]
+            ms = lm.generate(self.lines(name), lm.BELOW_CLASSES, "contracts")
+            got = {cls: sum(1 for m in ms if m.cls == cls) for cls in self.CLASSES}
+            with self.subTest(name=name):
+                self.assertEqual(got, {"below-assigned-twice": ghosts, "below-assigned-other": ghosts, "below-moved-after-label": ghosts, "below-le-dropped": ghosts,
+                                       "below-bound-le": rows, "below-bound-widened": rows, "below-other-ghost": crossed})
+            self.assertEqual(lm.generate(self.lines(name), lm.BELOW_CLASSES, "trusted"), [])
+
+    def test_the_real_lint_refuses_every_mutant_and_a_blind_one_does_not(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            corpus = Path(tmp) / "corpus"
+            corpus.mkdir()
+            for name in self.FILES:
+                for suffix in ("", ".map"):
+                    (corpus / f"{name}.vpr{suffix}").write_text((self.DATA / f"{name}.vpr{suffix}").read_text())
+            classes = ",".join(self.CLASSES)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                real = lm.run(["--new", str(Path(__file__).resolve().parent), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+                judged = out.getvalue()
+                accept = write_lint(Path(tmp), "accept", ACCEPT)
+                blind = lm.run(["--new", str(accept), "--scope", "contracts", "--classes", classes, "--expect-refused", classes, str(corpus)])
+        self.assertEqual(real, 0, out.getvalue())
+        # a text the lint refuses is not mutated, and its mutants would count as refused: the real lint takes every file first (read before the blind run, which takes every file)
+        self.assertIn(f"{len(self.FILES)} files, {len(self.FILES)} clean under the NEW lint", judged)
+        self.assertEqual(blind, 1, out.getvalue())
+
+
 class TieClassTests(unittest.TestCase):
     """Part C's tie classes (record 0065 items 10 and 25, P5; scripts/testdata/part_c holds REAL emitted text of refs/tmp/e2-il72: `e2c4_two_args_p1_p2` two classes over one root at
     offsets 1 and 2, `e2c4_two_args_p_p1`, `fq_two_bases` the zero form with two roots): each class generates the mutants it says on the clauses with a tie and on nothing else, and

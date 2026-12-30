@@ -1,0 +1,119 @@
+30	not.wellformed	internal	nested_loops.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	not.wellformed	internal	nested_loops.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	postcondition.violated	internal	nested_loops.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+32	not.wellformed	internal	nested_loops.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+32	postcondition.violated	internal	nested_loops.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	nested_loops.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	nested_loops.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	nested_loops.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	nested_loops.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	nested_loops.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	nested_loops.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	nested_loops.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	nested_loops.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	nested_loops.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	nested_loops.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	nested_loops.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	nested_loops.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	nested_loops.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	nested_loops.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+44	not.wellformed	internal	nested_loops.c	8	5	internal check: well-formedness of the contract of `tail`
+44	postcondition.violated	internal	nested_loops.c	8	5	internal check: Silicon's own check of the postcondition of `tail`
+61	call.precondition	internal	nested_loops.c	10	12	internal check: Silicon's own check of the allocation of `v`
+62	assert.failed	out-of-bounds	nested_loops.c	10	21	writes `v[0]`, whose index may be outside `v`
+64	assert.failed	permission	nested_loops.c	10	21	writes `v[0].x` without owning it: the object it points to may have ended
+67	assert.failed	out-of-bounds	nested_loops.c	10	24	writes `v[0]`, whose index may be outside `v`
+69	assert.failed	permission	nested_loops.c	10	24	writes `v[0].y` without owning it: the object it points to may have ended
+72	assert.failed	out-of-bounds	nested_loops.c	10	29	writes `v[1]`, whose index may be outside `v`
+74	assert.failed	permission	nested_loops.c	10	29	writes `v[1].x` without owning it: the object it points to may have ended
+77	assert.failed	out-of-bounds	nested_loops.c	10	32	writes `v[1]`, whose index may be outside `v`
+79	assert.failed	permission	nested_loops.c	10	32	writes `v[1].y` without owning it: the object it points to may have ended
+82	assert.failed	out-of-bounds	nested_loops.c	10	37	writes `v[2]`, whose index may be outside `v`
+84	assert.failed	permission	nested_loops.c	10	37	writes `v[2].x` without owning it: the object it points to may have ended
+87	assert.failed	out-of-bounds	nested_loops.c	10	40	writes `v[2]`, whose index may be outside `v`
+89	assert.failed	permission	nested_loops.c	10	40	writes `v[2].y` without owning it: the object it points to may have ended
+94	assert.failed[insufficient.permission]	permission	nested_loops.c	15	3	this loop begins without the permission to the member `x` of every element of `v`
+95	assert.failed[insufficient.permission]	permission	nested_loops.c	15	3	this loop begins without the permission to the member `x` of every element of `v`
+97	assert.failed[insufficient.permission]	permission	nested_loops.c	15	3	this loop begins without the permission to the member `y` of every element of `v`
+98	assert.failed[insufficient.permission]	permission	nested_loops.c	15	3	this loop begins without the permission to the member `y` of every element of `v`
+102	invariant.not.established	internal	nested_loops.c	15	3	internal check: automatic range invariant of `i`
+102	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: automatic range invariant of `i`
+103	invariant.not.established	internal	nested_loops.c	15	3	internal check: automatic range invariant of `n`
+103	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: automatic range invariant of `n`
+104	invariant.not.established	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.established	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.established	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.established	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.established	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.established	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.established	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+112	invariant.not.established	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+112	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+113	invariant.not.established	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+113	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+114	invariant.not.established	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+114	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.established	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+115	invariant.not.preserved	internal	nested_loops.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+116	invariant.not.established	invariant-entry	nested_loops.c	13	3	this loop invariant may not hold on entry
+116	invariant.not.preserved	invariant-preserved	nested_loops.c	13	3	this loop invariant may not be preserved by an iteration
+117	invariant.not.established	overflow	nested_loops.c	14	24	signed `int` subtraction may overflow
+117	invariant.not.preserved	overflow	nested_loops.c	14	24	signed `int` subtraction may overflow
+118	termination.failed	termination	nested_loops.c	14	3	the measure of this loop may not decrease, or may not be bounded below by zero
+121	assert.failed	out-of-bounds	nested_loops.c	16	25	writes `v[i]`, whose index may be outside `v`
+123	assert.failed	permission	nested_loops.c	16	25	writes `v[i].x` without owning it: the object it points to may have ended
+129	invariant.not.established	internal	nested_loops.c	20	5	internal check: automatic range invariant of `i`
+129	invariant.not.preserved	internal	nested_loops.c	20	5	internal check: automatic range invariant of `i`
+130	invariant.not.established	internal	nested_loops.c	20	5	internal check: automatic range invariant of `j`
+130	invariant.not.preserved	internal	nested_loops.c	20	5	internal check: automatic range invariant of `j`
+131	invariant.not.established	internal	nested_loops.c	20	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.preserved	internal	nested_loops.c	20	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.established	invariant-entry	nested_loops.c	18	5	this loop invariant may not hold on entry
+132	invariant.not.preserved	invariant-preserved	nested_loops.c	18	5	this loop invariant may not be preserved by an iteration
+133	invariant.not.established	overflow	nested_loops.c	19	26	signed `int` subtraction may overflow
+133	invariant.not.preserved	overflow	nested_loops.c	19	26	signed `int` subtraction may overflow
+134	termination.failed	termination	nested_loops.c	19	5	the measure of this loop may not decrease, or may not be bounded below by zero
+138	invariant.not.established	internal	nested_loops.c	24	7	internal check: automatic range invariant of `i`
+138	invariant.not.preserved	internal	nested_loops.c	24	7	internal check: automatic range invariant of `i`
+139	invariant.not.established	internal	nested_loops.c	24	7	internal check: automatic range invariant of `k`
+139	invariant.not.preserved	internal	nested_loops.c	24	7	internal check: automatic range invariant of `k`
+140	invariant.not.established	internal	nested_loops.c	24	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	nested_loops.c	24	7	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	invariant-entry	nested_loops.c	22	7	this loop invariant may not hold on entry
+141	invariant.not.preserved	invariant-preserved	nested_loops.c	22	7	this loop invariant may not be preserved by an iteration
+142	invariant.not.established	overflow	nested_loops.c	23	28	signed `int` subtraction may overflow
+142	invariant.not.preserved	overflow	nested_loops.c	23	28	signed `int` subtraction may overflow
+143	termination.failed	termination	nested_loops.c	23	7	the measure of this loop may not decrease, or may not be bounded below by zero
+146	assert.failed	overflow	nested_loops.c	25	28	signed `int` addition may overflow
+149	assert.failed	overflow	nested_loops.c	26	15	signed `int` addition may overflow
+152	assert.failed	overflow	nested_loops.c	28	13	signed `int` addition may overflow
+155	assert.failed	overflow	nested_loops.c	30	11	signed `int` addition may overflow
+157	assert.failed[insufficient.permission]	permission	nested_loops.c	31	3	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+158	assert.failed[insufficient.permission]	permission	nested_loops.c	31	3	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+159	assert.failed	permission	nested_loops.c	31	3	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+160	assert.failed[insufficient.permission]	permission	nested_loops.c	31	3	an iteration of this loop ends without the permission to the member `y` of every element of `v` that it began with
+161	assert.failed[insufficient.permission]	permission	nested_loops.c	31	3	an iteration of this loop ends without the permission to the member `y` of every element of `v` that it began with
+163	assert.failed	out-of-bounds	nested_loops.c	32	22	reads `v[0]`, whose index may be outside `v`
+164	assert.failed	permission	nested_loops.c	32	22	reads `v[0].x` without owning it: the object it points to may have ended
+165	assert.failed	uninitialized	nested_loops.c	32	22	`v[0].x` may be read here before it is given a value
+166	assert.failed	check	nested_loops.c	32	30	this `check` may not hold
+168	assert.failed[insufficient.permission]	lifetime	nested_loops.c	33	3	the address of an element of `v` may still be in use when its lifetime ends
+169	assert.failed[insufficient.permission]	lifetime	nested_loops.c	33	3	the address of an element of `v` may still be in use when its lifetime ends
+170	assert.failed[insufficient.permission]	lifetime	nested_loops.c	33	3	the address of an element of `v` may still be in use when its lifetime ends
+171	assert.failed[insufficient.permission]	lifetime	nested_loops.c	33	3	the address of an element of `v` may still be in use when its lifetime ends
+172	assert.failed	lifetime	nested_loops.c	33	3	the address of `v` may still be in use when its lifetime ends
+179	assert.failed[insufficient.permission]	lifetime	nested_loops.c	34	1	the address of an element of `v` may still be in use when its lifetime ends
+180	assert.failed[insufficient.permission]	lifetime	nested_loops.c	34	1	the address of an element of `v` may still be in use when its lifetime ends
+181	assert.failed[insufficient.permission]	lifetime	nested_loops.c	34	1	the address of an element of `v` may still be in use when its lifetime ends
+182	assert.failed[insufficient.permission]	lifetime	nested_loops.c	34	1	the address of an element of `v` may still be in use when its lifetime ends
+183	assert.failed	lifetime	nested_loops.c	34	1	the address of `v` may still be in use when its lifetime ends
+189	assert.failed	missing-return	nested_loops.c	34	1	control may reach the end of `tail` without returning a value

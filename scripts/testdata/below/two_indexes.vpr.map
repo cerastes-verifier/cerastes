@@ -1,0 +1,259 @@
+30	not.wellformed	internal	two_indexes.c	5	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	not.wellformed	internal	two_indexes.c	5	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	postcondition.violated	internal	two_indexes.c	5	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+32	not.wellformed	internal	two_indexes.c	5	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+32	postcondition.violated	internal	two_indexes.c	5	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	two_indexes.c	5	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	two_indexes.c	5	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	two_indexes.c	5	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	two_indexes.c	5	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	two_indexes.c	5	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	two_indexes.c	5	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	two_indexes.c	5	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	two_indexes.c	5	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	two_indexes.c	5	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	two_indexes.c	5	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	two_indexes.c	5	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	two_indexes.c	5	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	two_indexes.c	5	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	two_indexes.c	5	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+65	call.precondition	internal	two_indexes.c	5	12	internal check: Silicon's own check of the allocation of `v`
+66	call.precondition	internal	two_indexes.c	6	12	internal check: Silicon's own check of the allocation of `w`
+67	assert.failed	out-of-bounds	two_indexes.c	7	10	writes `v[0]`, whose index may be outside `v`
+69	assert.failed	permission	two_indexes.c	7	10	writes `v[0].x` without owning it: the object it points to may have ended
+72	assert.failed	out-of-bounds	two_indexes.c	7	22	writes `w[0]`, whose index may be outside `w`
+74	assert.failed	permission	two_indexes.c	7	22	writes `w[0].x` without owning it: the object it points to may have ended
+78	assert.failed[insufficient.permission]	permission	two_indexes.c	11	3	this loop begins without the permission to the member `x` of every element of `v`
+79	assert.failed[insufficient.permission]	permission	two_indexes.c	11	3	this loop begins without the permission to the member `x` of every element of `v`
+81	assert.failed[insufficient.permission]	permission	two_indexes.c	11	3	this loop begins without the permission to the member `y` of every element of `v`
+82	assert.failed[insufficient.permission]	permission	two_indexes.c	11	3	this loop begins without the permission to the member `y` of every element of `v`
+83	assert.failed[insufficient.permission]	permission	two_indexes.c	11	3	this loop begins without the permission to the member `x` of every element of `w`
+84	assert.failed[insufficient.permission]	permission	two_indexes.c	11	3	this loop begins without the permission to the member `x` of every element of `w`
+86	assert.failed[insufficient.permission]	permission	two_indexes.c	11	3	this loop begins without the permission to the member `y` of every element of `w`
+87	assert.failed[insufficient.permission]	permission	two_indexes.c	11	3	this loop begins without the permission to the member `y` of every element of `w`
+91	invariant.not.established	internal	two_indexes.c	11	3	internal check: automatic range invariant of `i`
+91	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: automatic range invariant of `i`
+92	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+112	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+112	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+113	invariant.not.established	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+113	invariant.not.preserved	internal	two_indexes.c	11	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+114	invariant.not.established	invariant-entry	two_indexes.c	9	3	this loop invariant may not hold on entry
+114	invariant.not.preserved	invariant-preserved	two_indexes.c	9	3	this loop invariant may not be preserved by an iteration
+115	invariant.not.established	overflow	two_indexes.c	10	24	signed `int` subtraction may overflow
+115	invariant.not.preserved	overflow	two_indexes.c	10	24	signed `int` subtraction may overflow
+116	termination.failed	termination	two_indexes.c	10	3	the measure of this loop may not decrease, or may not be bounded below by zero
+119	assert.failed[insufficient.permission]	permission	two_indexes.c	15	5	this loop begins without the permission to the member `x` of every element of `v`
+120	assert.failed[insufficient.permission]	permission	two_indexes.c	15	5	this loop begins without the permission to the member `x` of every element of `v`
+122	assert.failed[insufficient.permission]	permission	two_indexes.c	15	5	this loop begins without the permission to the member `y` of every element of `v`
+123	assert.failed[insufficient.permission]	permission	two_indexes.c	15	5	this loop begins without the permission to the member `y` of every element of `v`
+124	assert.failed[insufficient.permission]	permission	two_indexes.c	15	5	this loop begins without the permission to the member `x` of every element of `w`
+125	assert.failed[insufficient.permission]	permission	two_indexes.c	15	5	this loop begins without the permission to the member `x` of every element of `w`
+127	assert.failed[insufficient.permission]	permission	two_indexes.c	15	5	this loop begins without the permission to the member `y` of every element of `w`
+128	assert.failed[insufficient.permission]	permission	two_indexes.c	15	5	this loop begins without the permission to the member `y` of every element of `w`
+132	invariant.not.established	internal	two_indexes.c	15	5	internal check: automatic range invariant of `j`
+132	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: automatic range invariant of `j`
+133	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+144	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+145	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+146	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+147	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+148	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+149	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+150	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+151	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+152	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.established	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.preserved	internal	two_indexes.c	15	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.established	invariant-entry	two_indexes.c	13	5	this loop invariant may not hold on entry
+156	invariant.not.preserved	invariant-preserved	two_indexes.c	13	5	this loop invariant may not be preserved by an iteration
+157	invariant.not.established	overflow	two_indexes.c	14	26	signed `int` subtraction may overflow
+157	invariant.not.preserved	overflow	two_indexes.c	14	26	signed `int` subtraction may overflow
+158	termination.failed	termination	two_indexes.c	14	5	the measure of this loop may not decrease, or may not be bounded below by zero
+160	assert.failed	out-of-bounds	two_indexes.c	15	28	writes `w[j]`, whose index may be outside `w`
+162	assert.failed	permission	two_indexes.c	15	28	writes `w[j].x` without owning it: the object it points to may have ended
+165	assert.failed	overflow	two_indexes.c	15	39	signed `int` addition may overflow
+167	assert.failed[insufficient.permission]	permission	two_indexes.c	15	44	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+168	assert.failed[insufficient.permission]	permission	two_indexes.c	15	44	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+169	assert.failed	permission	two_indexes.c	15	44	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+170	assert.failed[insufficient.permission]	permission	two_indexes.c	15	44	an iteration of this loop ends without the permission to the member `y` of every element of `v` that it began with
+171	assert.failed[insufficient.permission]	permission	two_indexes.c	15	44	an iteration of this loop ends without the permission to the member `y` of every element of `v` that it began with
+172	assert.failed[insufficient.permission]	permission	two_indexes.c	15	44	an iteration of this loop ends without the permission to the member `x` of every element of `w` that it began with
+173	assert.failed[insufficient.permission]	permission	two_indexes.c	15	44	an iteration of this loop ends without the permission to the member `x` of every element of `w` that it began with
+174	assert.failed	permission	two_indexes.c	15	44	an iteration of this loop ends without the permission to the member `x` of every element of `w` that it began with
+175	assert.failed[insufficient.permission]	permission	two_indexes.c	15	44	an iteration of this loop ends without the permission to the member `y` of every element of `w` that it began with
+176	assert.failed[insufficient.permission]	permission	two_indexes.c	15	44	an iteration of this loop ends without the permission to the member `y` of every element of `w` that it began with
+178	assert.failed	out-of-bounds	two_indexes.c	16	12	writes `v[i]`, whose index may be outside `v`
+180	assert.failed	permission	two_indexes.c	16	12	writes `v[i].x` without owning it: the object it points to may have ended
+183	assert.failed	overflow	two_indexes.c	17	11	signed `int` addition may overflow
+185	assert.failed[insufficient.permission]	permission	two_indexes.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+186	assert.failed[insufficient.permission]	permission	two_indexes.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+187	assert.failed	permission	two_indexes.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+188	assert.failed[insufficient.permission]	permission	two_indexes.c	18	3	an iteration of this loop ends without the permission to the member `y` of every element of `v` that it began with
+189	assert.failed[insufficient.permission]	permission	two_indexes.c	18	3	an iteration of this loop ends without the permission to the member `y` of every element of `v` that it began with
+190	assert.failed[insufficient.permission]	permission	two_indexes.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `w` that it began with
+191	assert.failed[insufficient.permission]	permission	two_indexes.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `w` that it began with
+192	assert.failed	permission	two_indexes.c	18	3	an iteration of this loop ends without the permission to the member `x` of every element of `w` that it began with
+193	assert.failed[insufficient.permission]	permission	two_indexes.c	18	3	an iteration of this loop ends without the permission to the member `y` of every element of `w` that it began with
+194	assert.failed[insufficient.permission]	permission	two_indexes.c	18	3	an iteration of this loop ends without the permission to the member `y` of every element of `w` that it began with
+196	assert.failed	out-of-bounds	two_indexes.c	19	22	reads `v[0]`, whose index may be outside `v`
+197	assert.failed	permission	two_indexes.c	19	22	reads `v[0].x` without owning it: the object it points to may have ended
+198	assert.failed	uninitialized	two_indexes.c	19	22	`v[0].x` may be read here before it is given a value
+199	assert.failed	check	two_indexes.c	19	30	this `check` may not hold
+201	assert.failed[insufficient.permission]	permission	two_indexes.c	23	3	this loop begins without the permission to the member `x` of every element of `v`
+202	assert.failed[insufficient.permission]	permission	two_indexes.c	23	3	this loop begins without the permission to the member `x` of every element of `v`
+204	assert.failed[insufficient.permission]	permission	two_indexes.c	23	3	this loop begins without the permission to the member `y` of every element of `v`
+205	assert.failed[insufficient.permission]	permission	two_indexes.c	23	3	this loop begins without the permission to the member `y` of every element of `v`
+206	assert.failed[insufficient.permission]	permission	two_indexes.c	23	3	this loop begins without the permission to the member `x` of every element of `w`
+207	assert.failed[insufficient.permission]	permission	two_indexes.c	23	3	this loop begins without the permission to the member `x` of every element of `w`
+209	assert.failed[insufficient.permission]	permission	two_indexes.c	23	3	this loop begins without the permission to the member `y` of every element of `w`
+210	assert.failed[insufficient.permission]	permission	two_indexes.c	23	3	this loop begins without the permission to the member `y` of every element of `w`
+214	invariant.not.established	internal	two_indexes.c	23	3	internal check: automatic range invariant of `k`
+214	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: automatic range invariant of `k`
+215	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+215	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+216	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+216	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+217	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+217	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+218	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+218	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+219	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+219	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+220	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+220	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+221	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+221	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+222	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+222	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+223	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+223	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+224	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+224	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+225	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+225	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+226	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+226	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+227	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+227	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+228	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+228	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+229	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+229	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+230	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+230	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+231	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+231	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+232	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+232	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+233	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+233	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+234	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+234	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+235	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+235	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+236	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+236	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+237	invariant.not.established	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+237	invariant.not.preserved	internal	two_indexes.c	23	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+238	invariant.not.established	invariant-entry	two_indexes.c	21	3	this loop invariant may not hold on entry
+238	invariant.not.preserved	invariant-preserved	two_indexes.c	21	3	this loop invariant may not be preserved by an iteration
+239	invariant.not.established	overflow	two_indexes.c	22	24	signed `int` subtraction may overflow
+239	invariant.not.preserved	overflow	two_indexes.c	22	24	signed `int` subtraction may overflow
+240	termination.failed	termination	two_indexes.c	22	3	the measure of this loop may not decrease, or may not be bounded below by zero
+242	assert.failed	out-of-bounds	two_indexes.c	23	26	writes `v[k]`, whose index may be outside `v`
+244	assert.failed	permission	two_indexes.c	23	26	writes `v[k].y` without owning it: the object it points to may have ended
+247	assert.failed	overflow	two_indexes.c	23	37	signed `int` addition may overflow
+249	assert.failed[insufficient.permission]	permission	two_indexes.c	23	42	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+250	assert.failed[insufficient.permission]	permission	two_indexes.c	23	42	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+251	assert.failed	permission	two_indexes.c	23	42	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+252	assert.failed[insufficient.permission]	permission	two_indexes.c	23	42	an iteration of this loop ends without the permission to the member `y` of every element of `v` that it began with
+253	assert.failed[insufficient.permission]	permission	two_indexes.c	23	42	an iteration of this loop ends without the permission to the member `y` of every element of `v` that it began with
+254	assert.failed[insufficient.permission]	permission	two_indexes.c	23	42	an iteration of this loop ends without the permission to the member `x` of every element of `w` that it began with
+255	assert.failed[insufficient.permission]	permission	two_indexes.c	23	42	an iteration of this loop ends without the permission to the member `x` of every element of `w` that it began with
+256	assert.failed	permission	two_indexes.c	23	42	an iteration of this loop ends without the permission to the member `x` of every element of `w` that it began with
+257	assert.failed[insufficient.permission]	permission	two_indexes.c	23	42	an iteration of this loop ends without the permission to the member `y` of every element of `w` that it began with
+258	assert.failed[insufficient.permission]	permission	two_indexes.c	23	42	an iteration of this loop ends without the permission to the member `y` of every element of `w` that it began with
+260	assert.failed[insufficient.permission]	lifetime	two_indexes.c	24	1	the address of an element of `w` may still be in use when its lifetime ends
+261	assert.failed[insufficient.permission]	lifetime	two_indexes.c	24	1	the address of an element of `w` may still be in use when its lifetime ends
+262	assert.failed[insufficient.permission]	lifetime	two_indexes.c	24	1	the address of an element of `w` may still be in use when its lifetime ends
+263	assert.failed[insufficient.permission]	lifetime	two_indexes.c	24	1	the address of an element of `w` may still be in use when its lifetime ends
+264	assert.failed	lifetime	two_indexes.c	24	1	the address of `w` may still be in use when its lifetime ends
+270	assert.failed[insufficient.permission]	lifetime	two_indexes.c	24	1	the address of an element of `v` may still be in use when its lifetime ends
+271	assert.failed[insufficient.permission]	lifetime	two_indexes.c	24	1	the address of an element of `v` may still be in use when its lifetime ends
+272	assert.failed[insufficient.permission]	lifetime	two_indexes.c	24	1	the address of an element of `v` may still be in use when its lifetime ends
+273	assert.failed[insufficient.permission]	lifetime	two_indexes.c	24	1	the address of an element of `v` may still be in use when its lifetime ends
+274	assert.failed	lifetime	two_indexes.c	24	1	the address of `v` may still be in use when its lifetime ends

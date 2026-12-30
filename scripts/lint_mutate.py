@@ -63,6 +63,11 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   rdtrig-other-value                           the trigger another value field
   rdtrig-on-acc / -on-flags / -on-range        the read as trigger of a permission, flag or range row of a file that has a read-trigger row
 
+  The classes of record 0085 item 6, rule D's ghost `li_` (contracts scope, over the bodies, every one to be refused):
+  below-assigned-twice / -other / -moved-after-label   the ghost's one assignment stated twice, giving another value than its index, or moved behind the loop's label
+  below-bound-le / -widened / -other-ghost             the row's bound no longer strict, one element more, another loop's ghost
+  below-le-dropped                                     the loop's own `li <= index` gone
+
   The classes of record 0078's frozen `const` locals (contracts scope): the freeze dropped, doubled, at another amount (`write / 4`, `write`, `none`) or with one field (or one quantified row) dropped;
   a half exit at `write` (its rows too), a whole exit at the half, the liveness cell of a half exit at the half; a loop row over a frozen array at the other amount
   ; a freeze on an edge into a `switch`'s break label dropped, the declaration's freeze put once more before a jump behind it, the exact row of an array leaf's exit dropped
@@ -503,9 +508,10 @@ METHOD_RE = re.compile(r"^method ([^\s(]+)\(")
 CLAUSE_RE = re.compile(r"^(\s*)(requires|ensures) (.*)$")
 KEYWORDS = ("requires", "ensures", "decreases")
 CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
-# (the `rdtrig-*` and the ten `ro-cast-*` stand first: every slice below starts at a later name, and `LEND_CLASSES` ends the tuple)
+# (the `rdtrig-*`, the `below-*` and the ten `ro-cast-*` stand first: every slice below starts at a later name, and `LEND_CLASSES` ends the tuple)
 CLASSES = ("rdtrig-on-old", "rdtrig-other-field", "rdtrig-other-slot", "rdtrig-bound-dropped", "rdtrig-label-other", "rdtrig-slot-added", "rdtrig-flag-antecedent",
            "rdtrig-count", "rdtrig-offset", "rdtrig-offset-count", "rdtrig-member", "rdtrig-copy-root", "rdtrig-other-value", "rdtrig-on-acc", "rdtrig-on-flags", "rdtrig-on-range",
+           "below-assigned-twice", "below-assigned-other", "below-moved-after-label", "below-bound-le", "below-bound-widened", "below-other-ghost", "below-le-dropped",
            "ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign", "ro-cast-row-field", "ro-cast-reassigned", "ro-cast-category", "ro-cast-receiver", "ro-cast-given", "ro-cast-freeze-between", "ro-cast-two-statements",
            "ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
@@ -716,6 +722,7 @@ ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index(
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
 RDTRIG_CLASSES = frozenset(c for c in CLASSES if c.startswith("rdtrig-"))
+BELOW_CLASSES = frozenset(c for c in CLASSES if c.startswith("below-"))
 RO_CAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-cast-"))
 LEAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("least-"))
 KR_CLASSES = frozenset(c for c in CLASSES if c.startswith("kr-"))
@@ -1490,6 +1497,50 @@ def _rdtrig_on_slot_rows(lines: list[str], classes: frozenset[str]) -> list[Muta
             field = re.search(pattern, body)
             if cls in classes and field is not None:
                 out.append(Mutant(cls, n, f"the read of the cell is the trigger of {what}", {n: f"{head}{{ {slot}.v_{field.group(1)} }}{body}"}))
+    return out
+
+
+# record 0085 item 6: the ghost `li_<index>__<n>` of the loop labelled `lh_<n>`
+_BELOW_ASSIGN_RE = re.compile(r"^\s*(?P<li>li_(?P<x>[\w$']+?)__(?P<n>[0-9]+)) := (?P<v>[\w$']+)\s*$")
+
+
+def below_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """The classes of rule D: one mutant of each on every ghost's assignment, and on every row that the ghost bounds; a method is the lines from one `method` head to the next."""
+    out: list[Mutant] = []
+
+    def add(cls: str, line: int, desc: str, edits: dict[int, str] | None = None, drops: set[int] | None = None, double_after: int = 0) -> None:
+        if cls in classes:
+            out.append(Mutant(cls, line, desc, edits or {}, drops or set(), double_after))
+
+    heads = [n for n, t in enumerate(lines, start=1) if t.startswith(("method ", "function ", "domain ", "predicate "))] + [len(lines) + 1]
+    for start, end in zip(heads, heads[1:]):
+        ghosts = [(n, m) for n in range(start, end) if (m := _BELOW_ASSIGN_RE.match(lines[n - 1]))]
+        for n, m in ghosts:
+            li, x, num = m.group("li", "x", "n")
+            add("below-assigned-twice", n, f"`{li}` assigned twice", double_after=n)
+            add("below-assigned-other", n, f"`{li}` takes another value than its index", {n: lines[n - 1].replace(f":= {m.group('v')}", ":= 0", 1)})
+            lab = next((k for k in range(n + 1, end) if lines[k - 1].strip() == f"label lh_{num}"), None)
+            if lab is not None:
+                add("below-moved-after-label", n, f"`{li}` assigned after its loop's label", {n: lines[lab - 1], lab: lines[n - 1]})
+            # the loop's own `<=` line: the first after its `while`
+            le = next((k for k in range(n + 1, end) if lines[k - 1].strip() == f"invariant {li} <= {x}"), None)
+            if le is not None:
+                add("below-le-dropped", le, f"the loop of `{li}` loses `{li} <= {x}`", drops={le})
+        for n in range(start, end):
+            text = lines[n - 1]
+            if not text.lstrip().startswith("invariant") or "forall" not in text:
+                continue
+            for _at, m in ghosts:
+                li = m.group("li")
+                at = re.search(rf"\(k < (?P<b>(?:\(offset_of\([\w$']+\) \+ )?){re.escape(li)}(?P<c>\)?)\)", text)
+                if at is None:
+                    continue
+                add("below-bound-le", n, f"the row bounded by `{li}` keeps the element at it", {n: text.replace(at.group(0), at.group(0).replace("(k < ", "(k <= "), 1)})
+                add("below-bound-widened", n, f"the row bounded by `{li}` keeps one element more",
+                    {n: text.replace(at.group(0), at.group(0).replace(li, f"({li} + 1)"), 1)})
+                others = [o.group("li") for _k, o in ghosts if o.group("li") != li]
+                if others:
+                    add("below-other-ghost", n, f"the row bounded by `{li}` takes another loop's ghost", {n: text.replace(at.group(0), at.group(0).replace(li, others[0]), 1)})
     return out
 
 
@@ -8024,6 +8075,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
             out += loop_mutants(lines, meth, classes)
     if classes & RDTRIG_CLASSES and scope == "contracts":
         out += rdtrig_mutants(lines, classes)
+    if classes & BELOW_CLASSES and scope == "contracts":
+        out += below_mutants(lines, classes)
     if classes & TIE_CLASSES and scope == "contracts":
         out += tie_mutants(lines, classes)
     if classes & K_CLASSES and scope == "contracts":
