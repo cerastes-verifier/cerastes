@@ -1,0 +1,280 @@
+30	not.wellformed	internal	tests/memory/range_least_element_array.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+30	postcondition.violated	internal	tests/memory/range_least_element_array.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+31	not.wellformed	internal	tests/memory/range_least_element_array.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+31	postcondition.violated	internal	tests/memory/range_least_element_array.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+32	not.wellformed	internal	tests/memory/range_least_element_array.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+32	postcondition.violated	internal	tests/memory/range_least_element_array.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+33	not.wellformed	internal	tests/memory/range_least_element_array.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+33	postcondition.violated	internal	tests/memory/range_least_element_array.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+34	not.wellformed	internal	tests/memory/range_least_element_array.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+34	postcondition.violated	internal	tests/memory/range_least_element_array.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+35	not.wellformed	internal	tests/memory/range_least_element_array.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+35	postcondition.violated	internal	tests/memory/range_least_element_array.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+36	not.wellformed	internal	tests/memory/range_least_element_array.c	9	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+36	postcondition.violated	internal	tests/memory/range_least_element_array.c	9	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+41	not.wellformed	internal	tests/memory/range_least_element_array.c	14	5	internal check: well-formedness of the contract of `peek_elem`
+42	not.wellformed	internal	tests/memory/range_least_element_array.c	14	5	internal check: well-formedness of the contract of `peek_elem`
+43	not.wellformed	internal	tests/memory/range_least_element_array.c	14	5	internal check: well-formedness of the contract of `peek_elem`
+44	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+45	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+46	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+47	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+48	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+49	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+50	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+51	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+52	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+53	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+54	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+55	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+56	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+57	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+58	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+59	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+60	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+61	not.wellformed	internal	tests/memory/range_least_element_array.c	15	5	internal check: well-formedness of the contract of `peek_elem`
+62	not.wellformed	internal	tests/memory/range_least_element_array.c	14	5	internal check: well-formedness of the contract of `peek_elem`
+62	postcondition.violated	internal	tests/memory/range_least_element_array.c	14	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+63	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+63	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+64	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+64	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+65	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+65	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+66	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+66	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+67	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+67	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+68	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+68	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+69	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+69	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+70	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+70	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+71	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+71	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+72	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+72	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+73	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+73	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+74	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+74	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+75	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+75	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+76	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+76	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+77	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+77	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+78	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+78	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+79	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+79	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+80	not.wellformed	internal	tests/memory/range_least_element_array.c	16	5	internal check: well-formedness of the contract of `peek_elem`
+80	postcondition.violated	internal	tests/memory/range_least_element_array.c	16	5	internal check: Silicon's own check of the postcondition of `peek_elem`
+87	assert.failed	null-dereference	tests/memory/range_least_element_array.c	18	14	dereferences `p`, which may be null
+88	assert.failed	lifetime	tests/memory/range_least_element_array.c	18	14	uses `p` after the object it points to may have ended
+89	assert.failed	out-of-bounds	tests/memory/range_least_element_array.c	18	14	reads `p[i]` outside the object `p` points into
+90	assert.failed	permission	tests/memory/range_least_element_array.c	18	14	reads `p[i].n` without owning it: the object it points to may have ended
+91	assert.failed	uninitialized	tests/memory/range_least_element_array.c	18	14	`p[i].n` may be read here before it is given a value
+93	assert.failed[insufficient.permission]	permission	tests/memory/range_least_element_array.c	18	3	returns without the permission to read `p[i]` it borrowed	tests/memory/range_least_element_array.c:16:this is the postcondition
+94	assert.failed[insufficient.permission]	permission	tests/memory/range_least_element_array.c	18	3	returns without the permission to read `p[i]` it borrowed	tests/memory/range_least_element_array.c:16:this is the postcondition
+95	assert.failed[insufficient.permission]	permission	tests/memory/range_least_element_array.c	18	3	returns without the permission to read `p[i]` it borrowed	tests/memory/range_least_element_array.c:16:this is the postcondition
+96	assert.failed[insufficient.permission]	permission	tests/memory/range_least_element_array.c	18	3	returns without the permission to read `p[i]` it borrowed	tests/memory/range_least_element_array.c:16:this is the postcondition
+97	assert.failed	permission	tests/memory/range_least_element_array.c	18	3	returns without the permission to read `p[i]` it borrowed	tests/memory/range_least_element_array.c:16:this is the postcondition
+98	assert.failed	permission	tests/memory/range_least_element_array.c	18	3	returns without the permission to read `p[i]` it borrowed	tests/memory/range_least_element_array.c:16:this is the postcondition
+99	assert.failed	permission	tests/memory/range_least_element_array.c	18	3	returns without the permission to read `p[i]` it borrowed	tests/memory/range_least_element_array.c:16:this is the postcondition
+100	assert.failed	permission	tests/memory/range_least_element_array.c	18	3	returns without the permission to read `p[i]` it borrowed	tests/memory/range_least_element_array.c:16:this is the postcondition
+101	assert.failed	permission	tests/memory/range_least_element_array.c	18	3	returns without the permission to read `p[i]` it borrowed	tests/memory/range_least_element_array.c:16:this is the postcondition
+102	assert.failed	permission	tests/memory/range_least_element_array.c	18	3	returns without the permission to read `p[i]` it borrowed	tests/memory/range_least_element_array.c:16:this is the postcondition
+103	assert.failed	permission	tests/memory/range_least_element_array.c	18	3	returns without the permission to read `p[i]` it borrowed	tests/memory/range_least_element_array.c:16:this is the postcondition
+104	assert.failed	postcondition	tests/memory/range_least_element_array.c	18	3	the postcondition of `peek_elem` may not hold	tests/memory/range_least_element_array.c:16:this is the postcondition
+106	assert.failed	missing-return	tests/memory/range_least_element_array.c	19	1	control may reach the end of `peek_elem` without returning a value
+112	not.wellformed	internal	tests/memory/range_least_element_array.c	22	6	internal check: well-formedness of the contract of `keep_slot`
+113	not.wellformed	internal	tests/memory/range_least_element_array.c	22	6	internal check: well-formedness of the contract of `keep_slot`
+114	not.wellformed	internal	tests/memory/range_least_element_array.c	23	5	internal check: well-formedness of the contract of `keep_slot`
+115	not.wellformed	internal	tests/memory/range_least_element_array.c	22	6	internal check: well-formedness of the contract of `keep_slot`
+115	postcondition.violated	internal	tests/memory/range_least_element_array.c	22	6	internal check: Silicon's own check of the postcondition of `keep_slot`
+116	not.wellformed	internal	tests/memory/range_least_element_array.c	24	5	internal check: well-formedness of the contract of `keep_slot`
+116	postcondition.violated	internal	tests/memory/range_least_element_array.c	24	5	internal check: Silicon's own check of the postcondition of `keep_slot`
+121	assert.failed	lifetime	tests/memory/range_least_element_array.c	26	9	uses `x` after the object it points to may have ended
+124	assert.failed	permission	tests/memory/range_least_element_array.c	27	1	returns `x` pointing to an object without holding its liveness	tests/memory/range_least_element_array.c:24:this is the postcondition
+126	assert.failed	internal	tests/memory/range_least_element_array.c	27	1	internal check: WF of a pointer parameter
+127	assert.failed	permission	tests/memory/range_least_element_array.c	27	1	returns without `x` pointing to a live object, which its contract promises	tests/memory/range_least_element_array.c:24:this is the postcondition
+133	not.wellformed	internal	tests/memory/range_least_element_array.c	29	6	internal check: well-formedness of the contract of `borrowed`
+134	not.wellformed	internal	tests/memory/range_least_element_array.c	29	6	internal check: well-formedness of the contract of `borrowed`
+135	not.wellformed	internal	tests/memory/range_least_element_array.c	29	6	internal check: well-formedness of the contract of `borrowed`
+136	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+137	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+138	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+139	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+140	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+141	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+142	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+143	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+144	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+145	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+146	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+147	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+148	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+149	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+150	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+151	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+152	not.wellformed	internal	tests/memory/range_least_element_array.c	30	5	internal check: well-formedness of the contract of `borrowed`
+180	assert.failed	null-dereference	tests/memory/range_least_element_array.c	32	15	forms `&p[1]`, but `p` may be null
+181	assert.failed	lifetime	tests/memory/range_least_element_array.c	32	15	uses `p` after the object it points to may have ended
+182	assert.failed	out-of-bounds	tests/memory/range_least_element_array.c	32	18	forms `&p[1]`, whose index may be outside the object `p` points into
+183	assert.failed	out-of-bounds	tests/memory/range_least_element_array.c	32	20	forms `&a[2]` beyond one past the end of `p[1].a`
+184	assert.failed	permission	tests/memory/range_least_element_array.c	32	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+185	assert.failed	permission	tests/memory/range_least_element_array.c	32	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+186	assert.failed	permission	tests/memory/range_least_element_array.c	32	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+187	assert.failed	permission	tests/memory/range_least_element_array.c	32	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+188	assert.failed	permission	tests/memory/range_least_element_array.c	32	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+189	assert.failed	uninitialized	tests/memory/range_least_element_array.c	32	12	passes `&a[2]` to `keep_slot`, whose parameter `x` needs `*x` to have a value; it may not have one here
+190	assert.failed	permission	tests/memory/range_least_element_array.c	32	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+191	assert.failed	permission	tests/memory/range_least_element_array.c	32	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+195	assert.failed	permission	tests/memory/range_least_element_array.c	32	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+196	assert.failed	permission	tests/memory/range_least_element_array.c	32	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+197	assert.failed	permission	tests/memory/range_least_element_array.c	32	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+198	assert.failed	permission	tests/memory/range_least_element_array.c	32	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+199	assert.failed	permission	tests/memory/range_least_element_array.c	32	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+200	call.precondition	internal	tests/memory/range_least_element_array.c	32	12	internal check: Silicon's own check of the precondition of `keep_slot`
+203	assert.failed	null-dereference	tests/memory/range_least_element_array.c	33	15	forms `&p[1]`, but `p` may be null
+204	assert.failed	lifetime	tests/memory/range_least_element_array.c	33	15	uses `p` after the object it points to may have ended
+205	assert.failed	out-of-bounds	tests/memory/range_least_element_array.c	33	18	forms `&p[1]`, whose index may be outside the object `p` points into
+206	assert.failed	out-of-bounds	tests/memory/range_least_element_array.c	33	20	forms `&a[2]` beyond one past the end of `p[1].a`
+207	assert.failed	permission	tests/memory/range_least_element_array.c	33	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+208	assert.failed	permission	tests/memory/range_least_element_array.c	33	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+209	assert.failed	permission	tests/memory/range_least_element_array.c	33	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+210	assert.failed	permission	tests/memory/range_least_element_array.c	33	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+211	assert.failed	permission	tests/memory/range_least_element_array.c	33	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+212	assert.failed	uninitialized	tests/memory/range_least_element_array.c	33	12	passes `&a[2]` to `keep_slot`, whose parameter `x` needs `*x` to have a value; it may not have one here
+213	assert.failed	permission	tests/memory/range_least_element_array.c	33	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+214	assert.failed	permission	tests/memory/range_least_element_array.c	33	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+218	assert.failed	permission	tests/memory/range_least_element_array.c	33	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+219	assert.failed	permission	tests/memory/range_least_element_array.c	33	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+220	assert.failed	permission	tests/memory/range_least_element_array.c	33	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+221	assert.failed	permission	tests/memory/range_least_element_array.c	33	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+222	assert.failed	permission	tests/memory/range_least_element_array.c	33	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+223	call.precondition	internal	tests/memory/range_least_element_array.c	33	12	internal check: Silicon's own check of the precondition of `keep_slot`
+226	assert.failed	permission	tests/memory/range_least_element_array.c	34	20	passes `p`, which may point outside the structures this function holds
+230	assert.failed	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+231	assert.failed	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+232	assert.failed	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+233	assert.failed	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+250	assert.failed	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+251	assert.failed	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+252	assert.failed	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+253	assert.failed[insufficient.permission]	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it (the member `a` of the element)
+254	assert.failed[insufficient.permission]	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it (the member `a` of the element)
+255	assert.failed	uninitialized	tests/memory/range_least_element_array.c	34	20	passes `p` to `peek_elem`, whose parameter `p` needs the member `a` of the element of `p[1]` to have a value; it may not have one here
+256	assert.failed	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it (the member `a` of the element)
+257	assert.failed[insufficient.permission]	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it (the member `n` of the element)
+258	assert.failed[insufficient.permission]	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it (the member `n` of the element)
+259	assert.failed	uninitialized	tests/memory/range_least_element_array.c	34	20	passes `p` to `peek_elem`, whose parameter `p` needs the member `n` of the element of `p[1]` to have a value; it may not have one here
+260	assert.failed	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it (the member `n` of the element)
+261	assert.failed	permission	tests/memory/range_least_element_array.c	34	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+262	assert.failed	lifetime	tests/memory/range_least_element_array.c	34	21	uses `p` after the object it points to may have ended
+263	assert.failed	precondition	tests/memory/range_least_element_array.c	34	20	the precondition of `peek_elem` may not hold	tests/memory/range_least_element_array.c:15:this is the requirement of `peek_elem`
+264	call.precondition	internal	tests/memory/range_least_element_array.c	34	20	internal check: Silicon's own check of the precondition of `peek_elem`
+266	assert.failed	null-dereference	tests/memory/range_least_element_array.c	35	27	dereferences `p`, which may be null
+267	assert.failed	lifetime	tests/memory/range_least_element_array.c	35	27	uses `p` after the object it points to may have ended
+268	assert.failed	out-of-bounds	tests/memory/range_least_element_array.c	35	27	reads `p[1]` outside the object `p` points into
+269	assert.failed	permission	tests/memory/range_least_element_array.c	35	27	reads `p[1].n` without owning it: the object it points to may have ended
+270	assert.failed	uninitialized	tests/memory/range_least_element_array.c	35	27	`p[1].n` may be read here before it is given a value
+271	assert.failed	check	tests/memory/range_least_element_array.c	35	30	this `check` may not hold
+277	not.wellformed	internal	tests/memory/range_least_element_array.c	40	6	internal check: well-formedness of the contract of `owned`
+278	not.wellformed	internal	tests/memory/range_least_element_array.c	40	6	internal check: well-formedness of the contract of `owned`
+279	not.wellformed	internal	tests/memory/range_least_element_array.c	40	6	internal check: well-formedness of the contract of `owned`
+280	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+281	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+282	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+283	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+284	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+285	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+286	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+287	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+288	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+289	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+290	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+291	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+292	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+293	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+294	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+295	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+296	not.wellformed	internal	tests/memory/range_least_element_array.c	41	5	internal check: well-formedness of the contract of `owned`
+323	assert.failed	null-dereference	tests/memory/range_least_element_array.c	43	15	forms `&p[1]`, but `p` may be null
+324	assert.failed	lifetime	tests/memory/range_least_element_array.c	43	15	uses `p` after the object it points to may have ended
+325	assert.failed	out-of-bounds	tests/memory/range_least_element_array.c	43	18	forms `&p[1]`, whose index may be outside the object `p` points into
+326	assert.failed	out-of-bounds	tests/memory/range_least_element_array.c	43	20	forms `&a[2]` beyond one past the end of `p[1].a`
+327	assert.failed	permission	tests/memory/range_least_element_array.c	43	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+328	assert.failed	permission	tests/memory/range_least_element_array.c	43	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+329	assert.failed	permission	tests/memory/range_least_element_array.c	43	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+330	assert.failed	permission	tests/memory/range_least_element_array.c	43	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+331	assert.failed	permission	tests/memory/range_least_element_array.c	43	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+332	assert.failed	uninitialized	tests/memory/range_least_element_array.c	43	12	passes `&a[2]` to `keep_slot`, whose parameter `x` needs `*x` to have a value; it may not have one here
+333	assert.failed	permission	tests/memory/range_least_element_array.c	43	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+334	assert.failed	permission	tests/memory/range_least_element_array.c	43	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+338	assert.failed	permission	tests/memory/range_least_element_array.c	43	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+339	assert.failed	permission	tests/memory/range_least_element_array.c	43	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+340	assert.failed	permission	tests/memory/range_least_element_array.c	43	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+341	assert.failed	permission	tests/memory/range_least_element_array.c	43	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+342	assert.failed	permission	tests/memory/range_least_element_array.c	43	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+343	call.precondition	internal	tests/memory/range_least_element_array.c	43	12	internal check: Silicon's own check of the precondition of `keep_slot`
+346	assert.failed	null-dereference	tests/memory/range_least_element_array.c	44	15	forms `&p[1]`, but `p` may be null
+347	assert.failed	lifetime	tests/memory/range_least_element_array.c	44	15	uses `p` after the object it points to may have ended
+348	assert.failed	out-of-bounds	tests/memory/range_least_element_array.c	44	18	forms `&p[1]`, whose index may be outside the object `p` points into
+349	assert.failed	out-of-bounds	tests/memory/range_least_element_array.c	44	20	forms `&a[2]` beyond one past the end of `p[1].a`
+350	assert.failed	permission	tests/memory/range_least_element_array.c	44	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+351	assert.failed	permission	tests/memory/range_least_element_array.c	44	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+352	assert.failed	permission	tests/memory/range_least_element_array.c	44	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+353	assert.failed	permission	tests/memory/range_least_element_array.c	44	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+354	assert.failed	permission	tests/memory/range_least_element_array.c	44	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+355	assert.failed	uninitialized	tests/memory/range_least_element_array.c	44	12	passes `&a[2]` to `keep_slot`, whose parameter `x` needs `*x` to have a value; it may not have one here
+356	assert.failed	permission	tests/memory/range_least_element_array.c	44	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+357	assert.failed	permission	tests/memory/range_least_element_array.c	44	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+361	assert.failed	permission	tests/memory/range_least_element_array.c	44	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+362	assert.failed	permission	tests/memory/range_least_element_array.c	44	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+363	assert.failed	permission	tests/memory/range_least_element_array.c	44	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+364	assert.failed	permission	tests/memory/range_least_element_array.c	44	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+365	assert.failed	permission	tests/memory/range_least_element_array.c	44	12	calls `keep_slot`, which needs to read `a[2]`, without the permission to read it
+366	call.precondition	internal	tests/memory/range_least_element_array.c	44	12	internal check: Silicon's own check of the precondition of `keep_slot`
+369	assert.failed	permission	tests/memory/range_least_element_array.c	45	20	passes `p`, which may point outside the structures this function holds
+373	assert.failed	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+374	assert.failed	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+375	assert.failed	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+376	assert.failed	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+392	assert.failed	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+393	assert.failed	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+394	assert.failed	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+395	assert.failed[insufficient.permission]	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it (the member `a` of the element)
+396	assert.failed[insufficient.permission]	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it (the member `a` of the element)
+397	assert.failed	uninitialized	tests/memory/range_least_element_array.c	45	20	passes `p` to `peek_elem`, whose parameter `p` needs the member `a` of the element of `p[1]` to have a value; it may not have one here
+398	assert.failed	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it (the member `a` of the element)
+399	assert.failed[insufficient.permission]	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it (the member `n` of the element)
+400	assert.failed[insufficient.permission]	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it (the member `n` of the element)
+401	assert.failed	uninitialized	tests/memory/range_least_element_array.c	45	20	passes `p` to `peek_elem`, whose parameter `p` needs the member `n` of the element of `p[1]` to have a value; it may not have one here
+402	assert.failed	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it (the member `n` of the element)
+403	assert.failed	permission	tests/memory/range_least_element_array.c	45	20	calls `peek_elem`, which needs to read `p[1]`, without the permission to read it
+404	assert.failed	lifetime	tests/memory/range_least_element_array.c	45	21	uses `p` after the object it points to may have ended
+405	assert.failed	precondition	tests/memory/range_least_element_array.c	45	20	the precondition of `peek_elem` may not hold	tests/memory/range_least_element_array.c:15:this is the requirement of `peek_elem`
+406	call.precondition	internal	tests/memory/range_least_element_array.c	45	20	internal check: Silicon's own check of the precondition of `peek_elem`
+408	assert.failed	null-dereference	tests/memory/range_least_element_array.c	46	27	dereferences `p`, which may be null
+409	assert.failed	lifetime	tests/memory/range_least_element_array.c	46	27	uses `p` after the object it points to may have ended
+410	assert.failed	out-of-bounds	tests/memory/range_least_element_array.c	46	27	reads `p[1]` outside the object `p` points into
+411	assert.failed	permission	tests/memory/range_least_element_array.c	46	27	reads `p[1].n` without owning it: the object it points to may have ended
+412	assert.failed	uninitialized	tests/memory/range_least_element_array.c	46	27	`p[1].n` may be read here before it is given a value
+413	assert.failed	check	tests/memory/range_least_element_array.c	46	30	this `check` may not hold
+419	not.wellformed	internal	tests/memory/range_least_element_array.c	14	5	internal check: well-formedness of the contract of `peek_elem (well-formedness)`
+420	not.wellformed	internal	tests/memory/range_least_element_array.c	14	5	internal check: well-formedness of the contract of `peek_elem (well-formedness)`
+421	not.wellformed	internal	tests/memory/range_least_element_array.c	14	5	internal check: well-formedness of the contract of `peek_elem (well-formedness)`
+422	not.wellformed	internal	tests/memory/range_least_element_array.c	14	5	internal check: well-formedness of the contract of `peek_elem (well-formedness)`
+423	not.wellformed	internal	tests/memory/range_least_element_array.c	14	5	internal check: well-formedness of the contract of `peek_elem (well-formedness)`
+426	assert.failed	permission	tests/memory/range_least_element_array.c	16	58	the contract of `peek_elem` reads `p[i].n` without owning it
+431	not.wellformed	internal	tests/memory/range_least_element_array.c	22	6	internal check: well-formedness of the contract of `keep_slot (well-formedness)`
+432	not.wellformed	internal	tests/memory/range_least_element_array.c	22	6	internal check: well-formedness of the contract of `keep_slot (well-formedness)`
+440	not.wellformed	internal	tests/memory/range_least_element_array.c	29	6	internal check: well-formedness of the contract of `borrowed (well-formedness)`
+441	not.wellformed	internal	tests/memory/range_least_element_array.c	29	6	internal check: well-formedness of the contract of `borrowed (well-formedness)`
+442	not.wellformed	internal	tests/memory/range_least_element_array.c	29	6	internal check: well-formedness of the contract of `borrowed (well-formedness)`
+450	not.wellformed	internal	tests/memory/range_least_element_array.c	40	6	internal check: well-formedness of the contract of `owned (well-formedness)`
+451	not.wellformed	internal	tests/memory/range_least_element_array.c	40	6	internal check: well-formedness of the contract of `owned (well-formedness)`
+452	not.wellformed	internal	tests/memory/range_least_element_array.c	40	6	internal check: well-formedness of the contract of `owned (well-formedness)`

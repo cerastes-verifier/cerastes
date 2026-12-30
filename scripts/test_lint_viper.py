@@ -52061,5 +52061,434 @@ class QuantifierArgumentRowTests(unittest.TestCase):
 
 
 
+class AmountNameTests(unittest.TestCase):
+    """Record 0086 items 1 to 5 and 11 (S19): the amounts of a call named by `Perm` locals, the steps of a minimum one local each, and the caps (`amt_j`, `(none < o) ? o : write`).  The fixtures are emitted
+    text (`testdata/amounts`): `e20_ie11` (a cap by what two calls returned), `g_struct` (guarded steps over a structure's leaves, a cap by the caller's read amount), `y_range_rd` (a read range capped),
+    `lit` (a literal holder's cap under a parameter's cap), `st_consume_param` (an amount less a `static` local's share), `const_obj_local_owning` (a guarded amount over a member pointer).  Each refusal is one edit of a fixture, judged by the message it must draw."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "amounts"
+
+    def check(self, name, edit=None):
+        text = (self.DATA / f"{name}.vpr").read_text()
+        if edit is not None:
+            new = edit(text)
+            self.assertNotEqual(new, text, "the edit matched nothing")
+            text = new
+        return lv.lint_vpr(text, (self.DATA / f"{name}.vpr.map").read_text(), "t.vpr", "t.vpr.map")
+
+    def refused(self, name, old, new, message):
+        probs = self.check(name, lambda t: t.replace(old, new))
+        self.assertTrue(any(message in p for p in probs), probs)
+
+    def line_edit(self, name, message, edit):
+        probs = self.check(name, lambda t: "\n".join(edit(t.split("\n"))))
+        self.assertTrue(any(message in p for p in probs), probs)
+
+    @staticmethod
+    def at(lines, prefix):
+        hits = [i for i, l in enumerate(lines) if l.strip().startswith(prefix)]
+        assert len(hits) == 1, (prefix, hits)
+        return hits[0]
+
+    VALUE = "a snapshot is `perm(...)`"
+    GUARDED = "((none < t__1) ? t__1 : write)"
+    STEP = "  mn__2 := (mn__1 < ((none < t__1) ? t__1 : write)) ? mn__1 : ((none < t__1) ? t__1 : write)"
+
+    def test_the_emitted_text_is_clean(self):
+        for name in ("e20_ie11", "g_struct", "y_range_rd", "lit", "two_ranges", "st_consume_param", "const_obj_local_owning"):
+            with self.subTest(name):
+                self.assertEqual(self.check(name), [])
+
+    def test_a_maximum_is_refused(self):
+        g = self.GUARDED
+        for what, new in (("the arms exchanged", f"  mn__2 := (mn__1 < {g}) ? {g} : mn__1"),
+                          ("the comparison turned round", f"  mn__2 := ({g} < mn__1) ? mn__1 : {g}")):
+            with self.subTest(what):
+                self.refused("e20_ie11", self.STEP, new, self.VALUE)
+        for what, old, new in (("a range's cap", "(mn__1 < amt_0) ? mn__1 : amt_0", "(mn__1 < amt_0) ? amt_0 : mn__1"),
+                               ("the comparison", "(mn__1 < amt_0) ? mn__1 : amt_0", "(amt_0 < mn__1) ? mn__1 : amt_0")):
+            with self.subTest(what):
+                self.refused("y_range_rd", old, new, self.VALUE)
+
+    def test_a_sum_is_refused(self):
+        self.refused("e20_ie11", self.STEP, f"  mn__2 := mn__1 + {self.GUARDED}", self.VALUE)
+        self.refused("y_range_rd", "t__2 := mn__2 / 2", "t__2 := (mn__2 + mn__1) / 2", self.VALUE)
+
+    def test_a_cap_alone_is_no_amount(self):
+        for what, name, old, new in (("the guarded output", "e20_ie11", "amt__1 := mn__2 / 2", f"amt__1 := {self.GUARDED} / 2"),
+                                     ("the output without its guard", "e20_ie11", "amt__1 := mn__2 / 2", "amt__1 := t__1 / 2"),
+                                     ("`write`", "e20_ie11", "amt__1 := mn__2 / 2", "amt__1 := write / 2"),
+                                     ("the caller's amount", "y_range_rd", "t__2 := mn__2 / 2", "t__2 := amt_0 / 2"),
+                                     ("the caller's amount, bare", "y_range_rd", "t__2 := mn__2 / 2", "t__2 := amt_0"),
+                                     ("a step of two caps", "y_range_rd", "mn__2 := (mn__1 < amt_0) ? mn__1 : amt_0", "mn__2 := (amt_0 < amt_0) ? amt_0 : amt_0")):
+            with self.subTest(what):
+                self.refused(name, old, new, self.VALUE)
+
+    def test_a_guard_of_an_output_term(self):
+        for what, new in (("dropped", "t__1"), ("its arms exchanged", "((none < t__1) ? write : t__1)"),
+                          ("over a step, which is no output temporary", "((none < mn__1) ? mn__1 : write)"),
+                          ("over another amount", "((write < t__1) ? t__1 : write)")):
+            with self.subTest(what):
+                self.refused("e20_ie11", self.GUARDED, new, self.VALUE)
+
+    def test_a_wildcard_is_refused(self):
+        self.refused("e20_ie11", "amt__1 := mn__2 / 2", "amt__1 := wildcard", "wildcard")
+
+    def test_a_leaf_of_a_chain_is_missing(self):
+        # the chain ends a step early (the liveness leaf is gone), the step in between reads nothing, a flag permission is left out
+        for what, name, old, new in (("the amount names an earlier step", "g_struct", "? mn__5 : write) / 2", "? mn__3 : write) / 2"),
+                                     ("a step skips its predecessor", "g_struct", "((mn__2 < perm(loc(member(v_p__0, 1), 0).d_int)) ? mn__2 :", "((mn__1 < perm(loc(member(v_p__0, 1), 0).d_int)) ? mn__1 :"),
+                                     ("the liveness is not in the chain", "e20_ie11", "mn__1 := perm(lvloc(block_of(v_g__0)).lv)", "mn__1 := perm(v_g__0.v_int)")):
+            with self.subTest(what):
+                probs = self.check(name, lambda t: t.replace(old, new))
+                self.assertTrue(any(self.VALUE in p or "read by nothing" in p for p in probs), probs)
+
+    def test_a_step_that_nothing_reads(self):
+        self.refused("e20_ie11", "amt__1 := mn__2 / 2", "amt__1 := mn__1 / 2", "read by nothing")
+
+    def test_the_guard_of_a_step(self):
+        # another guard on one step than on its amount: the step's minimum is not read through
+        self.refused("g_struct", "mn__3 := (!(((1 == 0) ? 1 : 0) != 0)) ?", "mn__3 := (!(((2 == 0) ? 1 : 0) != 0)) ?", self.VALUE)
+        # a guard that names an amount is no atom's guard: it would lend `write` where the amount is small
+        self.refused("g_struct", "((!(((1 == 0) ? 1 : 0) != 0)) ? mn__5 : write) / 2", "((mn__4 < amt_0) ? mn__5 : write) / 2", self.VALUE)
+
+    def test_a_holders_cap_is_the_holders_share(self):
+        self.refused("lit", "mn__1 := (t__0 < (write / 2)) ? t__0 : (write / 2)", "mn__1 := (t__0 < (write / 3)) ? t__0 : (write / 3)", self.VALUE)
+
+    def test_a_local_assigned_twice(self):
+        for prefix in ("mn__1 :=", "amt__1 :="):
+            with self.subTest(prefix):
+                self.line_edit("e20_ie11", "assigned 2 times", lambda ls: ls[:self.at(ls, prefix)] + [ls[self.at(ls, prefix)]] + ls[self.at(ls, prefix):])
+
+    def test_an_assignment_after_the_row_that_reads_it(self):
+        def move(ls):
+            i, j = self.at(ls, "amt__1 :="), self.at(ls, "assert none < amt__1")
+            ls[i], ls[j] = ls[j], ls[i]
+            return ls
+        self.line_edit("e20_ie11", "read above its assignment", move)
+
+    def test_a_statement_that_changes_a_permission_stands_between(self):
+        def insert(after, text):
+            def edit(ls):
+                i = self.at(ls, after)
+                return ls[:i + 1] + [text] + ls[i + 1:]
+            return edit
+        for what, after, text in (("a field assignment before the first row", "amt__1 :=", "  v_g__0.v_int := 0"),
+                                  ("an exhale between the rows and the call", "assert perm(lvloc(block_of(v_g__0)).lv) >= amt__1", "  exhale true"),
+                                  ("an exhale", "amt__1 :=", "  exhale true"),
+                                  ("another call before the first row", "amt__1 :=", "  f_give__2(v_g__0, write)"),
+                                  ("the variable the amount reads is assigned", "mn__1 :=", "  v_g__0 := t__0")):
+            with self.subTest(what):
+                probs = self.check("e20_ie11", lambda t: "\n".join(insert(after, text)(t.split("\n"))))
+                self.assertTrue(any("may change a permission" in p or self.VALUE in p for p in probs), probs)
+
+    def test_another_argument_between_the_rows_and_the_call(self):
+        # the lowering writes such a call's amounts out (record 0086, "Where the amounts stay written out"): with names, a call, a write or a variable's assignment between is refused
+        for text in ("  t__4, t__5 := f_get__1()", "  v_g__0.v_int := 0", "  v_g__0 := null", "  inhale true", "  exhale true", "  unfold acc(P(v_g__0), write)"):
+            with self.subTest(text):
+                probs = self.check("e20_ie11", lambda t: t.replace("  f_give__2(v_g__0, amt__1)", text + "\n  f_give__2(v_g__0, amt__1)"))
+                self.assertTrue(any("between the first assignment of this call's amounts" in p for p in probs), probs)
+        # an assignment of a variable no amount reads may stand there
+        probs = self.check("e20_ie11", lambda t: t.replace("  f_give__2(v_g__0, amt__1)", "  t__0 := 1\n  f_give__2(v_g__0, amt__1)"))
+        self.assertFalse(any("between the first assignment" in p for p in probs), probs)
+
+    def test_a_second_call_that_takes_the_amount(self):
+        self.line_edit("e20_ie11", "taken by a second call", lambda ls: ls[:self.at(ls, "f_give__2(v_g__0, amt__1)")] + [ls[self.at(ls, "f_give__2(v_g__0, amt__1)")]] + ls[self.at(ls, "f_give__2(v_g__0, amt__1)"):])
+
+    def test_an_amount_over_a_call_in_front_of_it(self):
+        # the steps of one amount and a call between them: the name is not read through
+        self.line_edit("e20_ie11", self.VALUE, lambda ls: ls[:self.at(ls, "mn__2 :=")] + ["  f_give__2(v_g__0, write)"] + ls[self.at(ls, "mn__2 :="):])
+
+    def test_the_run_of_rows_passes_over_an_amount(self):
+        src = lv.split_source("method m(a: Ref)\n{\n  var amt__1: Perm\n  assert a != null\n  amt__1 := perm(lvloc(block_of(a)).lv) / 2\n  assert none < amt__1\n  f(a, amt__1)\n}\n")
+        d = next(x for x in lv.declarations(src) if x.kind == "method")
+        self.assertEqual([c for _n, c in lv._row_before(src, d, 7)], ["assert a != null", "assert none < amt__1"])
+        # a local that is no amount ends the run, and so does a call of a method into a `Perm` local
+        src = lv.split_source("method m(a: Ref)\n{\n  var amt__1: Perm\n  var t__1: Ref\n  assert a != null\n  t__1 := a\n  assert a != null\n  amt__1 := f_g(a)\n  assert none < amt__1\n  f(a, amt__1)\n}\n")
+        d = next(x for x in lv.declarations(src) if x.kind == "method")
+        self.assertEqual([c for _n, c in lv._row_before(src, d, 10)], ["assert none < amt__1"])
+
+    def test_a_lend_less_a_share_stands_in_a_step(self):
+        # record 0076 item 8 with record 0086 item 1: the amount of a kept atom beside a `static` local is a step, `mn__1 := perm(..) - (share)`, and its frames are the lend rules'
+        self.assertEqual(self.check("st_consume_param"), [])
+        self.refused("st_consume_param", "? amt_1 : none)", "? amt_0 : none)", "lend")
+
+    def test_the_frames_of_a_held_lend_under_the_new_names(self):
+        # record 0075 item 9 with record 0086 item 1: the lend amount with its held groups' terms (`CHAIN`) stands on an `mn__` or `amt__` line as it did on a `t__` line, and nowhere else
+        for good in ("  mn__1 := CHAIN", "  amt__1 := (CHAIN) / 2", "  mn__2 := (CHAIN < amt_0) ? CHAIN : amt_0", "  mn__3 := (CHAIN < mn__2) ? CHAIN : mn__2", "  t__4 := (CHAIN < amt__1) ? CHAIN : amt__1"):
+            with self.subTest(good):
+                self.assertTrue(lv._held_lend_context_ok(good))
+        for bad in ("  mn__1 := CHAIN + mn__2", "  mn__1 := mn__2 - CHAIN", "  amt__1 := CHAIN == write", "  mn__1 := (CHAIN < xx__2) ? CHAIN : xx__2", "  xx__1 := CHAIN", "  mn_1 := CHAIN",
+                    "  amt__x := CHAIN", "  res := CHAIN"):
+            with self.subTest(bad):
+                self.assertFalse(lv._held_lend_context_ok(bad))
+
+    def test_the_frames_of_a_static_lend_under_the_new_names(self):
+        # record 0076 item 8: the same for the amount less the `static` locals' shares
+        for good in ("  mn__1 := CHAIN", "  amt__1 := (CHAIN) / 3"):
+            with self.subTest(good):
+                self.assertTrue(lv._static_lend_line_ok(good))
+        for bad in ("  mn__1 := CHAIN + mn__2", "  amt__1 := amt_0 * CHAIN", "  mn__1 := CHAIN - amt_0", "  xx__1 := CHAIN", "  mn_1 := CHAIN"):
+            with self.subTest(bad):
+                self.assertFalse(lv._static_lend_line_ok(bad))
+
+    def test_the_trace_of_a_static_lend_goes_through_the_new_names(self):
+        # the argument `amt__1` leads over `mn__2` to the chain on `mn__1`; a chain that no argument leads to is refused
+        self.assertEqual(self.check("st_consume_param"), [])
+        self.refused("st_consume_param", "mn__2 := (mn__1 < amt_0) ? mn__1 : amt_0", "mn__2 := amt_0", "that the call of line")
+        self.refused("st_consume_param", "? amt_1 : none)", "? amt_1 : none) - ((lvloc(block_of(v_p__0)) == lvloc(GB_counter__n__0())) ? amt_1 : none)", "`static` local")
+
+    def test_a_named_guarded_amount_may_read_the_heap(self):
+        # a cell site's guard over a member pointer (`amt__4 := ((!(v_p__0.v_ptr_int == null)) ? perm(..) : write) / 3`): it reads the heap, and no permission
+        self.assertEqual(self.check("const_obj_local_owning"), [])
+        for guard in ("perm(v_p__0.v_ptr_int) > none", "acc(v_p__0.v_ptr_int)"):
+            with self.subTest(guard):
+                self.refused("const_obj_local_owning", "amt__4 := ((!(v_p__0.v_ptr_int == null)) ?", f"amt__4 := (({guard}) ?", "`Perm` local `amt__4` is assigned")
+
+    def test_the_separation_rows_pass_over_an_amount(self):
+        # record 0086 item 11: the whole row of record 0076 item 16 stands before the separation rows with amounts' assignments between them, and with nothing else
+        self.assertEqual(self.check("pair22_cross_separation"), [])
+        for line in ("  t__9 := v_n__0", "  exhale true", "  t__9 := f_both__7(v_node__0)"):
+            with self.subTest(line):
+                probs = self.check("pair22_cross_separation", lambda t: re.sub(r"(\n  amt__1 := perm\(lvloc)", lambda m: "\n" + line + m.group(1), t))
+                self.assertTrue(any("does not stand before the separation rows" in p for p in probs), probs)
+
+    def test_a_ghost_length_stands_before_the_amounts(self):
+        # record 0086 item 1: between a ghost length's binding and its call stand the amounts under the new names, and an assignment to what is no temporary is refused under them
+        self.assertEqual(self.check("fnptr_str_buffer_no_zero"), [])
+        for line in ("  v_n__0 := mn__1", "  xx__1 := mn__1"):
+            with self.subTest(line):
+                self.refused("fnptr_str_buffer_no_zero", "  mn__2 := (mn__1 < amt_0) ? mn__1 : amt_0", line + "\n  mn__2 := (mn__1 < amt_0) ? mn__1 : amt_0", "stands between the binding of the ghost length")
+
+    def test_the_written_out_amounts_stay(self):
+        live = "perm(lvloc(block_of(v_g__0)).lv)"
+        for text in (live, f"{live} / 2", f"(({live} < amt_0) ? {live} : amt_0) / 2", f"(g ? {live} : write) / 2"):
+            with self.subTest(text):
+                self.assertTrue(lv.perm_value_ok(text, frozenset({"amt_0"})))
+
+    # -- Audit AL: what a step or a quotient reads in its condition, what the quotient is of, item 11 for every named amount, a statement anywhere on its line ----------------------------------------------------
+
+    def test_the_guard_of_an_amount_reads_no_permission(self):
+        live = "perm(lvloc(block_of(v_g__0)).lv)"
+        for name, old, new in (("g_struct", "((!(((1 == 0) ? 1 : 0) != 0)) ? mn__5 : write) / 2", "((mn__5 == write) ? mn__5 : write) / 2"),
+                               ("g_struct", "((!(((1 == 0) ? 1 : 0) != 0)) ? mn__5 : write) / 2", "((mn__1 == none) ? mn__5 : write) / 2"),
+                               ("g_struct", "((!(((1 == 0) ? 1 : 0) != 0)) ? mn__5 : write) / 2", "((amt_0 == write) ? mn__5 : write) / 2"),
+                               ("e20_ie11", "amt__1 := mn__2 / 2", f"amt__1 := (({live} == write) ? mn__2 : write) / 2")):
+            with self.subTest(new):
+                self.refused(name, old, new, self.VALUE)
+
+    def test_a_count_condition_reads_no_permission(self):
+        for name, old, new in (("y_range_rd", "mn__1 := (t__1 > 0) ?", "mn__1 := (amt_0 > 0) ?"),
+                               ("y_range_rd", "mn__1 := (t__1 > 0) ?", "mn__1 := (perm(lvloc(block_of(t__0)).lv) > 0) ?")):
+            with self.subTest(new):
+                self.refused(name, old, new, self.VALUE)
+        # a step that is no minimum, under a condition over a step: neither arm is what the amount under it is
+        self.refused("e20_ie11", self.STEP, "  mn__2 := (mn__1 > none) ? write : perm(lvloc(block_of(v_g__0)).lv)", self.VALUE)
+
+    def test_a_quotient_is_of_the_whole_dividend(self):
+        for name, old, new in (("e20_ie11", "amt__1 := mn__2 / 2", "amt__1 := (1 == 1) ? mn__2 : write / 2"),
+                               ("y_range_rd", "t__2 := mn__2 / 2", "t__2 := (1 == 1) ? mn__2 : write / 2")):
+            with self.subTest(new):
+                probs = self.check(name, lambda s: s.replace(old, new))
+                self.assertTrue(any(self.VALUE in p or "is a quotient by a literal" in p for p in probs), probs)
+        live = "perm(lvloc(block_of(v_g__0)).lv)"
+        self.assertFalse(lv.perm_value_ok(f"(1 == 1) ? {live} : write / 2"))
+        self.assertTrue(lv.perm_value_ok(f"((1 == 1) ? {live} : write) / 2"))
+
+    QUOTIENT = "is a quotient by a literal of 2 or more"
+    ROWS = "has its two bound rows"
+    TAKEN = "is taken whole by exactly one call"
+    CALL = "  f_give__2(v_g__0, amt__1)"
+
+    def test_a_named_amount_is_a_quotient(self):
+        for new in ("amt__1 := write", "amt__1 := mn__2", "amt__1 := mn__2 / 1"):
+            with self.subTest(new):
+                self.refused("e20_ie11", "amt__1 := mn__2 / 2", new, self.QUOTIENT)
+
+    def test_a_named_amount_is_assigned_once_and_outside_a_branch(self):
+        self.refused("e20_ie11", "  amt__1 := mn__2 / 2\n", "", "one assignment")
+        self.refused("e20_ie11", "  var amt__1: Perm\n", "", "no declared `Perm` local")
+        self.refused("e20_ie11", "var amt__1: Perm", "var amt__1: Int", "no declared `Perm` local")
+        self.refused("e20_ie11", "  amt__1 := mn__2 / 2\n", "  if (1 == 0) {\n    amt__1 := mn__2 / 2\n  }\n", "read behind a statement")
+
+    def test_a_named_amount_has_its_two_bound_rows(self):
+        for name, old, new in (("e20_ie11", "  assert none < amt__1\n", ""), ("e20_ie11", "assert amt__1 < write", "assert amt__1 <= write"),
+                               ("st_consume_param", "assert none < amt__1", "assert none <= amt__1"), ("st_consume_param", "assert amt__1 < write", "assert amt__1 < write * 2"),
+                               ("st_consume_param", "assert amt__2 < write", "assert amt__2 <= write")):
+            with self.subTest(new or old):
+                self.refused(name, old, new, self.ROWS)
+
+    def test_a_named_amount_is_taken_whole_by_one_call(self):
+        for new in ("mn__2", "t__1", "amt__1 * 2", "amt__1 + amt__1", "amt__1, amt__1", "write"):
+            with self.subTest(new):
+                self.refused("e20_ie11", self.CALL, f"  f_give__2(v_g__0, {new})", self.TAKEN)
+        # a row behind the call reads it: the next call's rows would check the wrong amount
+        self.refused("e20_ie11", self.CALL, self.CALL + "\n  assert none < amt__1", self.TAKEN)
+
+    def test_a_row_holds_at_least_the_amount_it_reads(self):
+        # `st_consume_param`: a lend less a `static` local's share; on the written-out text the lend rules refuse these rows, and a name hides the chain from them
+        row = "  assert perm(lvloc(block_of(v_p__0)).lv) >= (amt__1 + "
+        text = (self.DATA / "st_consume_param.vpr").read_text()
+        line = next(l for l in text.split("\n") if l.startswith(row))
+        for new in (line.replace(" >= ", " <= "), line.replace(" >= ", " == "), line.replace("(amt__1 + ", "(amt__1 * 2 + "), line.replace("(amt__1 + ", "(write - amt__1 + "),
+                    line.replace("perm(lvloc(block_of(v_p__0)).lv) >=", "write >="), line + " && false", f"  assert ({line.strip()[len('assert '):]}) ==> true"):
+            with self.subTest(new):
+                self.assertNotEqual(new, line)
+                self.refused("st_consume_param", line, new, "a row that reads an amount is")
+        self.refused("e20_ie11", "assert perm(lvloc(block_of(v_g__0)).lv) >= amt__1", "assert perm(lvloc(block_of(v_g__0)).lv) <= amt__1", "a row that reads an amount is")
+
+    def test_a_row_reads_its_own_amount_first(self):
+        # a conditional or a sum in front of the amount: the row then holds of nothing
+        row = "assert perm(lvloc(block_of(v_g__0)).lv) >= amt__1"
+        for new in (row.replace("amt__1", "((1 == 0) ? amt__1 : none)"), row.replace("amt__1", "(((1 == 0) ? amt__1 : none) + amt__1)"), row.replace("amt__1", "(none + amt__1)")):
+            with self.subTest(new):
+                self.refused("e20_ie11", row, new, "a row that reads an amount is")
+        row = ">= (amt__1 + ((lvloc"
+        self.refused("st_consume_param", row, ">= (((1 == 0) ? amt__1 : none) + ((lvloc", "a row that reads an amount is")
+
+    def test_a_row_stands_under_the_guard_of_its_amount(self):
+        # no guard of the amount's own, another guard, a stronger one, one guard more
+        row = "assert perm(lvloc(block_of(v_g__0)).lv) >= amt__1"
+        self.refused("e20_ie11", row, "assert (1 == 0) ==> (perm(lvloc(block_of(v_g__0)).lv) >= amt__1)", "a row that reads an amount is")
+        row = "assert (!(t__4 == null)) ==> (perm(lvloc(block_of(t__4)).lv) >= amt__1)"
+        for new in (row.replace("(!(t__4 == null)) ==>", "(1 == 0) ==>"), row.replace("(!(t__4 == null)) ==>", "((!(t__4 == null)) && false) ==>"), "assert (1 == 0) ==> (" + row[len("assert "):] + ")"):
+            with self.subTest(new):
+                self.refused("const_obj_local_owning", row, new, "a row that reads an amount is")
+
+    def test_a_quotient_is_no_last_arm(self):
+        # `two_ranges`: the amount of a range site, a `t__N`; in the last arm the quotient is that arm's alone, and the first may be the whole of anything
+        old, lv_ = "t__6 := mn__2 / 3", "perm(lvloc(block_of(t__0)).lv)"
+        for arms in (f"(1 == 1) ? write : {lv_} / 3", f"(1 == 1) ? none : {lv_} / 3", f"(1 == 1) ? {lv_} : {lv_} / 3", f"({lv_} == none) ? write : {lv_} / 3"):
+            with self.subTest(arms):
+                self.refused("two_ranges", old, "t__6 := " + arms, self.VALUE)
+
+    def test_a_step_is_read_by_one_later_step(self):
+        read_once = "is read by exactly one later step or amount"
+        # nothing reads the count's step, a second amount reads it too
+        self.refused("y_range_rd", "mn__2 := (mn__1 < amt_0) ? mn__1 : amt_0", "mn__2 := (t__2 < amt_0) ? t__2 : amt_0", read_once)
+        self.refused("e20_ie11", "  assert none < amt__1", "  t__9 := mn__2\n  assert none < amt__1", read_once)
+        self.refused("e20_ie11", "  assert none < amt__1", "  assert none < mn__2\n  assert none < amt__1", read_once)
+
+    def test_a_statement_on_the_same_line_counts(self):
+        between = "between the first assignment of this call's amounts"
+        row = "  assert amt__1 < write"
+        for new in ("  if (1 == 1) { exhale true }", "  if (1 == 1) { fold acc(P(v_g__0), write) }", "  if (1 == 1) { goto l_end }", "  t__0 := null; exhale true"):
+            with self.subTest(new):
+                self.refused("e20_ie11", row, row + "\n" + new, between)
+        self.refused("e20_ie11", "  amt__1 := mn__2 / 2", "  amt__1 := mn__2 / 2; exhale true", "shares its line")
+        self.refused("e20_ie11", "  mn__2 := (mn__1", "  exhale true; mn__2 := (mn__1", "shares its line")
+        # on the call's own line the older rule already stands (decision 0012 item 13)
+        self.refused("e20_ie11", self.CALL, "  exhale true; " + self.CALL.strip(), "is not alone on its line")
+
+    def test_two_range_sites_of_one_call(self):
+        for old, new, message in (("mn__4 := (mn__3 < amt_0) ? mn__3 : amt_0", "mn__4 := (mn__1 < amt_0) ? mn__1 : amt_0", "is read by exactly one later step"),
+                                  ("mn__4 := (mn__3 < amt_0) ? mn__3 : amt_0", "mn__4 := (mn__3 < amt_0) ? amt_0 : mn__3", self.VALUE),
+                                  ("t__7 := mn__4 / 3", "t__7 := mn__2 / 3", "is read by exactly one later step"),
+                                  ("t__7 := mn__4 / 3", "t__7 := (mn__4 == none) ? mn__4 : write / 3", self.VALUE),
+                                  ("t__6 := mn__2 / 3", "t__6 := ((mn__4 == write) ? mn__2 : write) / 3", self.VALUE)):
+            with self.subTest(new):
+                self.refused("two_ranges", old, new, message)
+
+
+
+
+class LeastRunTests(unittest.TestCase):
+    """Record 0086 item 11 with record 0081 item 7: the amount of a least group bound in steps.  `range_least_element_array` holds a run of seven steps and the binding after two statements, in two methods.
+    Each refusal below is one change of that text; `lint_least` guards the encoder's only `inhale`, so a refused run also leaves the group's `inhale` refused."""
+
+    DATA = AmountNameTests.DATA
+    FIRST = "  mn__5 := (lm__0 < lm__1) ? lm__0 : lm__1"
+
+    def check(self, change=None):
+        return AmountNameTests.check(self, "range_least_element_array", change)
+
+    def refused(self, old, new, message):
+        def change(text):
+            self.assertIn(old, text)
+            return text.replace(old, new, 1)
+        probs = self.check(change)
+        self.assertTrue(any(message in p for p in probs), probs)
+
+    def test_the_run_as_the_lowering_writes_it(self):
+        self.assertEqual(self.check(), [])
+
+    def test_a_first_step_that_drops_a_least(self):
+        self.refused(self.FIRST, "  mn__5 := (lm__0 < lm__0) ? lm__0 : lm__0", "no other name of a least statement")
+
+    def test_a_least_that_is_two_leaves(self):
+        self.refused(self.FIRST, "  mn__5 := (((lm__0 < lm__1) ? lm__0 : lm__1) < lm__0) ? ((lm__0 < lm__1) ? lm__0 : lm__1) : lm__0", "exactly one leaf")
+
+    def test_a_maximum(self):
+        for text in ("  mn__5 := (lm__0 < lm__1) ? lm__1 : lm__0", "  mn__5 := (lm__1 < lm__0) ? lm__0 : lm__1", "  mn__5 := lm__0 + lm__1"):
+            with self.subTest(text):
+                self.refused(self.FIRST, text, "exactly one leaf")
+
+    def test_a_step_that_names_another(self):
+        # out of order (the step two above), and of another group (the first method call's amount): the run no longer names its predecessor
+        for label, name in {"out of order": "mn__5", "another group": "mn__3"}.items():
+            with self.subTest(label):
+                line = next(l for l in (self.DATA / "range_least_element_array.vpr").read_text().split("\n") if l.startswith("  mn__7 := (mn__6 < "))
+                self.refused(line, line.replace("mn__6", name), "in an unbroken run")
+
+    def test_a_least_in_a_later_step(self):
+        self.refused("  mn__9 := (mn__8 < amt_0) ? mn__8 : amt_0", "  mn__9 := (mn__8 < lm__0) ? mn__8 : lm__0", "in an unbroken run")
+
+    def test_a_later_step_that_does_not_only_lower(self):
+        step = "  mn__9 := (mn__8 < amt_0) ? mn__8 : amt_0"
+        for text in ("  mn__9 := (mn__8 > none) ? amt_0 : none", "  mn__9 := amt_0", "  mn__9 := (mn__8 < amt_0) ? amt_0 : mn__8", "  mn__9 := (mn__8 != write) ? write : mn__8"):
+            with self.subTest(text):
+                self.refused(step, text, "in an unbroken run")
+        self.refused("  t__5 := mn__11 / 2", "  t__5 := amt_0 / 2", "in an unbroken run")
+        self.refused("  t__5 := mn__11 / 2", "  t__5 := mn__10 / 2", "in an unbroken run")
+
+    def test_a_literal_holders_dividend_under_steps(self):
+        # `least_holder`: the dividend is bound right after the statements, then the literal's share and the caller's cap are steps, then the division
+        self.assertEqual(AmountNameTests.check(self, "least_holder"), [])
+        share = "  mn__5 := (t__6 < (write / 2)) ? t__6 : (write / 2)"
+        for old, new in ((share, "  mn__5 := (t__6 < amt_0) ? t__6 : amt_0"), (share, "  mn__5 := write / 2"), ("  t__7 := mn__6 / 2", "  t__7 := amt_0 / 2"), ("  t__7 := mn__6 / 2", "  t__7 := mn__5 / 2"),
+                         ("  mn__6 := (mn__5 < amt_0) ? mn__5 : amt_0", "  mn__6 := (mn__5 < amt_0) ? amt_0 : mn__5")):
+            with self.subTest(new):
+                def change(text, old=old, new=new):
+                    self.assertIn(old, text)
+                    return text.replace(old, new, 1)
+                probs = AmountNameTests.check(self, "least_holder", change)
+                self.assertTrue(any("the call after the binding takes the binding's amount" in p for p in probs), probs)
+
+    def test_the_condition_of_a_later_step_reads_no_permission(self):
+        text = (self.DATA / "range_least_element_array.vpr").read_text()
+        line = next(l for l in text.split("\n") if l.startswith("  mn__10 := "))
+        for new in (line.replace("(t__3 > 0) ?", "(mn__9 > 0) ?", 1), line.replace("(t__3 > 0) ?", "(amt_0 > 0) ?", 1), line.replace("(t__3 > 0) ?", "(perm(lvloc(block_of(t__2)).lv) > 0) ?", 1)):
+            with self.subTest(new[:40]):
+                self.assertNotEqual(new, line)
+                self.refused(line, new, "in an unbroken run")
+        for new in ("  t__5 := ((mn__11 == write) ? mn__11 : write) / 2", "  t__5 := ((mn__5 == none) ? mn__11 : write) / 2", "  t__5 := ((amt_0 == write) ? mn__11 : write) / 2",
+                    "  t__5 := (1 == 1) ? mn__11 : write / 2"):
+            with self.subTest(new):
+                self.refused("  t__5 := mn__11 / 2", new, "in an unbroken run")
+
+    def test_a_literal_holders_quotient_is_of_the_whole_dividend(self):
+        for new in ("  t__7 := (1 == 1) ? mn__6 : write / 2", "  t__7 := ((mn__6 == write) ? mn__6 : write) / 2", "  t__7 := ((amt_0 == write) ? mn__6 : write) / 2"):
+            with self.subTest(new):
+                def change(text, new=new):
+                    self.assertIn("  t__7 := mn__6 / 2", text)
+                    return text.replace("  t__7 := mn__6 / 2", new, 1)
+                probs = AmountNameTests.check(self, "least_holder", change)
+                self.assertTrue(any("the call after the binding takes the binding's amount" in p for p in probs), probs)
+        capped = "((g == 0) ? ((t__1 < (write / 2)) ? t__1 : (write / 2)) : write) / 2"
+        self.assertTrue(lv._least_capped_amount(capped, "t__1", {"t__1"}))
+        self.assertFalse(lv._least_capped_amount(capped.replace("g == 0", "t__1 == write"), "t__1", {"t__1"}))
+
+    def test_a_statement_between_the_group_and_the_run(self):
+        self.refused(self.FIRST, "  t__9 := 1\n" + self.FIRST, "the line right after the statements is the binding")
+        self.refused("  mn__7 := (mn__6 < ", "  assert true\n  mn__7 := (mn__6 < ", "in an unbroken run")
+
+    def test_a_least_read_by_a_row(self):
+        self.refused("  t__5 := mn__11 / 2\n", "  t__5 := mn__11 / 2\n  assert none < lm__0\n", "a name of a least statement stands in its `var` line")
+
+    def test_the_first_slot_beside_the_least_that_stands_for_it(self):
+        slot = "perm(loc(member(loc(block_of(t__2), offset_of(t__2) + t__4), 0), 0).v_int)"
+        self.refused("  mn__9 := (mn__8 < amt_0) ? mn__8 : amt_0", f"  mn__9 := (mn__8 < {slot}) ? mn__8 : {slot}", "beside the least that stands for it")
+
+
 if __name__ == "__main__":
     unittest.main()

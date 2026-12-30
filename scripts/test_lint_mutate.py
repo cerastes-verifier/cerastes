@@ -3760,5 +3760,28 @@ class CmCarrClassTests(unittest.TestCase):
         self.assertLessEqual(set(self.NETS), seen)
 
 
+class AmountClassTests(unittest.TestCase):
+    """Record 0086 item 11 (S19): the classes over the named amounts of calls, on `testdata/amounts`."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "amounts"
+    NAMES = ("e20_ie11", "g_struct", "y_range_rd", "lit", "two_ranges", "st_consume_param")
+
+    mutants = RoGpClassTests.mutants
+
+    def test_the_classes(self):
+        self.assertEqual(sorted(lm.AMOUNT_CLASSES), ["amt-after-row", "amt-barrier", "amt-between-call", "amt-cap-alone", "amt-doubled", "amt-guard-dropped", "amt-guard-swapped",
+                                                     "amt-max", "amt-not-output", "amt-second-call", "amt-step-skipped", "amt-sum", "amt-turned", "amt-wildcard"])
+        self.assertFalse(lm.AMOUNT_CLASSES & lm.LEND_CLASSES)
+
+    def test_every_class_has_mutants_and_the_lint_refuses_them(self):
+        seen = {c: 0 for c in lm.AMOUNT_CLASSES}
+        for name in self.NAMES:
+            for m, _line, found in self.mutants(name, lm.AMOUNT_CLASSES, "contracts"):
+                seen[m.cls] += 1
+                self.assertTrue(found, (name, m.cls, m.desc))
+        for c, n in seen.items():
+            self.assertGreater(n, 0, c)
+
+
 if __name__ == "__main__":
     unittest.main()

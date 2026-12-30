@@ -36,6 +36,9 @@ trusted methods carry no check of their own, so only the lint stands there) or o
   witness-added-formal     an entry added for a `Ref` formal or result of an `f_` method or of `program_start` that has none (a pointer to a scalar, a pointer to a pointer: the lowering
                            writes no entry for it).  Informational: the lint cannot know the C type, so such an entry is admitted where its group reads no table; it adds a restriction at most
 
+  The classes of record 0086 item 11 (contracts scope, the assignments of named amounts and steps; every one to be refused): amt-doubled, amt-after-row, amt-cap-alone (`write` or `amt_0` alone),
+  amt-max, amt-turned, amt-sum, amt-step-skipped, amt-guard-dropped, amt-guard-swapped, amt-not-output, amt-wildcard, amt-barrier, amt-between-call, amt-second-call
+
   The classes of record 0082 item 11 (a user quantifier, `forall q0: Int ...`; contracts scope, every one to be refused):
   fq-read-root / -slot / -member-index / -leaf   a read of the body over another root, at `member(X, 0)`, with the binder as a member number, at a member of its trigger term
   fq-read-crossed          a read at the other class's binder, where the two trigger terms are over two roots (over one root the read is a trigger term too: no rule reads which class it is)
@@ -492,7 +495,10 @@ CLAUSE_RE = re.compile(r"^(\s*)(requires|ensures) (.*)$")
 KEYWORDS = ("requires", "ensures", "decreases")
 CLAUSE_OR_ROW_RE = re.compile(r"^\s*(requires|ensures|invariant|assert) ")
 # (the ten `ro-cast-*` stand first: every slice below starts at a later name, and `LEND_CLASSES` ends the tuple)
-CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign", "ro-cast-row-field", "ro-cast-reassigned", "ro-cast-category", "ro-cast-receiver", "ro-cast-given", "ro-cast-freeze-between", "ro-cast-two-statements",
+CLASSES = (  # record 0086 item 11 (S19): the named amounts of a call, in front, where no slice below takes them (`AMOUNT_CLASSES` takes them by their prefix)
+           "amt-doubled", "amt-after-row", "amt-cap-alone", "amt-max", "amt-turned", "amt-sum", "amt-step-skipped", "amt-guard-dropped", "amt-guard-swapped", "amt-not-output",
+           "amt-wildcard", "amt-barrier", "amt-between-call", "amt-second-call",
+           "ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign", "ro-cast-row-field", "ro-cast-reassigned", "ro-cast-category", "ro-cast-receiver", "ro-cast-given", "ro-cast-freeze-between", "ro-cast-two-statements",
            "ensures-false", "row-dropped", "row-doubled", "count-restated", "clause-regrouped", "clause-regrouped-equiv",
            "witness-entry-renamed", "witness-type-bogus", "witness-ref-bogus", "witness-entry-dropped", "witness-entry-doubled",
            "witness-comment-dropped", "loaded-restated", "witness-added-head", "witness-added-formal",
@@ -701,6 +707,7 @@ TG_CLASSES = frozenset(CLASSES[CLASSES.index("tg-alloc-struct"):CLASSES.index("a
 ARG_CLASSES = frozenset(CLASSES[CLASSES.index("arg-decl-dropped"):CLASSES.index("held-term-dropped")])
 HELD_CLASSES = frozenset(CLASSES[CLASSES.index("held-term-dropped"):CLASSES.index("lend-term-dropped")])
 LEND_CLASSES = frozenset(CLASSES[CLASSES.index("lend-term-dropped"):])
+AMOUNT_CLASSES = frozenset(c for c in CLASSES if c.startswith("amt-"))
 RO_CAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("ro-cast-"))
 LEAST_CLASSES = frozenset(c for c in CLASSES if c.startswith("least-"))
 KR_CLASSES = frozenset(c for c in CLASSES if c.startswith("kr-"))
@@ -7815,6 +7822,66 @@ def wf_own_tie_mutants(lines: list[str], meths: list[Method]) -> list[Mutant]:
     return out
 
 
+# record 0086 item 11: an assignment of a named amount or of a step of a minimum, as the lowering writes it
+_AMOUNT_LINE = re.compile(r"^(?P<ind>\s*)(?P<x>(?:amt|mn)__\d+) := (?P<rhs>.+)$")
+_AMOUNT_STEP = re.compile(r"^\((?P<a>.+?) < (?P<b>.+)\) \? (?P=a) : (?P=b)$")
+_OUTPUT_TERM = re.compile(r"\(\(none < (?P<o>t__\d+)\) \? (?P=o) : write\)")
+
+
+def amount_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
+    """The amount classes: per assignment of a named amount, its place (twice, behind its first row, a statement or a call before its readers), its value (a cap alone, the other minimum, a sum, a skipped step,
+    the guard of an output term) and the call that takes it."""
+    out: list[Mutant] = []
+    heads = [i for i, l in enumerate(lines) if l.startswith("method ")] + [len(lines)]
+    for start, end in zip(heads, heads[1:]):
+        body = range(start + 1, end + 1)
+        word = {}
+        rows = [(n, m) for n in body if (m := _AMOUNT_LINE.match(lines[n - 1]))]
+        for n, m in rows:
+            ind, x, rhs = m.group("ind"), m.group("x"), m.group("rhs")
+            name = lines[start].split("(")[0].removeprefix("method ")
+
+            def add(cls: str, desc: str, **kw) -> None:
+                if cls in classes:
+                    out.append(Mutant(cls, n, f"{name}: {x}: {desc}", **kw))
+
+            def value(cls: str, desc: str, new: str) -> None:
+                if new != rhs:
+                    add(cls, desc, edits={n: f"{ind}{x} := {new}"})
+
+            w = re.compile(rf"(?<![\w$']){x}(?![\w$'])")
+            readers = [k for k in body if k > n and w.search(lines[k - 1])]
+            add("amt-doubled", "assigned twice", double_after=n)
+            value("amt-wildcard", "a `wildcard`", "wildcard")
+            if readers:
+                first = readers[0]
+                if lines[first - 1].strip().startswith("assert "):
+                    add("amt-after-row", "assigned behind the row that reads it", drops={n}, inserts=[(first, lines[n - 1], 0)], carry=True)
+                add("amt-barrier", "a field assignment before its first reader", inserts=[(n, f"{ind}v_amt__0.v_int := 0", 0)])
+            call = next((k for k in readers if re.match(r"^\s*(?:[\w$']+(?:, [\w$']+)* := )?f_[\w$']+\(", lines[k - 1])), 0)
+            if call:
+                add("amt-second-call", "taken by a second call", double_after=call)
+                add("amt-between-call", "a call in front of its first reader", inserts=[(n, lines[call - 1].replace(f"{x}", "write"), 0)])
+            if (d := re.search(r" / (\d+)$", rhs)) is not None:
+                value("amt-cap-alone", "`write` alone", f"write / {d.group(1)}")
+                if "amt_0" in lines[start]:
+                    value("amt-cap-alone", "the caller's amount alone", f"amt_0 / {d.group(1)}")
+            if (s := _AMOUNT_STEP.match(rhs)) is not None:
+                a, b = s.group("a"), s.group("b")
+                value("amt-max", "the maximum", f"({a} < {b}) ? {b} : {a}")
+                value("amt-turned", "the comparison turned round", f"({b} < {a}) ? {a} : {b}")
+                value("amt-sum", "a sum", f"{a} + {b}")
+            for used in re.findall(r"(?<![\w$'])mn__(\d+)(?![\w$'])", rhs):
+                if int(used) > 1:
+                    value("amt-step-skipped", f"`mn__{used}` replaced by the step before it", re.sub(rf"(?<![\w$'])mn__{used}(?![\w$'])", f"mn__{int(used) - 1}", rhs))
+            if (o := _OUTPUT_TERM.search(rhs)) is not None:
+                term, t_o = o.group(0), o.group("o")
+                value("amt-guard-dropped", "the output term without its guard", rhs.replace(term, t_o))
+                value("amt-guard-swapped", "the output term's arms exchanged", rhs.replace(term, f"((none < {t_o}) ? write : {t_o})"))
+                value("amt-not-output", "a guarded term over no output temporary", rhs.replace(term, f"((none < {x}) ? {x} : write)"))
+    return out
+
+
 def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: str | None = None) -> list[Mutant]:
     """Every mutant of the requested classes of one file, in a deterministic order."""
     meths = methods_of(lines)
@@ -7924,6 +7991,8 @@ def generate(lines: list[str], classes: frozenset[str], scope: str, map_text: st
         out += least_mutants(lines, meths, classes)
     if classes & KR_CLASSES and scope == "contracts":
         out += kr_mutants(lines, classes)
+    if classes & AMOUNT_CLASSES and scope == "contracts":
+        out += amount_mutants(lines, classes)
     for meth in in_scope:
         for n in meth.rows:
             text = lines[n - 1]
