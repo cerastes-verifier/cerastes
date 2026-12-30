@@ -1705,16 +1705,34 @@ one object, or one past its end
 (xref:error-messages.adoc#_pointer_comparison[`pointer-comparison`]: "subtracts
 `q` from `p`, which may not point into one object"), and the result must fit
 its type (xref:error-messages.adoc#_overflow[`overflow`]). `<`, `+<=+`, `>`
-and `>=` compare the places of two pointers in one object, with the same check
-("compares `p` and `q` for order, which may not point into one object"). C
-defines the order of the members of one structure, but each member is an
-object of its own in cerastes, so `&s.x < &s.y` is reported too (a known
-limit). An ordering against a null pointer (`p < NULL`) is rejected.
+and `>=` compare the places of two pointers, which must point into one whole
+object: one variable, parameter or heap block, with everything inside it
+("compares `p` and `q` for order, which may not point into one object"). An
+ordering against a null pointer (`p < NULL`) is rejected.
 
 [source,c]
 ----
 include::example$memory/pointer_compare_order.c[tag=source]
 ----
+
+[#order-of-members]
+The members of one structure are ordered as they are declared, so `&s.x < &s.y`
+is true when `x` comes first, for a structure inside another one too:
+
+[source,c]
+----
+include::example$memory/pointer_order_members.c[tag=source]
+----
+
+Four orderings inside one object are allowed and *left open*: cerastes proves
+neither answer, and the program must be right for both. They are a pointer one
+past the end of a member against the start of a later one (the two addresses can be
+equal, or not, by the padding); a member of a nested structure against a member
+outside it; members of two elements of an array of structures; and elements of
+two rows of an array of arrays. pass:[C++] orders such pointers or leaves the answer open;
+the C standard names only members of one structure and elements of one array, and
+no more: if your program must keep to the letter of C, do not order these. (A
+pointer difference is stricter: `&s.y - &s.x` is reported.)
 
 Rejected, as the compilers warn about them
 (xref:verifying.adoc#_shapes_the_compilers_warn_about[Shapes the compilers warn
@@ -1792,7 +1810,8 @@ include::example$memory/pointer_arithmetic_contract_error.c[tag=source]
 
 *An ordering comparison in an annotation is a statement, not a check.* `p < q`
 there says three things at once: both pointers are non-null, both point into
-the same object (or one past its end), and `p` comes before `q`. So `+p <= q && q <= p + n+` places `q` within the `n` elements at `p`, and nothing has to be
+the same object (or one past its end), and `p` comes before `q`. (This is its meaning where a contract
+or a loop invariant states it; a check, a negation and a condition read it as C does, below.) So `+p <= q && q <= p + n+` places `q` within the `n` elements at `p`, and nothing has to be
 proved before it is written. Because "the same object" is part of what it
 says, *its negation is not the opposite ordering*: `!(p < q)` also holds when
 the two point into different objects, and does not give `+q <= p+`. pass:[C++] does not
@@ -1807,12 +1826,28 @@ contract without a body]).
 include::example$memory/pointer_order_statement_error.c[tag=source]
 ----
 
-"The same object" means the same array, or the same single variable or member.
-Two members of one structure are different objects to cerastes, as they are for
-a comparison in code (above). So in an annotation `&s.x < &s.y` is false and
-`!(&s.x < &s.y)` holds, although C orders the members of a structure: do not
-use an ordering to relate two members, or elements of two rows of an array of
-arrays. A function without a body whose `ensures` states an ordering is
+*What "the same object" is depends on where the ordering stands.*
+
+* In a contract or a loop invariant, stated as it is, under `&&`, on either side of `||` or as an arm
+of `?:`, it is the same array, or the same single variable or member. That is what
+lets a difference follow it (`+p <= q && q - p == k+`), and it means that
+`+p <= q+` does not relate two members of one structure there: a caller that passes
+`&s.x` and `&s.y` to `+CERASTES_REQUIRES(p <= q)+` is reported.
+* Everywhere else (in a `CERASTES_CHECK`, a ghost statement, a lemma's body, and in a contract or an
+invariant under `!`, in the condition of a `?:` or as an operand of `==`) the ordering is C's, as in code: members of one structure
+are ordered as declared, and the four orderings that code leaves open are left open, so neither `p < q` nor
+`!(p < q)` verifies.
+
+[source,c]
+----
+include::example$memory/pointer_order_members_error.c[tag=source]
+----
+
+Two pointers into different variables are ordered by neither reading: the ordering is false,
+and `!(p < q)` holds where the function can tell the two variables apart. It cannot for a parameter against a
+global array: the parameter may point into the same object, so `!(p < ga)` is reported. Nor is `+p <= q || !(p <= q)+` in a contract always true: its
+two halves are read in the two ways. An ordering in an annotation does not say that the object still
+lives: it compares two places, and only code that uses a pointer is checked for that. A function without a body whose `ensures` states an ordering is
 believed by its callers, as everything a trusted contract states is.
 
 A difference `q - p` in an annotation is the number of elements from `p` to

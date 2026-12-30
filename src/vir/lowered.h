@@ -409,6 +409,8 @@ struct LProgram
     size_t literals {0U};
     // Record 0075 item 17 (M4.6 Part M): the entry takes `(argc, argv)`; the Block domain declares `function ARGV_LIVE(b: Block): Bool`, the first function line after `lvloc` (only with `memory`).
     bool argv_live {false};
+    // Record 0088 item 1a: some ordering of two pointers reads C's order; the Block domain declares `function rank(r: Ref): Int` (no axiom), after `ARGV_LIVE` (only with `memory`).
+    bool rank {false};
 };
 
 } // namespace cerastes::low

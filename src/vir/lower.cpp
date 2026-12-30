@@ -946,6 +946,7 @@ public:
 
     LowerResult run()
     {
+        classify_orderings();
         compute_cycles();
         if (prog_.has_literals())
         {
@@ -8803,15 +8804,11 @@ private:
         const Deps dep {join(a.dep, b.dep)};
         ptr_use(*e.a, a, guard, gdep, full);
         ptr_use(*e.b, b, guard, gdep, full);
-        obl(full, guard, gdep, one_object(a.e, b.e), dep,
+        obl(full, guard, gdep, one_complete_object(a.e, b.e), dep,
             meta("pointer-comparison", e.loc,
                  "compares " + quoted(e.a->c_text, "a pointer") + " and " + quoted(e.b->c_text, "a pointer") +
                      " for order, which may not point into one object"));
-        const BinOp op {e.bop == BinaryOp::Lt   ? BinOp::Lt
-                        : e.bop == BinaryOp::Le ? BinOp::Le
-                        : e.bop == BinaryOp::Gt ? BinOp::Gt
-                                                : BinOp::Ge};
-        return {low::bin(op, off_of(a.e), off_of(b.e)), dep};
+        return {c_order(e.bop, a.e, b.e), dep};
     }
     // Whether an expression is being lowered as an annotation: a contract or a loop invariant (`cmode_` not None) or a `check` (`annot_`, set around its expression; an `assert`, a loop
     // condition and every statement of code are not)
@@ -8831,15 +8828,150 @@ private:
                            "an ordering of anything but two pointers reached lowering as an ordering of pointers");
             return {low::bool_lit(false), {}};
         }
+        // record 0088 item 1d: a clause's ordering is read alike wherever it is lowered, by the classification of its node
+        const auto found {ordering_today_.find(&e)};
+        if (found == ordering_today_.end() && (cmode_ != CMode::None || once_invariant_))
+        {
+            internal_error(e.loc, "an ordering of pointers in a contract or an invariant that was not classified");
+            return {low::bool_lit(false), {}};
+        }
         const LV a {lower(*e.a, env, guard, gdep, full)};
         const LV b {lower(*e.b, env, guard, gdep, full)};
         const Deps dep {join(a.dep, b.dep)};
-        const BinOp op {e.bop == BinaryOp::Lt   ? BinOp::Lt
-                        : e.bop == BinaryOp::Le ? BinOp::Le
-                        : e.bop == BinaryOp::Gt ? BinOp::Gt
-                                                : BinOp::Ge};
-        return {low::bin(BinOp::And, one_object(a.e, b.e), low::bin(op, off_of(a.e), off_of(b.e))), dep};
+        if (found != ordering_today_.end() && found->second)
+        {
+            return {low::bin(BinOp::And, one_object(a.e, b.e), low::bin(order_op(e.bop), off_of(a.e), off_of(b.e))),
+                    dep};
+        }
+        return {low::bin(BinOp::And, one_complete_object(a.e, b.e), c_order(e.bop, a.e, b.e)), dep};
     }
+    static low::BinOp order_op(BinaryOp op)
+    {
+        return op == BinaryOp::Lt   ? low::BinOp::Lt
+               : op == BinaryOp::Le ? low::BinOp::Le
+               : op == BinaryOp::Gt ? low::BinOp::Gt
+                                    : low::BinOp::Ge;
+    }
+    // both pointers non-null and into one complete object (record 0088 item 1): `lvloc` of a member's block is its parent's
+    E one_complete_object(const E& a, const E& b)
+    {
+        using low::BinOp;
+        return low::bin(
+            BinOp::And,
+            low::bin(BinOp::And, low::bin(BinOp::Ne, a, low::null_()), low::bin(BinOp::Ne, b, low::null_())),
+            low::bin(BinOp::Eq, low::dom("lvloc", {block_of(a)}), low::dom("lvloc", {block_of(b)})));
+    }
+    // C's order of two pointers into one complete object (record 0088 item 1a): one block by offset; two member blocks of one
+    // structure by member index, except where the lower member stands at its end and the other at offset 0; else `rank`,
+    // which has no axiom, so that neither the ordering nor its negation can be proved.  `parent_of` is read only under
+    // the `lvloc` test (the callers' `one_complete_object`) and between different blocks
+    E c_order(BinaryOp op, const E& a, const E& b)
+    {
+        using low::BinOp;
+        const E ba {block_of(a)};
+        const E bb {block_of(b)};
+        const E ia {low::dom("index_of", {ba})};
+        const E ib {low::dom("index_of", {bb})};
+        const BinOp strict {op == BinaryOp::Lt || op == BinaryOp::Le ? BinOp::Lt : BinOp::Gt};
+        const E edge {low::ite(low::bin(BinOp::Lt, ia, ib),
+                               low::bin(BinOp::And, low::bin(BinOp::Eq, off_of(a), low::dom("len", {ba})),
+                                        low::bin(BinOp::Eq, off_of(b), low::int_lit("0"))),
+                               low::bin(BinOp::And, low::bin(BinOp::Eq, off_of(b), low::dom("len", {bb})),
+                                        low::bin(BinOp::Eq, off_of(a), low::int_lit("0"))))};
+        const E siblings {low::bin(BinOp::And,
+                                   low::bin(BinOp::Eq, low::dom("parent_of", {ba}), low::dom("parent_of", {bb})),
+                                   low::not_(edge))};
+        out_.rank = true;
+        const E other {low::bin(order_op(op), low::dom("rank", {a}), low::dom("rank", {b}))};
+        return low::ite(low::bin(BinOp::Eq, ba, bb), low::bin(order_op(op), off_of(a), off_of(b)),
+                        low::ite(siblings, low::bin(strict, ia, ib), other));
+    }
+    // Record 0088 item 1c: what each pointer ordering of a contract clause or a loop invariant states, by its node: true where
+    // it is one block and ordered (every step from the clause down to it is `&&`, `||` or an arm of `?:`, through the
+    // encoder's truth-preserving nodes), false where it is C's order
+    std::map<const Expr*, bool> ordering_today_;
+
+    static bool is_pointer_ordering(const Expr& e)
+    {
+        return e.kind == Expr::Kind::Binary &&
+               (e.bop == BinaryOp::Lt || e.bop == BinaryOp::Le || e.bop == BinaryOp::Gt || e.bop == BinaryOp::Ge) &&
+               e.a != nullptr && e.a->type.is_ptr();
+    }
+    void classify_ordering(const Expr* e, bool stated)
+    {
+        if (e == nullptr)
+        {
+            return;
+        }
+        if (is_pointer_ordering(*e))
+        {
+            const auto [it, added] {ordering_today_.emplace(e, stated)};
+            if (!added && it->second != stated)
+            {
+                internal_error(e->loc, "one ordering of pointers stands in two positions with two meanings");
+            }
+        }
+        const bool through {e->kind == Expr::Kind::ReportAt || e->kind == Expr::Kind::ToBool ||
+                            e->kind == Expr::Kind::BoolToInt ||
+                            (e->kind == Expr::Kind::Binary && (e->bop == BinaryOp::LAnd || e->bop == BinaryOp::LOr))};
+        const bool cond {e->kind == Expr::Kind::Cond};
+        classify_ordering(e->a, stated && through);
+        classify_ordering(e->b, stated && (through || cond));
+        classify_ordering(e->c, stated && (through || cond));
+        for (const Expr* x : e->args)
+        {
+            classify_ordering(x, false);
+        }
+    }
+    void classify_stmt_orderings(const Stmt* s)
+    {
+        if (s == nullptr)
+        {
+            return;
+        }
+        for (const Clause& c : s->invariants)
+        {
+            classify_ordering(c.expr, true);
+        }
+        for (const Clause& c : s->measure)
+        {
+            classify_ordering(c.expr, false);
+        }
+        if (s->keeps)
+        {
+            classify_ordering(s->keeps->when, false);
+            classify_ordering(s->keeps->then, true);
+        }
+        classify_stmt_orderings(s->then_body);
+        classify_stmt_orderings(s->else_body);
+        classify_stmt_orderings(s->body);
+        classify_stmt_orderings(s->step);
+        for (const Stmt* t : s->stmts)
+        {
+            classify_stmt_orderings(t);
+        }
+    }
+    // every clause of every function, before anything is lowered
+    void classify_orderings()
+    {
+        for (const Function& f : prog_.functions())
+        {
+            for (const Clause& c : f.requires_)
+            {
+                classify_ordering(c.expr, true);
+            }
+            for (const Clause& c : f.ensures_)
+            {
+                classify_ordering(c.expr, true);
+            }
+            for (const Clause& c : f.decreases_)
+            {
+                classify_ordering(c.expr, false);
+            }
+            classify_stmt_orderings(f.body);
+        }
+    }
+
     // both pointers non-null and into one block: the row of a pointer difference and of an ordering
     E one_object(const E& a, const E& b)
     {

@@ -58,7 +58,8 @@ that lies in it). `lvloc` of a member's block is its parent's (`member_lv`), and
   invariant for an ordering when **every step from the clause down to it is `&&`, `||` or an arm of `?:`**, the encoder's
   nodes that keep a truth value looked through (`ReportAt`, `ToBool`, `BoolToInt`). (There is no implication operator: `!a || b`
   is a negation left of `||`, so `a` has C's order and `b` today's meaning.) In a loop's `keeps` clause the condition has C's
-  order and the kept statement today's meaning. *C's order* holds for every other ordering in
+  order and the kept statement today's meaning (every accepted `keeps` that orders pointers compares the walking pointer with itself or
+  with null, where the two agree: probes and a reading of the refusals, not a proof). *C's order* holds for every other ordering in
   an annotation: under a negation, in the condition of a `?:`, as an operand of `==`,
   `!=` or arithmetic, as an argument; in a `check`, a ghost statement and a statement of a lemma's body. In the body of a
   `pure` function and in a function that a quantifier names an ordering of pointers stays refused (0065 item 1, M8); a
@@ -74,7 +75,9 @@ that lies in it). `lvloc` of a member's block is its parent's (`member_lv`), and
   (`check(!(p < q))` over two unrelated local variables verifies; the page says so), where the function can tell the two
   objects apart. Where it cannot, the negation is not provable: two pointers into two blocks of one complete object (the change that
   2201 asks for); and, as before this record, two parameters with an `owns` each, and a local's address against a
-  global that the function holds no permission to.
+  global that the function holds no permission to. *One such pair was provable before:* a parameter against the first element of a
+  global or `static` array (`check(!(p < ga))`), because the one-block order needs `offset_of(p) < 0` there; now `p` may lie in another member
+  of the object that holds `ga`, so it is reported (Audit P, S1; `m8.md`). So is a member of a freed block against a member of a new one.
   With two null pointers `check(!(p <= q))` verifies, although C++ makes `p <= q` true there (older; M8).
 - **Why it is sound.** `S` implies `C` for each operator, in every state. *One reading satisfies every axiom and every emitted
   fact:* `lvloc(b)` is the liveness cell of the complete object that holds `b`; `parent_of` and `index_of` of a root stand in no axiom
@@ -98,6 +101,9 @@ that lies in it). `lvloc` of a member's block is its parent's (`member_lv`), and
   implies `!S`, not the other way): a trusted contract that is false can make its caller's proof vacuous where it did not
   before. The same holds of every trusted contract. An `ensures(result == (p < q))` no longer says that the two point into one
   array, so `q - p` behind it asks for that by a clause of its own.
+- **Objects that have ended** (Audit P; question 2344). A `check` (or another position of C's order) that orders two members of a freed or out-of-scope structure verifies now, as one over
+  two elements of a freed array did before. It states the order of the addresses that the two had, which is true, and it says nothing
+  about a use: code that compares them is reported (`lifetime`) as before.
 - **What stays refused or undecided:** the pair `&s.x + 1`, `&s.z` with `y` declared between them (the edge test looks at the two
   offsets and not at the distance; fail closed); `&gs.x < &gs.y` on a global written directly (the front end folds it: 0065 item 7,
   question 478), and two constant offsets written into one array (`&ps[0].x < &ps[1].x`); an ordering in a measure, in a contract of a `pure` function; the depth cases of 1a (M8 if a user asks);

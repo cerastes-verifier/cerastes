@@ -368,7 +368,7 @@ E perm_twice(E a)
 bool is_domain_function(const std::string& name)
 {
     for (const char* n :
-         {"loc", "len", "block_of", "offset_of", "member", "parent_of", "index_of", "lvloc", "ARGV_LIVE"})
+         {"loc", "len", "block_of", "offset_of", "member", "parent_of", "index_of", "lvloc", "ARGV_LIVE", "rank"})
     {
         if (name == n)
         {

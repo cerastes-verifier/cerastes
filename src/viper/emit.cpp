@@ -960,7 +960,8 @@ Emitted emit(const low::LProgram& program, const EmitOptions& options)
         {
             cells[suffix] = type_name(t);
         }
-        p.raw(memory_prelude_text(cells, program.globals, program.heap, program.literals, program.argv_live));
+        p.raw(memory_prelude_text(cells, program.globals, program.heap, program.literals, program.argv_live,
+                                  program.rank));
     }
     // a program that holds a `pf_` function prints an empty `decreases` on each prelude function (record 0062 item 6); no other program's Viper changes
     const std::string prelude {prelude_text(program.prelude_used, !program.functions.empty())};

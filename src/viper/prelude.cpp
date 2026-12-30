@@ -186,7 +186,8 @@ std::set<std::string> prelude_closure(const std::set<std::string>& used)
 }
 
 std::string memory_prelude_text(const std::map<std::string, std::string>& cell_types,
-                                const std::vector<std::string>& globals, bool heap, size_t literals, bool argv_live)
+                                const std::vector<std::string>& globals, bool heap, size_t literals, bool argv_live,
+                                bool rank)
 {
     std::string t {
         "\n// the memory model (decision 0032 item 5, decision 0028 item 2): one value field and one flag field per cell type, the liveness cell\n"};
@@ -228,6 +229,11 @@ domain Block {
     {
         // record 0075 item 17 (question 596): uninterpreted, no axiom; program_start's last row is its only source
         gb += "  function ARGV_LIVE(b: Block): Bool\n";
+    }
+    if (rank)
+    {
+        // record 0088 item 1a: uninterpreted, no axiom
+        gb += "  function rank(r: Ref): Int\n";
     }
     for (const std::string& g : globals)
     {

@@ -1160,8 +1160,9 @@ for example with `reads`, or compare only pointers into one object:
 include::example$error-messages/pointer_comparison_fixed.c[tag=source]
 ----
 
-C defines an order of pointers and their difference only within one object
-(the same array, or one past its end). Two pointers that may point into
+C defines an order of pointers only within one object, members of one structure included
+(xref:memory.adoc#order-of-members[The order of members]), and their difference only
+within one array, or one past its end. Two pointers that may point into
 different objects cannot be ordered or subtracted:
 
 [source,c]

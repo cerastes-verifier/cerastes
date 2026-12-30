@@ -88,7 +88,7 @@ shows at another line); **the port's own check** (two: `check(head == NULL)` bef
 
 Krebbers's thesis (2015) gives a formal semantics of C11 and says of small programs whether they are defined. 25 programs of chapter 2
 and section 6.3, written in C23 and run on the same cerastes. **None that CH2O calls undefined verifies.** "Gap" is a defined program
-that cerastes refuses (fail closed). Record 0088 changes `c19`.
+that cerastes refuses (fail closed). Record 0088 changed `c19`, which was run again with it.
 
 | Program (page of the thesis) | CH2O | cerastes at `6a648313a2` | |
 |---|---|---|---|
@@ -110,7 +110,7 @@ that cerastes refuses (fail closed). Record 0088 changes `c19`.
 | c16 `s1.a == s2.b` (101) | defined | verified | agree |
 | c17 `s1.a == s1.b + 3` (101) | defined | pointer-comparison | gap: one past across members' blocks (0037 item 12, 0028 item 16); Part P does not change `==` |
 | c18 `s1.a == s2.b + 3` (101) | undefined | pointer-comparison | agree |
-| c19 `s1.a <= s1.b` (101) | defined | pointer-comparison | **Part P changes it** (must verify, result 1) |
+| c19 `s1.a <= s1.b` (101) | defined | pointer-comparison; **verified, result 1, since record 0088** | agree since record 0088 (`tests/memory/ch2o_member_le_same.c`) |
 | c20 `s1.a <= s2.a` (101) | undefined | pointer-comparison | agree; Part P must keep it |
 | c21 `s.a - s.b` (102) | undefined | pointer-comparison | agree; keep (restated with pointer locals: the folded form is refused) |
 | c22 `(s.a+3) - s.a` (102) | defined | verified | agree (same restatement) |

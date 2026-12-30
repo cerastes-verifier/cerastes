@@ -1,0 +1,30 @@
+diff --git a/src/driver/silicon.cpp b/src/driver/silicon.cpp
+index c8878d840c..492cc29b54 100644
+--- a/src/driver/silicon.cpp
++++ b/src/driver/silicon.cpp
+@@ -16,6 +16,7 @@
+ #include <cstring>
+ #include <filesystem>
+ #include <fstream>
++#include <sstream>
+ #include <string>
+ #include <thread>
+ #include <vector>
+@@ -89,6 +90,17 @@ std::vector<std::string> silicon_arguments(const SiliconTools& tools, const std:
+     {
+         args.push_back("--exhaleMode=2");
+     }
++    if (const char* extra {std::getenv("CERASTES_MEASURE_SILICON")})
++    {
++        std::istringstream in {extra};
++        std::string opt;
++        while (in >> opt)
++        {
++            const std::string name {opt.substr(0U, opt.find('='))};
++            std::erase_if(args, [&name](const std::string& a) { return a == name || a.rfind(name + "=", 0U) == 0U; });
++            args.push_back(opt);
++        }
++    }
+     args.push_back(vpr_name);
+     return args;
+ }

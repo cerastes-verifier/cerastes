@@ -1,0 +1,22 @@
+// expect: error pointer-comparison @ L21
+// mode: c23, c++20
+// twin: tests/memory/ch2o_member_le_same.c
+// Pins: CH2O p.101, undefined: `s1.a <= s2.a`, members of two structures (record 0088 item 1b keeps it reported)
+// Pre-registered before any run of the file (M4.8 session 1, test-mutator-H-2): as internal/differential.md records
+#include <cerastes.h>
+#include <stdlib.h>
+
+struct S
+{
+    int a[3];
+    int b[3];
+};
+
+int main(void)
+{
+    struct S s1 = {{0}, {0}};
+    struct S s2 = {{0}, {0}};
+    int* x = s1.a;
+    int* y = s2.a;
+    return x <= y;
+}

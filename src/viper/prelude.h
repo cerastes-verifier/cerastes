@@ -49,7 +49,7 @@ std::string sequence_prelude_text();
 // before the globals' and the literals' lines; no other program has it.
 std::string memory_prelude_text(const std::map<std::string, std::string>& cell_types,
                                 const std::vector<std::string>& globals = {}, bool heap = false, size_t literals = 0U,
-                                bool argv_live = false);
+                                bool argv_live = false, bool rank = false);
 
 // The prelude functions that `name` calls.
 std::set<std::string> prelude_closure(const std::set<std::string>& used);
