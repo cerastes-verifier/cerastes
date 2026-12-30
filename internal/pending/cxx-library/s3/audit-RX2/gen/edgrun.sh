@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+one() { c=$1; k=$2; l=""; [ $c = cxx ] && l=--stdlib=libc++; timeout 400 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/scripts/cerastes-fe.sh --c++20 $l -e 100000 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s3/audit-RX2/gen/p_${c}_$k.cpp > /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s3/audit-RX2/gen/p_${c}_$k.out 2>&1; echo "$c $k rc=$? failed=$(grep -c 'static assertion failed' /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s3/audit-RX2/gen/p_${c}_$k.out) errors=$(grep -c 'error' /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s3/audit-RX2/gen/p_${c}_$k.out)"; }
+export -f one
+for c in g16 cxx; do for k in $(seq 0 23); do echo "$c $k"; done; done | xargs -P 6 -L1 bash -c 'one $0 $1' > /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s3/audit-RX2/gen/edgrun.log
+echo done >> /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s3/audit-RX2/gen/edgrun.log

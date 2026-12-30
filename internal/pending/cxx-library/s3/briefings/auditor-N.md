@@ -1,0 +1,10 @@
+# Audit N (Opus): the names on which GCC's and Clang's own headers or -O differ (first S/briefings/auditor-common.md). Time box 60 minutes.
+**The diff:** S/n.diff, in the tree S/n-wt (read there), binary S/frozen/n2 (n1 is stale); report (S/edg-backend-N-report-1.md). **The rule:** S/orch/0011-6-new.md. History: the whole rule was refused three times for its part on pastes, which is cut out here (question 2157 (a)); the last audits of the names: W/internal/pending/cxx-library/s2/auditor-report-x6.md, -x7.md.
+**The standard:** every wrong program about macros that differ verifies on the base too, so an open contrived form is no reason against the commit if the text says that it is open; a form that the base REFUSES and this tree accepts is, and so is ordinary code refused where the compilers do not differ.
+Questions, in this order:
+1. The cut: is anything left that leans on the removed part (dead code, a comment, a message, a text of the rule that is not true of this build)? Is a refusal of the base lost anywhere (the older groups' rules are unchanged)?
+2. Presence tests now accepted (`#ifdef __cpp_constexpr`): can the acceptance pass a name that one reading does not define, in any language, standard library or header order? A `defined` inside a macro, `#elifdef`, a `-D`?
+3. The order of reports: the new groups' findings are kept back and reported last. Can a run reach the prover or print "verified", exit 0 or a wrong exit status, with a finding kept back (several findings, C and C++, `#line`, a header of the program)?
+4. Ordinary code: the 86 everyday programs of session 2 (W/internal/pending/cxx-library/s2/audit-x7/ord*): N's table; run it yourself on a sample, and 30 more everyday C and C++ files of your own (feature checks, `<limits.h>` tables, asserts, `<stdatomic.h>`, `<ctype.h>` wrappers, network byte order, intrinsics by name, `static_assert`): each newly refused one with whether the compilers differ on it.
+5. Names: twenty names of the table drawn at random from each group: refused where the rule says, accepted where it says (C and C++).
+6. Every sentence of S/orch/0011-6-new.md that is not true of this build.

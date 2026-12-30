@@ -18,6 +18,14 @@ the Silicon mutation check (`scripts/viper_mutate.py`, once built) reports a
 row that no twin exercises as a survivor. Close each survivor in a part's new
 tests with a twin, or say why the row is redundant.
 
+**Stop a process only through the session's `stopours.sh`** (your briefing
+names it; the original: `internal/pending/cxx-library/s3/tools/stopours.sh`):
+`stopours.sh <pid>` or `--match <string>`, first with `-n`. Never `kill`,
+`pkill` or `killall`, and never a `kill` on what `pgrep` or `ps` printed: on
+2026-12-29 an agent's `kill -TERM -$pg` with an empty id ended the owner's
+desktop and every session on the machine. Without the script, leave the
+process and report its id.
+
 **Keep your context small** (the owner, 2026-12-28): every call reads all of
 it again, and that is most of what a session costs. Read what your briefing
 names, not whole records or logs. In a large source, find the place with

@@ -1,0 +1,20 @@
+#define N [[no_unique_address]]
+struct B1 { };
+struct Q3 { N int i; short s; char c; int b : 4; };
+struct Q6 { N Q3 q; char e; };
+struct Q4 { N Q3 q; B1 e; };
+struct Q3s { N int i; short s; char c; char b : 4; };
+struct Q6s { N Q3s q; char e; };
+struct Q3u { Q3u() {} int i; short s; char c; int b : 4; };
+struct Q6u { N Q3u q; char e; };
+struct Q6b : Q3u { char e; };
+struct Q1u { Q1u() {} int i; char c; int b : 4; };
+struct Q7u { N Q1u q; char e; };
+struct Q7b : Q1u { char e; };
+static_assert(sizeof(Q6) == 12, "Q6 size"); static_assert(__builtin_offsetof(Q6, e) == 8, "Q6 off 8"); static_assert(__builtin_offsetof(Q6, e) == 8 + 3, "Q6 off 11");
+static_assert(sizeof(Q4) == 12, "Q4 size"); static_assert(__builtin_offsetof(Q4, e) == 8, "Q4 off 8"); static_assert(__builtin_offsetof(Q4, e) == 8 + 3, "Q4 off 11");
+static_assert(sizeof(Q6s) == 12, "Q6s size"); static_assert(__builtin_offsetof(Q6s, e) == 8, "Q6s off 8"); static_assert(__builtin_offsetof(Q6s, e) == 8 + 3, "Q6s off 11");
+static_assert(sizeof(Q6u) == 12, "Q6u size"); static_assert(__builtin_offsetof(Q6u, e) == 8, "Q6u off 8"); static_assert(__builtin_offsetof(Q6u, e) == 8 + 3, "Q6u off 11");
+static_assert(sizeof(Q6b) == 12, "Q6b size"); static_assert(__builtin_offsetof(Q6b, e) == 8, "Q6b off 8"); static_assert(__builtin_offsetof(Q6b, e) == 8 + 3, "Q6b off 11");
+static_assert(sizeof(Q7u) == 8, "Q7u size"); static_assert(__builtin_offsetof(Q7u, e) == 6, "Q7u off 6"); static_assert(__builtin_offsetof(Q7u, e) == 8 + 3, "Q7u off 11");
+static_assert(sizeof(Q7b) == 8, "Q7b size"); static_assert(__builtin_offsetof(Q7b, e) == 6, "Q7b off 6"); static_assert(__builtin_offsetof(Q7b, e) == 8 + 3, "Q7b off 11");

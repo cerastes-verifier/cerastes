@@ -1,0 +1,10 @@
+#include <sstream>
+#include <fstream>
+#include <iostream>
+//! std::iostream
+//! std::stringstream
+//! std::fstream
+//! std::ostream
+//! std::istream
+//! std::ios
+//! std::ofstream

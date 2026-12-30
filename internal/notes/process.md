@@ -628,3 +628,12 @@ From the C++ library row's session 1: [probe with the driver up to the encoder, 
 - **A checkout made for a test suite needs `build/tools`, `build/edg` and the tools' environment** (`. build/env.sh`): two reruns went into finding that out; the first explanation named only half of it.
 - **An agent that has not handed back may have finished its work:** the code was read from disk, frozen and proved while it still ran a test set nobody had asked for. Say in a briefing which runs are not wanted.
 - **The full check's lanes are prepared while the audit runs:** they start within a minute of the last commit. A checkout of our own needs vlibc's remote `local` while the pin is not on GitHub (`git -C <checkout>/third_party/vlibc remote add local <clone> && git -C ... fetch local`): the local lane's first start ended in one second for it.
+
+## From the C++ library row, session 3 (2026-12-30)
+
+- **An allow-list has two sides:** what it lets through and where it looks at all. The rule for template arguments was right after its third draft, and three re-reads more found lists that it never looked at. Write the second side the other way round: everything is judged unless a reason not to is shown.
+- **A fix that a later part leans on lands before that part.** A hole that `main` has too does not block a commit; a program around it that `main` refuses and the later part accepts does. Ask an auditor for both.
+- **A comparison that finds nothing is worth its distinct texts:** two runs of the front-end comparison read one usage message 296 times. The tools print the number of distinct texts now.
+- **When the code changes, stop the proof that runs on the old one** and tell the agents that test it: the run on the final build is the only one that counts.
+- **Static stages, proofs and test lists run side by side** (`internal/pending/cxx-library/s3/tools/static.sh`: 15 stages); only builds and the stages that rebuild `build/` stand alone.
+- **Stop only through a guarded tool** (`stopours.sh` beside it; the accident of 2026-12-29: `internal/status.md`).

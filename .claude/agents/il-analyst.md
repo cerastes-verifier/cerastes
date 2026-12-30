@@ -12,6 +12,13 @@ items and the parts of `internal/il-inventory.md` it names. Not
 `internal/status.md` or whole records: they are far larger than your task needs.
 
 Rules:
+- **Stop a process only through the session's `stopours.sh`** (your briefing
+  names it; the original: `internal/pending/cxx-library/s3/tools/stopours.sh`):
+  `stopours.sh <pid>` or `--match <string>`, first with `-n`. Never `kill`,
+  `pkill` or `killall`, and never a `kill` on what `pgrep` or `ps` printed: on
+  2026-12-29 an agent's `kill -TERM -$pg` with an empty id ended the owner's
+  desktop and every session on the machine. Without the script, leave the
+  process and report its id.
 - **Keep your context small** (the owner, 2026-12-28): every call reads all of
   it again, and that is most of what a session costs. Read what your briefing
   names, not whole records or logs. In a large source, find the place with
