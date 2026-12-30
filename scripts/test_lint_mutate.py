@@ -3715,7 +3715,7 @@ class CmClassTests(unittest.TestCase):
     mutants = RoGpClassTests.mutants
 
     def test_the_classes(self):
-        self.assertEqual(sorted(lm.CM_CLASSES), ["cm-array-freeze-gone", "cm-array-word-added", "cm-atom-half", "cm-atom-write", "cm-block-half", "cm-freeze-leaf", "cm-freeze-pair", "cm-global-half", "cm-global-loop-write", "cm-global-write", "cm-object-leaf", "cm-row-ge", "cm-row-temp", "cm-word-dropped",
+        self.assertEqual(sorted(lm.CM_CLASSES), ["cm-array-freeze-gone", "cm-array-word-added", "cm-atom-half", "cm-atom-write", "cm-aw-amount", "cm-aw-back", "cm-aw-elsewhere", "cm-aw-entry", "cm-aw-mutable", "cm-aw-share-all", "cm-aw-share-amount", "cm-aw-share-guard", "cm-aw-source", "cm-block-half", "cm-freeze-leaf", "cm-freeze-pair", "cm-global-half", "cm-global-loop-write", "cm-global-write", "cm-object-leaf", "cm-row-ge", "cm-row-temp", "cm-word-dropped",
                                                   "cm-word-leaf", "cm-word-renamed"])
 
     def test_every_class_has_mutants_and_the_lint_refuses_them(self):
@@ -3731,7 +3731,8 @@ class CmClassTests(unittest.TestCase):
                         continue
                     self.assertTrue(found, (name, m.cls, m.desc))
         # no local array of structures and no loop over a global here: `CmCarrClassTests` has them
-        self.assertEqual(sorted(seen), sorted(lm.CM_CLASSES - {"cm-array-freeze-gone", "cm-array-word-added", "cm-global-loop-write"}))
+        # nor a written atom of a loop: `CmAwClassTests`
+        self.assertEqual(sorted(seen), sorted(c for c in lm.CM_CLASSES - {"cm-array-freeze-gone", "cm-array-word-added", "cm-global-loop-write"} if not c.startswith("cm-aw-")))
 
 
 class CmCarrClassTests(unittest.TestCase):
@@ -3758,6 +3759,28 @@ class CmCarrClassTests(unittest.TestCase):
                     text, mapped = lm.apply(lines, map_text, m)
                     self.assertNotEqual(lv.lint_vpr(text, mapped, "F"), [], (name, m.cls, m.desc))
         self.assertLessEqual(set(self.NETS), seen)
+
+
+class CmAwClassTests(unittest.TestCase):
+    """Record 0078 item 10, "A loop's written atom": the `cm-aw-` classes on `testdata/part_sp/cm_aw_*.vpr`: each generates a mutant, and the lint refuses every one."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "part_sp"
+    NAMES = ("cm_aw_local", "cm_aw_param", "cm_aw_array", "cm_aw_null_array", "cm_aw_reads", "cm_aw_two_arrays", "cm_aw_unguarded", "cm_aw_two_atoms")
+
+    def test_every_mutant_is_refused(self):
+        import lint_viper as lv
+        classes = frozenset(c for c in lm.CM_CLASSES if c.startswith("cm-aw-"))
+        seen = set()
+        for name in self.NAMES:
+            with self.subTest(name):
+                lines = (self.DATA / f"{name}.vpr").read_text(encoding="utf-8").split("\n")
+                map_text = (self.DATA / f"{name}.vpr.map").read_text(encoding="utf-8")
+                self.assertEqual(lv.lint_vpr("\n".join(lines), map_text, "F"), [])
+                for m in lm.generate(lines, classes, "contracts", map_text):
+                    seen.add(m.cls)
+                    text, mapped = lm.apply(lines, map_text, m)
+                    self.assertNotEqual(lv.lint_vpr(text, mapped, "F"), [], (name, m.cls, m.desc))
+        self.assertEqual(sorted(seen), sorted(classes))
 
 
 if __name__ == "__main__":

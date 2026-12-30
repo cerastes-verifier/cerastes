@@ -386,6 +386,16 @@ two binders, over a leaf of an element, or over a `bool`, enumeration or pointer
   cm-array-freeze-gone       of a local array of structures, the freeze `fz_carr_<E>` gone whole: its method, its calls and the half of every exit and row turned to `write` (the word of `E` on the array's
                              allocation is what is left to say that a freeze is owed)
   cm-array-word-added        the word of `E` on the head of an `alloc_arr_<E>` none of whose arrays is frozen by `fz_carr_<E>`
+  cm-aw-entry                of a loop's written atom over a `const` leaf or array member, the const-share row where the loop is entered weakened to `> none` or dropped
+  cm-aw-back                 the same row at the loop's back edge
+  cm-aw-source               the amount of such an atom taken from another cell (another slot or member of an array)
+  cm-aw-amount               an invariant (or a marked row) that holds such a cell or member at another amount than the atom's
+  cm-aw-mutable              a mutable leaf of the same clause taken at what is held instead of `write`
+  cm-aw-elsewhere            every quantified row and invariant of another receiver than the atom's `const` array member (a place's, a mutable member's) given that member's amounts
+  cm-aw-share-amount         a const-share row of such an atom at `write / 20`, which begins as `write / 2` does
+  cm-aw-share-all            every const-share row of the cell atoms of a method, entry and back edge, dropped together (the place rows stay); or every row of one cell atom, the positivity too
+  cm-aw-share-guard          a const-share row under `false ==>`, `|| true` or `!`, in a block of its own that is never run, or all of an atom's rows of the back edge and the entry under `false ==>`;
+                             or every row of a cell atom, the positivity too, under `false ==>`
   cm-freeze-pair             a method's freeze of a local with `const` members AND the share of its exits and rows turned to `write`: the pair Silicon does not see
   cm-freeze-leaf             one scalar leaf's freeze dropped with its share of the exits and their rows (the other leaves stay frozen)
   cm-object-leaf             of a `const` object's whole freeze, the freeze of a leaf that no word names dropped with its share: the object is left as a members-only one (Audit ML B1)
@@ -581,7 +591,7 @@ CLASSES = ("ro-cast-row-dropped", "ro-cast-row-weakened", "ro-cast-row-foreign",
            "ro-arr-ghost-exchange",
            "ro-gp-value-row", "ro-gp-term-dropped", "ro-gp-range-row", "ro-gp-designation", "ro-gp-address-stored", "ro-gp-address-spelled", "ro-gp-guard", "ro-gp-other-call", "ro-gp-between-calls",
            "ro-guard-rows-hidden", "ro-guard-cover", "ro-guard-cover-atom", "wf-own-tie",
-           "cm-word-dropped", "cm-word-leaf", "cm-word-renamed", "cm-array-freeze-gone", "cm-array-word-added", "cm-freeze-pair", "cm-freeze-leaf", "cm-object-leaf", "cm-block-half", "cm-global-write", "cm-global-half", "cm-global-loop-write", "cm-atom-write", "cm-atom-half", "cm-row-ge", "cm-row-temp",
+           "cm-word-dropped", "cm-word-leaf", "cm-word-renamed", "cm-array-freeze-gone", "cm-array-word-added", "cm-aw-entry", "cm-aw-back", "cm-aw-source", "cm-aw-amount", "cm-aw-mutable", "cm-aw-elsewhere", "cm-aw-share-amount", "cm-aw-share-all", "cm-aw-share-guard", "cm-freeze-pair", "cm-freeze-leaf", "cm-object-leaf", "cm-block-half", "cm-global-write", "cm-global-half", "cm-global-loop-write", "cm-atom-write", "cm-atom-half", "cm-row-ge", "cm-row-temp",
            "freeze-dropped", "freeze-doubled", "freeze-quarter", "freeze-whole", "freeze-none", "freeze-field-dropped", "freeze-exit-whole",
            "freeze-exit-liveness-half", "freeze-exit-half-early", "freeze-loop-row-amount",
            "freeze-edge-dropped", "freeze-edge-late", "freeze-exact-row-dropped",
@@ -7653,6 +7663,152 @@ def cm_array_mutants(lines: list[str], meths: list[Method], classes: frozenset[s
     return out
 
 
+CM_AW_SNAP = re.compile(r"^(?P<head>\s*(?P<name>aw_(?P<a>a?)[vd][0-9]+__[0-9]+) := )(?P<e>.+)$")
+CM_AW_PERM = re.compile(r"^perm\((?P<x>.+)\)$")
+CM_AW_MARKED = re.compile(r"acc\((?P<r>loc\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*, k\))(?P<f>\.(?P<k>[vd])_[\w$']+)(?P<a>, write / 2)?\)")
+CM_AW_ASSERT = re.compile(r"^(?P<head>\s*assert )(?P<e>.+)$")
+
+
+def cm_aw_elsewhere(lines: list[str], span: range, meth: Method, snaps: dict[int, re.Match]) -> list[Mutant]:
+    """Every `acc` of one other receiver than the `const` array members of the atoms, in the method's quantified rows and invariants, given the first atom's amounts."""
+    arrays = [(m.group("name"), CM_AW_PERM.match(m.group("e"))) for m in snaps.values() if m.group("a")]
+    values = [(name, pm.group("x")) for name, pm in arrays if pm is not None and name.startswith("aw_av")]
+    if not values:
+        return []
+    name, x = values[0]
+    member, field = x.rsplit(", 0)", 1)
+    amounts = {"v": name, "d": name.replace("aw_av", "aw_ad")}
+    others: dict[str, dict[int, str]] = {}
+    for n in span:
+        if not lines[n - 1].strip().startswith(("invariant ", "assert ")):
+            continue
+        for a in CM_AW_MARKED.finditer(lines[n - 1]):
+            recv = a.group("r")[:-len(", k)")]
+            if recv != member and a.group("f")[3:] == field[3:]:
+                others.setdefault(recv, {})[n] = CM_AW_MARKED.sub(lambda g: f"acc({g.group('r')}{g.group('f')}, {amounts[g.group('k')]})" if g.group("r")[:-len(", k)")] == recv else g.group(0), lines[n - 1])
+    return [Mutant("cm-aw-elsewhere", min(rows), f"{meth.name}: the `acc`s of `{recv}` at `{name}`", rows) for recv, rows in others.items()]
+
+
+def cm_aw_share_mutants(lines: list[str], span: range, meth: Method, shares: dict[str, list[int]], aw_back: dict[str, list[int]], classes: frozenset[str]) -> list[Mutant]:
+    """The `cm-aw-share-` classes over the const-share rows (`shares`, per amount name) of one method."""
+    out: list[Mutant] = []
+
+    def under(n: int, form: str) -> str:
+        return CM_AW_ASSERT.sub(lambda g: g.group("head") + form.format(g.group("e")), lines[n - 1])
+
+    for name, asked in shares.items():
+        for n in asked:
+            if "cm-aw-share-amount" in classes:
+                out.append(Mutant("cm-aw-share-amount", n, f"{meth.name}: the const share of `{name}` at {n} is `write / 20`", {n: lines[n - 1].replace("(write / 2)", "(write / 20)")}))
+            if "cm-aw-share-guard" in classes:
+                for form in ("false ==> ({})", "({}) || true", "!({})"):
+                    out.append(Mutant("cm-aw-share-guard", n, f"{meth.name}: the const share of `{name}` at {n} is `{form.format('..')}`", {n: under(n, form)}))
+                out.append(Mutant("cm-aw-share-guard", n, f"{meth.name}: the const share of `{name}` at {n} stands in an `if (false)`", inserts=[(n - 1, "if (false) {", 0), (n, "}", 0)]))
+        if "cm-aw-share-guard" in classes and aw_back.get(name):
+            every = {n: under(n, "false ==> ({})") for n in [*asked, *aw_back[name]]}
+            out.append(Mutant("cm-aw-share-guard", asked[0], f"{meth.name}: every row of `{name}` at the entry and the back edge under `false ==>`", every))
+    # every row of one cell atom, the positivity rows too: all gone, or all under one wrong guard
+    atoms: dict[str, set[int]] = {}
+    for name, asked in shares.items():
+        if not name.startswith("aw_a"):
+            atoms.setdefault(name[len("aw_v"):], set()).update(asked)
+    for key, rows in atoms.items():
+        rows.update(n for n in span if lines[n - 1].strip().startswith("assert ") and re.search(rf"(?<![\w$'])aw_[vd]{key}(?![\w$'])", lines[n - 1]))
+
+        def wrong(n: int) -> str:
+            guarded = re.match(r"^(?P<head>\s*assert ).* ==> (?P<e>\(.*\))$", lines[n - 1])
+            return guarded.group("head") + "false ==> " + guarded.group("e") if guarded else under(n, "false ==> ({})")
+
+        if "cm-aw-share-guard" in classes:
+            out.append(Mutant("cm-aw-share-guard", min(rows), f"{meth.name}: every row of the atom `{key}`, the positivity too, under `false ==>`", {n: wrong(n) for n in rows}))
+        if "cm-aw-share-all" in classes:
+            out.append(Mutant("cm-aw-share-all", min(rows), f"{meth.name}: every row of the atom `{key}` dropped", {}, drops=rows))
+    cells = {n for name, asked in shares.items() if not name.startswith("aw_a") for n in asked}
+    if "cm-aw-share-all" in classes and cells:
+        out.append(Mutant("cm-aw-share-all", min(cells), f"{meth.name}: every const-share row of the cell atoms dropped", {}, drops=cells))
+    return out
+
+
+def cm_aw_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -> list[Mutant]:
+    """The `cm-aw-` classes: a loop's written atom over `const` leaves and `const` array members (record 0078 item 10)."""
+    out: list[Mutant] = []
+    bodies = [(m.line, next((o.line for o in meths if o.line > m.line), len(lines) + 1), m) for m in meths]
+    for first, end, meth in bodies:
+        span = range(first, end)
+        snaps = {n: m for n in span if (m := CM_AW_SNAP.match(lines[n - 1])) is not None}
+        if not snaps:
+            continue
+        whiles = [n for n in span if lines[n - 1].strip().startswith("while (")]
+
+        def loop_of(n: int) -> int | None:
+            return min((w for w in whiles if w > n), default=None)
+
+        def row(cls: str, n: int, what: str) -> None:
+            if cls in classes:
+                weak = re.sub(r">= \(write / 2\)", "> none", lines[n - 1])
+                out.append(Mutant(cls, n, f"{meth.name}: {what} at {n} asks `> none`", {n: weak}))
+                out.append(Mutant(cls, n, f"{meth.name}: {what} at {n} dropped", {}, drops={n}))
+
+        cells: dict[str, str] = {}
+        shares: dict[str, list[int]] = {}
+        aw_back: dict[str, list[int]] = {}
+        if "cm-aw-elsewhere" in classes:
+            out += cm_aw_elsewhere(lines, span, meth, snaps)
+        for n, m in snaps.items():
+            pm = CM_AW_PERM.match(m.group("e"))
+            w = loop_of(n)
+            if pm is None or w is None:
+                continue
+            name = m.group("name")
+            if m.group("a"):
+                pair = re.compile(rf"\s*assert \(.*(?<![\w$']){name} >= \(write / 2\)")
+                asked = [k for k in span if k > n and pair.match(lines[k - 1])]
+            else:
+                x = pm.group("x")
+                want = f"perm({x}) >= (write / 2)"
+                back = [k for k in span if f"perm({x}) >= {name}" in lines[k - 1]]
+                if not back:
+                    continue
+                asked = [k for k in span if (n < k < w or k > back[0]) and lines[k - 1].strip().startswith("assert") and want in lines[k - 1]]
+                if not asked:
+                    continue
+                cells[name] = x
+                aw_back[name] = back
+            shares[name] = asked
+        for name, asked in shares.items():
+            at = next(n for n, m in snaps.items() if m.group("name") == name)
+            m = snaps[at]
+            w = loop_of(at)
+            for n in asked:
+                row("cm-aw-entry" if n < w else "cm-aw-back", n, f"the const share of `{name}`")
+            x = CM_AW_PERM.match(m.group("e")).group("x")
+            if "cm-aw-source" in classes:
+                if m.group("a"):
+                    others = [re.sub(r", 0\)(\.[vd]_[\w$']+)$", r", 1)\1", x), re.sub(r"^(loc\(member\(.*), ([0-9]+)\), 0\)", lambda g: f"{g.group(1)}, {int(g.group(2)) + 1}), 0)", x)]
+                else:
+                    others = sorted({y for y in cells.values() if y != x and y.rsplit(".", 1)[1] == x.rsplit(".", 1)[1]})
+                    others += [re.sub(r"\), 0\)(\.[vd]_[\w$']+)$", r"), 1)\1", x)]
+                for y in dict.fromkeys(others):
+                    if y != x:
+                        out.append(Mutant("cm-aw-source", at, f"{meth.name}: `{name}` taken from `{y}`", {at: m.group("head") + f"perm({y})"}))
+            if "cm-aw-amount" in classes:
+                for n in span:
+                    line = lines[n - 1]
+                    if line.strip().startswith(("invariant ", "assert ")) and re.search(rf", {name}\)", line):
+                        out.append(Mutant("cm-aw-amount", n, f"{meth.name}: the `acc` at {n} at `write` instead of `{name}`", {n: re.sub(rf", {name}\)", ")", line)}))
+        if "cm-aw-mutable" in classes:
+            for n, m in snaps.items():
+                if m.group("e") != "write" or m.group("a"):
+                    continue
+                name = m.group("name")
+                held = [a.group("x") for k in span if lines[k - 1].strip().startswith("invariant") for a in re.finditer(rf"acc\((?P<x>(?:[^,]|, )+?\.v_[\w$']+), {name}\)", lines[k - 1])]
+                if held:
+                    x = held[0][held[0].rfind("acc(") + 4:] if "acc(" in held[0] else held[0]
+                    out.append(Mutant("cm-aw-mutable", n, f"{meth.name}: `{name}` takes what is held of `{x}`", {n: m.group("head") + f"perm({x})"}))
+        out += cm_aw_share_mutants(lines, span, meth, shares, aw_back, classes)
+    return out
+
+
 def cm_judged(recv: str, tagged: set[str]) -> bool:
     return "LIT_" not in recv and "p_argv__" not in recv and not any(g + "(" in recv for g in tagged)
 
@@ -7684,6 +7840,7 @@ def cm_mutants(lines: list[str], meths: list[Method], classes: frozenset[str]) -
                     out.append(Mutant("cm-word-renamed", mine[0], f"leaf {entry} of {t} renamed to {other}", {n: cm_rewrite(lines[n - 1], {t: new}) for n in mine}))
 
     out += cm_array_mutants(lines, meths, classes, types)
+    out += cm_aw_mutants(lines, meths, classes)
     bodies = [(m.line, next((o.line for o in meths if o.line > m.line), len(lines) + 1), m) for m in meths]
     for first, end, meth in bodies:
         span = range(first, end)

@@ -51147,6 +51147,190 @@ class ConstArrayLeafTests(unittest.TestCase):
                 self.refused("cm_carr_range", self.edit("cm_carr_range", kind + " forall", "p_p__0), k), 1), 0).v_int", self.at_half), "f_use__0")
 
 
+class ConstWrittenAtomTests(unittest.TestCase):
+    """Record 0078 item 10, "A loop's written atom": over `testdata/part_sp/cm_aw_*.vpr` (a local, a parameter, a `const` array member, the same behind a null test, a clause of an object held for
+    reading), clean as they stand, each rule's text changed."""
+
+    DATA = ConstMemberTests.DATA
+    NAMES = ("cm_aw_local", "cm_aw_param", "cm_aw_array", "cm_aw_null_array", "cm_aw_reads", "cm_aw_loaded", "cm_aw_address", "cm_aw_two_arrays", "cm_aw_unguarded", "cm_aw_two_atoms")
+
+    pair = PointerGlobalTests.pair
+    text = ConstMemberTests.text
+    refused = ConstMemberTests.refused
+
+    def probs(self, name, text):
+        # the position map's entries on a line that a change blanked go with it
+        blank = {str(i + 1) for i, x in enumerate(text.split("\n")) if not x.strip()}
+        entries = "".join(x for x in self.pair(name)[1].splitlines(keepends=True) if x.split("\t")[0] not in blank)
+        return lv.lint_vpr(text, entries, "t.vpr", "t.vpr.map")
+
+    def edit(self, name, pick, change, nth=0):
+        """The fixture with `change` applied to the `nth` line that `pick` holds of."""
+        lines = self.text(name).split("\n")
+        found = [i for i, x in enumerate(lines) if pick(x)]
+        self.assertGreater(len(found), nth, (name, nth))
+        lines[found[nth]] = change(lines[found[nth]])
+        return "\n".join(lines)
+
+    def changed(self, name, why, pick, change, nth=0):
+        self.refused(name, self.edit(name, pick, change, nth), why)
+
+    def test_the_fixtures_are_clean(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                self.assertEqual(self.probs(name, self.text(name)), [])
+
+    ENTRY = "  assert perm(loc(member(v_c__1, 0), 0).v_int) >= (write / 2)"
+    BACK = "    assert perm(loc(member(v_c__1, 0), 0).v_int) >= (write / 2)"
+    WEAK = staticmethod(lambda x: x.replace(">= (write / 2)", "> none"))
+    GONE = staticmethod(lambda x: "")
+
+    def test_the_const_share_of_a_cell_at_the_entry_and_the_back_edge(self):
+        for name in ("cm_aw_local", "cm_aw_param"):
+            for change in (self.WEAK, self.GONE):
+                with self.subTest(name=name, change=change(self.ENTRY)):
+                    self.changed(name, "row where the loop is entered", lambda x: x == self.ENTRY, change)
+                    self.changed(name, "asks no const share, `perm(..) >= (write / 2)`, at the loop's back edge", lambda x: x == self.BACK, change)
+
+    def test_the_const_share_is_compared_whole(self):
+        for name in ("cm_aw_local", "cm_aw_param"):
+            for row, why in ((self.ENTRY, "row where the loop is entered"), (self.BACK, "asks no const share")):
+                for share in ("(write / 20)", "(write / 200)", "((write / 2) * none)"):
+                    with self.subTest(name=name, share=share, row=row):
+                        self.changed(name, why, lambda x: x == row, lambda x: x.replace("(write / 2)", share))
+
+    def test_a_const_share_row_is_that_row_and_nothing_else(self):
+        for row, why in ((self.ENTRY, "row where the loop is entered"), (self.BACK, "asks no const share")):
+            for form in ("false ==> ({})", "({}) || true", "!({})", "(v_c__1 == null) ==> ({})"):
+                with self.subTest(form=form, row=row):
+                    # under a guard the row is still read: the entry's is then not the guard of the back edge's rows
+                    reason = "under a guard that is not the atom's own" if "==>" in form and row == self.ENTRY else why
+                    self.changed("cm_aw_local", reason, lambda x: x == row, lambda x: x[:x.index("assert ")] + "assert " + form.format(x[x.index("assert ") + 7:]))
+
+    def test_the_guard_of_a_cells_rows_is_the_atoms_own(self):
+        lines = self.text("cm_aw_local").split("\n")
+        rows = [i for i, x in enumerate(lines) if x.strip().startswith("assert perm(loc(member(v_c__1, 0), 0).v_int) >= ")]
+        self.assertEqual(len(rows), 3)
+        for i in rows:
+            head, row = lines[i].split("assert ")
+            lines[i] = f"{head}assert false ==> ({row})"
+        self.refused("cm_aw_local", "\n".join(lines), "under a guard that is not the atom's own")
+
+    def test_whether_a_cell_owes_the_const_share_is_not_read_from_its_rows(self):
+        # the place rows of a parameter's `owns(*p)` are under the guard of the place, so no row is left to say that the atom is an `owns` atom but the map's own messages
+        for name in ("cm_aw_local", "cm_aw_param"):
+            with self.subTest(name):
+                text = "\n".join("" if x.strip().startswith("assert perm(loc(member(v_c__1, 0), 0).") and x.endswith(">= (write / 2)") else x for x in self.text(name).split("\n"))
+                self.refused(name, text, "row where the loop is entered")
+
+    def test_only_the_members_own_rows_lose_the_amount(self):
+        for name, pick in (("cm_aw_two_arrays", "acc(loc(member(v_c__2, 1), k)."), ("cm_aw_array", "acc(loc(block_of(t__4), k).")):
+            with self.subTest(name):
+                lines = self.text(name).split("\n")
+                rows = [i for i, x in enumerate(lines) if pick in x and x.strip().startswith(("invariant ", "assert "))]
+                self.assertTrue(rows)
+                for i in rows:
+                    kind = "v" if ".v_int" in lines[i] else "d"
+                    lines[i] = lines[i].replace(".v_int, write / 2)", ".v_int)").replace(".d_int, write / 2)", ".d_int)").replace(f".{kind}_int)", f".{kind}_int, aw_a{kind}0__0)")
+                self.assertNotEqual(self.probs(name, "\n".join(lines)), [])
+
+    def test_the_share_row_of_an_array_stands_right_before_the_members_marked_rows(self):
+        share = "  assert (aw_av0__0 >= (write / 2)) && (aw_ad0__0 >= (write / 2))"
+        for name in ("cm_aw_array", "cm_aw_null_array"):
+            with self.subTest(name):
+                lines = self.text(name).split("\n")
+                i = next(i for i, x in enumerate(lines) if x.strip() == share.strip())
+                lines[i] = "  if (false) {\n" + lines[i] + "\n  }"
+                entries = []
+                for x in self.pair(name)[1].splitlines(keepends=True):
+                    n, rest = x.split("\t", 1)
+                    entries.append(f"{int(n) + (int(n) >= i + 1) + (int(n) > i + 1)}\t{rest}")
+                self.assertTrue(any("where the loop is entered" in p for p in lv.lint_vpr("\n".join(lines), "".join(entries), "t.vpr", "t.vpr.map")))
+
+    def test_the_amount_is_the_cells_own(self):
+        snap = "  aw_v0__0 := perm(loc(member(v_c__1, 0), 0).v_int)"
+        for other in ("loc(member(v_c__1, 1), 0).v_int", "loc(member(v_c__1, 0), 0).d_int"):
+            with self.subTest(other):
+                self.changed("cm_aw_local", "the amount `aw_v0__0` of a loop's written atom is that of", lambda x: x == snap, lambda x: f"  aw_v0__0 := perm({other})")
+        with self.subTest("the invariant holds another amount"):
+            self.changed("cm_aw_local", "no invariant of the loop holds", lambda x: x.startswith("    invariant ") and ", aw_v0__0)" in x, lambda x: x.replace(", aw_v0__0)", ", write / 2)"))
+
+    def test_a_leaf_that_is_not_const_is_taken_at_write(self):
+        self.changed("cm_aw_local", "takes it at `aw_v1__0`", lambda x: x == "  aw_v1__0 := write", lambda x: "  aw_v1__0 := perm(loc(member(v_c__1, 1), 0).v_int)")
+
+    def test_the_type_of_a_pointer_local_is_its_root_word(self):
+        word = " v_c__1:struct_0_item"
+        self.changed("cm_aw_local", "that no `// cerastes:const-leaves` word names", lambda x: x.startswith("method f_"), lambda x: x.replace(word, ""))
+        self.changed("cm_aw_local", "names no `Ref` local", lambda x: x.startswith("method f_"), lambda x: x.replace(word, " v_d__1:struct_0_item" + word))
+        self.changed("cm_aw_local", "which has no `cerastes:const-leaves` word on this head", lambda x: x.startswith("method f_"), lambda x: x.replace(word, " v_c__1:struct_9_other"))
+
+    def test_a_pointer_read_from_a_cell_is_typed_by_the_cells_of_every_arm(self):
+        # `owns(*s->p)` and `owns(*c)` with `c` address-taken: the pointer is a chain `(g ? X.v_ptr_struct_0_item : .. : null)`, typed by the suffix of its arms' cells
+        for name, arm in (("cm_aw_loaded", "v_s__3, 0), 0).v_ptr_struct_0_item : null"), ("cm_aw_address", "v_c__1.v_ptr_struct_0_item : null")):
+            with self.subTest(name):
+                text = self.text(name)
+                self.assertIn(arm, text)
+                self.refused(name, text.replace(arm, arm.replace("v_ptr_struct_0_item", "v_ptr_struct_9_other")), "that no `// cerastes:const-leaves` word names")
+
+    def test_a_const_array_member(self):
+        share = "assert (aw_av0__0 >= (write / 2)) && (aw_ad0__0 >= (write / 2))"
+        positive = "((aw_av0__0 > none) && (aw_ad0__0 > none))"
+        at = lambda x: x.strip() == share
+        for name in ("cm_aw_array", "cm_aw_null_array"):
+            for change in (self.WEAK, self.GONE):
+                with self.subTest(name=name, change=change(share)):
+                    self.changed(name, "where the loop is entered", at, change, 0)
+                    self.changed(name, "at the loop's back edge", at, change, 1)
+            with self.subTest(name + ": the positive amounts"):
+                self.changed(name, "states no `(aw_av0__0 > none)", lambda x: x.startswith("    invariant ") and x.endswith(positive), self.GONE)
+            with self.subTest(name + ": another slot"):
+                self.changed(name, "takes its `aw_av0__0` from no first slot", lambda x: x.startswith("  aw_av0__0 := "), lambda x: x.replace(", 0).v_int)", ", 1).v_int)"))
+            with self.subTest(name + ": the invariant at write"):
+                self.changed(name, "at another amount than `aw_av0__0`", lambda x: x.startswith("    invariant ") and ", aw_av0__0)" in x, lambda x: x.replace(", aw_av0__0)", ")"))
+        with self.subTest("a member no word names"):
+            self.refused("cm_aw_array", self.text("cm_aw_array").replace("struct_0_tagged=0:int", "struct_0_tagged=1:int"), "that no `// cerastes:const-leaves` word names")
+
+    def test_an_array_with_no_guard_states_its_amounts_positive(self):
+        # no guard and no array place: the positivity row has no outer parentheses (`cm_aw_unguarded`, an allocation returned with `owns(*r)`)
+        positive = "    invariant (aw_av0__0 > none) && (aw_ad0__0 > none)"
+        for change in (self.GONE, lambda x: x.replace("(aw_av0__0 > none) && ", ""), lambda x: x + " || true"):
+            with self.subTest(change(positive)):
+                self.changed("cm_aw_unguarded", "states no `(aw_av0__0 > none)", lambda x: x == positive, change)
+
+    def test_the_share_row_of_each_of_two_atoms_over_one_cell_is_the_nearest_one(self):
+        # `(k <= 0 || owns(*c)) && (k > 0 || owns(c->in))`: the first atom's row stands above the second's positivity row too
+        cell = "perm(loc(member(loc(member(v_c__0, 1), 0), 0), 0).v_int) >= (write / 2))"
+        first = lambda x: x == "  assert (!(((v_k__1 <= 0) ? 1 : 0) != 0)) ==> (" + cell
+        second = lambda x: x == "  assert (!(((v_k__1 > 0) ? 1 : 0) != 0)) ==> (" + cell
+        self.changed("cm_aw_two_atoms", "row where the loop is entered", first, self.GONE)
+        self.changed("cm_aw_two_atoms", "row where the loop is entered", second, self.GONE)
+        # an assert row that is no share row, between: the nearest share row above the second atom's positivity row is then the first atom's, under its guard
+        self.changed("cm_aw_two_atoms", "under a guard that is not the atom's own", second, self.WEAK)
+
+    def rows_of_atom_0(self, lines):
+        """The rows of the atom `aw_v0__0` / `aw_d0__0` of `cm_aw_local` or `cm_aw_param`: the shares, the `>= aw` rows and the positivity rows."""
+        return [i for i, x in enumerate(lines) if x.strip().startswith("assert ")
+                and (x.strip().startswith("assert perm(loc(member(v_c__1, 0), 0).") or "aw_v0__0" in x or "aw_d0__0" in x)]
+
+    def test_a_leaf_whose_rows_are_all_gone(self):
+        # a parameter's: the place rows are under the place's guard, so no row is left that says whose amount the invariant's is
+        lines = self.text("cm_aw_param").split("\n")
+        rows = self.rows_of_atom_0(lines)
+        self.assertEqual(len(rows), 8)
+        for i in rows:
+            lines[i] = ""
+        self.refused("cm_aw_param", "\n".join(lines), "which no row of the loop states of an `owns` or a `reads` atom")
+
+    def test_a_wrong_guard_on_every_row_of_an_atom(self):
+        lines = self.text("cm_aw_param").split("\n")
+        for i in self.rows_of_atom_0(lines):
+            head, row = lines[i].split("assert ", 1)
+            # the positivity row's own guard (the places) is replaced: every row of the atom under one wrong guard
+            row = row[row.rindex(" ==> ") + 5:] if " ==> " in row else f"({row})"
+            lines[i] = f"{head}assert false ==> {row}"
+        self.refused("cm_aw_param", "\n".join(lines), "under a guard that its invariant does not stand under")
+
+
 class ThreeTextsTheToolAcceptsTests(unittest.TestCase):
     """M4.5e3 session 4: three texts the lint refused and the tool accepts (testdata/fq/app_beside_clause, callee_two_ranges, len_four_levels; the lowering's own text).  Each has a twin."""
 
