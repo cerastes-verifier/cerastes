@@ -1,0 +1,41 @@
+# S20 session 2: state log (orchestrator)
+Plan .claude/plans/m4-8-c-parity-close-out.md §4 Part 3; order of work internal/notes/s20.md. S = build/s20/s2. HEAD at start 8c3676888e (src = Commit 2L 7fbae2a6b1).
+- (about 13:17Z; time not read from the clock) base check ok (6a648313a2 in HEAD; rule-d.patch and 3l.patch apply to HEAD); workstation quiet (0 java), clang4 load 6. Untracked .codex/ and AGENTS.md: not ours, never staged
+- Fable calls this session: none named by the plan for Part 3. All audits Opus.
+- (about 13:18Z, by the timer's end) question 2266 sent (push + text), timer 15 min; default (b). Record 0085 item 6 amended in the working tree (third bullet), uncommitted until the timer/answer
+- (after 13:18Z) edg-backend spawned (Step 0; state edg-backend-state.md); il-analyst-D spawned (rule-d.patch + 2266, snapshot e1, frozen/e1)
+- (before 13:23Z) test-mutator spawned (tests of item 6); briefs lint-owner.md ready, spawned when frozen/e1 exists
+- 13:22Z message from S19 (closing its session 1): Part A = 69e4885832 + 9d881c00e4 on s19; names amt__<n>, mn__<n>; no function of ours touched; no reply needed
+- 13:23Z edg-backend report 1: Step 0 items 1-3 done, baseline running (group 3432786); watchdog pid 3385175; lane cerastes-s20 up (init, 40g). Time round 1 on base started (4 jobs, limit 900)
+- 13:28Z message from M4.8: its mutation run uses up to 64 jobs on clang4 today and tomorrow (its question 2346); it offers a hold for a measurement: echo 4 > ~/cerastes-lanes/m4.8-mut/jobs there, rm afterwards
+- 13:29Z il-analyst-D report 1: e1 = dc9bf78b95 frozen (rule D + 2266: loop_starts_at_zero, 20 self-test texts as their headers, only the approved flip among the old ones); lint-owner spawned 13:31Z
+- (between 13:31Z and 13:33Z) base-r1 DISCARDED (load of M4.8's 64 jobs rose under it); pairs.sh e1 2 4 started: base and e1 in turn, three rounds, M4.8's run held at 4 by its own offer, hold lifted by the script's end (check: ~/cerastes-lanes/m4.8-mut/jobs gone)
+- 13:32Z auditor-1 (Opus) spawned: re-read of 2266.diff, 25 min
+- 13:33Z timer of 2266 over (15 min after the push), no answer from the owner: (b) taken, logged in questions.md
+- CORRECTION 13:33Z: the first entries carried times I had guessed, not read from `date -u` (two lay in the future); replaced by what the evidence allows. The agents' 13:28:30Z (e1 built) and 13:19Z (watchdog) are theirs, from the clock
+- 13:36Z baseline complete: st, regen (20,013 .vpr), rejtexts 7,516, rejections, all rc 0. Paired timing rounds since 13:34Z (load 31 at the start)
+- 13:37Z M4.8: its 64 jobs by day on clang4 go on until the end of 3 January. owner_beside checked by text (orch/ob): the pair goes because of free(q)/*q of the member's TYPE, not of allocation; m8.md, page and the pin's reason corrected; amended-by lines written into 0043, 0044, 0059, 0063, 0064
+- 13:39Z test-mutator report 1: 7 positives, 10 negatives (2 pins), page example; all as expected on e1 one by one; corrections: loop_below_page_wrong.c L13 to L23 (new test), loop_below_whole.c body; headers 16,669 ok; NOT run: the run_tests.py pass (lane), lint, mutation
+- 13:40Z AUDITOR 1 (Opus) on 2266.diff: PASS, no blocking, no should-fix, 4 notes (record's word on the constant 0 taken). e1's src is FINAL. Whole-tree proof handed to edg-backend (resumed), on snapshot c3 (e1's src + all tests)
+- 13:40Z lint-owner report 1: 3l-final.patch (= session 1's 3l.patch, unchanged) clean on every e1 text with li_; ref l1 = d606f91c57, l-wt; NOT run: whole suites, whole-tree lint. AUDIT DL (Opus) spawned, 30 min
+- 14:02Z PROOF of e1/c3 (edg-backend report 2) checked from disk: 20,007 .vpr+.map identical, 2 programs (4 texts) differ by 4 li_ lines each (forall_struct_loop_fill.c, negative/loop_keep_held_global_range_wrong.c), st: 19 new, 1 flip; refusals 7,516 texts the base's. regen rc=1 in steps.txt = 25 vlibc fixture runs, redone from e1-wt. unkeep.py ghosts() extended (range form). Lane pass NOT started
+- 14:02Z TIME, pair 1 (round 2; s base/e1, c++20 and c23): decl 157/120, 179/130; lv4 238/232, 196/196; lv4z 188/242, 178/211; whole4 246/468, 258/526: OVER the limit (1.5x or +10 s) and over the default 300 s. By s20.md: no Commit 3 as it stands, a question to the owner with the numbers. Rounds 3 and 4 go on
+- 14:02Z il-analyst-T spawned: forms F1 to F3 and the number of leaves, hand texts, on the workstation, 45 min
+- 14:05Z AUDIT DL (Opus) report 2: nothing blocking; one should-fix: viper_loops(src, d, blank_ok=True) in below_ghost_problems (false refusal of right texts beside a literal), with a testdata text: goes to the lint-owner WITH the decided form, not before
+- 14:42Z three paired rounds done, hold lifted. s (rounds 2,3,4) base | e1: decl c++20 157 155 156 | 120 146 147; c23 179 179 179 | 130 157 166; lv4 238 241 238 | 232 260 257; 196 195 196 | 196 222 221; lv4z (identical text) 188 242 229 | 242 244 244; 178 220 199 | 211 219 216; whole4 246 375 374 | 468 472 460; 258 364 363 | 526 540 531. By medians whole4 is 1.25x (468 against 374) and 1.46x (531 against 363) (inside 1.5x); by the first pair 1.90x and 2.04x; the base's own runs of whole4 range 246 to 375. Borderline: not called a pass; waits for il-analyst-T
+- 14:47Z il-analyst-T report 1 (C23, one run mostly, workstation loaded 18-42): no cheaper form shown (w4 base 346, e1 526, F1 419/537, F2 601, F3 459); cost is per Viper FIELD: v[i]=z over 1..5 int leaves on the base 6, 13, 57, 346, >900 s; rule D w3 57/65; 2 int + 2 long 50/52; 2 of 4 stored 141/126
+- 14:47Z QUESTION 2267 to the owner (push + text, 15-min timer): cap of the index rule at three stored members of one scalar type; recommended (b)
+- 14:51Z OWNER ANSWERED 2267: (b). il-analyst-D builds it (e2); timer stopped
+- 14:51Z record, question log, page carry (b); internal/pending/s20/s2/time.md written; test-mutator resumed (cap's tests)
+- 14:59Z il-analyst-D report 2: cap built, e2 = d1d327d5f8 (counts STORED leaves; by lines an exit 3 on a right program, capped_nest.c: record's bullet reworded, matches the owner's (b) "of which the loop writes at most three members"); 6,251 self-test cases 0 problems. Auditor-3 (Opus, re-read of 2267.diff, 25 min) spawned; final proof of e2 started from its own checkout (S/e2/steps.txt)
+- 14:59Z test-mutator report 2: 4 new tests for the cap as expected on e2 (12 to 16 s), headers 16,673 ok
+- 15:07Z LANE PASS on e2 (40 files): 162 passed, 18 FAILED, all in six NEW files: unused-variable warnings of EDG and GCC, no verdict wrong; back to test-mutator. c4: format, headers, contracts 1 and 2 rc 0
+- 15:08Z lint-owner report 2: audit DL's should-fix taken, 3l-final.patch = ref l2 19e0be7d6d; suites and whole-corpus lint NOT run (mine, on 3L's tree). Record 0085 As built Part 3 written
+- 15:14Z AUDITOR 3 (Opus) on 2267.diff: PASS, nothing blocking; should-fix (test of the range branch) given to test-mutator; notes 2 and 4 not taken (time only; a comment)
+- 15:21Z test-mutator report 3: 7 files' warnings fixed (26 passed through the harness), range pair of the cap (12 passed)
+- 15:23Z candidate c5 = cbfe4300a3 (Commit 3): format, headers, contracts 1 and 2, docs, examples rc 0; c5l (3L): lint over 140 files of the part clean, both suites started; mutation run given to test-mutator (lane, 60 min); counsel brief ready, waits for the proof
+- 15:33Z FINAL PROOF of e2 passes: 20,007 raw, 4 restored (forall_struct_loop_fill.c, negative/loop_keep_held_global_range_wrong.c, 4 li_ lines each), st 6,226 raw + the approved flip + 24 new, refusals 7,516 tags and texts the base's. counsel-1 spawned
+- 15:36Z COUNSEL report 1 (Opus): Commit 3 proceed after 4 text changes: all taken (free of a structure with an int member ends the rule too: checked by text, node.c 0 li_, lnode.c 4); CORRECTION: the lane's 18 failures were in SEVEN files, not six; a pair for a global in main asked for (goes with 3L)
+- 15:39Z COMMIT 3 = bfada58473 (tree of c6, src = the proved e2; format, headers, contracts, docs rc 0)
+- 15:57Z both lint suites on c5l (3L's scripts): see orch/suites-3l
+- 16:06Z COMMIT 3L = a1919c955f: suites 343 classes, 3,895 tests, 0 failed; lint over 140 + 8 files clean; test-mutator report 4: 287 mutants, 42 killed, 245 survive, none on a line the base lacks; 63 hand mutants; pairs global_main, nest_moved 12/12 each. Close-out begins

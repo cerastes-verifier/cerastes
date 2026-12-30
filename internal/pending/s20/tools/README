@@ -20,3 +20,7 @@ Added at the close of session 1 (paths point at build/s20/s1: re-point them):
 - lint1.sh <checkout> <frozen> <out> <list>: regenerates the listed tests without Silicon and runs the checkout's lint over them.
 - lintsuites.sh <checkout> <out> <jobs> <suite>..: every test class of the suites in a process of its own (S14's tool); 341 classes, 12 to 15 minutes at 8 jobs.
 - rt2.py: run_tests.py on the lane against a frozen build; it switches off the harness's check of the EDG stamp, because the lane has no git checkout of EDG: compare the binaries' sha256 by hand.
+
+Added or changed in session 2:
+- cmp_proof.py BASE NEW OUT: the comparison for a base that already holds rules A to C (a proof of Commit 3 alone): it undoes the index rule's `li_` lines only, by the functions of unkeep.py beside it, over the `.vpr`, the maps and the self-test files.
+- unkeep.py takes the held range's bound (`k < offset_of(base) + li`) too, and checkouts under build/s20/s<n>; rt2.py takes the checkout from RT_ROOT.
