@@ -68,6 +68,7 @@ SUITES = (
     "test_run_selftests",
     "test_shim_fingerprint",
     "test_stdlib_macros",
+    "test_stdlib_values",
 )
 
 # (suite, class) -> N: the class is cut into N units, so that no one class sets the length of the whole run.  These are the

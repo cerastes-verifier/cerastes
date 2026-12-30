@@ -429,6 +429,13 @@ ones of the library it is built with. `std::streamoff`, for example, is `long` i
 include::example$verifying/library_types.cpp[tag=source]
 ----
 
+So can a size be: `sizeof(std::string)` is 32 in pass:[libstdc++] and 24 in pass:[libc++]. cerastes takes the one of the library that it reads:
+
+[source,cpp]
+----
+include::example$verifying/library_size.cpp[tag=source]
+----
+
 cerastes reads the headers of one installed library:
 
 * on Linux pass:[libstdc++], which GCC uses and Clang too unless you pass it `pass:[-stdlib=libc++]`; of several versions the one that
@@ -2281,9 +2288,11 @@ In pass:[C++] a header of the library can bring in functions of the C library th
 ** in C, `+__typeof__+` of an operator over an enumeration (`+__typeof__(-e)+`) and of an element of a `u8` string;
 ** in pass:[C++], `+decltype(__extension__ x)+`, which is a reference for GCC and Clang, and the underlying type of an enumeration of the library, `std::underlying_type_t<std::memory_order>`: it is `unsigned` in pass:[libc++] and `int` in pass:[libstdc++].
 * *A type's name in front of empty braces* (pass:[C++]): `T{}`, unless `T` is a fundamental type (`int{}`), an enumeration, a class, or a plain typedef in your files that leads to one of these or to a pointer (`typedef struct Node Node_t; Node_t{}`). cerastes's front end keeps no trace of the name, and `std::conditional_t<..., int, long>{}` could be either type; so `std::size_t{}` is rejected too, in ordinary code as well as under `decltype`. Write `T(0)` for a number and `T x{};` for an object. The name alone decides, so a class of yours that is named like a typedef of a library header you include (`iterator`, `value_type`) is rejected there too: write `iterator i = {};`.
-* *The size of a class of the pass:[C++] library* (`sizeof(std::string)`, `alignof` too), and that of a class of yours that has one as a member or a base. `std::string` has 32 bytes in
-  pass:[libstdc++] and 24 in pass:[libc++]; since cerastes reads the library that its success line names (<<cxx-library>>), a later version accepts it. A type that is no class, such as
-  `std::size_t` or `std::streamoff`, is accepted, and it is the type of that library: in a build with another library it can have another size, or be another type, so that a call picks another overload.
+* *The size of an object of a class of the pass:[C++] library that only an expression names* (`sizeof(*p)` over a `std::string *p`): name the type, `sizeof(std::string)`, which is accepted and is the size in the
+  library that the success line names (<<cxx-library>>). So is `alignof`. Rejected too: the size of a class of the library that a `decltype(e)` or `+__typeof__(e)+` of yours names (and, where one gives a reference to the class, `alignof` of it in the whole file), `+__datasizeof+`, and the size of a class of another header that has a library class as a member or a base. A class of yours that has one is rejected with its declaration.
+* *The size of a class of the library that compilers lay out differently.* GCC and Clang do not agree on where the next member may stand behind some nested classes: `sizeof(std::ranges::in_found_result<std::ranges::in_found_result<int*>>)` is 16 for the one and 24 for the other over
+  the same pass:[libstdc++]. cerastes asks each class, at any depth, and rejects it where the compilers, or its own front end, may differ. With pass:[libc++] this also rejects `std::optional` around another `std::optional`, a `std::variant`, or a pair or tuple that holds an
+  `std::optional`; with pass:[libstdc++] a `std::tuple` of two empty classes, such as `+std::tuple<std::less<int>, std::greater<int>>+`. In pass:[C++] the rule holds for a class of any other header that is not verified, too.
 * *A template argument that is computed* (pass:[C++]): `+std::pair<short, decltype(f(1))>+`, `+std::vector<std::conditional_t<sizeof(long) == 8, int, char>>+`. The front end keeps one list of arguments for each type, the one that your
   program wrote first, so cerastes would not see what another compiler makes of the second. In the argument list of a template write types by their names: a fundamental type, a class or an enumeration, a typedef, another
   list of such names, a member type that hands on what a class of the library was given (`+std::vector<int>::value_type+`, `iterator`, `size_type`, `key_type` and the like, not `type`), with `const`, `+*+` and `+&+`, or as a function type; a number has to stand by itself. `decltype`, `sizeof`, `noexcept`, an operator, a call, the name of a constant (`+Buffer<int, N>+`: write the number), a trait (`+std::is_trivial<T>+`) and a type that the library computes (`+std::remove_const_t<T>+`, `+std::conditional<...>::type+`) are rejected there, and so is another name that the library gives to one of its templates (`+std::pmr::vector<int>+`: write `+std::vector<int, std::pmr::polymorphic_allocator<int>>+`; a typedef of `+std::pmr::vector<int>+` is rejected there as well).

@@ -543,6 +543,7 @@ sys.exit(0)
         "scripts/check_vlibc_headers.sh",
         "python3 scripts/shim_fingerprint.py --all",
         "python3 scripts/stdlib_macros.py",
+        "python3 scripts/stdlib_values.py",
         "python3 scripts/run_selftests.py [E2E=1]",
         "python3 scripts/run_tests.py --pr-base={base} [E2E=1]",
         "python3 scripts/run_tests.py --stdlib=libc++ --pr-base={base} [E2E=1]",

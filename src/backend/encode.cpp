@@ -1504,6 +1504,9 @@ private:
     bool reading_bound_ {false};
     // the number of functions and function templates of each name (record 0084 C4), made at the first question
     std::unordered_map<std::string_view, unsigned> name_counts_ {};
+    // referred_by_expression's classes, made at the first question
+    std::unordered_set<a_type_ptr> referred_ {};
+    bool referred_made_ {false};
     bool name_counts_made_ {false};
     // the positions of each name's parameters that a null pointer can go to (question 2038), made at the first question
     std::unordered_map<std::string_view, std::uint64_t> null_positions_ {};
@@ -23473,9 +23476,10 @@ private:
                 return seq_class_of(t).kind != SeqClassKind::none;
         }
     }
-    // The class, structure or union of the C++ library (declared in namespace `std` or inside it) that `t` is, is a reference to,
-    // is an array of, or holds as a member or a base; null when none.  Its size and alignment are those of the library that the
-    // front end reads (the chosen one, decision 0083), and a build may link another.
+    // The class, structure or union of the C++ library that `t` is, is a reference to, is an array of, or holds as a member or a
+    // base; null when none.  The library's is one declared in `std` or inside it, or in a file under the chosen library's own
+    // directories (of_cxx_library; libstdc++ has `__gnu_cxx` beside `std`).  The position asked is `decl_position`: the front
+    // end moves it to the class's definition, and no later declaration moves it.  Record 0084's C4, C6 and C7 ask it.
     static a_type_ptr library_class_in(a_type_ptr t, int depth = 0)
     {
         t = t != nullptr ? skip_typerefs(t) : nullptr;
@@ -23499,7 +23503,7 @@ private:
         {
             return nullptr;
         }
-        if (in_std_namespace(t->source_corresp.parent_scope))
+        if (of_cxx_library(&t->source_corresp))
         {
             return t;
         }
@@ -23527,25 +23531,656 @@ private:
         return nullptr;
     }
 
-    // `sizeof` or `alignof` of a class of the C++ library, at a place in a verified file.
+    // Record 0083 item 7: the size and alignment of a class of the C++ library are accepted, for the value is that of the library
+    // that the build links.  Refused at a place in a verified file, for no row of scripts/stdlib_values.py stands behind them:
+    // `__datasizeof` of such a class (g++ has no such operator), `sizeof` or `alignof` of a class that is not the library's
+    // own and holds one as a member or a base, a type operand that `decltype` or `typeof` picks by an expression, and a class
+    // that the compilers may lay out differently (item 7 (f)), which is asked of the class of any file that is not verified.
     bool reject_library_size(an_expr_node_ptr node, const a_source_position& at)
     {
         const auto& si {node->variant.sizeof_info};
         a_type_ptr t {si.is_type ? si.variant.type : (si.variant.expr != nullptr ? si.variant.expr->type : nullptr)};
-        a_type_ptr x {at.seq != 0U && !in_verified_file(at) ? nullptr : library_class_in(t)};
+        if (at.seq != 0U && !in_verified_file(at))
+        {
+            return false;
+        }
+        a_type_ptr x {library_class_in(t)};
         if (x == nullptr)
+        {
+            return reject_uneven_size(node, t, at);
+        }
+        const std::string what {std::string(node->kind == enk_alignof ? "the alignment" : "the size") +
+                                " of a class of the library (`"};
+        // the front end drops the reference of an `alignof` of a reference type, and the `decltype` that wrote it with it
+        if (node->kind == enk_datasizeof || x != class_of_the_size(t) || picked_by_expression(t) ||
+            (node->kind == enk_alignof && si.is_type && referred_by_expression(x)))
+        {
+            reject(Diag::unsupported_expression, at,
+                   what + class_name_of(x) + "`): it depends on the C++ library that your build links");
+            return true;
+        }
+        LayoutMemo memo {};
+        if (a_type_ptr d {uneven_layout_in(x, memo, 0, false)})
+        {
+            reject(
+                Diag::unsupported_expression, at,
+                what + class_name_of(x) +
+                    "`): a class of the library whose layout GCC, Clang and the front end may compute differently (see `" +
+                    class_name_of(d) + "` in what it is made of)");
+            return true;
+        }
+        return false;
+    }
+    // Record 0083 item 7 (f) asked of the class of any file that is not verified (a third-party header's, or a C structure of
+    // the system's): the front end's layout of it has the same faults.
+    bool reject_uneven_size(an_expr_node_ptr node, a_type_ptr t, const a_source_position& at)
+    {
+        a_type_ptr c {element_class(class_of_the_size(t))};
+        if (il_header.source_language == sl_C || c == nullptr ||
+            (c->source_corresp.decl_position.seq != 0U && in_verified_file(c->source_corresp.decl_position)))
+        {
+            return false;
+        }
+        LayoutMemo memo {};
+        a_type_ptr d {uneven_layout_in(c, memo, 0, false)};
+        if (d == nullptr)
         {
             return false;
         }
         reject(Diag::unsupported_expression, at,
-               std::string(node->kind == enk_alignof ? "the alignment" : "the size") + " of a class of the library (`" +
-                   (x->source_corresp.name != nullptr ? render_name(&x->source_corresp, iek_type) : render_type(x)) +
-                   "`): it depends on the C++ library that your build links");
+               std::string(node->kind == enk_alignof ? "the alignment" : "the size") + " of a class (`" +
+                   class_name_of(c) + "`) whose layout GCC, Clang and the front end may compute differently (see `" +
+                   class_name_of(d) + "` in what it is made of)");
         return true;
+    }
+    std::string class_name_of(a_type_ptr t)
+    {
+        return t->source_corresp.name != nullptr ? render_name(&t->source_corresp, iek_type) : render_type(t);
+    }
+    // Whether `t` is a `decltype` or a `typeof` over an expression that the program wrote: refused unless the expression's
+    // position is known and lies in a file that is not verified (a macro of a header expanded in the program's text counts as the
+    // program's).  One in the library's own text is the library's, as its typedefs are.
+    bool picked_by_program(a_type_ptr t)
+    {
+        if (!is_typeref_kind(t, trk_is_decltype) && !is_typeref_kind(t, trk_is_deduced_decltype_auto) &&
+            !is_typeref_kind(t, trk_is_typeof_with_expression))
+        {
+            return false;
+        }
+        const an_expr_node_ptr e {decltype_arg(t)};
+        return e == nullptr || e->position.seq == 0U || in_verified_file(e->position);
+    }
+    // Whether a typeref on the way from `t` to its class is such a `decltype` or `typeof`.
+    bool picked_by_expression(a_type_ptr t)
+    {
+        for (int depth {0}; t != nullptr && depth < 64; ++depth)
+        {
+            if (t->kind == tk_typeref)
+            {
+                if (picked_by_program(t))
+                {
+                    return true;
+                }
+                t = t->variant.typeref.type;
+            }
+            else if (t->kind == tk_pointer && t->variant.pointer.is_reference)
+            {
+                t = t->variant.pointer.type;
+            }
+            else if (t->kind == tk_array)
+            {
+                t = t->variant.array.element_type;
+            }
+            else
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    // Whether such a `decltype` or `typeof` gives a reference to the class `x`.
+    bool referred_by_expression(a_type_ptr x)
+    {
+        if (!referred_made_)
+        {
+            referred_made_ = true;
+            for (a_type_ptr t : named_types())
+            {
+                if (t->kind != tk_typeref || !picked_by_program(t))
+                {
+                    continue;
+                }
+                const a_type_ptr r {skip_typerefs(t->variant.typeref.type)};
+                if (r != nullptr && r->kind == tk_pointer && r->variant.pointer.is_reference)
+                {
+                    referred_.insert(skip_typerefs(r->variant.pointer.type));
+                }
+            }
+        }
+        return referred_.count(x) != 0U;
+    }
+    // Record 0083 item 7 (f): what follows a base or a `[[no_unique_address]]` member may stand in its tail padding unless its
+    // class is a "POD for the purpose of layout", and g++, clang and the front end do not agree on that word for every class.
+    // `no` and `yes` are the classes of which all three certainly say the same.
+    enum class LayoutPod
+    {
+        no,
+        yes,
+        unsure
+    };
+    // The empty classes and unions that a class is made of, with where each stands; `shared` when two of one type that are not
+    // alternatives of one union stand at one place, one ends past the class, two of one type stand where the ABI moved an empty
+    // base or `[[no_unique_address]]` member beside a bit-field, or with libstdc++ beside an explicit alignment (the compilers
+    // then move them differently; libc++ is built by Clang alone), or there are too many to count.
+    struct EmptyParts
+    {
+        std::set<std::pair<a_type_ptr, a_targ_size_t>> at {};
+        bool shared {false};
+        // a bit-field, or with libstdc++ an explicit alignment, in the class or in what it is made of
+        bool odd {false};
+        // an empty base or `[[no_unique_address]]` member that does not stand at offset 0, where the ABI puts it first
+        bool moved {false};
+    };
+    // What one walk has found of the classes it has met.
+    struct LayoutMemo
+    {
+        std::unordered_map<a_type_ptr, LayoutPod> pods {};
+        std::unordered_map<a_type_ptr, a_targ_size_t> ends {};
+        std::unordered_map<a_type_ptr, a_targ_size_t> own_ends {};
+        std::unordered_map<a_type_ptr, bool> empties {};
+        std::unordered_map<a_type_ptr, bool> marked {};
+        std::unordered_map<a_type_ptr, EmptyParts> parts {};
+        std::unordered_map<a_type_ptr, EmptyParts> complete_parts {};
+        std::unordered_set<a_type_ptr> seen {};
+    };
+    // The class that `t` is, or is an array of; null when none.
+    static a_type_ptr element_class(a_type_ptr t)
+    {
+        for (int depth {0}; t != nullptr && depth < 32; ++depth)
+        {
+            t = skip_typerefs(t);
+            if (t->kind != tk_array)
+            {
+                break;
+            }
+            t = t->variant.array.element_type;
+        }
+        return t != nullptr && (t->kind == tk_class || t->kind == tk_struct || t->kind == tk_union) ? t : nullptr;
+    }
+    // What a template argument names: behind typerefs, arrays, pointers and references.
+    static a_type_ptr argument_class(a_type_ptr t)
+    {
+        for (int depth {0}; t != nullptr && depth < 32; ++depth)
+        {
+            t = skip_typerefs(t);
+            if (t->kind == tk_array)
+            {
+                t = t->variant.array.element_type;
+            }
+            else if (t->kind == tk_pointer)
+            {
+                t = t->variant.pointer.type;
+            }
+            else
+            {
+                break;
+            }
+        }
+        return element_class(t);
+    }
+    static LayoutPod layout_pod(a_type_ptr t, LayoutMemo& memo, int depth)
+    {
+        const auto [found, is_new] {memo.pods.emplace(t, LayoutPod::unsure)};
+        if (!is_new)
+        {
+            return found->second;
+        }
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        // a lambda's closure type is neither
+        if (depth > 64 || t->incomplete || extra == nullptr || extra->assoc_scope == nullptr ||
+            extra->is_lambda_closure_class)
+        {
+            return LayoutPod::unsure;
+        }
+        bool certainly_not {extra->base_classes != nullptr ||
+                            t->variant.class_struct_union.any_virtual_functions_including_in_base_classes};
+        // a special member that the class declares, an explicit alignment, or something else that keeps it from being
+        // certainly one
+        bool between {has_explicit_alignment(&t->source_corresp)};
+        unsigned destructors {0U};
+        bool provided_destructor {false};
+        for (a_routine_ptr r {extra->assoc_scope->routines}; r != nullptr; r = r->next)
+        {
+            const bool ctor_or_dtor {r->special_kind == sfk_constructor || r->special_kind == sfk_destructor};
+            const bool assignment {r->special_kind == sfk_operator && r->variant.opname_kind == onk_assign};
+            if (r->compiler_generated || (!ctor_or_dtor && !assignment))
+            {
+                continue;
+            }
+            between = true;
+            destructors += r->special_kind == sfk_destructor ? 1U : 0U;
+            // user-provided: neither deleted nor defaulted on its first declaration
+            if (ctor_or_dtor && !r->is_deleted && (!r->is_defaulted || r->defined_outside_of_parent))
+            {
+                if (r->special_kind == sfk_constructor)
+                {
+                    certainly_not = true;
+                }
+                // with a `requires` it may not be the class's destructor
+                else if (r->trailing_requires_clause == nullptr)
+                {
+                    provided_destructor = true;
+                }
+            }
+        }
+        // of several destructors the one that is the class's is not known here
+        certainly_not = certainly_not || (provided_destructor && destructors == 1U);
+        for (a_template_ptr m {extra->assoc_scope->templates}; m != nullptr; m = m->next)
+        {
+            if (m->kind != templk_function && m->kind != templk_member_function)
+            {
+                continue;
+            }
+            const a_template_ptr first {m->canonical_template != nullptr ? m->canonical_template : m};
+            a_routine_ptr r {first->prototype_instantiation.routine};
+            if (r == nullptr && first->definition_template != nullptr)
+            {
+                r = first->definition_template->prototype_instantiation.routine;
+            }
+            if (r == nullptr)
+            {
+                between = true;
+            }
+            else if (r->special_kind == sfk_constructor ||
+                     (r->special_kind == sfk_operator && r->variant.opname_kind == onk_assign))
+            {
+                between = true;
+                if (r->special_kind == sfk_constructor && !r->is_deleted && !r->is_defaulted)
+                {
+                    certainly_not = true;
+                }
+            }
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr; f = f->next)
+        {
+            // a non-public member without a name (a bit-field, an anonymous union) is not certainly none
+            if (f->source_corresp.access != as_public)
+            {
+                if (f->source_corresp.name != nullptr)
+                {
+                    certainly_not = true;
+                }
+                between = true;
+            }
+            const a_type_ptr c {element_class(f->type)};
+            const LayoutPod of_member {c != nullptr ? layout_pod(c, memo, depth + 1) : LayoutPod::yes};
+            if (of_member == LayoutPod::no && !f->has_no_unique_address_attribute)
+            {
+                certainly_not = true;
+            }
+            const a_type_ptr ft {f->type != nullptr ? skip_typerefs(f->type) : nullptr};
+            if (of_member != LayoutPod::yes || f->initializer != nullptr || f->has_no_unique_address_attribute ||
+                f->alignment != 0U || ft == nullptr || (ft->kind == tk_pointer && ft->variant.pointer.is_reference))
+            {
+                between = true;
+            }
+        }
+        const LayoutPod result {certainly_not ? LayoutPod::no : (between ? LayoutPod::unsure : LayoutPod::yes)};
+        memo.pods[t] = result;
+        return result;
+    }
+    static bool has_explicit_alignment(const a_source_correspondence* s)
+    {
+        for (an_attribute_ptr a {s->attributes}; a != nullptr; a = a->next)
+        {
+            if (a->kind == ak_align)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    // Where the data of the class `t` ends, past its last byte; 0 for a class that holds none.  A base or a
+    // `[[no_unique_address]]` member counts for the smallest data size that a reading gives its class (its own data, never its
+    // `sizeof`), a bit-field up to its last bit, an unnamed one for nothing, and a class with a virtual function or base holds
+    // a pointer: doubt makes the end smaller.  Without `virtual_too` the virtual bases are left out: the part a base takes.
+    static a_targ_size_t data_end(a_type_ptr t, LayoutMemo& memo, int depth, bool virtual_too)
+    {
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        a_targ_size_t end {0U};
+        if (depth > 64 || extra == nullptr)
+        {
+            return end;
+        }
+        auto& known {virtual_too ? memo.ends : memo.own_ends};
+        if (const auto found {known.find(t)}; found != known.end())
+        {
+            return found->second;
+        }
+        auto holds = [&](a_targ_size_t offset, a_targ_size_t bytes)
+        {
+            if (bytes != 0U)
+            {
+                end = std::max<a_targ_size_t>(end, offset + bytes);
+            }
+        };
+        if (t->variant.class_struct_union.any_virtual_functions_including_in_base_classes ||
+            t->variant.class_struct_union.any_virtual_base_classes)
+        {
+            holds(0U, targ_sizeof_pointer);
+        }
+        for (a_base_class_ptr b {extra->base_classes}; b != nullptr; b = b->next)
+        {
+            // an indirect base that is not virtual lies inside a direct one, or a virtual one
+            const bool counted {b->is_virtual ? virtual_too : static_cast<bool>(b->direct)};
+            const a_type_ptr c {counted ? element_class(b->type) : nullptr};
+            if (c != nullptr)
+            {
+                holds(b->offset, data_end(c, memo, depth + 1, false));
+            }
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr; f = f->next)
+        {
+            const a_type_ptr ft {f->type != nullptr ? skip_typerefs(f->type) : nullptr};
+            if (f->is_bit_field)
+            {
+                if (f->source_corresp.name != nullptr)
+                {
+                    holds(f->offset, (f->offset_bit_remainder + f->bit_size + 7U) / 8U);
+                }
+            }
+            else if (f->has_no_unique_address_attribute && ft != nullptr && element_class(ft) == ft)
+            {
+                holds(f->offset, data_end(ft, memo, depth + 1, true));
+            }
+            else if (ft != nullptr)
+            {
+                holds(f->offset, ft->size);
+            }
+        }
+        known.emplace(t, end);
+        return end;
+    }
+    // Whether the class or union `t` is empty: one byte, no virtual function or virtual base, no bit-field, every data member
+    // a `[[no_unique_address]]` member of an empty class, and every base an empty class.
+    static bool empty_class(a_type_ptr t, LayoutMemo& memo, int depth)
+    {
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        if (depth > 64 || t->incomplete || t->size != 1U || extra == nullptr ||
+            t->variant.class_struct_union.any_virtual_functions_including_in_base_classes ||
+            t->variant.class_struct_union.any_virtual_base_classes)
+        {
+            return false;
+        }
+        if (const auto found {memo.empties.find(t)}; found != memo.empties.end())
+        {
+            return found->second;
+        }
+        bool empty {true};
+        for (a_base_class_ptr b {extra->base_classes}; b != nullptr && empty; b = b->next)
+        {
+            const a_type_ptr c {element_class(b->type)};
+            empty = c != nullptr && empty_class(c, memo, depth + 1);
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr && empty; f = f->next)
+        {
+            const a_type_ptr ft {f->type != nullptr ? skip_typerefs(f->type) : nullptr};
+            empty = !f->is_bit_field && f->has_no_unique_address_attribute && ft != nullptr &&
+                    element_class(ft) == ft && empty_class(ft, memo, depth + 1);
+        }
+        memo.empties.emplace(t, empty);
+        return empty;
+    }
+    // Whether a `[[no_unique_address]]` member stands in the class `t`, at any depth of its bases, members and arrays'
+    // elements.
+    static bool holds_no_unique_address(a_type_ptr t, LayoutMemo& memo, int depth)
+    {
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        if (depth > 64 || extra == nullptr)
+        {
+            return true;
+        }
+        if (const auto found {memo.marked.find(t)}; found != memo.marked.end())
+        {
+            return found->second;
+        }
+        bool holds {false};
+        for (a_base_class_ptr b {extra->base_classes}; b != nullptr && !holds; b = b->next)
+        {
+            const a_type_ptr c {element_class(b->type)};
+            holds = c == nullptr || holds_no_unique_address(c, memo, depth + 1);
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr && !holds; f = f->next)
+        {
+            const a_type_ptr c {element_class(f->type)};
+            holds = f->has_no_unique_address_attribute || (c != nullptr && holds_no_unique_address(c, memo, depth + 1));
+        }
+        memo.marked.emplace(t, holds);
+        return holds;
+    }
+    // Record 0083 item 7 (f): all compilers give two subobjects of one empty type two addresses, also behind a union; the front
+    // end does not look into a union for this, so it may put them at one.  The parts of `t`, without its virtual bases when
+    // `virtual_too` is not asked (they stand once in the whole object).
+    static const EmptyParts& empty_parts(a_type_ptr t, LayoutMemo& memo, int depth, bool virtual_too)
+    {
+        static const EmptyParts uncounted {{}, true};
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        if (depth > 64 || extra == nullptr || t->incomplete)
+        {
+            return uncounted;
+        }
+        if (virtual_too && !t->variant.class_struct_union.any_virtual_base_classes)
+        {
+            virtual_too = false; // one entry serves both
+        }
+        auto& known {virtual_too ? memo.complete_parts : memo.parts};
+        if (const auto found {known.find(t)}; found != known.end())
+        {
+            return found->second;
+        }
+        EmptyParts out {};
+        const bool alternatives {t->kind == tk_union};
+        // GCC reads the programs of libstdc++ alone
+        const bool gcc {cxx_library_of_gcc()};
+        out.odd = gcc && has_explicit_alignment(&t->source_corresp);
+        // the parts of `c`, or of `count` of them in a row, put at `offset` in `t`; `whole` for a member, with its virtual
+        // bases
+        auto put = [&](a_type_ptr c, a_targ_size_t offset, a_targ_size_t count, bool whole)
+        {
+            const EmptyParts& in {empty_parts(c, memo, depth + 1, whole)};
+            out.shared = out.shared || in.shared || (!in.at.empty() && count > 4096U);
+            out.odd = out.odd || in.odd;
+            out.moved = out.moved || in.moved;
+            for (a_targ_size_t i {0U}; i < count && !in.at.empty() && !out.shared; ++i)
+            {
+                out.shared = out.at.size() + in.at.size() > 4096U;
+                for (const auto& [type, at] : in.at)
+                {
+                    if (out.shared)
+                    {
+                        break;
+                    }
+                    out.shared = !out.at.emplace(type, offset + i * c->size + at).second && !alternatives;
+                }
+            }
+        };
+        for (a_base_class_ptr b {extra->base_classes}; b != nullptr && !out.shared; b = b->next)
+        {
+            const bool counted {b->is_virtual ? virtual_too : static_cast<bool>(b->direct)};
+            if (const a_type_ptr c {counted ? element_class(b->type) : nullptr})
+            {
+                out.moved = out.moved || (b->offset != 0U && data_end(c, memo, 0, true) == 0U);
+                put(c, b->offset, 1U, false);
+            }
+        }
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr && !out.shared; f = f->next)
+        {
+            out.odd = out.odd || f->is_bit_field || (gcc && f->alignment != 0U);
+            const a_type_ptr c {element_class(f->type)};
+            if (c == nullptr)
+            {
+                continue;
+            }
+            // the elements of an array of the class, one after another
+            const a_type_ptr ft {skip_typerefs(f->type)};
+            out.moved = out.moved ||
+                        (f->has_no_unique_address_attribute && f->offset != 0U && data_end(c, memo, 0, true) == 0U);
+            const a_targ_size_t count {ft == c || c->size == 0U ? 1U : ft->size / c->size};
+            put(c, f->offset, count, true);
+        }
+        // any size: an `alignas` makes an empty class larger
+        if (!t->variant.class_struct_union.any_virtual_functions_including_in_base_classes &&
+            !t->variant.class_struct_union.any_virtual_base_classes && data_end(t, memo, 0, true) == 0U)
+        {
+            out.at.emplace(t, 0U);
+        }
+        // the front end may move such a part and not count it in the size of the class; the set holds the parts of one type
+        // side by side
+        a_type_ptr before {nullptr};
+        for (auto part {out.at.begin()}; part != out.at.end() && !out.shared; ++part)
+        {
+            out.shared = part->second + part->first->size > t->size || (out.odd && out.moved && part->first == before);
+            before = part->first;
+        }
+        return known.emplace(t, std::move(out)).first->second;
+    }
+    // Record 0083 item 7 (f): whether all compilers put what follows the class `t`, as a `[[no_unique_address]]` member, at one
+    // place whatever they call it: it is empty, or its data fills it, so that it has no tail padding.
+    static bool no_room_behind(a_type_ptr t, LayoutMemo& memo)
+    {
+        return !t->variant.class_struct_union.any_virtual_functions_including_in_base_classes &&
+               (empty_class(t, memo, 0) || data_end(t, memo, 0, true) == t->size);
+    }
+    // Whether the class `t`, standing as a base, may be laid out differently.  It is not when it is empty; else the front end's
+    // own size of it as a base (`size_without_virtual_base_classes`) must agree with the reading that all three certainly
+    // share: the whole class for a POD for layout or one with no tail padding, the end of its data for a class that is
+    // certainly none.  The front end takes some classes for POD that are not.
+    static bool may_differ_as_base(a_type_ptr t, LayoutMemo& memo)
+    {
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        if (extra == nullptr)
+        {
+            return true;
+        }
+        if (empty_class(t, memo, 0))
+        {
+            return false;
+        }
+        // an empty part that the ABI moved past the end of the data: the front end does not count it in the class that reuses
+        // the tail, the compilers may
+        const a_targ_size_t end {data_end(t, memo, 0, false)};
+        for (const auto& [type, at] : empty_parts(t, memo, 0, false).at)
+        {
+            if (at != 0U && at >= end)
+            {
+                return true;
+            }
+        }
+        const a_targ_size_t as_base {extra->size_without_virtual_base_classes};
+        const LayoutPod pod {layout_pod(t, memo, 0)};
+        if (as_base == t->size && (pod == LayoutPod::yes || data_end(t, memo, 0, true) == t->size))
+        {
+            return false;
+        }
+        return pod != LayoutPod::no || as_base != end;
+    }
+    // Whether the class `t`, standing as a `[[no_unique_address]]` member, may be: no tail padding of one is leaned on, and
+    // the front end allocates `compute_dsize` bytes for it, which is past its size where its data ends in a bit-field
+    // narrower than its type, or in a base with bytes to spare.
+    static bool may_differ_as_member(a_type_ptr t, LayoutMemo& memo)
+    {
+        return !no_room_behind(t, memo) || compute_dsize(t) > t->size;
+    }
+    // The first class that keeps the compilers from agreeing on the layout of `t`: one that stands as a base or as a
+    // `[[no_unique_address]]` member in `t`, in a member or a base of it, in a class that a template argument of it names
+    // (behind pointers too: a library class may take the size of one that does not stand in it) or in a class around it,
+    // at any depth; null when none.  A class that is not complete is passed by where an argument alone names it.
+    static a_type_ptr uneven_layout_in(a_type_ptr t, LayoutMemo& memo, int depth, bool by_argument)
+    {
+        t = element_class(t);
+        if (t == nullptr || (by_argument && t->incomplete) || !memo.seen.insert(t).second)
+        {
+            return nullptr;
+        }
+        const a_class_type_supplement_ptr extra {t->variant.class_struct_union.extra_info};
+        if (depth > 64 || t->incomplete || extra == nullptr || empty_parts(t, memo, 0, true).shared)
+        {
+            return t;
+        }
+        for (a_base_class_ptr b {extra->base_classes}; b != nullptr; b = b->next)
+        {
+            const a_type_ptr c {element_class(b->type)};
+            // in a virtual base the front end does not place a `[[no_unique_address]]` member as the compilers do
+            if (c == nullptr || may_differ_as_base(c, memo) || (b->is_virtual && holds_no_unique_address(c, memo, 0)))
+            {
+                return c != nullptr ? c : t;
+            }
+            if (a_type_ptr d {uneven_layout_in(c, memo, depth + 1, false)})
+            {
+                return d;
+            }
+        }
+        bool after_bit_field {false};
+        for (a_field_ptr f {t->variant.class_struct_union.field_list}; f != nullptr; f = f->next)
+        {
+            after_bit_field = after_bit_field || f->is_bit_field;
+            const a_type_ptr c {element_class(f->type)};
+            if (c == nullptr)
+            {
+                continue;
+            }
+            // behind a bit-field, GCC, Clang and the front end do not agree on the place of such a member
+            if (f->has_no_unique_address_attribute && (after_bit_field || may_differ_as_member(c, memo)))
+            {
+                return c;
+            }
+            if (a_type_ptr d {uneven_layout_in(c, memo, depth + 1, false)})
+            {
+                return d;
+            }
+        }
+        for (a_template_arg_ptr a {extra->template_arg_list}; a != nullptr; a = a->next)
+        {
+            if (a->kind != tak_type || a->variant.type == nullptr)
+            {
+                continue;
+            }
+            if (a_type_ptr d {uneven_layout_in(argument_class(a->variant.type), memo, depth + 1, true)})
+            {
+                return d;
+            }
+        }
+        const a_source_correspondence& sc {t->source_corresp};
+        if (sc.is_class_member && sc.parent_scope != nullptr && sc.parent_scope->kind == sck_class_struct_union)
+        {
+            return uneven_layout_in(sc.parent_scope->variant.assoc_type, memo, depth + 1, false);
+        }
+        return nullptr;
+    }
+    // The type whose size `sizeof` of `t` is the size, or a multiple: behind typerefs, a reference and array types.
+    static a_type_ptr class_of_the_size(a_type_ptr t)
+    {
+        for (int depth {0}; t != nullptr && depth < 32; ++depth)
+        {
+            t = skip_typerefs(t);
+            if (t->kind == tk_pointer && t->variant.pointer.is_reference)
+            {
+                t = t->variant.pointer.type;
+            }
+            else if (t->kind == tk_array)
+            {
+                t = t->variant.array.element_type;
+            }
+            else
+            {
+                break;
+            }
+        }
+        return t;
     }
 
     // Whether the operand of a `sizeof`, `_Alignof` or `__datasizeof` is refused: by the rules on what it computes, which give the
-    // reason when they refuse, and else by the one on the classes of the C++ library.
+    // reason when they refuse, and else by the one above on the classes of the C++ library.
     bool reject_computed_sizeof_operand(an_expr_node_ptr node, const a_source_position& at)
     {
         return reject_uncomputable_sizeof(node, at) || reject_library_size(node, at);
@@ -29359,13 +29994,6 @@ private:
                     reject_library_size(e, e->position); // reported there; the bound is not reported again
                     return true;
                 }
-                // a library class's size is reported as such, and the bound is not reported again
-                if (si.variant.expr != nullptr && !is_variably_modified_type(si.variant.expr->type) &&
-                    library_class_in(si.variant.expr->type) != nullptr &&
-                    (rejection_on_line(e->position) || reject_library_size(e, e->position)))
-                {
-                    return true;
-                }
                 // (`_Alignof` of an expression is refused whatever it holds: C7)
                 return e->kind == enk_sizeof && bound_sizeof_operand(si.variant.expr);
             }
@@ -30436,6 +31064,12 @@ private:
     // The chosen C++ library's own directories (record 0083 item 5: `cxx_libraries.front().dirs`, canonical; a file of another
     // row ends the run before this); none for a C program.  Where there is none, every system file counts as the library's
     // (fail closed).
+    // Whether the chosen library is one that g++ builds against (record 0083 item 7: libc++ is vouched for Clang alone).
+    static bool cxx_library_of_gcc()
+    {
+        const std::vector<CxxLibraryRow>& rows {verify_config().cxx_libraries};
+        return rows.empty() || rows.front().version_macro != "_LIBCPP_VERSION";
+    }
     static const std::vector<std::string>& cxx_library_directories()
     {
         static const std::vector<std::string> none {};

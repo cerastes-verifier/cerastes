@@ -198,7 +198,7 @@ Commit 3 of the pin move closed five such ways with rules that test what is *mis
   constant is judged by today's readers: the encoder where it encodes it, `reject_bounds` for every bound in C++.
 - **C4. Bounds.** Record 0020's list stands. In a `sizeof` or `alignof` operand inside a bound, what is accepted is what
   the same operand is accepted as outside a bound; the refusals of a run-time bound, a lambda, a statement expression
-  and a library class's size stand there too.
+  and a library class's size stand there too (the last until 2026-12-29: record 0083 item 7 accepts it where the operand is the type).
   **One exception: a call** (question 2019, the owner, 2026-12-27: "B"; 2002 (a) promised it). Outside a bound a call in a
   `sizeof` operand is `side_effect_not_evaluated` (record 0020 item 5); inside a bound, in C++, it is accepted where every callee is
   named directly and declared in a verified file, nothing in the operand names a function or a class of the C++ library (its
