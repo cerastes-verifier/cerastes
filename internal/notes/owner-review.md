@@ -4,6 +4,10 @@ What the handoff's owner steps 6 and 7 held until 2026-12-29, word for word (mov
 waits for anything: each answer is built and stands until the owner says otherwise. The questions in full: `internal/questions.md`, under
 the section named here. A session that settles a question without him adds it at the top; one that he has read is struck out.
 
+- **M4.8 Close-out, session 2** (2026-12-30): how your 2347 (b) is applied in three places; none changes a verdict of the tool. *(1)* Five helper functions of the encoder build a check for many callers: there the line of the first caller counts too, so a kill at one caller does not cover the others (stricter). *(2)* A check whose bound is
+  widened counts as noticed only if an expected error is lost, as for a dropped check (stricter). *(3)* Two messages that differ only in the text of a string literal are one kind of check (looser: 1,150 open kinds became 1,070; your (b) folds "quoted names", and a literal is program text in quotes). Not taken without you: to count the
+  function-pointer form of a check with the ordinary one (it would close 19 without a run), and to skip the run's second phase.
+
 - **M4.8 Close-out, session 1** (2026-12-30; `internal/questions.md`, 2340 to 2345; your word of the night: recommended answers at once). **2340** (the one to look at): inside one object cerastes accepts orderings that
   the letter of the C standard leaves undefined (one past a member against the next one, a nested structure's member against an outer one, elements of an array of structures, rows), and proves the program for either answer, as the approved plan
   says; to report them in code instead is one more condition. **2344** (a `check` that orders two members of a structure that has been freed verifies now, as it did for the elements of an array: true of the addresses, and code that uses the
