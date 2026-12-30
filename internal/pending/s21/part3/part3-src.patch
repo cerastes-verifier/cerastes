@@ -1,0 +1,550 @@
+diff -ruN a/src/viper/selftest_cases123.inc b/src/viper/selftest_cases123.inc
+--- a/src/viper/selftest_cases123.inc	2026-12-30 00:01:25.017740692 -0500
++++ b/src/viper/selftest_cases123.inc	2026-12-30 00:36:55.937763313 -0500
+@@ -308,6 +308,116 @@
+         });
+ }
+ 
++// Record 0087 item 4: a written block site on a field of an address-taken `owning` local.
++enum class Ltaken
++{
++    Replace, // the loop frees `v->data` and `v` and stores a new block through `pv`: verified
++    Kept,    // the loop does not write `v`: the places are the entry's
++    Unset,   // the new block's `n` gets no value and the first one was zeroed: verified, `v`'s site has no fill flag
++    Freed,   // `free(v); v = NULL;` before the loop: verified
++    ReplaceTwice, // a second `free(v->data)` before `free(v)`: the row at that call
++    ReplaceLeak   // `free(v->data)` is left out: the block is dropped
++};
++
++// `struct B { int *data (owning); int n; }`
++// void f() { owning struct B *v = calloc(); if (v == NULL) return; struct B **pv = &v; int i = 0;
++//   while (i < 3) invariant(v == NULL || v->data == NULL || owns_block(v->data))
++//   { if (v != NULL) { free(v->data); free(v); } struct B *t = malloc(); if (t != NULL) { t->data = NULL; t->n = i; } *pv = t; i++; }
++//   if (v != NULL) { free(v->data); free(v); } }
++void ltaken_program(Kit& k, Ltaken mode)
++{
++    StructType* B {k.strukt("B", {{"data", k.ptr(k.i32)}, {"n", k.i32}})};
++    B->members[0U].owning = true;
++    const Type pb {k.ptr(k.st(B))};
++    Function* mz {heap_alloc_view(k, "calloc", k.st(B), true)};
++    Function* mb {heap_alloc_view(k, "malloc", k.st(B), false)};
++    Function* fb {heap_free_view(k, k.st(B))};
++    Function* fi {heap_free_view(k, k.i32)};
++    Function* f {k.fn("f", k.vd)};
++    Var* v {k.cell(f, "v", pb)};
++    v->owning = true;
++    Var* pv {k.local(f, "pv", k.ptr(pb))};
++    Var* t {k.local(f, "t", pb)};
++    Var* i {k.local(f, "i", k.i32)};
++    auto notnull = [&](const Expr* p)
++    {
++        return k.ne(p, k.nul(pb));
++    };
++    auto data = [&]()
++    {
++        return k.leaf(k.pn(v), 0);
++    };
++    std::vector<const Stmt*> top {k.decl(v, k.call(mz, {})), k.iff(k.eq(k.pn(v), k.nul(pb)), k.blk({k.ret(nullptr)})),
++                                  k.decl(pv, k.addr(v))};
++    if (mode == Ltaken::Freed)
++    {
++        top.push_back(k.es(k.call(fb, {k.pn(v)})));
++        top.push_back(k.asg(v, k.nul(pb)));
++    }
++    std::vector<const Stmt*> body;
++    std::vector<const Stmt*> old;
++    SrcLoc where;
++    if (mode != Ltaken::ReplaceLeak)
++    {
++        old.push_back(k.es(k.call(fi, {data()})));
++    }
++    if (mode == Ltaken::ReplaceTwice)
++    {
++        const Expr* again {k.call(fi, {data()})};
++        where = again->loc;
++        old.push_back(k.es(again));
++    }
++    if (mode == Ltaken::Kept)
++    {
++        old.push_back(k.lstore(k.pn(v), 0, k.nul(k.ptr(k.i32))));
++        old.push_back(k.lstore(k.pn(v), 1, k.v(i)));
++        body.push_back(k.iff(notnull(k.pn(v)), k.blk(old)));
++    }
++    else
++    {
++        old.push_back(k.es(k.call(fb, {k.pn(v)})));
++        body.push_back(k.iff(notnull(k.pn(v)), k.blk(old)));
++        body.push_back(k.decl(t, k.call(mb, {})));
++        std::vector<const Stmt*> set {k.lstore(k.pn(t), 0, k.nul(k.ptr(k.i32)))};
++        if (mode != Ltaken::Unset)
++        {
++            set.push_back(k.lstore(k.pn(t), 1, k.v(i)));
++        }
++        body.push_back(k.iff(notnull(k.pn(t)), k.blk(set)));
++        body.push_back(k.store(k.pn(pv), k.pn(t)));
++    }
++    body.push_back(k.asg(i, k.add(k.v(i), k.num(k.i32, "1"))));
++    const Stmt* bs {k.blkc(body)};
++    if (mode == Ltaken::ReplaceLeak)
++    {
++        where = bs->end_loc;
++    }
++    top.push_back(k.decl(i, k.num(k.i32, "0")));
++    top.push_back(k.whl(k.lt(k.v(i), k.num(k.i32, "3")),
++                        {k.cl(k.range(k.v(i), k.i32, "0", "3")),
++                         k.cl(k.lor(k.lor(k.eq(k.pn(v), k.nul(pb)), k.eq(data(), k.nul(k.ptr(k.i32)))),
++                                    k.b.atom(AtomKind::OwnsBlock, data(), -1, k.at())))},
++                        {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))}, bs));
++    top.push_back(k.iff(notnull(k.pn(v)), k.blk({k.es(k.call(fi, {data()})), k.es(k.call(fb, {k.pn(v)}))})));
++    f->body = k.blkc(std::move(top));
++    k.done(f);
++    if (mode == Ltaken::ReplaceTwice)
++    {
++        // record 0087 item 2: the block is gone at the second call (the four rows of the `free` of an `int` block)
++        k.fail_only("invalid-free", where, 4U, 0U);
++    }
++    if (mode == Ltaken::ReplaceLeak)
++    {
++        k.fail("leak", where);
++    }
++    // record 0087 item 4: `v`'s own site has no fill flag
++    k.text_checks.push_back(
++        [](const std::string& vpr) -> std::string
++        {
++            return vpr.find("wef_") == std::string::npos ? std::string() : "record 0087 item 4: a fill flag";
++        });
++}
++
+ void define_loop_owners()
+ {
+     struct Live
+@@ -345,6 +455,32 @@
+                lown_ghosts(k, c.live);
+            });
+     }
++    struct Taken
++    {
++        const char* name;
++        const char* doc;
++        Ltaken mode;
++        bool live;
++    };
++    const Taken taken[] {
++        {"lown_taken_replace", "the owner replaced through an alias: its cells are places under the carried ghosts",
++         Ltaken::Replace, true},
++        {"lown_taken_kept", "the loop does not write the owner: its cells are places under the entry's ghosts",
++         Ltaken::Kept, false},
++        {"lown_taken_unset", "a zeroed block replaced by one with a cell that has no value", Ltaken::Unset, true},
++        {"lown_taken_freed", "the owner freed and set to NULL before the loop", Ltaken::Freed, true},
++        {"lown_taken_double_free", "the field's block freed twice in an iteration", Ltaken::ReplaceTwice, true},
++        {"lown_taken_leak", "the owner replaced with the field's block still held", Ltaken::ReplaceLeak, true},
++    };
++    for (const Taken& c : taken)
++    {
++        lc(c.name, c.doc,
++           [c](Kit& k)
++           {
++               ltaken_program(k, c.mode);
++               lown_ghosts(k, c.live);
++           });
++    }
+     struct Flag
+     {
+         const char* name;
+diff -ruN a/src/viper/selftest_cases124.inc b/src/viper/selftest_cases124.inc
+--- a/src/viper/selftest_cases124.inc	2026-12-30 00:01:23.450447804 -0500
++++ b/src/viper/selftest_cases124.inc	2026-12-30 00:38:14.581177060 -0500
+@@ -250,3 +250,213 @@
+ }
+ 
+ } // namespace
++
++// S21 session 1, record 0087 item 4: the written `owns_block` sites of a loop invariant that stay refused beside the one that is admitted, `v->q` with `v` an address-taken
++// `owning` pointer local and `q` an `owning` member of its pointee.  Each case `ownsite_*` differs from that shape in one thing.
++namespace {
++
++constexpr const char* kOwnSiteRefused {
++    "an `owns_block` atom of something other than a pointer parameter, a pointer reached from a parameter or a global through loads and members"};
++
++// `struct S { int *q [[owning]]; int n; };` (`owning`: whether `q` is)
++StructType* own_site_struct(Kit& k, bool owning)
++{
++    StructType* S {k.strukt("S", {{"q", k.ptr(k.i32)}, {"n", k.i32}})};
++    S->members[0U].owning = owning;
++    return S;
++}
++
++// `struct T { struct S m; };` or, with `by_pointer`, `struct T { struct S *m [[owning]]; };`
++StructType* own_site_outer(Kit& k, bool by_pointer)
++{
++    const StructType* S {own_site_struct(k, true)};
++    StructType* T {k.strukt("T", {{"m", by_pointer ? k.ptr(k.st(S)) : k.st(S)}})};
++    T->members[0U].owning = by_pointer;
++    return T;
++}
++
++// `struct S *v [[owning]] = NULL; void *pv = &v;` (`owning`: whether `v` is)
++Var* own_site_local(Kit& k, Function* f, std::vector<const Stmt*>& st, const StructType* S, bool owning)
++{
++    Var* v {k.cell(f, "v", k.ptr(k.st(S)))};
++    v->owning = owning;
++    Var* pv {k.local(f, "pv", k.ptr(v->type))};
++    st.push_back(k.decl(v, k.nul(v->type)));
++    st.push_back(k.decl(pv, k.addr(v)));
++    return v;
++}
++
++// `int i = 0; while (i < 3) invariant(<written>) invariant(<value> == NULL || owns_block(<value>)) decreases(3 - i) { ++i; }`, appended to `st`, which becomes the body of
++// `f`.  `value` builds the pointer anew for each of its two uses; `written` is left out when null; with `owner` the second clause stands under `<owner> == NULL ||`
++void own_site_loop(Kit& k, Function* f, std::vector<const Stmt*>& st, const std::function<const Expr*()>& value,
++                   const Expr* written = nullptr, const Var* owner = nullptr)
++{
++    Var* i {k.local(f, "i", k.i32)};
++    st.push_back(k.decl(i, k.num(k.i32, "0")));
++    const Expr* first {value()};
++    const Expr* null {k.eq(first, k.nul(first->type))};
++    const Expr* owns {k.b.atom(AtomKind::OwnsBlock, value(), -1, k.at())};
++    const Expr* site {k.lor(null, owns)};
++    if (owner != nullptr)
++    {
++        site = k.lor(k.eq(k.v(owner), k.nul(owner->type)), site);
++    }
++    std::vector<Clause> clauses;
++    if (written != nullptr)
++    {
++        clauses.push_back(k.cl(written));
++    }
++    clauses.push_back(k.cl(site));
++    st.push_back(k.whl(k.lt(k.v(i), k.num(k.i32, "3")), std::move(clauses), {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))},
++                       k.blkc({k.incS(i)})));
++    f->body = k.blkc(std::move(st));
++    k.done(f);
++}
++
++void define_owner_field_site_rejections()
++{
++    rc("ownsite_nested_member", kOwnSiteRefused,
++       [](Kit& k)
++       {
++           // `v->m.q`: one load, and a member of a member
++           const StructType* T {own_site_outer(k, false)};
++           Function* f {k.fn("f", k.vd)};
++           std::vector<const Stmt*> st;
++           Var* v {own_site_local(k, f, st, T, true)};
++           own_site_loop(k, f, st,
++                         [&]
++                         {
++                             return k.leaf(k.mem(k.v(v), 0), 0);
++                         });
++       });
++    rc("ownsite_two_loads", kOwnSiteRefused,
++       [](Kit& k)
++       {
++           // `v->m->q`
++           const StructType* T {own_site_outer(k, true)};
++           Function* f {k.fn("f", k.vd)};
++           std::vector<const Stmt*> st;
++           Var* v {own_site_local(k, f, st, T, true)};
++           own_site_loop(k, f, st,
++                         [&]
++                         {
++                             return k.leaf(k.leaf(k.v(v), 0), 0);
++                         });
++       });
++    rc("ownsite_local_not_owning", kOwnSiteRefused,
++       [](Kit& k)
++       {
++           const StructType* S {own_site_struct(k, true)};
++           Function* f {k.fn("f", k.vd)};
++           std::vector<const Stmt*> st;
++           Var* v {own_site_local(k, f, st, S, false)};
++           own_site_loop(k, f, st,
++                         [&]
++                         {
++                             return k.leaf(k.v(v), 0);
++                         });
++       });
++    rc("ownsite_member_not_owning", kOwnSiteRefused,
++       [](Kit& k)
++       {
++           const StructType* S {own_site_struct(k, false)};
++           Function* f {k.fn("f", k.vd)};
++           std::vector<const Stmt*> st;
++           Var* v {own_site_local(k, f, st, S, true)};
++           own_site_loop(k, f, st,
++                         [&]
++                         {
++                             return k.leaf(k.v(v), 0);
++                         });
++       });
++    rc("ownsite_parameter_copy", kOwnSiteRefused,
++       [](Kit& k)
++       {
++           // `void f(struct S *v)`: the parameter's copy, marked `owning` and address-taken
++           const StructType* S {own_site_struct(k, true)};
++           Function* f {k.fn("f", k.vd, {{"v", k.ptr(k.st(S))}})};
++           const Var* v {f->param_var(0)};
++           const_cast<Var*>(v)->owning = true;
++           f->mark_address_taken(v);
++           std::vector<const Stmt*> st;
++           Var* pv {k.local(f, "pv", k.ptr(v->type))};
++           st.push_back(k.decl(pv, k.addr(v)));
++           own_site_loop(k, f, st,
++                         [&]
++                         {
++                             return k.leaf(k.v(v), 0);
++                         });
++       });
++    rc("ownsite_the_owner_itself", kOwnSiteRefused,
++       [](Kit& k)
++       {
++           // `owns_block(v)`
++           const StructType* S {own_site_struct(k, true)};
++           Function* f {k.fn("f", k.vd)};
++           std::vector<const Stmt*> st;
++           Var* v {own_site_local(k, f, st, S, true)};
++           own_site_loop(k, f, st,
++                         [&]
++                         {
++                             return k.v(v);
++                         });
++       });
++    // The encoder adds the admitted site as the closure of a written `owns(*v)` or `owns(v->q)` too (decision 0055 item 7): those stay refused (question 2307)
++    rc("ownsite_closure_of_owns_of_the_pointee", kOwnSiteRefused,
++       [](Kit& k)
++       {
++           // `v == NULL || owns(*v)`, with the closure `v == NULL || v->q == NULL || owns_block(v->q)`
++           const StructType* S {own_site_struct(k, true)};
++           Function* f {k.fn("f", k.vd)};
++           std::vector<const Stmt*> st;
++           Var* v {own_site_local(k, f, st, S, true)};
++           const Expr* null {k.eq(k.v(v), k.nul(v->type))};
++           const Expr* written {k.lor(null, k.b.atom(AtomKind::Owns, k.v(v), 0, k.at()))};
++           own_site_loop(
++               k, f, st,
++               [&]
++               {
++                   return k.leaf(k.v(v), 0);
++               },
++               written, v);
++       });
++    rc("ownsite_closure_of_owns_of_the_member", kOwnSiteRefused,
++       [](Kit& k)
++       {
++           // `v == NULL || owns(v->q)`, with the same closure
++           const StructType* S {own_site_struct(k, true)};
++           Function* f {k.fn("f", k.vd)};
++           std::vector<const Stmt*> st;
++           Var* v {own_site_local(k, f, st, S, true)};
++           const Expr* null {k.eq(k.v(v), k.nul(v->type))};
++           const Expr* written {k.lor(null, k.b.atom(AtomKind::Owns, k.mem(k.v(v), 0), 0, k.at()))};
++           own_site_loop(
++               k, f, st,
++               [&]
++               {
++                   return k.leaf(k.v(v), 0);
++               },
++               written, v);
++       });
++    lc("ownsite_beside_an_unrelated_owns",
++       "the admitted site beside `owns` of another variable, a parameter's object: accepted, and it verifies",
++       [](Kit& k)
++       {
++           const StructType* S {own_site_struct(k, true)};
++           Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.i32)}})};
++           k.req(f, k.b.atom(AtomKind::Owns, k.b.formal(*f, 0, k.at()), 0, k.at()));
++           k.ens(f, k.b.atom(AtomKind::Owns, k.b.formal(*f, 0, k.at()), 0, k.at()));
++           std::vector<const Stmt*> st;
++           Var* v {own_site_local(k, f, st, S, true)};
++           const Expr* written {k.b.atom(AtomKind::Owns, k.pv(f, 0), 0, k.at())};
++           own_site_loop(
++               k, f, st,
++               [&]
++               {
++                   return k.leaf(k.v(v), 0);
++               },
++               written, v);
++       });
++}
++
++} // namespace
+diff -ruN a/src/viper/selftest.cpp b/src/viper/selftest.cpp
+--- a/src/viper/selftest.cpp	2026-12-30 00:01:47.630463388 -0500
++++ b/src/viper/selftest.cpp	2026-12-30 00:22:48.093521138 -0500
+@@ -2250,6 +2250,7 @@
+     define_looplst_cases();
+     define_loop_owners();
+     define_loopshare_cases();
++    define_owner_field_site_rejections();
+     int bad {0};
+     for (const Case& c : lowering_cases())
+     {
+diff -ruN a/src/vir/check.cpp b/src/vir/check.cpp
+--- a/src/vir/check.cpp	2026-12-30 00:01:23.468447596 -0500
++++ b/src/vir/check.cpp	2026-12-30 00:42:35.692662460 -0500
+@@ -8473,6 +8473,28 @@
+                 }
+             }
+         }
++        // Record 0087 item 4: beside the site `v->data` of an address-taken `v` the invariant writes no other permission through `v`.  The encoder adds that site as the closure
++        // of a written `owns(*v)` or `owns(v->data)` too, and those stay refused.
++        for (const AtomSite& block : bsites)
++        {
++            const Expr* cell {block.atom->a != nullptr && block.atom->a->kind == Expr::Kind::Deref ? block.atom->a->a
++                                                                                                   : nullptr};
++            if (cell == nullptr || cell->kind != Expr::Kind::MemberAddr || cell->a == nullptr ||
++                cell->a->kind != Expr::Kind::Local || cell->a->var == nullptr || !cell->a->var->address_taken)
++            {
++                continue;
++            }
++            for (const AtomSite& st : sites)
++            {
++                const Expr* root {st.atom->a != nullptr ? place_root(st.atom->a) : nullptr};
++                if (root != nullptr && root->kind == Expr::Kind::Local && root->var == cell->a->var)
++                {
++                    err(block.atom->loc,
++                        "an `owns_block` atom of something other than a pointer parameter, a pointer reached from a parameter or a global through loads and members or, in an `ensures`, the result (decisions 0047 item 4, 0054 item 2)");
++                    break;
++                }
++            }
++        }
+         // Decision 0054 item 4: an `owns_block` site names a pointer variable once, and no other atom of the invariant names the same variable or the cells of its
+         // block (the block carrier holds them whole; the written atom would hold them twice).
+         for (size_t k {0U}; k < bsites.size(); ++k)
+@@ -11622,11 +11644,24 @@
+                     const bool value_form {e.a->kind == Expr::Kind::Formal || e.a->kind == Expr::Kind::Result ||
+                                            e.a->kind == Expr::Kind::Deref || e.a->kind == Expr::Kind::Field ||
+                                            (in_invariant_ && e.a->kind == Expr::Kind::Local)};
++                    // Record 0087 item 4: in an invariant, the one value read through an address-taken variable that is admitted is `v->data`, where `v` is an `owning` pointer
++                    // local whose address is taken (not a parameter's copy) and `data` an `owning` member of `v`'s own pointee.  The one shape `Deref(MemberAddr(Local v))`
++                    // is matched (`(*v).data` is the same tree) and not a number of loads, which `v->a.data` would pass too.
++                    const Expr* cell {e.a->kind == Expr::Kind::Deref ? e.a->a : nullptr};
++                    const bool taken_owner_member {
++                        cell != nullptr && cell->kind == Expr::Kind::MemberAddr && cell->a != nullptr &&
++                        cell->a->kind == Expr::Kind::Local && cell->a->var != nullptr && cell->a->var->address_taken &&
++                        cell->a->var->owning && !cell->a->var->is_param_copy && cell->a->type.is_ptr() &&
++                        cell->a->type.pointee != nullptr && cell->a->type.pointee->is_struct() &&
++                        cell->a->type.pointee->struct_type != nullptr && cell->index >= 0 &&
++                        static_cast<size_t>(cell->index) < cell->a->type.pointee->struct_type->members.size() &&
++                        cell->a->type.pointee->struct_type->members[static_cast<size_t>(cell->index)].owning};
+                     const bool rooted {
+                         broot != nullptr &&
+                         (in_invariant_
+                              ? ((broot->kind == Expr::Kind::Local && broot->var != nullptr &&
+                                  !broot->var->address_taken) ||
++                                taken_owner_member ||
+                                 (broot->kind == Expr::Kind::GlobalAddr && e.a->kind != Expr::Kind::GlobalAddr) ||
+                                 // decision 0055 item 7: the leaf of a struct local (`s.q`, `s.t.q`: a load through a member of its cell)
+                                 (broot->kind == Expr::Kind::AddrOf && broot->var != nullptr &&
+diff -ruN a/src/vir/lower.cpp b/src/vir/lower.cpp
+--- a/src/vir/lower.cpp	2026-12-30 00:01:24.037441032 -0500
++++ b/src/vir/lower.cpp	2026-12-30 00:23:25.890309331 -0500
+@@ -3226,6 +3226,8 @@
+         bool loads {false};
+         const Var* var {nullptr}; // the pointer variable the site names, when it names one
+         bool merged {false};      // the variable is an owner the loop carries: the owner's carrier is the site's
++        // an address-taken owner's own site with a user's site written through the owner (record 0087 item 4): it has places, and no fill flag
++        bool written_through {false};
+         bool unflagged {
+             false}; // a synthetic site (an owner in memory the loop uses, decision 0054 items 5 and 6): its cells' flags are not required, `flags_kept` keeps them
+         // final audit S1: a synthetic CLOSURE site (the pointer of an owning field the loop's owner reaches) stands where the cell it is read from has a value: `g` is
+@@ -5609,7 +5611,8 @@
+         for (size_t i {0U}; i < wbs.size(); ++i)
+         {
+             const WBlock& b {wbs[i]};
+-            if (!b.unflagged)
++            // (record 0087 item 4: nor where a user's site is written through the owner: the loop may replace a `calloc`ed block by a `malloc`ed one)
++            if (!b.unflagged || b.written_through)
+             {
+                 continue;
+             }
+@@ -5689,7 +5692,7 @@
+         for (size_t i {0U}; i < wbs.size(); ++i)
+         {
+             const WBlock& b {wbs[i]};
+-            if (!b.unflagged || k >= snaps.size())
++            if (!b.unflagged || b.written_through || k >= snaps.size())
+             {
+                 continue;
+             }
+@@ -34881,6 +34884,7 @@
+         owner_loop_sites(
+             s, declared,
+             bsites); // decision 0054 items 5 and 6 (Loops): owners in memory the loop uses are carried like a written site
++        order_written_through_sites(bsites);
+         // decision 0056 item 5: the ghost `hs` of each leaf `main` reaches only by type, `held` and the cell has a permission, taken before the entry rows
+         hs_ghost_.clear();
+         for (const AtomSite& bs : bsites)
+@@ -37943,6 +37947,46 @@
+         }
+         return nullptr;
+     }
++    // Record 0087 item 4: the address-taken `owning` local `v` through which the user's site `s` is written (`v->data`, `Deref(MemberAddr(Local v))`), or null.
++    const Var* site_written_through(const AtomSite& s) const
++    {
++        const Expr* a {s.atom != nullptr && synth_atoms_.count(s.atom) == 0U ? s.atom->a : nullptr};
++        if (a == nullptr || a->kind != Expr::Kind::Deref || a->a == nullptr || a->a->kind != Expr::Kind::MemberAddr)
++        {
++            return nullptr;
++        }
++        const Expr* base {a->a->a};
++        if (base == nullptr || base->kind != Expr::Kind::Local || base->var == nullptr || !base->var->owning ||
++            !base->var->address_taken)
++        {
++            return nullptr;
++        }
++        return base->var;
++    }
++    // Record 0087 item 4: such an owner's own site resolves before the user's sites written through the owner, so that its cells are places where they read the pointer.
++    // The user's sites stand before the synthetic ones; the order of every other loop stays.
++    void order_written_through_sites(std::vector<AtomSite>& sites)
++    {
++        for (size_t i {0U}; i < sites.size(); ++i)
++        {
++            const Var* v {site_cell_var(sites[i])};
++            if (v == nullptr || synth_atoms_.count(sites[i].atom) == 0U)
++            {
++                continue;
++            }
++            const auto own {sites.begin() + static_cast<std::ptrdiff_t>(i)};
++            const auto first {std::find_if(sites.begin(), own,
++                                           [&](const AtomSite& w)
++                                           {
++                                               return site_written_through(w) == v;
++                                           })};
++            if (first != own)
++            {
++                written_through_atoms_.insert(sites[i].atom);
++                std::rotate(first, own, own + 1);
++            }
++        }
++    }
+     // The globals a loop uses: those its statements name and those a callee in it names in its contract.
+     std::set<int> loop_global_uses(const Stmt& s)
+     {
+@@ -38516,6 +38560,8 @@
+     }
+     std::set<const Expr*> synth_atoms_;         // the atoms of those synthetic sites
+     std::set<const Expr*> synth_closure_atoms_; // those of them that close over an owner's owning fields (make_closure)
++    // those that are an address-taken owner's own site with a user's site written through the owner (record 0087 item 4)
++    std::set<const Expr*> written_through_atoms_;
+     std::set<const Expr*>
+         hs_atoms_; // those of them of a leaf of a global that `main` reaches only by type: the site's guard stands under the ghost `hs` (decision 0056 item 5)
+     std::map<const Expr*, std::string> hs_ghost_; // the loop being lowered: the `hs` ghost of each such atom
+@@ -38623,6 +38669,7 @@
+             b.vlibc = site.atom->vlibc_block;
+             b.loads = reads_heap(qa);
+             b.unflagged = synth_atoms_.count(site.atom) != 0U;
++            b.written_through = written_through_atoms_.count(site.atom) != 0U;
+             if (qa.kind == Expr::Kind::Local && qa.var != nullptr)
+             {
+                 b.var = qa.var;
+@@ -38744,7 +38791,7 @@
+                                b.pt.pointee->struct_type != nullptr && has_owning_leaf(*b.pt.pointee->struct_type)};
+             const bool written {placed && site_pointer_written(b, writes, loop)};
+             // (record 0087 item 2: places under carried ghosts are for what reads them after the site; where nothing does, the site has none)
+-            if (placed && (!written || block_cells_read(sites, site, loop, b)))
++            if (placed && (!written || b.written_through || block_cells_read(sites, site, loop, b)))
+             {
+                 // decision 0056 item 6 and record 0087 item 2: the cells of the block are places held whole under a guard, `on` at the address `p`.  Where the loop may not write
+                 // the site's pointer (record 0087 item 1) the two are the ghosts taken at the loop's entry (a pointer the loop does not write is the same there:

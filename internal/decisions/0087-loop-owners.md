@@ -11,6 +11,13 @@
     item 3 is not the plan's text; E9 is not built; item 1 also counts a root local.
   - **2207** (planner, for review): a loop after a callee kept a share says `permission` in the place of exit 3; right
     programs of that shape in `main` stay refused (1925 (a) stands).
+- **Built so far** (S21 session 1): item 5 whole (E21, E4 and the joined rows; commits `6ae35522f3`, `f7648efa4f`, their
+  lint `6c2ac6d9fa`, `288adb303d`). **Not built:** items 1 and 2 (F3), item 3 (F4), item 4 (F5). F3 and F4 were built and
+  audited several times: no wrong program verified, and each time right programs that verified before were refused (the
+  plan's §2 stop). Their code, tests and reports are in `internal/pending/s21/f3/`, `f4/` and `part3/`; the texts of items 1
+  to 4 below are the ones from before the code; the patches of documents there hold what the audits made of them, and
+  `part3/record-0087-with-2307.md` item 4 with the limit of question 2307. The
+  owner's 2308 allows F3 to refuse a right loop that uses the inner member only in code that never runs; 2310 asks about F4.
 - **Milestone:** M4, row S21 (plan `.claude/plans/m4-8-c-parity-close-out.md`, §5).
 - **Amends:** 0056 item 2 (what a fill flag starts with), item 6 ("The places test is broader than the rule") and item
   8 (the pin that cannot write its invariant) and item 7 (the order of the pre-reads); 0054 item 3 (what a loop's flag
@@ -39,7 +46,7 @@
 
 ## Decision
 
-1. **A write by name counts only for the pointers it can change** (F3, first half; amends 0056 item 6).
+1. **A write by name counts only for the pointers it can change** (F3, first half; amends 0056 item 6; **not built yet**).
    - The loop **may write a site's pointer** when it stores through a pointer, or passes to a callee that owns it, a
      cell of the type of a pointer loaded on the site's path (`LoopWrites::fields`, as today); or writes by name an
      address-taken variable whose type, or a leaf or element type of it, is the type of such a pointer; or writes a
@@ -50,7 +57,7 @@
      and `v = NULL` under a site `v->b` is a false `invalid-free`; it now has live places (item 2).
    - The second reader of the test, the base ghost of an array part of the block (`apg_moves`, record 0064 item 15),
      keeps the broad test: it is not this record's subject.
-2. **Where the pointer may be written, the block's cells are places under the site's live guard** (F3, second half).
+2. **Where the pointer may be written, the block's cells are places under the site's live guard** (F3, second half; **not built yet**).
    - The cells are places for the sites after it, for the loop's invariants and for its measure. A place frames a read:
      it stands under the site's guard on the **current** state, and the site's carrier holds the permission.
    - They have no entry ghosts (`epb_`, `eob_`) and **no value clause** (`vsb_`): the block at the end of an iteration
@@ -70,7 +77,8 @@
      at the back edge, as record 0056 items 6 and 7 order the pre-reads: a failing program fails at a mapped row first.
      This holds for **every** later site that reads through a site with places, a user's site too, not only for a
      closure. What decides is that the site has places, not that it has entry ghosts.
-3. **What a fill flag starts with** (F4; amends 0055 item 7's heuristic and 0054 item 3).
+3. **What a fill flag starts with** (F4; amends 0055 item 7's heuristic and 0054 item 3; **not built: the text below refuses
+   right programs that verify today**, `internal/pending/s21/f4/README.md`).
    - Today a site's fill flag starts true when the loop stores **any** value of the pointee's type. Now such a store
      counts alone only if its address goes **through a pointer value**. A store whose address is a chain of members and
      elements over a named object is never a store into the site's heap block: a named object is not allocated by
@@ -86,7 +94,7 @@
      flag from false to true: a loop that takes a block from `make()`, frees it, stores a `malloc`ed one and never reads
      it verifies today and would be refused; and `calloc` is such a function, which changes three programs that must
      not change.
-4. **A written block site on an address-taken owner's field** (F5; amends 0054 item 6 and 0056 item 8).
+4. **A written block site on an address-taken owner's field** (F5; amends 0054 item 6 and 0056 item 8; **not built yet**).
    - `owns_block(v->data)` in a loop invariant is admitted where `v` is an `owning` pointer local of the function (not
      the copy of a parameter) whose address is taken, and `data` is an `owning` member of `v`'s own pointee. The checker
      matches that one shape, `Deref(MemberAddr(Local v))`, and not a number of loads, which a nested member would pass
@@ -231,5 +239,5 @@
 - The three pins of F3 and F4 move to verified tests if their programs verify in every mode they list (the plan's
   flips). F5's pin keeps its `expect:` lines, since it has no invariant.
 - **Pinned as right programs that stay refused** (`internal/notes/m8.md`): a middle owner replaced by a non-null
-  pointer; a read after `s = make();`.
+  pointer; a read after `s = make();` (a pin that waits with F4, not committed).
 - `doc/modules/ROOT/pages/memory.adoc`: what a loop keeps of an owner, and the loop after a keep.

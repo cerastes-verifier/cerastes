@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# memrun <cmd...>: run one verifier run in S21 session 1's memory-limited slice: 12 GB for all runs of the session together, no swap.
+# Without MEM_ONE: a single run, 12 GB; past the limit the whole scope is killed (exit 137): "not measured", never an outcome; do not repeat it at a higher limit.
+# A whole runner with its workers (run_tests.py, viper_mutate.py, rejtexts.py): MEM_ONE=12G memrun python3 ...: then only the largest process of it is killed.
+# After the tool of the same name of the session before (see README, "History").
+systemctl --user set-property --runtime cerastes-s21.slice MemoryMax=12G MemorySwapMax=0 >/dev/null 2>&1
+policy="kill"; [ -n "${MEM_ONE:-}" ] && policy="continue"
+exec systemd-run --user --scope -q --slice=cerastes-s21.slice -p MemoryMax="${MEM_ONE:-12G}" -p MemorySwapMax=0 -p OOMPolicy=$policy -- "$@"

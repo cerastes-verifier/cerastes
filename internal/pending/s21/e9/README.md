@@ -1,0 +1,1 @@
+E9 (question 2302, home M8): the programs `g_e9_*.c` (a loop that fills a `must_init` range while its invariant applies a function over the part not yet filled; each `_wrong` with its `_twin`) and `e9edit.py`, the edit of the emitted Viper that was measured (the flag row as an ending row): shape d is reported in 166 s in C23, shape h gives no verdict in 600 s.

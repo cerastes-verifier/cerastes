@@ -138,7 +138,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 9 | **M4.8 C parity close-out** | session 1: done sessions only; its last session: rows 14 to 16, S15 and the C++ library row's session 3 | **planned again 2026-12-29 as four flat rows that run beside each other** (rows 9 and 14 to 16; `.claude/plans/m4-8-c-parity-close-out.md`; the owner's 2200 to 2203; `internal/notes/m4.8-triage.md`, section 12): 3 (4), its section §6, record 0088; the last session joins the four branches and hosts the one full check |
 | 14 | **S19 Repairs at calls** | done sessions only | 3 (4); the same plan, §3; branch `s19`; record 0086 |
 | 15 | **S20 Loop values** | done sessions only | 2 (3); §4; branch `s20`; record 0085 |
-| 16 | **S21 Loop owners** | done sessions only | 2 (3); §5; branch `s21`; record 0087 |
+| 16 | **S21 Loop owners** | done sessions only | 2 (3), **1 used**: E4 and E21 are gone, E9 is M8's (2026-12-30), its full check owed; F3 to F5 wait: `internal/notes/s21.md`; §5; branch `s21`; record 0087 |
 
 **Rows 11 to 13 and M5b "keep what was written" are done:** M5b's pin move (2026-12-26; EDG `9a224d16f2` then), S17 Contracts
 that also run (2026-12-24; record 0008, "Amended by S17"), S18 (2026-12-27/28; records 0076 items 25 to 30, 0073 item 19),

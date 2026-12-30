@@ -1,0 +1,27 @@
+// expect: verified
+#include <cerastes.h>
+#include <stdlib.h>
+struct leaf { int *x CERASTES_OWNING; int k; };
+struct mid { struct leaf *b CERASTES_OWNING; int m; };
+int f(void)
+{
+  struct mid a = { NULL, 0 };
+  a.b = (struct leaf *)calloc(1, sizeof(struct leaf));
+  if (a.b == NULL) { return 0; }
+  int z = 0;
+  int *cur = &z;
+  int **pc = &cur;
+  int *q = NULL;
+  int i = 0;
+  CERASTES_INVARIANT(0 <= i && i <= 3)
+  CERASTES_INVARIANT(cur == &z && pc == &cur)
+  CERASTES_INVARIANT(i < 2 || a.b == NULL)
+  CERASTES_DECREASES(3 - i)
+  for (; i < 3; i = i + 1, q = a.b != NULL ? a.b->x : q) {
+    *pc = &z;
+    if (i == 1 && a.b != NULL) { free(a.b); a.b = NULL; }
+  }
+  if (a.b != NULL) { free(a.b->x); free(a.b); a.b = NULL; }
+  return 0;
+}
+int main(void) { return f(); }
