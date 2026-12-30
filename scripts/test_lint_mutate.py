@@ -3760,5 +3760,57 @@ class CmCarrClassTests(unittest.TestCase):
         self.assertLessEqual(set(self.NETS), seen)
 
 
+
+class GroupLoopRowClassTests(unittest.TestCase):
+    """Record 0087 item 5 (M4.8, S21): the `gl-` classes over the held groups' rows at a loop, on `test_lint_viper.HELD_LOOP_VPR` (a holder and the entry with a call that keeps, a loop that carries no group and a
+    holder with no such call)."""
+
+    def test_the_classes(self):
+        self.assertEqual(sorted(lm.GL_CLASSES), ["gl-category", "gl-end-run-dropped", "gl-entry-run-dropped", "gl-live-compared", "gl-live-elsewhere", "gl-row-doubled", "gl-row-dropped", "gl-rows-swapped", "gl-run-early", "gl-run-planted", "gl-runs-dropped", "gl-share"])
+        for other in (lm.LEND_CLASSES, lm.HELD_CLASSES, lm.FQ_CLASSES, lm.RO_CLASSES, lm.LIT_CLASSES, lm.WINDOW_CLASSES, lm.OFFSET_CLASSES, lm.FNPTR_CLASSES):
+            self.assertFalse(lm.GL_CLASSES & other)
+
+    def test_every_class_has_mutants_and_the_lint_refuses_them(self):
+        import lint_viper as lv
+        import test_lint_viper as tl
+
+        lines = tl.HELD_LOOP_VPR.split("\n")
+        mp = tl.HeldGroupLoopRowTests.mapped(tl.HELD_LOOP_VPR)
+        self.assertEqual(lv.lint_vpr(tl.HELD_LOOP_VPR, mp, "t.vpr", "t.vpr.map"), [])
+        made = lm.generate(lines, lm.GL_CLASSES, "contracts", mp)
+        self.assertEqual(sorted({m.cls for m in made}), sorted(lm.GL_CLASSES))
+        # two loops with rows (the holder's and the entry's), and every other loop of the file takes a planted run
+        self.assertEqual(sum(1 for m in made if m.cls == "gl-runs-dropped"), 2)
+        self.assertEqual(sum(1 for m in made if m.cls == "gl-run-planted"), 2)
+        # the liveness rows at the loops (two places of one group of `f` and of the entry's), and the comparisons of the returns
+        self.assertEqual(sum(1 for m in made if m.cls == "gl-live-compared"), 12)
+        self.assertEqual(sum(1 for m in made if m.cls == "gl-live-elsewhere"), sum(1 for l in lines if tl.HeldGroupLoopRowTests.COMPARED.match(l)))
+        for m in made:
+            with self.subTest(m.cls, line=m.line):
+                text, mapped = lm.apply(lines, mp, m)
+                self.assertNotEqual(text + str(mapped), tl.HELD_LOOP_VPR + mp, m.desc)
+                self.assertNotEqual(lv.lint_vpr(text, mapped, "t.vpr", "t.vpr.map"), [], m.desc)
+
+    def test_the_runs_dropped_are_refused_after_a_kept_liveness_share_and_after_a_pair_under_a_condition(self):
+        import lint_viper as lv
+        import test_lint_viper as tl
+
+        for guarded in (False, True):
+            lines = tl.HeldGroupLoopRowTests.live_callee(guarded)
+            mp = tl.HeldGroupLoopRowTests.mapped("\n".join(lines))
+            self.assertEqual(lv.lint_vpr("\n".join(lines), mp, "t.vpr", "t.vpr.map"), [])
+            made = lm.generate(lines, frozenset({"gl-runs-dropped", "gl-entry-run-dropped", "gl-end-run-dropped"}), "contracts", mp)
+            self.assertEqual(len(made), 6)
+            for m in made:
+                with self.subTest(m.cls, guarded=guarded, line=m.line):
+                    text, mapped = lm.apply(lines, mp, m)
+                    self.assertNotEqual(lv.lint_vpr(text, mapped, "t.vpr", "t.vpr.map"), [], m.desc)
+
+    def test_no_mutant_of_the_trusted_scope(self):
+        import test_lint_viper as tl
+
+        self.assertEqual(lm.generate(tl.HELD_LOOP_VPR.split("\n"), lm.GL_CLASSES, "trusted"), [])
+
+
 if __name__ == "__main__":
     unittest.main()
