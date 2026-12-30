@@ -29,7 +29,7 @@ to the handoff.
 | `m8.md` | M8: the known entries, the forms deferred from M4.5e2, M4.5e3 and M4.5e4 (moved by decision 2), known gaps |
 | `s13.md` | S13 Deeper automatic folds: done (2026-12-24) but for the joint full check; a pointer to its plan and record |
 | `s14.md` | S14 Walks that keep their structure (built, 2026-12-25): where its rule, reports and leftovers are, and what a session that touches the code should know |
-| `s15.md` | S15 `const` objects (planned 2026-12-25): what its plan does not say: the corrected inventory, pins by form, the surveys' silent traps |
+| `s15.md` | S15 `const` objects (done 2026-12-30; cut at its close): what later sessions that read constants, addresses or amounts should know |
 | `s18.md` | S18 (closed): questions 842 (b) and 1210 (b), where each is built and what it leaves |
 | `s9.md` | the Viper lint's open list (S9 as planned before record 0067) |
 | `side-sessions.md` | the EDG box session, the vlibc shim session, the claims audit |

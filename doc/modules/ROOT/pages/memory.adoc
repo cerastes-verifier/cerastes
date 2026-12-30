@@ -2401,8 +2401,8 @@ include::example$memory/const_member_loop.c[tag=source]
 
 Each object that the pointer names must be held as the first one is: a loop that begins at a block from `malloc` and moves on to a local is reported (`permission`). After a call in the loop that takes
 `+cerastes_owns(*p)+` and does not say that a `const` member kept its value, the invariant cannot state that value either.
-The pointer names whole objects there: one that walks the elements of an array (`c = &a[i]`) is not supported in such a clause, for any structure, `const` members or not. A loop over
-an array needs no clause for its elements.
+The pointer names whole objects there: one that walks the elements of an array (`c = &a[i]`) is not supported in such a clause, for any structure, `const` members or not: the run ends with an internal
+error. So does a loop that assigns the pointer from a call (`c = next_account();`), and one that names a single one of two objects that the function got from calls. A loop over an array needs no clause for its elements.
 
 The `const` member of a global that is not `const` itself is known as the other members are: to `main` by the rules of <<globals>>, and to another function only when its contract
 says it (`g.number == 7`).
