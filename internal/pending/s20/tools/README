@@ -14,3 +14,9 @@ Copies of build/s20/s1's (paths of this worktree are written in them: re-point W
   calls S/tools/rejtexts.py and rejrecord.py, S15's).
 - vt.py CHECKOUT JOBS LIST OUTDIR [SCALE]   `cerastes verify` of each listed test in its header's modes, judged against its
   `expect:` lines by the checkout's own run_tests.py, with each run's seconds.
+
+Added at the close of session 1 (paths point at build/s20/s1: re-point them):
+- chk.sh <ref> <dir> <frozen> <list>: a detached checkout of a commit candidate; format, headers, contracts at levels 1 and 2. It moves an existing checkout to <ref> and says which tree it checked (before that line was added, one check ran on an older candidate). mk.sh: the checkout alone.
+- lint1.sh <checkout> <frozen> <out> <list>: regenerates the listed tests without Silicon and runs the checkout's lint over them.
+- lintsuites.sh <checkout> <out> <jobs> <suite>..: every test class of the suites in a process of its own (S14's tool); 341 classes, 12 to 15 minutes at 8 jobs.
+- rt2.py: run_tests.py on the lane against a frozen build; it switches off the harness's check of the EDG stamp, because the lane has no git checkout of EDG: compare the binaries' sha256 by hand.

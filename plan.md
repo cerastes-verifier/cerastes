@@ -137,7 +137,7 @@ rows and scope sentences as they stood: `internal/notes/done.md`).
 | 8 | **S15 `const` objects** | M4.6 (before row 9) | **sessions 1 to 5 of 5 (likely 6) are built** (2026-12-25 to 12-28; `.claude/plans/s15-const-objects.md`, record 0078; what they built: `done.md`). **Session 6 built Part E** (2026-12-29, `.claude/plans/s15-session-6-const-member-arrays.md`; questions 1546 (a), 1551, 1552, 1560): arrays of structures with `const` members; on the branch `s15`, its full check owed. **Session 7** (same plan): Part W, `cerastes_owns(*c)` over such a structure in a loop, written but not proved or audited; then the row closes. 6 used |
 | 9 | **M4.8 C parity close-out** | session 1: done sessions only; its last session: rows 14 to 16, S15 and the C++ library row's session 3 | **planned again 2026-12-29 as four flat rows that run beside each other** (rows 9 and 14 to 16; `.claude/plans/m4-8-c-parity-close-out.md`; the owner's 2200 to 2203; `internal/notes/m4.8-triage.md`, section 12): 3 (4), its section §6, record 0088; the last session joins the four branches and hosts the one full check |
 | 14 | **S19 Repairs at calls** | done sessions only | 3 (4); the same plan, §3; branch `s19`; record 0086 |
-| 15 | **S20 Loop values** | done sessions only | 2 (3); §4; branch `s20`; record 0085 |
+| 15 | **S20 Loop values** | done sessions only | 2 (3), 1 used: Parts 1 and 2 done (2026-12-30), Part 3 (the index rule) is session 2's; §4; `internal/notes/s20.md`; branch `s20`; record 0085 |
 | 16 | **S21 Loop owners** | done sessions only | 2 (3); §5; branch `s21`; record 0087 |
 
 **Rows 11 to 13 and M5b "keep what was written" are done:** M5b's pin move (2026-12-26; EDG `9a224d16f2` then), S17 Contracts
