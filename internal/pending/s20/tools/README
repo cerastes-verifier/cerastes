@@ -1,0 +1,16 @@
+# S20 session 1's own tools (record 0085, "Loop values")
+
+Copies of build/s20/s1's (paths of this worktree are written in them: re-point W and S to use them elsewhere).
+
+- unkeep.py NEW_TREE BASE_TREE [--list F] [--out DIR] | IN.vpr OUT.vpr BASE.vpr | --test
+  The inverse of record 0085's rules A to D on emitted Viper, for a whole-tree proof: it removes each added value conjunct of an
+  array or range place (known by its one trigger set, the value read; a base row has the slot), narrows each widened scalar guard (only
+  where the base holds the narrow line), drops rule D's ghost `li_*` lines, moves the `.map` rows and a self-test file's
+  `// expect: .. @ L<n>` header lines, and reports every file it cannot give back byte for byte.  `--test` is its test.
+- lane.sh, lane_run.sh   the row's lane on clang4 (~/cerastes-lanes/s20, container cerastes-s20): ship, direct Silicon, verify.
+- lane_proof.sh FROZEN JOBS REJ_JOBS   inside the lane's container: proof.sh over FROZEN's checkout (needs a memrun that only
+  runs its arguments, the container being the memory limit).
+- proof.sh NAME CHECKOUT FROZEN JOBS   self-test files, regeneration with maps, refusal raw texts and record into S/NAME (it
+  calls S/tools/rejtexts.py and rejrecord.py, S15's).
+- vt.py CHECKOUT JOBS LIST OUTDIR [SCALE]   `cerastes verify` of each listed test in its header's modes, judged against its
+  `expect:` lines by the checkout's own run_tests.py, with each run's seconds.

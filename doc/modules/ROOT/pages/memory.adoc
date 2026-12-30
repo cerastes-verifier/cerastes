@@ -721,9 +721,10 @@ xref:error-messages.adoc#_lifetime[`lifetime`], as for any object.
 
 In a loop, every array in scope is carried like the other objects in memory
 (<<loops>>): its elements keep their values when no write in the loop can reach
-the array (no assignment to one of its elements, no write through a pointer to
-its element type, no call of a function whose contract owns an object of that
-type), and an element that has a value keeps one. A loop invariant or measure
+the array (no assignment to one of its elements, no write of its element type
+through a pointer, to a member or not, and no call that may write that type,
+unless the call is given the address of another local variable), and an element
+that has a value keeps one. A loop invariant or measure
 may read an element, with the checks code has: the index is inside the array,
 and the element has a value.
 
@@ -769,12 +770,11 @@ that keeps the element it was given is reported when the array's block ends
 (xref:error-messages.adoc#_lifetime[`lifetime`]), as for any object.
 
 In a loop, every member of every element is carried like the other objects in
-memory (<<loops>>). A write to a member of an element (`v[i].x = 0;`) can reach
-every member of the same type in the function's arrays of structures and
-structure locals, so the loop does not keep by itself what was known about
-`v[k].y` when `x` and `y` are both `int`; a member of another type is not
-reached, and a `const` member of an element keeps its value unless the loop holds a
-call that may take it (<<const-members>>). A loop invariant or measure may read a member of an element of a local
+memory (<<loops>>). A write to a member of an element (`v[i].x = 0;`) reaches
+that member of every element of `v`, and no other member and no other variable:
+the loop keeps by itself what was known about `v[k].y`, and about another
+array's `w[k].x`. A `const` member of an element keeps its value unless the loop
+holds a call that may take it (<<const-members>>). A loop invariant or measure may read a member of an element of a local
 array (`v[i].x`, `v[i].t.x`), with the checks code has: the index is inside the
 array and the member has a value. Two accesses to the same member of the same element in one expression,
 one of them a write, are rejected or reported as
@@ -1268,11 +1268,12 @@ array_of_structs_alias_error.c:25: error: permission: passes `v[0..3)` and `v[1]
 
 A loop in such a function carries each member of every element of the range as
 it carries a range of integers, and its invariant and measure may read
-`p[i].x`. A write to a member reaches every member of that type in the ranges
-and structures the function holds, so the loop does not keep by itself what
-was known about another `int` member; a member of another type is kept, and so
-is a `const` member of an element, unless the loop holds a call that may take it
-(<<const-members>>). `cerastes::owning(n)` and the markers of <<initialization>> apply to a range of
+`p[i].x`. A write to a member through a pointer (`p[i].x = 0;`) reaches that
+member of every structure of the type that the function holds, through `p` or
+through another pointer, and leaves the other members of the type as they were:
+the loop keeps by itself what was known about `p[k].y` (<<loops>> has the whole
+rule). So it does a `const` member of an element, unless the loop holds a call
+that may take it (<<const-members>>). `cerastes::owning(n)` and the markers of <<initialization>> apply to a range of
 structures member by member: `cerastes::must_init` promises every member of
 every element a value on return, and the message names the member a path
 leaves out ("returns without initializing the member `y` of every element of
@@ -2386,8 +2387,9 @@ const_member_error.c:16: error: permission: writes `a->number` without owning it
 
 When a function takes `cerastes_owns(*a)` of a local, a global or an object that the caller itself holds that way, the caller knows the `const` member afterwards only if the
 `ensures` says that it kept its value, as the one of `deposit` does. It is the same for every other member. A loop that holds a call without such a clause forgets the values of all
-`const` members of the same type as that one (`int` here), in other structures too, unless its invariant states them. A `const` array member of a structure outside an array (`a->tag`) is also forgotten by a loop that writes an element or a member
-of its type; the invariant can state it. A contract that names the members,
+`const` members of the same type as that one (`int` here), in other structures too, unless its invariant states them. A `const` array member of a structure outside an array is also forgotten by a loop that writes a value of its element type through a plain pointer (`*q = i;`, `q[i] = i;`) or, through a pointer,
+to a member of a structure of another type (`+c->n = i;+`). Where the function holds its structure through a pointer (`+a->tag+`), a write by name to a member of a variable of another structure type or to any
+global variable (`s.n = i;`, `g = i;`) forgets it too. A write to another member of the same structure type (`+a->balance = i;+`) and a write to an element of a local array keep it. The invariant can state it. A contract that names the members,
 `+cerastes_owns(a->balance) && cerastes_reads(a->number)+`, needs no such clause.
 
 A loop invariant does not say `cerastes_owns(*a)` of such a structure, unless the function holds the whole block: it is reported as `permission`. Leave it out, since a loop carries what
@@ -2763,10 +2765,47 @@ include::example$memory/loop_through_pointer.c[tag=source]
 What the invariant does not state is known in two cases only:
 
 * An object keeps its value across the loop when no write in the loop can reach
-  it: no assignment to it by name, no write through a pointer to its type, and
-  no call of a function whose contract owns an object of its type. A write
-  through a pointer counts against every object of that type, since cerastes does
-  not follow where each pointer points:
+  it. What a write reaches follows from how it is written:
+** A write by name (`s.n = i;`, `t.a[2] = 7;`, `v[i].x = 0;`) reaches the
+   member it names in that variable, in an array that member of every element.
+   Every other variable that the function uses by name, and every other member of
+   the same one, keeps its value. What the function holds through a pointer
+   (`+p->k+`) might be that very variable, so the write leaves it alone only by the
+   next rule: when it is another member of the same structure type.
+** A write to a member through a pointer (`+p->x = i;+`, `p[i].x = 0;`) reaches
+   everything of the member's type except the other members of the same structure
+   type: `+p->y+`, and `+q->y+` of another pointer `q` to that type, are kept.
+   `+p->in.x = i;+` still forgets `+p->k+`, a member of another structure type, and a
+   write to a cell of a matrix member (`+p->m[i][j] = 0;+`) forgets the other
+   members of that cell's type.
+** Any other write through a pointer (`*p = 1;`, `p[i] = 0;`) reaches every object of
+   its type, since cerastes does not follow where each pointer points; a write of
+   a whole structure (`*p = s;`) reaches every object of the type of one of its
+   members.
+** A call reaches what the function's contract owns. Where the argument is the
+   address of a local variable that is not `static`, or of a part of it (`f(&s)`,
+   `f(&s.x)`, `f(v)`, `f(m[i])`), that is the variable or that part. Where it is
+   the address of a global or `static` variable, or a pointer variable, or where
+   the contract goes on through a pointer (`+cerastes_owns(*p->next)+`), it is
+   every object of the type.
++
+An object that the function holds through a pointer to a type other than a structure
+(`*q` with `int *q`) is reached by every write of its type to a member or
+through a pointer, for `q` may point to the very member that is written. In a loop
+that folds or unfolds a predicate, or calls a function whose contract holds one, every
+write counts against every object of its type. A block that the function holds from
+`malloc` keeps a value only when no write by a member or through a pointer, and no
+call, writes a value of its type. An array or a range that the function holds
+through a pointer is forgotten by every write by name to a global variable.
++
+The following loop writes by name and through a pointer to a structure:
++
+[source,c]
+----
+include::example$memory/loop_keeps_members.c[tag=source]
+----
++
+A write through a plain pointer counts against every object of its type:
 +
 [source,c]
 ----

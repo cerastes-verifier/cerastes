@@ -1512,8 +1512,8 @@ lowered to a Viper function with its contract and a definition check; an applica
   values (known: one conjunct per listed element and one quantifier for the zero rest; unknown: the element range, or `WF`, as one quantifier; none for a `bool`); the liveness cell. A
   structure global's array leaf has the same group over `member(<chain>, k)` rooted at `loc(GB_g(), 0)` (no liveness cell of its own), each (receiver, field) pair given once.
 - **Loops** (item 10). Array places of a loop with 0059 item 8's rows over the bound local: every global array in `main`, those a callee's `requires` names elsewhere, every array leaf of a
-  structure object in scope, and each array part of a held structure place. A store by name to an element of a global array reaches that array only; a store to a member's element
-  through a pointer, or a call that owns a cell of the field, reaches every array place of the element field (0043 item 11; the listed false alarm N9).
+  structure object in scope, and each array part of a held structure place. A store by name to an element of a global array reaches that array only; what a store to a member's
+  element, through a pointer or by name, or a call that owns a cell of the field reaches is record 0085's items 3 to 5 (before it: every array place of the element field, 0043 item 11).
 - **Zero fill and copy** (items 6 and 13). `ArrayZero` is `zero_arr_<t>(first_slot, N)` after binding; `ArrayCopy` emits the rows in S47 (g)'s order and then `copy_arr_<t>(d, s, N, rd)`:
   `rd` is a `Perm` local, the source's first-slot amount (the least of value and flag permission; after a keeping call the least over the member: record 0081 item 5), `none < rd` (`permission`: "copies `s`, whose `s.a` the function may not own or may only
   partly own"), the source's marked rows (value, then flag) at `rd`, every source flag (`uninitialized`, "copies `s`, whose member `s.a` may hold an element without a value": question
