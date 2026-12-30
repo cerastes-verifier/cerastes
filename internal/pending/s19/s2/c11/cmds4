@@ -1,0 +1,7 @@
+ws_split	silicon ws_split.vpr
+ws_unroll	silicon ws_unroll.vpr
+un_trunc	silicon un_trunc.vpr
+w8_writes_only_acc_mg	silicon w8_writes_only_acc_mg.vpr
+w8_writes_only_mg	silicon w8_writes_only_mg.vpr
+w8_pass_acc_mg	silicon w8_pass_acc_mg.vpr
+w8_wrong_acc_mg	silicon w8_wrong_acc_mg.vpr

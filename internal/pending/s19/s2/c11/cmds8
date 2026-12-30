@@ -1,0 +1,5 @@
+ws_split_mgonly	silicon ws_split_mgonly.vpr
+u_split_mgonly	silicon u_split_mgonly.vpr
+w4_pass_all	silicon w4_pass_all.vpr
+w4_wrong_all	silicon w4_wrong_all.vpr
+w4_unwritten_all	silicon w4_unwritten_all.vpr

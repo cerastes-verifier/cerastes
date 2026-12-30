@@ -3610,3 +3610,15 @@ statement; the permission rows are the lowering's (record 0078 item 2: an `exhal
   holds a group for a `reads` atom the callee does not give back; the whole call written out where its rows stand before another effect of the same expression (question 2231, `unname_gapped_lends`).
 - **The sum rows** (what two atoms take of one cell together) leave out a pair of two different globals.
 - **The lint** (`lint_viper.py`; item 11): such a local is assigned only by these forms, in the run of statements that ends at its call, and a cap is only ever an operand of a minimum.
+
+## S19: a quantified clause at a call and in code (record 0086, Part B; `encode.cpp`, `check.cpp`, `lower.cpp`)
+
+- **Bases** (item 6). `fq_base_formals` (`lower.cpp`) also follows an application of a `pure` function into its `requires`, so the call binds such an argument to a local, as for the callee's own quantifiers.
+- **Unindexed reads** (item 7). Refused where the application is read: `application` (`encode.cpp`) and `apply` (`check.cpp`), in a `check`, a ghost value and the invariant of a `do … while (0)`.
+- **Positions** (item 8). `mark_forall_positions`, one in the encoder and one in the checker, marks every accepted quantifier (`forall_ok_`) and, of those, the ones in a position that item 8 opens (`forall_opened_`: left of `||` anywhere; outside a contract also right of `||` and in an arm).
+  The encoder puts one it refuses on the left of `||` into `forall_left_of_or_`, and one that the `requires` of a `pure` function does not hold as a `&&` conjunct into `forall_pure_or_` (the checker: `clause`).
+- **The invariant of a `do … while (0)`** is opened as a whole: `do_once_invariant()` over `cx_` (`encode.cpp`), `in_once_invariant_` (`check.cpp`). Where `forall_loop_body_ok` and `forall_shape` tested a `check`, they take it too.
+- **Pointer elements** (2235). In an opened position and in that invariant a body that reads a pointer is refused (`forall_reads_pointer`, both sides); `member_reads_under_binder` excludes the invariant.
+- **Forms.** `g || forall ..` and `forall .. || g` lower to `!g ==> (forall ..)`, an arm to `c ==> (..)` or `!c ==> (..)`. A `check` (`Stmt::Kind::Check`) and a `do … while (0)` invariant (`do_once`) assert one line per conjunct, `guard ==> forall ..` (`split_conjuncts`).
+  A loop invariant under `||` or an arm stays one line (`!g ==> (..)`, `c ? (..) : B`), and a later line may name it in its prior. In the marked rows of the reads the reach keeps only what of the position's guard reads no memory (`forall_expr`, `reach_parts`); the other rows stand under the whole guard.
+- **Item 9.** `once_obligations` (`lower.cpp`), for invariants and measures alike, writes an obligation that carries statements (a quantifier's marked rows, the rows of a `pure` application) as those statements, under the earlier clauses, as `emit_full` does; a quantified clause joins no later prior.

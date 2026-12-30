@@ -1,0 +1,13 @@
+#include <cerastes.h>
+void blk_adv(const char **o_s, const char *s0, unsigned long n0)
+    CERASTES_REQUIRES(cerastes_owns(*o_s) && cerastes_reads_range(s0, n0))
+    CERASTES_ENSURES(cerastes_owns(*o_s));
+const char *adv(const char *s, unsigned long n)
+    CERASTES_REQUIRES(cerastes_reads_range(s, n))
+    CERASTES_ENSURES(cerastes_reads_range(s, n))
+{
+  (void)"x"[0];
+  const char *t = s;
+  blk_adv(&t, s, n);
+  return t;
+}

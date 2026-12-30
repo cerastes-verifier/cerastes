@@ -1,0 +1,11 @@
+w8_writes_only	silicon w8_writes_only.vpr
+wo_noexit	silicon wo_noexit.vpr
+wo_nowrite	silicon wo_nowrite.vpr
+wo_noperm	silicon wo_noperm.vpr
+wo_nod	silicon wo_nod.vpr
+wo_exhaleonly	silicon wo_exhaleonly.vpr
+w4_writes_only	silicon w4_writes_only.vpr
+w6_writes_only	silicon w6_writes_only.vpr
+w2_writes_only	silicon w2_writes_only.vpr
+wo_nodw	silicon wo_nodw.vpr
+wo_nobounds	silicon wo_nobounds.vpr

@@ -1590,22 +1590,7 @@ void define_fqg_cases()
            f->body = k.blk({k.decl(i, N(k, 0)), lp});
            k.done(f);
        });
-    // the argument in the invariant of a `do ... while (0)`, which the rule about where a quantifier stands refuses before any rule about its argument
-    rc("fqa_rej_do_once_invariant", "not in a measure, a `do ... while (0)` invariant",
-       [=](Kit& k)
-       {
-           const StructType* S {s_type(k)};
-           Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.st(S))}})};
-           k.req(f, owns_of(k, fx(k, f, 0)));
-           k.ens(f, owns_of(k, fx(k, f, 0)));
-           Var* i {k.local(f, "i", k.i32)};
-           const Expr* q {over(k, member_of(k, k.pn(f->param_var(0)), 1), 3, nonneg)};
-           const Stmt* lp {k.loop(k.no(), {k.cl(q)}, {k.cl(k.sub(N(k, 3), k.v(i)))}, k.blk({k.incS(i)}), nullptr,
-                                  LoopForm::DoOnce, k.jid())};
-           f->body = k.blk({k.decl(i, N(k, 0)), lp});
-           k.done(f);
-       });
-    // and in the condition of a `CERASTES_KEEPS` on a kept walk over a user's predicate, where a part that reads memory, as a quantifier over an array does, is refused first
+    // the argument in the condition of a `CERASTES_KEEPS` on a kept walk over a user's predicate, where a part that reads memory, as a quantifier over an array does, is refused first
     rc("fqa_rej_keeps", "a part that applies no getter and reads memory",
        [=](Kit& k)
        {

@@ -1,0 +1,5 @@
+wr_err1	"$CERASTES_JAVA" -Xss128m -jar "$SILICON_JAR" --z3Exe "$Z3_EXE" --numberOfParallelVerifiers 16 --numberOfErrorsToReport 1 w8_wrong_acc.vpr
+wr_trunc	silicon wr_trunc.vpr
+wr_final	silicon wr_final.vpr
+wr_exh	silicon wr_exh.vpr
+wr_onetrig	silicon wr_onetrig.vpr

@@ -1431,10 +1431,10 @@ is reported as not proved otherwise (a known limit, for a later milestone). In a
 `check`, a quantifier over a local array or a range is checked element by element: every
 element must be readable (`permission`), within a local array's bound, and have a value,
 before the fact itself (xref:error-messages.adoc#_check[`check`]). In a loop invariant and a
-`check` a quantifier stands as a conjunct of the clause, it does not dereference an array
+`check` a quantifier does not dereference an array
 argument or compare pointer arguments, and over two reads it computes only with the first;
-in a `check` it reads only elements at the quantified index, of a type that is not a pointer
-(known limits, for a later milestone).
+in a `check`, and in the invariant of a `do … while (0)`, it reads only elements at the quantified index, of a type that is not a pointer
+(known limits, for a later milestone). Where it may stand, beside `||` and in `?:` too, is listed in xref:annotations.adoc#forall[forall].
 
 Every check of the body of `f` (an overflow, a division, an element read without permission) is
 made for every value of the index and reported at the `forall`, with a note at the line of
@@ -1442,10 +1442,10 @@ made for every value of the index and reported at the `forall`, with a note at t
 
 Two more known limits. In an `ensures`, a read outside the quantifier is not related to a quantified `requires`:
 `r == 100 / a[0]` is reported as `division-by-zero` although the `requires` says that every element is positive. Write
-`cerastes_old(a[0])`, or repeat the quantifier in the `ensures` before it. And a `check` cannot call a pure function whose
-quantified `requires` reads an element at another index than the quantified one (`a[0]`): for an array in a structure the
-call is rejected, for any other argument `cerastes verify` ends with an internal error (exit status 3) and without a
-verdict. In a contract and in a loop invariant such a call is accepted.
+`cerastes_old(a[0])`, or repeat the quantifier in the `ensures` before it. And a `check`, a ghost
+variable's value and the invariant of a `do … while (0)` cannot call a pure function whose quantified `requires` also reads an element at another index than the
+quantified one (`a[0]`): the call is rejected at its line. Read the element in a condition of its own there
+(`+cerastes_check(a[0] == 0)+`), or write the quantifier itself. In a contract and in a loop invariant such a call is accepted.
 
 Not supported yet, each rejected with a diagnostic: designators in an array's
 initializer (`{[2] = 5}`: the front end keeps only the index's computed value,

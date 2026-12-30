@@ -1668,13 +1668,31 @@ index the quantified variable names, of a type that is not a pointer.
 include::example$annotations/errors/forall_arity.c[tag=bad]
 ----
 
-A `forall` may stand in a function's `requires` and `ensures`, in a loop invariant and in a
-`check`. In a contract it stands as a conjunct, after a condition and `||`, or as an arm of
-`?:`; in a loop invariant and a `check`, as a conjunct of the clause
-(`+0 <= i && i <= n && cerastes_forall(f, a, i)+`), not after `||` or in an arm of `?:` yet. It may not stand
-under `!` (with one exception, below), on the left of `||`, inside `==` or arithmetic, in a measure, in a
-`do … while (0)` invariant, or inside another `forall`, and there is no `exists`; each is rejected, to be
-reviewed in a later milestone. The exception: in the `ensures` of a pure function, a whole clause may be
+A `forall` may stand in a function's `requires` and `ensures`, in a loop invariant, that of a `do … while (0)` included, and in a
+`check`. In each of them it stands as a conjunct of the clause (`+0 <= i && i <= n && cerastes_forall(f, a, i)+`),
+on either side of `||`, or as an arm of `?:`. A loop that searches says with `||` what it knows while it has found nothing:
+
+[source,c]
+----
+include::example$annotations/forall_positions.c[tag=search]
+----
+
+Five rules go with `||` and `?:`:
+
+* Beside a `forall` on the left of `||`, the right side holds no second `forall`, no ownership or reading annotation and no
+  predicate. What the right side computes is checked where the `forall` holds too, although C would not evaluate it there:
+  `cerastes_forall(f, a, n) || 10 / z > 1` needs `z != 0`.
+* Where the condition or the left side reads memory (`*p == 0 || cerastes_forall(f, a, n)`), the elements must be readable
+  also when `*p` is 0 (`permission` otherwise). Keep the value in a local and write `v == 0 || ...` where they are not.
+* In a loop invariant and a `check`, a `forall` under `||` or `?:`, and in every place one on the left of `||`, compares no pointers: `f` reads
+  no pointer element or member (`p[i] != NULL`) and does not use a pointer argument as a value (`q != NULL`), and no argument compares one. The same holds in
+  the invariant of a `do … while (0)`; there, moreover, the elements are not members of structures
+  (`a[i].x`) and no argument reads memory (`*n`, `s->len`).
+* In `g || (cerastes_forall(f, a, n) && x)`, `x` is checked as if the `forall` were not there. Where `x` needs it, write `x` as a condition of its own.
+* In the `requires` of a pure function it stands as a conjunct only.
+
+A `forall` may not stand under `!` (with one exception, below), in the condition of `?:`, inside `==` or arithmetic, in a measure, under
+`cerastes_old`, or inside another `forall`, and there is no `exists`; each is rejected, to be reviewed in a later milestone. The exception: in the `ensures` of a pure function, a whole clause may be
 `L || !cerastes_forall(f, ...)`, with no quantifier in `L` (`+r || !cerastes_forall(same_at, a, b, n)+`:
 "if the result is false, some element differs"); the same text anywhere else is rejected.
 

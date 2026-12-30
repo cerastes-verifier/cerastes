@@ -17793,12 +17793,44 @@ private:
         one.expr = core;
         out.push_back(std::move(one));
     }
-    // The formals a quantifier of `e` subscripts by its bound variable (item 7: a call binds each to a local).
+    // The formals a quantifier of `e` subscripts by its bound variable (item 7: a call binds each to a local), in `e` itself or, through an application of a
+    // `pure` function in it, in that function's `requires` (record 0086 item 6).  `open` holds the functions being read, against a recursion.
     static void fq_base_formals(const Expr* e, std::set<int>& out)
+    {
+        std::set<const Function*> open;
+        fq_base_formals(e, out, open);
+    }
+    static void fq_base_formals(const Expr* e, std::set<int>& out, std::set<const Function*>& open)
     {
         if (e == nullptr)
         {
             return;
+        }
+        if (e->kind == Expr::Kind::Apply && e->callee != nullptr && e->callee->pure && open.insert(e->callee).second)
+        {
+            std::set<int> inner;
+            for (const Clause& c : e->callee->requires_)
+            {
+                fq_base_formals(c.expr, inner, open);
+            }
+            open.erase(e->callee);
+            for (const int j : inner)
+            {
+                if (j < 0 || static_cast<size_t>(j) >= e->args.size() || e->args[static_cast<size_t>(j)] == nullptr)
+                {
+                    continue;
+                }
+                long long ignored {0};
+                const Expr* root {fq_arg_root(*e->args[static_cast<size_t>(j)], &ignored)};
+                while (root != nullptr && root->kind == Expr::Kind::MemberAddr)
+                {
+                    root = root->a;
+                }
+                if (root != nullptr && root->kind == Expr::Kind::Formal)
+                {
+                    out.insert(root->index);
+                }
+            }
         }
         if (e->kind == Expr::Kind::Forall)
         {
@@ -17840,11 +17872,11 @@ private:
         }
         for (const Expr* x : {e->a, e->b, e->c})
         {
-            fq_base_formals(x, out);
+            fq_base_formals(x, out, open);
         }
         for (const Expr* x : e->args)
         {
-            fq_base_formals(x, out);
+            fq_base_formals(x, out, open);
         }
     }
     static bool fq_mentions(const Expr* e, Expr::Kind k, int id)
@@ -19363,7 +19395,17 @@ private:
                              "reads " + place + ", whose index may be outside " + quoted(r.base_text, "the array")),
                         site));
             }
-            const E reach {low::and_(ante, guard)};
+            // (the guard of a quantifier under `||` or in a `?:` arm may read memory, record 0086 item 8: the reach keeps what of it reads none, as above)
+            E plain_site;
+            {
+                std::vector<E> parts;
+                conjuncts(guard, parts);
+                for (const E& part : parts)
+                {
+                    reach_parts(part, plain_site);
+                }
+            }
+            const E reach {low::and_(ante, plain_site)};
             obl(full, nullptr, gdep, low::bool_lit(true), adep,
                 meta("internal", site.loc, "internal check: the marked rows of a quantifier's reads"));
             std::vector<low::LStmt>& marked {full.obls.back().stmts};
@@ -22432,12 +22474,33 @@ private:
         Deps gbd {gdep};
         if (lazy_and)
         {
-            gb = low::and_(guard, a.e);
+            E held {a.e};
+            // record 0086 item 8 (question 2229): in `g || (forall ... && x)` of a `check` or a loop's invariant the rows of `x` stand without the quantifier, so that no
+            // quantifier is in a guard (they ask more); a contract's text is as before
+            if ((cmode_ == CMode::Inv || (cmode_ == CMode::None && annot_)) && has_forall(e.a))
+            {
+                std::vector<E> parts;
+                conjuncts(a.e, parts);
+                held = nullptr;
+                for (const E& x : parts)
+                {
+                    if (!low_has_forall(x))
+                    {
+                        held = low::and_(held, x);
+                    }
+                }
+            }
+            gb = low::and_(guard, held);
             gbd = join(gdep, a.dep);
         }
         if (lazy_or)
         {
-            gb = low::and_(guard, low::not_(a.e));
+            // record 0086 item 8: beside a quantifier on the left the right operand stands under the path alone, so that no quantifier is in a guard
+            // (its rows are asked also where the left operand holds: stricter)
+            if (!annotation() || !has_forall(e.a))
+            {
+                gb = low::and_(guard, low::not_(a.e));
+            }
             gbd = join(gdep, a.dep);
         }
         // The left operand's cell writes and memory calls are complete, with everything they follow, before the right operand reads a cell (audit R2-B1);
@@ -22503,12 +22566,13 @@ private:
                 {
                     return {low::bin(BinOp::Implies, low::not_(a.e), b.e), dep};
                 }
-                // Record 0061 item 7: a quantifier stands as `g ==> forall ...` (a clause of its own under a plain guard), whichever side of the `||` it is on
-                if (cmode_ != CMode::None && has_forall(e.b))
+                // Record 0061 item 7 and record 0086 item 8: a quantifier stands as `g ==> forall ...` (a clause of its own under a plain guard), whichever side of
+                // the `||` it is on, in a contract, a loop invariant, a `check` and the invariant of a `do ... while (0)` alike
+                if (annotation() && has_forall(e.b))
                 {
                     return {low::bin(BinOp::Implies, low::not_(a.e), b.e), dep};
                 }
-                if (cmode_ != CMode::None && has_forall(e.a))
+                if (annotation() && has_forall(e.a))
                 {
                     return {low::bin(BinOp::Implies, low::not_(b.e), a.e), dep};
                 }
@@ -22811,6 +22875,8 @@ private:
         std::map<std::string, E> lends;
     };
     LendState lend_;
+    // `pure_function` and `wf_method` give `fn_.method` the name that `function` gave it, so this test alone does not reset `lend_` between the three.  No lending call is lowered in those two today, so
+    // nothing is carried over.  If one ever is, reset `lend_` beside their `fn_ = Fn {}`: else a cap names another method's output temporaries.
     LendState& lend_state()
     {
         if (lend_.method != fn_.method)
@@ -23113,29 +23179,42 @@ private:
     // `out` is the text so far, directly before the call statement of `c`.
     void unname_gapped_lends(CallItem& c, std::vector<low::LStmt>& out)
     {
-        std::set<std::string> read;
-        std::set<const low::LExpr*> seen;
-        for (const auto& l : c.lends)
+        auto assigns_lend = [&](const low::LStmt& s)
         {
-            var_names(l.second, read, seen);
-        }
+            return s.kind == low::LStmt::Kind::Assign && c.lends.count(s.name) != 0U;
+        };
         size_t first {out.size()};
         size_t left {c.lends.size()};
-        bool gap {false};
         while (left > 0U && first > 0U)
         {
-            const low::LStmt& s {out[--first]};
-            if (s.kind == low::LStmt::Kind::Assign && c.lends.count(s.name) != 0U)
+            if (assigns_lend(out[--first]))
             {
                 --left;
             }
-            else
-            {
-                gap = gap || breaks_lend(s, read);
-            }
         }
         // a name that is not found stands behind its call, in a refused program only; an unassigned amount fails its rows
-        if (!gap || left != 0U)
+        if (left != 0U)
+        {
+            return;
+        }
+        std::set<std::string> read;
+        std::set<const low::LExpr*> seen;
+        bool gap {false};
+        for (size_t i {first}; i < out.size() && !gap; ++i)
+        {
+            // an assignment breaks only a name that was assigned before it and reads its variable: from its assignment on, what the name stands for reads, and what the
+            // assigned text reads besides (a step's guard, a cap's output temporary)
+            if (assigns_lend(out[i]))
+            {
+                var_names(c.lends.at(out[i].name), read, seen);
+                var_names(out[i].expr, read, seen);
+            }
+            else
+            {
+                gap = breaks_lend(out[i], read);
+            }
+        }
+        if (!gap)
         {
             return;
         }
@@ -24987,9 +25066,14 @@ private:
                 {
                     continue;
                 }
-                // record 0086 item 5: two different globals are two blocks (their block functions are `unique`), so the term would be `none`
-                if (site_is_global(*ss[i].site) && site_is_global(*ss[j].site) &&
-                    site_key(*ss[i].site) != site_key(*ss[j].site))
+                // record 0086 item 5: two different globals are two blocks (their block functions are `unique`), so the term would be `none`.  Not for a site with steps and no derived key: `site_key` then gives
+                // the key of its root, and the place behind a pointer global need not be a global
+                auto own_key = [&](const AtomSite& s)
+                {
+                    return s.via.empty() || is_derived_key(site_key(s));
+                };
+                if (site_is_global(*ss[i].site) && site_is_global(*ss[j].site) && own_key(*ss[i].site) &&
+                    own_key(*ss[j].site) && site_key(*ss[i].site) != site_key(*ss[j].site))
                 {
                     continue;
                 }
@@ -28649,9 +28733,22 @@ private:
                 for (const Expr* part : parts)
                 {
                     LV v {full_expr(*part, out)};
-                    emit_assert(out, v.e,
-                                meta("check", s.loc,
-                                     s.from_assert ? "this `assert` may not hold" : "this `check` may not hold"));
+                    // record 0086 item 8: a quantifier in a `?:` arm is `c ==> forall ...`, an assert of its own as a contract's clause is
+                    std::vector<E> pieces;
+                    if (!s.from_assert && has_forall(part))
+                    {
+                        split_conjuncts(v.e, pieces);
+                    }
+                    else
+                    {
+                        pieces.push_back(v.e);
+                    }
+                    for (const E& x : pieces)
+                    {
+                        emit_assert(out, x,
+                                    meta("check", s.loc,
+                                         s.from_assert ? "this `assert` may not hold" : "this `check` may not hold"));
+                    }
                 }
                 annot_ = saved_annot;
                 break;
@@ -40420,36 +40517,61 @@ private:
         E prior;
         for (const Clause& c : s.invariants)
         {
-            Full full;
-            once_invariant_ = true;
-            // record 0065 item 7 (audit round C-a, finding 5): the invariant of a `do { } while (0)` is an annotation, though it is lowered here with `cmode_` None: an ordering in it is
-            // the statement and the value forms draw the invariant's rows
-            const bool saved_annot {annot_};
-            annot_ = true;
-            LV v {lower(*c.expr, body_env(), nullptr, {}, full)};
-            annot_ = saved_annot;
-            once_invariant_ = false;
-            pure_full(full, *c.expr, "a loop invariant");
-            for (Obl& o : full.obls)
+            // record 0086 items 8 and 9: a clause that holds a quantifier is read as a `check` is: its top-level `&&` conjuncts one by one, and an assert for each
+            // conjunct of what each lowers to
+            const bool quantified {has_forall(c.expr)};
+            std::vector<const Expr*> parts;
+            if (quantified)
             {
-                emit_assert(out, low::implies(low::and_(prior, o.guard), o.cond), o.meta);
+                split_conjuncts_vir(c.expr, parts);
             }
-            low::Meta entry;
-            entry.category = "invariant-entry";
-            entry.loc = c.loc;
-            entry.message = "this loop invariant may not hold on entry";
-            emit_assert(out, v.e, std::move(entry));
-            prior = low::and_(prior, v.e);
+            else
+            {
+                parts.push_back(c.expr);
+            }
+            for (const Expr* part : parts)
+            {
+                Full full;
+                once_invariant_ = true;
+                // record 0065 item 7 (audit round C-a, finding 5): the invariant of a `do { } while (0)` is an annotation, though it is lowered here with `cmode_` None: an ordering in it is
+                // the statement and the value forms draw the invariant's rows
+                const bool saved_annot {annot_};
+                annot_ = true;
+                LV v {lower(*part, body_env(), nullptr, {}, full)};
+                annot_ = saved_annot;
+                once_invariant_ = false;
+                pure_full(full, *part, "a loop invariant");
+                once_obligations(full, prior, out);
+                low::Meta entry;
+                entry.category = "invariant-entry";
+                entry.loc = c.loc;
+                entry.message = "this loop invariant may not hold on entry";
+                std::vector<E> pieces;
+                if (quantified)
+                {
+                    split_conjuncts(v.e, pieces);
+                }
+                else
+                {
+                    pieces.push_back(v.e);
+                }
+                for (const E& x : pieces)
+                {
+                    emit_assert(out, x, entry);
+                }
+                // a quantifier is no part of the later rows' prior (no quantifier stands in a guard): what was asserted here is known to them
+                if (!has_forall(part))
+                {
+                    prior = low::and_(prior, v.e);
+                }
+            }
         }
         for (const Clause& c : s.measure)
         {
             Full mfull;
             lower(*c.expr, body_env(), nullptr, {}, mfull);
             pure_full(mfull, *c.expr, "a loop measure");
-            for (Obl& o : mfull.obls)
-            {
-                emit_assert(out, low::implies(low::and_(prior, o.guard), o.cond), o.meta);
-            }
+            once_obligations(mfull, prior, out);
         }
         std::set<int> breaks;
         std::set<int> continues;
@@ -40471,6 +40593,24 @@ private:
         if (breaks.count(s.jump_id) != 0U)
         {
             label(out, "l_brk__" + n);
+        }
+    }
+
+    // The obligations of an invariant or a measure of a `do ... while (0)` loop, under the earlier invariants; a statement row (a quantifier's marked rows, the
+    // rows of a `pure` function's application) is written as its statements, as `emit_full` writes it (record 0086 item 8)
+    void once_obligations(Full& full, const E& prior, std::vector<low::LStmt>& out)
+    {
+        for (Obl& o : full.obls)
+        {
+            if (!o.stmts.empty())
+            {
+                for (low::LStmt& st : guarded_stmts(prior, o.stmts))
+                {
+                    out.push_back(std::move(st));
+                }
+                continue;
+            }
+            emit_assert(out, low::implies(low::and_(prior, o.guard), o.cond), o.meta);
         }
     }
 
