@@ -21,6 +21,13 @@ subtracts anything but exactly the carried groups; a map row of a removed line t
 and, not built because no program of the corpus has it, a snapshot beside a group over the element leaves of a `const`
 array of structures or of rows (`leaf_in_range`).
 
+The rows of a written atom's own read (record 0087 item 7):
+  each `assert` whose map row is the `permission` row "this loop invariant reads .. for `ATOM`, which the loop does not
+  hold before that atom" (with or without the words on `owns`, `reads` and `live`) goes, with its map row.  They are
+  taken out first, so that Part 1's runs are found with them gone.  It refuses: such a row outside the run of `assert`
+  lines before a loop's `while` or the one that closes its body, a loop whose two runs do not hold the same of them, and
+  such a message under another reason or category.  A line without the message is never touched.
+
 The header lines `// expect: .. @ L<n>` of a VIR self-test file follow their lines (so the tool also runs over the
 self-test's files)."""
 
@@ -30,7 +37,7 @@ import re
 import sys
 from pathlib import Path
 
-CHECKOUT = re.compile(r"/[^\s\"]*?/\.claude/worktrees/[^/\s]+(?:/build/s21/s1/[A-Za-z0-9_-]+-wt)?/")
+CHECKOUT = re.compile(r"/[^\s\"]*?/\.claude/worktrees/[^/\s]+(?:/build/s21/s[12]/[A-Za-z0-9_-]+-wt)?/")
 ID = r"[A-Za-z_][A-Za-z0-9_]*"
 METHOD = re.compile(rf"^method ({ID})\(")
 WHILE = re.compile(r"^( *)while \(")
@@ -48,6 +55,8 @@ EXPECT = re.compile(r"^(// expect: .* @ L)(\d+)$")
 SNAPSHOT = re.compile(r"^( *)(k([lvd])_h\d+(?:__\d+|_m\d+)*) := (.*)$")
 MESSAGE = re.compile(r"^the loop needs the share of .+ that `.+` holds, but a callee may have kept part of it "
                      r"\(record 0075 item 9\)$")
+ATOM_READ = re.compile(r"^this loop invariant reads .+ for `.*`, which the loop does not hold before that atom"
+                       r"(?: \(`owns`, `reads` and `live` are read before every `owns_block`\))?$")
 
 
 class Refused(Exception):
@@ -236,13 +245,84 @@ def heap_snapshots(lines: list[str], loops: list[Loop], a: int, b: int, change: 
         change[i] = f"{pad}{var} := {plain}"
 
 
+# --- the rows of a written atom's own read (record 0087 item 7) ------------------------------------------------------
+
+
+def atom_read_rows(mp: list[str]) -> dict[int, tuple[str, ...]]:
+    """For each line that the map names as such a row, what its map row says after the line number."""
+    found: dict[int, tuple[str, ...]] = {}
+    for row in mp:
+        cols = row.split("\t")
+        if len(cols) < 7 or not cols[0].isdigit() or not ATOM_READ.match(cols[6]):
+            continue
+        line = int(cols[0])
+        if len(cols) != 7 or cols[1] != "assert.failed" or cols[2] != "permission" or line in found:
+            raise Refused(f"a row of a written atom's own read that is not one `permission` assert: {row[:160]!r}")
+        found[line] = tuple(cols[1:])
+    return found
+
+
+def closing_asserts(lines: list[str], pos: int, pad: str) -> list[int]:
+    """The `assert` lines of the block at `pad` that stand in one run directly before `pos`."""
+    out = []
+    i = pos - 1
+    while i >= 0 and lines[i].startswith(pad + "assert "):
+        out.append(i)
+        i -= 1
+    return out
+
+
+def atom_read_drops(lines: list[str], rows: dict[int, tuple[str, ...]]) -> set[int]:
+    """The positions of those rows, after each was found at a loop's entry and, the same, at the end of its body."""
+    if not rows:
+        return set()
+    marked = {n - 1: said for n, said in rows.items()}
+    for i in marked:
+        if not 0 <= i < len(lines) or not lines[i].lstrip().startswith("assert "):
+            raise Refused(f"line {i + 1}: the map names no `assert` as the row of a written atom's own read")
+    out: set[int] = set()
+    starts = [i for i, x in enumerate(lines) if METHOD.match(x)]
+    for n, a in enumerate(starts):
+        b = starts[n + 1] if n + 1 < len(starts) else len(lines)
+        for loop in (Loop(lines, i, b) for i in range(a, b) if WHILE.match(lines[i])):
+            entry = closing_asserts(lines, loop.entry_end, " " * loop.indent)
+            end = closing_asserts(lines, loop.close, " " * (loop.indent + 2))
+            said = [sorted((lines[i].strip(), *marked[i]) for i in run if i in marked) for run in (entry, end)]
+            if said[0] != said[1]:
+                raise Refused(f"line {loop.at + 1}: the rows of a written atom's own reads differ between the loop's "
+                              "entry and the end of its body")
+            out |= {i for i in entry + end if i in marked}
+    if set(marked) - out:
+        raise Refused(f"line {min(set(marked) - out) + 1}: a row of a written atom's own read at neither of a loop's "
+                      "two places")
+    return out
+
+
 # --- Part 2 (record 0087 items 1-4) goes here: the `lob_`/`lpb_` ghosts and places, and the changed `wef_` start.
 # Each takes (lines, loops, a, b, drop, change) and is called from inverse(), after Part 1.
 
 
-def inverse(lines: list[str]) -> tuple[list[str], list[int], dict[int, str]]:
+def inverse(lines: list[str], reads: dict[int, tuple[str, ...]]) -> tuple[list[str], list[int], dict[int, str]]:
     """The text of the build before, for each of its lines the input line (1-based) it comes from, and for each removed
-    input line (1-based) the map reason it must have."""
+    input line (1-based) the map reason it must have.  `reads` are the rows of `atom_read_rows`: they go first."""
+    gone = atom_read_drops(lines, reads)
+    kept = [i for i in range(len(lines)) if i not in gone]
+    out, origin, removed = inverse_part1([lines[i] for i in kept])
+    origin = [kept[o - 1] + 1 for o in origin]
+    removed = {kept[o - 1] + 1: r for o, r in removed.items()}
+    removed.update((i + 1, "assert.failed") for i in gone)
+    new_of = {o: i for i, o in enumerate(origin, 1)}
+    for i, line in enumerate(out):
+        m = EXPECT.match(line)
+        if m:
+            if int(m.group(2)) not in new_of:
+                raise Refused(f"a header line that names a removed line: {line[:120]!r}")
+            out[i] = f"{m.group(1)}{new_of[int(m.group(2))]}"
+    return out, origin, removed
+
+
+def inverse_part1(lines: list[str]) -> tuple[list[str], list[int], dict[int, str]]:
+    """Part 1 alone, with the header lines still as they were."""
     drop: dict[int, str] = {}
     change: dict[int, str] = {}
     starts = [i for i, x in enumerate(lines) if METHOD.match(x)]
@@ -257,13 +337,6 @@ def inverse(lines: list[str]) -> tuple[list[str], list[int], dict[int, str]]:
         if i not in drop:
             out.append(change.get(i, line))
             origin.append(i + 1)
-    new_of = {o: i for i, o in enumerate(origin, 1)}
-    for i, line in enumerate(out):
-        m = EXPECT.match(line)
-        if m:
-            if int(m.group(2)) not in new_of:
-                raise Refused(f"a header line that names a removed line: {line[:120]!r}")
-            out[i] = f"{m.group(1)}{new_of[int(m.group(2))]}"
     return out, origin, {i + 1: r for i, r in drop.items()}
 
 
@@ -284,8 +357,10 @@ def restore_map(rows: list[str], origin: list[int], removed: dict[int, str], tot
         if line in new_of:
             out.append("\t".join([str(new_of[line])] + cols[1:]))
             continue
+        # a removed line's map row says which of the two it was: a group's row, or a written atom's own read
+        said = ATOM_READ if len(cols) > 6 and ATOM_READ.match(cols[6]) else MESSAGE
         if line in seen or len(cols) != 7 or cols[1] != removed[line] or cols[2] != "permission" \
-                or not MESSAGE.match(cols[6]):
+                or not said.match(cols[6]):
             raise Refused(f"the map row of the removed line {line} is not the loop's `permission` row: {row[:160]!r}")
         seen.add(line)
     missing = set(removed) - seen
@@ -296,7 +371,7 @@ def restore_map(rows: list[str], origin: list[int], removed: dict[int, str], tot
 
 def apply(vpr: str, mp: str | None) -> tuple[str, str | None]:
     lines = vpr.split("\n")
-    out, origin, removed = inverse(lines)
+    out, origin, removed = inverse(lines, {} if mp is None else atom_read_rows(mp.split("\n")))
     om = None if mp is None else "\n".join(restore_map(mp.split("\n"), origin, removed, len(lines)))
     return "\n".join(out), om
 
@@ -506,6 +581,55 @@ def self_test() -> int:
               ("acc(lvloc(GB_A__0()).lv, write / 2)", "acc(lvloc(GB_B__1()).lv, write / 2)")]
     loop.groups = [(r, []) for r in consts]
     expect("`const` objects only: no joined row", str(len(loop.run())), "2")
+    # the rows of a written atom's own read (record 0087 item 7), in a loop with no group and beside Part 1's runs
+    read = "this loop invariant reads `p->q` for `owns(*p->q)`, which the loop does not hold before that atom"
+    suffix = " (`owns`, `reads` and `live` are read before every `owns_block`)"
+    row, user = "assert a ==> h", "assert a ==> g"
+
+    def marked(text: str, mp: str, message: str = read, reason: str = "assert.failed") -> str:
+        """The map with the item-7 message on every `row` line, the other rows as `mp` has them."""
+        at = {i for i, x in enumerate(text.split("\n"), 1) if x.strip() == row}
+        keep = [r for r in mp.splitlines(True) if int(r.split("\t")[0]) not in at]
+        keep += [f"{i}\t{reason}\tpermission\tt.c\t2\t3\t{message}\n" for i in at]
+        return "".join(sorted(keep, key=lambda r: int(r.split("\t")[0])))
+
+    plain = ["method f__0()", "{", "  assert x", f"  {user}", "  label lh_0", "  while (b)", "    invariant a",
+             "  {", "    x := 1", f"    {user}", "  }", "}", ""]
+    with_rows = plain[:3] + [f"  {row}"] + plain[3:10] + [f"    {row}"] + plain[10:]
+    rb, rn = "\n".join(plain), "\n".join(with_rows)
+    rbm, rnm = _map(rb), marked(rn, _map(rn))
+    expect("an atom's read rows", compare((rn, rnm), (rb, rbm)), "restored")
+    expect("an atom's read rows with the words on `owns`", compare((rn, marked(rn, _map(rn), read + suffix)), (rb, rbm)),
+           "restored")
+    expect("another message: nothing taken", compare((rn, marked(rn, _map(rn), "another row")), (rb, rbm)),
+           "refused: the inverse's text differs")
+    expect("other words after the message", compare((rn, marked(rn, _map(rn), read + " (x)")), (rb, rbm)),
+           "refused: the inverse's text differs")
+    expect("an atom's read row under another reason", compare((rn, marked(rn, _map(rn), read, "fold.failed")), (rb, rbm)),
+           "refused: a row of a written atom's own read")
+    expect("an atom's read row under another category",
+           compare((rn, rnm.replace("permission\tt.c\t2", "leak\tt.c\t2")), (rb, rbm)),
+           "refused: a row of a written atom's own read")
+    at_end = with_rows.index(f"    {row}")
+    for name, lines_ in (("at the entry alone", with_rows[:at_end] + with_rows[at_end + 1:]),
+                         ("at the end alone", with_rows[:3] + with_rows[4:])):
+        text = "\n".join(lines_)
+        expect(f"an atom's read row {name}", compare((text, marked(text, _map(text))), (rb, rbm)), "refused: line")
+    other = "\n".join(with_rows[:at_end] + ["    assert a ==> i"] + with_rows[at_end + 1:])
+    said = "".join(r for r in marked(other, _map(other)).splitlines(True) if int(r.split("\t")[0]) != at_end + 1) \
+        + f"{at_end + 1}\tassert.failed\tpermission\tt.c\t2\t3\t{read}\n"
+    expect("another condition at the end", compare((other, said), (rb, rbm)), "refused: line")
+    stray = "\n".join(with_rows[:-2] + [f"  {row}", "}", ""])
+    expect("an atom's read row at no loop", compare((stray, marked(stray, _map(stray))), (rb, rbm)), "refused: line")
+    # between Part 1's run and the `while`, and behind its run at the end of a body: they go first
+    runs = [i for i, x in enumerate(new.split("\n")) if x.strip() == _WHOLE[-1]]  # outer entry, inner entry and end, outer end
+    for name, at_ in (("the outer loop", (runs[0], runs[-1])), ("the inner loop, before its walk's entry", runs[1:3])):
+        lines_ = new.split("\n")
+        for i in sorted(at_, reverse=True):
+            lines_.insert(i + 1, lines_[i][:lines_[i].index("assert")] + row)
+        beside = "\n".join(lines_)
+        expect(f"an atom's read rows behind the groups' run of {name}",
+               compare((beside, marked(beside, _map(beside))), (base, bm)), "restored")
     for p in problems:
         print(f"FAIL {p}")
     print(f"self-test: {count} cases, " + ("ok" if not problems else f"{len(problems)} failed"))

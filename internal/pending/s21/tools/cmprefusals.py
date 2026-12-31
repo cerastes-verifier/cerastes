@@ -1,7 +1,7 @@
 """cmprefusals.py <base name> <new name>: the refusal records (rejections.txt: tag and line per test and mode) and the raw outputs
 of $S/<name>, paths of the checkout, the frozen binary and temporary files normalized."""
 import os, re, sys
-S = "/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s21/build/s21/s1"
+S = "/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s21/build/s21/s2"
 W = "/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s21"
 a, b = sys.argv[1], sys.argv[2]
 

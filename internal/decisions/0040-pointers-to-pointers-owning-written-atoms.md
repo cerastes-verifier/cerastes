@@ -336,3 +336,5 @@ P8 (written atoms on Silicon), P62 (the IL of this record's shapes) and S30 (Sil
 *2026-12-25, amended by 0078 item 3 (S15, Part C): item 2, "Pointer comparisons in contracts across qualifiers", is withdrawn for `const` at the pointee's top level: every `const` object of an accepted program is held below `write`, so a contract may compare, convert, own and mark `owning` across it, and a write to a `const` object is `permission`. The conversion that drops a top-level `const` (`(int *)cp`) is accepted in code too. `volatile`, `_Atomic`, and a qualifier changed below the pointee stay refused.*
 
 *2026-12-29, amended by 0078 item 10, "Clarified in session 6" (S15): item 5 — a loop clause's `owns(*c)` takes of a `const` leaf what the function holds at the loop's entry, at least the const share.*
+
+*2026-12-31, amended by 0087 item 7 (S21, question 2314; unsound before): item 5 — what the pointer and the guards of a written atom of a loop invariant read must be held by what the loop holds before that atom; a read that is not is a `permission` error at the clause. Before, it read the default and the atom was dropped in silence.*

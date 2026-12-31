@@ -2,7 +2,7 @@
 # baseline.sh <name> <revision> <regeneration jobs> [verifier jobs]: a frozen worktree of <revision>, its regeneration, VIR self-test, rejections and texts.
 # The regeneration runs no Silicon; the rejections do run the verifier, at most [verifier jobs] at a time (default 2).
 W=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s21
-S=$W/build/s21/s1
+S=$W/build/s21/s2
 N=$1; REV=$2; RJ=${3:-8}; VJ=${4:-2}
 B=$S/$N-wt
 O=$S/$N

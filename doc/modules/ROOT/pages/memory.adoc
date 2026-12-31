@@ -2844,6 +2844,18 @@ even when it is correct, since the share of each object's lifetime that the
 caller lends may differ; keep one pointer per parameter in such loops. An `owns`, `reads` or `live` in a `do … while (0)` invariant, which
 is checked once like a `CERASTES_CHECK`, or in a measure, is rejected.
 
+*What a permission itself reads.* A permission in an invariant may read memory: in its condition
+(`+a[0] == 0 || cerastes_owns_block(q)+`) or in its pointer (`+cerastes_owns_block(v->data)+`). It may read what
+the loop holds before that permission: the objects and arrays the loop holds by itself, and the objects of the
+permissions written before it (of an `owns_block`, where its structure has an `owning` member). A read of anything else
+is reported at the clause as
+xref:error-messages.adoc#_permission[`permission`] ("this loop invariant reads `w->n` for `owns_block(q)`, which the
+loop does not hold before that atom"). Write the permission that gives the object first. An `owns`, `reads` or `live` is
+read before every `owns_block`, wherever they stand: it cannot read an object that only an `owns_block` gives, nor one
+that the loop holds through an `owning` pointer that is global or whose address is taken. Write `owns_block` in its
+place there. (Through a local whose address is taken, `+cerastes_owns_block(w->m)+` needs `m` to be `owning`.) A `live`
+has no such spelling yet; it is planned.
+
 [#leaving]
 == Leaving a block
 
@@ -3418,9 +3430,21 @@ include::example$memory/owning_field_loop_alias.c[tag=source]
   iteration, but frees the member's block only in its first iteration. That is a
   fact of one iteration, which only a written invariant can state:
   `+CERASTES_INVARIANT(v == NULL || i != 0 || v->data == NULL ||
-  cerastes_owns_block(v->data))+`. Where the owning pointer's address is taken
-  (`pv = &v`), this invariant cannot be written yet, and the loop is reported
-  although it is correct.
+  cerastes_owns_block(v->data))+`. The invariant may say so where the owning pointer's
+  address is taken too, and the loop replaces the structure through that address:
++
+[source,c]
+----
+include::example$memory/owning_field_loop_taken.c[tag=source]
+----
++
+There the invariant names the member by the owning pointer itself, as `+v->data+`,
+and not as `+(*pv)->data+`; it writes no second permission through that pointer
+(`+cerastes_owns(*v)+` beside it, or alone, is refused); and the member's block is no
+structure with owning members of its own. A second owning member that the loop frees
+needs its own clause. The value of `+*v->data+` must be written before the end of
+an iteration in which the invariant claims the block. Two owning pointers with such a
+clause in one loop take minutes, or end without an answer.
 
 A function whose contract consumes the structure's cells (`requires` owns
 `+**pp+`, `ensures` owns only `+*pp+`) leaves the caller without the structure,
@@ -4301,8 +4325,8 @@ These are rejected with a diagnostic, never approximated
   `leak`;
 * some loops over owning members are reported although they are correct: a loop
   that frees and replaces an owning pointer whose address is taken (`pv = &v`), if it
-  also frees the member's block (the invariant it needs cannot be written yet,
-  <<owning-fields>>); a loop in `main` that hands a global structure to a function
+  also frees the member's block and its invariant does not say when the member still has
+  one (<<owning-fields>>), or if it is a `do` loop that ends after freeing the pointer; a loop in `main` that hands a global structure to a function
   through a pointer it holds in a variable (`pg = &g`); a loop that may replace an
   owning global pointer, or store into a global structure through a pointer to it,
   and frees an owning member's block; and a loop over a chain of owning members that

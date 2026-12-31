@@ -1,5 +1,7 @@
 # F5: a written block site on an address-taken owner's field (record 0087 item 4)
 
+**State.** In the code since session 2 (2026-12-31 UTC), with the repair of the hole that its audit found (record 0087 item 7, question 2314). What follows is session 1's text, kept for the drafts beside it; nothing in it is still to do.
+
 **State.** Written, not proved, not audited; stopped on 2026-12-30 before its runs ended (`il-analyst-O2-report-2.md`, "Cut or not run").
 **The code:** `part3-src.patch` (checker, lowering, self-test and rejection cases). It was cut on a snapshot with Commit 1 and the first F3 and F4: `git checkout 1a51161637`, `git apply p2-src.patch`, `git apply part3-src.patch` gives that tree back. On the branch's code it has to be moved by hand; the report's section "What is built, and where" names the four functions.
 **The record's text for it,** with question 2307's limit: `record-0087-with-2307.md`; the refusals and their texts: `refusals.md`.

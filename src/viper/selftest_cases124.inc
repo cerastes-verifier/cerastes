@@ -446,3 +446,231 @@ void define_loopshare_heap_cases()
 }
 
 } // namespace
+
+// S21 session 1, record 0087 item 4: the written `owns_block` sites of a loop invariant that stay refused beside the one that is admitted, `v->q` with `v` an address-taken
+// `owning` pointer local and `q` an `owning` member of its pointee.  Each case `ownsite_*` differs from that shape in one thing.
+namespace {
+
+constexpr const char* kOwnSiteRefused {
+    "an `owns_block` atom of something other than a pointer parameter, a pointer reached from a parameter or a global through loads and members"};
+// (where the other atom is what stands beside the admitted shape, the refusal is at that atom)
+constexpr const char* kOwnSiteBeside {
+    "no other permission through `v` may stand beside the `owns_block` of the pointer in its `owning` member"};
+
+// `struct S { int *q [[owning]]; int n; };` (`owning`: whether `q` is)
+StructType* own_site_struct(Kit& k, bool owning)
+{
+    StructType* S {k.strukt("S", {{"q", k.ptr(k.i32)}, {"n", k.i32}})};
+    S->members[0U].owning = owning;
+    return S;
+}
+
+// `struct T { struct S m; };` or, with `by_pointer`, `struct T { struct S *m; };`, `m` `owning` unless `plain`
+StructType* own_site_outer(Kit& k, bool by_pointer, bool plain = false)
+{
+    const StructType* S {own_site_struct(k, true)};
+    StructType* T {k.strukt("T", {{"m", by_pointer ? k.ptr(k.st(S)) : k.st(S)}})};
+    T->members[0U].owning = by_pointer && !plain;
+    return T;
+}
+
+// `struct S *v [[owning]] = NULL; void *pv = &v;` (`owning`: whether `v` is)
+Var* own_site_local(Kit& k, Function* f, std::vector<const Stmt*>& st, const StructType* S, bool owning)
+{
+    Var* v {k.cell(f, "v", k.ptr(k.st(S)))};
+    v->owning = owning;
+    Var* pv {k.local(f, "pv", k.ptr(v->type))};
+    st.push_back(k.decl(v, k.nul(v->type)));
+    st.push_back(k.decl(pv, k.addr(v)));
+    return v;
+}
+
+// `int i = 0; while (i < 3) invariant(<written>) invariant(<value> == NULL || owns_block(<value>)) decreases(3 - i) { ++i; }`, appended to `st`, which becomes the body of
+// `f`.  `value` builds the pointer anew for each of its two uses; `written` is left out when null; with `owner` the second clause stands under `<owner> == NULL ||`
+void own_site_loop(Kit& k, Function* f, std::vector<const Stmt*>& st, const std::function<const Expr*()>& value,
+                   const Expr* written = nullptr, const Var* owner = nullptr)
+{
+    Var* i {k.local(f, "i", k.i32)};
+    st.push_back(k.decl(i, k.num(k.i32, "0")));
+    const Expr* first {value()};
+    const Expr* null {k.eq(first, k.nul(first->type))};
+    const Expr* owns {k.b.atom(AtomKind::OwnsBlock, value(), -1, k.at())};
+    const Expr* site {k.lor(null, owns)};
+    if (owner != nullptr)
+    {
+        site = k.lor(k.eq(k.v(owner), k.nul(owner->type)), site);
+    }
+    std::vector<Clause> clauses;
+    if (written != nullptr)
+    {
+        clauses.push_back(k.cl(written));
+    }
+    clauses.push_back(k.cl(site));
+    st.push_back(k.whl(k.lt(k.v(i), k.num(k.i32, "3")), std::move(clauses), {k.cl(k.sub(k.num(k.i32, "3"), k.v(i)))},
+                       k.blkc({k.incS(i)})));
+    f->body = k.blkc(std::move(st));
+    k.done(f);
+}
+
+void define_owner_field_site_rejections()
+{
+    rc("ownsite_nested_member", kOwnSiteRefused,
+       [](Kit& k)
+       {
+           // `v->m.q`: one load, and a member of a member
+           const StructType* T {own_site_outer(k, false)};
+           Function* f {k.fn("f", k.vd)};
+           std::vector<const Stmt*> st;
+           Var* v {own_site_local(k, f, st, T, true)};
+           own_site_loop(k, f, st,
+                         [&]
+                         {
+                             return k.leaf(k.mem(k.v(v), 0), 0);
+                         });
+       });
+    // `v->m->q` with both members `owning` is the atom the encoder adds to `owns_block(v->m)`: the text names it
+    rc("ownsite_two_loads",
+       "an `owns_block` atom of `v->m->q` in a loop invariant, where the address of `v` is taken (where `*v->m` has the `owning` member `q`",
+       [](Kit& k)
+       {
+           const StructType* T {own_site_outer(k, true)};
+           Function* f {k.fn("f", k.vd)};
+           std::vector<const Stmt*> st;
+           Var* v {own_site_local(k, f, st, T, true)};
+           own_site_loop(k, f, st,
+                         [&]
+                         {
+                             return k.leaf(k.leaf(k.v(v), 0), 0);
+                         });
+       });
+    rc("ownsite_two_loads_plain_middle", kOwnSiteRefused,
+       [](Kit& k)
+       {
+           // `v->m->q` where `m` is no owner: a longer path
+           const StructType* T {own_site_outer(k, true, true)};
+           Function* f {k.fn("f", k.vd)};
+           std::vector<const Stmt*> st;
+           Var* v {own_site_local(k, f, st, T, true)};
+           own_site_loop(k, f, st,
+                         [&]
+                         {
+                             return k.leaf(k.leaf(k.v(v), 0), 0);
+                         });
+       });
+    rc("ownsite_local_not_owning", kOwnSiteRefused,
+       [](Kit& k)
+       {
+           const StructType* S {own_site_struct(k, true)};
+           Function* f {k.fn("f", k.vd)};
+           std::vector<const Stmt*> st;
+           Var* v {own_site_local(k, f, st, S, false)};
+           own_site_loop(k, f, st,
+                         [&]
+                         {
+                             return k.leaf(k.v(v), 0);
+                         });
+       });
+    rc("ownsite_member_not_owning", kOwnSiteRefused,
+       [](Kit& k)
+       {
+           const StructType* S {own_site_struct(k, false)};
+           Function* f {k.fn("f", k.vd)};
+           std::vector<const Stmt*> st;
+           Var* v {own_site_local(k, f, st, S, true)};
+           own_site_loop(k, f, st,
+                         [&]
+                         {
+                             return k.leaf(k.v(v), 0);
+                         });
+       });
+    rc("ownsite_parameter_copy", kOwnSiteRefused,
+       [](Kit& k)
+       {
+           // `void f(struct S *v)`: the parameter's copy, marked `owning` and address-taken
+           const StructType* S {own_site_struct(k, true)};
+           Function* f {k.fn("f", k.vd, {{"v", k.ptr(k.st(S))}})};
+           const Var* v {f->param_var(0)};
+           const_cast<Var*>(v)->owning = true;
+           f->mark_address_taken(v);
+           std::vector<const Stmt*> st;
+           Var* pv {k.local(f, "pv", k.ptr(v->type))};
+           st.push_back(k.decl(pv, k.addr(v)));
+           own_site_loop(k, f, st,
+                         [&]
+                         {
+                             return k.leaf(k.v(v), 0);
+                         });
+       });
+    rc("ownsite_the_owner_itself", kOwnSiteRefused,
+       [](Kit& k)
+       {
+           // `owns_block(v)`
+           const StructType* S {own_site_struct(k, true)};
+           Function* f {k.fn("f", k.vd)};
+           std::vector<const Stmt*> st;
+           Var* v {own_site_local(k, f, st, S, true)};
+           own_site_loop(k, f, st,
+                         [&]
+                         {
+                             return k.v(v);
+                         });
+       });
+    // The encoder adds the admitted site as the closure of a written `owns(*v)` or `owns(v->q)` too (decision 0055 item 7): those stay refused (question 2307)
+    rc("ownsite_closure_of_owns_of_the_pointee", kOwnSiteBeside,
+       [](Kit& k)
+       {
+           // `v == NULL || owns(*v)`, with the closure `v == NULL || v->q == NULL || owns_block(v->q)`
+           const StructType* S {own_site_struct(k, true)};
+           Function* f {k.fn("f", k.vd)};
+           std::vector<const Stmt*> st;
+           Var* v {own_site_local(k, f, st, S, true)};
+           const Expr* null {k.eq(k.v(v), k.nul(v->type))};
+           const Expr* written {k.lor(null, k.b.atom(AtomKind::Owns, k.v(v), 0, k.at()))};
+           own_site_loop(
+               k, f, st,
+               [&]
+               {
+                   return k.leaf(k.v(v), 0);
+               },
+               written, v);
+       });
+    rc("ownsite_closure_of_owns_of_the_member", kOwnSiteBeside,
+       [](Kit& k)
+       {
+           // `v == NULL || owns(v->q)`, with the same closure
+           const StructType* S {own_site_struct(k, true)};
+           Function* f {k.fn("f", k.vd)};
+           std::vector<const Stmt*> st;
+           Var* v {own_site_local(k, f, st, S, true)};
+           const Expr* null {k.eq(k.v(v), k.nul(v->type))};
+           const Expr* written {k.lor(null, k.b.atom(AtomKind::Owns, k.mem(k.v(v), 0), 0, k.at()))};
+           own_site_loop(
+               k, f, st,
+               [&]
+               {
+                   return k.leaf(k.v(v), 0);
+               },
+               written, v);
+       });
+    lc("ownsite_beside_an_unrelated_owns",
+       "the admitted site beside `owns` of another variable, a parameter's object: accepted, and it verifies",
+       [](Kit& k)
+       {
+           const StructType* S {own_site_struct(k, true)};
+           Function* f {k.fn("f", k.vd, {{"p", k.ptr(k.i32)}})};
+           k.req(f, k.b.atom(AtomKind::Owns, k.b.formal(*f, 0, k.at()), 0, k.at()));
+           k.ens(f, k.b.atom(AtomKind::Owns, k.b.formal(*f, 0, k.at()), 0, k.at()));
+           std::vector<const Stmt*> st;
+           Var* v {own_site_local(k, f, st, S, true)};
+           const Expr* written {k.b.atom(AtomKind::Owns, k.pv(f, 0), 0, k.at())};
+           own_site_loop(
+               k, f, st,
+               [&]
+               {
+                   return k.leaf(k.v(v), 0);
+               },
+               written, v);
+       });
+}
+
+} // namespace

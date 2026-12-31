@@ -12,17 +12,21 @@
   - **2308 and 2310 (a)** (the owner): what F3 and F4 might lose. The last audit of each found a loss outside that
     (session 2), so by the limits set with them both are M8's (**2312**, **2311**).
   - **2313** (session 2, for the owner's review; fails closed): F5 takes from F3 the places of its own owner, no more.
+  - **2314 (a)** (the owner, 2026-12-30): the hole that F5's audit found, in `main` too, is closed here (item 7).
+  - **2315 (a)** (the owner, 2026-12-30): a third read of item 7's repair, of its last change only.
   - **2207** (planner, for review): a loop after a callee kept a share says `permission` in the place of exit 3; right
     programs of that shape in `main` stay refused (1925 (a) stands).
 - **Built:** item 5 whole (S21 session 1: E21, E4 and the joined rows; commits `6ae35522f3`, `f7648efa4f`, their lint
-  `6c2ac6d9fa`, `288adb303d`). **Being built** (session 2): item 4 (F5) with item 2 as far as it needs it. **Not built,
+  `6c2ac6d9fa`, `288adb303d`); item 4 (F5) with item 2 as far as it needs it, and item 7 (session 2, one commit: F5
+  without item 7 would let six more false claims through). **Not built,
   M8:** items 1 and 3 and the rest of item 2 (F3 and F4), each built several times in the two sessions: no audit found a
   wrong program that verifies, and each found right programs that verify today and that the build refused (the plan's §2
   stop). Their code, tests, texts and audited programs: `internal/pending/s21/f3/`, `f4/`.
 - **Milestone:** M4, row S21 (plan `.claude/plans/m4-8-c-parity-close-out.md`, §5).
 - **Amends:** 0056 item 6 ("The places test is broader than the rule"), item 7 (the order of the pre-reads) and item 8
   (the pin that cannot write its invariant), each only in a loop with a site of item 4; 0054 item 6 (loops over an
-  owning address-taken local); 0075 item 9 (the group's rows at a loop).
+  owning address-taken local); 0075 item 9 (the group's rows at a loop). In every loop: 0040 item 5, 0045 item 12 and
+  0054 item 4 (item 7: what a written atom itself reads).
 
 ## Context
 
@@ -155,11 +159,49 @@
    stay a time-out (exit 3), never a wrong `verified`, and go to M8 with the edit that was measured. Five other shapes
    are reported today; one of them gets a test pair.
 
+7. **What a written atom reads must be there where it is read** (question 2314; **unsound before**, on the base
+   `6a648313a2` too; since when is not known; amends 0040 item 5, 0045 item 12 and 0054 item 4).
+   - A written atom of a loop invariant (`owns`, `reads`, `live`, `owns_block`) has a pointer and guards, and they may
+     read memory: `a[0] == 0 || owns_block(q)`, `owns_block((*pv)->data)`. The lowering reads them over the places that it
+     knows at that moment. A read of a cell that is none of them gave the default, `null` or 0; the atom was then off, or
+     named nothing, and asked for nothing. The user's clause itself is lowered later, over all of the loop's places, so its
+     own rows passed: a false claim about ownership was `verified`.
+   - **Now such a read is the user's error,** category `permission`, at the clause, asserted at the loop's entry and at the
+     end of an iteration. A default is never read in silence.
+   - **The atom's reads see what the loop holds before it:** its places, and the ranges, arrays and heap arrays that it
+     takes from the function as well (no range can be written in an invariant), so that `a[0] == 0 || owns_block(q)` over
+     a range that the function holds means what it says. What a **later** written atom gives stays unseen: an atom must
+     stand behind the one whose cells it reads, and `owns`, `reads` and `live` atoms are read before every block site,
+     wherever they stand. A block site gives its cells to later atoms only where its structure has an `owning` member, as
+     before.
+   - **An owner's own site first.** Where a user's atom reads through an owner that the loop carries by itself (an
+     address-taken local, a global, an owning leaf of a structure), by the owner's name or through a pointer that may hold
+     its address (`(*pw)->peek`: every address-taken or global owner of that pointer type), the owner's own site moves in front of the first such
+     block site, but only where the atom would otherwise get a row; its ghosts and splits, and those of every later
+     user's site, then wait for the owner's rows, as in item 4 (every one: a later site may read the cells of one that
+     waits; question 2315).
+   - **Which loops get a row:** exactly those with a user's atom whose own read has, over what was known at that moment,
+     another framing term than over all of the loop's places. The row says that this framing term holds, under the clauses
+     before it and the atom's earlier guards. It speaks of the read, never of the atom's kind or amount. A loop
+     without a user's atom that reads memory keeps its Viper; one with such an atom may get other text without a row (the
+     read now sees a range, or an owner's site moved). In the corpus one test and its two wrong twins change
+     (`written_atom_member*`, a row more each), and no test that verified had a dropped atom.
+   - **What is lost** (fails closed; within the owner's answer to 2314): a right program whose claim is true, but reads a
+     cell that a later written atom gives; and an `owns`, `reads` or `live` atom that reads a cell of an owner or of an
+     `owns_block`, **also of one written before it**. It verified because the claim was not looked at. The way out is to
+     write the other atom first, or `owns_block` in place of `owns`; for `live` there is one only where a plain local, whose
+     address is not taken, holds the block (the loop takes it by itself: leave its `owns_block` out). To keep them, the clauses of these atoms would have to stand behind the
+     block sites' (M8). Pinned, one with `live`.
+   - The encoder's own atoms (closures, synthetic sites) keep their text: their order is record 0056 item 7's.
+   - *Why it is sound:* the rows are assertions, and what the atom reads is either held or reported. Nothing is assumed, and
+     no row is taken away. What a user can lose is a program whose claim was never checked.
+
 ## Why it is sound
 
 - Item 2 chooses which reads are framed, in the loops of item 4 only. A place does not give a permission: the site's
   carrier holds it, as a conjunct that Silicon proves at the entry and at every back edge. A site whose guard is wrongly
-  off reads null, is not carried, and its token fails the leak row.
+  off reads null, is not carried, and its token fails the leak row, if the function holds the block. Where it does not, or
+  another site carries it, no row would fail: that is what item 7 is for.
 - Item 4 admits a clause that is asserted at the entry and at the back edge like every written site. What it must not
   do is own one block twice or lose one: the pair rows and the leak row are the ones of record 0054 item 4, unchanged.
 - Item 5 adds assertions and subtracts a share that the group already holds: the sum over the block is what the function
@@ -214,6 +256,11 @@
 - Item 5: the group's whole run before a `while` and at the end of its body (`ro_body`, `lint_literals`), at both
   places or at neither; the subtracted snapshot of a heap place, and the plain one refused where the function carries
   a group; one joined row a field, at both places or at neither, over exactly the rows of the run.
+- Item 7: the row stands at the loop's entry and at the end of its body, alike, as an `assert` of category `permission`,
+  with the text of its kind of atom. A row that is dropped or weakened alike at **both** places passes the lint, and no
+  rule of the text finds the hole itself (the read's default is inlined, and right programs have it too): the must-fail
+  tests are what finds both. A leak row may exempt a carried token by a name whose `offset_of(P) == 0` an invariant
+  states, only where the same guard carries that token.
 
 ## Not built
 
@@ -235,12 +282,17 @@
 - **Item 4:** the written invariant with a double free, a leak of the field, a leak through `*pv = ..` and a stale
   read; the user's site held **across** a back edge; `v` freed before the loop, a mapped row; each refusal with its
   text; a `goto` and a `do` loop's exit after `free(v)`; two such owners; a structure with a plain member of `v`'s own type
-  beside `data`; a second owning member that the invariant does not name. The programs take 82 to 141 s: the long tier,
-  with a short twin beside it.
+  beside `data`; a second owning member that the invariant does not name (`owning_field_loop_taken*`). The nested loop
+  and the second member are in the long tier, with a short twin beside each.
+- **Item 7:** `loop_atom_read_*`: a claim behind a guard, or at a pointer, that reads a range, a global, a structure's
+  leaf, an address-taken owner by name and through a pointer, another atom's block; true and false, in `while`, `do` and
+  nested loops, false at the entry and only at the end of an iteration; the lost programs as `_false_alarm`, each with
+  its way out where there is one.
 - **Item 5:** the `heldgroup_loop_*`, `const_arr_loop_*` and `const_stat_scalar_loop_*` tests; a right program that
   has a literal's three rows.
 - **Item 6:** a pair for one shape that is reported today.
-- Every wrong twin runs in C23 and in C++20.
+- Every wrong twin runs in C23 and in C++20, but for the four `loop_atom_read_dangling_*.c`: C++ reports the loop at its
+  first annotation, so they are C only, and two of them have a `.cpp` twin.
 - The pins of F3, F4 and F5 keep their `expect:` lines.
 - **Pinned as right programs that stay refused** (`internal/notes/m8.md`): a middle owner replaced by a non-null
   pointer.

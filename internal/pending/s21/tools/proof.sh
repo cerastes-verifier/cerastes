@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # proof.sh <name> <checkout with the tests> <frozen name> <jobs>: self-test, regeneration, rejections and texts of a frozen binary over a checkout's tests, into s1/<name>
 # <jobs> are the regeneration jobs (no Silicon); the rejection runs take VJ jobs (default 2): they run the verifier.
-S=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s21/build/s21/s1; N=$1; D=$2; F=$S/frozen/$3; J=$4; O=$S/$N; L=$S/$N-logs; mkdir -p "$O" "$L"
+S=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s21/build/s21/s2; N=$1; D=$2; F=$S/frozen/$3; J=$4; O=$S/$N; L=$S/$N-logs; mkdir -p "$O" "$L"
 # run it from the frozen binary's own checkout: the vlibc_source_fixture tests read no other
 cd "$D" || exit 1; export CERASTES_JOBS=1
 # shellcheck source=/dev/null

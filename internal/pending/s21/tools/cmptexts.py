@@ -4,7 +4,7 @@ from pathlib import Path
 a, b = Path(sys.argv[1]), Path(sys.argv[2])
 def norm(p):
     s = p.read_text(errors='replace')
-    s = re.sub(r'/home/matt/Documents/cerastes/cerastes/\.claude/worktrees/s21/(build/s21/s1/[A-Za-z0-9_.-]+-wt/)?', 'W/', s)
+    s = re.sub(r'/home/matt/Documents/cerastes/cerastes/\.claude/worktrees/s21/(build/s21/s[12]/[A-Za-z0-9_.-]+-wt/)?', 'W/', s)
     s = re.sub(r'/tmp/[A-Za-z0-9_.-]+', '/tmp/X', s)
     return re.sub(r'\b\d+\.\d+ ?s\b', 'T', s)
 na, nb = {p.name for p in a.iterdir()}, {p.name for p in b.iterdir()}

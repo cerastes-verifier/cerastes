@@ -3662,3 +3662,51 @@ kv_h3__0 := perm(v_h__3.v_schar) - ((((block_of(v_h__3) == block_of(LIT_1())) &&
 **What the lint asks** (`scripts/lint_viper.py`): the rows' rules of a `return` and of a call (`ro_body`, `lint_literals`) know these two places too. A run is admitted there only where the loop's invariants hold
 the group, the method calls a function that may keep a share, and the run is whole; it is demanded at both places where a call surely keeps one, or where some loop of the method has it. The lint reads "keeps" from
 the callee's own clauses. The joined rows stand behind the run, one a field, over exactly the run's rows, at both places or at neither. On a heap place the snapshot subtracts one term a carried group (`lint_held_snapshots`), and the plain one is refused where the function carries a group.
+
+### A written block site on an address-taken owner's field (items 2 and 4, F5; `check.cpp`, `lower.cpp`)
+
+A loop invariant may name `owns_block(v->data)` where `v` is an `owning` pointer local whose address is taken and `data` an `owning` member of its pointee (`taken_owner_field`: the one shape `Deref(MemberAddr(Local v))`).
+Everything below exists only in a loop with such a user's site; `v`'s own synthetic site (record 0054 item 6) is then `written_through`.
+
+- **Order:** `v`'s site stands directly before the first user's site written through `v` (`order_written_through_sites`). The user's site waits for its rows at the entry and at the back edge (`wblock_dependent`, by the variable), so `v->data` is read
+  where `v`'s cells are held.
+- **Places:** `v`'s cells are places for the sites after it, the invariants and the measure. Where the loop may not write `v` (the test of record 0056 item 6), under the entry ghosts `epb_`/`eob_`, as before. Where it may, under two ghosts that the loop
+  carries, `lpb_<site>__<loop>: Ref` and `lob_<site>__<loop>: Bool`, and without a value clause (`vsb_`):
+
+```
+  lpb_0__0 := p
+  lob_0__0 := on && (p != null)
+  while (..)
+    invariant lob_0__0 == (on && (p != null))
+    invariant lob_0__0 ==> (p == lpb_0__0)
+  {
+    ..
+    // `v`'s rows at the end of the body, then:
+    lpb_0__0 := p
+    lob_0__0 := on && (p != null)
+  }
+```
+
+  `p` is `v`'s value and `on` the site's guard. Both conjuncts are proved at the entry and at the end of the body; nothing assumes them.
+- **No fill flag** (`wef_`, `wea_`) on `v`'s site: the loop may replace a `calloc`ed block by a `malloc`ed one.
+- **After the loop** the case splits stand under the permission of what they read (`read_guarded_split`) also after a `goto` out of the loop and at the exit of a `do` loop or of one that is tested at the top of its body, as after a `break`: these
+  leave with the ghosts of the head.
+
+### A written atom's own reads (item 7, question 2314; `lower.cpp`)
+
+The pointer and the guards of a user's `owns`, `reads`, `live` or `owns_block` atom in a loop invariant are lowered where the atom's site is resolved (`resolve_written`, then `resolve_blocks`), over the places known there. A read of a cell that is
+none of them has the default value (`.. ? cell.v_int : 0`), which switches the atom off or names nothing.
+
+- **What the site sees** (`SiteScope`): the places before it, and the loop's ranges, arrays and heap arrays, whose permissions stand before the atoms' clauses in the emitted invariant.
+- **The row** (`keep_site_reads`, `site_read_framings`): each read keeps its framing term over what the site saw. Where that term is not the same expression as the read's framing over all of the loop's places, the loop gets one row more, after the
+  clauses' own rows, at the entry and at the end of the body:
+
+```
+  assert <the clauses before> && <the atom's earlier guards> ==> <the framing term over the places before the atom>
+```
+
+  category `permission`, "this loop invariant reads `X` for `ATOM`, which the loop does not hold before that atom", for `owns`, `reads` and `live` with "(`owns`, `reads` and `live` are read before every `owns_block`)". Where the two terms are the
+  same, the user's clause has the row already.
+- **An owner's own site first** (`order_read_through_sites`): a trial resolution asks which atoms would get a row; the synthetic site of an owner that such an atom reads through, by name or through a pointer of the owner's type, moves before it. Every
+  user's site behind a moved one waits for the owner's rows (`wait_for_owner`, `wblock_dependent`), so that a missing owner is reported by its own row and not by an unmapped one.
+- The encoder's own closure sites are as before (record 0056 item 7).

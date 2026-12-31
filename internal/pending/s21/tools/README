@@ -1,4 +1,4 @@
-S21 session 1's tools.  W = the worktree .claude/worktrees/s21, S = W/build/s21/s1.  Refs refs/tmp/s21-s1-*, slice cerastes-s21.slice, build lock W/build/s21/build.lock.
+S21 session 1's tools.  W = the worktree .claude/worktrees/s21, S = W/build/s21/s2.  Refs refs/tmp/s21-s2-*, slice cerastes-s21.slice, build lock W/build/s21/build.lock.
 
 - memrun <cmd...>            every verifier run here goes through it (12 GB for the whole slice; a run 12 GB); a whole runner: MEM_ONE=12G memrun ...
 - stopours.sh [-n] <pid>...  the only way to stop a process (also --match <string>); OURS = W; refuses an empty id and a group with a member outside W
@@ -7,7 +7,7 @@ S21 session 1's tools.  W = the worktree .claude/worktrees/s21, S = W/build/s21/
 - baseline.sh <name> <rev> <regen jobs> [verifier jobs=2]   mkwt, VIR self-test files, regeneration, raw refusal texts and their record into S/<name>
 - proof.sh <name> <checkout> <frozen name> <jobs>   the same over a checkout with a frozen binary into S/<name> (REJ=0: no refusals)
 - ps1.sh <snapshot name> [jobs]   proof.sh of S/<name>-wt with S/frozen/<name>
-- snap.sh <name>             ref refs/tmp/s21-s1-<name> of the working tree
+- snap.sh <name>             ref refs/tmp/s21-s2-<name> of the working tree
 - rejtexts.py <outdir> <bin-dir> [-j N]   the raw output of every refusal run (from the checkout's directory)
 - rejrecord.py <checkout> <rej-out> <file> [--keep-failures]   the record scripts/rejections.py writes, from those outputs
 - cmpreg.py a b              byte comparison of two trees
@@ -24,7 +24,7 @@ History: copied from internal/pending/s15/s6/tools/ (S15 session 6, after M4.7's
 
 ## The proof of a snapshot (plan section 2, "The proof of a tool commit")
 
-S=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s21/build/s21/s1 ; N=p1 (a name not used before: proof.sh, rejtexts.py and mkwt.sh want it new)
+S=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s21/build/s21/s2 ; N=p1 (a name not used before: proof.sh, rejtexts.py and mkwt.sh want it new)
 
     # 1 the tree under proof: the working tree as a commit (src tests scripts doc internal include), or any commit id
     c=$($S/tools/snap.sh $N | head -n 1)

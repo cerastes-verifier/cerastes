@@ -3,7 +3,7 @@
 # binaries, frozen into s1/frozen/<name> (README last: the ready signal); base-wt/build/* point at the frozen files.
 set -euo pipefail
 W=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/s21
-S=$W/build/s21/s1
+S=$W/build/s21/s2
 D=$S/$1; REV=$2; F=$S/frozen/$3
 git -C "$W" worktree add --detach "$D" "$REV" >/dev/null
 for d in edg silicon vlibc; do rmdir "$D/third_party/$d" 2>/dev/null || true; ln -s "$W/third_party/$d" "$D/third_party/$d"; done

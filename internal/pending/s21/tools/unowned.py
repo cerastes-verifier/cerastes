@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 SHARE = "(write / 2)"
-CHECKOUT = re.compile(r"/[^\s\"]*?/\.claude/worktrees/[^/\s]+(?:/build/s21/s1/[A-Za-z0-9_-]+-wt)?/")
+CHECKOUT = re.compile(r"/[^\s\"]*?/\.claude/worktrees/[^/\s]+(?:/build/s21/s[12]/[A-Za-z0-9_-]+-wt)?/")
 ID = r"[A-Za-z_][A-Za-z0-9_]*"
 METHOD = re.compile(rf"^method ({ID})\(")
 AMOUNT = re.compile(rf"^(\s*)(aw_([vd])(\d+__\d+)) := perm\((.*)\.\3_({ID})\)$")
