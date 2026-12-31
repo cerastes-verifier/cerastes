@@ -7,3 +7,7 @@ B. The Viper mutants of the rows' new must-fail tests, on this workstation: p2ch
    seven of commit 7a2b4151c1 (103), S21's three long (124).  Binary S/frozen/side-join1 (442d031b66).  S15's 636 are not run again
    (its 172 unsorted groups go to row S22).  Results in build/m4.8/s3/tmM/{p2,p2j}/.
 A survivor is a row for S22 unless it shows a wrong program verified by the unchanged tool.
+
+test-mutator-M3 (2026-12-31), result of A: `mutate-report.txt.xz`; `survivors-mutate.md` (tables, the 30 read by hand);
+`test-mutator-M3-report-1.md` (verdict: no wrong program found); `acceptance-2.md`, `s22-2.md`; `programs/` (the runners, run from
+`build/m4.8/s3/tmM/run/`, which holds the lane's out/ and tree/); `repro/` (four mutants with an internal error).
