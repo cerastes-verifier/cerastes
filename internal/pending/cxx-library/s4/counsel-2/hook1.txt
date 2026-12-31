@@ -1,0 +1,82 @@
+== lc_plain.cpp libstdc++-16  rc=2
+"lc_plain.cpp", line 3: error #20: identifier "_LIBCPP_VERSION" is undefined
+  CERASTES_BUILT_WITH_LIBCXX(21);
+  ^
+
+"lc_plain.cpp", line 3: error #20: identifier "_LIBCPP_ABI_VERSION" is undefined
+== wrong_major.cpp libstdc++-16  rc=2
+"wrong_major.cpp", line 3: error #1574: static assertion failed with "this program was verified with libstdc++ 15"
+  CERASTES_BUILT_WITH_LIBSTDCXX(15);
+  ^
+"wrong_major.cpp", line 3: note #3453-D: the final comparison was 16 == 15
+  CERASTES_BUILT_WITH_LIBSTDCXX(15);
+== def_req.cpp libstdc++-16  rc=2
+"def_req.cpp", line 8: error #cerastes-config_macro_read: the macro "CERASTES_BUILT_WITH_LIBSTDCXX" is read here, and its replacement list reaches the macro "_GLIBCXX_RELEASE" (it names the C++ library that cerastes reads, and a build with another library or another version of it reads another); no build's check is accepted in a program that defines or undefines a macro that the line reads, here `#define __builtin_strcmp` (line 6 of def_req.cpp): a build in which the name is defined otherwise could pass the line (record 0083 item 6): cerastes would verify another program than the one that is built (decision 0011 item 4, question 667). Test a macro of your own instead, and give the same -D to
+  CERASTES_BUILT_WITH_LIBSTDCXX(16);
+  ^
+
+1 error detected in the compilation of "def_req.cpp".
+== lib_const.cpp libstdc++-16  rc=2
+"lib_const.cpp", line 2: warning #177-D: variable "_GLIBCXX_RELEASE" was declared but never referenced
+  constexpr int _GLIBCXX_RELEASE = 16;
+                ^
+
+"lib_const.cpp", line 3: warning #177-D: variable "_GLIBCXX_USE_CXX11_ABI" was declared but never referenced
+== via_macro.cpp libstdc++-16  rc=2
+"via_macro.cpp", line 4: error #cerastes-config_macro_read: the macro "CERASTES_BUILT_WITH_LIBSTDCXX" is read here, and its replacement list reaches the macro "_GLIBCXX_RELEASE" (it names the C++ library that cerastes reads, and a build with another library or another version of it reads another); the build's check is accepted where it is written as `CERASTES_BUILT_WITH_LIBSTDCXX(N)`, N one decimal number, in the file's own text, outside another macro and outside a directive (record 0083 item 6): cerastes would verify another program than the one that is built (decision 0011 item 4, question 667). Test a macro of your own instead, and give the same -D to cerastes and to your build
+  CERASTES_BUILT_WITH_LIBSTDCXX(N);
+  ^
+
+1 error detected in the compilation of "via_macro.cpp".
+== plain.cpp libstdc++-16 -DCERASTES_BUILT_WITH_LIBSTDCXX(x)= rc=2
+cerastes: error: -D of CERASTES_BUILT_WITH_LIBSTDCXX is not supported: <cerastes.h> and the annotation attributes read this name, so changing it could make contracts vanish or change meaning without a diagnostic (decisions 0008 item 2, 0011 item 2)
+== plain.cpp libstdc++-16 -DCERASTES_BUILD_UNSET_(x,y)= rc=2
+cerastes: error: -D of CERASTES_BUILD_UNSET_ is not supported: <cerastes.h> and the annotation attributes read this name, so changing it could make contracts vanish or change meaning without a diagnostic (decisions 0008 item 2, 0011 item 2)
+== octal.cpp libstdc++-16  rc=2
+"octal.cpp", line 3: error #cerastes-config_macro_read: the macro "CERASTES_BUILT_WITH_LIBSTDCXX" is read here, and its replacement list reaches the macro "_GLIBCXX_RELEASE" (it names the C++ library that cerastes reads, and a build with another library or another version of it reads another); the build's check is accepted where it is written as `CERASTES_BUILT_WITH_LIBSTDCXX(N)`, N one decimal number, in the file's own text, outside another macro and outside a directive (record 0083 item 6): cerastes would verify another program than the one that is built (decision 0011 item 4, question 667). Test a macro of your own instead, and give the same -D to cerastes and to your build
+  CERASTES_BUILT_WITH_LIBSTDCXX(0x10);
+  ^
+
+1 error detected in the compilation of "octal.cpp".
+== skipped.cpp libstdc++-16  rc=2
+"skipped.cpp", line 6: error #cerastes-config_macro_read: the macro "CERASTES_BUILT_WITH_LIBCXX" is read here, and its replacement list reaches the macro "_LIBCPP_VERSION" (it names the C++ library that cerastes reads, and a build with another library or another version of it reads another); the line stands in a group that the preprocessor skips here, and a check is accepted only where it is read; the line for another platform belongs into a header that is included from that group (record 0083 item 6): cerastes would verify another program than the one that is built (decision 0011 item 4, question 667). Test a macro of your own instead, and give the same -D to cerastes and to your build
+  CERASTES_BUILT_WITH_LIBCXX(21);
+  ^
+
+1 error detected in the compilation of "skipped.cpp".
+== plain.cpp libstdc++-15  rc=2
+"plain.cpp", line 3: error #1574: static assertion failed with "this program was verified with libstdc++ 16"
+  CERASTES_BUILT_WITH_LIBSTDCXX(16);
+  ^
+"plain.cpp", line 3: note #3453-D: the final comparison was 15 == 16
+  CERASTES_BUILT_WITH_LIBSTDCXX(16);
+== plain.cpp libstdc++-16 -Dstatic_assert(a,b)= rc=2
+error #cerastes-annotation_macro_changed: the macro "static_assert" cannot be defined here: the annotations and <cerastes.h> depend on it (decision 0008)
+
+1 error detected in the compilation of "plain.cpp".
+== own_abi_name.cpp libstdc++-16  rc=3
+"own_abi_name.cpp", line 3: warning #177-D: variable "abi" was declared but never referenced
+  constexpr int abi = 1;
+                ^
+
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+== plain.cpp libstdc++-16  rc=3
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+== places.cpp libstdc++-16  rc=3
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+== plain.cpp libc++  rc=2
+"plain.cpp", line 3: error #20: identifier "_GLIBCXX_RELEASE" is undefined
+  CERASTES_BUILT_WITH_LIBSTDCXX(16);
+  ^
+
+"plain.cpp", line 3: error #20: identifier "_GLIBCXX_USE_CXX11_ABI" is undefined
+== lc_max.cpp libc++  rc=2
+"lc_max.cpp", line 4: error #cerastes-unsupported_expression: a member function call is not supported by "cerastes verify" (decision 0012)
+  constexpr unsigned long m = std::string().max_size() % 1000;
+                                                    ^
+
+1 error detected in the compilation of "lc_max.cpp".
+== lc_plain.cpp libc++  rc=3
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)
+== lc_rd.cpp libc++  rc=3
+cerastes: error: Silicon did not finish within 0 seconds (--timeout)

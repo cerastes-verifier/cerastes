@@ -1,0 +1,2 @@
+#!/bin/sh
+cat /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/ans/g16.err; cat /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/ans/g16.out >&2

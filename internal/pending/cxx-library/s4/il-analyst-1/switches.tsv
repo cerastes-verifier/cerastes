@@ -1,0 +1,380 @@
+name	library	class	changes	example	line form	default build	switch refused by line	in recommended line	public macros changed
+_LIBCPP_ABI_ALTERNATE_STRING_LAYOUT	libc++-21	abi-switch	values/sizes=1; class-layouts-or-set	value std::string().max_size() % 1000: 606 -> 798 (=1)	spelled U(_LIBCPP_ABI_ALTERNATE_STRING_LAYOUT)	undefined	yes	yes	
+_LIBCPP_ABI_BITSET_VECTOR_BOOL_CONST_SUBSCRIPT_RETURN_BOOL	libc++-21	abi-switch	values/sizes=2; class-layouts-or-set	sizeof std::vector<bool>::const_reference: 16 -> 1 (=1)	spelled U(_LIBCPP_ABI_BITSET_VECTOR_BOOL_CONST_SUBSCRIPT_RETURN_BOOL)	undefined	yes	yes	
+_LIBCPP_ABI_BOUNDED_ITERATORS	libc++-21	abi-switch	values/sizes=51; mangled-names=2; class-layouts-or-set	sizeof std::span<char>::iterator: 8 -> 24 (=1)	spelled U(_LIBCPP_ABI_BOUNDED_ITERATORS)	undefined	yes	yes	
+_LIBCPP_ABI_BOUNDED_ITERATORS_IN_STD_ARRAY	libc++-21	abi-switch	values/sizes=18; mangled-names=1; class-layouts-or-set	sizeof std::array<int, 3>::iterator: 8 -> 16 (=1)	spelled U(_LIBCPP_ABI_BOUNDED_ITERATORS_IN_STD_ARRAY)	undefined	yes	yes	
+_LIBCPP_ABI_BOUNDED_ITERATORS_IN_STRING	libc++-21	abi-switch	values/sizes=35; mangled-names=1; class-layouts-or-set	sizeof std::string::iterator: 8 -> 24 (=1)	spelled U(_LIBCPP_ABI_BOUNDED_ITERATORS_IN_STRING)	undefined	yes	yes	
+_LIBCPP_ABI_BOUNDED_ITERATORS_IN_VECTOR	libc++-21	abi-switch	values/sizes=61; mangled-names=1; class-layouts-or-set	sizeof std::vector<int>::iterator: 8 -> 24 (=1)	spelled U(_LIBCPP_ABI_BOUNDED_ITERATORS_IN_VECTOR)	undefined	yes	yes	
+_LIBCPP_ABI_BOUNDED_UNIQUE_PTR	libc++-21	abi-switch	values/sizes=78; class-layouts-or-set	sizeof std::unordered_set<int>: 40 -> 48 (=1)	spelled U(_LIBCPP_ABI_BOUNDED_UNIQUE_PTR)	undefined	yes	yes	
+_LIBCPP_ABI_ENABLE_SHARED_PTR_TRIVIAL_ABI	libc++-21	abi-switch	none seen by rows, names, layouts; preprocessed code differs		spelled U(_LIBCPP_ABI_ENABLE_SHARED_PTR_TRIVIAL_ABI)	undefined	yes	yes	
+_LIBCPP_ABI_ENABLE_UNIQUE_PTR_TRIVIAL_ABI	libc++-21	abi-switch	none seen by rows, names, layouts; preprocessed code differs		spelled U(_LIBCPP_ABI_ENABLE_UNIQUE_PTR_TRIVIAL_ABI)	undefined	yes	yes	
+_LIBCPP_ABI_FIX_CITYHASH_IMPLEMENTATION	libc++-21	abi-switch	none seen by rows, names, layouts; preprocessed code differs		spelled U(_LIBCPP_ABI_FIX_CITYHASH_IMPLEMENTATION)	undefined	yes	yes	
+_LIBCPP_ABI_FIX_UNORDERED_CONTAINER_SIZE_TYPE	libc++-21	abi-switch	none seen by rows, names, layouts; preprocessed code differs		spelled U(_LIBCPP_ABI_FIX_UNORDERED_CONTAINER_SIZE_TYPE)	undefined	yes	yes	
+_LIBCPP_ABI_FIX_UNORDERED_NODE_POINTER_UB	libc++-21	abi-switch	none seen by rows, names, layouts; preprocessed code differs		spelled U(_LIBCPP_ABI_FIX_UNORDERED_NODE_POINTER_UB)	undefined	yes	yes	
+_LIBCPP_ABI_FORWARD_LIST_REMOVE_NODE_POINTER_UB	libc++-21	abi-switch	none seen by rows, names, layouts; preprocessed code differs		spelled U(_LIBCPP_ABI_FORWARD_LIST_REMOVE_NODE_POINTER_UB)	undefined	yes	yes	
+_LIBCPP_ABI_INCOMPLETE_TYPES_IN_DEQUE	libc++-21	abi-switch	class-layouts-or-set	class gone struct std::__deque_block_size<char, long> (empty) (=1)	spelled U(_LIBCPP_ABI_INCOMPLETE_TYPES_IN_DEQUE)	undefined	yes	yes	
+_LIBCPP_ABI_IOS_ALLOW_ARBITRARY_FILL_VALUE	libc++-21	abi-switch	class-layouts-or-set	layout of std::ios changes (=1)	spelled U(_LIBCPP_ABI_IOS_ALLOW_ARBITRARY_FILL_VALUE)	undefined	yes	yes	
+_LIBCPP_ABI_LIST_REMOVE_NODE_POINTER_UB	libc++-21	abi-switch	none seen by rows, names, layouts; preprocessed code differs		spelled U(_LIBCPP_ABI_LIST_REMOVE_NODE_POINTER_UB)	undefined	yes	yes	
+_LIBCPP_ABI_NO_COMPRESSED_PAIR_PADDING	libc++-21	abi-switch	values/sizes=12; class-layouts-or-set	sizeof std::pmr::multiset<int, RowP16>: 80 -> 64 (=1)	spelled U(_LIBCPP_ABI_NO_COMPRESSED_PAIR_PADDING)	undefined	yes	yes	
+_LIBCPP_ABI_NO_FILESYSTEM_INLINE_NAMESPACE	libc++-21	abi-switch	mangled-names=1	mangled f(std::filesystem::path): _Z3f12NSt3__14__fs10filesystem4pathE -> _Z3f12NSt3__110filesystem4pathE (=1)	spelled U(_LIBCPP_ABI_NO_FILESYSTEM_INLINE_NAMESPACE)	undefined	yes	yes	
+_LIBCPP_ABI_NO_ITERATOR_BASES	libc++-21	abi-switch	values/sizes=68; class-layouts-or-set	sizeof std::array<char, 5>::const_reverse_iterator: 16 -> 8 (=1)	spelled U(_LIBCPP_ABI_NO_ITERATOR_BASES)	undefined	yes	yes	
+_LIBCPP_ABI_OPTIMIZED_FUNCTION	libc++-21	abi-switch	values/sizes=22; class-layouts-or-set	sizeof FnV: 48 -> 32 (=1)	spelled U(_LIBCPP_ABI_OPTIMIZED_FUNCTION)	undefined	yes	yes	
+_LIBCPP_ABI_REGEX_CONSTANTS_NONZERO	libc++-21	abi-switch	values/sizes=4	value (int)std::regex_constants::ECMAScript: 0 -> 512 (=1)	spelled U(_LIBCPP_ABI_REGEX_CONSTANTS_NONZERO)	undefined	yes	yes	
+_LIBCPP_ABI_STRING_OPTIMIZED_EXTERNAL_INSTANTIATION	libc++-21	abi-switch	none seen by rows, names, layouts; preprocessed code differs		spelled U(_LIBCPP_ABI_STRING_OPTIMIZED_EXTERNAL_INSTANTIATION)	undefined	yes	yes	
+_LIBCPP_ABI_TREE_REMOVE_NODE_POINTER_UB	libc++-21	abi-switch	none seen by rows, names, layouts; preprocessed code differs		spelled U(_LIBCPP_ABI_TREE_REMOVE_NODE_POINTER_UB)	undefined	yes	yes	
+_LIBCPP_ABI_USE_WRAP_ITER_IN_STD_ARRAY	libc++-21	abi-switch	values/sizes=6; mangled-names=1; class-layouts-or-set	same std::array<int, 3>::iterator , int*: 1 -> 0 (=1)	spelled U(_LIBCPP_ABI_USE_WRAP_ITER_IN_STD_ARRAY)	undefined	yes	yes	
+_LIBCPP_ABI_USE_WRAP_ITER_IN_STD_STRING_VIEW	libc++-21	abi-switch	values/sizes=17; mangled-names=1; class-layouts-or-set	same std::string_view::iterator , const char*: 1 -> 0 (=1)	spelled U(_LIBCPP_ABI_USE_WRAP_ITER_IN_STD_STRING_VIEW)	undefined	yes	yes	
+_LIBCPP_ABI_VARIANT_INDEX_TYPE_OPTIMIZATION	libc++-21	abi-switch	values/sizes=2; class-layouts-or-set	sizeof std::variant<RowP1>: 8 -> 4 (=1)	spelled U(_LIBCPP_ABI_VARIANT_INDEX_TYPE_OPTIMIZATION)	undefined	yes	yes	
+_LIBCPP_ABI_VERSION	libc++-21	abi-switch	none: -D is overridden by __config_site		value == 1	defined 1	-D has no effect (config_site redefines it)	yes	
+_LIBCPP_DEPRECATED_ABI_DISABLE_PAIR_TRIVIAL_COPY_CTOR	libc++-21	abi-switch	class-layouts-or-set	layout of struct std::pair<const char *, char *> changes (=1)	spelled U(_LIBCPP_DEPRECATED_ABI_DISABLE_PAIR_TRIVIAL_COPY_CTOR)	undefined	yes	yes	
+_GLIBCXX_DEBUG	libstdc++-15	abi-switch	values/sizes=480; rows-fail-to-compile; mangled-names=8	value std::is_standard_layout_v<std::vector<int>>: 1 -> 0 (=1)	spelled U(_GLIBCXX_DEBUG)	undefined	yes	yes	
+_GLIBCXX_DEBUG_PEDANTIC	libstdc++-15	abi-switch	none seen by rows, names, layouts; preprocessed code differs		spelled U(_GLIBCXX_DEBUG_PEDANTIC)	undefined	yes	yes	
+_GLIBCXX_PARALLEL	libstdc++-15	abi-switch	class-layouts-or-set	new class omp_depend_t (=1)	spelled U(_GLIBCXX_PARALLEL)	undefined	yes	yes	
+_GLIBCXX_USE_CXX11_ABI	libstdc++-15	abi-switch	values/sizes=186; rows-fail-to-compile; mangled-names=11	sizeof std::conditional_t<false, int, std::string>: 32 -> 8 (=0)	value == 1	defined 1	yes	yes	__cpp_lib_chrono,__cpp_lib_constexpr_string,__cpp_lib_syncbuf
+_GLIBCXX_DEBUG	libstdc++-16	abi-switch	values/sizes=482; rows-fail-to-compile; mangled-names=8	value std::is_standard_layout_v<std::vector<int>>: 1 -> 0 (=1)	spelled U(_GLIBCXX_DEBUG)	undefined	yes	yes	
+_GLIBCXX_DEBUG_PEDANTIC	libstdc++-16	abi-switch	none seen by rows, names, layouts; preprocessed code differs		spelled U(_GLIBCXX_DEBUG_PEDANTIC)	undefined	yes	yes	
+_GLIBCXX_PARALLEL	libstdc++-16	abi-switch	class-layouts-or-set	new class omp_depend_t (=1)	spelled U(_GLIBCXX_PARALLEL)	undefined	yes	yes	
+_GLIBCXX_USE_CXX11_ABI	libstdc++-16	abi-switch	values/sizes=189; rows-fail-to-compile; mangled-names=11	sizeof std::conditional_t<false, int, std::string>: 32 -> 8 (=0)	value == 1	defined 1	yes	yes	__cpp_lib_chrono,__cpp_lib_constexpr_string,__cpp_lib_syncbuf
+__BYTE_ORDER__	libc++-21	compiler-predefine	values/sizes=3	value (int)std::endian::native == (int)std::endian::little: 1 -> 0 (=1)	not tested	compiler predefine or not tested	-	no	
+__CLANG_ATOMIC_BOOL_LOCK_FREE	libc++-21	compiler-predefine	public macros only		not tested	compiler predefine or not tested	-	no	ATOMIC_BOOL_LOCK_FREE,ATOMIC_CHAR16_T_LOCK_FREE,ATOMIC_CHAR32_T_LOCK_FREE,ATOMIC_CHAR8_T_LOCK_FREE,ATOMIC_CHAR_LOCK_FREE
+__EXCEPTIONS	libc++-21	compiler-predefine	class-layouts-or-set	class gone class __pthread_cleanup_class (-U)	not tested	compiler predefine or not tested	-	no	pthread_cleanup_pop,pthread_cleanup_pop_restore_np,pthread_cleanup_push,pthread_cleanup_push_defer_np
+__GCC_CONSTRUCTIVE_SIZE	libc++-21	compiler-predefine	values/sizes=1; rows-fail-to-compile	value std::hardware_constructive_interference_size: 64 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_hardware_interference_size
+__GCC_DESTRUCTIVE_SIZE	libc++-21	compiler-predefine	values/sizes=1; rows-fail-to-compile	value std::hardware_destructive_interference_size: 64 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_hardware_interference_size
+__GNUC__	libc++-21	compiler-predefine	class-layouts-or-set	class gone class __pthread_cleanup_class (-U)	not tested	compiler predefine or not tested	-	no	HUGE_VAL,HUGE_VALF,HUGE_VALL,INFINITY,NAN
+__SIZEOF_INT128__	libc++-21	compiler-predefine	values/sizes=30; class-layouts-or-set	sizeof std::filesystem::directory_entry: 80 -> 64 (-U)	not tested	compiler predefine or not tested	-	no	
+__STDC_HOSTED__	libc++-21	compiler-predefine	values/sizes=50; class-layouts-or-set	sizeof std::invoke_result_t<std::mt19937>: 8 -> 4 (=0)	not tested	compiler predefine or not tested	-	no	AIO_PRIO_DELTA_MAX,BC_BASE_MAX,BC_DIM_MAX,BC_SCALE_MAX,BC_STRING_MAX
+__cplusplus	libc++-21	compiler-predefine	values/sizes=31; rows-fail-to-compile; class-layouts-or-set	alignof std::list<RowP1()>: 8 -> None (=201103)	not tested	compiler predefine or not tested	-	no	ATOMIC_CHAR8_T_LOCK_FREE,DBL_DECIMAL_DIG,DBL_HAS_SUBNORM,DBL_TRUE_MIN,FLT_DECIMAL_DIG
+__cpp_exceptions	libc++-21	compiler-predefine	class-layouts-or-set	new class struct std::__exception_guard_noexceptions<class std::vector (=1)	not tested	compiler predefine or not tested	-	no	
+__cpp_impl_destroying_delete	libc++-21	compiler-predefine	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_destroying_delete
+__cpp_rtti	libc++-21	compiler-predefine	rows-fail-to-compile	does not compile: value noexcept(an.type()): no member named 'type' in 'std::any' (=1)	not tested	compiler predefine or not tested	-	no	
+_GNU_SOURCE	libstdc++-15	compiler-predefine	public macros only		not tested	compiler predefine or not tested	-	no	ADJ_ESTERROR,ADJ_FREQUENCY,ADJ_MAXERROR,ADJ_MICRO,ADJ_NANO
+__BYTE_ORDER__	libstdc++-15	compiler-predefine	values/sizes=2; class-layouts-or-set	value (int)std::endian::native == (int)std::endian::little: 1 -> 0 (=1)	not tested	compiler predefine or not tested	-	no	
+__DBL_HAS_DENORM__	libstdc++-15	compiler-predefine	values/sizes=2	value std::numeric_limits<double>::has_denorm: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__DBL_HAS_INFINITY__	libstdc++-15	compiler-predefine	values/sizes=2	value std::numeric_limits<double>::has_infinity: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__DBL_HAS_QUIET_NAN__	libstdc++-15	compiler-predefine	values/sizes=3	value std::numeric_limits<double>::has_quiet_NaN: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__DBL_MANT_DIG__	libstdc++-15	compiler-predefine	values/sizes=2; class-layouts-or-set	value std::numeric_limits<double>::digits: 53 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__DBL_MAX_EXP__	libstdc++-15	compiler-predefine	values/sizes=1; class-layouts-or-set	value std::numeric_limits<double>::max_exponent: 1024 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__DBL_MIN_EXP__	libstdc++-15	compiler-predefine	values/sizes=1; class-layouts-or-set	value std::numeric_limits<double>::min_exponent: -1021 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__FLT128_DIG__	libstdc++-15	compiler-predefine	class-layouts-or-set	class gone std::remove_cvref<_Float128&> (=0)	not tested	compiler predefine or not tested	-	no	
+__FLT32_DIG__	libstdc++-15	compiler-predefine	class-layouts-or-set	class gone std::numeric_limits<_Float32> (-U)	not tested	compiler predefine or not tested	-	no	
+__FLT64_DIG__	libstdc++-15	compiler-predefine	class-layouts-or-set	class gone std::numeric_limits<_Float64> (-U)	not tested	compiler predefine or not tested	-	no	
+__FLT_HAS_DENORM__	libstdc++-15	compiler-predefine	values/sizes=2	value std::numeric_limits<float>::has_denorm: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__FLT_HAS_INFINITY__	libstdc++-15	compiler-predefine	values/sizes=2	value std::numeric_limits<float>::has_infinity: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__FLT_HAS_QUIET_NAN__	libstdc++-15	compiler-predefine	values/sizes=3	value std::numeric_limits<float>::has_quiet_NaN: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__FLT_MANT_DIG__	libstdc++-15	compiler-predefine	values/sizes=2; class-layouts-or-set	value std::numeric_limits<float>::digits: 24 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__FLT_MAX_EXP__	libstdc++-15	compiler-predefine	values/sizes=1; class-layouts-or-set	value std::numeric_limits<float>::max_exponent: 128 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__FLT_MIN_EXP__	libstdc++-15	compiler-predefine	values/sizes=1; class-layouts-or-set	value std::numeric_limits<float>::min_exponent: -125 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__GCC_ATOMIC_CHAR_LOCK_FREE	libstdc++-15	compiler-predefine	values/sizes=1	value std::atomic<char>::is_always_lock_free: 1 -> 0 (=1)	not tested	compiler predefine or not tested	-	no	
+__GCC_ATOMIC_INT_LOCK_FREE	libstdc++-15	compiler-predefine	values/sizes=2; class-layouts-or-set	value std::atomic<int>::is_always_lock_free: 1 -> 0 (=1)	not tested	compiler predefine or not tested	-	no	
+__GCC_ATOMIC_TEST_AND_SET_TRUEVAL	libstdc++-15	compiler-predefine	class-layouts-or-set	new class std::__or_<std::is_arithmetic<unsigned char>, std::is_enum<u (=0)	not tested	compiler predefine or not tested	-	no	
+__GCC_DESTRUCTIVE_SIZE	libstdc++-15	compiler-predefine	values/sizes=1; rows-fail-to-compile	value std::hardware_destructive_interference_size: 64 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_hardware_interference_size
+__GNUC_EXECUTION_CHARSET_NAME	libstdc++-15	compiler-predefine	class-layouts-or-set	class gone std::__unicode::__literal_encoding_is_unicode<char>()::<lamb (-U)	not tested	compiler predefine or not tested	-	no	
+__GNUC_WIDE_EXECUTION_CHARSET_NAME	libstdc++-15	compiler-predefine	class-layouts-or-set	class gone std::remove_reference<std::ranges::subrange<const wchar_t*,  (-U)	not tested	compiler predefine or not tested	-	no	
+__GNUC__	libstdc++-15	compiler-predefine	values/sizes=13; class-layouts-or-set	value noexcept(std::abort()): 1 -> 0 (=1)	not tested	compiler predefine or not tested	-	no	CMSG_DATA,HUGE_VAL,HUGE_VALF,HUGE_VALL,HUGE_VAL_F128
+__INT_MAX__	libstdc++-15	compiler-predefine	values/sizes=1; rows-fail-to-compile	value std::numeric_limits<int>::max(): 2147483647 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	WORD_BIT
+__LDBL_HAS_DENORM__	libstdc++-15	compiler-predefine	values/sizes=2	value std::numeric_limits<long double>::has_denorm: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__LDBL_HAS_INFINITY__	libstdc++-15	compiler-predefine	values/sizes=2	value std::numeric_limits<long double>::has_infinity: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__LDBL_HAS_QUIET_NAN__	libstdc++-15	compiler-predefine	values/sizes=3	value std::numeric_limits<long double>::has_quiet_NaN: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__LDBL_MANT_DIG__	libstdc++-15	compiler-predefine	values/sizes=2; class-layouts-or-set	value std::numeric_limits<long double>::digits: 64 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	
+__LDBL_MAX_EXP__	libstdc++-15	compiler-predefine	values/sizes=1	value std::numeric_limits<long double>::max_exponent: 16384 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	
+__LDBL_MIN_EXP__	libstdc++-15	compiler-predefine	values/sizes=1	value std::numeric_limits<long double>::min_exponent: -16381 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	
+__ORDER_BIG_ENDIAN__	libstdc++-15	compiler-predefine	values/sizes=2; class-layouts-or-set	value (int)std::endian::big: 4321 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	
+__ORDER_LITTLE_ENDIAN__	libstdc++-15	compiler-predefine	values/sizes=3	value (int)std::endian::little: 1234 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	
+__PTRDIFF_MAX__	libstdc++-15	compiler-predefine	class-layouts-or-set	new class std::is_same<long unsigned int, signed char> (=__SIZE_MAX__)	not tested	compiler predefine or not tested	-	no	
+__SIZEOF_FLOAT128__	libstdc++-15	compiler-predefine	class-layouts-or-set	class gone std::numeric_limits<__float128> (-U)	not tested	compiler predefine or not tested	-	no	
+__SIZEOF_INT128__	libstdc++-15	compiler-predefine	values/sizes=2; class-layouts-or-set	sizeof std::ranges::__detail::__max_size_type: 32 -> 16 (-U)	not tested	compiler predefine or not tested	-	no	
+__SIZEOF_LONG__	libstdc++-15	compiler-predefine	values/sizes=14; class-layouts-or-set; rows-fail-to-compile	sizeof std::bitset<65>: 16 -> 72 (=1)	not tested	compiler predefine or not tested	-	no	
+__SIZE_WIDTH__	libstdc++-15	compiler-predefine	class-layouts-or-set	class gone struct std::remove_reference<class std::basic_stringstream<c (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__STRICT_ANSI__	libstdc++-15	compiler-predefine	public macros only		not tested	compiler predefine or not tested	-	no	CMPLX,CMPLXF,CMPLXF128,CMPLXF32,CMPLXF32X
+__clang_literal_encoding__	libstdc++-15	compiler-predefine	class-layouts-or-set	class gone struct std::remove_reference<class std::ranges::subrange<con (-U)	not tested	compiler predefine or not tested	-	no	
+__clang_major__	libstdc++-15	compiler-predefine	class-layouts-or-set	class gone struct __iseqsig_type<_Float128> (empty) (=1)	not tested	compiler predefine or not tested	-	no	HUGE_VAL_F128,M_1_PIf128,M_2_PIf128,M_2_SQRTPIf128,M_Ef128
+__clang_wide_literal_encoding__	libstdc++-15	compiler-predefine	class-layouts-or-set	class gone struct std::remove_reference<class std::ranges::subrange<con (-U)	not tested	compiler predefine or not tested	-	no	
+__cpp_aligned_new	libstdc++-15	compiler-predefine	rows-fail-to-compile	does not compile: sizeof std::barrier<>: 'barrier' is not a member of 'std' (=0)	not tested	compiler predefine or not tested	-	no	__cpp_lib_barrier
+__cpp_char8_t	libstdc++-15	compiler-predefine	values/sizes=12; rows-fail-to-compile	value std::numeric_limits<char8_t>::digits: 8 -> 0 (-U)	not tested	compiler predefine or not tested	-	no	ATOMIC_CHAR8_T_LOCK_FREE,__cpp_lib_char8_t
+__cpp_concepts	libstdc++-15	compiler-predefine	class-layouts-or-set	layout of struct std::_Optional_base<int> changes (=201907)	not tested	compiler predefine or not tested	-	no	__cpp_lib_atomic_value_initialization,__cpp_lib_concepts,__cpp_lib_constrained_equality,__cpp_lib_make_obj_using_allocator,__cpp_lib_move_iterator_concept
+__cpp_conditional_explicit	libstdc++-15	compiler-predefine	class-layouts-or-set	new class std::_TupleConstraints<true, std::chrono::time_zone::_Impl*, (=0)	not tested	compiler predefine or not tested	-	no	
+__cpp_consteval	libstdc++-15	compiler-predefine	class-layouts-or-set	new class std::_TupleConstraints<true, std::chrono::time_zone::_Impl*, (=0)	not tested	compiler predefine or not tested	-	no	
+__cpp_constexpr	libstdc++-15	compiler-predefine	class-layouts-or-set	layout of struct std::__detail::__variant::_Uninitialized<class std::b changes (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_variant
+__cpp_deduction_guides	libstdc++-15	compiler-predefine	class-layouts-or-set	class gone std::__is_allocator<std::allocator<char>, void> (=0)	not tested	compiler predefine or not tested	-	no	
+__cpp_exceptions	libstdc++-15	compiler-predefine	class-layouts-or-set	class gone std::is_error_condition_enum<std::error_code> (=0)	not tested	compiler predefine or not tested	-	no	
+__cpp_if_constexpr	libstdc++-15	compiler-predefine	class-layouts-or-set	new class std::__is_ratio<std::ratio<1000000000, 1> > (-U)	not tested	compiler predefine or not tested	-	no	
+__cpp_impl_destroying_delete	libstdc++-15	compiler-predefine	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_destroying_delete
+__cpp_impl_three_way_comparison	libstdc++-15	compiler-predefine	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_constrained_equality,__cpp_lib_three_way_comparison
+__cpp_inline_variables	libstdc++-15	compiler-predefine	class-layouts-or-set	new class std::__static_gcd<1000000000, 0> (=0)	not tested	compiler predefine or not tested	-	no	
+__cpp_rtti	libstdc++-15	compiler-predefine	rows-fail-to-compile; class-layouts-or-set	does not compile: value noexcept(an.type()): 'class std::any' has no member named 'type' (=0)	not tested	compiler predefine or not tested	-	no	
+_GNU_SOURCE	libstdc++-16	compiler-predefine	public macros only		not tested	compiler predefine or not tested	-	no	ADJ_ESTERROR,ADJ_FREQUENCY,ADJ_MAXERROR,ADJ_MICRO,ADJ_NANO
+__BYTE_ORDER__	libstdc++-16	compiler-predefine	values/sizes=2; class-layouts-or-set	value (int)std::endian::native == (int)std::endian::little: 1 -> 0 (=1)	not tested	compiler predefine or not tested	-	no	
+__DBL_HAS_DENORM__	libstdc++-16	compiler-predefine	values/sizes=2	value std::numeric_limits<double>::has_denorm: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__DBL_HAS_INFINITY__	libstdc++-16	compiler-predefine	values/sizes=2	value std::numeric_limits<double>::has_infinity: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__DBL_HAS_QUIET_NAN__	libstdc++-16	compiler-predefine	values/sizes=3	value std::numeric_limits<double>::has_quiet_NaN: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__DBL_MANT_DIG__	libstdc++-16	compiler-predefine	values/sizes=2; class-layouts-or-set	value std::numeric_limits<double>::digits: 53 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__DBL_MAX_EXP__	libstdc++-16	compiler-predefine	values/sizes=1; class-layouts-or-set	value std::numeric_limits<double>::max_exponent: 1024 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__DBL_MIN_EXP__	libstdc++-16	compiler-predefine	values/sizes=1; class-layouts-or-set	value std::numeric_limits<double>::min_exponent: -1021 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__FLT128_DIG__	libstdc++-16	compiler-predefine	class-layouts-or-set	class gone std::remove_cvref<__float128&> (=0)	not tested	compiler predefine or not tested	-	no	
+__FLT16_DIG__	libstdc++-16	compiler-predefine	class-layouts-or-set	layout of union std::__format::_Arg_value<class std::basic_format_cont changes (-U)	not tested	compiler predefine or not tested	-	no	
+__FLT32_DIG__	libstdc++-16	compiler-predefine	class-layouts-or-set	class gone std::numeric_limits<_Float32> (-U)	not tested	compiler predefine or not tested	-	no	
+__FLT64_DIG__	libstdc++-16	compiler-predefine	class-layouts-or-set	class gone std::numeric_limits<_Float64> (-U)	not tested	compiler predefine or not tested	-	no	
+__FLT_HAS_DENORM__	libstdc++-16	compiler-predefine	values/sizes=2	value std::numeric_limits<float>::has_denorm: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__FLT_HAS_INFINITY__	libstdc++-16	compiler-predefine	values/sizes=2	value std::numeric_limits<float>::has_infinity: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__FLT_HAS_QUIET_NAN__	libstdc++-16	compiler-predefine	values/sizes=3	value std::numeric_limits<float>::has_quiet_NaN: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__FLT_MANT_DIG__	libstdc++-16	compiler-predefine	values/sizes=2; class-layouts-or-set	value std::numeric_limits<float>::digits: 24 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__FLT_MAX_EXP__	libstdc++-16	compiler-predefine	values/sizes=1; class-layouts-or-set	value std::numeric_limits<float>::max_exponent: 128 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__FLT_MIN_EXP__	libstdc++-16	compiler-predefine	values/sizes=1; class-layouts-or-set	value std::numeric_limits<float>::min_exponent: -125 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__GCC_ATOMIC_CHAR_LOCK_FREE	libstdc++-16	compiler-predefine	values/sizes=1	value std::atomic<char>::is_always_lock_free: 1 -> 0 (=1)	not tested	compiler predefine or not tested	-	no	
+__GCC_ATOMIC_INT_LOCK_FREE	libstdc++-16	compiler-predefine	values/sizes=6; class-layouts-or-set	value std::atomic<int>::is_always_lock_free: 1 -> 0 (=1)	not tested	compiler predefine or not tested	-	no	
+__GCC_ATOMIC_TEST_AND_SET_TRUEVAL	libstdc++-16	compiler-predefine	class-layouts-or-set	new class std::__atomic_wait_address_v<unsigned char, atomic_flag::wai (=0)	not tested	compiler predefine or not tested	-	no	
+__GCC_DESTRUCTIVE_SIZE	libstdc++-16	compiler-predefine	values/sizes=1; rows-fail-to-compile	value std::hardware_destructive_interference_size: 64 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_hardware_interference_size
+__GNUC_EXECUTION_CHARSET_NAME	libstdc++-16	compiler-predefine	class-layouts-or-set	class gone std::__unicode::__literal_encoding_is_unicode<char>()::<lamb (-U)	not tested	compiler predefine or not tested	-	no	
+__GNUC_WIDE_EXECUTION_CHARSET_NAME	libstdc++-16	compiler-predefine	class-layouts-or-set	class gone std::remove_reference<std::ranges::subrange<const wchar_t*,  (-U)	not tested	compiler predefine or not tested	-	no	
+__GNUC__	libstdc++-16	compiler-predefine	values/sizes=13; class-layouts-or-set	value noexcept(std::abort()): 1 -> 0 (=1)	not tested	compiler predefine or not tested	-	no	CMSG_DATA,HUGE_VAL,HUGE_VALF,HUGE_VALL,HUGE_VAL_F128
+__INT_MAX__	libstdc++-16	compiler-predefine	values/sizes=1; rows-fail-to-compile	value std::numeric_limits<int>::max(): 2147483647 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	WORD_BIT
+__INT_WIDTH__	libstdc++-16	compiler-predefine	public macros only		not tested	compiler predefine or not tested	-	no	USHRT_MAX
+__LDBL_HAS_DENORM__	libstdc++-16	compiler-predefine	values/sizes=2	value std::numeric_limits<long double>::has_denorm: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__LDBL_HAS_INFINITY__	libstdc++-16	compiler-predefine	values/sizes=2	value std::numeric_limits<long double>::has_infinity: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__LDBL_HAS_QUIET_NAN__	libstdc++-16	compiler-predefine	values/sizes=3	value std::numeric_limits<long double>::has_quiet_NaN: 1 -> 0 (=0)	not tested	compiler predefine or not tested	-	no	
+__LDBL_MANT_DIG__	libstdc++-16	compiler-predefine	values/sizes=2; class-layouts-or-set	value std::numeric_limits<long double>::digits: 64 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	
+__LDBL_MAX_EXP__	libstdc++-16	compiler-predefine	values/sizes=1	value std::numeric_limits<long double>::max_exponent: 16384 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	
+__LDBL_MIN_EXP__	libstdc++-16	compiler-predefine	values/sizes=1	value std::numeric_limits<long double>::min_exponent: -16381 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	
+__ORDER_BIG_ENDIAN__	libstdc++-16	compiler-predefine	values/sizes=2; class-layouts-or-set	value (int)std::endian::big: 4321 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	
+__ORDER_LITTLE_ENDIAN__	libstdc++-16	compiler-predefine	values/sizes=3	value (int)std::endian::little: 1234 -> 1 (=1)	not tested	compiler predefine or not tested	-	no	
+__SHRT_WIDTH__	libstdc++-16	compiler-predefine	public macros only		not tested	compiler predefine or not tested	-	no	USHRT_MAX
+__SIZEOF_FLOAT128__	libstdc++-16	compiler-predefine	class-layouts-or-set	layout of union std::__format::_Arg_value<class std::basic_format_cont changes (-U)	not tested	compiler predefine or not tested	-	no	
+__SIZEOF_INT128__	libstdc++-16	compiler-predefine	values/sizes=2; class-layouts-or-set	sizeof std::ranges::__detail::__max_size_type: 32 -> 16 (-U)	not tested	compiler predefine or not tested	-	no	
+__SIZEOF_INT__	libstdc++-16	compiler-predefine	values/sizes=1	value noexcept(std::to_string(1)): 1 -> 0 (=__SIZEOF_LONG__)	not tested	compiler predefine or not tested	-	no	
+__SIZEOF_LONG__	libstdc++-16	compiler-predefine	values/sizes=14; class-layouts-or-set; rows-fail-to-compile	sizeof std::bitset<65>: 16 -> 72 (=1)	not tested	compiler predefine or not tested	-	no	
+__SIZE_WIDTH__	libstdc++-16	compiler-predefine	class-layouts-or-set	class gone std::remove_reference<std::__cxx11::basic_stringstream<char> (=1)	not tested	compiler predefine or not tested	-	no	__cpp_lib_to_chars
+__STRICT_ANSI__	libstdc++-16	compiler-predefine	public macros only		not tested	compiler predefine or not tested	-	no	CMPLX,CMPLXF,CMPLXF128,CMPLXF32,CMPLXF32X
+__clang__	libstdc++-16	compiler-predefine	class-layouts-or-set	new class std::__like_impl<std::_Binder<false, std::pair<int, char> >& (=1)	spelled	undefined; set in cerastes front end	yes	no	
+__clang_literal_encoding__	libstdc++-16	compiler-predefine	class-layouts-or-set	class gone struct std::remove_reference<class std::ranges::subrange<con (-U)	not tested	compiler predefine or not tested	-	no	
+__clang_major__	libstdc++-16	compiler-predefine	class-layouts-or-set	class gone struct __iseqsig_type<_Float128> (empty) (=1)	not tested	compiler predefine or not tested	-	no	HUGE_VAL_F128,M_1_PIf128,M_2_PIf128,M_2_SQRTPIf128,M_Ef128
+__clang_wide_literal_encoding__	libstdc++-16	compiler-predefine	class-layouts-or-set	class gone struct std::remove_reference<class std::ranges::subrange<con (-U)	not tested	compiler predefine or not tested	-	no	
+__cpp_aligned_new	libstdc++-16	compiler-predefine	rows-fail-to-compile	does not compile: sizeof std::barrier<>: 'barrier' is not a member of 'std' (=0)	not tested	compiler predefine or not tested	-	no	__cpp_lib_barrier
+__cpp_char8_t	libstdc++-16	compiler-predefine	values/sizes=12; rows-fail-to-compile	value std::numeric_limits<char8_t>::digits: 8 -> 0 (-U)	not tested	compiler predefine or not tested	-	no	ATOMIC_CHAR8_T_LOCK_FREE,__cpp_lib_char8_t
+__cpp_concepts	libstdc++-16	compiler-predefine	class-layouts-or-set	layout of struct std::_Optional_base<int> changes (=201907)	not tested	compiler predefine or not tested	-	no	__cpp_lib_atomic_value_initialization,__cpp_lib_concepts,__cpp_lib_constrained_equality,__cpp_lib_move_iterator_concept,__cpp_lib_ranges
+__cpp_conditional_explicit	libstdc++-16	compiler-predefine	class-layouts-or-set	new class std::_TupleConstraints<true, std::chrono::time_zone::_Impl*, (=0)	not tested	compiler predefine or not tested	-	no	
+__cpp_consteval	libstdc++-16	compiler-predefine	class-layouts-or-set	new class std::_TupleConstraints<true, std::chrono::time_zone::_Impl*, (=0)	not tested	compiler predefine or not tested	-	no	
+__cpp_deduction_guides	libstdc++-16	compiler-predefine	class-layouts-or-set	class gone std::__is_allocator<std::allocator<char>, void> (=0)	not tested	compiler predefine or not tested	-	no	
+__cpp_exceptions	libstdc++-16	compiler-predefine	class-layouts-or-set	class gone std::is_error_condition_enum<std::error_code> (=0)	not tested	compiler predefine or not tested	-	no	
+__cpp_if_constexpr	libstdc++-16	compiler-predefine	class-layouts-or-set	new class std::__is_ratio<std::ratio<1, 250> > (-U)	not tested	compiler predefine or not tested	-	no	
+__cpp_impl_destroying_delete	libstdc++-16	compiler-predefine	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_destroying_delete
+__cpp_impl_three_way_comparison	libstdc++-16	compiler-predefine	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_constrained_equality,__cpp_lib_three_way_comparison
+__cpp_inline_variables	libstdc++-16	compiler-predefine	class-layouts-or-set	new class std::__static_gcd<1000000000, 0> (=0)	not tested	compiler predefine or not tested	-	no	
+__cpp_rtti	libstdc++-16	compiler-predefine	rows-fail-to-compile; class-layouts-or-set	does not compile: value noexcept(an.type()): 'class std::any' has no member named 'type' (=0)	not tested	compiler predefine or not tested	-	no	
+__cpp_lib_assume_aligned	libstdc++-15	feature-test	class-layouts-or-set	class gone struct std::is_same<unsigned long, unsigned char> (empty) (=1)	value (needs the defining header)	defined 201811L	yes	no	
+__cpp_lib_atomic_shared_ptr	libstdc++-15	feature-test	values/sizes=1; rows-fail-to-compile	alignof std::atomic<std::shared_ptr<int>>: 8 -> None (=1)	value (needs the defining header)	defined 201711L	yes	no	
+__cpp_lib_atomic_wait	libstdc++-15	feature-test	values/sizes=7; rows-fail-to-compile	sizeof std::binary_semaphore: 4 -> 32 (=0)	value (needs the defining header)	defined 201907L	yes	no	ITIMER_PROF,ITIMER_REAL,ITIMER_VIRTUAL,SYS__sysctl,SYS_accept
+__cpp_lib_common_reference	libstdc++-15	feature-test	class-layouts-or-set	class gone struct std::add_pointer<const class std::error_category *con (=0)	value (needs the defining header)	defined 202302L	yes	no	
+__cpp_lib_concepts	libstdc++-15	feature-test	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_constrained_equality,__cpp_lib_move_iterator_concept,__cpp_lib_ranges,__cpp_lib_span,__cpp_lib_three_way_comparison
+__cpp_lib_is_constant_evaluated	libstdc++-15	feature-test	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_constexpr_char_traits,__cpp_lib_constexpr_string
+__cpp_lib_jthread	libstdc++-15	feature-test	class-layouts-or-set	class gone struct std::remove_reference<class std::stop_token &> (empty (=1)	value (needs the defining header)	defined 201911L	yes	no	
+__cpp_lib_make_obj_using_allocator	libstdc++-15	feature-test	class-layouts-or-set	new class std::__format::__do_vformat_to<_Sink_iter<char>, char, std:: (=1)	value (needs the defining header)	defined 201811L	yes	no	
+__cpp_lib_memory_resource	libstdc++-15	feature-test	rows-fail-to-compile	does not compile: sizeof std::pmr::synchronized_pool_resource: no member named 'synchronized_pool_resource' in namespace 'std::pmr';  (=1)	value (needs the defining header)	defined 201603L	yes	no	
+__cpp_lib_ranges_as_rvalue	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::ranges::views::__adaptor::_RangeAdaptorClosure<s (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_cache_latest	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::ranges::views::__adaptor::_RangeAdaptorClosure<s (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_chunk	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::ranges::views::__adaptor::_RangeAdaptor<struct s (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_chunk_by	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::ranges::views::__adaptor::_RangeAdaptor<struct s (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_enumerate	libstdc++-15	feature-test	class-layouts-or-set	new class std::ranges::views::__adaptor::_RangeAdaptorClosure<std::ran (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_repeat	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::ranges::views::_Repeat (empty) (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_slide	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::ranges::views::__adaptor::_RangeAdaptor<struct s (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_to_input	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::ranges::views::__adaptor::_RangeAdaptorClosure<s (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_zip	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::__type_identity<struct std::chrono::time_zone::_ (=1)	spelled	undefined	yes	no	
+__cpp_lib_remove_cvref	libstdc++-15	feature-test	class-layouts-or-set	class gone struct std::remove_cvref<const class std::optional<struct st (=1)	value (needs the defining header)	defined 201711L	yes	no	
+__cpp_lib_semaphore	libstdc++-15	feature-test	class-layouts-or-set	layout of struct std::stop_token::_Stop_cb changes (=1)	value (needs the defining header)	defined 201907L	yes	no	
+__cpp_lib_shared_ptr_arrays	libstdc++-15	feature-test	rows-fail-to-compile	does not compile: sizeof std::_Sp_counted_array_base<std::string>: no template named '_Sp_counted_array_base' in namespace 'std'; did you (=1)	value (needs the defining header)	defined 201707L	yes	no	
+__cpp_lib_smart_ptr_for_overwrite	libstdc++-15	feature-test	class-layouts-or-set	class gone struct std::_Sp_overwrite_tag (empty) (=1)	value (needs the defining header)	defined 202002L	yes	no	
+__cpp_lib_source_location	libstdc++-15	feature-test	rows-fail-to-compile	does not compile: sizeof std::source_location: no member named 'source_location' in namespace 'std' (=0)	value (needs the defining header)	defined 201907L	yes	no	
+__cpp_lib_string_udls	libstdc++-15	feature-test	class-layouts-or-set	class gone struct std::basic_string<char8_t>::__sv_wrapper (=1)	value (needs the defining header)	defined 201304L	yes	no	
+__cpp_lib_three_way_comparison	libstdc++-15	feature-test	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_constrained_equality
+__cpp_lib_to_chars	libstdc++-15	feature-test	class-layouts-or-set	class gone struct std::remove_cvref<float &> (empty) (=1)	value (needs the defining header)	defined 201611L	yes	no	
+__cpp_modules	libstdc++-15	feature-test	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_modules
+__glibcxx_double_has_denorm_loss	libstdc++-15	feature-test	values/sizes=1	value std::numeric_limits<double>::has_denorm_loss: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_double_tinyness_before	libstdc++-15	feature-test	values/sizes=1	value std::numeric_limits<double>::tinyness_before: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_double_traps	libstdc++-15	feature-test	values/sizes=1	value std::numeric_limits<double>::traps: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_flat_map	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::sorted_unique_t (empty) (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_flat_set	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::sorted_unique_t (empty) (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_float_has_denorm_loss	libstdc++-15	feature-test	values/sizes=1	value std::numeric_limits<float>::has_denorm_loss: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_float_tinyness_before	libstdc++-15	feature-test	values/sizes=1	value std::numeric_limits<float>::tinyness_before: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_float_traps	libstdc++-15	feature-test	values/sizes=1	value std::numeric_limits<float>::traps: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_integral_traps	libstdc++-15	feature-test	values/sizes=16	value std::numeric_limits<int>::traps: 1 -> 0 (=0)	value (needs the defining header)	defined true	yes	no	
+__glibcxx_long_double_has_denorm_loss	libstdc++-15	feature-test	values/sizes=1	value std::numeric_limits<long double>::has_denorm_loss: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_long_double_tinyness_before	libstdc++-15	feature-test	values/sizes=1	value std::numeric_limits<long double>::tinyness_before: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_long_double_traps	libstdc++-15	feature-test	values/sizes=1	value std::numeric_limits<long double>::traps: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_ranges_contains	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::ranges::__contains_fn (empty) (=202207)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_ranges_find_last	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::ranges::__find_last_fn (empty) (=202207)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_ranges_iota	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::ranges::__iota_fn (empty) (=202202)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_ranges_to_container	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::from_range_t (empty) (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_ranges_zip	libstdc++-15	feature-test	class-layouts-or-set	new class struct std::remove_cvref<class std::optional<char> &> (empty (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_string_resize_and_overwrite	libstdc++-15	feature-test	class-layouts-or-set	new class std::__cxx11::basic_string<char>::resize_and_overwrite<std:: (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_tuple_like	libstdc++-15	feature-test	class-layouts-or-set; rows-fail-to-compile	new class struct std::remove_cvref<struct std::pair<const long, long>  (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__cpp_lib_atomic_shared_ptr	libstdc++-16	feature-test	values/sizes=1; rows-fail-to-compile	alignof std::atomic<std::shared_ptr<int>>: 8 -> None (=1)	value (needs the defining header)	defined 201711L	yes	no	
+__cpp_lib_atomic_wait	libstdc++-16	feature-test	rows-fail-to-compile	does not compile: sizeof std::__detail::__wait_result_type: no member named '__wait_result_type' in namespace 'std::__detail'; did (=0)	value (needs the defining header)	defined 201907L	yes	no	ITIMER_PROF,ITIMER_REAL,ITIMER_VIRTUAL,TIMESPEC_TO_TIMEVAL,TIMEVAL_TO_TIMESPEC
+__cpp_lib_chrono_cxx20	libstdc++-16	feature-test	rows-fail-to-compile	does not compile: signed std::underlying_type_t<std::chrono::choose>: no member named 'choose' in namespace 'std::chrono' (=1)	spelled	undefined	yes	no	
+__cpp_lib_common_reference	libstdc++-16	feature-test	class-layouts-or-set	class gone struct std::add_pointer<const class std::error_category *con (=0)	value (needs the defining header)	defined 202302L	yes	no	
+__cpp_lib_concepts	libstdc++-16	feature-test	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_constrained_equality,__cpp_lib_move_iterator_concept,__cpp_lib_ranges,__cpp_lib_span,__cpp_lib_three_way_comparison
+__cpp_lib_is_constant_evaluated	libstdc++-16	feature-test	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_constexpr_char_traits,__cpp_lib_constexpr_string
+__cpp_lib_make_obj_using_allocator	libstdc++-16	feature-test	class-layouts-or-set	new class std::__format::__do_vformat_to<_Sink_iter<char>, char, std:: (=1)	spelled	undefined	yes	no	
+__cpp_lib_memory_resource	libstdc++-16	feature-test	rows-fail-to-compile	does not compile: sizeof std::pmr::synchronized_pool_resource: no member named 'synchronized_pool_resource' in namespace 'std::pmr';  (=1)	value (needs the defining header)	defined 201603L	yes	no	
+__cpp_lib_node_extract	libstdc++-16	feature-test	rows-fail-to-compile	does not compile: sizeof std::multiset<char>::node_type: no member named 'node_type' in 'std::multiset<char>'; did you mean 'si (=1)	value (needs the defining header)	defined 201606L	yes	no	
+__cpp_lib_ranges_as_rvalue	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::ranges::views::__adaptor::_RangeAdaptorClosure<s (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_cache_latest	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::ranges::views::__adaptor::_RangeAdaptorClosure<s (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_chunk	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::ranges::views::__adaptor::_RangeAdaptor<struct s (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_chunk_by	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::ranges::views::__adaptor::_RangeAdaptor<struct s (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_enumerate	libstdc++-16	feature-test	class-layouts-or-set	new class std::ranges::views::__adaptor::_RangeAdaptorClosure<std::ran (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_indices	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::ranges::views::_Indices (empty) (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_repeat	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::ranges::views::_Repeat (empty) (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_slide	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::ranges::views::__adaptor::_RangeAdaptor<struct s (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_to_input	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::ranges::views::__adaptor::_RangeAdaptorClosure<s (=1)	spelled	undefined	yes	no	
+__cpp_lib_ranges_zip	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::__type_identity<struct std::chrono::time_zone::_ (=1)	spelled	undefined	yes	no	
+__cpp_lib_remove_cvref	libstdc++-16	feature-test	class-layouts-or-set	class gone struct std::remove_cvref<const class std::optional<struct st (=1)	value (needs the defining header)	defined 201711L	yes	no	
+__cpp_lib_semaphore	libstdc++-16	feature-test	public macros only		value (needs the defining header)	defined 201907L	-	no	ITIMER_PROF,ITIMER_REAL,ITIMER_VIRTUAL,TIMESPEC_TO_TIMEVAL,TIMEVAL_TO_TIMESPEC
+__cpp_lib_shared_ptr_arrays	libstdc++-16	feature-test	rows-fail-to-compile	does not compile: sizeof std::_Sp_counted_array_base<std::string>: no template named '_Sp_counted_array_base' in namespace 'std'; did you (=1)	value (needs the defining header)	defined 201707L	yes	no	
+__cpp_lib_smart_ptr_for_overwrite	libstdc++-16	feature-test	class-layouts-or-set	class gone struct std::_Sp_overwrite_tag (empty) (=1)	value (needs the defining header)	defined 202002L	yes	no	
+__cpp_lib_source_location	libstdc++-16	feature-test	rows-fail-to-compile	does not compile: sizeof std::source_location: no member named 'source_location' in namespace 'std' (=0)	value (needs the defining header)	defined 201907L	yes	no	
+__cpp_lib_string_udls	libstdc++-16	feature-test	class-layouts-or-set	class gone struct std::basic_string<char8_t>::__sv_wrapper (=1)	value (needs the defining header)	defined 201304L	yes	no	
+__cpp_lib_three_way_comparison	libstdc++-16	feature-test	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_constrained_equality
+__cpp_lib_to_chars	libstdc++-16	feature-test	class-layouts-or-set	class gone struct std::remove_cvref<float &> (empty) (=1)	value (needs the defining header)	defined 201611L	yes	no	
+__cpp_modules	libstdc++-16	feature-test	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_modules
+__glibcxx_copyable_function	libstdc++-16	feature-test	class-layouts-or-set	new class union std::__polyfunc::_Ptrs (=1)	spelled	undefined	yes	no	
+__glibcxx_double_has_denorm_loss	libstdc++-16	feature-test	values/sizes=1	value std::numeric_limits<double>::has_denorm_loss: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_double_tinyness_before	libstdc++-16	feature-test	values/sizes=1	value std::numeric_limits<double>::tinyness_before: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_double_traps	libstdc++-16	feature-test	values/sizes=1	value std::numeric_limits<double>::traps: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_flat_map	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::sorted_unique_t (empty) (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_flat_set	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::sorted_unique_t (empty) (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_float_has_denorm_loss	libstdc++-16	feature-test	values/sizes=1	value std::numeric_limits<float>::has_denorm_loss: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_float_tinyness_before	libstdc++-16	feature-test	values/sizes=1	value std::numeric_limits<float>::tinyness_before: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_float_traps	libstdc++-16	feature-test	values/sizes=1	value std::numeric_limits<float>::traps: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_format_path	libstdc++-16	feature-test	rows-fail-to-compile		spelled	undefined	yes	no	
+__glibcxx_function_ref	libstdc++-16	feature-test	class-layouts-or-set	new class union std::__polyfunc::_Ptrs (=1)	spelled	undefined	yes	no	
+__glibcxx_integral_traps	libstdc++-16	feature-test	values/sizes=16	value std::numeric_limits<int>::traps: 1 -> 0 (=0)	value (needs the defining header)	defined true	yes	no	
+__glibcxx_long_double_has_denorm_loss	libstdc++-16	feature-test	values/sizes=1	value std::numeric_limits<long double>::has_denorm_loss: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_long_double_tinyness_before	libstdc++-16	feature-test	values/sizes=1	value std::numeric_limits<long double>::tinyness_before: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_long_double_traps	libstdc++-16	feature-test	values/sizes=1	value std::numeric_limits<long double>::traps: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__glibcxx_move_only_function	libstdc++-16	feature-test	class-layouts-or-set	new class union std::__polyfunc::_Ptrs (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_ranges_contains	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::ranges::__contains_fn (empty) (=202207)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_ranges_find_last	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::ranges::__find_last_fn (empty) (=202207)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_ranges_iota	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::ranges::__iota_fn (empty) (=202202)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_ranges_starts_ends_with	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::ranges::__starts_with_fn (empty) (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_ranges_to_container	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::from_range_t (empty) (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_ranges_zip	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::remove_cvref<class std::optional<char> &> (empty (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_smart_ptr_owner_equality	libstdc++-16	feature-test	class-layouts-or-set	new class struct std::owner_hash (empty) (=1)	spelled	undefined	yes	no	
+__glibcxx_string_resize_and_overwrite	libstdc++-16	feature-test	class-layouts-or-set	new class std::__cxx11::basic_string<char>::resize_and_overwrite<std:: (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__glibcxx_tuple_like	libstdc++-16	feature-test	class-layouts-or-set; rows-fail-to-compile	new class struct std::remove_cvref<struct std::pair<const long, long>  (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+_LIBCPP_APPLE_CLANG_VER	libc++-21	library-internal	class-layouts-or-set	class gone struct std::__get_as_integer_type_impl<1> (empty) (=1)	spelled	undefined	yes	no	
+_LIBCPP_BIG_ENDIAN	libc++-21	library-internal	values/sizes=1	value std::string().max_size() % 1000: 606 -> 798 (=1)	spelled	undefined	yes	no	
+_LIBCPP_BUILDING_LIBRARY	libc++-21	library-internal	class-layouts-or-set	new class class std::__rs_default (empty) (=1)	spelled	undefined	yes	no	__cpp_lib_syncbuf
+_LIBCPP_CTYPE_H	libc++-21	library-internal	public macros only		not tested	compiler predefine or not tested	-	no	isalnum_l,isalpha_l,isascii,isascii_l,isblank_l
+_LIBCPP_CXX03_LANG	libc++-21	library-internal	public macros only		not tested	compiler predefine or not tested	-	no	decltype,nullptr,static_assert
+_LIBCPP_ERRNO_H	libc++-21	library-internal	public macros only		not tested	compiler predefine or not tested	-	no	E2BIG,EACCES,EADDRINUSE,EADDRNOTAVAIL,EADV
+_LIBCPP_FENV_H	libc++-21	library-internal	public macros only		not tested	compiler predefine or not tested	-	no	FE_ALL_EXCEPT,FE_DFL_ENV,FE_DFL_MODE,FE_DIVBYZERO,FE_DOWNWARD
+_LIBCPP_FLOAT_H	libc++-21	library-internal	public macros only		not tested	compiler predefine or not tested	-	no	DBL_DECIMAL_DIG,DBL_DIG,DBL_EPSILON,DBL_HAS_SUBNORM,DBL_MANT_DIG
+_LIBCPP_INTTYPES_H	libc++-21	library-internal	public macros only		not tested	compiler predefine or not tested	-	no	PRIB16,PRIB32,PRIB64,PRIB8,PRIBFAST16
+_LIBCPP_MATH_H	libc++-21	library-internal	public macros only		not tested	compiler predefine or not tested	-	no	FP_ILOGB0,FP_ILOGBNAN,FP_INFINITE,FP_INT_DOWNWARD,FP_INT_TONEAREST
+_LIBCPP_NO_LOCK_FREE_TYPES	libc++-21	library-internal	class-layouts-or-set	class gone struct std::__libcpp_is_always_lock_free<int> (empty) (=1)	spelled	undefined	yes	no	
+_LIBCPP_PROVIDES_DEFAULT_RUNE_TABLE	libc++-21	library-internal	values/sizes=21; class-layouts-or-set	value std::ctype_base::alnum: 3072 -> 96 (=1)	spelled	undefined	yes	no	
+_LIBCPP_STDLIB_H	libc++-21	library-internal	values/sizes=1	same decltype(std::div(1L, 1L)) , std::ldiv_t: 1 -> 0 (=1)	empty (needs the defining header)	defined 	yes	no	
+_LIBCPP_STRING_H	libc++-21	library-internal	public macros only		not tested	compiler predefine or not tested	-	no	strdupa,strndupa
+_LIBCPP_WIN32API	libc++-21	library-internal	values/sizes=6; class-layouts-or-set	sizeof std::random_device: 4 -> 1 (=1)	spelled	undefined	yes	no	
+_LIBCPP_WORKAROUND_OBJCXX_COMPILER_INTRINSICS	libc++-21	library-internal	class-layouts-or-set	new class struct std::is_void<const class std::error_category *const & (=1)	spelled	undefined	yes	no	
+_GLIBCXX_ABI_TAG_CXX11	libstdc++-15	library-internal	mangled-names=1	mangled f(std::ios_base::failure): _Z3f32NSt8ios_base7failureB5cxx11E -> _Z3f32NSt8ios_base7failureE (empty)	nonempty	defined __attribute ((__abi_tag__ ("cxx11")))	yes	no	
+_GLIBCXX_ASYNC_ABI_COMPAT	libstdc++-15	library-internal	rows-fail-to-compile	does not compile: sizeof std::future<int>: implicit instantiation of undefined template 'std::future<int>' (=1)	spelled	undefined	yes	no	
+_GLIBCXX_COMPATIBILITY_CXX0X	libstdc++-15	library-internal	values/sizes=1; rows-fail-to-compile; class-layouts-or-set	value std::is_nothrow_invocable_v<std::hash<std::string>, std::string>: 1 -> 0 (=1)	spelled	undefined	yes	no	
+_GLIBCXX_DEFINING_STRING_INSTANTIATIONS	libstdc++-15	library-internal	rows-fail-to-compile; class-layouts-or-set	does not compile: value std::string("abc").capacity(): static assertion expression is not an integral constant expression (=1)	spelled	undefined	yes	no	
+_GLIBCXX_DO_NOT_USE_BUILTIN_TRAITS	libstdc++-15	library-internal	class-layouts-or-set	layout of struct std::remove_pointer<const wchar_t *> (empty) changes (=1)	spelled	undefined	yes	no	
+_GLIBCXX_FILESYSTEM_IS_WINDOWS	libstdc++-15	library-internal	values/sizes=4; class-layouts-or-set	value std::filesystem::path::preferred_separator: 47 -> 92 (=1)	spelled	undefined	yes	no	
+_GLIBCXX_HAVE_BROKEN_STRTOLD	libstdc++-15	library-internal	class-layouts-or-set	class gone __gnu_cxx::__stoa<long double>(long double (*)(const char*,  (=1)	spelled	undefined	yes	no	
+_GLIBCXX_LDOUBLE_IS_IEEE_BINARY128	libstdc++-15	library-internal	class-layouts-or-set	class gone std::remove_cvref<_Float128&> (=1)	spelled	undefined	yes	no	
+_GLIBCXX_LDOUBLE_IS_IEEE_BINARY64	libstdc++-15	library-internal	class-layouts-or-set	new class struct std::__memcpyable<double *, long double *> (empty) (=1)	spelled	undefined	yes	no	
+_GLIBCXX_NOTHROW	libstdc++-15	library-internal	values/sizes=11; class-layouts-or-set	value std::is_nothrow_default_constructible_v<std::string>: 1 -> 0 (empty)	value	defined _GLIBCXX_USE_NOEXCEPT; line fails in -O0,-O2,-std=c++23,-std=gnu++20; set in cerastes front end	yes (some by another error)	no	
+_GLIBCXX_TSAN	libstdc++-15	library-internal	public macros only		not tested	compiler predefine or not tested	-	no	SANITIZER_CDECL,SANITIZER_COMMON_INTERFACE_DEFS_H,SANITIZER_TSAN_INTERFACE_H
+_GLIBCXX_USE_ALLOC_PTR_FOR_FWD_LIST	libstdc++-15	library-internal	rows-fail-to-compile	does not compile: sizeof std::__fwdlist::_Node<int*>::_Uninit_storage: no member named '_Node' in namespace 'std::__fwdlist' (=0)	value (needs the defining header)	defined 1	yes	no	
+_GLIBCXX_USE_ALLOC_PTR_FOR_LIST	libstdc++-15	library-internal	class-layouts-or-set	new class struct std::is_same<struct std::_List_node<int> *, struct st (=0)	value (needs the defining header)	defined 1	yes	no	
+_GLIBCXX_USE_ALLOC_PTR_FOR_RB_TREE	libstdc++-15	library-internal	class-layouts-or-set	new class struct std::is_same<struct std::_Rb_tree_node<struct std::pa (=0)	value (needs the defining header)	defined 1	yes	no	
+_GLIBCXX_USE_C99_STDIO	libstdc++-15	library-internal	class-layouts-or-set	class gone struct std::is_nothrow_copy_constructible<char *> (empty) (=0)	value	defined _GLIBCXX11_USE_C99_STDIO	yes	no	
+_GLIBCXX_USE_C99_STDLIB	libstdc++-15	library-internal	class-layouts-or-set	class gone __gnu_cxx::__stoa<long long int>(long long int (*)(const cha (=0)	value	defined _GLIBCXX11_USE_C99_STDLIB	yes	no	
+_GLIBCXX_USE_C99_WCHAR	libstdc++-15	library-internal	class-layouts-or-set	class gone __gnu_cxx::__stoa<long int, int, wchar_t, int>(long int (*)( (=0)	value	defined _GLIBCXX11_USE_C99_WCHAR	yes	no	
+_GLIBCXX_USE_CHAR8_T	libstdc++-15	library-internal	values/sizes=9; class-layouts-or-set	value std::numeric_limits<char8_t>::digits: 8 -> 0 (=0)	value	defined 1	yes	no	
+_GLIBCXX_USE_POSIX_SEMAPHORE	libstdc++-15	library-internal	values/sizes=7; class-layouts-or-set	sizeof std::binary_semaphore: 4 -> 32 (=1)	spelled	undefined	yes	no	
+_GLIBCXX_ABI_TAG_CXX11	libstdc++-16	library-internal	mangled-names=1	mangled f(std::ios_base::failure): _Z3f32NSt8ios_base7failureB5cxx11E -> _Z3f32NSt8ios_base7failureE (empty)	nonempty	defined __attribute ((__abi_tag__ ("cxx11")))	yes	no	
+_GLIBCXX_ASYNC_ABI_COMPAT	libstdc++-16	library-internal	rows-fail-to-compile	does not compile: sizeof std::future<int>: implicit instantiation of undefined template 'std::future<int>' (=1)	spelled	undefined	yes	no	
+_GLIBCXX_CLANG	libstdc++-16	library-internal	class-layouts-or-set	new class std::__like_impl<std::_Binder<false, std::pair<int, char> >& (=1)	spelled	undefined; set in cerastes front end	yes	no	
+_GLIBCXX_COMPATIBILITY_CXX0X	libstdc++-16	library-internal	values/sizes=1; rows-fail-to-compile; class-layouts-or-set	value std::is_nothrow_invocable_v<std::hash<std::string>, std::string>: 1 -> 0 (=1)	spelled	undefined	yes	no	
+_GLIBCXX_DEFINING_STRING_INSTANTIATIONS	libstdc++-16	library-internal	rows-fail-to-compile; class-layouts-or-set	does not compile: value std::string("abc").capacity(): static assertion expression is not an integral constant expression (=1)	spelled	undefined	yes	no	
+_GLIBCXX_DO_NOT_USE_BUILTIN_TRAITS	libstdc++-16	library-internal	class-layouts-or-set	layout of struct std::remove_pointer<const wchar_t *> (empty) changes (=1)	spelled	undefined	yes	no	
+_GLIBCXX_FILESYSTEM_IS_WINDOWS	libstdc++-16	library-internal	values/sizes=4; class-layouts-or-set	value std::filesystem::path::preferred_separator: 47 -> 92 (=1)	spelled	undefined	yes	no	
+_GLIBCXX_HAVE_BROKEN_STRTOLD	libstdc++-16	library-internal	class-layouts-or-set	class gone __gnu_cxx::__stoa<long double>(long double (*)(const char*,  (=1)	spelled	undefined	yes	no	
+_GLIBCXX_LDOUBLE_IS_IEEE_BINARY128	libstdc++-16	library-internal	class-layouts-or-set	new class struct std::type_identity<__float128> (empty) (=1)	spelled	undefined	yes	no	
+_GLIBCXX_LDOUBLE_IS_IEEE_BINARY64	libstdc++-16	library-internal	class-layouts-or-set	new class struct std::__memcpyable<double *, long double *> (empty) (=1)	spelled	undefined	yes	no	
+_GLIBCXX_NOTHROW	libstdc++-16	library-internal	values/sizes=11; class-layouts-or-set	value std::is_nothrow_default_constructible_v<std::string>: 1 -> 0 (empty)	value	defined _GLIBCXX_USE_NOEXCEPT; line fails in -O0,-O2,-std=c++23,-std=gnu++20; set in cerastes front end	yes (some by another error)	no	
+_GLIBCXX_NO_EXTERN_THREAD_LOCAL	libstdc++-16	library-internal	class-layouts-or-set	new class struct std::add_lvalue_reference<void (*)(void)> (empty) (=1)	spelled	undefined	yes	no	
+_GLIBCXX_TSAN	libstdc++-16	library-internal	public macros only		not tested	compiler predefine or not tested	-	no	SANITIZER_CDECL,SANITIZER_COMMON_INTERFACE_DEFS_H,SANITIZER_TSAN_INTERFACE_H
+_GLIBCXX_USE_ALLOC_PTR_FOR_FWD_LIST	libstdc++-16	library-internal	rows-fail-to-compile	does not compile: sizeof std::__fwdlist::_Node<int*>::_Uninit_storage: no member named '_Node' in namespace 'std::__fwdlist' (=0)	value (needs the defining header)	defined 1	yes	no	
+_GLIBCXX_USE_ALLOC_PTR_FOR_LIST	libstdc++-16	library-internal	class-layouts-or-set	new class struct std::is_same<struct std::_List_node<int> *, struct st (=0)	value (needs the defining header)	defined 1	yes	no	
+_GLIBCXX_USE_ALLOC_PTR_FOR_RB_TREE	libstdc++-16	library-internal	class-layouts-or-set	new class struct std::is_same<struct std::_Rb_tree_node<struct std::pa (=0)	value (needs the defining header)	defined 1	yes	no	
+_GLIBCXX_USE_C99_STDIO	libstdc++-16	library-internal	class-layouts-or-set	class gone struct std::is_nothrow_copy_constructible<char *> (empty) (=0)	value	defined _GLIBCXX11_USE_C99_STDIO	yes	no	
+_GLIBCXX_USE_C99_STDLIB	libstdc++-16	library-internal	class-layouts-or-set	class gone __gnu_cxx::__stoa<long long int>(long long int (*)(const cha (=0)	value	defined _GLIBCXX11_USE_C99_STDLIB	yes	no	
+_GLIBCXX_USE_C99_WCHAR	libstdc++-16	library-internal	class-layouts-or-set	class gone __gnu_cxx::__stoa<long int, int, wchar_t, int>(long int (*)( (=0)	value	defined _GLIBCXX11_USE_C99_WCHAR	yes	no	
+_GLIBCXX_USE_CHAR8_T	libstdc++-16	library-internal	values/sizes=9; class-layouts-or-set	value std::numeric_limits<char8_t>::digits: 8 -> 0 (=0)	value	defined 1	yes	no	
+ENOTSUP	libc++-21	platform-or-system	values/sizes=1	value std::errc::not_supported: 95 -> 1 (=1)	value (needs the defining header)	defined EOPNOTSUPP	yes	no	
+NO_LOCK_FREE	libc++-21	platform-or-system	class-layouts-or-set	class gone struct std::__libcpp_is_always_lock_free<int> (empty) (=1)	spelled	undefined	yes	no	
+_MSC_VER	libc++-21	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	NULL
+_NEWLIB_VERSION	libc++-21	platform-or-system	values/sizes=31; class-layouts-or-set	same std::istreambuf_iterator<char>::difference_type , long long: 1 -> 0 (=1)	spelled	undefined	yes	no	NL_CAT_LOCALE,NL_SETD
+__ALTIVEC__	libc++-21	platform-or-system	class-layouts-or-set	class gone struct std::__get_as_integer_type_impl<1> (empty) (=1)	spelled	undefined	yes	no	
+__BIONIC__	libc++-21	platform-or-system	values/sizes=15; class-layouts-or-set	value std::ctype_base::alnum: 3072 -> 96 (=1)	spelled	undefined	yes	no	NL_CAT_LOCALE,NL_SETD
+__DragonFly__	libc++-21	platform-or-system	values/sizes=2; class-layouts-or-set	sizeof std::random_device: 4 -> 1 (=1)	spelled	undefined	yes	no	
+__EMSCRIPTEN__	libc++-21	platform-or-system	values/sizes=2; class-layouts-or-set	sizeof std::random_device: 4 -> 1 (=1)	spelled	undefined	yes	no	NL_CAT_LOCALE,NL_SETD
+__Fuchsia__	libc++-21	platform-or-system	values/sizes=23; class-layouts-or-set	value std::ctype_base::alnum: 3072 -> 96 (=1)	spelled	undefined	yes	no	
+__LLVM_LIBC__	libc++-21	platform-or-system	values/sizes=21; class-layouts-or-set	value std::ctype_base::alnum: 3072 -> 96 (=1)	spelled	undefined	yes	no	
+__MINGW32__	libc++-21	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	NULL
+__NuttX__	libc++-21	platform-or-system	values/sizes=21; class-layouts-or-set	value std::ctype_base::alnum: 3072 -> 96 (=1)	spelled	undefined	yes	no	
+__OpenBSD__	libc++-21	platform-or-system	values/sizes=23; class-layouts-or-set	value std::ctype_base::alnum: 3072 -> 96 (=1)	spelled	undefined	yes	no	
+__aarch64__	libc++-21	platform-or-system	values/sizes=3	value std::numeric_limits<double>::tinyness_before: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__apple_build_version__	libc++-21	platform-or-system	class-layouts-or-set	class gone struct std::__get_as_integer_type_impl<1> (empty) (=1)	spelled	undefined	yes	no	
+__arm__	libc++-21	platform-or-system	values/sizes=3	value std::numeric_limits<double>::tinyness_before: 0 -> 1 (=1)	spelled	undefined	yes	no	
+__native_client__	libc++-21	platform-or-system	values/sizes=2; class-layouts-or-set	sizeof std::random_device: 4 -> 1 (=1)	spelled	undefined	yes	no	
+__need_wint_t	libc++-21	platform-or-system	values/sizes=3; rows-fail-to-compile	sizeof std::max_align_t: 32 -> 32 (=1)	spelled	undefined	NO: the line passes	no	
+__wasi__	libc++-21	platform-or-system	values/sizes=23; class-layouts-or-set	value std::ctype_base::alnum: 3072 -> 96 (=1)	spelled	undefined	yes	no	
+ENOTSUP	libstdc++-15	platform-or-system	values/sizes=1	value std::errc::not_supported: 95 -> 1 (=1)	value (needs the defining header)	defined EOPNOTSUPP	yes	no	
+_MSC_VER	libstdc++-15	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	NULL,PRIXFAST32,PRIdFAST32,PRIiFAST32,PRIoFAST32
+_WIN32	libstdc++-15	platform-or-system	values/sizes=4; class-layouts-or-set	value std::filesystem::path::preferred_separator: 47 -> 92 (=1)	spelled	undefined	yes	no	M_ARENA_MAX,M_ARENA_TEST,M_CHECK_ACTION,M_GRAIN,M_KEEP
+__CORRECT_ISO_CPP_STDLIB_H_PROTO	libstdc++-15	platform-or-system	rows-fail-to-compile	does not compile: same decltype(std::div(1L, 1L)) , std::ldiv_t: call to 'div' is ambiguous (=1)	spelled	undefined	yes	no	
+__EDG__	libstdc++-15	platform-or-system	class-layouts-or-set	new class struct __gnu_cxx::__aligned_membuf<class std::function<_Bool (=1)	spelled	undefined; set in cerastes front end	yes	no	
+__FAST_MATH__	libstdc++-15	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	math_errhandling
+__MINGW32__	libstdc++-15	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	NULL
+__OPTIMIZE__	libstdc++-15	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	htonl,htons,ntohl,ntohs
+__SANITIZE_THREAD__	libstdc++-15	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	SANITIZER_CDECL,SANITIZER_COMMON_INTERFACE_DEFS_H,SANITIZER_TSAN_INTERFACE_H
+__SSE3__	libstdc++-15	platform-or-system	class-layouts-or-set	new class struct __mm_loadh_pi_struct (=1)	spelled	undefined	yes	no	
+__STDCPP_BFLOAT16_T__	libstdc++-15	platform-or-system	class-layouts-or-set	new class std::__is_floating_point_helper<__bf16> (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__STDCPP_FLOAT16_T__	libstdc++-15	platform-or-system	class-layouts-or-set	new class struct std::__is_floating_point_helper<_Float16> (empty) (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__STDCPP_FLOAT32_T__	libstdc++-15	platform-or-system	class-layouts-or-set	new class std::__is_floating_point_helper<_Float32> (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__STDCPP_FLOAT64_T__	libstdc++-15	platform-or-system	class-layouts-or-set	new class std::__is_floating_point_helper<_Float64> (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__SUPPORT_SNAN__	libstdc++-15	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	FE_SNANS_ALWAYS_SIGNAL
+__has_builtin	libstdc++-15	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_bit_cast,__cpp_lib_constexpr_char_traits,__cpp_lib_constexpr_string,__cpp_lib_has_unique_object_representations,__cpp_lib_is_aggregate
+__i386__	libstdc++-15	platform-or-system	values/sizes=1	sizeof std::max_align_t: 32 -> 48 (=1)	spelled	undefined	yes	no	SYS__llseek,SYS__newselect,SYS_accept,SYS_bdflush,SYS_break
+ENOTSUP	libstdc++-16	platform-or-system	values/sizes=1	value std::errc::not_supported: 95 -> 1 (=1)	value (needs the defining header)	defined EOPNOTSUPP	yes	no	
+_MSC_VER	libstdc++-16	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	NULL,PRIXFAST32,PRIdFAST32,PRIiFAST32,PRIoFAST32
+_WIN32	libstdc++-16	platform-or-system	values/sizes=4; class-layouts-or-set	value std::filesystem::path::preferred_separator: 47 -> 92 (=1)	spelled	undefined	yes	no	M_ARENA_MAX,M_ARENA_TEST,M_CHECK_ACTION,M_GRAIN,M_KEEP
+__CHAR_UNSIGNED__	libstdc++-16	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	CHAR_MAX,CHAR_MIN
+__CORRECT_ISO_CPP_STDLIB_H_PROTO	libstdc++-16	platform-or-system	rows-fail-to-compile	does not compile: same decltype(std::div(1L, 1L)) , std::ldiv_t: call to 'div' is ambiguous (=1)	spelled	undefined	yes	no	
+__CUDACC__	libstdc++-16	platform-or-system	class-layouts-or-set	class gone struct std::__is_floating_point_helper<__float128> (empty) (=1)	spelled	undefined	yes	no	
+__EDG__	libstdc++-16	platform-or-system	class-layouts-or-set	new class struct __gnu_cxx::__aligned_membuf<class std::function<_Bool (=1)	spelled	undefined; set in cerastes front end	yes	no	
+__FAST_MATH__	libstdc++-16	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	math_errhandling
+__MINGW32__	libstdc++-16	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	NULL
+__NO_MATH_ERRNO__	libstdc++-16	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	math_errhandling
+__OPTIMIZE__	libstdc++-16	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	htonl,htons,ntohl,ntohs
+__SANITIZE_THREAD__	libstdc++-16	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	SANITIZER_CDECL,SANITIZER_COMMON_INTERFACE_DEFS_H,SANITIZER_TSAN_INTERFACE_H
+__SSE3__	libstdc++-16	platform-or-system	class-layouts-or-set	new class struct __mm_loadh_pi_struct (=1)	spelled	undefined	yes	no	
+__STDCPP_BFLOAT16_T__	libstdc++-16	platform-or-system	class-layouts-or-set	new class std::__is_floating_point_helper<__bf16> (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__STDCPP_FLOAT16_T__	libstdc++-16	platform-or-system	class-layouts-or-set	new class struct std::__is_floating_point_helper<_Float16> (empty) (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__STDCPP_FLOAT32_T__	libstdc++-16	platform-or-system	class-layouts-or-set	new class std::__is_floating_point_helper<_Float32> (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__STDCPP_FLOAT64_T__	libstdc++-16	platform-or-system	class-layouts-or-set	new class std::__is_floating_point_helper<_Float64> (=1)	spelled	undefined; line fails in -std=c++23	yes	no	
+__SUPPORT_SNAN__	libstdc++-16	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	FE_SNANS_ALWAYS_SIGNAL
+__has_builtin	libstdc++-16	platform-or-system	public macros only		not tested	compiler predefine or not tested	-	no	__cpp_lib_bit_cast,__cpp_lib_constexpr_char_traits,__cpp_lib_constexpr_string,__cpp_lib_has_unique_object_representations,__cpp_lib_is_aggregate
+__i386__	libstdc++-16	platform-or-system	values/sizes=1	sizeof std::max_align_t: 32 -> 48 (=1)	spelled	undefined	yes	no	
+_LIBCPP_ENABLE_CXX17_REMOVED_AUTO_PTR	libc++-21	user-option	class-layouts-or-set	new class class std::auto_ptr<void> (empty) (=1)	spelled	undefined	yes	no	
+_LIBCPP_ENABLE_CXX17_REMOVED_RANDOM_SHUFFLE	libc++-21	user-option	class-layouts-or-set	new class class std::__rs_default (empty) (=1)	spelled	undefined	yes	no	
+_LIBCPP_ENABLE_CXX17_REMOVED_UNARY_BINARY_FUNCTION	libc++-21	user-option	class-layouts-or-set	layout of struct std::__scalar_hash<struct std::_PairT> (empty) changes (=1)	spelled	undefined	yes	no	
+_LIBCPP_ENABLE_EXPERIMENTAL	libc++-21	user-option	class-layouts-or-set	new class struct std::is_trivially_destructible<_Bool> (empty) (=1)	spelled	undefined	yes	no	__cpp_lib_syncbuf
+_LIBCPP_HARDENING_MODE	libc++-21	user-option	class-layouts-or-set	new class struct std::__is_less_than_comparable<const wchar_t *, const (=_LIBCPP_HARDENING_MODE_DEBUG)	value	defined _LIBCPP_HARDENING_MODE_DEFAULT	yes	no	
+_LIBCPP_REMOVE_TRANSITIVE_INCLUDES	libc++-21	user-option	values/sizes=4; rows-fail-to-compile; class-layouts-or-set	sizeof std::__sp_aligned_storage<16>: 16 -> None (=1)	spelled	undefined	yes	no	
+_GLIBCXX_CONCEPT_CHECKS	libstdc++-15	user-option	rows-fail-to-compile	does not compile: sizeof std::priority_queue<RowP1()>: /usr/lib/gcc/x86_64-linux-gnu/15/../../../../include/c++/15/bits/boost (=1)	spelled	undefined	yes	no	
+_GLIBCXX_CONCEPT_CHECKS	libstdc++-16	user-option	rows-fail-to-compile	does not compile: sizeof std::priority_queue<RowP1()>: /usr/lib/gcc/x86_64-linux-gnu/16/../../../../include/c++/16/bits/boost (=1)	spelled	undefined	yes	no	

@@ -1,0 +1,640 @@
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/refused_undefine_blank_padded.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/refused_undefine_blank_padded.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_ptr_init_escape_struct_array.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_ptr_init_escape_struct_array.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/pp_value_wraps_ok_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/pp_value_wraps_ok_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noreturn_gnu_type_err_names_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noreturn_gnu_type_err_names_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/forall_reject_namespace_check.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/forall_reject_namespace_check.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/address_const_member_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/address_const_member_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/ensures_empty.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/ensures_empty.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/macro_channel_libcxx_code.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/macro_channel_libcxx_code.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptr_arith_reject_int_minus_ptr.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptr_arith_reject_int_minus_ptr.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/entry_values.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/entry_values.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/own_text_unnamed_parameter_alias.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/own_text_unnamed_parameter_alias.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_array_temporary_sizeof_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_array_temporary_sizeof_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/lambda_once.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/lambda_once.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_arr_cpp_spellings.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_arr_cpp_spellings.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_from_local_const.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_from_local_const.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/header_style.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/header_style.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_stat_struct_fn_value_constexpr.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_stat_struct_fn_value_constexpr.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/spec_call_in_global_initializer.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/spec_call_in_global_initializer.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noexcept_operand_alias.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noexcept_operand_alias.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/struct_init_cpp.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/struct_init_cpp.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_shapes_template_argument.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_shapes_template_argument.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_literal_touching_prose.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_literal_touching_prose.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/source_raw_string_holding_splice.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/source_raw_string_holding_splice.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/invariant_shadowed_base_member.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/invariant_shadowed_base_member.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_constant_macro_call_macro_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_constant_macro_call_macro_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/verifying/rejected_double.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/verifying/rejected_double.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/decreases_no_argument.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/decreases_no_argument.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noreturn_gnu_type_using_declaration_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noreturn_gnu_type_using_declaration_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_mode_query_contract.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_mode_query_contract.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_subseq_from_after_to.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_subseq_from_after_to.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptrptr_set_post_cpp.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptrptr_set_post_cpp.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/annotation_on_lambda_member_initializer.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/annotation_on_lambda_member_initializer.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/header/cerastes_h.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/header/cerastes_h.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/verifying/midpoint.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/verifying/midpoint.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/template_list_everyday.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/template_list_everyday.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/invariant_on_block.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/invariant_on_block.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/char_strinit_uint8_after_char8_wrong_byte.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/char_strinit_uint8_after_char8_wrong_byte.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/integer-semantics/annotation_widened.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/integer-semantics/annotation_widened.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/loop_atom_automatic_cpp.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/loop_atom_automatic_cpp.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/constant_written_library_filesystem.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/constant_written_library_filesystem.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/integer-semantics/constants.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/integer-semantics/constants.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_stat_struct_static_assert.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_stat_struct_static_assert.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_struct_value_cpp_paren.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_struct_value_cpp_paren.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/ordinary-compilers/run_contracts_order.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/ordinary-compilers/run_contracts_order.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_library_class_storage_libstdcxx.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_library_class_storage_libstdcxx.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_of_out_of_range_class.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_of_out_of_range_class.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/library_class_size_write_behind_libstdcxx.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/library_class_size_write_behind_libstdcxx.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_lvalue_comma.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_lvalue_comma.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/invariant_shadowed_member_call_star_this_lambda.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/invariant_shadowed_member_call_star_this_lambda.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/attr_using_and_namespace.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/attr_using_and_namespace.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noreturn_gnu_type_audit2_t6.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noreturn_gnu_type_audit2_t6.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/redecl_contract_mismatch.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/redecl_contract_mismatch.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noexcept_operand_library_value.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noexcept_operand_library_value.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/errors/specialization_differs.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/errors/specialization_differs.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/old_through_qualifier_using_directive.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/old_through_qualifier_using_directive.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_constant_dropped_address_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_constant_dropped_address_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_seq_class_peek_empties.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_seq_class_peek_empties.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_element_out_of_range.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_element_out_of_range.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/constant_context_destructor_stack_growth.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/constant_context_destructor_stack_growth.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/forall_struct_namespace.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/forall_struct_namespace.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_size_arith_unbounded.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_size_arith_unbounded.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/spec_call_member_pointer_local.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/spec_call_member_pointer_local.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/verifying/loop.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/verifying/loop.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_index_past_end.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_index_past_end.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_init_literal_cpp_post.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_init_literal_cpp_post.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/precondition_error.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/precondition_error.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/fnptr_static_unnamed.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/fnptr_static_unnamed.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_array_of_unnamed.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_array_of_unnamed.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/postcondition_error.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/postcondition_error.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/struct_global_escape_cpp.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/struct_global_escape_cpp.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_system_index_member_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_system_index_member_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/check_error.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/check_error.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/address_computed_global_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/address_computed_global_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/requires_not_bool.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/requires_not_bool.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_consteval.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_consteval.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/regressions/user_old_in_requires.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/regressions/user_old_in_requires.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/redecl_contract_subset.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/redecl_contract_subset.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/literal_raw_over_lines_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/literal_raw_over_lines_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/refused_create_pch.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/refused_create_pch.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/requires_on_variable.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/requires_on_variable.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/config_differ_cpp_constexpr.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/config_differ_cpp_constexpr.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/ensures_first_arg_not_name.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/ensures_first_arg_not_name.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_size_measure_not_decreasing.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_size_measure_not_decreasing.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_empty_braces_under_sizeof.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_empty_braces_under_sizeof.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/side_effect_compound_assignment.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/side_effect_compound_assignment.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/requires_on_typedef_call.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/requires_on_typedef_call.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_empty_braces_in_a_later_contract.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_empty_braces_in_a_later_contract.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/binder_shadows_template_param.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/binder_shadows_template_param.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/ensures_binder_dtor.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/ensures_binder_dtor.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/library_class_size_layout_empty_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/library_class_size_layout_empty_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/null_computed_global_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/null_computed_global_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/nested_declarator_reference.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/nested_declarator_reference.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_default_names_static.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_default_names_static.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_skipped_is_same_array.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_skipped_is_same_array.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/str_char8_named_first.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/str_char8_named_first.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_owning_function_template.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_owning_function_template.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_array_bound_call_argument_effect_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_array_bound_call_argument_effect_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/global_cpp_spelling.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/global_cpp_spelling.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/ghost_cpp_local_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/ghost_cpp_local_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/errors/in_class_specialization.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/errors/in_class_specialization.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/fnptr_auto_cpp.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/fnptr_auto_cpp.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/first_decl_pure_member_definition.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/first_decl_pure_member_definition.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/errors/contract_on_predicate.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/errors/contract_on_predicate.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/stdlib_overload_streamoff_libcxx.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/stdlib_overload_streamoff_libcxx.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/contracts/template_member_result.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/contracts/template_member_result.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_path_left_out.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_path_left_out.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_obj_case_value.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_obj_case_value.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/compiler_clangxx_library.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/compiler_clangxx_library.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/global_linkage_cpp_unknown.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/global_linkage_cpp_unknown.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/requires_on_typedef.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/requires_on_typedef.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/source_raw_string_after_string.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/source_raw_string_after_string.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_stat_reject_constant_dropped.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_stat_reject_constant_dropped.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/termination_error.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/termination_error.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/config_own_macro_cpp.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/config_own_macro_cpp.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/std_namespace_near_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/std_namespace_near_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/template_list_everyday_libcxx_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/template_list_everyday_libcxx_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/seq_class_cond.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/seq_class_cond.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_arr_reject_local_shapes.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_arr_reject_local_shapes.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_array_bound_operand_lambda_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_array_bound_operand_lambda_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/requires.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/requires.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/global_array_escape_decay.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/global_array_escape_decay.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/template_list_system_namespaces_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/template_list_system_namespaces_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/loops.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/loops.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/null_computed_guard_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/null_computed_guard_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_constant_function_name_bytes_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_constant_function_name_bytes_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/verifying/trusted_never_returns.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/verifying/trusted_never_returns.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/str_result_cpp_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/str_result_cpp_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_array_bound_alias_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_array_bound_alias_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/integer-semantics/shift_negative.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/integer-semantics/shift_negative.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_ptr_init_escape_const_used.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_ptr_init_escape_const_used.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/constant_written_through_macros_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/constant_written_through_macros_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/ordinary-compilers/empty_body.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/ordinary-compilers/empty_body.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_ptr_init_constexpr_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_ptr_init_constexpr_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_mode_query_identifiers.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_mode_query_identifiers.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/invariant_entry_fixed.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/invariant_entry_fixed.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_owning_global_pure_read.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_owning_global_pure_read.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/statements/invariant_while.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/statements/invariant_while.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/library_class_size_offset_libcxx.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/library_class_size_offset_libcxx.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/forall_reject_namespace_ensures.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/forall_reject_namespace_ensures.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_ext_pure_constant_local_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_ext_pure_constant_local_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noreturn_gnu_type_standard_address_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noreturn_gnu_type_standard_address_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_array_reject_zero_cpp.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_array_reject_zero_cpp.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_ct_spellings_cpp_implementers.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_ct_spellings_cpp_implementers.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/source_raw_delimiter_splice.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/source_raw_delimiter_splice.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_obj_const_expr_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_obj_const_expr_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_system_index_member_limits_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_system_index_member_limits_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_array_bound_library_more_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_array_bound_library_more_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_const_path_element_address_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_const_path_element_address_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_value_cpp_check.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_value_cpp_check.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/static_assert_system_enumerator_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/static_assert_system_enumerator_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_reject_cxx_designator_more.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_reject_cxx_designator_more.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/restrict_reject_redeclared_cpp.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/restrict_reject_redeclared_cpp.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/old_cpp_post.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/old_cpp_post.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/global_array_escape_transitive.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/global_array_escape_transitive.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_arg_reject_default_argument.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_arg_reject_default_argument.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_empty_braces_written_by_a_macro.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_empty_braces_written_by_a_macro.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/compiler_knows_near_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/compiler_knows_near_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/macros/system_header_redefinition.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/macros/system_header_redefinition.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/stdlib_toupper_libcxx_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/stdlib_toupper_libcxx_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_param_cpp_owns_bound_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_param_cpp_owns_bound_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_reject_member.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_reject_member.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noreturn_gnu_type_audit4_comparisons_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noreturn_gnu_type_audit4_comparisons_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/matrix_row_truth_const_assert_macos.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/matrix_row_truth_const_assert_macos.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/unfold_not_a_call.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/unfold_not_a_call.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_static_assert_noexcept.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_static_assert_noexcept.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_ext_extern_c.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_ext_extern_c.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_lemma_locals_wrong_check.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_lemma_locals_wrong_check.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_constant_dropped_value_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_constant_dropped_value_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptr_step_reject_bool.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptr_step_reject_bool.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_reject_spec_member_template_declared.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_reject_spec_member_template_declared.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/enum_class_over.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/enum_class_over.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/lemma_seq_class_list_values_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/lemma_seq_class_list_values_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_index_negative.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/seq_class_index_negative.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noexcept_literal_operand_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noexcept_literal_operand_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_get_reject_decltype_macro_global.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_get_reject_decltype_macro_global.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/refused_define_macro_long.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/refused_define_macro_long.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noreturn_gnu_type_audit2_z2_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/noreturn_gnu_type_audit2_z2_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_mem_reject_mutable.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_mem_reject_mutable.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/spec_overload_default_argument.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/spec_overload_default_argument.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/unsigned_default_argument_overflow.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/unsigned_default_argument_overflow.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_arr_ptr_null_library_static.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_arr_ptr_null_library_static.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/macro_predefined_undef_cplusplus_after.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/macro_predefined_undef_cplusplus_after.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/library_class_size_layout_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/library_class_size_layout_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_owning_member_function.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_owning_member_function.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/heap_struct.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/heap_struct.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_constant_dropped_converted_element_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_constant_dropped_converted_element_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_array_temporary_case_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_array_temporary_case_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/seq_class.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/seq_class.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/statements/invariant_two_nested.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/statements/invariant_two_nested.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/str_reject_char8_after_uchar.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/str_reject_char8_after_uchar.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/missing_return_error.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/missing_return_error.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/errors/invariant_for_counter.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/errors/invariant_for_counter.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/owns_block_load_cpp_caller_leaks.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/owns_block_load_cpp_caller_leaks.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/source_defined_in_argument_keyword.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/source_defined_in_argument_keyword.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/errors/forall_namespace.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/errors/forall_namespace.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_ptr_init_escape_struct.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_ptr_init_escape_struct.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/static_assert_skipped_gap_alone.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/static_assert_skipped_gap_alone.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/errors/member_template_specialization.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/annotations/errors/member_template_specialization.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_global_escape_cpp_external.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_global_escape_cpp_external.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_sizeof_call_outside_bound_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_sizeof_call_outside_bound_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/sizeof_string_reject_raw.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/sizeof_string_reject_raw.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_place_reject_reference.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_place_reject_reference.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_concept_lambda_uses.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_concept_lambda_uses.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_stat_scalar_reject_cpp_local_init.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_stat_scalar_reject_cpp_local_init.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/system_pragma_popped_library_macro.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/system_pragma_popped_library_macro.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/template_list_using_declarators_braces.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/template_list_using_declarators_braces.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/template_list_everyday_libcxx.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/template_list_everyday_libcxx.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/lit_reject_defarg_string.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/lit_reject_defarg_string.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_constant_miss_path_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_constant_miss_path_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_struct_value_seq_literal_cpp.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_struct_value_seq_literal_cpp.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_struct_constructor.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_struct_constructor.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_sizeof_std_array.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_sizeof_std_array.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_init_self_order.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_init_self_order.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reserved_name_mangled_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reserved_name_mangled_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/str_reject_arg_cast_u8.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/str_reject_arg_cast_u8.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptr_step_cpp_lvalue_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptr_step_cpp_lvalue_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_pure_member_function.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_pure_member_function.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/main_args_nullptr_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/main_args_nullptr_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_static_extern_c.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_static_extern_c.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_arr_ptr_null_callback.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_arr_ptr_null_callback.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_ext_reject_tagless_cycle.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_ext_reject_tagless_cycle.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_namespace_type.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_namespace_type.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_arr_ptr_null_computed.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_arr_ptr_null_computed.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_member_array_struct_global_element_value_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_member_array_struct_global_element_value_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_inline_predicate.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_inline_predicate.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/str_char8_named_first_wrong_len.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/str_char8_named_first_wrong_len.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_get_reject_decltype_in_code.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_get_reject_decltype_in_code.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_function_of_unnamed_type.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_function_of_unnamed_type.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptr_arith_reject_addr_of_deref.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptr_arith_reject_addr_of_deref.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_compound_literal_address_cpp.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_compound_literal_address_cpp.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/empty_braces_of_a_plain_type.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/empty_braces_of_a_plain_type.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_stat_struct_constexpr_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_stat_struct_constexpr_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/null_temporary_member.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/null_temporary_member.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/noreturn_gnu_type_audit2_z5.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/noreturn_gnu_type_audit2_z5.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/constant_written_through_macros.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/constant_written_through_macros.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/constant_context_c14.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/constant_context_c14.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/compiler_knows_toupper.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/compiler_knows_toupper.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_const_bound_index_high.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_const_bound_index_high.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/constant_context_c6.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/constant_context_c6.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_ct_reject_inline_namespace.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_ct_reject_inline_namespace.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_system_index_bound_limits_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_system_index_bound_limits_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/redecl_contract_later_judged.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/redecl_contract_later_judged.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_stat_fn_reject_deref_contract.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_stat_fn_reject_deref_contract.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/template_list_using_declarators.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/template_list_using_declarators.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/macro_define_cerastes_old_value_.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/macro_define_cerastes_old_value_.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_namespace_bound.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_namespace_bound.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_typeof_name.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_typeof_name.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/undef_cerastes_in_source.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/undef_cerastes_in_source.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/global_array_struct_decay_ptr_escape.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/global_array_struct_decay_ptr_escape.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/noreturn_gnu_type_using_declaration.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/noreturn_gnu_type_using_declaration.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/requires_sees_result_name.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/requires_sees_result_name.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_ext_unread_pure_system_member_global.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_ext_unread_pure_system_member_global.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_const_tab_constexpr_null.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_const_tab_constexpr_null.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/config_read_cpp_raw_string.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/config_read_cpp_raw_string.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_arr_row_param_mutable_wrong.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_arr_row_param_mutable_wrong.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/config_differ_ordinary_paste_pair.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/config_differ_ordinary_paste_pair.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/decreases_on_if.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/annotations/negative/decreases_on_if.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_struct_base.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_struct_base.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_ct_reject_merged_spelled.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_ct_reject_merged_spelled.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/ordinary-compilers/spelled_out.cpp
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/ordinary-compilers/spelled_out.cpp --stdlib=libc++
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_incr_overflow.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/range_framing_range.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_address_unused_in_check.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_loop_reject_requires_atoms_b.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_stat_scalar_address_wrong.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_ext_consume_param_twice.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_stat_struct_scale_limit_wrong.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_array_chain_code_index_high.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/measure_after_call.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptr_spec_reject_negative_constants_folded.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_struct_value_return_base.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/loop_pick_pointer_wrong_invariant.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_get_guarded_application_wrong_value.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_index_unsigned_char_high.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_stat_struct_lend_member_keep.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/own_payload_mixed_null.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/heldgroup_loop_range_char_wrong.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/globals_check.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_return_local_address_cond.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_mem_forall_leaf_wrong.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/own_tree_callarg_assign_local_loop_leaks.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_global_zero_check.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/own_list_unfold_check.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_init_designated_check.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/own_walk_cond_payload_freed.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/heap_loop_null_root_loaded_wrong.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_walk_inner_not_run_post.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_header_owning_count.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_reject_static_param.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/lit_has_include_sys_own.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/own_payload_pop_leaks_record.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/own_via_cond_twice_negated.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptr_spec_reject_negative_constants_shifts.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptrptr_live_inner_escape.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_cell_pointer_array_nulled.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_pure_body_loaded_pointer.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/fnptr_tab_member_pointer.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/global_address_post.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_reject_recursion_wrapper.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_mem_global_wrong.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_not_invalidating_mismatch_later_marked.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_cell_reject_recursion_member.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/lifetime_compare_after_block.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/own_list_loop_handover_after_inner.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/memory/pointer_compare_order.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_array_implicit_value.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/owning_field_loop_global_pointer_freed_before.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/own_walk_outer_spins.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/written_struct_leaf_given.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_walk_reject_call.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/range_least_guarded.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/uninit_noreturn_arm.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/loop_heap_read_chain_invariant_value.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_ext_leaves_return_element.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_place_reject_alone_other_param.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_uninit_read.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_rec_get_stack_push_no_bound.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/call_then_write.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/fnptr_pred_clause_fn_ne.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_not_invalidating_non_pointer.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/weak_pragma_annotation.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/verifying/strict_init_initialized_argument.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_tab_marker_ref_unmarked_call.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/range_loop_least_return_vacuity.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_obj_local_jumps.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/heap_consume.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_rows_struct_elem_seq_distinct_unsequenced.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/strict_owner_guarded_consume.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/memory/predicate_loop_reference.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/str_term_requires_violated.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_place_reject_other_places.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_arr_member_local_pointer.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/array_struct_decay.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/own_via_unset_link_beside_lists.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/owning_field_loop_local_drop.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/doc/modules/ROOT/examples/error-messages/postcondition_must_init_error.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/struct_array_copy_after_keep_pointer_local_vacuity.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/owning_field_loop_owning_local_both_drop.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/const_stat_scalar_live_param.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/matrix_depth3_loop.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_const_assigned.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_array_fold_wrong_static.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/loop_condition_flag.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/owns_block_load_consume_no_free.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/block_path_weaker_requires.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/null_conditional.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/array_type_bool.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_loop_reject_measure_other_instance.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_conv_fnptr_owns_wrong.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/mask_or_xor_low_byte_left.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/const_mem_typeof_wrong.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/trusted_ptr_cmp_ord_null_reads.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/forall_not_caller_converse.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/struct_owning_param.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/array_param_reject_sizeof_ratio.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/reject_atomic_pointer.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/struct_array_loop_marked_closure.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/static_local_ext_pure_macro_wrong.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/own_walk_limit_found_pointer.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_warn_self_macro_object.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/reject_warn_truth_cond_eq_two.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_rec_fold_stack_nested_liveness.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_addr_loop_reject_two_predicates.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/static_struct_member_result.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/str_term_range_count_short.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_place_passed_on_after_dispose.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/sub_below_min.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/enum_init_conversion.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_result_range_off_by_one.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/lit_recursion_own_literal_wrong.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/pred_seq_push.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/matrix_depth3_alias_row_matrix.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/pred_rec_return_null_stack.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/pragma_gcc_target.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/scalar/negative/mask_remainder_low_byte_left_post.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/own_walk_limit_mutual_selflink.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_tab_range_reads_index.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/peek_reads.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/ptr_spec_reject_enumeration_parameter.c
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/b1-wt/tests/memory/negative/fnptr_map_plus_one_wrong_check.c

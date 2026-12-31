@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "the g++-16 of the current directory ran" >&2; exit 5

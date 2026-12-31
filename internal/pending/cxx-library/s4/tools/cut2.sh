@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# cut2.sh <name> <message file> <patch,patch,..> <file with paths of W>: like cut.sh with several patches and a list of paths
+set -euo pipefail
+W=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library
+name=$1; msg=$2; patches=$3; list=$4
+[[ "$name" =~ ^[a-z0-9-]+$ ]]
+export GIT_INDEX_FILE="$W/build/cxx-library/s4/idx-cut-$name"
+[ ! -e "$GIT_INDEX_FILE" ]
+git -C "$W" read-tree HEAD
+IFS=, read -ra ps <<< "$patches"; for p in "${ps[@]}"; do git -C "$W" apply --cached --whitespace=nowarn "$p"; done
+git -C "$W" add -A --pathspec-from-file="$list"
+c=$(git -C "$W" commit-tree "$(git -C "$W" write-tree)" -p HEAD -F "$msg")
+rm -f "$GIT_INDEX_FILE"; unset GIT_INDEX_FILE
+git -C "$W" update-ref "refs/tmp/cxxlib-s4-$name" "$c"
+echo "$c"; git -C "$W" diff --stat HEAD "$c" | tail -1

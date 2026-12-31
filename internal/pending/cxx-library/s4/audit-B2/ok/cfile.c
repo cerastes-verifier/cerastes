@@ -1,0 +1,3 @@
+#include <cerastes.h>
+#include "shared.h"
+int main(void) { return 0; }

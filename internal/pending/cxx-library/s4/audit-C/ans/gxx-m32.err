@@ -1,0 +1,32 @@
+Using built-in specs.
+COLLECT_GCC=g++-16
+OFFLOAD_TARGET_NAMES=nvptx-none:amdgcn-amdhsa
+OFFLOAD_TARGET_DEFAULT=1
+Target: x86_64-linux-gnu
+Configured with: ../src/configure -v --with-pkgversion='Ubuntu 16-20260322-1ubuntu1.1' --with-bugurl=file:///usr/share/doc/gcc-16/README.Bugs --enable-languages=c,ada,c++,go,d,fortran,objc,obj-c++,m2,rust,cobol,algol68 --prefix=/usr --with-gcc-major-version-only --program-suffix=-16 --program-prefix=x86_64-linux-gnu- --enable-shared --enable-linker-build-id --libexecdir=/usr/libexec --without-included-gettext --enable-threads=posix --libdir=/usr/lib --enable-nls --enable-bootstrap --enable-clocale=gnu --enable-libstdcxx-debug --enable-libstdcxx-time=yes --with-default-libstdcxx-abi=new --enable-libstdcxx-backtrace --enable-gnu-unique-object --disable-vtable-verify --enable-plugin --enable-default-pie --with-system-zlib --enable-libphobos-checking=release --with-target-system-zlib=auto --enable-objc-gc=auto --enable-multiarch --disable-werror --enable-cet --with-arch-32=i686 --with-abi=m64 --with-multilib-list=m32,m64,mx32 --enable-multilib --with-tune=generic --enable-offload-targets=nvptx-none=/build/gcc-16-2w6Ffe/gcc-16-16-20260322/debian/tmp-nvptx/usr,amdgcn-amdhsa=/build/gcc-16-2w6Ffe/gcc-16-16-20260322/debian/tmp-gcn/usr --enable-offload-defaulted --without-cuda-driver --enable-checking=release --build=x86_64-linux-gnu --host=x86_64-linux-gnu --target=x86_64-linux-gnu --with-build-config=bootstrap-lto-lean --enable-link-serialization=4
+Thread model: posix
+Supported LTO compression algorithms: zlib zstd
+gcc version 16.0.1 20260322 (experimental) [trunk r16-8246-g569ace1fa50] (Ubuntu 16-20260322-1ubuntu1.1) 
+COLLECT_GCC_OPTIONS='-m32' '-std=c++20' '-E' '-dM' '-v' '-shared-libgcc' '-mtune=generic' '-march=i686'
+ /usr/libexec/gcc/x86_64-linux-gnu/16/cc1plus -E -quiet -v -imultilib 32 -imultiarch i386-linux-gnu -D_GNU_SOURCE - -m32 -mtune=generic -march=i686 -std=c++20 -fasynchronous-unwind-tables -fstack-protector-strong -Wformat -Wformat-security -fstack-clash-protection -fzero-init-padding-bits=all -Wbidi-chars=any -dM -dumpbase -
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/16/../../../../include/x86_64-linux-gnu/c++/16/32"
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/16/../../../../include/i386-linux-gnu/c++/16"
+ignoring nonexistent directory "/usr/local/include/i386-linux-gnu"
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/16/include-fixed/i386-linux-gnu"
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/16/include-fixed"
+ignoring nonexistent directory "/usr/lib/gcc/x86_64-linux-gnu/16/../../../../x86_64-linux-gnu/include"
+ignoring nonexistent directory "/usr/include/i386-linux-gnu"
+#include "..." search starts here:
+#include <...> search starts here:
+ /usr/include/c++/16
+ /usr/include/c++/16/backward
+ /usr/lib/gcc/x86_64-linux-gnu/16/include
+ /usr/local/include
+ /usr/include
+End of search list.
+In file included from /usr/include/c++/16/version:38,
+                 from <stdin>:1:
+/usr/include/c++/16/bits/version.h:51:10: fatal error: bits/c++config.h: No such file or directory
+   51 | #include <bits/c++config.h>
+      |          ^~~~~~~~~~~~~~~~~~
+compilation terminated.

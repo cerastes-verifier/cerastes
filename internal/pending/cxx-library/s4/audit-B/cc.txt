@@ -1,0 +1,146 @@
+e1 major=16 | g++-15 -std=c++20 -O0 | refused: static assertion failed: this program was verified with libstdc++ 16
+e1 major=16 | g++-15 -std=c++20 -O2 | refused: static assertion failed: this program was verified with libstdc++ 16
+e1 major=16 | g++-16 -std=c++20 -O0 | ACCEPTED
+e1 major=16 | g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e1 major=16 | g++-16 -std=c++20 -O2 | ACCEPTED
+e1 major=16 | clang++-21 -std=c++20 -O0 | ACCEPTED
+e1 major=16 | clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: static assertion failed due to requirement '::__builtin_strcmp("1()", "_GLIBCXX_DEBUG()") == 0': this program 
+e1 major=15 | clang++-21 -std=c++20 -O0 | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e1 major=16 | g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e1 major=15 | clang++-21 -std=c++20 -O2 | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e1 major=16 | clang++-21 -std=c++20 -O2 | ACCEPTED
+e2 major=16 | g++-16 -std=c++20 -O0 | ACCEPTED
+e2 major=16 | g++-15 -std=c++20 -O0 | refused: static assertion failed: this program was verified with libstdc++ 16
+e1 major=16 | clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: static assertion failed due to requirement '::__builtin_strcmp("1()", "_GLIBCXX_DEBUG()") == 0': this program 
+e2 major=16 | clang++-21 -std=c++20 -O0 | ACCEPTED
+e2 major=16 | g++-15 -std=c++20 -O2 | refused: static assertion failed: this program was verified with libstdc++ 16
+e2 major=16 | g++-16 -std=c++20 -O2 | ACCEPTED
+e2 major=16 | g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e2 major=15 | clang++-21 -std=c++20 -O0 | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e2 major=16 | clang++-21 -std=c++20 -O2 | ACCEPTED
+e2 major=16 | clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: static assertion failed due to requirement '::__builtin_strcmp("1()", "_GLIBCXX_DEBUG()") == 0': this program 
+e2 major=16 | g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e3 major=16 | g++-16 -std=c++20 -O0 | refused: 'MAJOR' was not declared in this scope
+e3 major=16 | g++-15 -std=c++20 -O0 | refused: static assertion failed: this program was verified with libstdc++ 16
+e3 major=16 | g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e2 major=16 | clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: static assertion failed due to requirement '::__builtin_strcmp("1()", "_GLIBCXX_DEBUG()") == 0': this program 
+e2 major=15 | clang++-21 -std=c++20 -O2 | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e3 major=16 | clang++-21 -std=c++20 -O0 | refused: use of undeclared identifier 'MAJOR'
+e3 major=15 | clang++-21 -std=c++20 -O0 | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e3 major=16 | g++-15 -std=c++20 -O2 | refused: static assertion failed: this program was verified with libstdc++ 16
+e3 major=16 | clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: static assertion failed due to requirement '::__builtin_strcmp("1()", "_GLIBCXX_DEBUG()") == 0': this program 
+e3 major=16 | g++-16 -std=c++20 -O2 | refused: 'MAJOR' was not declared in this scope
+e3 major=15 | clang++-21 -std=c++20 -O2 | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e3 major=16 | clang++-21 -std=c++20 -O2 | refused: use of undeclared identifier 'MAJOR'
+e3 major=16 | g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e4 major=16 | g++-15 -std=c++20 -O0 | refused: 'MAJOR' was not declared in this scope [-Wtemplate-body]
+e3 major=16 | clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: static assertion failed due to requirement '::__builtin_strcmp("1()", "_GLIBCXX_DEBUG()") == 0': this program 
+e4 major=16 | g++-16 -std=c++20 -O0 | refused: 'MAJOR' was not declared in this scope [-Wtemplate-body]
+e4 major=16 | clang++-21 -std=c++20 -O0 | refused: use of undeclared identifier 'MAJOR'
+e4 major=16 | g++-16 -std=c++20 -O2 | refused: 'MAJOR' was not declared in this scope [-Wtemplate-body]
+e4 major=16 | g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: 'MAJOR' was not declared in this scope [-Wtemplate-body]
+e4 major=15 | clang++-21 -std=c++20 -O0 | refused: use of undeclared identifier 'MAJOR'
+e4 major=16 | g++-15 -std=c++20 -O2 | refused: 'MAJOR' was not declared in this scope [-Wtemplate-body]
+e4 major=16 | g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: 'MAJOR' was not declared in this scope [-Wtemplate-body]
+e5 major=16 | g++-15 -std=c++20 -O0 | refused: static assertion failed: this program was verified with libstdc++ 16
+e4 major=16 | clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: use of undeclared identifier 'MAJOR'
+e4 major=16 | clang++-21 -std=c++20 -O2 | refused: use of undeclared identifier 'MAJOR'
+e4 major=15 | clang++-21 -std=c++20 -O2 | refused: use of undeclared identifier 'MAJOR'
+e5 major=16 | g++-16 -std=c++20 -O0 | ACCEPTED
+e4 major=16 | clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: use of undeclared identifier 'MAJOR'
+e5 major=15 | clang++-21 -std=c++20 -O0 | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e5 major=16 | g++-15 -std=c++20 -O2 | refused: static assertion failed: this program was verified with libstdc++ 16
+e5 major=16 | g++-16 -std=c++20 -O2 | ACCEPTED
+e5 major=16 | clang++-21 -std=c++20 -O0 | ACCEPTED
+e5 major=16 | g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e5 major=16 | clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: static assertion failed due to requirement '::__builtin_strcmp("1()", "_GLIBCXX_DEBUG()") == 0': this program 
+e5 major=15 | clang++-21 -std=c++20 -O2 | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e6 major=16 | g++-16 -std=c++20 -O0 | ACCEPTED
+e5 major=16 | clang++-21 -std=c++20 -O2 | ACCEPTED
+e6 major=16 | g++-15 -std=c++20 -O0 | refused: static assertion failed: this program was verified with libstdc++ 16
+e5 major=16 | g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e6 major=16 | clang++-21 -std=c++20 -O0 | ACCEPTED
+e5 major=16 | clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: static assertion failed due to requirement '::__builtin_strcmp("1()", "_GLIBCXX_DEBUG()") == 0': this program 
+e6 major=16 | g++-16 -std=c++20 -O2 | ACCEPTED
+e6 major=16 | g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e6 major=16 | g++-15 -std=c++20 -O2 | refused: static assertion failed: this program was verified with libstdc++ 16
+e6 major=16 | clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: static assertion failed due to requirement '::__builtin_strcmp("1()", "_GLIBCXX_DEBUG()") == 0': this program 
+e6 major=15 | clang++-21 -std=c++20 -O0 | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e6 major=16 | clang++-21 -std=c++20 -O2 | ACCEPTED
+e6 major=16 | g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e7 major=16 | g++-15 -std=c++20 -O0 | refused: static assertion failed: this program was verified with libstdc++ 16
+e7 major=16 | g++-16 -std=c++20 -O0 | ACCEPTED
+e6 major=15 | clang++-21 -std=c++20 -O2 | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e6 major=16 | clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: static assertion failed due to requirement '::__builtin_strcmp("1()", "_GLIBCXX_DEBUG()") == 0': this program 
+e7 major=16 | clang++-21 -std=c++20 -O0 | ACCEPTED
+e7 major=16 | g++-15 -std=c++20 -O2 | refused: static assertion failed: this program was verified with libstdc++ 16
+e7 major=15 | clang++-21 -std=c++20 -O0 | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e7 major=16 | g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e7 major=16 | clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG | refused: static assertion failed due to requirement '::__builtin_strcmp("1()", "_GLIBCXX_DEBUG()") == 0': this program 
+e7 major=16 | clang++-21 -std=c++20 -O2 | ACCEPTED
+e7 major=16 | g++-16 -std=c++20 -O2 | ACCEPTED
+e7 major=16 | g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e8 major=16 | g++-15 -std=c++20 -O0 | ACCEPTED
+e7 major=15 | clang++-21 -std=c++20 -O2 | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e8 major=16 | g++-16 -std=c++20 -O0 | ACCEPTED
+e8 major=16 | clang++-21 -std=c++20 -O0 | ACCEPTED
+e7 major=16 | clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG | refused: static assertion failed due to requirement '::__builtin_strcmp("1()", "_GLIBCXX_DEBUG()") == 0': this program 
+e8 major=16 | g++-16 -std=c++20 -O0 -D_GLIBCXX_DEBUG | ACCEPTED
+e8 major=15 | clang++-21 -std=c++20 -O0 | ACCEPTED
+e8 major=16 | g++-16 -std=c++20 -O2 | ACCEPTED
+e1 major=16 | g++-16 -std=c++11 -Werror -Wall -Wextra -Wpedantic -pedantic-errors | ACCEPTED
+e8 major=16 | g++-15 -std=c++20 -O2 | ACCEPTED
+e1 major=15 | g++-16 -std=c++11 -Werror -Wall -Wextra -Wpedantic -pedantic-errors | refused: static assertion failed: this program was verified with libstdc++ 15
+e8 major=16 | clang++-21 -std=c++20 -O2 | ACCEPTED
+e8 major=15 | clang++-21 -std=c++20 -O2 | ACCEPTED
+e8 major=16 | clang++-21 -std=c++20 -O0 -D_GLIBCXX_DEBUG | ACCEPTED
+e1 major=15 | g++-15 -std=c++11 -Werror -Wall -Wextra -Wpedantic -pedantic-errors | ACCEPTED
+e1 major=15 | g++-16 -std=c++14 -Werror -Wall -Wextra -Wpedantic | refused: static assertion failed: this program was verified with libstdc++ 15
+e1 major=16 | g++-16 -std=c++14 -Werror -Wall -Wextra -Wpedantic | ACCEPTED
+e8 major=16 | g++-16 -std=c++20 -O2 -D_GLIBCXX_DEBUG | ACCEPTED
+e1 major=15 | g++-15 -std=c++14 -Werror -Wall -Wextra -Wpedantic | ACCEPTED
+e8 major=16 | clang++-21 -std=c++20 -O2 -D_GLIBCXX_DEBUG | ACCEPTED
+e1 major=15 | g++-16 -std=gnu++17 -fno-builtin | refused: static assertion failed: this program was verified with libstdc++ 15
+e1 major=16 | g++-16 -std=gnu++17 -fno-builtin | ACCEPTED
+e1 major=15 | g++-16 -std=c++20 -ffreestanding | refused: #error "This header is not available in freestanding mode."
+e1 major=15 | g++-15 -std=gnu++17 -fno-builtin | ACCEPTED
+e1 major=16 | g++-16 -std=c++20 -ffreestanding | refused: #error "This header is not available in freestanding mode."
+e1 major=15 | g++-15 -std=c++20 -ffreestanding | refused: #error "This header is not available in freestanding mode."
+e1 major=15 | g++-15 -std=c++23 -fno-builtin -O2 | ACCEPTED
+e1 major=16 | g++-16 -std=c++23 -fno-builtin -O2 | ACCEPTED
+e1 major=16 | g++-16 -std=c++20 -Werror -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wold-style-cast -Wuseless-cast -Wundef | ACCEPTED
+e1 major=15 | g++-16 -std=c++23 -fno-builtin -O2 | refused: static assertion failed: this program was verified with libstdc++ 15
+e1 major=15 | g++-16 -std=c++20 -fno-exceptions -fno-rtti -D_FORTIFY_SOURCE=3 -O2 | refused: static assertion failed: this program was verified with libstdc++ 15
+e1 major=15 | g++-15 -std=c++20 -Werror -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wold-style-cast -Wuseless-cast -Wundef | ACCEPTED
+e1 major=15 | g++-16 -std=c++20 -Werror -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wold-style-cast -Wuseless-cast -Wundef | refused: static assertion failed: this program was verified with libstdc++ 15
+e1 major=16 | g++-16 -std=c++20 -fno-exceptions -fno-rtti -D_FORTIFY_SOURCE=3 -O2 | ACCEPTED
+e1 major=15 | g++-15 -std=c++20 -fno-exceptions -fno-rtti -D_FORTIFY_SOURCE=3 -O2 | ACCEPTED
+e1 major=15 | g++-15 -std=c++26 | ACCEPTED
+e1 major=16 | clang++-21 -std=c++11 -Werror -Wall -Wextra -Wpedantic | ACCEPTED
+e1 major=15 | g++-16 -std=c++26 | refused: static assertion failed: this program was verified with libstdc++ 15
+e1 major=16 | clang++-21 -std=c++20 -fno-builtin | ACCEPTED
+e1 major=16 | g++-16 -std=c++26 | ACCEPTED
+e1 major=15 | clang++-21 -std=c++11 -Werror -Wall -Wextra -Wpedantic | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e1 major=16 | clang++-21 -std=c++20 -ffreestanding | refused: "This header is not available in freestanding mode."
+e1 major=15 | clang++-21 -std=c++20 -fno-builtin | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e1 major=15 | clang++-21 -std=c++20 -ffreestanding | refused: "This header is not available in freestanding mode."
+e1 major=16 | clang++-21 -std=c++20 -Weverything -Werror -Wno-c++98-compat -Wno-c++98-compat-pedantic -Wno-poison-system-directories | ACCEPTED
+e1 major=16 | g++-16 -std=c++20 -w -D_GLIBCXX_DEBUG=0 | refused: static assertion failed: this program was verified with libstdc++ 16 without _GLIBCXX_DEBUG
+e1 major=15 | clang++-21 -std=c++20 -Weverything -Werror -Wno-c++98-compat -Wno-c++98-compat-pedantic -Wno-poison-system-directories | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e1 major=16 | clang++-21 -std=c++23 -fsanitize=address,undefined | ACCEPTED
+e1 major=15 | clang++-21 -std=c++23 -fsanitize=address,undefined | refused: static assertion failed due to requirement '16 == (15)': this program was verified with libstdc++ 15
+e1 major=16 | g++-16 -std=c++20 -w -D_GLIBCXX_DEBUG(a,b)=1 | refused: macro '_GLIBCXX_DEBUG' requires 2 arguments, but only 1 given
+e1 major=16 | clang++-21 -std=c++20 -w -D_GLIBCXX_DEBUG=0 | refused: static assertion failed due to requirement '::__builtin_strcmp("0()", "_GLIBCXX_DEBUG()") == 0': this program 
+e1 major=16 | g++-16 -std=c++20 -w -D_GLIBCXX_DEBUG(...)=_GLIBCXX_DEBUG() | ACCEPTED
+e1 major=16 | g++-16 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=2^2 | ACCEPTED
+e1 major=16 | clang++-21 -std=c++20 -w -D_GLIBCXX_DEBUG(a,b)=1 | refused: too few arguments provided to function-like macro invocation
+e1 major=16 | g++-16 -std=c++20 -w -D_GLIBCXX_DEBUG=_GLIBCXX_DEBUG | ACCEPTED
+e1 major=16 | clang++-21 -std=c++20 -w -D_GLIBCXX_DEBUG=_GLIBCXX_DEBUG | ACCEPTED
+e1 major=16 | g++-16 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=true | ACCEPTED
+e1 major=16 | clang++-21 -std=c++20 -w -D_GLIBCXX_DEBUG(...)=_GLIBCXX_DEBUG() | ACCEPTED
+e1 major=16 | g++-16 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=(0) | refused: static assertion failed: this program was verified with libstdc++ 16 with _GLIBCXX_USE_CXX11_ABI=1
+e1 major=16 | clang++-21 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=2^2 | ACCEPTED
+e1 major=16 | g++-16 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI= | refused: #if with no expression
+e1 major=16 | clang++-21 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=true | ACCEPTED
+e1 major=16 | clang++-21 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI= | refused: expected value in expression
+e1 major=16 | clang++-21 -std=c++20 -w -D_GLIBCXX_USE_CXX11_ABI=(0) | refused: static assertion failed due to requirement '(0) == 1': this program was verified with libstdc++ 16 with _GLIBC

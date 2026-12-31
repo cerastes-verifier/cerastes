@@ -1,0 +1,2 @@
+/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/sv.cpp: verified (2 functions; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here; built with libstdc++ 15)
+rc=0

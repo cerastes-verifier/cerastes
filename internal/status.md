@@ -21,6 +21,29 @@ continuation's `git show 493a923:internal/status.md`, the second session of its 
 `git show 8a323319:internal/status.md`; the re-plan of M4 and the planning of what is left of M4.5e1e2 (both
 2026-12-01) are `git show 9b785a0a:internal/status.md`; Part W's entry (the last session of M4.5e1e2) is `git show b9a35f5c:internal/status.md`; the planning of M4.5e2 (2026-12-02) and its session 1's entry are `git show ac8e9027:internal/status.md`.
 
+## The C++ library that the build links, session 4 (2026-12-30, UTC 12-30/31; 4 sessions used of the planned 5, likely 6): `--compiler=<program>`, and one line that holds a build to the verified library
+
+**Outcome.** On the branch `cxx-library`, on session 3's close `36f919087b`; started before M4.8's join on the owner's word, agreed with M4.8's last session (which merges this branch last, by hash).
+- **Part C, `86e5dd1317`** (record 0083 item 3; question 2163): `cerastes verify --compiler=g++ file.cpp` runs the compiler once, asks for its header search list and its library's version macro, and takes the row of bootstrap's table that matches; every other answer is refused with exit status 2 and a sentence that says what the compiler answered. Refused too is what the answer itself shows: a switch of the library in the compiler's own configuration, a framework directory, a directory that does not exist, a version macro defined twice.
+- **Part B, `eda9284d4d59f9b92975c8accbe1ca10b0c168f7`** (item 6): `CERASTES_BUILT_WITH_LIBSTDCXX(16);` and `CERASTES_BUILT_WITH_LIBCXX(21);` do not compile, in cerastes, GCC or Clang, under another library, another major version or a switch that changes the library's classes. Opt-in (2103). Exempt from `config_macro_read` is exactly the line as written; the switches were measured (1,794 names tried; 5 of libstdc++, 28 of libc++).
+- **Part D:** the section on the page, its example a test; records "As built"; this close.
+
+**Audits.** C (Fable, the one call the plan names): approved with findings; two let wrong programs verify (a compiler with `_GLIBCXX_DEBUG` in its configuration; a framework entry in front of the library), closed before the commit. Its re-read (Opus): approved, one false acceptance closed. `counsel`: one blocker on Linux (a real framework directory standing last), closed. B (Opus) and its re-read (Opus): approved with findings; ways to make the line pass in the build that it is there to stop (`#ifdef __CERASTES__`, `#undef`, a `#define` with the same value), closed. `counsel` before the commit: the exemption holds; one switch was missing that changes a size on macOS alone (read in the header, added). The last repair of (ii) and the list had counsel's read alone, no audit.
+
+**Deviations from the plan.** (1) Started before the join. (2) `compiler_query.cpp` has its own process runner. (3) A new outcome for tests, `driver-refused`. (4) Rule text added: item 3 (2163, settled without the owner because it only refuses more; for his review) and item 6 (i), (ii). (5) More repair rounds than planned in both parts. (6) An agent wrote `kill -9 $$` into a throwaway fixture of its own, against the rule on stopping processes; it could reach only its own shell; removed.
+
+**Evidence.** On each commit's own tree, in a worktree of its own. *`eda9284d4d`:* the driver's self-test 6,282 checks (the base 6,113: +80 with part C, +89 with part B), the lowering's 6,201 cases, `shim_fingerprint --all` 6,365 runs without a difference, `stdlib_values.py` over the three libraries, 15 of 15 static stages, `test_compiler_option.py` 23, `test_build_check.py` 20, `test_run_contracts.py` 71, the new tests with the prover 83 and 4 in the libc++ pass, and the whole self-test pool: 20 suites, 7,002 tests, none failed. *`86e5dd1317`:* the same but for the tests that part B adds (6,193 checks); two classes of the pool failed there first because the worktree lacked bootstrap's stamp file, and passed on the same commit with it.
+- Every C++ test through the hook against its `expect:` lines: 14,078 runs over libstdc++, 13,856 over libc++, none differs (before the last switch name was added).
+- Mutants of part B: 56 on the first version (39 killed; 17 survive, each with its reason in the report: another rule refuses first, or no program reaches it), 39 on the first repair (29 killed, 10 equivalent or unreachable), 17 on the second (all killed). Part C: 45 and 19, all killed.
+- The line after all 133 standard headers: accepted by g++-16, g++-15, clang++-21 and cerastes over each library; every switch refused.
+- No existing `expect:` line changed; no `inhale`, `assume` or axiom.
+
+**Not run, owed:** the full `scripts/check.sh` (with the batch, M4.8's last session), with it the long tier; `mutate.py` on the new tests; anything on macOS, where `--compiler=` has its own rule on framework directories (tried on canned answers only).
+
+**Cleanup.** *This workstation:* no process of the session left; 10 scratch worktrees, 5 snapshot refs, the session's slice and `build/cxx-library/s4` (about 16 GB) removed; no container was started. `/tmp` holds 337 folders `cerastes-readings-*` of drivers that were stopped, some of them perhaps this session's: left, by the handoff's rule. *clang4 and the old computer:* not used. Kept: `internal/pending/cxx-library/s4/` (2.5 MB, its `README.md`).
+
+**Next.** Session 5 (2040 and 2154: the program as each compiler reads it; unsound today).
+
 ## The C++ library that the build links, session 3 (2026-12-29/30, UTC; 3 sessions used of the planned 5, likely 6): names on which the compilers' headers differ, template arguments judged as written, `sizeof` of a library class
 
 **Outcome.** On the branch `cxx-library`, from `main` `ff9789120b`; every commit closes a wrong verification or opens a size, C++ but for the first:

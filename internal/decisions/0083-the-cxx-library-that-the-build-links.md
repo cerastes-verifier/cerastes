@@ -19,6 +19,8 @@
   (the default of item 2, items 5 and 8) in session 2; S (item 7) in session 3; C (item 3) and B (item 6) in session
   4. **Until a part's commit, the older records are what cerastes does.** In particular Linux reads libc++ by default
   until session 2, and record 0020's refusal of a library class's size stands until session 3.
+  **Built whole** (2026-12-30): T and P, W, S, C (`86e5dd1317`), B (`eda9284d4d`). Session 4's text, filed before its code: item 3's paragraph on what the answer shows (2163) and
+  item 6 from "As session 4 builds it" (2164). Left of the row: session 5, which this record does not hold (2040, 2154).
 - **Amends,** each with the commit of its part: 0011 items 2 and 3 (items 1 to 3 here), item 4 (item 8 here), item 9
   (item 5 here) and item 4's "Not on the list, on purpose" (item 10 here); 0046 items 2 to 4 (item 4 here); 0020, "Amendment (2026-12-26 ...)", item 6 (ended by item 7 here);
   0084 C1's "one excuse by position" (item 7 here); 0001, 0030 item 3, 0031 item 3, 0053 item 1 (item 8 here). No

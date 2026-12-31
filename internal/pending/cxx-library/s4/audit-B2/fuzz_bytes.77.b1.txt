@@ -1,0 +1,11 @@
+false refusal /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/fz1/z77_4.cpp b'CERASTES_BUILT_WITH_LIBSTDCXX(16);/*\n*//*\xff*/CERASTES_BUILT_WITH_LIBSTDCXX (16) ;CERASTES_BUILT_\\\nWITH_LIBSTDCXX(16);\x0bstatic_assert(true, R"(CERASTES_BUILT_WITH_LIBSTDCXX(16))");static_assert(true, u8"x");'
+false refusal /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/fz1/z77_5.cpp b'\\\n/*\xe6\x97\xa5*/CERASTES_BUILT_WITH_LIBSTDCXX(16);static_assert(true, u8"x");/*\xff*/CERASTES_BUILT_WITH_LIBSTDCXX(\n16);static_assert(true, R"(CERASTES_BUILT_WITH_LIBSTDCXX(16))");static_assert(true, u8"x");'
+false refusal /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/fz1/z77_7.cpp b'\x0c/*\xc3\xa9*//* ??/ */static_assert(true, R"(CERASTES_BUILT_WITH_LIBSTDCXX(16))");CERASTES_BUILT_\\\nWITH_LIBSTDCXX(16);'
+false refusal /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/fz1/z77_10.cpp b'/*\x80*/CERASTES_BUILT_WITH_LIBSTDCXX (16) ;\nstatic_assert(true, "\xe6\x97\xa5");CERASTES_BUILT_WITH_LIBSTDCXX(\n16);'
+false refusal /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/fz1/z77_16.cpp b'/*\x80\x80\xbf*/\\\nstatic_assert(true, R"(CERASTES_BUILT_WITH_LIBSTDCXX(16))");/*\x80\x80\xbf*/CERASTES_BUILT_WITH_LIBSTDCXX (16) ;CERASTES_BUILT_\\\nWITH_LIBSTDCXX(16);\x0c/*\x80\x80\xbf*/'
+false refusal /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-B2/fz1/z77_39.cpp b'CERASTES_BUILT_WITH_LIBSTDCXX(16);\tstatic_assert(true, R"(\n)");/*\xc3*/static_assert(true, R"(CERASTES_BUILT_WITH_LIBSTDCXX(16))");/*\xe2\x82*/static_assert(true, R"(CERASTES_BUILT_WITH_LIBSTDCXX(16))");/*\xe2\x82*/'
+69 (False, 'CMR', 'cerastes-config_macro_read')
+42 (False, 'ERR', 'cerastes-ambiguous_source_text')
+188 (False, 'OK', '')
+351 (True, 'CMR', 'cerastes-config_macro_read')
+50 (True, 'ERR', 'cerastes-ambiguous_source_text')

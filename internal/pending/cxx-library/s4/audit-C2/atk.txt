@@ -1,0 +1,50 @@
+c1 abi0 gxx-abi0 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c1 debug gxx-debug /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c1 cfg-debug clang-cfg-debug /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c1 cfg-include clang-cfg-include /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c1 ccc clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp - CCC_OVERRIDE_OPTIONS=+-D_GLIBCXX_DEBUG
+c1 cfg-fw-ok clang-cfg-fw /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c1 cfg-fw-dbg clang-cfg-fw /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c1 fw-g16 g++-16 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp - 'CPLUS_INCLUDE_PATH=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/fw (framework directory)'
+c1 fw-c21 clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp - 'CPLUS_INCLUDE_PATH=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/fw (framework directory)'
+c1 twice /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/fake/twice /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c1 cr /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/fake/cr /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c1 ccache 'ccache g++-16' /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c1 undef gxx-undef /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c1 empty gxx-empty /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c1 paren gxx-paren /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c1 fn gxx-fn /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c1 hook gxx-hook /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c1 dN gxx-dN /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c1 defundef gxx-defundef /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c1 cdefundef clang-defundef /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c1 abiundef gxx-abiundef /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c1 opt gxx-opt /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c1 last gxx-last /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C2/p/has.cpp -
+c1 clast clang-last /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C2/p/has.cpp -
+c1 lastplain gxx-lastplain /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C2/p/has.cpp -
+c2only abi0 gxx-abi0 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c2only debug gxx-debug /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c2only cfg-debug clang-cfg-debug /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c2only cfg-include clang-cfg-include /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c2only ccc clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp - CCC_OVERRIDE_OPTIONS=+-D_GLIBCXX_DEBUG
+c2only cfg-fw-ok clang-cfg-fw /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c2only cfg-fw-dbg clang-cfg-fw /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c2only fw-g16 g++-16 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp - 'CPLUS_INCLUDE_PATH=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/fw (framework directory)'
+c2only fw-c21 clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp - 'CPLUS_INCLUDE_PATH=/home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/fw (framework directory)'
+c2only twice /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/fake/twice /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c2only cr /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/fake/cr /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c2only ccache 'ccache g++-16' /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c2only undef gxx-undef /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c2only empty gxx-empty /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c2only paren gxx-paren /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c2only fn gxx-fn /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c2only hook gxx-hook /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c2only dN gxx-dN /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c2only defundef gxx-defundef /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c2only cdefundef clang-defundef /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c2only abiundef gxx-abiundef /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp -
+c2only opt gxx-opt /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/dbg.cpp -
+c2only last gxx-last /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C2/p/has.cpp -
+c2only clast clang-last /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C2/p/has.cpp -
+c2only lastplain gxx-lastplain /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C2/p/has.cpp -

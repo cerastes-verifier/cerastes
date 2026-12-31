@@ -1,0 +1,9 @@
+# Audit B, re-read (Opus): the repairs (first S/briefings/auditor-common.md). Time box 30 minutes. Scope: this diff, nothing else.
+**The diff:** S/b2.diff (against the snapshot that Audit B read), in the tree S/b2-wt; binary S/frozen/b2/cerastes (ready when its README is there); the audited state before: S/frozen/b1; the base: S/frozen/base. **The rule:** record 0083 item 6, "As session 4 builds it", the sentences from *(Audit B)* on (`S/b2-wt/internal/decisions/0083-*.md`). **The findings that it answers:** S/auditor-report-B.md, 1 to 4; the implementer's report: S/edg-backend-B-report-2.md.
+Questions:
+1. *Does each repair hold?* Your predecessor's programs of findings 1, 2 and 4 (S/audit-B/w, g), then ways round: `__CERASTES__` in another form of a condition (a splice, a comment, `defined`, `__has_include` beside it, `#elifdef`, digraphs), the include chain (a computed include, a file reached twice by two paths, an include on the first line of a file, through a system header that includes a file of the program, `#include` under a group in the middle of a chain), an `#undef` of a tested name in a header, in a skipped group, by `_Pragma`, on the command line (`-U`).
+2. *Did the repair let anything in that b1 refused?* The exemption's condition only got stricter by reading: hold it against the 47 programs (S/edg-backend-B/abuse) and a part of your predecessor's fuzz (S/audit-B/), b1 against b2.
+3. *Is a right, ordinary line refused now?* Guards, `#pragma once`, `#ifdef __linux__`, `#if __cplusplus >= 202002L`, a header of the program with the line included from two files, a line after `#undef` of a macro of the program.
+4. *The texts:* does a refusal ever give a reason that is not true of the program (the skipped line's sentence, `skipped_check`)?
+The measured names join the list later, one line each: not your question.
+Hand back as the common briefing says, also in S/auditor-report-B2.md.

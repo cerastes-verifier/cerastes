@@ -637,3 +637,10 @@ From the C++ library row's session 1: [probe with the driver up to the encoder, 
 - **When the code changes, stop the proof that runs on the old one** and tell the agents that test it: the run on the final build is the only one that counts.
 - **Static stages, proofs and test lists run side by side** (`internal/pending/cxx-library/s3/tools/static.sh`: 15 stages); only builds and the stages that rebuild `build/` stand alone.
 - **Stop only through a guarded tool** (`stopours.sh` beside it; the accident of 2026-12-29: `internal/status.md`).
+
+## From the C++ library row, session 4 (2026-12-30)
+
+- **A check that stands in the user's program is attacked from the build's side too:** the first audit asked what the exemption lets a program read; the two that found something asked in which build the line passes although it should not.
+- **A measurement sees the branches of its own machine only.** 1,794 names tried on Linux missed the one switch that works on macOS alone; a list of every name that the headers' `#if` lines test, read by hand against the result, took a minute and showed it.
+- **A name that the library defines itself on another platform** refuses every ordinary build there: look for the `#define` of each name before it goes on a list.
+- **An orchestrator's sentence in a briefing is no rule text:** "one line for each library under `#ifdef __linux__` stays accepted" contradicted the record; the agent that wrote the test asked, which was right.

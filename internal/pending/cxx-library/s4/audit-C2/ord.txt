@@ -1,0 +1,42 @@
+c2only 'ord g++-16 - []' g++-16 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - 
+c2only 'ord g++-16 - [LANG=de_DE.UTF-8]' g++-16 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - LANG=de_DE.UTF-8
+c2only 'ord g++-16 - [LC_ALL=C.UTF-8]' g++-16 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - LC_ALL=C.UTF-8
+c2only 'ord g++-16 - [LC_ALL=de_DE.UTF-8 LANGUAGE=de]' g++-16 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - LC_ALL=de_DE.UTF-8 LANGUAGE=de
+c2only 'ord g++-16 - [-CPATH]' g++-16 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - -CPATH
+c2only 'ord g++-16 - [CPATH=]' g++-16 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - CPATH=
+c2only 'ord g++-16 - [CPLUS_INCLUDE_PATH= C_INCLUDE_PATH=]' g++-16 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - CPLUS_INCLUDE_PATH= C_INCLUDE_PATH=
+c2only 'ord g++ - []' g++ /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - 
+c2only 'ord g++ - [LANG=de_DE.UTF-8]' g++ /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - LANG=de_DE.UTF-8
+c2only 'ord g++ - [LC_ALL=C.UTF-8]' g++ /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - LC_ALL=C.UTF-8
+c2only 'ord g++ - [LC_ALL=de_DE.UTF-8 LANGUAGE=de]' g++ /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - LC_ALL=de_DE.UTF-8 LANGUAGE=de
+c2only 'ord g++ - [-CPATH]' g++ /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - -CPATH
+c2only 'ord g++ - [CPATH=]' g++ /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - CPATH=
+c2only 'ord g++ - [CPLUS_INCLUDE_PATH= C_INCLUDE_PATH=]' g++ /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - CPLUS_INCLUDE_PATH= C_INCLUDE_PATH=
+c2only 'ord clang++-21 - []' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - 
+c2only 'ord clang++-21 - [LANG=de_DE.UTF-8]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - LANG=de_DE.UTF-8
+c2only 'ord clang++-21 - [LC_ALL=C.UTF-8]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - LC_ALL=C.UTF-8
+c2only 'ord clang++-21 - [LC_ALL=de_DE.UTF-8 LANGUAGE=de]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - LC_ALL=de_DE.UTF-8 LANGUAGE=de
+c2only 'ord clang++-21 - [-CPATH]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - -CPATH
+c2only 'ord clang++-21 - [CPATH=]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - CPATH=
+c2only 'ord clang++-21 - [CPLUS_INCLUDE_PATH= C_INCLUDE_PATH=]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - CPLUS_INCLUDE_PATH= C_INCLUDE_PATH=
+c2only 'ord clang++-21 libc++ []' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libc++ 
+c2only 'ord clang++-21 libc++ [LANG=de_DE.UTF-8]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libc++ LANG=de_DE.UTF-8
+c2only 'ord clang++-21 libc++ [LC_ALL=C.UTF-8]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libc++ LC_ALL=C.UTF-8
+c2only 'ord clang++-21 libc++ [LC_ALL=de_DE.UTF-8 LANGUAGE=de]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libc++ LC_ALL=de_DE.UTF-8 LANGUAGE=de
+c2only 'ord clang++-21 libc++ [-CPATH]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libc++ -CPATH
+c2only 'ord clang++-21 libc++ [CPATH=]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libc++ CPATH=
+c2only 'ord clang++-21 libc++ [CPLUS_INCLUDE_PATH= C_INCLUDE_PATH=]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libc++ CPLUS_INCLUDE_PATH= C_INCLUDE_PATH=
+c2only 'ord clang++-21 libstdc++ []' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libstdc++ 
+c2only 'ord clang++-21 libstdc++ [LANG=de_DE.UTF-8]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libstdc++ LANG=de_DE.UTF-8
+c2only 'ord clang++-21 libstdc++ [LC_ALL=C.UTF-8]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libstdc++ LC_ALL=C.UTF-8
+c2only 'ord clang++-21 libstdc++ [LC_ALL=de_DE.UTF-8 LANGUAGE=de]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libstdc++ LC_ALL=de_DE.UTF-8 LANGUAGE=de
+c2only 'ord clang++-21 libstdc++ [-CPATH]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libstdc++ -CPATH
+c2only 'ord clang++-21 libstdc++ [CPATH=]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libstdc++ CPATH=
+c2only 'ord clang++-21 libstdc++ [CPLUS_INCLUDE_PATH= C_INCLUDE_PATH=]' clang++-21 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp libstdc++ CPLUS_INCLUDE_PATH= C_INCLUDE_PATH=
+c2only 'ord clang-gid15 - []' clang-gid15 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - 
+c2only 'ord clang-gid15 - [LANG=de_DE.UTF-8]' clang-gid15 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - LANG=de_DE.UTF-8
+c2only 'ord clang-gid15 - [LC_ALL=C.UTF-8]' clang-gid15 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - LC_ALL=C.UTF-8
+c2only 'ord clang-gid15 - [LC_ALL=de_DE.UTF-8 LANGUAGE=de]' clang-gid15 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - LC_ALL=de_DE.UTF-8 LANGUAGE=de
+c2only 'ord clang-gid15 - [-CPATH]' clang-gid15 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - -CPATH
+c2only 'ord clang-gid15 - [CPATH=]' clang-gid15 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - CPATH=
+c2only 'ord clang-gid15 - [CPLUS_INCLUDE_PATH= C_INCLUDE_PATH=]' clang-gid15 /home/matt/Documents/cerastes/cerastes/.claude/worktrees/cxx-library/build/cxx-library/s4/audit-C/p/ok.cpp - CPLUS_INCLUDE_PATH= C_INCLUDE_PATH=

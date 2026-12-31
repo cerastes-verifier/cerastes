@@ -1,0 +1,15 @@
+b-plain base sv
+c-plain c1 sv
+b-libcxx base sv --stdlib=libc++
+c-libcxx c1 sv --stdlib=libc++
+c-ask-clang-libcxx c1 sv --compiler=clang++-21 --stdlib=libc++
+b-15 base sv --stdlib=libstdc++-15
+c-15 c1 sv --stdlib=libstdc++-15
+c-ask-g15 c1 sv --compiler=g++
+c-16 c1 sv --stdlib=libstdc++-16
+c-ask-g16 c1 sv --compiler=g++-16
+c-ask-clang c1 sv --compiler=clang++-21
+c-ask-clang-gnu c1 sv --compiler=clang++-21 --stdlib=libstdc++
+b-dbg base dbg
+c-dbg c1 dbg
+c-dbg-ask c1 dbg --compiler=g++-16

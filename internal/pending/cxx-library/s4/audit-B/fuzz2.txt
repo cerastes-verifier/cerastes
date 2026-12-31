@@ -1,0 +1,5 @@
+212 (False, 'CMR', 'cerastes-config_macro_read')
+169 (False, 'ERR', 'cerastes-ambiguous_source_text')
+794 (False, 'OK', '')
+1188 (True, 'CMR', 'cerastes-config_macro_read')
+137 (True, 'ERR', 'cerastes-ambiguous_source_text')
