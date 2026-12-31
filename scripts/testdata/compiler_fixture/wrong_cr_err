@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+# Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# The right answer with a search list in lines that end in a carriage return.
+import sys
+
+sys.dont_write_bytecode = True
+import _answer  # noqa: E402
+
+import os  # noqa: E402
+
+a = _answer.gxx()
+os.write(2, a.listing().replace("\n", "\r\n").encode())
+os.write(1, a.preprocessed().encode())

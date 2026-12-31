@@ -76,6 +76,10 @@ dialect that was changed behind its back.
   `libstdc{pp}-<N>` for one version of it, or `pass:[libc++]` (the default on macOS, and the only one there). `cerastes --version`
   lists the installed ones, and another one is refused. See <<cxx-library>>.
 
+| `--compiler=<program>`
+| pass:[C++] only: the compiler that builds your code, by name or path. cerastes asks it once which pass:[C++] library it reads and reads the
+  same one. Beside it, `--stdlib=` takes no version. See <<cxx-library>>.
+
 | `--keep-vpr`, `--keep-vpr=<path>`
 | Keep the generated Viper program and its position map. See
   <<keep-vpr>>.
@@ -442,7 +446,8 @@ cerastes reads the headers of one installed library:
   Clang picks, which is the newest;
 * on macOS the pass:[libc++] of the Command Line Tools;
 * on Linux another one if you say so: `--stdlib=pass:[libc++]`, or `--stdlib=libstdc{pp}-15` for one version.
-  `cerastes --version` lists what is installed.
+  `cerastes --version` lists what is installed;
+* the one that your compiler reads, if you name the compiler: `--compiler=pass:[g++-15]`.
 
 When the file, or a header that it includes, read a header of the library, the last line of the output says which one:
 
@@ -452,9 +457,29 @@ library_types.cpp: verified (1 function; one translation unit: assumes that func
 ----
 
 *The result is about a program that is built with that library.* cerastes does not see your build, so compare the line with it.
-On a system with several versions of GCC, `pass:[g++]` can be an older one than the version that Clang picks and cerastes reads:
-`pass:[g++ --version]` says which one it is, and `--stdlib=libstdc{pp}-<N>` makes cerastes read it. The versions differ in what their headers bring
-along: `INT_MAX` is defined behind `<memory>` with pass:[libstdc++] 15 and not with 16.
+On a system with several versions of GCC, `pass:[g++]` can be an older one than the version that Clang picks and cerastes reads. The versions
+differ in what their headers bring along: `INT_MAX` is defined behind `<memory>` with pass:[libstdc++] 15 and not with 16.
+
+*`--compiler=<program>` settles which one.* Give it the compiler that builds your code, by its name or its path:
+
+[source,console]
+----
+$ cerastes verify --compiler=g++ library_types.cpp
+library_types.cpp: verified (1 function; one translation unit: assumes that functions defined elsewhere satisfy the contracts declared here; built with libstdc++ 15)
+----
+
+cerastes runs that program once, asks it where it looks for headers, and reads the same installed library. Only the library is taken from the
+answer: cerastes checks your code in the same way whichever compiler you name. If you build with `pass:[clang++ -stdlib=libc++]`, write
+`--compiler=pass:[clang++] --stdlib=pass:[libc++]`: cerastes then asks the compiler with that option. The other options of your build are not
+part of the question: an option on your build's command line, or a variable that is set only for the build, can give it another library, and
+cerastes does not see that.
+
+An answer that cerastes cannot match is refused with exit status 2 and a sentence that says what the compiler answered: a library that
+`cerastes --version` does not list, a compiler for another machine or with a system root of its own, a program that is no compiler, or
+one that does not answer within ten seconds. So is a compiler whose own configuration sets a switch that changes the library's classes, such
+as `-D_GLIBCXX_DEBUG` in a configuration file of Clang or in a wrapper script: cerastes verifies the library without it. Other macros that
+such a file or script defines are not compared; give those of your own program to cerastes with `-D`, like the ones on your build's command line. A GCC that has a
+directory `include-fixed`, as one that you built yourself may have, is refused too; name its library with `--stdlib=`.
 
 Two mix-ups are refused: a file that reads a header of another installed library than the chosen one, by its full path for instance
 (`cerastes-other_cxx_library_read`), and an `-I` that names a directory of an installed library. If the library that cerastes should read

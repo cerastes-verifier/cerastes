@@ -5512,12 +5512,374 @@ void test_cxx_library_rows(Checks& c)
     c.expect(!cxx::library_directory_refusal("/usr/include/c++x", cxx::libraries()), "-I/usr/include/c++x is taken");
 }
 
+// Record 0083 item 3, `--compiler=`: what needs no run of a compiler.  The tree stands for the file system of the machine
+// whose g++-16, g++ (15) and clang++-21 gave the answers below (their paths under a made-up root).
+void test_compiler_option(Checks& c)
+{
+    using cxx::Choice;
+    using cxx::CompilerAnswer;
+    using cxx::Library;
+    std::error_code ec;
+    fs::path tmp {fs::temp_directory_path(ec)};
+    std::string templ {(tmp / "cerastes-selftest-XXXXXX").string()};
+    std::vector<char> buf(templ.begin(), templ.end());
+    buf.push_back('\0');
+    if (::mkdtemp(buf.data()) == nullptr)
+    {
+        c.expect(false, "cannot create a temporary directory");
+        return;
+    }
+    const std::string root {canonical_path(buf.data())};
+    struct Cleanup
+    {
+        fs::path p;
+        ~Cleanup()
+        {
+            std::error_code e;
+            fs::remove_all(p, e);
+        }
+    } cleanup {root};
+
+    const std::string inc {root + "/usr/include"};
+    const std::string multi {inc + "/x86_64-linux-gnu"};
+    const std::string local {root + "/usr/local/include"};
+    const std::string resource {root + "/usr/lib/llvm-21/lib/clang/21/include"};
+    const std::string v1 {root + "/usr/lib/llvm-21/include/c++/v1"};
+    const std::string gcc16 {root + "/usr/lib/gcc/x86_64-linux-gnu/16/include"};
+    const std::string gcc15 {root + "/usr/lib/gcc/x86_64-linux-gnu/15/include"};
+    auto gnu = [&](const std::string& n)
+    {
+        return std::vector<std::string> {inc + "/c++/" + n, multi + "/c++/" + n, inc + "/c++/" + n + "/backward"};
+    };
+    for (const char* n : {"13", "15", "16"})
+    {
+        for (const std::string& d : gnu(n))
+        {
+            touch(fs::path(d) / (d.ends_with("backward") ? "backward.h" : "cstddef"));
+        }
+    }
+    touch(fs::path(v1) / "cstddef");
+    touch(fs::path(resource) / "stdarg.h");
+    touch(fs::path(gcc16) / "stdarg.h");
+    touch(fs::path(gcc15) / "stdarg.h");
+    fs::create_directories(local);
+    fs::create_directories(root + "/usr/lib/llvm-21/bin");
+    fs::create_directories(root + "/include-fixed");
+    fs::create_directories(root + "/usr/include32");
+    fs::create_directories(root + "/sysroot/usr/include");
+
+    const std::vector<std::string> c_tail {local, multi, inc};
+    std::vector<std::string> c_list {resource};
+    c_list.insert(c_list.end(), c_tail.begin(), c_tail.end());
+    auto row = [&](const std::string& value, const std::string& name, int major, const std::vector<std::string>& dirs)
+    {
+        return Library {value, name, major, dirs, {}};
+    };
+    const std::vector<Library> table {row("libstdc++", "libstdc++", 16, gnu("16")), row("libc++", "libc++", 21, {v1}),
+                                      row("libstdc++-15", "libstdc++", 15, gnu("15")),
+                                      row("libstdc++-16", "libstdc++", 16, gnu("16"))};
+
+    // the standard error of `-v`: the list, with what stands around it
+    auto list = [](const std::vector<std::string>& entries, const std::vector<std::string>& quoted = {})
+    {
+        std::string out {"ignoring nonexistent directory \"/usr/local/include/x86_64-linux-gnu\"\n"
+                         "#include \"...\" search starts here:\n"};
+        for (const std::string& e : quoted)
+        {
+            out += " " + e + "\n";
+        }
+        out += "#include <...> search starts here:\n";
+        for (const std::string& e : entries)
+        {
+            out += " " + e + "\n";
+        }
+        return out + "End of search list.\n";
+    };
+    auto answer = [](const std::string& out, const std::string& err)
+    {
+        CompilerAnswer a;
+        a.started = true;
+        a.out = out;
+        a.err = err;
+        return a;
+    };
+    auto with_tail = [&c_tail](std::vector<std::string> head)
+    {
+        head.insert(head.end(), c_tail.begin(), c_tail.end());
+        return head;
+    };
+    auto standard = [&](const std::string& n, const std::string& own)
+    {
+        std::vector<std::string> entries {gnu(n)};
+        entries.push_back(own);
+        return with_tail(std::move(entries));
+    };
+    // with what every ordinary answer holds of the library's switches, and of the two names that are no switch here
+    const std::string abi {"#define _GLIBCXX_USE_CXX11_ABI 1\n"};
+    const std::string release16 {"#define _GLIBCXX_ASSERTIONS 1\n" + abi + "#define _GLIBCXX_RELEASE 16\n"};
+    const std::string release15 {"#define _GLIBCXX_ASSERTIONS 1\n" + abi + "#define _GLIBCXX_RELEASE 15\n"};
+    const std::string libcxx {"#define _LIBCPP_ABI_VERSION 1\n#define _LIBCPP_HARDENING_MODE_DEFAULT 2\n"
+                              "#define _LIBCPP_VERSION 210108\n"};
+    const std::string up {root + "/usr/lib/gcc/x86_64-linux-gnu/16/../../../../include"};
+    const std::vector<std::string> clang_gnu {
+        with_tail({up + "/c++/16", up + "/x86_64-linux-gnu/c++/16", up + "/c++/16/backward", resource})};
+    const std::vector<std::string> clang_llvm {with_tail({root + "/usr/lib/llvm-21/bin/../include/c++/v1", resource})};
+
+    auto takes = [&](const CompilerAnswer& a, const std::string& named, std::size_t want, const std::string& what,
+                     bool macos = false)
+    {
+        const Choice r {cxx::choose_by_compiler("cc", a, named, table, c_list, macos)};
+        c.expect(r.refusal.empty() && r.library == &table[want], "--compiler= takes " + what + ": " + r.refusal);
+    };
+    takes(answer(release16, list(standard("16", gcc16))), "", 0U, "g++-16");
+    takes(answer(release15, list(standard("15", gcc15))), "", 2U, "g++ 15");
+    takes(answer(release16, list(clang_gnu)), "", 0U, "clang++ 21, its paths with `..`");
+    takes(answer(release16, list(clang_gnu)), "libstdc++", 0U, "clang++ 21 with -stdlib=libstdc++");
+    takes(answer(libcxx, list(clang_llvm)), "libc++", 1U, "clang++ 21 with -stdlib=libc++");
+    {
+        std::vector<std::string> frameworks {clang_llvm};
+        frameworks.push_back("/System/Library/Frameworks (framework directory)");
+        frameworks.push_back("/Library/Frameworks (framework directory)");
+        takes(answer(libcxx, list(frameworks)), "", 1U, "a list that ends with framework directories", true);
+        const Choice r {cxx::choose_by_compiler("cc", answer(libcxx, list(frameworks)), "", table, c_list, false)};
+        c.expect(r.library == nullptr && r.refusal.find("only on macOS") != std::string::npos,
+                 "--compiler= refused: the same list where no compiler lists one by itself: " + r.refusal);
+    }
+    takes(answer(release16 + "#define _GLIBCXX_DEBUG_BACKTRACE 1\n#define _LIBCPP_ABI_BOUNDED_ITERATORS 1\n",
+                 list(standard("16", gcc16))),
+          "", 0U, "a longer name than a switch's, and a switch of the other library");
+
+    auto refuses = [&](const CompilerAnswer& a, const std::string& named, const std::string& text,
+                       const std::string& what, bool macos = false)
+    {
+        const Choice r {cxx::choose_by_compiler("cc", a, named, table, c_list, macos)};
+        c.expect(r.library == nullptr && r.refusal.starts_with("--compiler=cc ") &&
+                     r.refusal.find(text) != std::string::npos && r.refusal.ends_with("(decision 0083 item 3)"),
+                 "--compiler= refused: " + what + ": " + r.refusal);
+    };
+    const CompilerAnswer good {answer(release16, list(standard("16", gcc16)))};
+    {
+        CompilerAnswer a;
+        a.error = "No such file or directory";
+        refuses(a, "", "cannot be run (No such file or directory)", "a program that cannot be run");
+        a = good;
+        a.timed_out = true;
+        refuses(a, "", "did not answer within 10 seconds", "10 seconds");
+        a = good;
+        a.too_long = true;
+        refuses(a, "", "printed more than 4 MiB", "too much output");
+        a = good;
+        a.signal = 11;
+        refuses(a, "", "was ended by signal 11", "a signal");
+        a = good;
+        a.exit_code = 1;
+        a.err = "g++: error: unrecognized command-line option '-stdlib=libc++'\nConfigured with: --disable-werror\n";
+        refuses(
+            a, "libc++",
+            "exited with status 1 (g++: error: unrecognized command-line option '-stdlib=libc++') when asked with -stdlib=libc++",
+            "g++ with -stdlib=");
+        a.err = "Configured with: --disable-werror\nsomething went wrong\n\n";
+        refuses(a, "", "exited with status 1 (something went wrong); name the library with --stdlib= instead",
+                "an exit status, the last line said");
+    }
+    refuses(answer("", ""), "", "printed no header search list", "no answer");
+    refuses(answer(release16, "#include <...> search starts here:\n " + resource + "\n"), "",
+            "printed no header search list", "a list without its end");
+    refuses(answer(release16, list(standard("16", gcc16)) + list(standard("16", gcc16))), "",
+            "printed more than one header search list", "two lists");
+    refuses(answer(release16, "#include \"...\" search starts here:\n#include <...> search starts here:\nwarning\n"
+                              "End of search list.\n"),
+            "", "printed no header search list", "a line that is no entry");
+    refuses(answer(release16, list(standard("16", gcc16), {local})), "", "for #include \"...\" without being asked to",
+            "a directory for quoted names");
+    refuses(answer(release16, list(with_tail(gnu("16")))), "", "lists no directory that holds <stdarg.h>",
+            "no compiler directory");
+    refuses(answer(release16, list(with_tail({gcc16}))), "", "lists no C++ library directory before its own headers",
+            "no library directory (a C compiler's list)");
+    {
+        std::vector<std::string> gone {standard("16", gcc16)};
+        gone[1U] = multi + "/c++/99";
+        refuses(answer(release16, list(gone)), "", "c++/99, which does not exist", "a library entry that is not there");
+        std::vector<std::string> added {standard("16", gcc16)};
+        added.insert(added.begin(), local);
+        refuses(answer(release16, list(added)), "", "first, which holds no <cstddef>",
+                "a directory before the library");
+    }
+    {
+        const std::string said {"reads the C headers from "};
+        std::vector<std::string> other {gnu("16")};
+        other.insert(other.end(), {gcc16, root + "/usr/include32"});
+        refuses(answer(release16, list(other)), "", said, "another target");
+        std::vector<std::string> fixed {standard("16", gcc16)};
+        fixed.insert(fixed.end() - 2, root + "/include-fixed");
+        refuses(answer(release16, list(fixed)), "", said, "one directory more");
+        std::vector<std::string> less {standard("16", gcc16)};
+        less.pop_back();
+        refuses(answer(release16, list(less)), "", said, "one directory less");
+        std::vector<std::string> swapped {standard("16", gcc16)};
+        std::swap(swapped[swapped.size() - 1U], swapped[swapped.size() - 2U]);
+        refuses(answer(release16, list(swapped)), "", said, "another order");
+        std::vector<std::string> sysroot {standard("16", gcc16)};
+        sysroot.back() = root + "/sysroot/usr/include";
+        refuses(answer(release16, list(sysroot)), "", said, "a sysroot");
+    }
+    refuses(answer(release16 + libcxx, list(standard("16", gcc16))), "",
+            "defines both _GLIBCXX_RELEASE and _LIBCPP_VERSION", "both version macros");
+    refuses(answer("#define __GNUC__ 16\n", list(standard("16", gcc16))), "",
+            "defines neither _GLIBCXX_RELEASE nor _LIBCPP_VERSION", "no version macro");
+    refuses(answer("#define _GLIBCXX_RELEASE (16)\n", list(standard("16", gcc16))), "", "which is no number",
+            "a version that is no number");
+    refuses(good, "libc++", "reads libstdc++ 16 and not the libc++ that --stdlib= names", "not the named library");
+    refuses(answer("#define _GLIBCXX_RELEASE 13\n", list(standard("13", gcc16))), "",
+            "which is no library of `cerastes --version` (installed: libstdc++, libc++, libstdc++-15, libstdc++-16)",
+            "a library without a row");
+    {
+        std::vector<std::string> fewer {standard("16", gcc16)};
+        fewer.erase(fewer.begin() + 2);
+        refuses(answer(release16, list(fewer)), "", "which is no library of", "a row's directories, one missing");
+        std::vector<std::string> more {standard("16", gcc16)};
+        more.insert(more.begin() + 3, v1);
+        refuses(answer(release16, list(more)), "", "which is no library of", "a row's directories and one more");
+        std::vector<std::string> order {standard("16", gcc16)};
+        std::swap(order[1U], order[2U]);
+        refuses(answer(release16, list(order)), "", "which is no library of", "a row's directories in another order");
+    }
+    refuses(answer(release15, list(standard("16", gcc16))), "", "says libstdc++ 15 for the directories of libstdc++ 16",
+            "a version that is not the row's");
+    refuses(answer(libcxx, list(standard("16", gcc16))), "", "says libc++ 21 for the directories of libstdc++ 16",
+            "a library that is not the row's");
+
+    // 2163 (a): every switch of the list, set otherwise than the library does by itself
+    for (const cxx::LibrarySwitch& s : cxx::library_switches())
+    {
+        const bool gnu_switch {std::string_view(s.library) == "libstdc++"};
+        std::string out {gnu_switch ? release16 : libcxx};
+        const std::string name {s.name};
+        if (s.value == nullptr)
+        {
+            out += "#define " + name + " 1\n";
+        }
+        else
+        {
+            const std::string line {"#define " + name + " " + s.value + "\n"};
+            const std::size_t at {out.find(line)};
+            out.replace(at == std::string::npos ? 0U : at, at == std::string::npos ? 0U : line.size(),
+                        "#define " + name + " 0\n");
+        }
+        refuses(answer(out, list(gnu_switch ? standard("16", gcc16) : clang_llvm)), "",
+                (s.value == nullptr ? "defines " + name : "gives " + name + " the value `0`") +
+                    ": the compiler's own configuration sets this switch of the library",
+                "the switch " + name);
+    }
+    refuses(answer(release16 + "#define _GLIBCXX_DEBUG \n", list(standard("16", gcc16))), "",
+            "defines _GLIBCXX_DEBUG:", "a switch with an empty value");
+    refuses(answer(release16 + "#define _GLIBCXX_DEBUG(x) x\n", list(standard("16", gcc16))), "",
+            "defines _GLIBCXX_DEBUG:", "a switch as a function-like macro");
+    refuses(answer("#define _GLIBCXX_RELEASE 16\n", list(standard("16", gcc16))), "",
+            "does not define _GLIBCXX_USE_CXX11_ABI", "a name that the library always defines, missing");
+    refuses(answer(release16 + abi, list(standard("16", gcc16))), "", "defines _GLIBCXX_USE_CXX11_ABI twice",
+            "a switch defined twice");
+    // 2163 (d)
+    refuses(answer(release16 + "#define _GLIBCXX_RELEASE 15\n", list(standard("16", gcc16))), "",
+            "defines _GLIBCXX_RELEASE twice", "a version macro defined twice");
+    refuses(answer(libcxx + "#define _LIBCPP_VERSION 210108\n", list(clang_llvm)), "", "defines _LIBCPP_VERSION twice",
+            "libc++'s version macro defined twice");
+    // 2163 (b): a framework directory that does not stand behind the last C directory
+    {
+        const std::string framework {root + "/fw (framework directory)"};
+        touch(fs::path(framework) / "cstddef");
+        std::vector<std::string> first {standard("16", gcc16)};
+        first.insert(first.begin(), framework);
+        refuses(answer(release16, list(first)), "", "searches the framework directory", "one before the library", true);
+        std::vector<std::string> middle {standard("16", gcc16)};
+        middle.insert(middle.end() - 1, "/x/y (framework directory)");
+        refuses(answer(release16, list(middle)), "", "searches the framework directory", "one among the C directories",
+                true);
+        // behind the last C directory: a plain directory of that name is read by the compiler, a name of nothing is not
+        const std::string none {root + "/none (framework directory)"};
+        const std::string plain {"which is a plain directory of that name"};
+        std::vector<std::string> real {standard("16", gcc16)};
+        real.push_back(framework);
+        refuses(answer(release16, list(real)), "", plain, "a directory of that name, last", true);
+        std::vector<std::string> absent {standard("16", gcc16)};
+        absent.push_back(none);
+        takes(answer(release16, list(absent)), "", 0U, "a framework directory that does not exist, last", true);
+        // elsewhere than on macOS: what `-internal-iframework` puts last, a directory of frameworks that the line names
+        refuses(answer(release16, list(absent)), "", "only on macOS", "the same line where no compiler lists one");
+        real.push_back(none);
+        refuses(answer(release16, list(real)), "", plain, "a directory of that name, then one that does not exist",
+                true);
+        absent.push_back(framework);
+        refuses(answer(release16, list(absent)), "", plain, "one that does not exist, then a directory of that name",
+                true);
+        std::vector<std::string> relative {standard("16", gcc16)};
+        relative.push_back("rel/none (framework directory)");
+        refuses(answer(release16, list(relative)), "", "a relative path", "a relative one that does not exist, last",
+                true);
+    }
+    // 2163 (c): neither side is compared with an entry that does not exist
+    {
+        std::vector<std::string> gone {standard("16", gcc16)};
+        gone.back() = root + "/gone";
+        refuses(answer(release16, list(gone)), "", "gone, which does not exist", "a C entry that is not there");
+        std::vector<std::string> stale {c_list};
+        stale.back() = root + "/gone-too";
+        const Choice r {cxx::choose_by_compiler("cc", answer(release16, list(gone)), "", table, stale, false)};
+        c.expect(r.library == nullptr &&
+                     r.refusal.find("gone-too of this cerastes does not exist") != std::string::npos,
+                 "--compiler= refused: a C directory of cerastes that is gone, beside an entry that is: " + r.refusal);
+    }
+    // the texts
+    {
+        std::string crlf {list(standard("16", gcc16))};
+        crlf.insert(crlf.size() - 1U, "\r");
+        refuses(answer(release16, crlf), "", "end in a carriage return", "CR in the list");
+        refuses(answer(release16 + "#define X 1\r\n", list(standard("16", gcc16))), "", "end in a carriage return",
+                "CR in the macros");
+        CompilerAnswer a;
+        a.error = "No such file or directory";
+        const Choice r {cxx::choose_by_compiler("ccache g++-16", a, "", table, c_list, false)};
+        c.expect(r.refusal.find("takes one program's name without arguments") != std::string::npos,
+                 "--compiler= with a blank, not found: " + r.refusal);
+        const Choice plain {cxx::choose_by_compiler("cc", a, "", table, c_list, false)};
+        c.expect(plain.refusal.find("without arguments") == std::string::npos, "no blank, no word about arguments");
+        a = good;
+        a.exit_code = 1;
+        a.err = "gcc: cannot do it\nCOLLECT_GCC_OPTIONS='-E' '-v'\n";
+        refuses(a, "", "exited with status 1 (gcc: cannot do it)", "COLLECT_GCC_OPTIONS is not shown");
+    }
+
+    // What needs no run.
+    auto option = [&c](const std::vector<std::string>& compilers, bool c_mode, const std::vector<std::string>& stdlib,
+                       const std::string& text, const std::string& what)
+    {
+        const std::optional<std::string> why {cxx::compiler_option_refusal(compilers, c_mode, stdlib)};
+        c.expect(text.empty() ? !why
+                              : why && why->find(text) != std::string::npos && why->ends_with("(decision 0083 item 3)"),
+                 "--compiler=: " + what);
+    };
+    option({""}, false, {}, "--compiler= names no program", "an empty program");
+    option({"g++", "g++"}, false, {}, "--compiler= is given twice", "twice");
+    option({"gcc"}, true, {}, "for C++ programs only", "a C program");
+    option({"g++"}, false, {"libstdc++-15"}, "names a version beside --compiler=", "a version of libstdc++ beside it");
+    option({"g++"}, false, {}, "", "one program");
+    option({"g++"}, false, {"libstdc++"}, "", "beside --stdlib=libstdc++");
+    option({"clang++"}, false, {"libc++"}, "", "beside --stdlib=libc++");
+    option({}, true, {}, "", "a C program without the option");
+    c.eq(cxx::compiler_arguments(""), std::vector<std::string> {"-x", "c++", "-std=c++20", "-E", "-dM", "-v", "-"},
+         "the words the compiler is asked with");
+    c.eq(cxx::compiler_arguments("libc++"),
+         std::vector<std::string> {"-x", "c++", "-std=c++20", "-E", "-dM", "-v", "-stdlib=libc++", "-"},
+         "the words with a named library");
+}
+
 int run_selftest(const SiliconTools& tools)
 {
     Checks c;
     test_paths(c);
     test_cxx_libraries(c);
     test_cxx_library_rows(c);
+    test_compiler_option(c);
     test_directive_classifier(c);
     test_text_tokens(c);
     test_config_macros(c);

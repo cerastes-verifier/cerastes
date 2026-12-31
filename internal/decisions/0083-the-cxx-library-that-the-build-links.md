@@ -79,6 +79,23 @@ and a success line that names it.
    table:** `--compiler=` chooses a row by asking. A library that no check of items 4 and 7 ever ran on is refused.
    *Stated:* the compiler is asked without the build's own options and in cerastes's environment; what a build adds
    (`-stdlib=`, `--gcc-install-dir=`, `-isystem`, `-I`, `CPLUS_INCLUDE_PATH`) is not seen.
+   *(2163, Audit C)* **What the answer itself shows is read.** (a) *A switch of the library:* the answer's macros are those of the
+   compiler with its own configuration (a clang configuration file, a wrapper, `CCC_OVERRIDE_OPTIONS`), so a switch that it sets is
+   there: an answer that defines a name of item 6's closed list which is undefined by default, or gives a name of that list
+   that the library always defines another value than its default, is refused. The driver holds the list once, and from
+   part B on a self-test compares it with the one of `<cerastes.h>`. Not in the list, because every ordinary answer holds them: `_GLIBCXX_ASSERTIONS`
+   (the question has no `-O`) and libc++'s hardening mode. (b) *A framework directory* holds headers that
+   a program or the library includes by a plain name (`<tbb/tbb.h>` is looked for in `tbb.framework/Headers`, and libstdc++ 16's
+   `c++config.h` asks for it), so on Linux an answer that lists one is refused, wherever it stands. On macOS, whose compiler always lists
+   its own last, one is left out of the comparison only behind the last C directory, and only where the line with those words is an
+   absolute path that names nothing (a plain directory can have such a name); any other is refused. (c) An entry of the
+   answer, or a C directory of cerastes, that does not exist is refused, never compared. (d) A version macro that is
+   defined twice is refused. The program runs in cerastes's environment but for the language of its messages.
+   *Stated:* the answer shows a switch as it stands behind `<version>`: a configuration that sets one, includes a header and takes it
+   back, or that sets it only under `-O`, is not seen. Any other macro or option of the configuration is not compared; the list of
+   switches is completed by 2136's measurement. A GCC that has an `include-fixed` directory lists it among its C directories and is
+   refused. The option has not been run on macOS; there, by reading, a framework directory that a configuration adds behind the last C
+   directory is left out with the compiler's own, and a header in it goes unseen.
 4. **The search order does not change; vlibc changes so that every route ends in the shim and adds nothing.**
    (a) *(2131, 2139)* The shim directory gets `cstdlib` with exactly these directive lines:
 

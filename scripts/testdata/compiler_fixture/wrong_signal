@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+# Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# The right answer, then death by a signal.
+import sys
+
+sys.dont_write_bytecode = True
+import _answer  # noqa: E402
+
+import signal  # noqa: E402
+
+a = _answer.gxx()
+sys.stderr.write(a.listing())
+sys.stderr.flush()
+sys.stdout.write(a.preprocessed())
+sys.stdout.flush()
+signal.raise_signal(signal.SIGKILL)

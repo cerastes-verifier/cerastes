@@ -31,6 +31,7 @@
 #include <string>
 #include <vector>
 
+#include "compiler_query.h"
 #include "cxx_library.h"
 #include "edg_args.h"
 #include "pipeline.h"
@@ -74,6 +75,9 @@ constexpr const char kUsage[] {
     "  --stdlib=<library>       C++ only: the C++ library to read, libstdc++, libstdc++-<N> or libc++\n"
     "                           (default: libstdc++ on Linux, libc++ on macOS; `cerastes --version`\n"
     "                           lists the installed ones)\n"
+    "  --compiler=<program>     C++ only: ask the compiler that builds your code which C++ library it reads,\n"
+    "                           and read that one (--stdlib=libstdc++ or libc++ beside it is passed on as\n"
+    "                           -stdlib=)\n"
     "  --keep-vpr[=<path>]      keep the Viper program: <path> and <path>.map (default <stem>.vpr)\n"
     "  --timeout=<seconds>      wall-clock limit for Silicon (default 300)\n"
     "  --strict-init            P4222's strict profile: every local without an initializer is marked\n"
@@ -92,7 +96,9 @@ struct Args
     std::vector<std::string> includes;
     std::vector<std::string> macro_options; // "-DNAME=VALUE" / "-UNAME", in order
     std::vector<std::string> stdlib;        // the value of each --stdlib=, in order
-    // the C++ library of the run (decision 0083 item 2): the default row, or the one --stdlib= names
+    std::vector<std::string> compiler;      // the value of each --compiler=, in order
+    // the C++ library of the run (decision 0083 items 2 and 3): the default row, or the one --stdlib= names, or the
+    // one the --compiler= program reads
     const cerastes::cxx::Library* library {&cerastes::cxx::libraries().front()};
     bool keep {false};
     std::string keep_path;
@@ -219,6 +225,28 @@ int choose_stdlib(Args& a)
     return 0;
 }
 
+// --compiler= (decision 0083 item 3): the program is run once and asked which C++ library it reads, and that row is the
+// run's.  Returns 0, else the exit status.
+int choose_by_asking(Args& a)
+{
+    const std::string named {a.stdlib.empty() ? std::string() : a.stdlib.front()};
+    const std::string& program {a.compiler.front()};
+#ifdef __APPLE__
+    constexpr bool macos {true};
+#else
+    constexpr bool macos {false};
+#endif
+    const cerastes::cxx::Choice chosen {cerastes::cxx::choose_by_compiler(
+        program, cerastes::cxx::run_compiler(program, cerastes::cxx::compiler_arguments(named), 10), named,
+        cerastes::cxx::libraries(), split_colons(CERASTES_TOOL_C_SYS_INCLUDES), macos)};
+    if (!chosen.refusal.empty())
+    {
+        return refuse(chosen.refusal);
+    }
+    a.library = chosen.library;
+    return 0;
+}
+
 // Returns 0 to go on, else the exit status (a refusal, or --help).
 int parse_args(int argc, char** argv, Args& a)
 {
@@ -264,6 +292,10 @@ int parse_args(int argc, char** argv, Args& a)
         else if (s.rfind("--stdlib=", 0U) == 0U)
         {
             a.stdlib.push_back(s.substr(9U));
+        }
+        else if (s.rfind("--compiler=", 0U) == 0U)
+        {
+            a.compiler.push_back(s.substr(11U));
         }
         else if (s == "--keep-vpr")
         {
@@ -389,7 +421,16 @@ int parse_args(int argc, char** argv, Args& a)
     {
         a.std_mode = ends_with(a.file, ".c") ? "c23" : "c++20";
     }
-    return choose_stdlib(a);
+    if (int rc = choose_stdlib(a))
+    {
+        return rc;
+    }
+    if (const std::optional<std::string> why {
+            cerastes::cxx::compiler_option_refusal(a.compiler, a.std_mode == "c23", a.stdlib)})
+    {
+        return refuse(*why);
+    }
+    return 0;
 }
 
 bool readable(const char* path, int mode)
@@ -479,6 +520,7 @@ void* signal_thread(void*)
     sigwait(&set, &sig);
     cerastes::silicon_signal_cleanup();
     cerastes::two_readings_signal_cleanup();
+    cerastes::cxx::compiler_signal_cleanup();
     std::fflush(nullptr);
     dump_and_remove_diag_files();
     static const char msg[] {"cerastes: error: interrupted (the program was not checked)\n"};
@@ -488,8 +530,15 @@ void* signal_thread(void*)
     return nullptr;
 }
 
+// (once: the run with --compiler= installs them before it starts that program)
 void install_terminate_handlers()
 {
+    static bool installed {false};
+    if (installed)
+    {
+        return;
+    }
+    installed = true;
     sigset_t set;
     sigemptyset(&set);
     for (int sig : {SIGINT, SIGTERM, SIGHUP})
@@ -778,6 +827,15 @@ int verify_command(int argc, char** argv)
         {
             std::fprintf(stderr, "cerastes: error: the tool %s is missing: run scripts/bootstrap.sh\n", t->c_str());
             return 3;
+        }
+    }
+
+    if (!a.compiler.empty())
+    {
+        install_terminate_handlers(); // an interrupt reaches the program's process group too
+        if (int rc = choose_by_asking(a))
+        {
+            return rc;
         }
     }
 

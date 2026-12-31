@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+# Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# The answer of g++ over the oldest libstdc++ installation of the table.
+import sys
+
+sys.dont_write_bytecode = True
+import _answer  # noqa: E402
+
+_answer.asked(takes_stdlib=False)
+_answer.gxx_answer((_answer.installations() or ["libstdc++"])[0]).emit()

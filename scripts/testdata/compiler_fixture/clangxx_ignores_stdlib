@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+# Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# A clang++ that takes -stdlib= and reads libc++ whatever it names.
+import sys
+
+sys.dont_write_bytecode = True
+import _answer  # noqa: E402
+
+_answer.asked(takes_stdlib=True)
+_answer.clangxx_answer(None).emit()

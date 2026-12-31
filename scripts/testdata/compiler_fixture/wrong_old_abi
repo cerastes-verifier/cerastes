@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+# Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# The answer of a g++ whose configuration sets _GLIBCXX_USE_CXX11_ABI to 0.
+import sys
+
+sys.dont_write_bytecode = True
+import _answer  # noqa: E402
+
+a = _answer.gxx()
+a.macros = [m.replace("_GLIBCXX_USE_CXX11_ABI 1", "_GLIBCXX_USE_CXX11_ABI 0") for m in a.macros]
+a.emit()

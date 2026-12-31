@@ -17302,6 +17302,115 @@ class StdlibHeaderTests(unittest.TestCase):
                           rt.library_canary_text(library, "15"))
 
 
+def compiler_header(*options, outcome="verified", rest=()):
+    return "\n".join([f"// expect: {outcome}", f"// verify-options: {' '.join(options)}", *rest]) + "\n"
+
+
+class CompilerHeaderTests(unittest.TestCase):
+    """`// verify-options: --compiler=<name>` in a test's header."""
+
+    def test_the_driver_gets_the_path_of_the_fixture(self):
+        for name, library in (("gxx_like", "libstdc++"), ("clangxx_libcxx_like", "libc++")):
+            with self.subTest(name):
+                exp = rt.parse_header(compiler_header(f"--compiler={name}"), ".cpp")
+                self.assertEqual((exp.verify_options, rt.compiler_fixture(exp), rt.tied_library(exp), exp.modes),
+                                 ([f"--compiler={rt.COMPILER_FIXTURE_DIR / name}"], name, library, ["c++20"]))
+                self.assertEqual(rt.tie_name(exp), f"--compiler={name}, which answers {library}")
+        both = rt.parse_header(compiler_header("--strict-init", "--stdlib=libstdc++", "--compiler=clangxx_libcxx_like"), ".cpp")
+        self.assertEqual((rt.tied_library(both), rt.tie_name(both)), ("libstdc++", "--stdlib=libstdc++"))
+        self.assertIsNone(rt.compiler_fixture(rt.parse_header("// expect: verified\n", ".cpp")))
+
+    def test_no_path_and_no_compiler_of_the_host(self):
+        for name in ("", "g++", "g++-16", "clang++", "/usr/bin/g++", "./gxx_like", "../compiler_fixture/gxx_like",
+                     str(rt.COMPILER_FIXTURE_DIR / "gxx_like"), "gxx_like/", "_answer.py", "absent", "wrong_sleeps"):
+            with self.subTest(name), self.assertRaisesRegex(rt.HeaderError, "never a path or a compiler of the host"):
+                rt.parse_header(compiler_header(f"--compiler={name}"), ".cpp")
+        with self.assertRaisesRegex(rt.HeaderError, "does not allow"):
+            rt.parse_header(compiler_header("--compiler"), ".cpp")
+
+    def test_one_compiler_and_a_test_that_runs_in_cxx_alone(self):
+        with self.assertRaisesRegex(rt.HeaderError, "names two compilers"):
+            rt.parse_header(compiler_header("--compiler=gxx_like", "--compiler=clangxx_libcxx_like"), ".cpp")
+        for suffix, mode in ((".c", []), (".c", ["// mode: c23, c++20"]), (".cpp", ["// mode: c23"])):
+            with self.subTest((suffix, mode)), self.assertRaisesRegex(rt.HeaderError, "must run in c\\+\\+20 only"):
+                rt.parse_header(compiler_header("--compiler=gxx_like", rest=mode), suffix)
+
+    def test_the_tie_skips_and_leaves_the_second_pass(self):
+        exp = rt.parse_header(compiler_header("--compiler=gxx_like"), ".cpp")
+        self.assertIsNone(rt.unavailable_library(exp, {"CERASTES_CXX_LIBRARIES": "libstdc++ libc++"}))
+        self.assertEqual(rt.unavailable_library(exp, {"CERASTES_CXX_LIBRARIES": "libc++"}), "libstdc++")
+        self.assertIn("tied to --compiler=gxx_like, which answers libstdc++, which is not installed here",
+                      rt.library_skip_reason("libstdc++", {"CERASTES_CXX_LIBRARIES": "libc++"}, rt.tie_name(exp)))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "t.cpp"
+            path.write_text("#include <string_view>\n")
+            self.assertFalse(rt.in_second_pass(path, exp))
+            self.assertTrue(rt.in_second_pass(path, rt.parse_header("// expect: verified\n", ".cpp")))
+
+    def test_every_listed_fixture_is_an_executable_of_the_directory(self):
+        for name in rt.COMPILER_FIXTURE_LIBRARIES:
+            with self.subTest(name):
+                self.assertTrue(os.access(rt.COMPILER_FIXTURE_DIR / name, os.X_OK))
+
+def refused_header(*lines, expect="driver-refused no such thing"):
+    return "\n".join([f"// expect: {expect}", *(lines or ["// verify-options: --strict-init"])]) + "\n"
+
+
+class DriverRefusedTests(unittest.TestCase):
+    """`// expect: driver-refused <substring>`: the driver refuses the command line."""
+
+    def test_the_header(self):
+        exp = rt.parse_header(refused_header(), ".cpp")
+        self.assertEqual((exp.kind, exp.refused, exp.modes), ("driver-refused", "no such thing", ["c++20"]))
+        self.assertTrue(rt.expects_failure(exp))
+        self.assertTrue(rt.is_verify_test(Path("t.cpp"), exp))
+        self.assertFalse(rt.vpr_expected(exp))
+
+    def test_what_is_refused(self):
+        for why, lines, expect, suffix, message in (
+                ("no options", ["// mode: c++20"], None, ".cpp", "needs a `// verify-options:` line"),
+                ("native-ok", ["// expect: native-ok", "// verify-options: --strict-init"], None, ".cpp", "only outcome line"),
+                ("twice", ["// expect: driver-refused more", "// verify-options: --strict-init"], None, ".cpp",
+                 "more than one refusal line"),
+                ("with an outcome", ["// expect: verified", "// verify-options: --strict-init"], None, ".cpp", "mix"),
+                ("a warning", ["// expect: frontend-warning x @ L3", "// verify-options: --strict-init"], None, ".cpp", "mix"),
+                ("vpr", ["// verify-options: --strict-init"], None, ".vpr", "does not apply to .vpr"),
+                ("no substring", ["// verify-options: --strict-init"], "driver-refused", ".cpp", "cannot parse")):
+            with self.subTest(why), self.assertRaisesRegex(rt.HeaderError, message):
+                rt.parse_header(refused_header(*lines, **({} if expect is None else {"expect": expect})), suffix)
+
+    def test_the_verdict(self):
+        exp = rt.parse_header(refused_header(), ".cpp")
+        line = "cerastes: error: there is no such thing here (decision 0083 item 3)\n"
+
+        def problems(code, out="", err=line):
+            return rt.evaluate_verify(rt.ToolRun(code, out, err), exp, None, "t.cpp")
+
+        self.assertEqual(problems(2), [])
+        for why, run in (("verified", problems(0)), ("errors", problems(1)), ("a tool failure", problems(3)),
+                         ("stdout", problems(2, out="x\n")), ("no line", problems(2, err="")),
+                         ("two lines", problems(2, err=line + line)),
+                         ("another line", problems(2, err="x: error: no such thing\n")),
+                         ("a front end's rejection", problems(2, err='"t.cpp", line 1: error #1: no such thing\n')),
+                         ("another refusal", problems(2, err="cerastes: error: something else\n")),
+                         ("a crash", problems(-11)),
+                         ("a timeout", rt.evaluate_verify(rt.ToolRun(None, error="timed out"), exp, None, "t.cpp"))):
+            with self.subTest(why):
+                self.assertNotEqual(run, [])
+
+    def test_the_harness_runs_the_driver_for_it(self):
+        exp = rt.parse_header(refused_header(), ".cpp")
+        path = rt.ROOT / "tests" / "scalar" / "negative" / "t.cpp"
+        self.assertIn("CERASTES_VERIFY", rt.required_env({path: exp}))
+        self.assertTrue(rt.needs_edg_tools({path: exp}))
+        refusal = rt.ToolRun(2, "", "cerastes: error: no such thing (decision 0083 item 3)\n")
+        for run, problems in ((refusal, False), (rt.ToolRun(0, "t.cpp: verified (x)\n", ""), True)):
+            with self.subTest(run.returncode), mock.patch.object(rt, "run_tool", return_value=run) as tool:
+                outcomes = rt.run_one(path, exp, {"CERASTES_VERIFY": "cerastes"}, rt.RunOptions())
+                self.assertEqual([bool(o.problems) for o in outcomes], [problems])
+                self.assertIn("--strict-init", tool.call_args.args[0])
+
+
 class StdlibSelectionTests(unittest.TestCase):
     """Which tests the second pass runs: a C++ run, an `#include <name>` without `.h` in the file's own text, no tie."""
 

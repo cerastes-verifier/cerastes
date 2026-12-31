@@ -16,10 +16,12 @@ expectations (grammar in tests/README.md):
     // expect: frontend-warning <diag> @ L<line>        (also lists the warnings of a verified or
     //                                                    error test)
     // expect: frontend-refused <substring>              (needs cerastes-fe-options)
+    // expect: driver-refused <substring>                (needs verify-options; `cerastes verify` refuses)
     // cerastes-fe-options: <options>                    (only with frontend-refused)
     // verify-options: <options>                         (only with verified, error or rejected;
     //                                                    today --strict-init, --strict-owner, -D<name>[=<value>]
-    //                                                    and --stdlib=<library>, which ties a C++ test)
+    //                                                    --stdlib=<library> and --compiler=<fixture>, which tie
+    //                                                    a C++ test)
     // timeout: <seconds>                                (301 to 3600; only with verified or error, and
     //                                                    required exactly under tests/long/: record 0057)
     // expect: golden
@@ -56,6 +58,8 @@ generated err_data.h/err_codes.h of the active EDG build ($CERASTES_EDG_GEN).
 `frontend-refused` tests run the cerastes front end with the options of
 `// cerastes-fe-options:` instead of a mode option and require that the driver
 refuses them: see tests/README.md.
+`driver-refused` tests run `cerastes verify` as a `verified` test does and require that the driver refuses the command
+line: exit status 2, nothing on stdout, one `cerastes: error:` line that holds the substring.
 `native-ok` also compiles the file with Apple clang (clang on Linux, decision 0031)
 and, when installed, GCC,
 with -Wall -Wextra -Werror and no __CERASTES__; each compiler has an
@@ -72,7 +76,9 @@ its golden file and the front end exits with status 0.
 The C++ library (record 0083 items 2 and 9).  build/env.sh names the installed libraries (CERASTES_CXX_LIBRARIES, the
 driver's `--stdlib=` values, the default first).  A test of one library is tied to it by `// verify-options:
 --stdlib=libc++|libstdc++|libstdc++-<N>`, only a C++ test (modes c++20 alone): where the table has no such row it is skipped
-by name and counted.  Its native-ok compilations read the tied library (clang with `-stdlib=` and, for a version,
+by name and counted.  `--compiler=<name>` (record 0083 item 3) names one of the stand-in compilers of
+scripts/testdata/compiler_fixture that COMPILER_FIXTURE_LIBRARIES lists, by its name alone (never a compiler of the host);
+the harness gives the driver its path, and the test is tied to the library that the fixture answers.  Its native-ok compilations read the tied library (clang with `-stdlib=` and, for a version,
 `--gcc-install-dir=`; GCC only when the library is libstdc++ of its own major version).  `--stdlib=libc++` is the second
 pass: only the C++ runs of the tests whose own text has an `#include <name>` without `.h` (tied tests never), each with
 `--stdlib=libc++` on its `cerastes verify`, cerastes-fe or cpfe command, its native check with clang and libc++, its Viper in
@@ -360,7 +366,7 @@ class ExpectedDiag:
 @dataclasses.dataclass
 class Expectation:
     # "verified", "error", "rejected", "frontend-ok", "frontend-diag" (any
-    # frontend-error/-warning lines), "frontend-refused" or "golden".  The
+    # frontend-error/-warning lines), "frontend-refused", "driver-refused" or "golden".  The
     # diagnostics of a "rejected" test are in `diags` (all errors), as for a
     # frontend-error test.
     kind: str
@@ -370,7 +376,7 @@ class Expectation:
     native_ok: bool = False
     twin: str | None = None
     twin_exempt: str | None = None  # the reason, for a positive test with no must-fail twin
-    refused: str | None = None  # frontend-refused: a substring of the refusal message
+    refused: str | None = None  # frontend-refused, driver-refused: a substring of the refusal message
     fe_options: list[str] = dataclasses.field(default_factory=list)  # cerastes-fe-options
     c_only: str | None = None  # `// c-only: <reason>`: a .c test that does not run in c++20
     # `// mode: ...; platform: macos|linux` (decision 0031): a test of one platform's system headers by design,
@@ -423,6 +429,14 @@ LIBRARY_FAMILIES = ("libc++", "libstdc++")
 # build/env.sh: the `--stdlib=` values of the installed rows, space-separated, the default first; each row's include list is in
 # CERASTES_CXX_LIBRARY_<ID>_INCLUDES
 STDLIB_TABLE_VARIABLE = "CERASTES_CXX_LIBRARIES"
+# `--compiler=<name>` in `// verify-options:` (record 0083 item 3): <name> is a stand-in compiler of this directory, never a
+# compiler of the host.  The names a header may give, each with the library that it answers over the table of build/env.sh:
+# the test is tied to it (an explicit `--stdlib=` beside it wins).  A fixture that only scripts/test_compiler_option.py runs
+# is not listed.
+COMPILER_OPTION = "--compiler="
+COMPILER_FIXTURE_DIR = ROOT / "scripts" / "testdata" / "compiler_fixture"
+COMPILER_FIXTURE_LIBRARIES = {"gxx_like": "libstdc++", "clangxx_libcxx_like": "libc++", "wrong_sysroot": "libstdc++",
+                              "wrong_debug": "libstdc++"}
 # the library of the second pass (`--stdlib=` of this harness)
 PASS_LIBRARY = "libc++"
 # the pass keeps its Viper apart: scripts/lint_viper.py reads build/vpr, and the pass's files are not linted
@@ -442,6 +456,10 @@ _PLATFORM_RE = re.compile(r"^platform:\s*(\S+)$")
 # the same suffix on a `// c-only:` line, whose reason may hold a `;` of its own
 _C_ONLY_PLATFORM_RE = re.compile(r"^(?P<reason>.*?);\s*platform:\s*(?P<platform>\S+)$")
 _REFUSED_FE_RE = re.compile(r"^frontend-refused\s+(?P<substring>\S.*)$")
+# `driver-refused <substring>`: `cerastes verify` refuses the command line (exit status 2) with one `cerastes: error:` line
+# that holds <substring>
+_REFUSED_DRIVER_RE = re.compile(r"^driver-refused\s+(?P<substring>\S.*)$")
+DRIVER_ERROR_PREFIX = "cerastes: error: "
 # `@ L<n>` is a line of the test file; `@ <repository-relative file>:L<n>` a line of a
 # user header the test includes (decision 0011 item 4: headers are verified too).
 _AT = (r"\s+@\s+(?:(?P<file>[A-Za-z0-9_][A-Za-z0-9_./+-]*):)?L(?P<line>[1-9][0-9]*)$")
@@ -498,6 +516,10 @@ def function_type_row(message: str) -> str | None:
     return m.group("row") if m is not None and m.group("row") in FUNCTION_TYPE_ROWS else None
 # The outcomes whose test runs `cerastes verify` (when it is a C or C++ file).
 VERIFY_KINDS = ("verified", "error", "rejected")
+# A `driver-refused` test runs `cerastes verify` too and takes `verify-options:`, but its outcome is no verdict about the
+# program: the driver refuses the command line.  VERIFY_KINDS is the three verdicts; DRIVER_RUN_KINDS every run of the driver.
+DRIVER_REFUSED_KIND = "driver-refused"
+DRIVER_RUN_KINDS = (*VERIFY_KINDS, DRIVER_REFUSED_KIND)
 # The outcomes of a long-running test (decision 0057): a run that reaches Silicon.  A `rejected` test stops in the
 # front end, so a limit for Silicon means nothing there.
 LONG_KINDS = ("verified", "error")
@@ -675,6 +697,11 @@ def parse_header(text: str, suffix: str) -> Expectation:
             if refused is not None:
                 raise HeaderError(f"L{lineno}: more than one `frontend-refused` line")
             refused = m.group("substring")
+        elif m := _REFUSED_DRIVER_RE.match(body):
+            kinds.add("driver-refused")
+            if refused is not None:
+                raise HeaderError(f"L{lineno}: more than one refusal line")
+            refused = m.group("substring")
         elif m := _REJECTED_RE.match(body):
             kinds.add("rejected")
             diags.append(ExpectedDiag("error", m.group("tag"), int(m.group("line")),
@@ -749,12 +776,21 @@ def parse_header(text: str, suffix: str) -> Expectation:
         if suffix == ".vpr":
             raise HeaderError("`expect: frontend-refused` does not apply to .vpr files")
 
+    if kind == "driver-refused":
+        if suffix == ".vpr":
+            raise HeaderError("`expect: driver-refused` does not apply to .vpr files")
+        if not verify_options_lines:
+            raise HeaderError("`expect: driver-refused` needs a `// verify-options:` line: what the driver refuses")
+        if native_ok or diags or len(expects) != 1:
+            raise HeaderError("`expect: driver-refused` must be the only outcome line (no `native-ok`, no warning: the "
+                              "driver stops before it reads the program)")
+
     verify_options: list[str] = []
     if verify_options_lines:
         lineno, text = verify_options_lines[0]
-        if kind not in VERIFY_KINDS or suffix == ".vpr":
+        if kind not in DRIVER_RUN_KINDS or suffix == ".vpr":
             raise HeaderError(f"L{lineno}: `verify-options:` is only valid with `expect: "
-                              + "`, `expect: ".join(VERIFY_KINDS) + "` in a .c or .cpp test (it "
+                              + "`, `expect: ".join(DRIVER_RUN_KINDS) + "` in a .c or .cpp test (it "
                               "adds options to the `cerastes verify` command line)")
         if len(verify_options_lines) != 1:
             raise HeaderError(f"L{verify_options_lines[1][0]}: more than one `verify-options:` line")
@@ -776,11 +812,19 @@ def parse_header(text: str, suffix: str) -> Expectation:
                 continue
             if option.startswith(STDLIB_OPTION) and STDLIB_VALUE_RE.match(option[len(STDLIB_OPTION):]):
                 continue
+            if option.startswith(COMPILER_OPTION):
+                name = option[len(COMPILER_OPTION):]
+                if name not in COMPILER_FIXTURE_LIBRARIES or not (COMPILER_FIXTURE_DIR / name).is_file():
+                    raise HeaderError(f"L{lineno}: `verify-options:` does not allow `{option}`: `{COMPILER_OPTION}` takes "
+                                      f"the name of a stand-in compiler of {rel(COMPILER_FIXTURE_DIR)} that "
+                                      "COMPILER_FIXTURE_LIBRARIES lists (" + ", ".join(sorted(COMPILER_FIXTURE_LIBRARIES))
+                                      + "), never a path or a compiler of the host")
+                continue
             if option not in VERIFY_OPTIONS_ALLOWED:
                 raise HeaderError(f"L{lineno}: `verify-options:` does not allow `{option}` "
                                   "(allowed: " + ", ".join(VERIFY_OPTIONS_ALLOWED) + ", `-D<name>[=<value>]` and "
-                                  "`--stdlib=libc++|libstdc++|libstdc++-<N>`; VERIFY_OPTIONS_ALLOWED in "
-                                  "scripts/run_tests.py)")
+                                  "`--stdlib=libc++|libstdc++|libstdc++-<N>`, `--compiler=<fixture>`; "
+                                  "VERIFY_OPTIONS_ALLOWED in scripts/run_tests.py)")
         if len(set(verify_options)) != len(verify_options):
             raise HeaderError(f"L{lineno}: `verify-options:` names an option twice")
         defined = [m.group(1) for m in map(VERIFY_DEFINE_RE.match, verify_options) if m is not None]
@@ -788,6 +832,11 @@ def parse_header(text: str, suffix: str) -> Expectation:
             raise HeaderError(f"L{lineno}: `verify-options:` defines a macro twice")
         if sum(1 for o in verify_options if o.startswith(STDLIB_OPTION)) > 1:
             raise HeaderError(f"L{lineno}: `verify-options:` names two libraries")
+        if sum(1 for o in verify_options if o.startswith(COMPILER_OPTION)) > 1:
+            raise HeaderError(f"L{lineno}: `verify-options:` names two compilers")
+        # the driver gets the fixture's path: a name without `/` is looked for on PATH
+        verify_options = [COMPILER_OPTION + str(COMPILER_FIXTURE_DIR / o[len(COMPILER_OPTION):])
+                          if o.startswith(COMPILER_OPTION) else o for o in verify_options]
 
     timeout: int | None = None
     if timeout_lines:
@@ -854,9 +903,10 @@ def parse_header(text: str, suffix: str) -> Expectation:
         modes = [] if kind == "frontend-refused" else (modes or DEFAULT_MODES[suffix])
     # a tie is for C++ alone: the driver refuses `--stdlib=` for a C program, and every tool that forwards `verify-options:`
     # forwards it to every mode
-    if any(o.startswith(STDLIB_OPTION) for o in verify_options) and modes != ["c++20"]:
-        raise HeaderError(f"L{verify_options_lines[0][0]}: `{STDLIB_OPTION}` ties a test to a C++ library: the test must run "
-                          "in c++20 only (the driver refuses the option for a C program, record 0083 item 2)")
+    for tie, item in ((STDLIB_OPTION, 2), (COMPILER_OPTION, 3)):
+        if any(o.startswith(tie) for o in verify_options) and modes != ["c++20"]:
+            raise HeaderError(f"L{verify_options_lines[0][0]}: `{tie}` ties a test to a C++ library: the test must run "
+                              f"in c++20 only (the driver refuses the option for a C program, record 0083 item {item})")
     if len(platforms) > 1:
         raise HeaderError("more than one `platform:`")
     return Expectation(kind, errors, modes, diags, native_ok, twin, twin_exempt,
@@ -969,7 +1019,7 @@ def policy_problem(path: Path, text: str, exp: Expectation) -> str | None:
 
 def expects_failure(exp: Expectation) -> bool:
     """Whether the test expects at least one error (not only warnings)."""
-    return (exp.kind in ("error", "rejected", "frontend-refused")
+    return (exp.kind in ("error", "rejected", "frontend-refused", "driver-refused")
             or (exp.kind == "frontend-diag" and any(d.severity == "error" for d in exp.diags)))
 
 
@@ -1413,9 +1463,27 @@ def compare_errors(expected: list[ExpectedError], reported: list[ReportedError],
 # The C++ libraries (record 0083 items 2 and 9)
 # ---------------------------------------------------------------------------
 
+def compiler_fixture(exp: Expectation) -> str | None:
+    """The name of the stand-in compiler that a test's `--compiler=` gives the driver, or None."""
+    return next((Path(o[len(COMPILER_OPTION):]).name for o in exp.verify_options if o.startswith(COMPILER_OPTION)), None)
+
+
 def tied_library(exp: Expectation) -> str | None:
-    """The library a test is tied to by its `--stdlib=`, or None."""
-    return next((o[len(STDLIB_OPTION):] for o in exp.verify_options if o.startswith(STDLIB_OPTION)), None)
+    """The library a test is tied to by its `--stdlib=`, else by what its `--compiler=` fixture answers, or None."""
+    named = next((o[len(STDLIB_OPTION):] for o in exp.verify_options if o.startswith(STDLIB_OPTION)), None)
+    if named is not None:
+        return named
+    fixture = compiler_fixture(exp)
+    return None if fixture is None else COMPILER_FIXTURE_LIBRARIES[fixture]
+
+
+def tie_name(exp: Expectation) -> str:
+    """How a skip line names what ties a test to its library."""
+    library = tied_library(exp)
+    fixture = compiler_fixture(exp)
+    if fixture is None or f"{STDLIB_OPTION}{library}" in exp.verify_options:
+        return f"{STDLIB_OPTION}{library}"
+    return f"{COMPILER_OPTION}{fixture}, which answers {library}"
 
 
 def installed_libraries(env: dict[str, str]) -> list[str]:
@@ -1441,9 +1509,9 @@ def unavailable_library(exp: Expectation, env: dict[str, str]) -> str | None:
     return None if library is None or library in installed_libraries(env) else library
 
 
-def library_skip_reason(library: str, env: dict[str, str]) -> str:
+def library_skip_reason(library: str, env: dict[str, str], tie: str | None = None) -> str:
     """Why a test tied to `library` is not run here: the words every tool that skips it says after the test's name."""
-    return (f"tied to {STDLIB_OPTION}{library}, which is not installed here ({' '.join(installed_libraries(env))}) "
+    return (f"tied to {tie or STDLIB_OPTION + library}, which is not installed here ({' '.join(installed_libraries(env))}) "
             "(record 0083 item 9)")
 
 
@@ -2161,6 +2229,25 @@ def _verify_tail(run: ToolRun) -> str:
     return " | ".join(lines)[:300] if lines else "(no output)"
 
 
+def evaluate_driver_refused(run: ToolRun, exp: Expectation) -> list[str]:
+    """Problems with the `cerastes verify` run of a `driver-refused` test that ended by itself: empty when it is exit
+    status 2, nothing on stdout and exactly one line on stderr, `cerastes: error: ...`, that holds the expected substring."""
+    problems = []
+    if run.returncode != VERIFY_REJECTED:
+        problems.append(f"expected the driver to refuse (exit status {VERIFY_REJECTED}), but cerastes verify exited with "
+                        f"status {run.returncode}: {_verify_tail(run)}")
+    if run.stdout:
+        problems.append("cerastes verify printed on stdout (a refusal prints nothing there): "
+                        + run.stdout.strip().split("\n")[0])
+    lines = [l for l in run.stderr.split("\n") if l]
+    if len(lines) != 1 or not lines[0].startswith(DRIVER_ERROR_PREFIX):
+        problems.append(f"a refusal is exactly one line `{DRIVER_ERROR_PREFIX}...` on stderr, found {len(lines)}: "
+                        + " | ".join(lines[:3]))
+    elif exp.refused not in lines[0]:
+        problems.append(f"the refusal does not hold `{exp.refused}`: {lines[0]}")
+    return problems
+
+
 def evaluate_verify(run: ToolRun, exp: Expectation, registry: TagRegistry | None,
                     filename: str) -> list[str]:
     """Problems with one `cerastes verify` run of a `verified`, `error` or
@@ -2178,6 +2265,8 @@ def evaluate_verify(run: ToolRun, exp: Expectation, registry: TagRegistry | None
     if run.returncode < 0:
         return [f"cerastes verify crashed (signal {-run.returncode})"]
     code = run.returncode
+    if exp.kind == "driver-refused":
+        return evaluate_driver_refused(run, exp)
     if code == VERIFY_TOOL_FAILURE:
         return [f"cerastes verify failed (exit status {code}, a tool failure; it fails "
                 f"whatever the test expects): {_verify_tail(run)}"]
@@ -2346,7 +2435,7 @@ def vpr_path(path: Path, mode: str) -> Path:
 def is_verify_test(path: Path, exp: Expectation | HeaderError) -> bool:
     """Whether the test runs `cerastes verify` (a C or C++ file with a verdict)."""
     return (isinstance(exp, Expectation) and path.suffix != ".vpr"
-            and exp.kind in VERIFY_KINDS)
+            and exp.kind in DRIVER_RUN_KINDS)
 
 
 def vpr_expected(exp: Expectation) -> bool:
@@ -3405,7 +3494,7 @@ def run_one(path: Path, exp: Expectation | HeaderError, env: dict[str, str],
         outcomes = run_diags(path, exp, env, opts)
     elif exp.kind == "frontend-refused":
         outcomes = run_refused(path, exp, env, opts)
-    elif exp.kind in VERIFY_KINDS:
+    elif exp.kind in DRIVER_RUN_KINDS:
         outcomes = run_verify(path, exp, env, opts)
     else:
         # the library is named only in the second pass, so that outside it the call is as ever
@@ -3850,7 +3939,7 @@ def required_env(headers: dict[Path, Expectation | HeaderError]) -> list[str]:
             continue
         if path.suffix == ".vpr":
             names += ["CERASTES_JAVA", "SILICON_JAR", "Z3_EXE"]
-        elif exp.kind in VERIFY_KINDS:
+        elif exp.kind in DRIVER_RUN_KINDS:
             names += ["CERASTES_VERIFY"]
             if tied_library(exp) is not None:
                 names += [STDLIB_TABLE_VARIABLE]
@@ -4089,8 +4178,8 @@ def main(argv: list[str] | None = None) -> int:
             for f in sel.tests if isinstance(headers[f], Expectation)]
     tied = [(f, library) for f, library in tied if library is not None]
     for f, library in tied:
-        why = (f"tied to {STDLIB_OPTION}{library}, a tied test never runs in the second pass (record 0083 item 9)"
-               if args.stdlib else library_skip_reason(library, env))
+        why = (f"tied to {tie_name(headers[f])}, a tied test never runs in the second pass (record 0083 item 9)"
+               if args.stdlib else library_skip_reason(library, env, tie_name(headers[f])))
         print(f"SKIP  {rel(f)}: {why}")
         del headers[f]
     sel.tests = [f for f in sel.tests if f in headers]

@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+# Part of cerastes, under the Apache License v2.0 with LLVM Exceptions.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+# The library of this machine and the C headers of a sysroot.
+import sys
+
+sys.dont_write_bytecode = True
+import _answer  # noqa: E402
+
+a = _answer.gxx()
+a.c_dirs = [_answer.here("sysroot", "usr", "include")]
+a.emit()
