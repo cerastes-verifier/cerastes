@@ -366,7 +366,8 @@ The rules:
   equal `p` is reported at the contract as
   xref:error-messages.adoc#_permission[`permission`].
 * A `must_init` parameter that the function writes only inside a loop is reported,
-  even when the loop always runs: give it a value before the loop.
+  even when the loop always runs, unless the loop's invariant states its value (`i == 0 || *p == i`): write that, or
+  give the parameter a value before the loop.
 * The attributes are rejected on a function that never returns (`must_init`), on a
   `pure` or `predicate` function, and on a redeclaration of a function a system
   header declares.
@@ -467,9 +468,8 @@ reported as xref:error-messages.adoc#_lifetime[`lifetime`]):
 include::example$memory/struct_pointer_member.c[tag=source]
 ----
 
-`+cerastes_live(r.q)+` and `+cerastes_owns(*r.q)+` of a returned structure are not
-supported yet: they hand the caller something the function's `requires` did not
-take.
+`+cerastes_live(r.q)+` and `+cerastes_owns(*r.q)+` of a returned structure hand the caller the object that the member
+points to (<<results>>).
 
 *Compound literals.* In C, `(struct point){1, 2}` is a value wherever a structure
 value is: an initializer, an assignment, an argument, a returned value.
@@ -572,8 +572,7 @@ elements number at most 7 in all, and passed and returned by value when those
 members and the elements of its other array members number at most 7
 together. Not supported yet, each rejected with a diagnostic: reading an
 element of a structure passed by value in a contract (`t.v[1].y` of a
-parameter `struct path t`), in C passing an element of a global structure's
-array member by value (`f(gt.v[1])`; copy it to a local first), and
+parameter `struct path t`), and
 `cerastes_old(gt.v[1].x)` for a global structure. Each such structure that
 one function holds as a local adds much to the time its proof takes, and a
 function that holds a global structure with such a member and calls another
@@ -631,7 +630,7 @@ allocated with `malloc`, reading an element is still reported as
 wrote; `calloc` avoids it); after a loop that may give an owner a new block
 (the owner may be null when the loop starts, or the loop frees its block and
 allocates another), a read of that block is reported as `uninitialized` until
-it is written again; and a loop over the elements of a structure
+it is written again (write `b == NULL || cerastes_owns_block(b)` in the invariant for the owner `b`); and a loop over the elements of a structure
 that a called function gave back with `+cerastes_owns(*r)+` reports
 `permission`, and so does a loop invariant that reads an element of an
 allocated structure (`+p->data[0]+` in the invariant).
@@ -1120,8 +1119,8 @@ lending the whole array after two such calls is reported too although it is righ
 In a loop, the ranges of a function's parameters are carried as its arrays are
 (<<loops>>): the loop holds every element of each range the `requires` gives a
 parameter the function never assigns, and the elements keep their values when nothing
-in the loop can write them (the range is only read, or nothing writes its element
-type). A loop invariant or measure may read an element of such a range, of a local
+in the loop can write them (the range is only read, or the loop writes neither its element
+type nor, by name, a global variable of any type). A loop invariant or measure may read an element of such a range, of a local
 array through a pointer to it, or of a pointer the loop holds, and a read outside all
 of them is reported as xref:error-messages.adoc#_permission[`permission`] ("this loop
 invariant reads `p[i]`, which this loop does not hold"):
@@ -1331,10 +1330,9 @@ that holds structures or arrays; `cerastes::ref_to_uninit` or
 atom on a member of one element (`cerastes_owns(p[1].x)`); a member read
 through a pointer at an offset in a contract (`+(p + 1)->x+`: write `p[1].x`); a
 read through a pointer member of an element in a contract or a
-loop invariant (`*p[0].q`, `+p[0].q->x+`). A known limit: a function marked
-`cerastes::must_init` that gives the elements their values in a loop is
-reported as not keeping its promise, because a loop cannot say yet which
-members it has written. Nothing is reported as verified in that case. A
+loop invariant (`*p[0].q`, `+p[0].q->x+`). A function marked
+`cerastes::must_init` that gives the elements their values in a loop says which members it has written with a quantifier
+in the invariant (<<quantifiers-structures>>); without one it is reported as not keeping its promise. A
 function that reads two ranges of the same structure type and has a loop is
 slow to verify, and may run into the time limit.
 
@@ -1450,7 +1448,7 @@ element must be readable (`permission`), within a local array's bound, and have 
 before the fact itself (xref:error-messages.adoc#_check[`check`]). In a loop invariant and a
 `check` a quantifier does not dereference an array
 argument or compare pointer arguments, and over two reads it computes only with the first;
-in a `check`, and in the invariant of a `do … while (0)`, it reads only elements at the quantified index, of a type that is not a pointer
+in a `check`, and in the invariant of a `do … while (0)`, it reads only elements at an index that the quantified variable names (`i`, `i + 1`), of a type that is not a pointer
 (known limits, for a later milestone). Where it may stand, beside `||` and in `?:` too, is listed in xref:annotations.adoc#forall[forall].
 
 Every check of the body of `f` (an overflow, a division, an element read without permission) is
@@ -1685,8 +1683,9 @@ What `cerastes verify` does not compute by itself:
   with `cerastes_reads_range(pp, n)`) is rejected; the same call in a contract is accepted. A pointer argument that
   pass:[C++] converts below its first level (an `+int **+` for a `const int *const *` parameter) is rejected, as the same
   conversion is elsewhere (<<pointers-to-pointers>>).
-* A call over the range of a parameter marked `CERASTES_MUST_INIT` or `CERASTES_REF_TO_UNINIT` is reported as
-  `permission`, even where the function has given every element a value: a call does not read a marked range yet.
+* In a contract, a call over the range of a parameter marked `CERASTES_MUST_INIT` or `CERASTES_REF_TO_UNINIT` is reported as
+  `permission`, even where the function has given every element a value. In a loop invariant and in a `check` such a call is
+  read like any other, and each element that it reads must have a value (`uninitialized`).
 
 [#pointer-arithmetic]
 == Pointer arithmetic
@@ -2454,7 +2453,8 @@ include::example$memory/const_member_loop.c[tag=source]
 Each object that the pointer names must be held as the first one is: a loop that begins at a block from `malloc` and moves on to a local is reported (`permission`). After a call in the loop that takes
 `+cerastes_owns(*p)+` and does not say that a `const` member kept its value, the invariant cannot state that value either.
 The pointer names whole objects there: one that walks the elements of an array (`c = &a[i]`) is not supported in such a clause, for any structure, `const` members or not: the run ends with an internal
-error. So does a loop that assigns the pointer from a call (`c = next_account();`), and one that names a single one of two objects that the function got from calls. A loop over an array needs no clause for its elements.
+error. So does a loop that names a single one of two objects that the function got from calls. A loop that assigns the pointer from a call (`c = next_account();`) is reported as `permission`;
+where the call hands over an allocation, `c == NULL || cerastes_owns_block(c)` in the place of `cerastes_owns(*c)` works. A loop over an array needs no clause for its elements.
 
 The `const` member of a global that is not `const` itself is known as the other members are: to `main` by the rules of <<globals>>, and to another function only when its contract
 says it (`g.number == 7`).
@@ -2873,8 +2873,8 @@ through a pointer, for `q` may point to the very member that is written. In a lo
 that folds or unfolds a predicate, or calls a function whose contract holds one, every
 write counts against every object of its type. A block that the function holds from
 `malloc` keeps a value only when no write by a member or through a pointer, and no
-call, writes a value of its type. An array or a range that the function holds
-through a pointer is forgotten by every write by name to a global variable. A loop that writes a global variable by name,
+call, writes a value of its type. An array or a range that the function owns
+through a pointer (not one that it only reads) is forgotten by every write by name to a global variable. A loop that writes a global variable by name,
 in a function that holds the variable only through a pointer parameter (`q == &g` in its `requires`), ends in a tool failure ("cerastes
 bug", exit status 3), also when the program is correct: write through the parameter, `*q = i`.
 +
@@ -3032,8 +3032,8 @@ still freed. The elements have no value until the program writes them, and
 `p[i]` must lie in `[0, n)`. `free(p)` takes every element back, so the function
 must own all of them: after a call that kept some of its elements, the `free` is
 xref:error-messages.adoc#_invalid_free[`invalid-free`] ("frees `p` while a pointer
-to it may still be in use elsewhere"). A loop over the allocation keeps the elements it does not
-write, and its invariant says what it wrote, with a quantifier as for any array
+to it may still be in use elsewhere"). A loop that writes elements of the allocation forgets the
+values of all of them: its invariant says what it wrote, and what it left alone, with a quantifier as for any array
 (<<quantifiers>>):
 
 [source,c]
@@ -4406,9 +4406,9 @@ These are rejected with a diagnostic, never approximated
   n)`, `&table[2]`, `table + i`), one element of either as an atom; as the argument of a quantifier or a `pure` function
   a `const` array with static storage and the array members that <<quantifiers-members>> lists; a structure value holding more than 7 array
   elements passed or returned by value; an array compound literal in pass:[C++];
-* false alarms listed for array members (<<array-members>>): a function that reads an element of
-  `+p->data+` in its `requires` and its `ensures` (with `+cerastes_reads(p->data)+`)
-  cannot use that the two reads are equal; a function that returns the address of
+* false alarms listed for array members (<<array-members>>): a function whose `ensures` computes with an element of
+  `+p->data+` (`+r == p->data[0] + p->data[0]+`, with `+cerastes_reads(p->data)+`) is reported as `overflow` although its `requires`
+  bounds the element: repeat the bound in the `ensures`, before it; a function that returns the address of
   an element of its `static` local structure's array member cannot promise
   `cerastes_owns(*r)`;
 * for pure functions (<<array-values>>): a call in a `decreases`, in the count or the

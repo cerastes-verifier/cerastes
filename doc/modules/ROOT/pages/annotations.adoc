@@ -212,7 +212,8 @@ include::example$annotations/entry_values.cpp[tag=by_pointer]
 ----
 
 Writing `old(x)` for a by-value parameter `x` is allowed and means `x`. `old`
-is meaningful only in `ensures`; using it anywhere else is an error.
+is meaningful in `ensures`, and in a loop invariant inside the function that a `cerastes_forall` names (<<forall>>); using it anywhere
+else is an error.
 
 [[trusted-pointer-comparisons]]
 === Pointers compared in a contract without a body
@@ -1815,7 +1816,7 @@ one, and a term names its length:
 * `cerastes_strlen(s)` (`cerastes::strlen(s)`), a `size_t`: the length of a parameter whose string
   atom the function's `requires` holds. It stands after that atom in the `requires`; in the `ensures`
   (where it is the length on entry, which both atoms keep); in a loop invariant, a `check`, a
-  measure and ghost code; and as the count of a range or of a quantifier, alone or with a constant or a
+  measure and ghost code; and as the count of a range or of a quantifier (not in every position of a quantifier: <<forall>>), alone or with a constant or a
   parameter added or subtracted (`cerastes_reads_range(t, cerastes_strlen(s) + 1)` for another parameter
   `t`). In an `ensures` it may also name the result, under the conditions of <<string-results>>. Anywhere else it is rejected (`cerastes-string`).
 

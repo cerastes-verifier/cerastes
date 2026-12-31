@@ -365,8 +365,8 @@ arrays_items_clear.c: verified (1 function; one translation unit: assumes that f
 
 Each member is a location of its own. `count_zero` speaks of the items below `i`, which the loop has written;
 `value_kept` speaks of all of them: the loop writes no `value`, and `cerastes_old(p[i].value)` is what it was on entry
-to the function. Without the second invariant the `ensures` is reported: a loop forgets what it does not state about
-every member of a type that it writes, and `count` and `value` are both `int`.
+to the function. The second invariant may be left out here: a loop that writes `p[i].count` keeps the other members of the same
+structures (xref:memory.adoc#loops[Loops]). A write through a plain `int *` in the loop would make it necessary.
 
 A loop that also sets the value to zero breaks the second invariant, and only that one:
 
