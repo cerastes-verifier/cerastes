@@ -1,0 +1,38 @@
+The one full check of the six joined rows, second round, at 16b59a7724 (2026-12-31, 12:52 to 16:59 UTC): all ten parts green. Written by table.py from the parts' logs (the logs themselves are not kept).
+Peak memory of clang4's container at 24 jobs with the long tier: 106 GiB of 160.
+Part tests-3-of-7 is the part's second run at this commit: in the first one Java itself aborted in one self-test (jvm-abort-backtrace.txt).
+
+libcxx        16b59a7724 16:41:37 16:45:44 exit 0 harness (339, 0, 0) vir (0, 0, 0) files 281 limits 0
+    check.sh: part libcxx green (not the full check)
+long          16b59a7724 15:35:22 16:41:37 exit 0 harness (176, 0, 0) vir (0, 0, 0) files 54 limits 0
+    check.sh: part long green (not the full check)
+static        16b59a7724 13:54:30 14:36:46 exit 0 harness (0, 0, 0) vir (0, 0, 0) files - limits 0
+    check.sh: part static green (not the full check)
+tests-1-of-7  16b59a7724 15:07:16 15:35:22 exit 0 harness (7120, 0, 0) vir (876, 0, 0) files 2485 limits 0
+    check.sh: part tests-1-of-7 green (not the full check)
+tests-2-of-7  16b59a7724 14:36:46 15:07:16 exit 0 harness (7298, 0, 1) vir (951, 0, 0) files 2550 limits 0
+    check.sh: part tests-2-of-7 green (not the full check)
+tests-4-of-7  16b59a7724 12:52:52 13:21:05 exit 0 harness (6622, 0, 3) vir (885, 0, 0) files 2357 limits 0
+    check.sh: part tests-4-of-7 green (not the full check)
+tests-5-of-7  16b59a7724 13:21:05 13:54:30 exit 0 harness (7307, 0, 2) vir (925, 0, 0) files 2539 limits 0
+    check.sh: part tests-5-of-7 green (not the full check)
+tests-3-of-7  16b59a7724 15:53:12 16:58:58 exit 0 harness (7105, 0, 3) vir (911, 0, 0) files 2519 limits 0
+    check.sh: part tests-3-of-7 green (not the full check)
+tests-6-of-7  16b59a7724 13:52:20 14:54:16 exit 0 harness (7275, 0, 3) vir (878, 0, 0) files 2518 limits 0
+    check.sh: part tests-6-of-7 green (not the full check)
+tests-7-of-7  16b59a7724 14:54:16 15:53:12 exit 0 harness (6944, 0, 0) vir (979, 0, 0) files 2465 limits 0
+    check.sh: part tests-7-of-7 green (not the full check)
+sums {'passed': 50186, 'failed': 0, 'skipped': 12, 'vir': 6405, 'files': 17768}
+skipped:
+    tests/memory/negative/register_asm_label_macos.c: runs on macos only (decision 0031)
+    tests/scalar/negative/reject_enum_system_use.c: runs on macos only (decision 0031)
+    tests/scalar/negative/reject_noreturn_not_first.c: runs on macos only (decision 0031)
+    tests/scalar/negative/reject_quick_exit_user_declared.c: runs on macos only (decision 0031)
+    tests/scalar/negative/reject_assert_shape_second_arg.c: runs on macos only (decision 0031)
+    tests/scalar/negative/reject_enum_system.c: runs on macos only (decision 0031)
+    tests/scalar/negative/reject_assert_shape_no_not.c: runs on macos only (decision 0031)
+    tests/scalar/negative/reject_assert_shape_third.c: runs on macos only (decision 0031)
+    tests/scalar/negative/reject_global_system_const.c: runs on macos only (decision 0031)
+    tests/memory/negative/matrix_row_truth_const_assert_c_macos.c: runs on macos only (decision 0031)
+    tests/memory/negative/matrix_row_truth_const_assert_macos.cpp: runs on macos only (decision 0031)
+    tests/memory/negative/reject_malloc_discarded.c: runs on macos only (decision 0031)

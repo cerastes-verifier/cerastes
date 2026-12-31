@@ -1,0 +1,63 @@
+M4.8's one full check of the joined tree, in ten parts over clang4 (24 jobs) and this workstation (12 jobs).
+It covers S15, S19, S20, S21, M4.8 and the C++ library row, and decides whether main takes them.
+Prepared 2026-12-31 06:15-06:35 UTC at c7c45aa791 (both lanes built and smoked; no part run).
+W = /home/matt/Documents/cerastes/cerastes/.claude/worktrees/m4.8 ; D = W/build/m4.8/s3/check (this directory); C = the final commit, on branch m4.8.
+Kept later as internal/pending/m4.8/check/ (copy without wt/ and logs/; the scripts name D by its absolute path).
+
+Before
+  1. Commit everything (a lane runs C, not the tree). C's submodule pins must be on a remote (box.sh refuses a pin that is not).
+  2. Stop our mutation run on clang4 (container cerastes-m4.8-mut); no verifier run of this session here.
+Commands, in order
+  D/box.sh start C          clang4: lane ~/cerastes-lanes/m4.8-check/base, container cerastes-m4.8-check; 24 jobs; static long libcxx tests-{1,2,4,5}-of-7
+  D/local.sh start C        here: D/wt, slice cerastes-m48check.slice (36 GB); 12 jobs; tests-{3,6,7}-of-7
+  D/wait.sh                 in the background: exit 0 all ten green at C; 1 at a new FAIL line, red part or dead runner; 2 after 6 h.
+                            After exit 1, start it again to go on (what it told is in D/seen).
+  D/box.sh status           D/local.sh status
+  D/box.sh drop PART...     D/local.sh drop PART...   (only a part not yet started)
+  D/box.sh add PART...      D/local.sh add PART...    (restarts an ended runner; `long` is clang4 only)
+  D/box.sh fetch            clang4's logs to D/logs/box/ (here they are in D/logs/local/)
+  python3 D/table.py D/logs/local/{tests,static,long,libcxx}*.log D/logs/box/{tests,static,long,libcxx}*.log   (only files that exist)
+  D/box.sh clean            D/local.sh clean
+Stop before the next part: `touch D/logs/local/stop`; on clang4 ~/cerastes-lanes/m4.8-check/base/build/m48-parts/stop.
+A new commit after a red: every part runs again at it (the check is at one commit): wait until both runners have ended, `rm D/commit`, both starts.
+local.sh start refuses when: a unit of ours runs, a run_tests.py under W outside D/wt runs, java + 12 > 20, under 36 GB available, or
+/tmp holds 12 GB or more.  Then `D/local.sh start C 8` (34 GB), or stop what is in the way.
+clang4 after a reboot: `ssh matt@clang4.cpp.al docker start cerastes-m4.8-check` (it keeps g++-15); a removed container: `D/box.sh boot` again.
+
+What differs from M4.5e1f's scripts
+  names (lane, container, slice, units, branch m48-check, build/m48-*); 6 build jobs here; wait.sh 6 h, and a runner dead between two parts is told;
+  report.sh shows part libcxx; box.sh boot installs g++-15 in OUR container before the bootstrap; smoke.sh (stage `edg configuration` and five
+  tests); wait-samples.log has the container's memory and peak (GiB).  The vlibc pin (8034236ed6) and EDG's (9613577df0) are on GitHub: no bundle
+  and no remote `local` to mend.
+
+Image (cerastes-e1d:26.04, Ubuntu 26.04): gcc/g++-16 only, clang-21, libc++-21-dev, libstdc++-15-dev and -16-dev, JDK 17, shellcheck, node 22.
+It lacks g++-15 (added by boot: apt, 15.2.0-16ubuntu1, the version of its libstdc++-15-dev; nothing upgraded; without it the g++ columns of
+stdlib_values' libstdc++-15 row and the self-tests of g++-15 are skipped, not red) and g++-14 with libstdc++-14-dev (not added: nothing in
+check.sh needs it on this profile, and installing it would add a library row that neither this workstation nor the last check has).
+CI installs compilers in scripts/ci-linux.sh: apt-get install gcc-N g++-N libstdc++-N-dev clang-M libc++-M-dev libc++abi-M-dev shellcheck,
+for the profile's one N and M (ubuntu-26.04: 16 and 21; GCC 14 and 15 are rotating profiles, scripts/ci_toolchains.toml).
+
+Smoke (2026-12-31, c7c45aa791, both lanes): green; the stage `edg configuration`'s commands and 24 results of 5 files.
+  here (6 jobs, loaded): 6 min 20 s; clang4 (24 jobs, load ~60): 4 min 20 s.  shim_fingerprint 6365 runs, 0 not allowed;
+  stdlib_macros 0 not listed; stdlib_values 0 red, 58 known or listed, libstdc++-15 judged by g++-15 on both.
+
+Estimate (box lightly loaded; last check at df7dc9c3ed: static 38, long 53, libcxx 3, a tests part 24-32 there and 53-55 here; 3 h 21)
+  clang4: static 45-55 min (stdlib_values and three new self-test suites), long 55-65 (54 files, was 48), libcxx 4, a tests part 26-36: ~3 h 45
+  here: a tests part 56-65 min: ~3 h
+  together 3 h 30 to 4 h 30; a few minutes of build at the start of each lane's first part.
+Test files per part at c7c45aa791: tests-1..7: 2479 2549 2516 2355 2536 2514 2460; long 54; libcxx (second pass) 281.
+
+What could turn a part red without a defect of the tree
+  - long limits: tests/long/memory/owning_field_loop_taken_second.c, 2,400 s (244 s a mode here; 482 s and once over 600 s on a loaded box);
+    four siblings 1,200 s; own_walk_in_walk_two_below 3,600 s.  All six S21 long files run on clang4 at 24 jobs for the first time.
+  - box load: the mutation run left running, or others' CI: tests parts have 600 s a run.  A part whose only failures are limits runs them alone,
+    ends "NOT green" and the runner goes on if all passed alone: that part is not green (decide by 0016: run it again, `add` after moving its log).
+  - memory: clang4 24 jobs, 160 GB; last peak 86.9 GiB.  -Xss256m (question 2241): no cost seen (edg-backend-Q report 1: the heaviest of those
+    measured 3.88 GB).  S21's long tests' memory at 24 jobs is not measured: read wait-samples.log's mem-gib in part long; near 150:
+    `docker update --memory 200g --memory-swap 200g cerastes-m4.8-check`.  Here 12 jobs in 36 GB, no long tier.
+  - the three new suites (test_stdlib_values, test_compiler_option, test_build_check) have not run in this arrangement: only in the static part.
+  - here /tmp (30 GB tmpfs, 24 GB for our user; 9 GB used now): start refuses at 12 GB, the waiter tells at 18 GB.
+  - 7 tests parts as before (the partition is checked over 1..9 and CI's 12 in part static); no change of count needed.
+  - a lane builds its own checkout, so no test depends on another tree's binary; D/wt lies inside W/build, as the last check's did.
+Exercised on these lanes: prep, boot, smoke, smoke-look, status, wait.sh (its no-event end, 45 s, with a commit file made for it and removed).
+Not exercised: start, update, queue, add, drop, fetch, clean, wait.sh's green and red ends (the copies of scripts that worked on 2026-12-29).
