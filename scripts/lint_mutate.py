@@ -8315,6 +8315,7 @@ def rank_mutants(lines: list[str], meths: list[Method], classes: frozenset[str])
                     out.append(Mutant("rank-one-weakened", n, f"the order of `{a}` and `{b}`: its rows with {what}", {k: lines[k - 1].replace(old, new) for k in rows}))
                 edits = {k: re.sub(r"^(\s*assert )(.*)$", r"\1false ==> (\2)", lines[k - 1]) for k in rows}
                 out.append(Mutant("rank-one-weakened", n, f"the order of `{a}` and `{b}`: its rows behind `false ==>`", edits))
+    return out
 
 
 # record 0086 item 11: an assignment of a named amount or of a step of a minimum, as the lowering writes it
@@ -8416,6 +8417,7 @@ def bound_mutants(lines: list[str], classes: frozenset[str]) -> list[Mutant]:
                 add("ba-memory-written", "a field assignment before the call", inserts=[(call - 1, f"{ind}v_amt__0.v_int := 0", 0)])
             line = lines[call - 1]
             add("ba-written-out", "the call takes the value written out", edits={call: line[:line.index("(")] + w.sub(lambda _m: rhs, line[line.index("("):])})
+    return out
 
 
 # record 0087 item 5: a row of a held group as a loop asserts it (a `const` block's or a literal's permission rows and liveness row)

@@ -21954,9 +21954,10 @@ class VlibcSourceFixtureTests(unittest.TestCase):
         self.assertGreaterEqual(len(list(self.NEGATIVE.glob("string_src_*"))), 20)
 
 
-# The fewest checks `cerastes --selftest` may run (it printed 2321 with record 0088's internal-note cases).  Raise it
-# with the driver's own tests; a driver whose self-test silently runs fewer fails here.
-DRIVER_SELFTEST_MIN = 2321
+# The fewest checks `cerastes --selftest` may run (it printed 6319 on the joined tree of M4.8, with record 0083's
+# C++ library checks and record 0088's internal-note cases).  Raise it with the driver's own tests; a driver whose
+# self-test silently runs fewer fails here.
+DRIVER_SELFTEST_MIN = 6319
 
 # A nested call: the argument of `f1` is a call of `g`, and `f1` has a `requires`, so lowering must
 # order the two calls (0021); the hook perturb_fixed_order breaks that order.
