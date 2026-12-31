@@ -1,0 +1,288 @@
+#!/usr/bin/env -S python3 -I
+"""memrun <cmd> [args...]: run one verifier run with a slot and a memory limit (S10 session 1, macOS).
+
+One `cerastes verify`, one Silicon JVM or one `attack.py` is one run.  Call it as
+    S10_SHARE=<your share> S10_RUNS=<its width> .../build/s10/s1/tools/memrun <cmd> [args...]
+
+Environment:
+    S10_SHARE   the name of your share (default "misc")
+    S10_RUNS    how many runs that share holds at once (default 2)
+    MEM_ONE     the memory limit of this run, e.g. 6G or 500M (default 6G)
+The file tools/cap holds the number of runs that all shares hold together (9).
+
+memrun blocks, silently, until a slot of the share and one of the cap are free, and until the resident memory of
+the live runs that hold slots is at most 20 GB (MEMRUN_VERBOSE=1 says that it waits).  The command runs in a
+process group of its own.  Every half second memrun adds up the resident memory (`ps rss`) of the command and all
+its descendants, whatever their process group (cerastes gives Silicon a group of its own); over MEM_ONE it ends
+them all, prints "memrun: over the memory limit: not measured" on stderr and exits 137: "not measured", never an
+outcome.  Otherwise the output and the exit status are the command's (a death by signal N: TERM, INT, HUP, KILL
+and PIPE are raised again, any other gives status 128+N).  INT, TERM, HUP and QUIT sent to memrun end the
+command's processes; so does the command's own exit for what it leaves behind.  SIGKILL on memrun frees its slot
+but leaves its processes (never do that; give a time limit to the tool, or `/usr/bin/timeout` around memrun, which
+sends TERM).  A memrun inside a memrun takes no second slot (so it does not deadlock), but watches its own command.
+Limits of the measure: `ps rss` does not count compressed or swapped pages; the 20 GB is checked before a start
+only.  One line for each run is appended to S/memrun.log (share, status, peak, seconds, command).
+
+It signals only the process groups of its own descendants.
+"""
+import fcntl
+import os
+import re
+import resource
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent
+SESSION = TOOLS.parent
+SLOTS = Path(os.environ.get("MEMRUN_SLOTS") or SESSION / "slots")
+TOTAL_START_LIMIT = 20 * 1024**3
+POLL = 0.5
+
+
+def die(text):
+    print(f"memrun: {text}", file=sys.stderr)
+    sys.exit(2)
+
+
+def size(text):
+    m = re.fullmatch(r"([0-9]+)([KMG]?)", text.strip(), re.IGNORECASE)
+    if not m or int(m[1]) == 0:
+        die(f"MEM_ONE={text!r} is not a size (6G, 500M)")
+    return int(m[1]) * 1024 ** {"": 0, "K": 1, "M": 2, "G": 3}[m[2].upper()]
+
+
+def positive(text, what):
+    if not re.fullmatch(r"[0-9]+", text.strip()) or int(text) < 1:
+        die(f"{what}: {text!r} is not a positive number")
+    return int(text)
+
+
+def lock(path):
+    """The open, locked file, or None when another process holds it."""
+    fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        os.close(fd)
+        return None
+    return fd
+
+
+def live_sum(mine):
+    total = 0
+    for path in SLOTS.glob("all.*"):
+        if path == mine:
+            continue
+        fd = lock(path)
+        if fd is not None:  # nobody holds it: its run is gone
+            os.close(fd)
+            continue
+        try:
+            total += int(path.read_text().split()[0])
+        except (OSError, ValueError, IndexError):
+            pass
+    return total
+
+
+def publish(fd, rss):
+    os.pwrite(fd, f"{rss:020d} {os.getpid()}\n".encode(), 0)
+
+
+def take_slot(share, width, cap):
+    SLOTS.mkdir(parents=True, exist_ok=True)
+    told = False
+    while True:
+        gate = os.open(SLOTS / "gate", os.O_RDWR | os.O_CREAT, 0o644)
+        fcntl.flock(gate, fcntl.LOCK_EX)
+        try:
+            mine = None
+            for i in range(width):
+                mine = lock(SLOTS / f"share-{share}.{i}")
+                if mine is not None:
+                    break
+            if mine is not None:
+                for j in range(cap):
+                    path = SLOTS / f"all.{j}"
+                    fd = lock(path)
+                    if fd is None:
+                        continue
+                    if live_sum(path) <= TOTAL_START_LIMIT:
+                        publish(fd, 0)
+                        return mine, fd
+                    os.close(fd)
+                    break
+                os.close(mine)
+        finally:
+            os.close(gate)
+        if not told and os.environ.get("MEMRUN_VERBOSE"):
+            print(f"memrun: waiting for a slot of share {share}", file=sys.stderr, flush=True)
+            told = True
+        time.sleep(0.3)
+
+
+class Tree:
+    """The command's processes: its descendants and the members of every group that one of them leads."""
+
+    def __init__(self, root):
+        self.root = root
+        self.pids = {root}
+        self.groups = {root}
+        self.rss = 0
+
+    def scan(self):
+        out = subprocess.run(["/bin/ps", "-axo", "pid=,ppid=,pgid=,rss=,stat="], capture_output=True, text=True,
+                             check=True).stdout
+        table = {}
+        for line in out.splitlines():
+            pid, ppid, pgid, rss, stat = line.split()[:5]
+            if not stat.startswith("Z"):
+                table[int(pid)] = (int(ppid), int(pgid), int(rss))
+        own = {os.getpid(), os.getpgrp(), 0, 1}
+        found = {p for p, (_, g, _) in table.items() if g in self.groups or p == self.root or p in self.pids}
+        grew = True
+        while grew:
+            grew = False
+            for p, (pp, g, _) in table.items():
+                if p not in found and (pp in found or g in self.groups):
+                    found.add(p)
+                    grew = True
+            for p in found:
+                if p in table and table[p][1] == p and p not in self.groups:
+                    self.groups.add(p)
+                    grew = True
+        self.pids = found - own
+        # a group with no member left is forgotten, so that a reused number is never signalled
+        self.groups = {g for g in self.groups if any(table[p][1] == g for p in self.pids if p in table)} - own
+        self.rss = 1024 * sum(table[p][2] for p in self.pids if p in table)
+
+    def alive(self):
+        self.scan()
+        return bool(self.groups)
+
+    def signal(self, sig):
+        for g in list(self.groups):
+            if g > 1 and g != os.getpgrp():
+                try:
+                    os.killpg(g, sig)
+                except (ProcessLookupError, PermissionError):
+                    pass
+
+    def end(self, grace):
+        if not self.alive():
+            return
+        if grace:
+            self.signal(signal.SIGTERM)
+            until = time.monotonic() + grace
+            while time.monotonic() < until:
+                time.sleep(0.1)
+                if not self.alive():
+                    return
+        for _ in range(20):
+            self.signal(signal.SIGKILL)
+            time.sleep(0.1)
+            if not self.alive():
+                return
+        print(f"memrun: processes of groups {sorted(self.groups)} are still there", file=sys.stderr)
+
+
+class Interrupted(Exception):
+    def __init__(self, signum):
+        super().__init__(signum)
+        self.signum = signum
+
+
+def interrupted(signum, _frame):
+    raise Interrupted(signum)
+
+
+def leave_by(signum):
+    sys.stdout.flush()
+    sys.stderr.flush()
+    if signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP, signal.SIGKILL, signal.SIGPIPE):
+        if signum != signal.SIGKILL:
+            signal.signal(signum, signal.SIG_DFL)
+        os.kill(os.getpid(), signum)
+    sys.exit(128 + signum)
+
+
+def main():
+    argv = sys.argv[1:]
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        sys.exit(2)
+    share = os.environ.get("S10_SHARE") or "misc"
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", share):
+        die(f"S10_SHARE={share!r}: letters, digits, '.', '_' and '-' only")
+    width = positive(os.environ.get("S10_RUNS") or "2", "S10_RUNS")
+    limit = size(os.environ.get("MEM_ONE") or "6G")
+    try:
+        cap = positive((TOOLS / "cap").read_text(), "tools/cap")
+    except OSError as error:
+        die(f"cannot read tools/cap: {error}")
+    for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT):
+        signal.signal(s, interrupted)
+
+    child = None
+    tree = None
+    slot = None
+    peak = 0
+    start = time.monotonic()
+    status = None
+    try:
+        nested = os.environ.get("MEMRUN_HELD") == "1"
+        if not nested:
+            slot = take_slot(share, width, cap)
+        start = time.monotonic()
+        try:
+            child = subprocess.Popen(argv, process_group=0, env={**os.environ, "MEMRUN_HELD": "1"})
+        except OSError as error:
+            print(f"memrun: cannot run {argv[0]}: {error.strerror}", file=sys.stderr)
+            sys.exit(127 if isinstance(error, FileNotFoundError) else 126)
+        tree = Tree(child.pid)
+        pause = 0.05
+        while True:
+            try:
+                status = child.wait(timeout=pause)
+                break
+            except subprocess.TimeoutExpired:
+                pass
+            pause = min(POLL, pause * 2)
+            tree.scan()
+            peak = max(peak, tree.rss)
+            if slot:
+                publish(slot[1], tree.rss)
+            if tree.rss > limit:
+                tree.end(grace=0)
+                child.wait()
+                print("memrun: over the memory limit: not measured", file=sys.stderr)
+                status = 137
+                break
+        tree.end(grace=3)
+    except Interrupted as e:
+        for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT):
+            signal.signal(s, signal.SIG_IGN)
+        if tree is not None:
+            tree.end(grace=3)
+        log(share, f"signal {e.signum}", peak, start, argv)
+        leave_by(e.signum)
+    log(share, str(status), peak, start, argv)
+    if status < 0:
+        resource.setrlimit(resource.RLIMIT_CORE, (0, resource.getrlimit(resource.RLIMIT_CORE)[1]))
+        leave_by(-status)
+    sys.exit(status)
+
+
+def log(share, status, peak, start, argv):
+    try:
+        with open(SESSION / "memrun.log", "a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%F %T')} share={share} status={status} peakMB={peak // 1024**2} "
+                    f"s={time.monotonic() - start:.1f} cmd={' '.join(argv)[:300]!r}\n")
+    except OSError:
+        pass
+
+
+if __name__ == "__main__":
+    main()

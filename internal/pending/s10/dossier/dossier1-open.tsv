@@ -1,0 +1,1128 @@
+exhale	array_scope_exit	7150	7226	exhale-dropped		0	1900
+exhale	array_scope_exit	7150	7139	exhale-dropped		0	978
+permission	block_rows	10990	10820	assert-dropped	returns without owning the whole allocation `_` points to, which its contract promises	0	712
+permission	block_rows	10990	10868	assert-dropped	returns without owning the whole allocation `_` points to, which its contract promises	0	712
+exhale	scope_exit	7299	7359	exhale-dropped		0	654
+permission	call_atoms	23725	24234	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	521
+permission	call_atoms	23725	24235	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	521
+permission	call_atoms	23725	24528	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	521
+permission	atom_returns	30798	29730	assert-dropped	returns without owning `_`, which its contract promises	0	424
+permission	atom_returns	30798	29732	assert-dropped	returns without owning `_`, which its contract promises	0	424
+permission	atom_returns	30798	29789	assert-dropped	returns without owning `_`, which its contract promises	0	406
+permission	struct_pointer_rows	25781	24610	bound-widened	passes `_`, which may point outside the structures this function holds	0	403
+permission	atom_returns	30798	29792	assert-dropped	returns without owning `_`, which its contract promises	0	401
+permission	range_returns	31510	30213	assert-dropped	returns without owning `_`, which its contract promises	0	370
+permission	call_atoms	23725	23551	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	350
+permission	call_atoms	23725	23552	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	350
+permission	call_atoms	23725	23559	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	345
+lifetime	scope_exit	7299	7255	assert-dropped	the address of `_` may still be in use when its lifetime ends	0	331
+permission	atom_returns	30798	29707	assert-dropped	returns without owning `_`, which its contract promises	0	327
+permission	fold_node	12036	11892	assert-dropped	`_` returns, but this function does not hold the whole liveness cell of the allocation the tree `_` owns points to	0	322
+exhale	array_scope_exit	7150	7168	exhale-dropped		0	312
+exhale	array_scope_exit	7150	7168	exhale-dropped		0	312
+permission	call_atoms	23725	23536	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	302
+permission	call_atoms	23725	23537	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	302
+permission	call_atoms	23725	23537	bound-widened	calls `_`, which needs to own `_`, without owning it	0	302
+permission	call_atoms	23725	23540	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	302
+permission	call_atoms	23725	23540	bound-widened	calls `_`, which needs to own `_`, without owning it	0	302
+permission	call_atoms	23725	23568	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	302
+permission	range_returns	31510	30328	conjunct-dropped	returns without owning `_`, which its contract promises	0	302
+lifetime	array_scope_exit	7150	7215	assert-dropped	the address of an element of `_` may still be in use when its lifetime ends	0	280
+lifetime	array_scope_exit	7150	7216	assert-dropped	the address of an element of `_` may still be in use when its lifetime ends	0	280
+permission	literal_returns	32593	31188	amount-raised	`_` does not give back the share of the read-only array `_` it holds (record 0 item 0)	0	270
+permission	literal_returns	32593	31188	assert-dropped	`_` does not give back the share of the read-only array `_` it holds (record 0 item 0)	0	270
+permission	call_atoms	23725	23477	amount-raised	calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	264
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	264
+permission	call_atoms	23725	23515	conjunct-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	264
+permission	call_atoms	23725	23515	conjunct-dropped	calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	264
+permission	block_rows	10990	10931	assert-dropped	cannot put the list back together after the loop at line 0: putting it back needs to own the whole allocation `_` points to, without owning 	0	260
+permission	block_rows	10990	10943	assert-dropped	cannot put the list back together after the loop at line 0: the range of the value under its flag	0	260
+permission	block_rows	10990	10943	bound-widened	cannot put the list back together after the loop at line 0: the range of the value under its flag	0	260
+lifetime	array_scope_exit	7150	7117	assert-dropped	the address of an element of `_` may still be in use when its lifetime ends	0	256
+permission	block_rows	10990	10807	assert-dropped	returns without owning the whole allocation `_` points to, which its contract promises	0	251
+exhale	scope_exit	7299	7370	exhale-dropped		0	237
+permission	block_rows	10990	10890	conjunct-dropped	cannot put the list back together after the loop at line 0: the lengths of a block	0	236
+permission	range_returns	31510	30228	conjunct-dropped	returns without owning `_`, which its contract promises	0	234
+permission	call_atoms	23725	23477	amount-raised	calls `_`, which needs to read `_`, without the permission to read it	0	228
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	228
+permission	call_atoms	23725	23532	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	219
+exhale	array_scope_exit	7150	7201	exhale-dropped		0	219
+leak	block_rows	10990	10931	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	214
+leak	block_rows	10990	10943	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	214
+leak	block_rows	10990	10943	bound-widened	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	214
+permission	call_atoms	23725	23515	bound-widened	calls `_`, which needs to own `_`, without owning it	0	212
+permission	range_returns	31510	30213	amount-raised	returns without the permission to read `_` it borrowed	0	210
+permission	range_returns	31510	30213	assert-dropped	returns without the permission to read `_` it borrowed	0	210
+permission	call_atoms	23725	24235	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	208
+permission	call_atoms	23725	24528	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	208
+permission	block_rows	10990	10931	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes	0	206
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to own `_`, without owning it (the member `_` of every element)	0	204
+permission	literal_returns	32593	31188	amount-raised	`_` does not give back the share of the `_` object `_` it holds (record 0 item 0)	0	200
+permission	literal_returns	32593	31188	assert-dropped	`_` does not give back the share of the `_` object `_` it holds (record 0 item 0)	0	200
+permission	fq_check_rows	19759	19370	amount-raised	in `_`: reads `_` without owning it: a callee may have kept its object	0	198
+permission	fq_check_rows	19759	19370	assert-dropped	in `_`: reads `_` without owning it: a callee may have kept its object	0	198
+permission	call_atoms	23725	23537	conjunct-dropped	calls `_`, which needs to own `_`, without owning it	0	198
+exhale	array_scope_exit	7150	7201	exhale-dropped		0	198
+permission	range_returns	31510	30328	conjunct-dropped	returns without the permission to read `_` it borrowed	0	196
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	192
+leak	block_rows	10990	10890	conjunct-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	188
+permission	call_atoms	23725	23522	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	174
+permission	range_returns	31510	30328	assert-dropped	returns without owning `_`, which its contract promises	0	174
+uninitialized	block_rows	10990	10935	assert-dropped	calls `_`, which needs the tree `_` owns, while `_` has no value	0	171
+permission	range_returns	31510	30272	assert-dropped	returns without owning `_`, which its contract promises	0	167
+permission	instance_rows	12351	12190	assert-dropped	promises the list `_` owns on return, but this function does not hold it	0	157
+permission	instance_rows	12351	12202	assert-dropped	promises the list `_` owns on return, but this function does not hold the whole liveness cell of its allocation	0	157
+permission	call_atoms	23725	24509	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	156
+permission	range_returns	31510	30228	conjunct-dropped	returns without the permission to read `_` it borrowed	0	154
+permission	range_returns	31510	30351	assert-dropped	returns without owning `_`, which its contract promises	0	148
+out-of-bounds	elem_addr	22557	22224	assert-dropped	reads `_`, whose first index may be outside `_`	0	146
+precondition	apply_node	45009	42351	assert-dropped	the contract of `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the 	0	142
+lifetime	array_scope_exit	7150	7158	assert-dropped	the address of an element of `_` may still be in use when its lifetime ends	0	142
+permission	block_rows	10990	10931	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the tree `_` owns, and cerastes folds one node back on demand	0	141
+permission	call_atoms	23725	23532	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	139
+permission	atom_returns	30798	29792	bound-widened	returns without owning `_`, which its contract promises	0	136
+permission	call_atoms	23725	23515	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	132
+permission	call_atoms	23725	23515	assert-dropped	calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	132
+permission	call_atoms	23725	23515	bound-widened	calls `_`, which needs to read `_`, without the permission to read it	0	132
+permission	call_atoms	23725	23515	bound-widened	calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	132
+permission	call_atoms	23725	23522	assert-dropped	calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	132
+permission	call_atoms	23725	23532	assert-dropped	calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	132
+permission	call_atoms	23725	24235	assert-dropped	calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	132
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	132
+permission	call_atoms	23725	24528	assert-dropped	calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	132
+permission	atom_returns	30798	29782	assert-dropped	returns without the permission to read `_`, which it borrowed	0	132
+precondition	apply_node	45009	42351	bound-widened	the contract of `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the 	0	132
+permission	block_rows	10990	10931	assert-dropped	folds `_`, which needs to own the whole allocation `_` points to, without owning it	0	129
+permission	fold_node	12036	11892	assert-dropped	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the list `_` owns points to	0	127
+permission	block_rows	10990	10811	assert-dropped	cannot put the list back together after the loop at line 0: putting it back needs to own the whole allocation `_` points to, without owning 	0	125
+permission	block_rows	10990	10811	bound-widened	cannot put the list back together after the loop at line 0: putting it back needs to own the whole allocation `_` points to, without owning 	0	125
+permission	block_rows	10990	10820	assert-dropped	cannot put the list back together after the loop at line 0: putting it back needs to own the whole allocation `_` points to, without owning 	0	125
+permission	block_rows	10990	10868	assert-dropped	cannot put the list back together after the loop at line 0: putting it back needs to own the whole allocation `_` points to, without owning 	0	125
+permission	block_rows	10990	10870	assert-dropped	cannot put the list back together after the loop at line 0: the liveness cell of a block is at slot -0	0	125
+permission	block_rows	10990	10890	assert-dropped	cannot put the list back together after the loop at line 0: the lengths of a block	0	125
+permission	block_rows	10990	10931	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the list `_` owns, and cerastes folds the open nodes back on demand	0	124
+permission	wblock_rows	41694	39137	assert-dropped	the invariant of this loop owns `_`, which may be `_`	0	124
+permission	atom_returns	30798	29993	assert-dropped	returns without owning `_`, which its contract promises	0	122
+permission	atom_returns	30798	29792	conjunct-dropped	returns without owning `_`, which its contract promises	0	120
+permission	atom_returns	30798	30066	conjunct-dropped	returns without owning `_`, which its contract promises	0	118
+permission	range_returns	31510	30228	assert-dropped	returns without owning `_`, which its contract promises	0	117
+permission	range_returns	31510	30228	bound-widened	returns without owning `_`, which its contract promises	0	117
+permission	fold_node	12036	11892	assert-dropped	calls `_`, but this function does not hold the whole liveness cell of the allocation the tree `_` owns points to	0	114
+permission	call_atoms	23725	23559	conjunct-dropped	calls `_`, which needs to own `_`, without owning it	0	112
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to own `_`, without owning it (every cell of every row of every matrix)	0	106
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to own `_`, without owning it (every cell of every row)	0	106
+permission	call_atoms	23725	24254	conjunct-dropped	calls `_`, which needs to own `_`, without owning it	0	106
+permission	range_returns	31510	30272	assert-dropped	returns without the permission to read `_` it borrowed	0	105
+permission	block_rows	10990	10931	assert-dropped	calls `_`, which needs to own the whole allocation `_` points to, without owning it	0	104
+permission	literal_returns	32593	31203	amount-raised	"`_` does not give back the share of the string literal ""_"" it holds (record 0 item 0)"	0	104
+permission	literal_returns	32593	31203	assert-dropped	"`_` does not give back the share of the string literal ""_"" it holds (record 0 item 0)"	0	104
+permission	literal_returns	32593	31204	amount-raised	"`_` does not give back the share of the string literal ""_"" it holds (record 0 item 0)"	0	104
+permission	literal_returns	32593	31204	assert-dropped	"`_` does not give back the share of the string literal ""_"" it holds (record 0 item 0)"	0	104
+permission	literal_returns	32593	31205	assert-dropped	"`_` does not give back the share of the string literal ""_"" it holds (record 0 item 0)"	0	104
+leak	block_rows	10990	10811	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	103
+leak	block_rows	10990	10811	bound-widened	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	103
+leak	block_rows	10990	10820	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	103
+permission	block_rows	10990	10820	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes	0	103
+leak	block_rows	10990	10868	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	103
+permission	block_rows	10990	10868	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes	0	103
+leak	block_rows	10990	10870	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	103
+leak	block_rows	10990	10890	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	103
+permission	fold_node	12036	11892	assert-dropped	cannot put the list back together after the loop at line 0: the walk's last node is closed, but this function does not hold the whole livene	0	103
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to own `_`, without owning it (the member `_` of every element)	0	102
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	101
+permission	call_atoms	23725	24265	conjunct-dropped	calls `_`, which needs to own `_`, without owning it	0	100
+overflow	binary	22855	22536	clause-dropped	signed `_` subtraction may overflow	0	98
+permission	range_returns	31510	30328	assert-dropped	returns without the permission to read `_` it borrowed	0	98
+permission	block_returns	32445	31144	assert-dropped	returns `_` as an owned allocation and `_` as an owned place, but they may be the same object	0	96
+precondition	apply_node	45009	42351	assert-dropped	the body of `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the obje	0	96
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	95
+permission	fold_node	12036	11888	assert-dropped	`_` returns without holding the tree `_` owns: cerastes folds one node back, write `_` for the nodes beyond	0	94
+permission	fold_node	12036	11888	assert-dropped	calls `_` without holding the tree `_` owns: cerastes folds one node back, write `_` for the nodes beyond	0	94
+permission	loop	37066	37028	conjunct-dropped	an iteration of this loop ends with `_` holding something other than what it began with	0	94
+permission	call_atoms	23725	23559	bound-widened	calls `_`, which needs to own `_`, without owning it	0	91
+permission	ret	30173	28810	bound-widened	returns `_`, which may point outside the structures this function holds	0	90
+permission	range_returns	31510	30351	assert-dropped	returns without the permission to read `_` it borrowed	0	89
+permission	fq_check_rows	19759	19370	amount-raised	in `_`: reads `_` without owning it: the object it points to may have ended	0	86
+permission	fq_check_rows	19759	19370	assert-dropped	in `_`: reads `_` without owning it: the object it points to may have ended	0	86
+permission	fold_node	12036	11888	assert-dropped	`_` returns without holding the list `_` owns	0	84
+permission	instance_rows	12351	12190	assert-dropped	promises the tree `_` owns on return, but this function does not hold it	0	81
+permission	instance_rows	12351	12202	assert-dropped	promises the tree `_` owns on return, but this function does not hold the whole liveness cell of its allocation	0	81
+permission	fold_node	12036	11888	assert-dropped	`_` returns without holding the tree `_` owns	0	80
+out-of-bounds	elem_addr	22557	22224	assert-dropped	forms `_`, whose first index may be outside `_`	0	80
+uninitialized	call_atoms	23725	24421	assert-dropped	calls `_`, which needs every element of `_` to have a value; it may not have one here	0	80
+leak	fold_node	12036	11888	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	79
+leak	fold_node	12036	11892	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	79
+permission	contract_read	19965	20045	bound-widened	in `_`: the contract of `_` reads `_` without owning it	0	79
+permission	block_rows	10990	10807	assert-dropped	calls `_`, which needs to own the whole allocation `_` points to, without owning it	0	78
+permission	block_rows	10990	10868	assert-dropped	calls `_`, which needs to own the whole allocation `_` points to, without owning it	0	78
+permission	block_rows	10990	10875	assert-dropped	calls `_`, which needs to own the whole allocation `_` points to, without owning it	0	78
+permission	call_atoms	23725	23551	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	78
+permission	call_atoms	23725	23552	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	78
+permission	fold_node	12036	11892	assert-dropped	calls `_`, but this function does not hold the whole liveness cell of the allocation the list `_` owns points to	0	77
+permission	instance_rows	12351	12199	assert-dropped	promises `_` on return, but the pointer may be null	0	77
+permission	range_returns	31510	30228	assert-dropped	returns without the permission to read `_` it borrowed	0	77
+permission	range_returns	31510	30228	bound-widened	returns without the permission to read `_` it borrowed	0	77
+permission	call_atoms	23725	23559	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	76
+lifetime	scope_exit	7299	7315	assert-dropped	the address of an element of `_` may still be in use when its lifetime ends	0	76
+lifetime	array_scope_exit	7150	7161	assert-dropped	the address of `_` may still be in use when its lifetime ends	0	71
+permission	range_returns	31510	30213	amount-raised	returns without the permission to read the range it borrowed	0	70
+permission	range_returns	31510	30213	assert-dropped	returns without the permission to read the range it borrowed	0	70
+permission	range_returns	31510	30228	conjunct-dropped	returns without the permission to read the range it borrowed	0	70
+permission	range_returns	31510	30233	conjunct-dropped	returns without owning `_`, which its contract promises	0	70
+permission	range_returns	31510	30328	conjunct-dropped	returns without the permission to read the range it borrowed	0	70
+permission	fold_node	12036	11888	assert-dropped	an iteration of this loop ends without holding the list `_` owns	0	69
+permission	call_atoms	23725	23536	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	69
+permission	call_atoms	23725	23537	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	69
+permission	call_atoms	23725	23537	bound-widened	calls `_`, which needs to read `_`, without the permission to read it	0	69
+permission	call_atoms	23725	23540	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	69
+permission	call_atoms	23725	23540	bound-widened	calls `_`, which needs to read `_`, without the permission to read it	0	69
+permission	call_atoms	23725	23568	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	69
+permission	written_checks	36959	34649	conjunct-dropped	enters this loop without owning `_`, which its invariant needs	0	68
+permission	block_rows	10990	10820	assert-dropped	folds `_`, which needs to own the whole allocation `_` points to, without owning it	0	67
+permission	block_rows	10990	10868	assert-dropped	folds `_`, which needs to own the whole allocation `_` points to, without owning it	0	67
+uninitialized	block_rows	10990	10935	assert-dropped	this loop's invariant needs the tree `_` owns when an iteration ends, while `_` has no value	0	66
+permission	call_atoms	23725	23537	conjunct-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	66
+permission	atom_returns	30798	29789	assert-dropped	returns without the permission to read `_`, which it borrowed	0	66
+permission	apply_check	45425	42775	amount-raised	in `_`: reads `_` without owning it: a callee may have kept its object	0	66
+permission	apply_check	45425	42775	assert-dropped	in `_`: reads `_` without owning it: a callee may have kept its object	0	66
+permission	atom_returns	30798	29707	assert-dropped	returns without the permission to read `_`, which it borrowed	0	63
+lifetime	array_scope_exit	7150	7132	assert-dropped	the address of `_` may still be in use when its lifetime ends	0	63
+permission	block_rows	10990	10820	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the list `_` owns, and cerastes folds the open nodes back on demand	0	62
+permission	block_rows	10990	10868	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the list `_` owns, and cerastes folds the open nodes back on demand	0	62
+permission	atom_returns	30798	29652	assert-dropped	returns `_` and `_` as owned places, but they may be the same object	0	61
+permission	atom_returns	30798	30066	assert-dropped	returns without owning `_`, which its contract promises	0	61
+permission	atom_returns	30798	30007	assert-dropped	returns without owning `_`, which its contract promises	0	60
+permission	block_rows	10990	10931	assert-dropped	the invariant of this loop needs, at the end of an iteration, to own the whole allocation `_` points to, without owning it	0	59
+permission	loop	37066	37020	assert-dropped	an iteration of this loop ends with `_` holding something other than what it began with	0	59
+permission	loop	37066	37028	assert-dropped	an iteration of this loop ends with `_` holding something other than what it began with	0	59
+permission	loop	37066	37028	bound-widened	an iteration of this loop ends with `_` holding something other than what it began with	0	59
+permission	call_atoms	23725	23477	amount-raised	calls `_`, which needs to read `_`, without the permission to read it (the member `_` of every element)	0	58
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it (the member `_` of every element)	0	58
+permission	atom_returns	30798	29792	assert-dropped	returns without the permission to read `_`, which it borrowed	0	57
+permission	written_checks	36959	34649	conjunct-dropped	an iteration of this loop ends without owning `_`, which its invariant needs	0	56
+permission	block_rows	10990	10931	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the tree `_` owns, and cerastes	0	54
+permission	call_atoms	23725	24254	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	53
+permission	call_atoms	23725	24276	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	53
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to own `_`, without owning it (every cell of every row of every matrix)	0	53
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to own `_`, without owning it (every cell of every row)	0	53
+permission	loop	37066	36983	assert-dropped	an iteration of this loop ends without the allocation `_` that it began with	0	53
+permission	instance_rows	12351	12199	assert-dropped	calls `_`, which needs `_`, but the pointer may be null	0	52
+permission	atom_returns	30798	29713	assert-dropped	returns without owning `_`, which its contract promises	0	52
+permission	atom_returns	30798	29713	bound-widened	returns without owning `_`, which its contract promises	0	52
+lifetime	scope_exit	7299	7294	assert-dropped	the address of an element of `_` may still be in use when its lifetime ends	0	52
+permission	call_atoms	23725	24265	assert-dropped	calls `_`, which needs to own `_`, without owning it	0	51
+permission	atom_returns	30798	29730	assert-dropped	returns without owning the `_` local `_` of `_`, which its contract promises	0	51
+permission	atom_returns	30798	29732	assert-dropped	returns without owning the `_` local `_` of `_`, which its contract promises	0	51
+permission	atom_returns	30798	29789	assert-dropped	returns without owning the `_` local `_` of `_`, which its contract promises	0	51
+permission	block_rows	10990	10931	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes	0	50
+uninitialized	block_rows	10990	10935	assert-dropped	this loop's invariant needs the nodes `_` owns when an iteration ends, while `_` has no value	0	50
+permission	apply_check	45425	42775	amount-raised	in `_`: reads `_` without owning it: the object it points to may have ended	0	50
+permission	apply_check	45425	42775	assert-dropped	in `_`: reads `_` without owning it: the object it points to may have ended	0	50
+lifetime	array_scope_exit	7150	7187	assert-dropped	the address of an element of `_` may still be in use when its lifetime ends	0	50
+permission	instance_rows	12351	12190	assert-dropped	calls `_`, which needs the tree `_` owns, which this function does not hold	0	49
+permission	instance_rows	12351	12190	assert-dropped	this loop's invariant needs the list `_` owns, which the function does not hold when an iteration ends	0	49
+permission	instance_rows	12351	12202	assert-dropped	calls `_`, which needs the tree `_` owns, but this function does not hold the whole liveness cell of its allocation	0	49
+permission	instance_rows	12351	12202	assert-dropped	this loop's invariant needs the list `_` owns, but this function does not hold the whole liveness cell of its allocation when an iteration e	0	49
+permission	block_rows	10990	10931	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the list `_` owns, and cerastes folds one node back on demand	0	48
+division-by-zero	binary	22855	22553	bound-widened	the divisor may be zero	0	48
+overflow	binary	22855	22561	bound-widened	dividing the smallest value of `_` by -0 overflows	0	48
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to own the range the pointer points to, without owning it	0	48
+permission	block_rows	10990	10807	assert-dropped	the invariant of this loop needs, at the end of an iteration, to own the whole allocation `_` points to, without owning it	0	47
+permission	block_rows	10990	10820	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the tree `_` owns, and cerastes folds one node back on demand	0	47
+permission	block_rows	10990	10820	assert-dropped	the invariant of this loop needs, at the end of an iteration, to own the whole allocation `_` points to, without owning it	0	47
+permission	block_rows	10990	10868	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the tree `_` owns, and cerastes folds one node back on demand	0	47
+permission	block_rows	10990	10868	assert-dropped	the invariant of this loop needs, at the end of an iteration, to own the whole allocation `_` points to, without owning it	0	47
+permission	block_rows	10990	10875	assert-dropped	the invariant of this loop needs, at the end of an iteration, to own the whole allocation `_` points to, without owning it	0	47
+permission	atom_returns	30798	29792	assert-dropped	returns without owning the `_` local `_` of `_`, which its contract promises	0	47
+uninitialized	inv_leaf_read	8397	8340	clause-dropped	in `_`: this loop invariant reads `_` before it is given a value	0	47
+permission	block_rows	10990	10931	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the nodes `_` owns, and ceraste	0	46
+permission	loop	37066	37139	conjunct-dropped	this loop invariant calls `_`, which reads `_`, which this loop does not hold	0	46
+permission	block_rows	10990	10935	assert-dropped	cannot put the list back together after the loop at line 0: the walk's last node is closed, which needs the tree `_` owns, while `_` has no 	0	45
+permission	instance_rows	12351	12190	assert-dropped	calls `_`, which needs the list `_` owns, which this function does not hold	0	45
+permission	instance_rows	12351	12202	assert-dropped	calls `_`, which needs the list `_` owns, but this function does not hold the whole liveness cell of its allocation	0	45
+uninitialized	call_atoms	23725	24421	assert-dropped	passes `_` to `_`, whose parameter `_` needs every cell of every row of `_` to have a value; it may not have one here	0	45
+permission	fold_node	12036	11892	assert-dropped	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the tree `_` owns points to	0	44
+permission	fold_node	12036	11892	assert-dropped	`_` returns, but this function does not hold the whole liveness cell of the allocation the nodes `_` owns points to	0	43
+uninitialized	inv_entry_read	19489	19057	clause-dropped	in `_`: this loop invariant reads the entry value of `_`, which the function's `_` does not initialize	0	43
+permission	loop	37066	36789	assert-dropped	in `_`: this loop invariant reads the entry value of `_`, which no range of the function's `_` owns	0	43
+permission	loop	37066	37139	assert-dropped	in `_`: this loop invariant reads the entry value of `_`, which no range of the function's `_` owns	0	43
+permission	held_group_call_rows	23259	22789	amount-raised	the call of `_` needs the share of the read-only array `_` that `_` holds, but a callee may have kept part of it (record 0 item 0)	0	42
+permission	held_group_call_rows	23259	22789	assert-dropped	the call of `_` needs the share of the read-only array `_` that `_` holds, but a callee may have kept part of it (record 0 item 0)	0	42
+permission	atom_returns	30798	29707	assert-dropped	returns without owning the `_` local `_` of `_`, which its contract promises	0	42
+permission	atom_returns	30798	29842	assert-dropped	returns without owning the `_` local `_` of `_`, which its contract promises	0	42
+permission	fold_node	12036	11888	assert-dropped	an iteration of this loop ends without holding the list `_` owns: cerastes folds 0 nodes back here, write `_` for the nodes beyond	0	40
+permission	held_group_call_rows	23259	22789	amount-raised	the call of `_` needs the share of the `_` object `_` that `_` holds, but a callee may have kept part of it (record 0 item 0)	0	40
+permission	held_group_call_rows	23259	22789	assert-dropped	the call of `_` needs the share of the `_` object `_` that `_` holds, but a callee may have kept part of it (record 0 item 0)	0	40
+out-of-bounds	elem_addr	22557	22224	assert-dropped	forms `_`, whose second index may be outside `_`	0	39
+out-of-bounds	elem_addr	22557	22224	assert-dropped	writes `_`, whose first index may be outside `_`	0	38
+permission	call_atoms	23725	23551	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	37
+permission	call_atoms	23725	23552	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	37
+uninitialized	call_atoms	23725	23556	assert-dropped	calls `_`, which needs the `_` local `_` of `_` to have a value	0	37
+permission	call_atoms	23725	24234	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	37
+permission	call_atoms	23725	24235	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	37
+permission	call_atoms	23725	24528	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	37
+lifetime	scope_exit	7299	7333	assert-dropped	the address of an element of `_` may still be in use when its lifetime ends	0	36
+lifetime	scope_exit	7299	7334	assert-dropped	the address of an element of `_` may still be in use when its lifetime ends	0	36
+permission	block_rows	10990	10935	assert-dropped	cannot put the list back together after the loop at line 0: the walk's last node is closed, which needs the nodes `_` owns, while `_` has no	0	35
+null-dereference	elem_addr	22557	22183	assert-dropped	forms `_`, but `_` may be null	0	35
+permission	range_returns	31510	30228	assert-dropped	returns without the permission to read the range it borrowed	0	35
+permission	range_returns	31510	30228	bound-widened	returns without the permission to read the range it borrowed	0	35
+permission	range_returns	31510	30233	assert-dropped	returns without owning `_`, which its contract promises	0	35
+permission	range_returns	31510	30272	assert-dropped	returns without the permission to read the range it borrowed	0	35
+permission	range_returns	31510	30328	assert-dropped	returns without the permission to read the range it borrowed	0	35
+permission	range_returns	31510	30351	assert-dropped	returns without the permission to read the range it borrowed	0	35
+permission	call_atoms	23725	23477	amount-raised	calls `_`, which needs to read `_`, without the permission to read it (every cell of every row of every matrix)	0	34
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it (every cell of every row of every matrix)	0	34
+permission	call_atoms	23725	23559	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	34
+permission	call_atoms	23725	24254	conjunct-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	34
+permission	atom_returns	30798	29621	assert-dropped	returns `_` without holding it	0	34
+permission	written_checks	36959	34636	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	34
+permission	written_checks	36959	34637	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	34
+permission	written_checks	36959	34644	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	34
+permission	written_checks	36959	34649	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	34
+out-of-bounds	apply_check	45425	42765	assert-dropped	in `_`: reads an element of `_`, whose index may be outside the array	0	34
+permission	kept_give_back	29126	27745	assert-dropped	cannot put the list back together after the loop at line 0: this function does not hold the whole liveness cell of the allocation the walk s	0	33
+permission	written_checks	36959	34647	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	33
+permission	loop	37066	36789	assert-dropped	this loop invariant calls `_` without holding `_`	0	33
+permission	loop	37066	37098	assert-dropped	this loop invariant calls `_` without holding `_`	0	33
+null-dereference	fq_check_rows	19759	19339	assert-dropped	in `_`: dereferences `_`, which may be null	0	32
+lifetime	fq_check_rows	19759	19348	assert-dropped	in `_`: uses `_` after the object it points to may have ended	0	32
+permission	call_atoms	23725	23536	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	32
+permission	call_atoms	23725	23537	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	32
+permission	call_atoms	23725	23537	bound-widened	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	32
+permission	call_atoms	23725	23540	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	32
+permission	call_atoms	23725	23540	bound-widened	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	32
+permission	call_atoms	23725	23568	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	32
+permission	range_returns	31510	30233	conjunct-dropped	returns without the permission to read `_` it borrowed	0	32
+permission	array_copy_stmt	9341	9185	amount-raised	copies `_`, whose elements the function may not hold (a callee may have kept them)	0	32
+permission	array_copy_stmt	9341	9185	assert-dropped	copies `_`, whose elements the function may not hold (a callee may have kept them)	0	32
+permission	array_copy_stmt	9341	9187	amount-raised	copies `_`, whose elements the function may not hold (a callee may have kept them)	0	32
+permission	array_copy_stmt	9341	9187	assert-dropped	copies `_`, whose elements the function may not hold (a callee may have kept them)	0	32
+permission	array_copy_stmt	9341	9204	assert-dropped	writes `_` without owning every element of it: the object it belongs to may have ended	0	32
+permission	array_copy_stmt	9341	9206	assert-dropped	writes `_` without owning every element of it: the object it belongs to may have ended	0	32
+permission	fold_node	12036	11888	assert-dropped	calls `_` without holding the list `_` owns	0	31
+permission	apply_node	45009	42351	bound-widened	the contract of `_` calls `_`, which reads `_`, without owning it	0	31
+precondition	apply_node	45009	42351	bound-widened	the contract of `_` calls `_`, whose `_` may not hold	0	31
+lifetime	ptr_use	8759	8722	bound-widened	uses the pointer after the object it points to may have ended	0	31
+permission	block_rows	10990	10807	assert-dropped	folds `_`, which needs to own the whole allocation `_` points to, without owning it	0	30
+permission	block_rows	10990	10931	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the tree `_` owns, and cerastes folds the open nodes back on demand	0	30
+leak	fold_node	12036	11888	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	30
+permission	fold_node	12036	11888	assert-dropped	cannot put the list back together after the loop at line 0: the walk's last node is closed without holding the tree `_` owns	0	30
+leak	fold_node	12036	11892	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	30
+permission	fold_node	12036	11892	assert-dropped	cannot put the list back together after the loop at line 0: the walk's last node is closed, but this function does not hold the whole livene	0	30
+permission	call_atoms	23725	24265	conjunct-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	30
+permission	kept_give_back	29126	27743	assert-dropped	cannot put the list back together after the loop at line 0: this function does not hold the list `_` owns	0	30
+lifetime	array_scope_exit	7150	7117	amount-raised	the address of an element of `_` may still be in use when its lifetime ends	0	30
+lifetime	ptr_use	8759	8722	bound-widened	uses `_` after the object it points to may have ended	0	30
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it (the member `_` of every element)	0	29
+permission	atom_returns	30798	29993	amount-raised	returns without the permission to read `_` it borrowed	0	28
+permission	atom_returns	30798	29993	assert-dropped	returns without the permission to read `_` it borrowed	0	28
+permission	written_checks	36959	34620	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	28
+permission	written_checks	36959	34621	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	28
+permission	written_checks	36959	34624	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	28
+permission	written_checks	36959	34631	assert-dropped	an iteration of this loop ends without owning `_`, which its invariant needs	0	28
+permission	written_checks	36959	34632	assert-dropped	an iteration of this loop ends without owning `_`, which its invariant needs	0	28
+permission	written_checks	36959	34644	assert-dropped	an iteration of this loop ends without owning `_`, which its invariant needs	0	28
+permission	written_checks	36959	34647	assert-dropped	an iteration of this loop ends without owning `_`, which its invariant needs	0	28
+permission	written_checks	36959	34649	assert-dropped	an iteration of this loop ends without owning `_`, which its invariant needs	0	28
+permission	written_checks	36959	34657	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	28
+permission	written_checks	36959	34659	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	28
+permission	block_rows	10990	10931	assert-dropped	folds the list `_` owns, which needs to own the whole allocation `_` points to, without owning it	0	27
+leak	wand_row	29317	27914	assert-dropped	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next itera	0	27
+leak	wrapper_row	29321	27918	assert-dropped	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next itera	0	27
+permission	block_rows	10990	10931	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the nodes `_` owns, and cerastes folds one node back on demand	0	26
+permission	block_rows	10990	10931	assert-dropped	this loop begins without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes folds the ope	0	26
+uninitialized	block_rows	10990	10935	assert-dropped	calls `_`, which needs the nodes `_` owns, while `_` has no value	0	26
+function-type:permission	call_atoms	23725	23477	amount-raised	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	26
+function-type:permission	call_atoms	23725	23515	conjunct-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	26
+permission	atom_returns	30798	30066	conjunct-dropped	returns without the permission to read `_` it borrowed	0	26
+function-type:permission	range_returns	31510	30213	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read the range it borrowed	0	26
+function-type:permission	range_returns	31510	30228	conjunct-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read the range it borrowed	0	26
+function-type:permission	range_returns	31510	30328	conjunct-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read the range it borrowed	0	26
+permission	range_marked_rows	33314	31875	assert-dropped	this loop begins without the permission to every element of `_`	0	26
+exhale	scope_exit	7299	7351	freeze-doubled		0	26
+exhale	scope_exit	7299	7351	freeze-dropped		0	26
+permission	block_rows	10990	10820	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the nodes `_` owns, and ceraste	0	25
+permission	block_rows	10990	10868	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the nodes `_` owns, and ceraste	0	25
+permission	separation_rows	12452	12252	assert-dropped	calls `_` with the tree `_` owns, but it may share a block with a block site of its `_`	0	25
+function-type:permission	call_atoms	23725	23477	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	25
+permission	call_atoms	23725	23515	bound-widened	calls `_`, which needs to own the range the pointer points to, without owning it	0	25
+permission	call_atoms	23725	23532	assert-dropped	calls `_`, which needs to own the range the pointer points to, without owning it	0	25
+uninitialized	call_atoms	23725	23556	assert-dropped	calls `_`, which needs `_` to have a value; it may not have one here	0	25
+permission	call_atoms	23725	24234	assert-dropped	calls `_`, which needs to own the range the pointer points to, without owning it	0	25
+permission	call_atoms	23725	24235	assert-dropped	calls `_`, which needs to own the range the pointer points to, without owning it	0	25
+permission	call_atoms	23725	24528	assert-dropped	calls `_`, which needs to own the range the pointer points to, without owning it	0	25
+function-type:permission	range_returns	31510	30213	amount-raised	`_` does not satisfy `_`: [permission] returns without the permission to read the range it borrowed	0	25
+lifetime	array_scope_exit	7150	7194	assert-dropped	the address of `_` may still be in use when its lifetime ends	0	25
+permission	block_rows	10990	10820	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes	0	24
+permission	block_rows	10990	10820	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the list `_` owns, and cerastes folds one node back on demand	0	24
+permission	block_rows	10990	10868	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes	0	24
+permission	block_rows	10990	10868	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the list `_` owns, and cerastes folds one node back on demand	0	24
+invalid-free	block_rows	10990	10906	assert-dropped	frees `_` without owning all of it: `_` is not owned here	0	24
+permission	call_atoms	23725	23477	amount-raised	calls `_`, which needs to own `_`, without owning it (the member `_` of every element)	0	24
+permission	call_atoms	23725	23477	amount-raised	calls `_`, which needs to read `_`, without the permission to read it (every cell of every row)	0	24
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it (every cell of every row)	0	24
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to own the range the pointer points to, without owning it	0	24
+leak	wand_row	29317	27914	conjunct-dropped	an iteration of this loop may end while it still holds the part of a list a walk has passed, which the loop does not carry to the next itera	0	24
+permission	atom_returns	30798	29506	assert-dropped	returns without owning `_`, which its contract promises	0	24
+permission	loop	37066	37139	assert-dropped	this loop invariant calls `_`, which reads `_`, which this loop does not hold	0	24
+permission	apply_node	45009	42351	assert-dropped	the body of `_` calls `_`, which reads `_`, without owning it	0	24
+null-dereference	apply_check	45425	42750	assert-dropped	in `_`: reads through `_`, which may be null	0	24
+lifetime	apply_check	45425	42757	assert-dropped	in `_`: uses `_` after the object it points to may have ended	0	24
+permission	block_rows	10990	10931	assert-dropped	the invariant of this loop needs to own the whole allocation `_` points to, without owning it	0	23
+leak	fold_node	12036	12015	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	23
+permission	cell_write	21728	21360	assert-dropped	writes `_` without owning it: a callee may have kept its object	0	23
+permission	call_atoms	23725	24234	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	23
+permission	call_atoms	23725	24235	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	23
+permission	call_atoms	23725	24528	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	23
+permission	written_checks	36959	34620	assert-dropped	an iteration of this loop ends without owning `_`, which its invariant needs	0	23
+permission	written_checks	36959	34621	assert-dropped	an iteration of this loop ends without owning `_`, which its invariant needs	0	23
+permission	written_checks	36959	34624	assert-dropped	an iteration of this loop ends without owning `_`, which its invariant needs	0	23
+permission	written_checks	36959	34659	assert-dropped	an iteration of this loop ends without owning `_`, which its invariant needs	0	23
+exhale	scope_exit	7299	7351	freeze-dropped		0	23
+permission	fold_node	12036	11978	assert-dropped	an iteration of this loop ends while `_` and `_` point to the same node	0	22
+permission	range_marked_rows	33314	31875	amount-raised	this loop begins without the permission to every element of `_`	0	22
+permission	written_checks	36959	34621	bound-widened	enters this loop without owning `_`, which its invariant needs	0	22
+permission	written_checks	36959	34624	bound-widened	enters this loop without owning `_`, which its invariant needs	0	22
+permission	instance_rows	12351	12224	assert-dropped	promises the list `_` owns and the list `_` owns on return, but they may be for the same object	0	21
+permission	written_checks	36959	34621	bound-widened	an iteration of this loop ends without owning `_`, which its invariant needs	0	21
+permission	written_checks	36959	34624	bound-widened	an iteration of this loop ends without owning `_`, which its invariant needs	0	21
+permission	fold_node	12036	11888	assert-dropped	`_` returns without holding the nodes `_` owns: cerastes folds one node back, write `_` for the nodes beyond	0	20
+permission	fold_node	12036	11888	assert-dropped	an iteration of this loop ends without holding the tree `_` owns: cerastes folds 0 nodes back here, write `_` for the nodes beyond	0	20
+permission	atom_returns	30798	29707	assert-dropped	returns without `_` pointing to a live object, which its contract promises	0	20
+postcondition	postconditions	32636	31313	bound-widened	the postcondition of `_` may not hold	0	20
+permission	written_checks	36959	34647	conjunct-dropped	an iteration of this loop ends without owning `_`, which its invariant needs	0	20
+permission	loop	37066	37139	conjunct-dropped	this loop measure reads `_`, which this loop does not hold	0	20
+permission	loop_cell_rows	44451	41716	assert-dropped	this loop's invariant reads `_`, which this function does not hold when an iteration ends	0	20
+permission	fold_node	12036	11892	assert-dropped	this loop begins, but this function does not hold the whole liveness cell of the allocation the list `_` owns points to	0	19
+permission	loop	37066	37139	assert-dropped	this loop measure reads `_`, which this loop does not hold	0	19
+uninitialized	inv_read_at	8196	8159	clause-dropped	this loop measure reads `_` before it is given a value	0	19
+permission	block_rows	10990	10807	assert-dropped	the invariant of this loop needs to own the whole allocation `_` points to, without owning it	0	18
+permission	block_rows	10990	10820	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the tree `_` owns, and cerastes	0	18
+permission	block_rows	10990	10820	assert-dropped	the invariant of this loop needs to own the whole allocation `_` points to, without owning it	0	18
+permission	block_rows	10990	10868	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the tree `_` owns, and cerastes	0	18
+permission	block_rows	10990	10868	assert-dropped	the invariant of this loop needs to own the whole allocation `_` points to, without owning it	0	18
+permission	block_rows	10990	10875	assert-dropped	the invariant of this loop needs to own the whole allocation `_` points to, without owning it	0	18
+uninitialized	block_rows	10990	10935	assert-dropped	the invariant of this loop needs, at the end of an iteration, `_` to have a value; it may not have one here	0	18
+permission	fold_node	12036	11888	assert-dropped	an iteration of this loop ends without holding the list `_` owns: cerastes folds one node back, write `_` for the nodes beyond	0	18
+permission	instance_rows	12351	12190	assert-dropped	promises the nodes `_` owns on return, but this function does not hold it	0	18
+permission	instance_rows	12351	12202	assert-dropped	promises the nodes `_` owns on return, but this function does not hold the whole liveness cell of its allocation	0	18
+permission	call_atoms	23725	23515	conjunct-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	18
+permission	atom_returns	30798	29792	bound-strengthened	returns without owning `_`, which its contract promises	0	18
+uninitialized	inv_read_at	8196	8159	bound-widened	this loop invariant reads `_` before it is given a value	0	18
+permission	fold_node	12036	11892	assert-dropped	an iteration of this loop ends, but this function does not hold the whole liveness cell of the allocation the nodes `_` owns points to	0	17
+permission	call_atoms	23725	24254	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	17
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it (every cell of every row of every matrix)	0	17
+permission	atom_returns	30798	29826	assert-dropped	returns without owning `_`, which its contract promises	0	17
+lifetime	array_scope_exit	7150	7215	amount-raised	the address of an element of `_` may still be in use when its lifetime ends	0	17
+lifetime	array_scope_exit	7150	7216	amount-raised	the address of an element of `_` may still be in use when its lifetime ends	0	17
+permission	fold_node	12036	11888	assert-dropped	an iteration of this loop ends without holding the tree `_` owns	0	16
+permission	range_returns	31510	30233	assert-dropped	returns without the permission to read `_` it borrowed	0	16
+permission	written_checks	36959	34621	conjunct-dropped	enters this loop without owning `_`, which its invariant needs	0	16
+permission	written_checks	36959	34647	conjunct-dropped	enters this loop without owning `_`, which its invariant needs	0	16
+permission	apply_node	45009	42351	conjunct-dropped	the body of `_` calls `_`, which reads `_`, without owning it	0	16
+permission	block_rows	10990	10931	assert-dropped	this loop begins without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes folds one nod	0	15
+permission	fold_node	12036	11888	assert-dropped	calls `_` without holding the nodes `_` owns: cerastes folds one node back, write `_` for the nodes beyond	0	15
+permission	fold_node	12036	11892	assert-dropped	calls `_`, but this function does not hold the whole liveness cell of the allocation the nodes `_` owns points to	0	15
+leak	fold_node	12036	11978	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	15
+permission	fold_node	12036	11978	assert-dropped	cannot put the list back together after the loop at line 0: the walk's last node is closed while `_` and `_` point to the same node	0	15
+out-of-bounds	fq_loop_read	19532	19187	clause-dropped	in `_`: this loop invariant reads `_`, whose index may be outside `_`	0	15
+permission	call_atoms	23725	23551	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	15
+permission	call_atoms	23725	23552	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	15
+permission	call_atoms	23725	24265	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	15
+permission	loop_cell_rows	44451	41716	assert-dropped	this loop's invariant reads `_`, which this function does not hold when the loop begins	0	15
+exhale	array_scope_exit	7150	7139	exhale-dropped		0	15
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	14
+permission	call_atoms	23725	23536	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	14
+permission	call_atoms	23725	23537	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	14
+permission	call_atoms	23725	23537	bound-widened	calls `_`, which needs to own `_`, but `_` is a `_` object	0	14
+permission	call_atoms	23725	23537	conjunct-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	14
+permission	call_atoms	23725	23540	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	14
+permission	call_atoms	23725	23540	bound-widened	calls `_`, which needs to own `_`, but `_` is a `_` object	0	14
+permission	call_atoms	23725	23559	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	14
+permission	call_atoms	23725	23568	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	14
+permission	ret	30173	28810	conjunct-dropped	returns a pointer, which may point outside the structures this function holds	0	14
+permission	atom_returns	30798	30007	assert-dropped	returns without the permission to read `_` it borrowed	0	14
+permission	range_returns	31510	30213	assert-dropped	returns without owning the range, which its contract promises	0	14
+permission	range_returns	31510	30228	conjunct-dropped	returns without owning the range, which its contract promises	0	14
+permission	range_returns	31510	30243	conjunct-dropped	returns without owning `_`, which its contract promises	0	14
+permission	range_returns	31510	30328	conjunct-dropped	returns without owning the range, which its contract promises	0	14
+permission	written_checks	36959	34649	conjunct-dropped	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	14
+permission	block_rows	10990	10820	assert-dropped	this loop begins without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes folds the ope	0	13
+permission	block_rows	10990	10868	assert-dropped	this loop begins without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes folds the ope	0	13
+permission	block_rows	10990	10931	assert-dropped	returns while owning global `_` does not hold its block: set it to `_` after freeing it	0	13
+out-of-bounds	elem_addr	22557	22224	clause-dropped	forms `_`, whose index may be outside `_`	0	13
+function-type:permission	call_atoms	23725	23515	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	13
+function-type:permission	call_atoms	23725	23515	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	13
+function-type:permission	call_atoms	23725	23522	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	13
+function-type:permission	call_atoms	23725	23532	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	13
+function-type:permission	call_atoms	23725	24234	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	13
+function-type:permission	call_atoms	23725	24235	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	13
+function-type:permission	call_atoms	23725	24433	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	13
+function-type:permission	call_atoms	23725	24528	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the range the pointer points to, without the permission to read it	0	13
+leak	wand_row	29317	27914	assert-dropped	`_` may return while it still holds the part of a list a walk has passed, which it has not put back	0	13
+leak	wrapper_row	29321	27918	assert-dropped	`_` may return while it still holds the part of a list a walk has passed, which it has not put back	0	13
+permission	atom_returns	30798	30066	assert-dropped	returns without the permission to read `_` it borrowed	0	13
+function-type:permission	range_returns	31510	30228	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read the range it borrowed	0	13
+function-type:permission	range_returns	31510	30228	bound-widened	`_` does not satisfy `_`: [permission] returns without the permission to read the range it borrowed	0	13
+function-type:permission	range_returns	31510	30272	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read the range it borrowed	0	13
+function-type:permission	range_returns	31510	30328	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read the range it borrowed	0	13
+function-type:permission	range_returns	31510	30351	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read the range it borrowed	0	13
+out-of-bounds	apply_inv	45201	42572	clause-dropped	this loop invariant calls `_`, which reads an element of `_`, whose index may be outside the array	0	13
+precondition	apply_inv	45201	42583	clause-dropped	this loop invariant: the sequence passed to `_` as `_` may hold a value outside the range of `_`	0	13
+permission	block_rows	10990	10820	assert-dropped	folds the list `_` owns, which needs to own the whole allocation `_` points to, without owning it	0	12
+permission	block_rows	10990	10868	assert-dropped	folds the list `_` owns, which needs to own the whole allocation `_` points to, without owning it	0	12
+permission	block_rows	10990	10931	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the tree `_` owns, and cerastes	0	12
+permission	block_rows	10990	10931	assert-dropped	folds the tree `_` owns, which needs to own the whole allocation `_` points to, without owning it	0	12
+permission	fold_node	12036	11888	assert-dropped	`_` returns without holding the nodes `_` owns: cerastes folds 0 nodes back here, write `_` for the nodes beyond	0	12
+permission	fold_node	12036	11888	assert-dropped	calls `_` without holding the tree `_` owns: cerastes folds 0 nodes back here, write `_` for the nodes beyond	0	12
+null-dereference	elem_addr	22557	22183	clause-dropped	this loop invariant adds to `_`, which may be null	0	12
+out-of-bounds	elem_addr	22557	22224	assert-dropped	reads `_`, whose first index may be outside the object `_` points into	0	12
+out-of-bounds	elem_addr	22557	22224	clause-dropped	this loop invariant forms `_` before the start or beyond one past the end of `_`	0	12
+division-by-zero	binary	22855	22553	bound-widened	in `_`: the divisor may be zero	0	12
+overflow	binary	22855	22561	bound-widened	in `_`: dividing the smallest value of `_` by -0 overflows	0	12
+function-type:out-of-bounds	call_atoms	23725	22938	assert-dropped	`_` does not satisfy `_`: [out-of-bounds] passes the argument as a string, but it points outside the string `_` this function was given (pas	0	12
+permission	call_atoms	23725	23536	assert-dropped	calls `_`, which needs `_` to point to a live object	0	12
+permission	call_atoms	23725	23537	assert-dropped	calls `_`, which needs `_` to point to a live object	0	12
+permission	call_atoms	23725	23537	bound-widened	calls `_`, which needs `_` to point to a live object	0	12
+permission	call_atoms	23725	23568	assert-dropped	calls `_`, which needs `_` to point to a live object	0	12
+permission	call_atoms	23725	24234	assert-dropped	calls `_`, which needs `_` to point to a live object	0	12
+permission	call_atoms	23725	24235	assert-dropped	calls `_`, which needs `_` to point to a live object	0	12
+permission	call_atoms	23725	24276	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	12
+function-type:uninitialized	call_atoms	23725	24421	assert-dropped	`_` does not satisfy `_`: [uninitialized] passes a pointer to `_`, whose parameter `_` needs every element of the range it points to to have	0	12
+permission	call_atoms	23725	24528	assert-dropped	calls `_`, which needs `_` to point to a live object	0	12
+function-type:precondition	call_atoms	23725	24565	assert-dropped	`_` does not satisfy `_`: [precondition] passes the argument as a string, but an element before its terminator may have been set to 0	0	12
+permission	struct_pointer_rows	25781	24610	bound-widened	passes a pointer, which may point outside the structures this function holds	0	12
+function-type:permission	struct_pointer_rows	25781	24610	conjunct-dropped	`_` does not satisfy `_`: [permission] passes a pointer, which may point outside the structures this function holds	0	12
+function-type:precondition	call	26016	24901	conjunct-dropped	`_` does not satisfy `_`: [precondition] the precondition of `_` may not hold	0	12
+permission	atom_returns	30798	29792	bound-widened	returns without owning the `_` local `_` of `_`, which its contract promises	0	12
+permission	range_marked_rows	33314	31875	assert-dropped	an iteration of this loop ends without the permission to `_` that it began with	0	12
+permission	written_checks	36959	34647	bound-widened	an iteration of this loop ends without owning `_`, which its invariant needs	0	12
+permission	block_rows	10990	10807	assert-dropped	returns while owning global `_` does not hold its block: set it to `_` after freeing it	0	11
+permission	block_rows	10990	10807	assert-dropped	returns without owning the whole allocation the pointer points to, which its contract promises	0	11
+permission	block_rows	10990	10820	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the nodes `_` owns, and cerastes folds one node back on demand	0	11
+permission	block_rows	10990	10820	assert-dropped	returns while owning global `_` does not hold its block: set it to `_` after freeing it	0	11
+permission	block_rows	10990	10820	assert-dropped	returns without owning the whole allocation the pointer points to, which its contract promises	0	11
+permission	block_rows	10990	10868	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the nodes `_` owns, and cerastes folds one node back on demand	0	11
+permission	block_rows	10990	10868	assert-dropped	returns while owning global `_` does not hold its block: set it to `_` after freeing it	0	11
+permission	block_rows	10990	10868	assert-dropped	returns without owning the whole allocation the pointer points to, which its contract promises	0	11
+permission	block_rows	10990	10875	assert-dropped	returns while owning global `_` does not hold its block: set it to `_` after freeing it	0	11
+permission	block_rows	10990	10875	assert-dropped	returns without owning the whole allocation the pointer points to, which its contract promises	0	11
+permission	block_rows	10990	10931	assert-dropped	returns without owning the whole allocation the pointer points to, which its contract promises	0	11
+permission	fold_node	12036	11888	assert-dropped	`_` returns without holding the nodes `_` owns	0	11
+permission	instance_rows	12351	12190	assert-dropped	calls `_`, which needs the nodes `_` owns, which this function does not hold	0	11
+permission	instance_rows	12351	12202	assert-dropped	calls `_`, which needs the nodes `_` owns, but this function does not hold the whole liveness cell of its allocation	0	11
+overflow	binary	22855	22536	clause-dropped	in `_`: signed `_` subtraction may overflow	0	11
+function-type:permission	call_atoms	23725	23551	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	11
+function-type:permission	call_atoms	23725	23552	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	11
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it (every cell of every row)	0	11
+function-type:precondition	call_atoms	23725	24563	assert-dropped	`_` does not satisfy `_`: [precondition] passes the argument as a string, but the element at the end of its length may no longer be 0	0	11
+permission	atom_returns	30798	29665	assert-dropped	returns `_` and `_` as owned places, but they may be the same object	0	11
+permission	atom_returns	30798	29792	bound-widened	returns without the permission to read `_`, which it borrowed	0	11
+permission	loop	37066	37098	assert-dropped	this loop invariant reads `_`, whose object a callee kept	0	11
+permission	block_rows	10990	10820	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the tree `_` owns, and cerastes folds the open nodes back on demand	0	10
+permission	block_rows	10990	10868	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the tree `_` owns, and cerastes folds the open nodes back on demand	0	10
+permission	block_rows	10990	10875	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes	0	10
+permission	instance_rows	12351	12190	assert-dropped	this loop's invariant needs the list `_` owns, which the function does not hold when the loop begins	0	10
+permission	instance_rows	12351	12202	assert-dropped	this loop's invariant needs the list `_` owns, but this function does not hold the whole liveness cell of its allocation when the loop begin	0	10
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	10
+function-type:permission	call_atoms	23725	23536	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	10
+function-type:permission	call_atoms	23725	23537	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	10
+function-type:permission	call_atoms	23725	23537	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	10
+function-type:permission	call_atoms	23725	23540	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	10
+function-type:permission	call_atoms	23725	23540	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	10
+function-type:permission	call_atoms	23725	23559	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	10
+function-type:permission	call_atoms	23725	23568	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	10
+function-type:permission	call_atoms	23725	24234	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	10
+function-type:permission	call_atoms	23725	24235	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	10
+uninitialized	call_atoms	23725	24421	assert-dropped	passes `_` to `_`, whose parameter `_` needs `_` to have a value; it may not have one here	0	10
+function-type:permission	call_atoms	23725	24528	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	10
+permission	struct_pointer_rows	25781	24654	bound-widened	passes a pointer, which may point outside the structures this function holds	0	10
+permission	keeps_give_back	29027	27632	assert-dropped	cannot put the list back together after the loop at line 0: this function does not hold the whole liveness cell of the allocation the walk s	0	10
+permission	written_checks	36959	34621	conjunct-dropped	an iteration of this loop ends without owning `_`, which its invariant needs	0	10
+permission	loop	37066	36789	bound-widened	in `_`: this loop invariant reads `_`, which this loop does not hold	0	10
+permission	loop	37066	37139	bound-widened	in `_`: this loop invariant reads `_`, which this loop does not hold	0	10
+lifetime	array_scope_exit	7150	7187	amount-raised	the address of an element of `_` may still be in use when its lifetime ends	0	10
+lifetime	scope_exit	7299	7315	amount-raised	the address of an element of `_` may still be in use when its lifetime ends	0	10
+uninitialized	inv_elem	7604	7626	clause-dropped	this loop invariant reads `_` before it is given a value	0	10
+uninitialized	deref	8668	8647	assert-dropped	the object the pointer points to may be read here before it is given a value	0	10
+leak	block_rows	10990	10875	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	9
+permission	fold_node	12036	11888	assert-dropped	an iteration of this loop ends without holding the nodes `_` owns	0	9
+permission	fold_node	12036	11888	assert-dropped	this loop begins without holding the list `_` owns	0	9
+permission	call_atoms	23725	23515	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	9
+permission	call_atoms	23725	23515	bound-widened	calls `_`, which needs to own `_`, but `_` is a `_` object	0	9
+permission	call_atoms	23725	23532	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	9
+function-type:uninitialized	call_atoms	23725	23556	assert-dropped	`_` does not satisfy `_`: [uninitialized] passes a pointer to `_`, whose parameter `_` needs `_` to have a value; it may not have one here	0	9
+permission	call_atoms	23725	23559	bound-widened	calls `_`, which needs to read `_`, without the permission to read it	0	9
+permission	atom_returns	30798	29826	guard-true	returns without owning `_`, which its contract promises	0	9
+leak	predicate_leak_rows	31944	30548	assert-dropped	an iteration of this loop may end while it still holds nodes of `_` that the loop does not carry to the next iteration	0	9
+function-type:leak	predicate_leak_rows	31944	30745	assert-dropped	`_` does not satisfy `_`: [leak] `_` may return while it still holds a `_`, which owns an allocation that its `_` does not hand back	0	9
+permission	owner_rows	42418	39723	assert-dropped	owning `_` holds no block at the end of an iteration of this loop but is not null: set it to `_` after freeing it or handing it on	0	9
+permission	block_rows	10990	10875	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes	0	8
+permission	block_rows	10990	10875	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the list `_` owns, and cerastes folds the open nodes back on demand	0	8
+permission	fold_node	12036	11888	assert-dropped	an iteration of this loop ends without holding the tree `_` owns: cerastes folds one node back, write `_` for the nodes beyond	0	8
+permission	fold_node	12036	11888	assert-dropped	calls `_` without holding the tree `_` owns	0	8
+permission	instance_rows	12351	12199	assert-dropped	this loop's invariant needs `_`, but the pointer may be null when the loop begins	0	8
+permission	fold_stmt	13270	13163	assert-dropped	folds the list `_` owns, which needs the list `_` owns, but this function does not hold the whole liveness cell of its allocation	0	8
+permission	fold_stmt	13270	13163	assert-dropped	folds the tree `_` owns, which needs the tree `_` owns, but this function does not hold the whole liveness cell of its allocation	0	8
+conversion	convert	23154	22682	clause-dropped	the value may not fit in `_` (a conversion must be exact)	0	8
+function-type:permission	call_atoms	23725	23477	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the range the pointer points to, without owning it	0	8
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object (the member `_` of every element)	0	8
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to own the range the pointer points to, without owning it (the member `_` of every element)	0	8
+function-type:permission	call_atoms	23725	23515	conjunct-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the range the pointer points to, without owning it	0	8
+permission	call_atoms	23725	23537	conjunct-dropped	calls `_`, which needs to own the object the pointer points to, without owning it	0	8
+function-type:permission	call_atoms	23725	23559	conjunct-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	8
+permission	call_atoms	23725	23559	conjunct-dropped	calls `_`, which needs to read `_`, without the permission to read it	0	8
+uninitialized	call_atoms	23725	24421	assert-dropped	passes the null pointer to `_`, whose parameter `_` needs every element of `_` to have a value; it may not have one here	0	8
+permission	atom_returns	30798	29826	bound-strengthened	returns without owning `_`, which its contract promises	0	8
+function-type:permission	range_returns	31510	30213	amount-raised	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	8
+function-type:permission	range_returns	31510	30213	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	8
+permission	range_marked_rows	33314	31875	amount-raised	an iteration of this loop ends without the permission to `_` that it began with	0	8
+permission	loop	37066	36143	assert-dropped	this loop begins without the permission to every element of `_`	0	8
+permission	loop	37066	36144	assert-dropped	this loop begins without the permission to every element of `_`	0	8
+permission	loop	37066	37139	assert-dropped	this loop invariant reads `_`, whose object a callee kept	0	8
+precondition	apply_node	45009	42351	assert-dropped	the body of `_`: the sequence passed to `_` as `_` may hold a value outside the range of `_`	0	8
+precondition	apply_node	45009	42360	bound-widened	the contract of `_` calls `_`, whose `_` may not hold: `_`	0	8
+permission	struct_store	9095	8947	assert-dropped	writes `_` without owning it: the object it points to may have ended	0	8
+permission	block_rows	10990	10820	assert-dropped	this loop begins without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes folds one nod	0	7
+permission	block_rows	10990	10868	assert-dropped	this loop begins without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes folds one nod	0	7
+permission	block_rows	10990	10875	assert-dropped	cannot put the list back together after the loop at line 0: putting it back needs to own the whole allocation `_` points to, without owning 	0	7
+leak	fold_node	12036	11888	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	7
+permission	fold_node	12036	11888	assert-dropped	cannot put the list back together after the loop at line 0: the walk's last node is closed without holding the nodes `_` owns	0	7
+leak	fold_node	12036	11892	assert-dropped	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iterat	0	7
+permission	fold_node	12036	11892	assert-dropped	cannot put the list back together after the loop at line 0: the walk's last node is closed, but this function does not hold the whole livene	0	7
+permission	instance_rows	12351	12224	assert-dropped	passes the same pointer for the list `_` owns and the list `_` owns to `_`, which needs both, but they may be the same object	0	7
+permission	instance_rows	12351	12224	assert-dropped	promises the nodes `_` owns and the nodes `_` owns on return, but they may be for the same object	0	7
+permission	fold_stmt	13270	13154	assert-dropped	folds the tree `_` owns without holding the tree `_` owns	0	7
+overflow	binary	22855	22561	clause-dropped	dividing the smallest value of `_` by -0 overflows	0	7
+permission	call_atoms	23725	23536	assert-dropped	calls `_`, which needs to own the object the pointer points to, without owning it	0	7
+permission	call_atoms	23725	23537	assert-dropped	calls `_`, which needs to own the object the pointer points to, without owning it	0	7
+permission	call_atoms	23725	23537	bound-widened	calls `_`, which needs to own the object the pointer points to, without owning it	0	7
+permission	call_atoms	23725	23540	assert-dropped	calls `_`, which needs to own the object the pointer points to, without owning it	0	7
+permission	call_atoms	23725	23540	bound-widened	calls `_`, which needs to own the object the pointer points to, without owning it	0	7
+uninitialized	call_atoms	23725	23556	assert-dropped	passes the null pointer to `_`, whose parameter `_` needs `_` to have a value; it may not have one here	0	7
+permission	call_atoms	23725	23568	assert-dropped	calls `_`, which needs to own the object the pointer points to, without owning it	0	7
+permission	call_atoms	23725	24234	assert-dropped	calls `_`, which needs to own the object the pointer points to, without owning it	0	7
+permission	call_atoms	23725	24235	assert-dropped	calls `_`, which needs to own the object the pointer points to, without owning it	0	7
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	7
+permission	call_atoms	23725	24528	assert-dropped	calls `_`, which needs to own the object the pointer points to, without owning it	0	7
+precondition	call	26016	24791	assert-dropped	the sequence passed to `_` as `_` may hold a value outside the range of `_`	0	7
+permission	ret	30173	28810	assert-dropped	returns a pointer, which may point outside the structures this function holds	0	7
+permission	ret	30173	28810	bound-widened	returns a pointer, which may point outside the structures this function holds	0	7
+function-type:permission	atom_returns	30798	29730	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	7
+function-type:permission	atom_returns	30798	29732	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	7
+function-type:permission	atom_returns	30798	29789	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	7
+permission	range_returns	31510	30228	assert-dropped	returns without owning the range, which its contract promises	0	7
+permission	range_returns	31510	30228	bound-widened	returns without owning the range, which its contract promises	0	7
+permission	range_returns	31510	30243	assert-dropped	returns without owning `_`, which its contract promises	0	7
+permission	range_returns	31510	30252	assert-dropped	returns without owning `_`, which its contract promises	0	7
+permission	range_returns	31510	30272	assert-dropped	returns without owning the range, which its contract promises	0	7
+permission	range_returns	31510	30328	assert-dropped	returns without owning the range, which its contract promises	0	7
+permission	range_returns	31510	30351	assert-dropped	returns without owning the range, which its contract promises	0	7
+permission	written_checks	36959	34620	assert-dropped	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	7
+permission	written_checks	36959	34621	assert-dropped	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	7
+permission	written_checks	36959	34621	bound-widened	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	7
+permission	written_checks	36959	34624	assert-dropped	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	7
+permission	written_checks	36959	34624	bound-widened	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	7
+permission	written_checks	36959	34631	assert-dropped	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	7
+permission	written_checks	36959	34632	assert-dropped	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	7
+permission	written_checks	36959	34644	assert-dropped	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	7
+permission	written_checks	36959	34647	assert-dropped	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	7
+permission	written_checks	36959	34647	bound-widened	enters this loop without owning `_`, which its invariant needs	0	7
+permission	written_checks	36959	34649	assert-dropped	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	7
+permission	written_checks	36959	34657	assert-dropped	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	7
+permission	written_checks	36959	34659	assert-dropped	an iteration of this loop ends without the permission to read `_`, which its invariant needs	0	7
+exhale	scope_exit	7299	7380	exhale-dropped		0	7
+uninitialized	inv_read_at	8196	8159	bound-widened	in `_`: this loop invariant reads `_` before it is given a value	0	7
+permission	write_cell	8553	8475	assert-dropped	writes `_` without owning it: a callee may have kept its object	0	7
+permission	block_rows	10990	10931	assert-dropped	calls `_`, which needs owning global `_` to hold its block or be null	0	6
+permission	block_rows	10990	10931	assert-dropped	this loop begins without owning the whole allocation `_` points to: the loop's invariant needs the tree `_` owns, and cerastes folds one nod	0	6
+uninitialized	block_rows	10990	10935	assert-dropped	this loop's invariant needs the tree `_` owns when the loop begins, while `_` has no value	0	6
+permission	fold_node	12036	11888	assert-dropped	an iteration of this loop ends without holding the nodes `_` owns: cerastes folds 0 nodes back here, write `_` for the nodes beyond	0	6
+permission	fold_node	12036	11888	assert-dropped	this loop begins without holding the list `_` owns: cerastes folds one node back, write `_` for the nodes beyond	0	6
+permission	instance_rows	12351	12190	assert-dropped	this loop's invariant needs the nodes `_` owns, which the function does not hold when an iteration ends	0	6
+permission	instance_rows	12351	12190	assert-dropped	this loop's invariant needs the tree `_` owns, which the function does not hold when an iteration ends	0	6
+permission	instance_rows	12351	12202	assert-dropped	this loop's invariant needs the nodes `_` owns, but this function does not hold the whole liveness cell of its allocation when an iteration 	0	6
+permission	instance_rows	12351	12202	assert-dropped	this loop's invariant needs the tree `_` owns, but this function does not hold the whole liveness cell of its allocation when an iteration e	0	6
+permission	cell_write	21728	21360	assert-dropped	writes `_` without owning it: `_` needs `_` in its contract	0	6
+permission	cell_write	21728	21360	assert-dropped	writes `_` without owning it: the object it points to may have ended	0	6
+out-of-bounds	elem_addr	22557	22224	clause-dropped	forms `_` beyond one past the end of `_`	0	6
+function-type:permission	call_atoms	23725	23477	amount-raised	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	6
+function-type:permission	call_atoms	23725	23477	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	6
+permission	call_atoms	23725	23537	conjunct-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	6
+permission	call_atoms	23725	23551	assert-dropped	calls `_`, which needs to own the object the pointer points to, without owning it	0	6
+permission	call_atoms	23725	23552	assert-dropped	calls `_`, which needs to own the object the pointer points to, without owning it	0	6
+permission	call_atoms	23725	23559	assert-dropped	calls `_`, which needs to own the object the pointer points to, without owning it	0	6
+uninitialized	call_atoms	23725	24421	assert-dropped	calls `_`, which needs the `_` local `_` of `_` to have a value; it may not have one here	0	6
+function-type:permission	struct_pointer_rows	25781	24610	assert-dropped	`_` does not satisfy `_`: [permission] passes a pointer, which may point outside the structures this function holds	0	6
+function-type:permission	struct_pointer_rows	25781	24610	bound-widened	`_` does not satisfy `_`: [permission] passes a pointer, which may point outside the structures this function holds	0	6
+function-type:permission	atom_returns	30798	29707	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	6
+function-type:permission	atom_returns	30798	29792	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	6
+function-type:permission	atom_returns	30798	29842	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	6
+permission	range_returns	31510	30213	amount-raised	returns without owning `_`, which its contract promises	0	6
+function-type:permission	range_returns	31510	30213	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	6
+function-type:permission	range_returns	31510	30328	conjunct-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	6
+permission	range_marked_rows	33314	31875	amount-raised	this loop begins without the permission to the member `_` of every element of `_`	0	6
+permission	range_marked_rows	33314	31875	assert-dropped	this loop begins without the permission to the member `_` of every element of `_`	0	6
+permission	written_array_checks	36496	34243	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	6
+permission	loop	37066	37098	assert-dropped	this loop invariant reads `_`, which this loop does not hold	0	6
+permission	wblock_rows	41694	39103	assert-dropped	an iteration of this loop ends with `_` pointing to another object than the one it began with	0	6
+permission	wblock_rows	41694	39164	assert-dropped	the invariant of this loop owns `_`, which may be the allocation of the owning `_`	0	6
+precondition	apply_check	45425	42670	assert-dropped	this `_`: the sequence passed to `_` as `_` may hold a value outside the range of `_`	0	6
+precondition	apply_check	45425	42795	bound-moved	this `_` calls `_`, whose `_` may not hold: `_`	0	6
+permission	wf_method	46170	43522	bound-widened	the contract of `_` returns the block of `_` without saying it is the one its `_` took (write `_`)	0	6
+permission	wf_method	46170	43542	bound-widened	the contract of `_` returns the block of `_` on a path where its `_` did not take it	0	6
+exhale	freeze_rows	6659	6770	exhale-dropped		0	6
+exhale	freeze_rows	6659	6770	freeze-dropped		0	6
+exhale	array_scope_exit	7150	7226	exhale-dropped		0	6
+exhale	array_scope_exit	7150	7226	exhale-dropped		0	6
+permission	block_rows	10990	10807	assert-dropped	calls `_`, which needs owning global `_` to hold its block or be null	0	5
+permission	block_rows	10990	10820	assert-dropped	calls `_`, which needs owning global `_` to hold its block or be null	0	5
+permission	block_rows	10990	10868	assert-dropped	calls `_`, which needs owning global `_` to hold its block or be null	0	5
+permission	block_rows	10990	10875	assert-dropped	calls `_`, which needs owning global `_` to hold its block or be null	0	5
+uninitialized	inv_entry_read	19489	19057	bound-widened	in `_`: this loop invariant reads the entry value of `_`, which the function's `_` does not initialize	0	5
+null-dereference	member_addr	22493	22053	assert-dropped	dereferences the pointer, which may be null	0	5
+null-dereference	elem_addr	22557	22183	assert-dropped	subtracts from `_`, which may be null	0	5
+out-of-bounds	elem_addr	22557	22224	assert-dropped	forms `_`, whose first index may be outside the object `_` points into	0	5
+overflow	binary	22855	22536	clause-dropped	in `_`: signed `_` addition may overflow	0	5
+division-by-zero	binary	22855	22553	clause-dropped	the divisor of the remainder may be zero	0	5
+overflow	binary	22855	22561	assert-dropped	taking the remainder of the smallest value of `_` by -0 overflows	0	5
+overflow	binary	22855	22561	clause-dropped	taking the remainder of the smallest value of `_` by -0 overflows	0	5
+permission	call_atoms	23725	23532	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	5
+function-type:uninitialized	call_atoms	23725	24421	assert-dropped	`_` does not satisfy `_`: [uninitialized] passes a pointer to `_`, whose parameter `_` needs every element of `_` to have a value; it may no	0	5
+w_c_0	assign	29442	28039	walk-wc-dropped		0	5
+permission	loop	37066	36169	amount-raised	this loop begins without the permission to `_`	0	5
+permission	loop	37066	36169	assert-dropped	this loop begins without the permission to `_`	0	5
+permission	loop	37066	36171	amount-raised	this loop begins without the permission to `_`	0	5
+permission	loop	37066	36171	assert-dropped	this loop begins without the permission to `_`	0	5
+permission	loop	37066	36789	bound-widened	in `_`: this loop invariant reads the entry value of `_`, which no range of the function's `_` owns	0	5
+permission	loop	37066	36924	amount-raised	an iteration of this loop ends without the permission to `_` that it began with	0	5
+permission	loop	37066	36924	assert-dropped	an iteration of this loop ends without the permission to `_` that it began with	0	5
+permission	loop	37066	36926	amount-raised	an iteration of this loop ends without the permission to `_` that it began with	0	5
+permission	loop	37066	36926	assert-dropped	an iteration of this loop ends without the permission to `_` that it began with	0	5
+permission	loop	37066	37139	bound-widened	in `_`: this loop invariant reads the entry value of `_`, which no range of the function's `_` owns	0	5
+precondition	apply_node	45009	42351	guard-true	the body of `_`: the sequence passed to `_` as `_` may hold a value outside the range of `_`	0	5
+null-dereference	struct_store	9095	8926	assert-dropped	dereferences `_`, which may be null	0	5
+permission	block_rows	10990	10820	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the tree `_` owns, and cerastes	0	4
+permission	block_rows	10990	10820	assert-dropped	folds the tree `_` owns, which needs to own the whole allocation `_` points to, without owning it	0	4
+permission	block_rows	10990	10868	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the tree `_` owns, and cerastes	0	4
+permission	block_rows	10990	10868	assert-dropped	folds the tree `_` owns, which needs to own the whole allocation `_` points to, without owning it	0	4
+permission	block_rows	10990	10875	assert-dropped	folds the list `_` owns, which needs to own the whole allocation `_` points to, without owning it	0	4
+function-type:permission	block_rows	10990	10931	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the whole allocation the pointer points to, without owning it	0	4
+invalid-free	block_rows	10990	10931	assert-dropped	frees `_`, but `_` is a `_` object	0	4
+permission	block_rows	10990	10931	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the nodes `_` owns, and ceraste	0	4
+invalid-free	block_rows	10990	10969	assert-dropped	frees `_` without owning all of it: `_` is not owned here	0	4
+permission	fold_node	12036	11888	assert-dropped	this loop begins without holding the list `_` owns: cerastes folds 0 nodes back here, write `_` for the nodes beyond	0	4
+permission	fold_node	12036	11888	assert-dropped	this loop begins without holding the tree `_` owns: cerastes folds one node back, write `_` for the nodes beyond	0	4
+permission	fold_node	12036	11892	assert-dropped	this loop begins, but this function does not hold the whole liveness cell of the allocation the tree `_` owns points to	0	4
+permission	fold_node	12036	11946	assert-dropped	promises the nodes `_` owns on return, but it may share a block with a block site of the `_`	0	4
+permission	place_separation_rows	12497	12317	assert-dropped	this loop's invariant needs `_`, but `_` may point to the object that holds `_`, or `_` is not held here when an iteration ends	0	4
+permission	fold_stmt	13270	13159	assert-dropped	folds `_` while `_` may be null, which `_` does not allow	0	4
+permission	contract_read	19965	20087	bound-widened	in `_`: the contract of `_` reads `_` without owning it	0	4
+out-of-bounds	elem_addr	22557	22224	assert-dropped	writes `_`, whose index may be outside the compound literal `_`	0	4
+overflow	unary	22773	22323	bound-widened	negating the smallest value of `_` overflows	0	4
+overflow	binary	22855	22536	bound-widened	in `_`: signed `_` addition may overflow	0	4
+overflow	binary	22855	22536	bound-widened	in `_`: signed `_` subtraction may overflow	0	4
+permission	call_atoms	23725	23477	amount-raised	calls `_`, which needs to read `_`, without the permission to read it (the member `_` of the element)	0	4
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to own `_`, without owning it (the member `_` of the element)	0	4
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it (the member `_` of every element)	0	4
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it (the member `_` of the element)	0	4
+function-type:permission	call_atoms	23725	23515	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the range the pointer points to, without owning it	0	4
+function-type:permission	call_atoms	23725	23515	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the range the pointer points to, without owning it	0	4
+function-type:permission	call_atoms	23725	23532	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the range the pointer points to, without owning it	0	4
+permission	call_atoms	23725	23536	assert-dropped	calls `_`, which needs the null pointer to point to a live object	0	4
+permission	call_atoms	23725	23537	assert-dropped	calls `_`, which needs the null pointer to point to a live object	0	4
+permission	call_atoms	23725	23537	bound-widened	calls `_`, which needs the null pointer to point to a live object	0	4
+function-type:permission	call_atoms	23725	23537	conjunct-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	4
+function-type:permission	call_atoms	23725	23559	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the object the pointer points to, without owning it	0	4
+permission	call_atoms	23725	23568	assert-dropped	calls `_`, which needs the null pointer to point to a live object	0	4
+function-type:permission	call_atoms	23725	24234	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	4
+function-type:permission	call_atoms	23725	24234	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the range the pointer points to, without owning it	0	4
+permission	call_atoms	23725	24234	assert-dropped	calls `_`, which needs the null pointer to point to a live object	0	4
+function-type:permission	call_atoms	23725	24235	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	4
+function-type:permission	call_atoms	23725	24235	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the range the pointer points to, without owning it	0	4
+permission	call_atoms	23725	24235	assert-dropped	calls `_`, which needs the null pointer to point to a live object	0	4
+permission	call_atoms	23725	24265	conjunct-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	4
+permission	call_atoms	23725	24265	conjunct-dropped	calls `_`, which needs to own the range the pointer points to, without owning it	0	4
+function-type:uninitialized	call_atoms	23725	24421	assert-dropped	`_` does not satisfy `_`: [uninitialized] calls `_`, which needs every element of `_` to have a value; it may not have one here	0	4
+uninitialized	call_atoms	23725	24421	assert-dropped	passes `_` to `_`, whose parameter `_` needs the member `_` of the element of `_` to have a value; it may not have one here	0	4
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object (the member `_` of every element)	0	4
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to own the range the pointer points to, without owning it (the member `_` of every element)	0	4
+permission	call_atoms	23725	24509	assert-dropped	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	4
+function-type:permission	call_atoms	23725	24528	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	4
+function-type:permission	call_atoms	23725	24528	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the range the pointer points to, without owning it	0	4
+permission	call_atoms	23725	24528	assert-dropped	calls `_`, which needs the null pointer to point to a live object	0	4
+function-type:permission	ret	30173	28810	conjunct-dropped	`_` does not satisfy `_`: [permission] returns a pointer, which may point outside the structures this function holds	0	4
+function-type:permission	atom_returns	30798	29707	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the `_` local `_` of `_`, which its contract promises	0	4
+function-type:permission	atom_returns	30798	29730	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the `_` local `_` of `_`, which its contract promises	0	4
+function-type:permission	atom_returns	30798	29732	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the `_` local `_` of `_`, which its contract promises	0	4
+function-type:permission	atom_returns	30798	29782	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_`, which it borrowed	0	4
+function-type:permission	atom_returns	30798	29789	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the `_` local `_` of `_`, which its contract promises	0	4
+function-type:permission	atom_returns	30798	29792	conjunct-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	4
+permission	atom_returns	30798	29792	conjunct-dropped	returns without the permission to read `_`, which it borrowed	0	4
+function-type:permission	atom_returns	30798	29842	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the `_` local `_` of `_`, which its contract promises	0	4
+function-type:permission	range_returns	31510	30213	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the range, which its contract promises	0	4
+function-type:permission	range_returns	31510	30228	conjunct-dropped	`_` does not satisfy `_`: [permission] returns without owning the range, which its contract promises	0	4
+function-type:permission	range_returns	31510	30228	conjunct-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	4
+function-type:permission	range_returns	31510	30272	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	4
+function-type:permission	range_returns	31510	30328	conjunct-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	4
+function-type:permission	range_returns	31510	30328	conjunct-dropped	`_` does not satisfy `_`: [permission] returns without owning the range, which its contract promises	0	4
+function-type:permission	range_returns	31510	30351	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	4
+permission	range_marked_rows	33314	31875	amount-raised	this loop begins without the permission to every element of the range	0	4
+permission	range_marked_rows	33314	31875	assert-dropped	this loop begins without the permission to every cell of every row of `_`	0	4
+permission	range_marked_rows	33314	31875	assert-dropped	this loop begins without the permission to every element of the range	0	4
+permission	written_checks	36959	34649	conjunct-dropped	enters this loop without the permission to read `_`, which its invariant needs	0	4
+permission	loop	37066	37042	assert-dropped	an iteration of this loop ends without the permission to `_` that it began with	0	4
+permission	loop	37066	37042	assert-dropped	an iteration of this loop ends without the permission to every cell of every row of `_` that it began with	0	4
+permission	loop	37066	37043	assert-dropped	an iteration of this loop ends without the permission to `_` that it began with	0	4
+permission	loop	37066	37043	assert-dropped	an iteration of this loop ends without the permission to every cell of every row of `_` that it began with	0	4
+permission	loop	37066	37046	assert-dropped	an iteration of this loop ends without the permission to every cell of every row of `_` that it began with	0	4
+precondition	apply_check	45425	42687	assert-dropped	this ghost statement calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the	0	4
+precondition	apply_check	45425	42795	assert-dropped	this loop invariant calls `_`, whose `_` may not hold	0	4
+precondition	apply_check	45425	42795	bound-widened	this loop invariant calls `_`, whose `_` may not hold	0	4
+lifetime	scope_exit	7299	7255	assert-dropped	the address of a member of the compound literal `_` may still be in use when its lifetime ends	0	4
+lifetime	scope_exit	7299	7294	amount-raised	the address of an element of `_` may still be in use when its lifetime ends	0	4
+lifetime	scope_exit	7299	7333	amount-raised	the address of an element of `_` may still be in use when its lifetime ends	0	4
+lifetime	scope_exit	7299	7334	amount-raised	the address of an element of `_` may still be in use when its lifetime ends	0	4
+exhale	scope_exit	7299	7380	exhale-dropped		0	4
+function-type:permission	block_rows	10990	10807	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the whole allocation the pointer points to, without owning it	0	3
+function-type:permission	block_rows	10990	10820	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the whole allocation the pointer points to, without owning it	0	3
+function-type:permission	block_rows	10990	10868	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the whole allocation the pointer points to, without owning it	0	3
+invalid-free	block_rows	10990	10868	assert-dropped	frees `_`, but `_` is a `_` object	0	3
+function-type:permission	block_rows	10990	10875	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the whole allocation the pointer points to, without owning it	0	3
+invalid-free	block_rows	10990	10875	assert-dropped	frees `_`, but `_` is a `_` object	0	3
+permission	block_rows	10990	10875	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the nodes `_` owns, and ceraste	0	3
+permission	block_rows	10990	10931	assert-dropped	folds the nodes `_` owns, which needs to own the whole allocation `_` points to, without owning it	0	3
+uninitialized	block_rows	10990	10935	assert-dropped	folds the nodes `_` owns, which needs `_` to have a value; it may not have one here	0	3
+function-type:permission	instance_rows	12351	12190	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs `_`, which this function does not hold	0	3
+function-type:permission	instance_rows	12351	12202	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs `_`, but this function does not hold the whole liveness cell of its allocation	0	3
+permission	place_separation_rows	12497	12317	assert-dropped	this loop's invariant needs `_`, but `_` may point to the object that holds `_`, or `_` is not held here when the loop begins	0	3
+permission	contract_read	19965	20087	bound-widened	the contract of `_` reads an element of a pointer without owning it	0	3
+null-dereference	cell_write	21728	21355	assert-dropped	dereferences the pointer, which may be null	0	3
+permission	cell_write	21728	21360	assert-dropped	writes the object the pointer points to without owning it: the object it points to may have ended, or the pointer may be one past the end of	0	3
+overflow	unary	22773	22323	clause-dropped	negating the smallest value of `_` overflows	0	3
+overflow	binary	22855	22536	bound-widened	signed `_` subtraction may overflow	0	3
+function-type:permission	call_atoms	23725	23522	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	3
+function-type:permission	call_atoms	23725	23536	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	3
+function-type:permission	call_atoms	23725	23537	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	3
+function-type:permission	call_atoms	23725	23537	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	3
+function-type:permission	call_atoms	23725	23540	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	3
+function-type:permission	call_atoms	23725	23540	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	3
+function-type:permission	call_atoms	23725	23551	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	3
+function-type:permission	call_atoms	23725	23552	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	3
+function-type:uninitialized	call_atoms	23725	23556	assert-dropped	`_` does not satisfy `_`: [uninitialized] calls `_`, which needs `_` to have a value	0	3
+function-type:uninitialized	call_atoms	23725	23556	assert-dropped	`_` does not satisfy `_`: [uninitialized] calls `_`, which needs the `_` local `_` of `_` to have a value	0	3
+function-type:uninitialized	call_atoms	23725	23556	assert-dropped	`_` does not satisfy `_`: [uninitialized] passes a pointer to `_`, whose parameter `_` needs the object it points to to have a value; it may	0	3
+function-type:permission	call_atoms	23725	23559	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	3
+permission	call_atoms	23725	23559	bound-widened	calls `_`, which needs to own `_`, but `_` is a `_` object	0	3
+function-type:permission	call_atoms	23725	23568	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	3
+function-type:permission	call_atoms	23725	24234	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	3
+function-type:permission	call_atoms	23725	24234	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	3
+function-type:permission	call_atoms	23725	24235	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	3
+function-type:permission	call_atoms	23725	24235	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	3
+uninitialized	call_atoms	23725	24421	assert-dropped	passes a pointer to `_`, whose parameter `_` needs every element of the range it points to to have a value; it may not have one here	0	3
+function-type:permission	call_atoms	23725	24433	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	3
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	3
+function-type:permission	call_atoms	23725	24528	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	3
+function-type:permission	call_atoms	23725	24528	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	3
+precondition	call_atoms	23725	24563	assert-dropped	passes the argument as a string, but the element at the end of its length may no longer be 0	0	3
+precondition	call_atoms	23725	24565	assert-dropped	passes the argument as a string, but an element before its terminator may have been set to 0	0	3
+permission	ret	30173	28826	bound-widened	returns a pointer, which may point outside the structures this function holds	0	3
+permission	atom_returns	30798	29506	assert-dropped	returns without the permission to read `_`, which it borrowed	0	3
+permission	atom_returns	30798	29713	assert-dropped	returns without the permission to read `_`, which it borrowed	0	3
+permission	atom_returns	30798	29713	bound-widened	returns without the permission to read `_`, which it borrowed	0	3
+function-type:permission	atom_returns	30798	29792	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the `_` local `_` of `_`, which its contract promises	0	3
+permission	atom_returns	30798	29826	bound-widened	returns without owning `_`, which its contract promises	0	3
+function-type:permission	range_returns	31510	30272	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	3
+function-type:permission	range_returns	31510	30328	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	3
+function-type:permission	range_returns	31510	30351	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	3
+permission	written_array_checks	36496	34253	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	3
+permission	written_array_checks	36496	34262	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	3
+permission	loop	37066	37046	assert-dropped	an iteration of this loop ends without the permission to `_` that it began with	0	3
+precondition	apply_check	45425	42687	bound-widened	this ghost statement calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the	0	3
+precondition	apply_check	45425	42795	assert-dropped	this `_` calls `_`, whose `_` may not hold: `_`	0	3
+exhale	freeze_rows	6659	6770	freeze-dropped		0	3
+exhale	array_scope_exit	7150	7201	exhale-dropped		0	3
+exhale	array_scope_exit	7150	7226	exhale-dropped		0	3
+exhale	array_scope_exit	7150	7226	exhale-dropped		0	3
+exhale	array_scope_exit	7150	7226	exhale-dropped		0	3
+exhale	array_scope_exit	7150	7226	exhale-dropped		0	3
+exhale	array_scope_exit	7150	7226	exhale-dropped		0	3
+exhale	scope_exit	7299	7351	exhale-dropped		0	3
+exhale	scope_exit	7299	7380	exhale-dropped		0	3
+exhale	scope_exit	7299	7380	exhale-dropped		0	3
+null-dereference	store	9522	9360	assert-dropped	dereferences the pointer, which may be null	0	3
+function-type:permission	block_rows	10990	10807	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the whole allocation `_` points to, which its contract promises	0	2
+permission	block_rows	10990	10807	assert-dropped	calls `_`, which needs to own the whole allocation `_` points to, but `_` is a `_` object	0	2
+permission	block_rows	10990	10807	assert-dropped	calls `_`, which needs to own the whole allocation the pointer points to, without owning it	0	2
+function-type:permission	block_rows	10990	10820	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the whole allocation `_` points to, which its contract promises	0	2
+permission	block_rows	10990	10820	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the nodes `_` owns, and ceraste	0	2
+permission	block_rows	10990	10820	assert-dropped	calls `_`, which needs to own the whole allocation `_` points to, but `_` is a `_` object	0	2
+permission	block_rows	10990	10820	assert-dropped	calls `_`, which needs to own the whole allocation the pointer points to, without owning it	0	2
+permission	block_rows	10990	10820	assert-dropped	this loop begins without owning the whole allocation `_` points to: the loop's invariant needs the tree `_` owns, and cerastes folds one nod	0	2
+function-type:permission	block_rows	10990	10868	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the whole allocation `_` points to, which its contract promises	0	2
+permission	block_rows	10990	10868	assert-dropped	an iteration of this loop ends without owning the whole allocation `_` points to: the loop's invariant needs the nodes `_` owns, and ceraste	0	2
+permission	block_rows	10990	10868	assert-dropped	calls `_`, which needs to own the whole allocation `_` points to, but `_` is a `_` object	0	2
+permission	block_rows	10990	10868	assert-dropped	calls `_`, which needs to own the whole allocation the pointer points to, without owning it	0	2
+permission	block_rows	10990	10868	assert-dropped	this loop begins without owning the whole allocation `_` points to: the loop's invariant needs the tree `_` owns, and cerastes folds one nod	0	2
+function-type:permission	block_rows	10990	10875	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the whole allocation `_` points to, which its contract promises	0	2
+permission	block_rows	10990	10875	assert-dropped	calls `_` without owning the whole allocation `_` points to: `_` needs the list `_` owns, and cerastes folds one node back on demand	0	2
+permission	block_rows	10990	10875	assert-dropped	calls `_`, which needs to own the whole allocation `_` points to, but `_` is a `_` object	0	2
+permission	block_rows	10990	10875	assert-dropped	calls `_`, which needs to own the whole allocation the pointer points to, without owning it	0	2
+function-type:permission	block_rows	10990	10931	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the whole allocation `_` points to, which its contract promises	0	2
+invalid-free	block_rows	10990	10931	assert-dropped	frees the pointer without owning all of it: `_` is not owned here	0	2
+permission	block_rows	10990	10931	assert-dropped	calls `_`, which needs to own the whole allocation `_` points to, but `_` is a `_` object	0	2
+permission	block_rows	10990	10931	assert-dropped	calls `_`, which needs to own the whole allocation the pointer points to, without owning it	0	2
+function-type:uninitialized	block_rows	10990	10935	assert-dropped	`_` does not satisfy `_`: [uninitialized] calls `_`, which needs `_` to have a value; it may not have one here	0	2
+function-type:uninitialized	block_rows	10990	10935	assert-dropped	`_` does not satisfy `_`: [uninitialized] calls `_`, which needs the pointer to have a value; it may not have one here	0	2
+uninitialized	block_rows	10990	10935	assert-dropped	calls `_`, which needs the pointer to have a value; it may not have one here	0	2
+uninitialized	block_rows	10990	10935	assert-dropped	calls `_`, which needs to own the whole allocation `_` points to, but `_` is a `_` object	0	2
+permission	block_rows	10990	10969	assert-dropped	returns without owning the whole allocation `_` points to, which its contract promises	0	2
+permission	fold_node	12036	11888	assert-dropped	an iteration of this loop ends without holding the nodes `_` owns: cerastes folds one node back, write `_` for the nodes beyond	0	2
+permission	fold_node	12036	11978	assert-dropped	this loop begins while `_` and `_` point to the same node	0	2
+function-type:permission	instance_rows	12351	12190	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs the instance of `_` over the pointer that the argument points to, which this f	0	2
+permission	instance_rows	12351	12190	assert-dropped	this loop's invariant needs the tree `_` owns, which the function does not hold when the loop begins	0	2
+function-type:permission	instance_rows	12351	12199	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs `_`, but the pointer may be null	0	2
+permission	instance_rows	12351	12199	assert-dropped	this loop's invariant needs `_`, but the pointer may be null when an iteration ends	0	2
+function-type:permission	instance_rows	12351	12202	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs the instance of `_` over the pointer that the argument points to, but this fun	0	2
+permission	instance_rows	12351	12202	assert-dropped	this loop's invariant needs the tree `_` owns, but this function does not hold the whole liveness cell of its allocation when the loop begin	0	2
+permission	fold_stmt	13270	13154	assert-dropped	folds the nodes `_` owns without holding the nodes `_` owns	0	2
+permission	fold_stmt	13270	13163	assert-dropped	folds the nodes `_` owns, which needs the nodes `_` owns, but this function does not hold the whole liveness cell of its allocation	0	2
+out-of-bounds	fq_loop_read	19532	19205	bound-widened	in `_`: this loop invariant reads `_`, whose index may be outside `_`	0	2
+uninitialized	fq_loop_read	19532	19209	bound-widened	in `_`: this loop invariant reads `_` before it is given a value	0	2
+unsequenced	register_access	21416	21020	assert-dropped	writes `_`, which the call to `_` may change, in an order C leaves unspecified	0	2
+permission	struct_cell_write	21592	21205	assert-dropped	writes a member of the compound literal `_` without owning it: its object may have ended	0	2
+null-dereference	elem_addr	22557	22183	assert-dropped	dereferences the pointer, which may be null	0	2
+overflow	unary	22773	22323	assert-dropped	in `_`: negating the smallest value of `_` overflows	0	2
+division-by-zero	binary	22855	22553	bound-widened	the divisor of the remainder may be zero	0	2
+overflow	binary	22855	22561	bound-widened	taking the remainder of the smallest value of `_` by -0 overflows	0	2
+permission	call_atoms	23725	23477	amount-raised	calls `_`, which needs to own `_`, but `_` is a `_` object (the member `_` of every element)	0	2
+function-type:permission	call_atoms	23725	23477	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	2
+function-type:permission	call_atoms	23725	23477	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	2
+permission	call_atoms	23725	23477	assert-dropped	calls `_`, which needs to own the range the pointer points to, but `_` is a `_` object	0	2
+permission	call_atoms	23725	23515	conjunct-dropped	calls `_`, which needs to own the range the pointer points to, but `_` is a `_` object	0	2
+function-type:permission	call_atoms	23725	23532	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	2
+function-type:permission	call_atoms	23725	23536	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	2
+permission	call_atoms	23725	23536	assert-dropped	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+function-type:permission	call_atoms	23725	23537	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	2
+permission	call_atoms	23725	23537	assert-dropped	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+function-type:permission	call_atoms	23725	23537	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	2
+permission	call_atoms	23725	23537	bound-widened	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+function-type:permission	call_atoms	23725	23537	conjunct-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	2
+permission	call_atoms	23725	23537	conjunct-dropped	calls `_`, which needs `_` to point to a live object	0	2
+permission	call_atoms	23725	23537	conjunct-dropped	calls `_`, which needs the null pointer to point to a live object	0	2
+function-type:permission	call_atoms	23725	23540	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	2
+permission	call_atoms	23725	23540	assert-dropped	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+function-type:permission	call_atoms	23725	23540	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	2
+permission	call_atoms	23725	23540	bound-widened	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+function-type:permission	call_atoms	23725	23551	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	2
+permission	call_atoms	23725	23551	assert-dropped	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+function-type:permission	call_atoms	23725	23552	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	2
+permission	call_atoms	23725	23552	assert-dropped	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+function-type:permission	call_atoms	23725	23559	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	2
+permission	call_atoms	23725	23559	assert-dropped	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+permission	call_atoms	23725	23559	bound-widened	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	2
+function-type:permission	call_atoms	23725	23568	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	2
+permission	call_atoms	23725	23568	assert-dropped	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+permission	call_atoms	23725	23977	assert-dropped	lends `_`'s object to `_`, which also holds the `_` object `_` that `_` points to: write `_` in its contract instead	0	2
+permission	call_atoms	23725	23977	bound-widened	lends `_`'s object to `_`, which also holds the `_` object `_` that `_` points to: write `_` in its contract instead	0	2
+permission	call_atoms	23725	24234	assert-dropped	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+permission	call_atoms	23725	24235	assert-dropped	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+permission	call_atoms	23725	24265	assert-dropped	calls `_`, which needs to own `_`, but `_` is a `_` object	0	2
+permission	call_atoms	23725	24265	assert-dropped	calls `_`, which needs to own the range the pointer points to, without owning it	0	2
+permission	call_atoms	23725	24265	conjunct-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	2
+uninitialized	call_atoms	23725	24421	assert-dropped	calls `_`, which needs every element of an array member to have a value; it may not have one here	0	2
+function-type:permission	call_atoms	23725	24433	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the range the pointer points to, without owning it	0	2
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to own `_`, without owning it (the member `_` of the element)	0	2
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to read `_`, without the permission to read it (the member `_` of the element)	0	2
+function-type:permission	call_atoms	23725	24509	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	2
+function-type:permission	call_atoms	23725	24509	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+permission	call_atoms	23725	24528	assert-dropped	calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	2
+lifetime	struct_ptr_uses	26777	25404	bound-widened	uses the pointer after the object it points to may have ended	0	2
+permission	kept_give_back	29126	27743	assert-dropped	cannot put the list back together after the loop at line 0: this function does not hold the nodes `_` owns	0	2
+if	guarded_stmts	29420	28021	chain-cond-side		0	2
+function-type:permission	ret	30173	28810	assert-dropped	`_` does not satisfy `_`: [permission] returns a pointer, which may point outside the structures this function holds	0	2
+function-type:permission	ret	30173	28810	bound-widened	`_` does not satisfy `_`: [permission] returns a pointer, which may point outside the structures this function holds	0	2
+function-type:permission	atom_returns	30798	29707	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_`, which it borrowed	0	2
+permission	atom_returns	30798	29782	assert-dropped	returns without the permission to read the object the pointer points to, which it borrowed	0	2
+function-type:permission	atom_returns	30798	29789	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_`, which it borrowed	0	2
+function-type:permission	atom_returns	30798	29792	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_`, which it borrowed	0	2
+permission	atom_returns	30798	29792	bound-strengthened	returns without owning the `_` local `_` of `_`, which its contract promises	0	2
+function-type:permission	atom_returns	30798	29792	bound-widened	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	2
+permission	atom_returns	30798	29792	conjunct-dropped	returns without owning the `_` local `_` of `_`, which its contract promises	0	2
+function-type:permission	atom_returns	30798	29842	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_`, which it borrowed	0	2
+function-type:permission	atom_returns	30798	29993	amount-raised	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	2
+function-type:permission	atom_returns	30798	29993	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	2
+function-type:permission	atom_returns	30798	30066	conjunct-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	2
+function-type:permission	range_returns	31510	30228	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the range, which its contract promises	0	2
+function-type:permission	range_returns	31510	30228	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	2
+function-type:permission	range_returns	31510	30228	bound-widened	`_` does not satisfy `_`: [permission] returns without owning the range, which its contract promises	0	2
+function-type:permission	range_returns	31510	30228	bound-widened	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	2
+function-type:permission	range_returns	31510	30228	conjunct-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	2
+permission	range_returns	31510	30243	conjunct-dropped	returns without the permission to read `_` it borrowed	0	2
+function-type:permission	range_returns	31510	30272	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the range, which its contract promises	0	2
+function-type:permission	range_returns	31510	30328	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	2
+function-type:permission	range_returns	31510	30328	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the range, which its contract promises	0	2
+function-type:permission	range_returns	31510	30351	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning the range, which its contract promises	0	2
+function-type:postcondition	range_returns	31510	30371	assert-dropped	`_` does not satisfy `_`: [postcondition] returns without `_` ending at `_` in a 0, which `_` promises	0	2
+function-type:leak	leak_row	31927	30508	conjunct-dropped	`_` does not satisfy `_`: [leak] `_` may return while it still owns an allocation that its `_` does not hand back	0	2
+permission	written_array_checks	36496	34234	conjunct-dropped	enters this loop without owning `_`, which its invariant needs	0	2
+permission	written_checks	36959	34620	assert-dropped	an iteration of this loop ends without `_` pointing to a live object, which its invariant needs	0	2
+permission	written_checks	36959	34620	assert-dropped	enters this loop without `_` pointing to a live object, which its invariant needs	0	2
+permission	written_checks	36959	34620	assert-dropped	enters this loop without the permission to read `_`, which its invariant needs	0	2
+permission	written_checks	36959	34621	assert-dropped	an iteration of this loop ends without `_` pointing to a live object, which its invariant needs	0	2
+permission	written_checks	36959	34621	assert-dropped	enters this loop without `_` pointing to a live object, which its invariant needs	0	2
+permission	written_checks	36959	34621	assert-dropped	enters this loop without the permission to read `_`, which its invariant needs	0	2
+permission	written_checks	36959	34621	bound-widened	an iteration of this loop ends without `_` pointing to a live object, which its invariant needs	0	2
+permission	written_checks	36959	34621	bound-widened	enters this loop without the permission to read `_`, which its invariant needs	0	2
+permission	written_checks	36959	34621	conjunct-dropped	enters this loop without `_` pointing to a live object, which its invariant needs	0	2
+permission	written_checks	36959	34624	assert-dropped	enters this loop without the permission to read `_`, which its invariant needs	0	2
+permission	written_checks	36959	34624	bound-widened	enters this loop without the permission to read `_`, which its invariant needs	0	2
+permission	written_checks	36959	34641	assert-dropped	enters this loop without the permission to read `_`, which its invariant needs	0	2
+permission	written_checks	36959	34642	assert-dropped	enters this loop without the permission to read `_`, which its invariant needs	0	2
+permission	written_checks	36959	34644	assert-dropped	enters this loop without the permission to read `_`, which its invariant needs	0	2
+permission	written_checks	36959	34647	assert-dropped	enters this loop without the permission to read `_`, which its invariant needs	0	2
+permission	written_checks	36959	34649	assert-dropped	enters this loop without the permission to read `_`, which its invariant needs	0	2
+permission	written_checks	36959	34657	assert-dropped	an iteration of this loop ends without `_` pointing to a live object, which its invariant needs	0	2
+permission	written_checks	36959	34657	assert-dropped	enters this loop without `_` pointing to a live object, which its invariant needs	0	2
+permission	written_checks	36959	34657	assert-dropped	enters this loop without the permission to read `_`, which its invariant needs	0	2
+permission	written_checks	36959	34659	assert-dropped	an iteration of this loop ends without `_` pointing to a live object, which its invariant needs	0	2
+permission	written_checks	36959	34659	assert-dropped	enters this loop without `_` pointing to a live object, which its invariant needs	0	2
+permission	written_checks	36959	34659	assert-dropped	enters this loop without the permission to read `_`, which its invariant needs	0	2
+permission	loop	37066	37139	assert-dropped	this loop measure reads `_`, whose object a callee kept	0	2
+precondition	apply_node	45009	42351	bound-widened	the body of `_` calls `_`, whose `_` may not hold	0	2
+permission	cell_held_row	6014	5949	assert-dropped	the loop needs owning `_` to point to a block the function holds, or to be null	0	2
+exhale	freeze_rows	6659	6770	exhale-dropped		0	2
+lifetime	scope_exit	7299	7342	assert-dropped	the address of the compound literal `_` may still be in use when its lifetime ends	0	2
+exhale	scope_exit	7299	7351	exhale-dropped		0	2
+exhale	scope_exit	7299	7380	exhale-dropped		0	2
+exhale	scope_exit	7299	7380	exhale-dropped		0	2
+exhale	scope_exit	7299	7380	exhale-dropped		0	2
+exhale	scope_exit	7299	7380	exhale-dropped		0	2
+uninitialized	inv_cell	7549	7497	clause-dropped	this loop measure reads `_` before it is given a value	0	2
+uninitialized	inv_elem	7604	7626	clause-dropped	this loop measure reads `_` before it is given a value	0	2
+invalid-free	block_rows	10990	10820	assert-dropped	frees the pointer, which may already be freed or may not be an allocation (a local, a global or a member)	0	1
+permission	block_rows	10990	10820	assert-dropped	folds the nodes `_` owns, which needs to own the whole allocation `_` points to, without owning it	0	1
+invalid-free	block_rows	10990	10868	assert-dropped	frees the pointer, which may not be the start of an allocation	0	1
+permission	block_rows	10990	10868	assert-dropped	folds the nodes `_` owns, which needs to own the whole allocation `_` points to, without owning it	0	1
+invalid-free	block_rows	10990	10875	assert-dropped	frees the pointer while a pointer to it may still be in use elsewhere	0	1
+permission	block_rows	10990	10875	assert-dropped	this loop begins without owning the whole allocation `_` points to: the loop's invariant needs the list `_` owns, and cerastes folds one nod	0	1
+permission	block_rows	10990	10882	assert-dropped	returns while owning global `_` does not hold its block: set it to `_` after freeing it	0	1
+uninitialized	block_rows	10990	10980	assert-dropped	returns `_` without a value, but its contract promises the whole allocation with its contents	0	1
+permission	payload_rows	11906	11735	assert-dropped	an iteration of this loop ends while `_` and `_` point to the same object	0	1
+permission	instance_rows	12351	12224	assert-dropped	promises the list `_` owns and the tree `_` owns on return, but they may be for the same object	0	1
+permission	instance_rows	12351	12224	assert-dropped	this loop's invariant needs the list `_` owns and the list `_` owns, but they may be for the same object when an iteration ends	0	1
+permission	separation_rows	12452	12252	assert-dropped	calls `_` with the nodes `_` owns, but it may share a block with a block site of its `_`	0	1
+function-type:permission	getter_frame_rows	12920	12735	assert-dropped	`_` does not satisfy `_`: [permission] the `_` of `_` calls `_` without holding `_`	0	1
+permission	block_call_rows	13469	13419	assert-dropped	passes `_` and `_` to `_`, which needs to own the whole allocation of both, but they may be the same object	0	1
+permission	block_call_rows	13469	13419	assert-dropped	passes `_` and `_` to `_`, which needs to own the whole allocation of the first, but they may be the same object	0	1
+permission	atom	15669	15661	assert-dropped	the contract of `_` returns `_` and `_` as owned places, but they may be the same object	0	1
+permission	contract_read	19965	20045	assert-dropped	in `_`: in `_`: reads `_`, which its `_` does not own	0	1
+unsequenced	register_access	21416	20988	assert-dropped	modifies the object `_` designates and accesses `_` with no sequence point between, and they may be one object	0	1
+out-of-bounds	seq_node	21935	21525	clause-dropped	in `_`: the count may be negative or larger than the length of the sequence (all but the first n elements)	0	1
+null-dereference	elem_addr	22557	22183	bound-widened	adds to `_`, which may be null	0	1
+null-dereference	elem_addr	22557	22183	bound-widened	forms `_`, but `_` may be null	0	1
+out-of-bounds	elem_addr	22557	22224	assert-dropped	forms `_` beyond one past the end of the compound literal `_`	0	1
+out-of-bounds	elem_addr	22557	22224	bound-widened	forms `_` before the start or beyond one past the end of the object `_` points into	0	1
+out-of-bounds	elem_addr	22557	22224	bound-widened	forms `_` beyond one past the end of the object `_` points into	0	1
+overflow	binary	22855	22536	assert-dropped	in `_`: signed `_` multiplication may overflow	0	1
+overflow	binary	22855	22536	clause-dropped	in `_`: signed `_` multiplication may overflow	0	1
+conversion	convert	23154	22682	assert-dropped	in `_`: the value may not fit in `_` (a conversion must be exact)	0	1
+permission	call_atoms	23725	23515	assert-dropped	calls `_`, which needs to own the range the pointer points to, but `_` is a `_` object	0	1
+permission	call_atoms	23725	23515	bound-widened	calls `_`, which needs to own the range the pointer points to, but `_` is a `_` object	0	1
+function-type:permission	call_atoms	23725	23532	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	1
+function-type:permission	call_atoms	23725	23532	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	1
+permission	call_atoms	23725	23532	assert-dropped	calls `_`, which needs to own the range the pointer points to, but `_` is a `_` object	0	1
+function-type:permission	call_atoms	23725	23536	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23536	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23537	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23537	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23537	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23537	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23540	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23540	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	1
+permission	call_atoms	23725	23540	assert-dropped	calls `_`, which needs the null pointer to point to a live object	0	1
+function-type:permission	call_atoms	23725	23540	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23540	bound-widened	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	1
+permission	call_atoms	23725	23540	bound-widened	calls `_`, which needs the null pointer to point to a live object	0	1
+function-type:permission	call_atoms	23725	23551	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23551	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23552	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23552	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	1
+uninitialized	call_atoms	23725	23556	assert-dropped	calls `_`, which needs a global to have a value	0	1
+function-type:permission	call_atoms	23725	23559	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23559	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23568	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read `_`, without the permission to read it	0	1
+function-type:permission	call_atoms	23725	23568	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	1
+permission	call_atoms	23725	23977	assert-dropped	lends `_`'s object to `_`, which also holds the `_` objects `_`, `_`, one of which `_` may point to: write which object `_` points to in its	0	1
+permission	call_atoms	23725	23977	bound-widened	lends `_`'s object to `_`, which also holds the `_` objects `_`, `_`, one of which `_` may point to: write which object `_` points to in its	0	1
+function-type:permission	call_atoms	23725	24234	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	1
+permission	call_atoms	23725	24234	assert-dropped	calls `_`, which needs to own the range the pointer points to, but `_` is a `_` object	0	1
+function-type:permission	call_atoms	23725	24235	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	1
+permission	call_atoms	23725	24235	assert-dropped	calls `_`, which needs to own the range the pointer points to, but `_` is a `_` object	0	1
+permission	call_atoms	23725	24265	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	1
+function-type:uninitialized	call_atoms	23725	24421	assert-dropped	`_` does not satisfy `_`: [uninitialized] calls `_`, which needs the `_` local `_` of `_` to have a value; it may not have one here	0	1
+uninitialized	call_atoms	23725	24421	assert-dropped	passes the null pointer to `_`, whose parameter `_` needs `_` to have a value; it may not have one here	0	1
+function-type:permission	call_atoms	23725	24433	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own `_`, without owning it	0	1
+function-type:permission	call_atoms	23725	24433	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to own the `_` local `_` of `_`, without owning it	0	1
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to own the `_` local `_` of `_`, without owning it (the member `_` of every element)	0	1
+permission	call_atoms	23725	24433	assert-dropped	calls `_`, which needs to own the range the pointer points to, but `_` is a `_` object	0	1
+function-type:permission	call_atoms	23725	24528	assert-dropped	`_` does not satisfy `_`: [permission] calls `_`, which needs to read the object the pointer points to, without the permission to read it	0	1
+permission	call_atoms	23725	24528	assert-dropped	calls `_`, which needs to own the range the pointer points to, but `_` is a `_` object	0	1
+permission	kept_give_back	29126	27743	assert-dropped	cannot put the list back together after the loop at line 0: this function does not hold the tree `_` owns	0	1
+leak	kept_list_rows	29209	27825	assert-dropped	`_` may return while it still owns the nodes `_` that this loop walks, which its `_` does not hand back	0	1
+leak	kept_list_rows	29209	27825	assert-dropped	`_` may return while it still owns the tree `_` that this loop walks, which its `_` does not hand back	0	1
+w_c_1	assign	29442	28039	walk-wc-dropped		0	1
+permission	atom_returns	30798	29707	assert-dropped	returns without the permission to read the object the pointer points to, which it borrowed	0	1
+permission	atom_returns	30798	29789	assert-dropped	returns without the permission to read the object the pointer points to, which it borrowed	0	1
+permission	atom_returns	30798	29792	assert-dropped	returns without the permission to read the object the pointer points to, which it borrowed	0	1
+permission	atom_returns	30798	29792	bound-strengthened	returns without the permission to read `_`, which it borrowed	0	1
+permission	atom_returns	30798	29842	assert-dropped	returns without the permission to read the object the pointer points to, which it borrowed	0	1
+function-type:permission	atom_returns	30798	30007	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	1
+function-type:permission	atom_returns	30798	30066	assert-dropped	`_` does not satisfy `_`: [permission] returns without the permission to read `_` it borrowed	0	1
+function-type:permission	range_returns	31510	30228	assert-dropped	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	1
+function-type:permission	range_returns	31510	30228	bound-widened	`_` does not satisfy `_`: [permission] returns without owning `_`, which its contract promises	0	1
+permission	range_returns	31510	30243	assert-dropped	returns without the permission to read `_` it borrowed	0	1
+permission	range_returns	31510	30252	assert-dropped	returns without the permission to read `_` it borrowed	0	1
+function-type:permission	literal_returns	32593	31203	amount-raised	"`_` does not satisfy `_`: [permission] `_` does not give back the share of the string literal ""_"" it holds (record 0 item 0)"	0	1
+function-type:permission	literal_returns	32593	31203	assert-dropped	"`_` does not satisfy `_`: [permission] `_` does not give back the share of the string literal ""_"" it holds (record 0 item 0)"	0	1
+function-type:permission	literal_returns	32593	31204	amount-raised	"`_` does not satisfy `_`: [permission] `_` does not give back the share of the string literal ""_"" it holds (record 0 item 0)"	0	1
+function-type:permission	literal_returns	32593	31204	assert-dropped	"`_` does not satisfy `_`: [permission] `_` does not give back the share of the string literal ""_"" it holds (record 0 item 0)"	0	1
+function-type:permission	literal_returns	32593	31205	assert-dropped	"`_` does not satisfy `_`: [permission] `_` does not give back the share of the string literal ""_"" it holds (record 0 item 0)"	0	1
+permission	written_array_checks	36496	34234	assert-dropped	enters this loop without owning `_`, which its invariant needs	0	1
+permission	written_array_checks	36496	34234	bound-widened	enters this loop without owning `_`, which its invariant needs	0	1
+permission	written_checks	36959	34621	bound-widened	enters this loop without `_` pointing to a live object, which its invariant needs	0	1
+permission	written_checks	36959	34624	assert-dropped	enters this loop without `_` pointing to a live object, which its invariant needs	0	1
+permission	loop	37066	36143	assert-dropped	this loop begins without the permission to every cell of every row of `_`	0	1
+permission	loop	37066	36144	assert-dropped	this loop begins without the permission to every cell of every row of `_`	0	1
+permission	loop	37066	37098	assert-dropped	this loop measure reads `_`, whose object a callee kept	0	1
+permission	loop	37066	37139	guard-true	this loop measure reads `_`, whose object a callee kept	0	1
+permission	owner_rows	42418	39723	assert-dropped	owning `_` holds no block at the entry of this loop but is not null: set it to `_` after freeing it or handing it on	0	1
+permission	owner_rows	42418	39750	assert-dropped	owning `_` does not hold the whole allocation it points to at the end of an iteration of this loop	0	1
+permission	owner_rows	42418	39750	assert-dropped	owning `_` does not hold the whole allocation it points to at the entry of this loop	0	1
+precondition	apply_node	45009	42351	assert-dropped	the contract of `_`: the sequence passed to `_` as `_` may hold a value outside the range of `_`	0	1
+precondition	apply_node	45009	42351	bound-strengthened	the body of `_`: the sequence passed to `_` as `_` may hold a value outside the range of `_`	0	1
+precondition	apply_inv	45201	42591	bound-widened	this loop invariant calls `_`, whose `_` may not hold	0	1
+precondition	apply_check	45425	42670	assert-dropped	this ghost statement: the sequence passed to `_` as `_` may hold a value outside the range of `_`	0	1
+precondition	apply_check	45425	42795	bound-widened	this ghost statement calls `_`, whose `_` may not hold	0	1
+permission	wf_method	46170	43575	bound-widened	the contract of `_` returns `_` and `_` as owned blocks, but they may be the same block	0	1
+permission	wf_method	46170	43610	bound-widened	the contract of `_` takes `_` on a path where it does not return it, but `_` is `_`	0	1
+exhale	freeze_rows	6659	6770	exhale-dropped		0	1
+exhale	freeze_rows	6659	6770	freeze-dropped		0	1
+lifetime	array_scope_exit	7150	7215	assert-dropped	the address of an element of the compound literal `_` may still be in use when its lifetime ends	0	1
+lifetime	array_scope_exit	7150	7216	assert-dropped	the address of an element of the compound literal `_` may still be in use when its lifetime ends	0	1
+lifetime	array_scope_exit	7150	7221	assert-dropped	the address of the compound literal `_` may still be in use when its lifetime ends	0	1
+exhale	scope_exit	7299	7351	exhale-dropped		0	1
+exhale	scope_exit	7299	7351	exhale-dropped		0	1
+exhale	scope_exit	7299	7351	exhale-dropped		0	1
+exhale	scope_exit	7299	7380	exhale-dropped		0	1
+exhale	scope_exit	7299	7380	exhale-dropped		0	1
+uninitialized	inv_cell	7549	7497	guard-true	this loop measure reads `_` before it is given a value	0	1
+out-of-bounds	inv_row_elem	7717	7762	clause-dropped	this loop measure reads `_`, whose first index may be outside `_`	0	1
+out-of-bounds	inv_row_elem	7717	7766	clause-dropped	this loop measure reads `_`, whose second index may be outside `_`	0	1
+uninitialized	inv_row_elem	7717	7791	clause-dropped	this loop measure reads `_` before it is given a value	0	1
+out-of-bounds	inv_member_elem	7881	7841	clause-dropped	this loop invariant reads `_`, whose index may be outside `_`	0	1
+out-of-bounds	inv_member_elem	7881	7869	clause-dropped	in `_`: this loop invariant reads `_`, whose index may be outside `_`	0	1
+out-of-bounds	inv_member_elem	7881	7869	clause-dropped	this loop invariant reads `_`, whose index may be outside `_`	0	1
+uninitialized	inv_member_elem	7881	7873	clause-dropped	this loop invariant reads `_` before it is given a value	0	1
+uninitialized	inv_leaf_read	8397	8340	bound-widened	in `_`: this loop invariant reads `_` before it is given a value	0	1

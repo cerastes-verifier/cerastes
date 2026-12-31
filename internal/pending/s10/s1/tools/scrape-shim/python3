@@ -1,0 +1,15 @@
+#!/bin/bash
+# S10 s1, this Mac only: put this directory first on PATH for scripts/bootstrap.sh.
+# Apple clang 21 adds -I/usr/local/include when that directory exists (here: only absl), so the C include list is
+# no longer a suffix of the libc++ list and bootstrap.sh stops ("does not end in the C list").  This removes that
+# one directory from the output of edg-scrape-compiler's "includes" and passes everything else to the real python3.
+real=/opt/homebrew/bin/python3
+if [[ "${1:-}" == */edg-scrape-compiler && "${*: -1}" == includes ]]; then
+    out="$("$real" "$@")" || exit $?
+    out=":$out:"
+    out="${out//:\/usr\/local\/include:/:}"
+    out="${out#:}"
+    printf '%s\n' "${out%:}"
+else
+    exec "$real" "$@"
+fi
