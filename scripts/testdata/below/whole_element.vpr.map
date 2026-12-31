@@ -1,0 +1,137 @@
+30	not.wellformed	internal	whole_element.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	not.wellformed	internal	whole_element.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	postcondition.violated	internal	whole_element.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+32	not.wellformed	internal	whole_element.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+32	postcondition.violated	internal	whole_element.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	whole_element.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	whole_element.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	whole_element.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	whole_element.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	whole_element.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	whole_element.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	whole_element.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	whole_element.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	whole_element.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	whole_element.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	whole_element.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	whole_element.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	whole_element.c	10	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	whole_element.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+44	not.wellformed	internal	whole_element.c	11	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+44	postcondition.violated	internal	whole_element.c	11	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+45	not.wellformed	internal	whole_element.c	11	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+45	postcondition.violated	internal	whole_element.c	11	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+46	not.wellformed	internal	whole_element.c	11	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+46	postcondition.violated	internal	whole_element.c	11	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+47	not.wellformed	internal	whole_element.c	11	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct P`
+47	postcondition.violated	internal	whole_element.c	11	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct P`
+52	not.wellformed	internal	whole_element.c	8	5	internal check: well-formedness of the contract of `tail`
+52	postcondition.violated	internal	whole_element.c	8	5	internal check: Silicon's own check of the postcondition of `tail`
+83	call.precondition	internal	whole_element.c	10	12	internal check: Silicon's own check of the allocation of `v`
+84	call.precondition	internal	whole_element.c	11	12	internal check: Silicon's own check of the allocation of `t`
+85	assert.failed	out-of-bounds	whole_element.c	10	21	writes `v[0]`, whose index may be outside `v`
+87	assert.failed	permission	whole_element.c	10	21	writes `v[0].x` without owning it: the object it points to may have ended
+90	assert.failed	out-of-bounds	whole_element.c	10	24	writes `v[0]`, whose index may be outside `v`
+92	assert.failed	permission	whole_element.c	10	24	writes `v[0].y` without owning it: the object it points to may have ended
+95	assert.failed	out-of-bounds	whole_element.c	10	29	writes `v[1]`, whose index may be outside `v`
+97	assert.failed	permission	whole_element.c	10	29	writes `v[1].x` without owning it: the object it points to may have ended
+100	assert.failed	out-of-bounds	whole_element.c	10	32	writes `v[1]`, whose index may be outside `v`
+102	assert.failed	permission	whole_element.c	10	32	writes `v[1].y` without owning it: the object it points to may have ended
+105	assert.failed	out-of-bounds	whole_element.c	10	37	writes `v[2]`, whose index may be outside `v`
+107	assert.failed	permission	whole_element.c	10	37	writes `v[2].x` without owning it: the object it points to may have ended
+110	assert.failed	out-of-bounds	whole_element.c	10	40	writes `v[2]`, whose index may be outside `v`
+112	assert.failed	permission	whole_element.c	10	40	writes `v[2].y` without owning it: the object it points to may have ended
+116	assert.failed	permission	whole_element.c	11	17	writes `t.x` without owning it: the object it points to may have ended
+120	assert.failed	permission	whole_element.c	11	20	writes `t.y` without owning it: the object it points to may have ended
+144	assert.failed[insufficient.permission]	permission	whole_element.c	16	3	this loop begins without the permission to the member `x` of every element of `v`
+145	assert.failed[insufficient.permission]	permission	whole_element.c	16	3	this loop begins without the permission to the member `x` of every element of `v`
+147	assert.failed[insufficient.permission]	permission	whole_element.c	16	3	this loop begins without the permission to the member `y` of every element of `v`
+148	assert.failed[insufficient.permission]	permission	whole_element.c	16	3	this loop begins without the permission to the member `y` of every element of `v`
+152	invariant.not.established	internal	whole_element.c	16	3	internal check: automatic range invariant of `i`
+152	invariant.not.preserved	internal	whole_element.c	16	3	internal check: automatic range invariant of `i`
+153	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+153	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+154	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+155	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+156	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+157	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+158	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+159	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+160	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+161	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+162	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+163	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+164	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+165	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+166	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+167	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+168	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+169	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+169	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+170	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+171	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+172	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.established	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+173	invariant.not.preserved	internal	whole_element.c	16	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+174	invariant.not.established	invariant-entry	whole_element.c	14	3	this loop invariant may not hold on entry
+174	invariant.not.preserved	invariant-preserved	whole_element.c	14	3	this loop invariant may not be preserved by an iteration
+175	invariant.not.established	overflow	whole_element.c	15	24	signed `int` subtraction may overflow
+175	invariant.not.preserved	overflow	whole_element.c	15	24	signed `int` subtraction may overflow
+176	termination.failed	termination	whole_element.c	15	3	the measure of this loop may not decrease, or may not be bounded below by zero
+178	assert.failed	out-of-bounds	whole_element.c	17	12	writes `v[i]`, whose index may be outside `v`
+180	assert.failed	permission	whole_element.c	17	12	writes `v[i].x` without owning it: the object it points to may have ended
+183	assert.failed	permission	whole_element.c	18	10	reads `t.x` without owning it: the object it points to may have ended
+184	assert.failed	uninitialized	whole_element.c	18	10	`t.x` may be read here before it is given a value
+186	assert.failed	permission	whole_element.c	18	10	reads `t.y` without owning it: the object it points to may have ended
+187	assert.failed	uninitialized	whole_element.c	18	10	`t.y` may be read here before it is given a value
+189	assert.failed	out-of-bounds	whole_element.c	18	10	writes `v[i]`, whose index may be outside `v`
+191	assert.failed	permission	whole_element.c	18	10	writes `v[i].x` without owning it: the object it points to may have ended
+194	assert.failed	out-of-bounds	whole_element.c	18	10	writes `v[i]`, whose index may be outside `v`
+196	assert.failed	permission	whole_element.c	18	10	writes `v[i].y` without owning it: the object it points to may have ended
+199	assert.failed	overflow	whole_element.c	19	11	signed `int` addition may overflow
+201	assert.failed	permission	whole_element.c	20	3	an iteration of this loop ends without the permission to `t.x` that it began with
+202	assert.failed	permission	whole_element.c	20	3	an iteration of this loop ends without the permission to `t.y` that it began with
+203	assert.failed[insufficient.permission]	permission	whole_element.c	20	3	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+204	assert.failed[insufficient.permission]	permission	whole_element.c	20	3	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+205	assert.failed	permission	whole_element.c	20	3	an iteration of this loop ends without the permission to the member `x` of every element of `v` that it began with
+206	assert.failed[insufficient.permission]	permission	whole_element.c	20	3	an iteration of this loop ends without the permission to the member `y` of every element of `v` that it began with
+207	assert.failed[insufficient.permission]	permission	whole_element.c	20	3	an iteration of this loop ends without the permission to the member `y` of every element of `v` that it began with
+209	assert.failed	out-of-bounds	whole_element.c	21	22	reads `v[0]`, whose index may be outside `v`
+210	assert.failed	permission	whole_element.c	21	22	reads `v[0].x` without owning it: the object it points to may have ended
+211	assert.failed	uninitialized	whole_element.c	21	22	`v[0].x` may be read here before it is given a value
+212	assert.failed	check	whole_element.c	21	30	this `check` may not hold
+214	assert.failed	lifetime	whole_element.c	22	3	the address of `t.x` may still be in use when its lifetime ends
+215	assert.failed	lifetime	whole_element.c	22	3	the address of `t.y` may still be in use when its lifetime ends
+216	assert.failed	lifetime	whole_element.c	22	3	the address of `t` may still be in use when its lifetime ends
+218	assert.failed[insufficient.permission]	lifetime	whole_element.c	22	3	the address of an element of `v` may still be in use when its lifetime ends
+219	assert.failed[insufficient.permission]	lifetime	whole_element.c	22	3	the address of an element of `v` may still be in use when its lifetime ends
+220	assert.failed[insufficient.permission]	lifetime	whole_element.c	22	3	the address of an element of `v` may still be in use when its lifetime ends
+221	assert.failed[insufficient.permission]	lifetime	whole_element.c	22	3	the address of an element of `v` may still be in use when its lifetime ends
+222	assert.failed	lifetime	whole_element.c	22	3	the address of `v` may still be in use when its lifetime ends
+229	assert.failed	lifetime	whole_element.c	23	1	the address of `t.x` may still be in use when its lifetime ends
+230	assert.failed	lifetime	whole_element.c	23	1	the address of `t.y` may still be in use when its lifetime ends
+231	assert.failed	lifetime	whole_element.c	23	1	the address of `t` may still be in use when its lifetime ends
+233	assert.failed[insufficient.permission]	lifetime	whole_element.c	23	1	the address of an element of `v` may still be in use when its lifetime ends
+234	assert.failed[insufficient.permission]	lifetime	whole_element.c	23	1	the address of an element of `v` may still be in use when its lifetime ends
+235	assert.failed[insufficient.permission]	lifetime	whole_element.c	23	1	the address of an element of `v` may still be in use when its lifetime ends
+236	assert.failed[insufficient.permission]	lifetime	whole_element.c	23	1	the address of an element of `v` may still be in use when its lifetime ends
+237	assert.failed	lifetime	whole_element.c	23	1	the address of `v` may still be in use when its lifetime ends
+243	assert.failed	missing-return	whole_element.c	23	1	control may reach the end of `tail` without returning a value

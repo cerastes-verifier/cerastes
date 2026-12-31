@@ -1258,10 +1258,10 @@ void define_struct_range_cases()
            vac(k, lvals(k, false, true, -1, 0, "8"));
        });
     lc("e1e2c1_loop_values_lost_same_field_fail",
-       "the loop writes p[i].y (an int): it reaches the int field, so p[0].x == 7 is lost though the leaf differs (the listed false alarm of record 0064 item 10: the check fails)",
+       "the loop writes p[i].y (an int): another member of the same structure, so p[0].x == 7 is kept (record 0085 rule B; until then the listed false alarm of record 0064 item 10)",
        [=](Kit& k)
        {
-           vac(k, lvals(k, false, false, 1, 0, "7"));
+           lvals(k, false, false, 1, 0, "7");
        });
     lc("e1e2c1_loop_values_kept_other_field",
        "struct L { long l; int y; }: the loop writes p[i].y (an int), the long field l is not reached: p[0].l == 7 is kept",

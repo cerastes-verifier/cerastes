@@ -751,7 +751,7 @@ void define_array_of_structures_loops()
        });
     // int f(void) ensures(r == 3) { struct P v[3] = {{0,2},{0,4},{0,6}}; int i = 1; while (i < 3) inv(1 <= i <= 3) dec(3 - i) { v[i].x = 5; i = i + 1; } check(v[0].x == 0); return i; }
     lc("e1e2b_loop_keep_false_alarm",
-       "a store to v[i].x reaches every int place: v[0].x == 0 after the loop is true of the program but not kept (a pinned false alarm, one error at the check)",
+       "the elements below the growing index keep their values (record 0085 item 6): v[0].x == 0 holds after a loop from i == 1 that stores v[i].x",
        [=](Kit& k)
        {
            StructType* P {mk_p(k)};
@@ -776,7 +776,6 @@ void define_array_of_structures_loops()
            top.push_back(k.ret(k.v(i)));
            f->body = k.blkc(top);
            k.done(f);
-           k.fail("check", c->loc);
        });
     // invariant reads of a member of an element of the named local array (decision 0064 item 10): v[1].y == 4 (long, not reached), and `i == 3 || v[i].y >= 0`
     // int f(void) { struct Q v[3] = {...}; int i = 0; while (i < 3) inv(0 <= i <= 3, v[1].y == 4, i == 3 || v[i].y >= 0) dec(3 - i) { v[i].x = i; i = i + 1; } return i; }

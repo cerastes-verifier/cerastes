@@ -1,0 +1,92 @@
+30	not.wellformed	internal	member_matrix.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+31	not.wellformed	internal	member_matrix.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+31	postcondition.violated	internal	member_matrix.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+32	not.wellformed	internal	member_matrix.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+32	postcondition.violated	internal	member_matrix.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+33	not.wellformed	internal	member_matrix.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+33	postcondition.violated	internal	member_matrix.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+34	not.wellformed	internal	member_matrix.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+34	postcondition.violated	internal	member_matrix.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+35	not.wellformed	internal	member_matrix.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+35	postcondition.violated	internal	member_matrix.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+36	not.wellformed	internal	member_matrix.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+36	postcondition.violated	internal	member_matrix.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+41	not.wellformed	internal	member_matrix.c	8	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+41	postcondition.violated	internal	member_matrix.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+42	not.wellformed	internal	member_matrix.c	8	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+42	postcondition.violated	internal	member_matrix.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+43	not.wellformed	internal	member_matrix.c	8	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+43	postcondition.violated	internal	member_matrix.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+48	not.wellformed	internal	member_matrix.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+48	postcondition.violated	internal	member_matrix.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+49	not.wellformed	internal	member_matrix.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+49	postcondition.violated	internal	member_matrix.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+50	not.wellformed	internal	member_matrix.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+50	postcondition.violated	internal	member_matrix.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+51	not.wellformed	internal	member_matrix.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+51	postcondition.violated	internal	member_matrix.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+52	not.wellformed	internal	member_matrix.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+52	postcondition.violated	internal	member_matrix.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+53	not.wellformed	internal	member_matrix.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+53	postcondition.violated	internal	member_matrix.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+74	call.precondition	internal	member_matrix.c	6	12	internal check: Silicon's own check of the allocation of `v`
+75	call.precondition	internal	member_matrix.c	8	12	internal check: Silicon's own check of the allocation of `w`
+76	assert.failed	out-of-bounds	member_matrix.c	7	13	reads `v[0]`, whose index may be outside `v`
+77	assert.failed	out-of-bounds	member_matrix.c	7	13	writes `a[0]`, whose index may be outside `v[0].a`
+79	assert.failed	permission	member_matrix.c	7	13	writes `a[0]` without owning it: the object it points to may have ended
+82	assert.failed	out-of-bounds	member_matrix.c	7	28	reads `v[0]`, whose index may be outside `v`
+83	assert.failed	out-of-bounds	member_matrix.c	7	28	writes `a[1]`, whose index may be outside `v[0].a`
+85	assert.failed	permission	member_matrix.c	7	28	writes `a[1]` without owning it: the object it points to may have ended
+88	assert.failed	out-of-bounds	member_matrix.c	7	43	reads `v[1]`, whose index may be outside `v`
+89	assert.failed	out-of-bounds	member_matrix.c	7	43	writes `a[0]`, whose index may be outside `v[1].a`
+91	assert.failed	permission	member_matrix.c	7	43	writes `a[0]` without owning it: the object it points to may have ended
+94	assert.failed	out-of-bounds	member_matrix.c	7	58	reads `v[1]`, whose index may be outside `v`
+95	assert.failed	out-of-bounds	member_matrix.c	7	58	writes `a[1]`, whose index may be outside `v[1].a`
+97	assert.failed	permission	member_matrix.c	7	58	writes `a[1]` without owning it: the object it points to may have ended
+111	assert.failed[insufficient.permission]	permission	member_matrix.c	12	3	this loop begins without the permission to every cell of every row of `v`
+112	assert.failed[insufficient.permission]	permission	member_matrix.c	12	3	this loop begins without the permission to every cell of every row of `v`
+116	invariant.not.established	internal	member_matrix.c	12	3	internal check: automatic range invariant of `i`
+116	invariant.not.preserved	internal	member_matrix.c	12	3	internal check: automatic range invariant of `i`
+117	invariant.not.established	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+117	invariant.not.preserved	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.established	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+118	invariant.not.preserved	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.established	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+119	invariant.not.preserved	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.established	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+120	invariant.not.preserved	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.established	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+121	invariant.not.preserved	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.established	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+122	invariant.not.preserved	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.established	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+123	invariant.not.preserved	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.established	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+124	invariant.not.preserved	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.established	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+125	invariant.not.preserved	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.established	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+126	invariant.not.preserved	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.established	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+127	invariant.not.preserved	internal	member_matrix.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+128	invariant.not.established	invariant-entry	member_matrix.c	10	3	this loop invariant may not hold on entry
+128	invariant.not.preserved	invariant-preserved	member_matrix.c	10	3	this loop invariant may not be preserved by an iteration
+129	invariant.not.established	overflow	member_matrix.c	11	24	signed `int` subtraction may overflow
+129	invariant.not.preserved	overflow	member_matrix.c	11	24	signed `int` subtraction may overflow
+130	termination.failed	termination	member_matrix.c	11	3	the measure of this loop may not decrease, or may not be bounded below by zero
+133	assert.failed	permission	member_matrix.c	12	23	writes `w.x` without owning it: the object it points to may have ended
+136	assert.failed	overflow	member_matrix.c	12	34	signed `int` addition may overflow
+138	assert.failed	permission	member_matrix.c	12	39	an iteration of this loop ends without the permission to `w.x` that it began with
+139	assert.failed[insufficient.permission]	permission	member_matrix.c	12	39	an iteration of this loop ends without the permission to every cell of every row of `v` that it began with
+140	assert.failed[insufficient.permission]	permission	member_matrix.c	12	39	an iteration of this loop ends without the permission to every cell of every row of `v` that it began with
+141	assert.failed	permission	member_matrix.c	12	39	an iteration of this loop ends without the permission to every cell of every row of `v` that it began with
+143	assert.failed	out-of-bounds	member_matrix.c	13	24	reads `v[1]`, whose index may be outside `v`
+144	assert.failed	out-of-bounds	member_matrix.c	13	24	reads `a[1]`, whose index may be outside `v[1].a`
+145	assert.failed	permission	member_matrix.c	13	24	reads `a[1]` without owning it: the object it points to may have ended
+146	assert.failed	uninitialized	member_matrix.c	13	24	`a[1]` may be read here before it is given a value
+147	assert.failed	check	member_matrix.c	13	33	this `check` may not hold
+148	assert.failed	lifetime	member_matrix.c	14	1	the address of `w.x` may still be in use when its lifetime ends
+149	assert.failed	lifetime	member_matrix.c	14	1	the address of `w` may still be in use when its lifetime ends
+151	assert.failed[insufficient.permission]	lifetime	member_matrix.c	14	1	the address of an element of `v` may still be in use when its lifetime ends
+152	assert.failed[insufficient.permission]	lifetime	member_matrix.c	14	1	the address of an element of `v` may still be in use when its lifetime ends
+153	assert.failed	lifetime	member_matrix.c	14	1	the address of `v` may still be in use when its lifetime ends

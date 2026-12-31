@@ -331,7 +331,7 @@ construct rejected before this record; where an existing function is touched (`i
    - `program_start` stays a trusted contract pinned line by line (item 15); its rows give each (receiver, field) pair
      once.
 
-10. **Loops** (amends 0038 item 3, 0041 item 10, 0043 item 11, 0059 item 8). A loop that touches memory takes, as
+10. **Loops** (amends 0038 item 3, 0041 item 10, 0043 item 11, 0059 item 8; **amended by record 0085** items 1 to 5, S20, 2026-12-30). A loop that touches memory takes, as
     **array places** with 0059 item 8's entry rows, conjuncts and back-edge rows over the bound local: each global
     array the function holds (every one in `main`; elsewhere those its `requires` atoms name, at `write` or at the
     atom's amount, under its guard), each array leaf of every structure object in scope, and each array leaf of a held

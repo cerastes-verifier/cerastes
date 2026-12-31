@@ -15610,7 +15610,7 @@ def index_groups(src: Source, d: Decl) -> set[tuple[str, str, str, str]]:
         if m is None:
             continue
         _g, body = split_guard(m.group("rest"))
-        ir = parse_index_row(body) if body is not None else None
+        ir = parse_index_row(slot_form(body)) if body is not None else None
         if ir is not None and len(ir.binders) >= 2:
             out.add((m.group("kw"), ir.x, ir.ranges[0][0], ir.ranges[0][1]))
     return out
@@ -17313,6 +17313,7 @@ def _owned_acc_row(qt: str) -> tuple[str, str, str, bool] | None:
     """Record 0081 item 4: (X, the lower and the upper bound of the first bound variable, whether the receiver is a LEAF of an element) of a quantified permission row WITHOUT an amount over
     `loc(block_of(X), ..)`, `acc(R.f)` with R the row's trigger: a cell of a range (`parse_range_quantifier_full`) or a leaf of the elements of a range of structures, rows or matrices
     (`parse_leaf_row`, `parse_index_row`); None for any other row."""
+    qt = slot_form(qt)
     bounds = _first_range_of_row(qt)
     if bounds is None:
         return None
@@ -17618,6 +17619,7 @@ def _application_rows_removed(line: str, rest: str, x: str, ranges: dict[tuple[s
 def _first_range_of_row(qt: str) -> tuple[str, str, str] | None:
     """(X, the lower and the upper bound of the first bound variable) of a quantified row over `loc(block_of(X), ..)`: a one-binder row (`parse_range_quantifier_full`, `parse_leaf_row`) or a row
     with inner binders (`parse_index_row`; its bounds are read again from the text, squashed as the other two give theirs: `IndexRow.ranges` drops the grouping)."""
+    qt = slot_form(qt)
     q = parse_range_quantifier_full(qt) or parse_leaf_row(qt)
     if q is not None:
         bm = BLOCK_BASE_RE.match(_squash(q[1]))
@@ -18065,7 +18067,7 @@ def lint_copy_source_rows(src: Source, decls: list[Decl], add: Callable[[int, st
             if m is None:
                 continue
             guard, body = split_guard(m.group("rest"))
-            q = parse_range_quantifier_full(body) if body is not None else None
+            q = parse_range_quantifier_full(slot_form(body)) if body is not None else None
             xm = BLOCK_BASE_RE.match(_squash(q[1])) if q is not None else None
             if xm is None or xm.group(1) not in flags or q[3].startswith("acc(") or _row_acc(q) is not None or q[4] != "0":
                 continue  # (a pointer-form row, `offset_of(t) <= k < offset_of(t) + n`, a call's rows over the same pointer, does not depend on the bound count and is the older rules')
@@ -18377,6 +18379,166 @@ def _loop_conjunct(q, perm_formals: frozenset[str] = frozenset(), amounts: dict[
         if m.group(2).startswith("ptr_") and len(lows) >= 2 and _std_type_range(raw_cons, f"loc({_squash(b)},{k})" if leaf is None else leaf, m.group(2)):
             return "range", []
     return None
+
+
+# Record 0085 items 3 to 5: the values-kept row that only these rules give (the base emits none where a store writes the field) has as its trigger the current read of its own cell alone,
+# `{ SLOT.v_T }`, in place of the slot.  Every other quantified row of a loop keeps the slot as its trigger.  Positive identification: one set of one term, on the values conjunct alone.
+READ_TRIGGER_BINDERS = (("k",), ("k", "j"), ("k", "j", "l"))
+
+
+def added_row_trigger(triggers: list[list[str]]) -> tuple[str, str] | str | None:
+    """THE TRIGGER FORM of the added values rows, in this one place (the mutants of it: `rdtrig_mutants` of scripts/lint_mutate.py).  None: the trigger is not this form's (one term that is no read of a
+    value: the slot of the other rows), and the row is judged by the rules of the other rows.  A string: why the sets are refused.  Else (the slot, the current read of its value), as written."""
+    if len(triggers) > 1:
+        return "a values-kept row of record 0085 has the one trigger set `{ SLOT.v_T }`, the read of its cell, and no other beside it"
+    if len(triggers) != 1 or len(triggers[0]) != 1:
+        return None
+    read = triggers[0][0].strip()
+    m = re.fullmatch(r"(?P<slot>.+)\.v_[\w$']+", read, re.S)
+    if m is None:
+        return None
+    return m.group("slot"), read
+
+
+def read_trigger_row(body: str) -> tuple[str, str | None, str | None] | None:
+    """None when `body` (a quantifier without its guard) is no quantifier over `k[, j[, l]]` whose trigger is a read of a value, or which has two or more trigger sets: every other row is judged as
+    before.  Else (the text the rules of the slot-trigger rows read, why it is refused or None, the ghost `li_...` that bounds the row or None): the row with the slot as its trigger when it is exactly
+    `forall k: Int[, ..] :: { SLOT.v_T } lo <= k && k < hi [&& ..] ==> SLOT.v_T == old[L](SLOT.v_T)`, no antecedent but the bounds of the binders in their order, and, after the bounds of a
+    row with one binder, at most the conjunct of record 0085 item 6, `k < li` (from `0 <= k`, to a literal) or `k < offset_of(B) + li` (from `offset_of(B) <= k`).  The rules of the slot-trigger rows
+    then judge SLOT, the bounds, the place and the label; `below_ghost_problems` judges the ghost."""
+    q = parse_quantifier(body)
+    if q is None:
+        return None
+    binders, triggers, rest = q
+    names = tuple(n for n, _t in binders)
+    if names not in READ_TRIGGER_BINDERS or any(t != "Int" for _n, t in binders):
+        return None
+    form = added_row_trigger(triggers)
+    if form is None or isinstance(form, str):
+        return None if form is None else (body, form, None)
+    slot, read = form[0], _squash(form[1])
+    slot_set = f"{body.strip()[:BINDERS_RE.match(body.strip()).end()]}{{ {slot} }} "  # the head with the slot as its trigger, as the rules of the slot-trigger rows read it
+    parts = _split_top(rest, "==>")
+    try:
+        raw = _flatten_and(parts[0]) if len(parts) == 2 else []
+    except ValueError:
+        raw = []
+    ante = [_squash(c) for c in raw]
+    ghost = None
+    if len(names) == 1 and len(ante) == 3:
+        if ante[0] == "0<=k" and re.fullmatch(r"k<[0-9]+", ante[1]) is not None:
+            m = re.fullmatch(r"k<(?P<li>li_[\w$']+)", ante[2])
+        elif (lo := re.fullmatch(r"offset_of\((?P<b>[A-Za-z_$][\w$']*)\)<=k", ante[0])) is not None:
+            m = re.fullmatch(rf"k<\(offset_of\({re.escape(lo.group('b'))}\)\+(?P<li>li_[\w$']+)\)", ante[2])
+        else:
+            m = None
+        if m is not None:
+            ghost = m.group("li")
+            ante, raw = ante[:2], raw[:2]
+    bounds = len(ante) == 2 * len(names) and all(
+        ante[2 * i].endswith(f"<={b}") and ante[2 * i + 1].startswith(f"{b}<") for i, b in enumerate(names))
+    if not bounds or re.fullmatch(re.escape(read) + r"==old\[[\w$']+\]\(" + re.escape(read) + r"\)", _squash(_strip_wrap(parts[1]))) is None:
+        return body, ("only the values-kept conjunct `bounds ==> SLOT.v_T == old[L](SLOT.v_T)` takes the read of its cell as trigger: the field of the trigger is the field kept, and no antecedent stands "
+                      "beside the bounds of the binders (and, of one binder, the `k < li` of record 0085 item 6)"), None
+    if ghost is None:
+        return slot_set + rest, None, None
+    return f"{slot_set}(({raw[0]}) && ({raw[1]})) ==> {parts[1].strip()}", None, ghost
+
+
+def slot_form(body: str) -> str:
+    """The text of a quantified row as the rules of the slot-trigger rows read it: of a row whose trigger is the read of its cell (record 0085, `read_trigger_row`) the row with the slot as its trigger,
+    of every other `body` itself.  Every rule that parses the rows of a body by their slot goes through this, so that none skips a row because of its trigger (a row that `read_trigger_row` refuses
+    stays as written: `lint_quantified_rows` reports it)."""
+    row = read_trigger_row(body)
+    return body if row is None else row[0]
+
+
+def slot_trigger_line(code: str) -> str:
+    """The logical line `code` with the slot as the trigger of its quantifier, when it is an `invariant` whose row `read_trigger_row` accepts (the trigger is the read of the row's own slot and field,
+    and the row keeps that read: record 0085); `code` itself otherwise.  For a rule that judges every read of a value on a line, the trigger's included (record 0076 item 2)."""
+    m = QUANT_STMT_RE.match(code)
+    if m is None or m.group("kw") != "invariant":
+        return code
+    _guard, body = split_guard(m.group("rest"))
+    row = None if body is None else read_trigger_row(body)
+    if row is None or row[1] is not None:
+        return code
+    slot, read = added_row_trigger(parse_quantifier(body)[1])
+    return code.replace(f"{{ {read} }}", f"{{ {slot} }}", 1)
+
+
+# Record 0085 item 6: the ghost `li_<index>__<n>` of the loop labelled `lh_<n>`, the value of the index when the loop is entered.
+BELOW_GHOST_RE = re.compile(r"(?<![\w$'.])li_[\w$']*")
+BELOW_NAME_RE = re.compile(r"^li_(?P<x>[pv]_[\w$']+__[0-9]+)__(?P<n>[0-9]+)$")
+BELOW_ASSIGN_LINE_RE = re.compile(r"^\s*li_[\w$']+\s*:=\s*[\w$']+\s*$")
+
+
+def below_ghost_problems(src: Source, decls: list[Decl], rows: dict[int, str]) -> Iterator[tuple[int, str]]:
+    """Record 0085 item 6, positive identification of every line that names a `li_...`: in a method, one `var li: Int`; one `li := X`, X the index its name holds, in the run of such assignments
+    directly before the `label lh_<n>` of its loop; `invariant li <= X` in that loop or a loop inside it; and a values-kept row (`rows`: the line and the ghost, as `lint_quantified_rows` accepted
+    it) among that loop's own invariants, kept at that label, beside `invariant li <= X` of the same loop.  Every other line that names a ghost is refused."""
+    seen: set[int] = set()
+    for d in decls:
+        if d.kind != "method" or not d.has_body:
+            continue
+        uses: dict[str, list[int]] = {}
+        for n in range(d.line, d.end_line + 1):
+            found = BELOW_GHOST_RE.findall(src.code[n - 1])
+            if not found:
+                continue
+            seen.add(n)
+            if len(found) != 1:
+                yield n, "a line names one ghost `li_` of record 0085 item 6, once"
+                continue
+            uses.setdefault(found[0], []).append(n)
+        if not uses:
+            continue
+        loops = viper_loops(src, d, blank_ok=True)
+        for name, lines in uses.items():
+            nm = BELOW_NAME_RE.match(name)
+            if nm is None:
+                yield lines[0], f"`{name}` is not `li_<index>__<loop>` (record 0085 item 6)"
+                continue
+            x, label = nm.group("x"), f"lh_{nm.group('n')}"
+            own = [lp for lp in loops if lp.label == label]
+            if len(own) != 1:
+                yield lines[0], f"`{name}` belongs to the loop labelled `{label}`, and the method has {len(own)} such loops (record 0085 item 6)"
+                continue
+            loop = own[0]
+            le = f"{name}<={x}"
+            own_le = any(_squash(rest) == le for _n, rest in loop.invariants)
+            inner = {n for lp in loops if lp is loop or loop.open < lp.head < loop.close for n, _rest in lp.invariants}
+            own_lines = {n for n, _rest in loop.invariants}
+            declared: list[int] = []
+            assigned: list[int] = []
+            for n in lines:
+                code = src.code[n - 1].strip()
+                if re.fullmatch(rf"var\s+{re.escape(name)}\s*:\s*Int", code):
+                    declared.append(n)
+                elif re.fullmatch(rf"{re.escape(name)}\s*:=\s*[\w$']+", code):
+                    assigned.append(n)
+                    at = n + 1
+                    while at <= d.end_line and BELOW_ASSIGN_LINE_RE.match(src.code[at - 1]):
+                        at += 1
+                    if code.split(":=")[1].strip() != x:
+                        yield n, f"`{name}` takes the value of `{x}`, the index its name holds (record 0085 item 6)"
+                    elif at > d.end_line or src.code[at - 1].strip() != f"label {label}":
+                        yield n, f"`{name}` is assigned right before `label {label}`, with no statement between but other such assignments (record 0085 item 6)"
+                elif n in inner and code.startswith("invariant") and _squash(code[len("invariant"):]) == le:
+                    pass
+                elif rows.get(n) == name and n in own_lines:
+                    if re.findall(r"(?<![\w$'])old\s*\[\s*([^\]]*?)\s*\]", code) != [label]:
+                        yield n, f"a row bounded by `{name}` keeps the values of the entry of its loop, `old[{label}]` (record 0085 item 6)"
+                    if not own_le:
+                        yield n, f"a row bounded by `{name}` stands in a loop with `invariant {name} <= {x}` (record 0085 item 6)"
+                else:
+                    yield n, (f"`{name}` stands only in its declaration, in its one assignment before `label {label}`, in `invariant {name} <= {x}` of that loop or a loop inside it, "
+                              "and as the bound of a values-kept row of that loop (record 0085 item 6)")
+            if len(declared) != 1 or len(assigned) != 1:
+                yield (assigned[1:] or declared[1:] or lines)[0], f"`{name}` is declared once and assigned once (record 0085 item 6): {len(declared)} declarations, {len(assigned)} assignments"
+    for n, code in enumerate(src.code, start=1):
+        if n not in seen and BELOW_GHOST_RE.search(code):
+            yield n, "a ghost `li_` of record 0085 item 6 stands only in a method with a body"
 
 
 # ---------------------------------------------------------------------------
@@ -24850,6 +25012,7 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
             if lm:
                 seen.add(lm.group(1))
     marked_lines: set[int] = set()
+    below_rows: dict[int, str] = {}  # record 0085 item 6: the values-kept rows bounded by a ghost, line -> ghost
     wb_suffixes: list[set[str] | None] = [None]  # the element suffixes of the unit's array views, read on first use (`array_view_suffixes`)
     method_of: dict[int, Decl] = {}
     for d in decls:
@@ -25010,6 +25173,9 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
         guard, body = split_guard(m.group("rest")) if m else (None, None)
         plain = bool(m and FORALL_RE.match(m.group("rest").strip()))  # no guard, no wrapping: the older rows' text
         starts_q = body is not None
+        read_trigger = read_trigger_row(body) if starts_q else None  # record 0085: a values-kept row whose trigger is the read of its cell
+        if read_trigger is not None:
+            body = read_trigger[0]
         q = parse_range_quantifier_full(body) if starts_q else None
         if q is None and starts_q:
             q = parse_leaf_row(body)  # decision 0064 item 17: a row over a leaf of an array of structures (a seventh field, its receiver)
@@ -25265,6 +25431,19 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
             roots, lens = block_ctx[md.line]
             why = block_row_problem(kind, guard, bq, gb_names, array_counts, roots, lens, perm_formals(lineno)) or ""
             ok = not why
+        if read_trigger is not None:
+            # record 0085: the read stands as the trigger of the values conjunct of an array or range place only (an `invariant` that the rules for such a place read)
+            refused = read_trigger[1]
+            if refused is None and ok and not (kind == "invariant" and (q is not None or ir is not None)):
+                refused = "the read of a cell is the trigger of the values-kept `invariant` of an array or range place only"
+            if refused is None and ok and (ghost := read_trigger[2]) is not None:
+                # record 0085 item 6: over a scalar leaf of an array of structures; a guard only over a range atom's place
+                if leaf_row and (guard is None or _squash(q[4]).startswith("offset_of(")):
+                    below_rows[lineno] = ghost
+                else:
+                    refused = "a row bounded by a `li_` is over a leaf of the elements of an array of structures, under a guard only over a held range (record 0085 item 6)"
+            if refused is not None:
+                ok, why = False, refused
         if not ok:
             if has_q:
                 add(lineno, "`forall` outside the shapes of decision 0059: the `alloc_arr_<t>` and `zero_arr_<t>` contracts, "
@@ -25279,6 +25458,8 @@ def lint_quantified_rows(src: Source, decls: list[Decl], entries: list[MapEntry]
                 for lab in found:
                     if lab not in labels_before.get(lineno, set()):
                         add(lineno, f"`old[{lab}]` names a label that no earlier `label {lab}` of the method defines (decision 0059 item 8)")
+    for n, why in below_ghost_problems(src, decls, below_rows):
+        add(n, why)
     if entries is None:
         return
     mname = map_name
@@ -27289,7 +27470,7 @@ def lint_body_index_rows(src: Source, decls: list[Decl], add: Callable[[int, str
             if m is None or m.group("kw") not in ("assert", "exhale", "invariant"):
                 continue
             _g, body = split_guard(m.group("rest"))
-            ir = parse_index_row(body) if body is not None else None
+            ir = parse_index_row(slot_form(body)) if body is not None else None
             if ir is None or len(ir.binders) < 2:
                 continue
             facts = have.get((ir.x, ir.ranges[0][0], ir.ranges[0][1]))
@@ -40326,6 +40507,9 @@ def lint_fn_cells(src: Source, decls: list[Decl], add: Callable[[int, str], None
             if _fn_value_fields(tree) != _fn_permitted_values(tree) + len(sh.member_clauses if sh is not None else ()):
                 add(n, "a user's predicate reads the value of a function pointer outside its member clauses (`p->m` compared with `NULL` or a function), the last conjuncts of its body (record 0076 items 9 and 24)")
             continue
+        if (slotted := slot_trigger_line(code)) != code:
+            # record 0085: the read that is the trigger of a values-kept row is no use of the value
+            tree = _fn_tree(_FNPTR_TOKEN_RE.findall(slotted))
         reader = _FnCellReader(methods, apps)
         if reader.expression(tree):
             reader.why.append("a function pointer value stands alone")

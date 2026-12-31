@@ -208,7 +208,7 @@ pointers into arrays. Ranges in contracts (`owns_range`, `reads_range`, array pa
    - **Lint:** a row with an expected reason has exactly this shape; a `forall` appears only in the shapes this record
      lists (the two trusted contracts, marked rows, the range `exhale`, item 8's invariant conjuncts).
 
-8. **Loops** (0038 items 3 and 4, for a block with more than one slot). A loop that touches memory takes each array
+8. **Loops** (0038 items 3 and 4, for a block with more than one slot; **amended by record 0085** item 6, S20, 2026-12-30: for an array of structures two more automatic conjuncts, the elements below a growing index at `old[label]`). A loop that touches memory takes each array
    in an open scope as a **range place**.
    - **Entry**, after the scalar snapshots: the label `lh_<loop>`; a marked row per field, "this loop begins without the
      permission to every element of `a`" (`permission`; it can fail only after a callee kept an element); the liveness

@@ -1,0 +1,7 @@
+Real emitted Viper with the values-kept row of record 0085 (the read of the cell as its trigger, `{ SLOT.v_T }`), for ReadTriggerValuesRowTests in
+scripts/test_lint_viper.py and RdtrigClassTests in scripts/test_lint_mutate.py.
+
+member_array.vpr, member_matrix.vpr: from the .c files beside them, `cerastes verify <file> --std=c23 --keep-vpr=...` with the build that lands
+record 0085 (the maps' file names cut to the bare name).  pointer_range (a member array over a pointer's range), offset_range (a range at an offset), fn_member (a function
+pointer kept in an array of structures) and copy_source (a row over the member of a structure copy) are emitted the same way.  guarded_range.vpr: the VIR self-test case `e1e2c1_owning_loop`.
+range_offset.vpr: `frozen/c2`'s emission, C23, of doc/modules/ROOT/examples/memory/range_offset_error.c (no read-trigger row of its own: the text that a test gives one outside an invariant).

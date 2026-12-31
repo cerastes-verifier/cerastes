@@ -1,0 +1,185 @@
+30	not.wellformed	internal	copy_source.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+31	not.wellformed	internal	copy_source.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+31	postcondition.violated	internal	copy_source.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+32	not.wellformed	internal	copy_source.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+32	postcondition.violated	internal	copy_source.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+33	not.wellformed	internal	copy_source.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+33	postcondition.violated	internal	copy_source.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+34	not.wellformed	internal	copy_source.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+34	postcondition.violated	internal	copy_source.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+35	not.wellformed	internal	copy_source.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+35	postcondition.violated	internal	copy_source.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+36	not.wellformed	internal	copy_source.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+36	postcondition.violated	internal	copy_source.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+37	not.wellformed	internal	copy_source.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+37	postcondition.violated	internal	copy_source.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+38	not.wellformed	internal	copy_source.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+38	postcondition.violated	internal	copy_source.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+39	not.wellformed	internal	copy_source.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct M`
+39	postcondition.violated	internal	copy_source.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct M`
+44	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+45	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+46	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+47	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+48	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+49	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+50	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+51	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+52	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+52	postcondition.violated	internal	copy_source.c	10	5	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+53	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+53	postcondition.violated	internal	copy_source.c	10	5	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+54	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+54	postcondition.violated	internal	copy_source.c	10	5	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+55	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+55	postcondition.violated	internal	copy_source.c	10	5	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+56	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+56	postcondition.violated	internal	copy_source.c	10	5	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+57	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+57	postcondition.violated	internal	copy_source.c	10	5	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+58	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+58	postcondition.violated	internal	copy_source.c	10	5	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+59	not.wellformed	internal	copy_source.c	10	5	internal check: well-formedness of the trusted contract of the copy of an array of `int`
+59	postcondition.violated	internal	copy_source.c	10	5	internal check: Silicon's own check of the trusted contract of the copy of an array of `int`
+64	not.wellformed	internal	copy_source.c	8	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+64	postcondition.violated	internal	copy_source.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+65	not.wellformed	internal	copy_source.c	8	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+65	postcondition.violated	internal	copy_source.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+66	not.wellformed	internal	copy_source.c	8	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+66	postcondition.violated	internal	copy_source.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+71	not.wellformed	internal	copy_source.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+71	postcondition.violated	internal	copy_source.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+72	not.wellformed	internal	copy_source.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+72	postcondition.violated	internal	copy_source.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+73	not.wellformed	internal	copy_source.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+73	postcondition.violated	internal	copy_source.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+74	not.wellformed	internal	copy_source.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+74	postcondition.violated	internal	copy_source.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+75	not.wellformed	internal	copy_source.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+75	postcondition.violated	internal	copy_source.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+76	not.wellformed	internal	copy_source.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+76	postcondition.violated	internal	copy_source.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+77	not.wellformed	internal	copy_source.c	3	8	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct M`
+77	postcondition.violated	internal	copy_source.c	3	8	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct M`
+112	call.precondition	internal	copy_source.c	6	12	internal check: Silicon's own check of the allocation of `v`
+113	call.precondition	internal	copy_source.c	7	12	internal check: Silicon's own check of the allocation of `s`
+114	call.precondition	internal	copy_source.c	8	12	internal check: Silicon's own check of the allocation of `w`
+115	assert.failed	out-of-bounds	copy_source.c	9	13	reads `v[0]`, whose index may be outside `v`
+116	assert.failed	out-of-bounds	copy_source.c	9	13	writes `a[0]`, whose index may be outside `v[0].a`
+118	assert.failed	permission	copy_source.c	9	13	writes `a[0]` without owning it: the object it points to may have ended
+121	assert.failed	out-of-bounds	copy_source.c	9	28	reads `v[0]`, whose index may be outside `v`
+122	assert.failed	out-of-bounds	copy_source.c	9	28	writes `a[1]`, whose index may be outside `v[0].a`
+124	assert.failed	permission	copy_source.c	9	28	writes `a[1]` without owning it: the object it points to may have ended
+127	assert.failed	out-of-bounds	copy_source.c	9	43	reads `v[0]`, whose index may be outside `v`
+128	assert.failed	out-of-bounds	copy_source.c	9	43	writes `a[2]`, whose index may be outside `v[0].a`
+130	assert.failed	permission	copy_source.c	9	43	writes `a[2]` without owning it: the object it points to may have ended
+133	assert.failed	out-of-bounds	copy_source.c	9	55	writes `v[0]`, whose index may be outside `v`
+135	assert.failed	permission	copy_source.c	9	55	writes `v[0].n` without owning it: the object it points to may have ended
+138	assert.failed	out-of-bounds	copy_source.c	10	5	reads `v[0]`, whose index may be outside `v`
+139	assert.failed	permission	copy_source.c	10	5	reads `v[0].n` without owning it: the object it points to may have ended
+140	assert.failed	uninitialized	copy_source.c	10	5	`v[0].n` may be read here before it is given a value
+143	assert.failed	permission	copy_source.c	10	5	writes `s.n` without owning it: the object it points to may have ended
+146	assert.failed	out-of-bounds	copy_source.c	10	5	reads `v[0]`, whose index may be outside `v`
+151	assert.failed	permission	copy_source.c	10	5	copies `v[0].a`, whose elements the function may not hold (a callee may have kept them)
+152	assert.failed[insufficient.permission]	permission	copy_source.c	10	5	copies `v[0].a`, whose elements the function may not hold (a callee may have kept them)
+153	assert.failed[insufficient.permission]	permission	copy_source.c	10	5	copies `v[0].a`, whose elements the function may not hold (a callee may have kept them)
+154	assert.failed	uninitialized	copy_source.c	10	5	copies `v[0]`, whose member `v[0].a` may hold an element without a value
+155	assert.failed[insufficient.permission]	permission	copy_source.c	10	5	writes `s.a` without owning every element of it: the object it belongs to may have ended
+156	assert.failed[insufficient.permission]	permission	copy_source.c	10	5	writes `s.a` without owning every element of it: the object it belongs to may have ended
+157	assert.failed	internal	copy_source.c	10	5	internal check: the two arrays of a copy are distinct blocks
+158	call.precondition	internal	copy_source.c	10	5	internal check: Silicon's own check of the copy of an array member
+181	assert.failed[insufficient.permission]	permission	copy_source.c	14	3	this loop begins without the permission to every cell of every row of `v`
+182	assert.failed[insufficient.permission]	permission	copy_source.c	14	3	this loop begins without the permission to every cell of every row of `v`
+184	assert.failed[insufficient.permission]	permission	copy_source.c	14	3	this loop begins without the permission to the member `n` of every element of `v`
+185	assert.failed[insufficient.permission]	permission	copy_source.c	14	3	this loop begins without the permission to the member `n` of every element of `v`
+186	assert.failed[insufficient.permission]	permission	copy_source.c	14	3	this loop begins without the permission to every element of `s.a`
+187	assert.failed[insufficient.permission]	permission	copy_source.c	14	3	this loop begins without the permission to every element of `s.a`
+190	invariant.not.established	internal	copy_source.c	14	3	internal check: automatic range invariant of `i`
+190	invariant.not.preserved	internal	copy_source.c	14	3	internal check: automatic range invariant of `i`
+191	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+191	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+192	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+192	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+193	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+193	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+194	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+194	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+195	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+195	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+196	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+196	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+197	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+197	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+198	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+198	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+199	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+199	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+200	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+200	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+201	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+201	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+202	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+202	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+203	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+203	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+204	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+204	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+205	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+205	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+206	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+206	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+207	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+207	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+208	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+208	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+209	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+209	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+210	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+210	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+211	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+211	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+212	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+212	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+213	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+213	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+214	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+214	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+215	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+215	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+216	invariant.not.established	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+216	invariant.not.preserved	internal	copy_source.c	14	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+217	invariant.not.established	invariant-entry	copy_source.c	12	3	this loop invariant may not hold on entry
+217	invariant.not.preserved	invariant-preserved	copy_source.c	12	3	this loop invariant may not be preserved by an iteration
+218	invariant.not.established	overflow	copy_source.c	13	24	signed `int` subtraction may overflow
+218	invariant.not.preserved	overflow	copy_source.c	13	24	signed `int` subtraction may overflow
+219	termination.failed	termination	copy_source.c	13	3	the measure of this loop may not decrease, or may not be bounded below by zero
+222	assert.failed	permission	copy_source.c	14	23	writes `w.x` without owning it: the object it points to may have ended
+225	assert.failed	overflow	copy_source.c	14	34	signed `int` addition may overflow
+227	assert.failed	permission	copy_source.c	14	39	an iteration of this loop ends without the permission to `s.n` that it began with
+228	assert.failed	permission	copy_source.c	14	39	an iteration of this loop ends without the permission to `w.x` that it began with
+229	assert.failed[insufficient.permission]	permission	copy_source.c	14	39	an iteration of this loop ends without the permission to every cell of every row of `v` that it began with
+230	assert.failed[insufficient.permission]	permission	copy_source.c	14	39	an iteration of this loop ends without the permission to every cell of every row of `v` that it began with
+231	assert.failed	permission	copy_source.c	14	39	an iteration of this loop ends without the permission to every cell of every row of `v` that it began with
+232	assert.failed[insufficient.permission]	permission	copy_source.c	14	39	an iteration of this loop ends without the permission to the member `n` of every element of `v` that it began with
+233	assert.failed[insufficient.permission]	permission	copy_source.c	14	39	an iteration of this loop ends without the permission to the member `n` of every element of `v` that it began with
+234	assert.failed[insufficient.permission]	permission	copy_source.c	14	39	an iteration of this loop ends without the permission to `s.a` that it began with
+235	assert.failed[insufficient.permission]	permission	copy_source.c	14	39	an iteration of this loop ends without the permission to `s.a` that it began with
+237	assert.failed	out-of-bounds	copy_source.c	15	21	reads `s.a[2]`, whose index may be outside `s.a`
+238	assert.failed	permission	copy_source.c	15	21	reads `s.a[2]` without owning it: a callee may have kept its object
+239	assert.failed	uninitialized	copy_source.c	15	21	`s.a[2]` may be read here before it is given a value
+240	assert.failed	out-of-bounds	copy_source.c	15	39	reads `v[0]`, whose index may be outside `v`
+241	assert.failed	out-of-bounds	copy_source.c	15	39	reads `a[1]`, whose index may be outside `v[0].a`
+242	assert.failed	permission	copy_source.c	15	39	reads `a[1]` without owning it: the object it points to may have ended
+243	assert.failed	uninitialized	copy_source.c	15	39	`a[1]` may be read here before it is given a value
+244	assert.failed	check	copy_source.c	15	48	this `check` may not hold
+245	assert.failed	lifetime	copy_source.c	16	1	the address of `w.x` may still be in use when its lifetime ends
+246	assert.failed	lifetime	copy_source.c	16	1	the address of `w` may still be in use when its lifetime ends
+248	assert.failed	lifetime	copy_source.c	16	1	the address of `s.n` may still be in use when its lifetime ends
+250	assert.failed[insufficient.permission]	lifetime	copy_source.c	16	1	the address of an element of `s.a` may still be in use when its lifetime ends
+251	assert.failed[insufficient.permission]	lifetime	copy_source.c	16	1	the address of an element of `s.a` may still be in use when its lifetime ends
+252	assert.failed	lifetime	copy_source.c	16	1	the address of `s` may still be in use when its lifetime ends
+257	assert.failed[insufficient.permission]	lifetime	copy_source.c	16	1	the address of an element of `v` may still be in use when its lifetime ends
+258	assert.failed[insufficient.permission]	lifetime	copy_source.c	16	1	the address of an element of `v` may still be in use when its lifetime ends
+259	assert.failed[insufficient.permission]	lifetime	copy_source.c	16	1	the address of an element of `v` may still be in use when its lifetime ends
+260	assert.failed[insufficient.permission]	lifetime	copy_source.c	16	1	the address of an element of `v` may still be in use when its lifetime ends
+261	assert.failed	lifetime	copy_source.c	16	1	the address of `v` may still be in use when its lifetime ends

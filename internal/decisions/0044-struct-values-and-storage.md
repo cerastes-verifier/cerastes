@@ -165,7 +165,7 @@ results, `f().x`, temporaries (`S{…}`, `S()`, compound literals), and struct o
      literals (`(static int){5}`, `(constexpr int){5}`) never reach cerastes: EDG refuses them (P67, P68). A `volatile` or
      `_Atomic` literal is rejected as a value too (M8, as 0043 item 2's qualified members; audit round 2, S1).
    - **Unevaluated operands** (`sizeof`, `typeof`, `_Generic`, `alignof`) create no hidden object and store nothing.
-8. **Struct globals** (amends 0041 items 2–5, 7, 10, 11).
+8. **Struct globals** (amends 0041 items 2–5, 7, 10, 11; its loop rule **amended by record 0085** items 2 to 5, S20, 2026-12-30).
    - **Layout:** a struct global's block `GB_g()` holds the slot `loc(GB_g(), 0)` with its member blocks (0043 item 3).
    - **Facts:** the global facts (every method's first `requires`, and `program_start`'s first `ensures`) gain, for each
      struct global, the member lengths `len(member(X, k)) == 1` of every slot `X` of `loc(GB_g(), 0)` and the slot facts

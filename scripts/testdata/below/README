@@ -1,0 +1,5 @@
+Real emitted Viper with rule D's lines (record 0085 item 6), for BelowGhostTests in scripts/test_lint_viper.py and BelowClassTests in scripts/test_lint_mutate.py.
+From the .c files beside them, `cerastes verify <file> --std=c23 --keep-vpr=...` with the build that lands rule D (the maps' file names cut to the bare name).
+nested_loops: a loop's pair carried by two nested loops; two_indexes: three loops with a ghost each; held_guarded: a range held by `owns(ga)` under a guard;
+whole_element: two leaves beside one ghost.
+strlit_in_loop: a string literal read in the loop, whose rows the literal rules blank in the middle of the loop's invariants (the header goes on past them).

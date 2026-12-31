@@ -8899,6 +8899,404 @@ class ArrayQuantifierTests(unittest.TestCase):
         self.assertTrue(any("no earlier `label lh_0`" in p for p in self.probs(lines)))
 
 
+class ReadTriggerValuesRowTests(unittest.TestCase):
+    """Record 0085 items 3 to 5: the values-kept row that only rules A to C give has as its one trigger the read of its cell, `{ SLOT.v_T }` (`read_trigger_row`); no other quantified row does, and no
+    second set, other read, other field or further antecedent stands.  The real texts are testdata/read_trigger (their README): a member array of a local array of structures, a matrix member (two
+    bound variables) and a guarded range place."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "read_trigger"
+    REAL = ("member_array", "member_matrix", "guarded_range", "pointer_range", "offset_range", "fn_member", "copy_source")
+    CELL = "loc(block_of(v_a), k)"
+    READ_ROW = re.compile(r"forall k: Int[^{}]*:: \{ (?P<read>[^{}]*\.v_[\w$']+) \} (?!\{)")
+    method, probs, conjuncts, loop, loop_lines = (ArrayQuantifierTests.method, ArrayQuantifierTests.probs, ArrayQuantifierTests.conjuncts,
+                                                  ArrayQuantifierTests.loop, ArrayQuantifierTests.loop_lines)
+
+    def kept(self, sets, extra="", cons=None):
+        cell = self.CELL
+        rng = f"((0 <= k) && (k < 3){extra})"
+        cons = cons or f"({cell}.v_int == old[lh_0]({cell}.v_int))"
+        return f"    invariant forall k: Int :: {sets} {rng} ==> {cons}"
+
+    def sets(self, *terms):
+        return " ".join(f"{{ {t} }}" for t in terms)
+
+    def test_the_read_trigger_of_a_values_row_is_clean(self):
+        read = f"{self.CELL}.v_int"
+        self.assertEqual(self.probs(self.loop_lines(self.kept(self.sets(read)))), [])
+        self.assertEqual(self.probs(self.loop_lines(f"    invariant (x > 0) ==> ({self.kept(self.sets(read)).split('invariant ')[1]})")), [])
+        # the other rows' form, the slot as the trigger, stays accepted on a values row
+        self.assertEqual(self.probs(self.loop_lines(self.kept(self.sets(self.CELL)))), [])
+
+    def test_every_other_trigger_of_a_values_row_is_refused(self):
+        cell, read = self.CELL, f"{self.CELL}.v_int"
+        other = "loc(block_of(v_a), 0)"
+        c = self.conjuncts()
+        mutants = {
+            "the trigger reads the loop's entry": self.kept(self.sets(f"old[lh_0]({read})")),
+            "another field": self.kept(self.sets(f"{cell}.v_bool")),
+            "the flag cell": self.kept(self.sets(f"{cell}.d_int")),
+            "another slot": self.kept(self.sets(f"{other}.v_int")),
+            "the slot's set and the read's": self.kept(self.sets(cell, read)),
+            "the read's set and the slot's": self.kept(self.sets(read, cell)),
+            "the read's set twice": self.kept(self.sets(read, read)),
+            "three sets": self.kept(self.sets(cell, read, cell)),
+            "two terms in one set": self.kept(f"{{ {read}, {cell} }}"),
+            "a flag antecedent beside the bounds": self.kept(self.sets(read), extra=f" && {cell}.d_int"),
+            "an amount antecedent beside the bounds": self.kept(self.sets(read), extra=" && (kv > none)"),
+            "a lost upper bound": self.kept(self.sets(read)).replace("((0 <= k) && (k < 3))", "(0 <= k)"),
+            "kept at the current state": self.kept(self.sets(read), cons=f"({read} == {read})"),
+            "the field read outside old": self.kept(self.sets(read), cons=f"({read} == old[lh_0]({cell}).v_int)"),
+            "a label no loop has": self.kept(self.sets(read)).replace("old[lh_0]", "old[lh_9]"),
+            "the flags kept": c["flags"].replace(f"{{ {cell} }}", self.sets(read), 1),
+            "the range": c["range"].replace(f"{{ {cell} }}", self.sets(read), 1),
+            "the permission": c["acc"].replace(f"{{ {cell} }}", self.sets(read), 1),
+        }
+        for label, inv in mutants.items():
+            with self.subTest(mutant=label):
+                self.assertTrue(self.probs(self.loop_lines(inv)), label)
+
+    def test_the_read_trigger_stands_in_an_invariant_only(self):
+        row = self.kept(self.sets(f"{self.CELL}.v_int")).split("invariant ")[1]
+        for row_ in (row, row.replace("old[lh_0](", "(")):
+            for lines in (self.method([Check(f"  assert {row_}", A, "check")]),
+                          ["method m__2(v_a: Ref)", Check(f"  ensures {row_}", P, "postcondition"), "  decreases", "{", "}"],
+                          self.method([f"  exhale {row_}"])):
+                with self.subTest(lines=lines[-2]):
+                    probs = self.probs(lines)
+                    self.assertTrue(probs, lines)
+
+    def real(self, name):
+        return (self.DATA / f"{name}.vpr").read_text(), (self.DATA / f"{name}.vpr.map").read_text()
+
+    def test_the_real_texts_are_clean(self):
+        for name in self.REAL:
+            with self.subTest(name=name):
+                text, map_text = self.real(name)
+                self.assertTrue(any(self.READ_ROW.search(l) for l in text.split("\n")), name)
+                self.assertEqual(lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map"), [])
+
+    def test_a_change_to_a_real_read_trigger_row_is_refused(self):
+        for name in self.REAL:
+            text, map_text = self.real(name)
+            lines = text.split("\n")
+            n = next(i for i, l in enumerate(lines) if self.READ_ROW.search(l))
+            line = lines[n]
+            read = self.READ_ROW.search(line).group("read")
+            sets = f"{{ {read} }}"
+            slot, field = read.rsplit(".", 1)
+            mutants = {
+                "on old": line.replace(sets, f"{{ old[lh_0]({read}) }}"),
+                "other field": line.replace(sets, f"{{ {slot}.{field.replace('v_', 'd_', 1)} }}"),
+                "another slot": line.replace(sets, f"{{ {slot.replace(', k)', ', 0)')}.{field} }}"),
+                "the slot's set before": line.replace(sets, f"{{ {slot} }} {sets}"),
+                "the slot's set after": line.replace(sets, f"{sets} {{ {slot} }}"),
+                "a flag beside the bounds": line.replace(f" ==> ({read} ==", f" && {slot}.{field.replace('v_', 'd_', 1)} ==> ({read} =="),
+                "no upper bound": line.replace(" && (k < 2)", "").replace(" && (k < 3)", "").replace(" && (k < (offset_of(p_p__0) + p_n__1))", "")
+                .replace(" && (k < ((offset_of(p_p__0) + 1) + (p_n__1 - 1)))", ""),
+                "another label": line.replace("old[lh_0](", "old[lh_9]("),
+            }
+            for label, mutant in mutants.items():
+                with self.subTest(name=name, mutant=label):
+                    self.assertNotEqual(mutant, line)
+                    out = lines[:n] + [mutant] + lines[n + 1:]
+                    self.assertTrue(lv.lint_vpr("\n".join(out), map_text, "t.vpr", "t.vpr.map"), label)
+
+    def changed(self, name, line, old, new):
+        """The problems of testdata text `name` with `old` replaced by `new` on line `line`, which must hold it."""
+        text, map_text = self.real(name)
+        lines = text.split("\n")
+        self.assertIn(old, lines[line - 1])
+        lines[line - 1] = lines[line - 1].replace(old, new)
+        return lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map")
+
+    def test_the_rules_that_parse_a_row_by_its_slot_read_a_read_trigger_row(self):
+        # audit VL item 1: three rules got None from the parsers on such a row and skipped it
+        low, up = "(offset_of(p_p__0) + 1)", "+ (p_n__1 - 1)))"
+        for label, name, line, old, new, why in (
+                ("another offset", "offset_range", 93, low, "(offset_of(p_p__0) + 3)", "record 0065 item 8"),
+                ("two offsets", "offset_range", 93, f"{low} <= k", "(offset_of(p_p__0) + 0) <= k", "record 0065 item 8"),
+                ("a count more", "offset_range", 93, up, "+ ((p_n__1 - 1) + 1)))", "record 0065 item 8"),
+                ("an inner count more", "pointer_range", 102, "(j < 3)", "(j < 4)", "question 379"),
+                ("an inner count less", "pointer_range", 102, "(j < 3)", "(j < 2)", "question 379"),
+                ("the next member", "pointer_range", 102, "), 0), j)", "), 1), j)", "question 379"),
+                ("over an element copy's root", "copy_source", 216, "block_of(t__9)", "block_of(t__6)", "an element copy's roots bind")):
+            with self.subTest(case=label):
+                probs = self.changed(name, line, old, new)
+                self.assertTrue(any(p.startswith(f"t.vpr:{line}:") and why in p for p in probs), (why, probs))
+
+    def test_a_read_trigger_row_counts_for_the_index_groups(self):
+        text = self.real("member_matrix")[0].split("\n")
+        row = next(i for i, l in enumerate(text) if self.READ_ROW.search(l))
+        only = [l if i == row or "forall k: Int, j: Int" not in l else "" for i, l in enumerate(text)]
+        src, decls, _a, _b = lv.masked_source("\n".join(only))
+        groups = set().union(*(lv.index_groups(src, d) for d in decls if d.kind == "method" and d.line <= row + 1 <= d.end_line))
+        self.assertEqual({g[0] for g in groups}, {"invariant"}, groups)
+
+    def test_the_kept_value_of_a_function_pointer_takes_the_read_of_its_own_cell_as_trigger(self):
+        # record 0076 item 2 (audit VL item 2): the trigger's read is no use of the value on an accepted values row, and on no other line
+        text = self.real("fn_member")[0].split("\n")
+        row = next(i for i, l in enumerate(text) if self.READ_ROW.search(l))
+        read = self.READ_ROW.search(text[row]).group("read")
+        slot = read.rsplit(".", 1)[0]
+        self.assertIn(".v_fn_", read)
+        for label, old, new in (("another element's", f"{{ {read} }}", f"{{ {read.replace(', k)', ', 0)')} }}"),
+                                ("a fact beside the frame", f"old[lh_0]({read}))", f"old[lh_0]({read}) && {read} != 0)"),
+                                ("an order", f"({read} == old[lh_0]({read}))", f"({read} > 0)"),
+                                ("the slot's set beside it", f"{{ {read} }}", f"{{ {slot} }} {{ {read} }}"),
+                                ("no invariant", "invariant ", "assert ")):
+            with self.subTest(case=label):
+                probs = self.changed("fn_member", row + 1, old, new)
+                self.assertTrue(any(p.startswith(f"t.vpr:{row + 1}:") and "record 0076" in p for p in probs), probs)
+
+    def test_a_read_trigger_row_outside_an_invariant_is_refused_without_a_traceback(self):
+        # the rules that call `slot_form` see such a row in a clause or an `assert` too, and every parser behind them must read the same text (`range_offset`, a range at an offset)
+        lines, map_text = self.real("range_offset")
+        lines = lines.split("\n")
+        forall, old = "`forall` outside the shapes", "`old[label]` outside item 8's loop conjuncts"
+        for line, why in ((38, (forall, old)), (130, (forall, old, "is not an `assert` of decision 0059 item 7's shape"))):
+            m = re.fullmatch(r"(?P<pre>.*forall k: Int :: )\{ (?P<slot>[^{}]*) \}(?P<mid> .*==> )acc\((?P=slot)\.v_int\)", lines[line - 1])
+            read = m.group("slot") + ".v_int"
+            changed = f"{m.group('pre')}{{ {read} }}{m.group('mid')}({read} == old[lh_0]({read}))"
+            with self.subTest(line=line):
+                probs = lv.lint_vpr("\n".join(lines[:line - 1] + [changed] + lines[line:]), map_text, "t.vpr", "t.vpr.map")
+                self.assertEqual([p.startswith(f"t.vpr:{line}:") for p in probs], [True] * len(why), probs)
+                self.assertTrue(all(w in p for w, p in zip(why, probs)), probs)
+
+    def test_the_kept_values_of_a_written_part_keep_the_slot_as_trigger(self):
+        # no array or range place: the row over the block `member(X, j)` of a written `owns` atom (decision 0064 item 15) is not a row that records 0085's rules give
+        text = (PartDHeapViewTests.PART_D / "emitted_written_kept.vpr").read_text()
+        map_text = (PartDHeapViewTests.PART_D / "emitted_written_kept.vpr.map").read_text()
+        lines = text.split("\n")
+        n = next(i for i, l in enumerate(lines) if l.lstrip().startswith("invariant") and "forall k: Int" in l and "== old[" in l)
+        m = re.search(r"\{ (?P<slot>loc\(member\([^{}]*) \}", lines[n])
+        read = re.search(r"==> \((?P<read>[^=]*?) == old\[", lines[n]).group("read")
+        lines[n] = lines[n].replace(m.group(0), f"{{ {read} }}", 1)
+        self.assertEqual(lv.lint_vpr(text, map_text, "t.vpr", "t.vpr.map"), [])
+        self.assertTrue(lv.lint_vpr("\n".join(lines), map_text, "t.vpr", "t.vpr.map"))
+
+
+class BelowGhostTests(unittest.TestCase):
+    """Record 0085 item 6: the ghost `li_<index>__<loop>` and the values of the elements below it (`read_trigger_row`, `below_ghost_problems`).  The real texts are testdata/below (their README): a pair
+    carried by two nested loops, three loops with a ghost each, a held range under a guard, two leaves under one ghost, and a loop with a literal's rows.  Each case changes one thing."""
+
+    DATA = Path(__file__).resolve().parent / "testdata" / "below"
+    REAL = ("nested_loops", "two_indexes", "held_guarded", "whole_element", "strlit_in_loop")
+    TAG = "record 0085 item 6"
+
+    def problems(self, name, edit=None):
+        lines = (self.DATA / f"{name}.vpr").read_text().split("\n")
+        if edit is not None:
+            before = list(lines)
+            edit(lines)
+            self.assertNotEqual(lines, before)
+        return lv.lint_vpr("\n".join(lines), (self.DATA / f"{name}.vpr.map").read_text(), "t.vpr", "t.vpr.map")
+
+    @staticmethod
+    def at(lines, needle, nth=0):
+        return [i for i, l in enumerate(lines) if needle in l][nth]
+
+    def refused(self, name, edit, why):
+        probs = self.problems(name, edit)
+        self.assertTrue(any(why in p for p in probs), (why, probs[:6]))
+
+    def test_the_real_texts_are_clean(self):
+        for name in self.REAL:
+            with self.subTest(name=name):
+                self.assertEqual(self.problems(name), [])
+
+    def test_a_loop_whose_literal_rows_are_blanked_is_still_the_loop_of_its_ghost(self):
+        # the literal rules blank their rows before this rule reads the text: a blank line does not end the loop's header
+        lit, le, row = "forall k: Int :: { loc(block_of(LIT_1()), k) }", "invariant li_v_i__2__0 <= v_i__2", "(k < li_v_i__2__0)"
+        lines = (self.DATA / "strlit_in_loop.vpr").read_text().split("\n")
+        self.assertLess(self.at(lines, "label lh_0"), self.at(lines, "invariant " + lit))
+        self.assertLess(self.at(lines, row), max(i for i, l in enumerate(lines) if "invariant " + lit in l))
+        self.assertEqual(self.problems("strlit_in_loop"), [])
+
+        def drop_le(lines):
+            lines[self.at(lines, le)] = lines[self.at(lines, le)].replace(le, "invariant true")
+
+        def le_weakened(lines):
+            i = self.at(lines, le)
+            lines[i] = lines[i].replace("<= v_i__2", "<= v_i__2 + 1")
+
+        self.refused("strlit_in_loop", drop_le, "stands in a loop with `invariant li_v_i__2__0 <= v_i__2`")
+        self.refused("strlit_in_loop", le_weakened, "stands only in its declaration")
+
+    def test_the_ghost_is_assigned_once_right_before_its_label_from_its_index(self):
+        le, assign, label = "invariant li_v_i__1__0 <= v_i__1", "li_v_i__1__0 := v_i__1", "label lh_0"
+
+        def move_after_label(lines):
+            i, j = self.at(lines, assign), self.at(lines, label)
+            lines[i], lines[j] = lines[j], lines[i]
+
+        def twice(lines):
+            i = self.at(lines, assign)
+            lines.insert(i, lines[i])
+
+        def in_the_body(lines):
+            i = self.at(lines, le)
+            body = next(j for j in range(i, len(lines)) if lines[j].strip() == "{")
+            lines.insert(body + 1, "    " + assign)
+
+        def statement_between(lines):
+            lines.insert(self.at(lines, label), "  v_i__1 := v_i__1 + 1")
+
+        def other_variable(lines):
+            i = self.at(lines, assign)
+            lines[i] = lines[i].replace(":= v_i__1", ":= v_n__2")
+
+        def declared_twice(lines):
+            i = self.at(lines, "var li_v_i__1__0")
+            lines.insert(i, lines[i])
+
+        def not_declared(lines):
+            del lines[self.at(lines, "var li_v_i__1__0")]
+
+        def not_assigned(lines):
+            del lines[self.at(lines, assign)]
+
+        for label_, edit, why in (("after the label (the label is then not before the `while`)", move_after_label, "the method has 0 such loops"),
+                                  ("a statement between", statement_between, "is assigned right before `label lh_0`"),
+                                  ("twice", twice, "1 declarations, 2 assignments"),
+                                  ("in the body", in_the_body, "is assigned right before `label lh_0`"),
+                                  ("from another variable", other_variable, "takes the value of `v_i__1`"),
+                                  ("declared twice", declared_twice, "2 declarations, 1 assignments"),
+                                  ("not declared", not_declared, "0 declarations, 1 assignments"),
+                                  ("not assigned", not_assigned, "1 declarations, 0 assignments")):
+            with self.subTest(case=label_):
+                self.refused("nested_loops", edit, why)
+
+    def test_a_row_needs_the_bound_of_its_own_loop(self):
+        def drop_own_le(lines):
+            del lines[self.at(lines, "invariant li_v_i__1__0 <= v_i__1")]  # the outer loop's own; the two nested loops' stay
+
+        def le_weakened(lines):
+            i = self.at(lines, "invariant li_v_i__1__0 <= v_i__1")
+            lines[i] = lines[i].replace("<= v_i__1", "<= v_i__1 + 1")
+
+        def le_guarded(lines):
+            i = self.at(lines, "invariant li_v_i__1__0 <= v_i__1")
+            lines[i] = lines[i].replace("invariant ", "invariant (v_n__2 > 0) ==> ")
+
+        for label, edit in (("dropped, the nested loops' stay", drop_own_le), ("one more", le_weakened), ("guarded", le_guarded)):
+            with self.subTest(case=label):
+                self.refused("nested_loops", edit, "stands in a loop with `invariant li_v_i__1__0 <= v_i__1`")
+
+    def test_a_row_is_bounded_by_the_ghost_of_its_own_loop(self):
+        def other_loop(lines):
+            i = self.at(lines, "(k < li_v_i__2__0)")
+            lines[i] = lines[i].replace("(k < li_v_i__2__0)", "(k < li_v_k__4__2)")
+
+        self.refused("two_indexes", other_loop, "stands only in its declaration")
+
+        def inner_loop(lines):
+            i = self.at(lines, "(k < li_v_j__3__1)")
+            row = lines.pop(i)
+            j = self.at(lines, "invariant li_v_i__2__0 <= v_i__2")
+            lines.insert(j + 1, row)
+
+        self.refused("two_indexes", inner_loop, "stands only in its declaration")
+
+        def sibling_le(lines):
+            lines.insert(self.at(lines, "invariant li_v_k__4__2 <= v_k__4"), "    invariant li_v_i__2__0 <= v_i__2")
+
+        self.refused("two_indexes", sibling_le, "stands only in its declaration")
+
+        def another_entry(lines):
+            i = self.at(lines, "(k < li_v_j__3__1)")
+            lines[i] = lines[i].replace("old[lh_1]", "old[lh_0]")
+
+        self.refused("two_indexes", another_entry, "keeps the values of the entry of its loop, `old[lh_1]`")
+
+    def test_the_bound_of_a_row_is_strict_and_in_the_places_form(self):
+        def le_bound(lines):
+            i = self.at(lines, "(k < li_v_i__1__0)")
+            lines[i] = lines[i].replace("(k < li_v_i__1__0)", "(k <= li_v_i__1__0)")
+
+        self.refused("nested_loops", le_bound, "`forall` outside the shapes")
+
+        def one_more(lines):
+            i = self.at(lines, "(k < li_v_i__1__0)")
+            lines[i] = lines[i].replace("(k < li_v_i__1__0)", "(k < (li_v_i__1__0 + 1))")
+
+        self.refused("nested_loops", one_more, "`forall` outside the shapes")
+
+        def slot_trigger(lines):
+            i = self.at(lines, "(k < li_v_i__1__0)")
+            lines[i] = re.sub(r"\{ (loc\([^{}]*)\.v_int \}", r"{ \1 }", lines[i], count=1)
+
+        self.refused("nested_loops", slot_trigger, "not one of decision 0059 item 8's four conjuncts")
+
+        def both_sets(lines):
+            i = self.at(lines, "(k < li_v_i__1__0)")
+            lines[i] = re.sub(r"\{ (loc\([^{}]*)\.v_int \}", r"{ \1 } { \1.v_int }", lines[i], count=1)
+
+        self.refused("nested_loops", both_sets, "`forall` outside the shapes")
+        for label, old, new in (("no offset", "(k < (offset_of(ga_ga__0) + li_v_i__2__0))", "(k < li_v_i__2__0)"),
+                                ("another offset", "(k < (offset_of(ga_ga__0) + li_v_i__2__0))", "(k < (offset_of(t__1) + li_v_i__2__0))"),
+                                ("first", "(k < (offset_of(ga_ga__0) + 3))) && (k < (offset_of(ga_ga__0) + li_v_i__2__0))", "(k < (offset_of(ga_ga__0) + li_v_i__2__0))) && (k < (offset_of(ga_ga__0) + 3))")):
+            def edit(lines, old=old, new=new):
+                i = self.at(lines, "(offset_of(ga_ga__0) + li_v_i__2__0)")
+                lines[i] = lines[i].replace(old, new)
+
+            with self.subTest(case=label):
+                self.refused("held_guarded", edit, "`forall` outside the shapes")
+
+    def test_a_ghost_stands_nowhere_else(self):
+        for label, line in (("an assert", "  assert li_v_i__1__0 <= v_i__1"), ("an assignment from it", "  v_i__1 := li_v_i__1__0"), ("a test", "  if (li_v_i__1__0 > 0) {\n  }"),
+                            ("another fact", "  inhale li_v_i__1__0 == 0 // cerastes:inhale-ok x")):
+            def edit(lines, line=line):
+                i = self.at(lines, "label l_end")
+                lines[i:i] = line.split("\n")
+
+            with self.subTest(case=label):
+                self.refused("nested_loops", edit, "stands only in its declaration")
+
+        def guard(lines):
+            i = self.at(lines, "(k < li_v_i__1__0)")
+            lines[i] = lines[i].replace("invariant forall", "invariant (li_v_i__1__0 > 0) ==> (forall") + ")"
+
+        self.refused("nested_loops", guard, "names one ghost `li_`")
+
+        def guarded_local(lines):
+            i = self.at(lines, "(k < li_v_i__1__0)")
+            lines[i] = lines[i].replace("invariant forall", "invariant (v_n__2 > 0) ==> (forall") + ")"
+
+        self.refused("nested_loops", guarded_local, "under a guard only over a held range")
+
+        def other_name(lines):
+            lines.insert(self.at(lines, "var li_v_i__1__0"), "  var li_count: Int")
+
+        self.refused("nested_loops", other_name, "is not `li_<index>__<loop>`")
+
+        def no_loop(lines):
+            lines.insert(self.at(lines, "var li_v_i__1__0"), "  var li_v_i__1__7: Int")
+
+        self.refused("nested_loops", no_loop, "the method has 0 such loops")
+
+    def test_the_rules_that_parse_a_row_by_its_slot_read_a_bounded_row(self):
+        for name in self.REAL:
+            text = (self.DATA / f"{name}.vpr").read_text().split("\n")
+            rows = [l for l in text if "forall k: Int" in l and "(k < " in l and "li_" in l]
+            self.assertTrue(rows, name)
+            for line in rows:
+                _guard, body = lv.split_guard(lv.QUANT_STMT_RE.match(line).group("rest"))
+                form = lv.slot_form(body)
+                with self.subTest(name=name, line=line.strip()[:80]):
+                    self.assertIsNone(lv.parse_leaf_row(body))
+                    self.assertIsNotNone(lv.parse_leaf_row(form))
+                    self.assertIsNotNone(lv._first_range_of_row(body))
+
+    def test_a_row_of_a_plain_array_takes_no_ghost(self):
+        cell = "loc(block_of(v_a__0), k)"
+        lines = ["method m__1()", "  decreases", "{", "  var v_a__0: Ref", "  var v_i__1: Int", "  var li_v_i__1__0: Int", "  li_v_i__1__0 := v_i__1", "  label lh_0", "  while (true)",
+                 Check("    invariant li_v_i__1__0 <= v_i__1", INV, "internal"),
+                 Check(f"    invariant forall k: Int :: {{ {cell}.v_int }} (((0 <= k) && (k < 3)) && (k < li_v_i__1__0)) ==> ({cell}.v_int == old[lh_0]({cell}.v_int))", INV, "internal"),
+                 "  {", "  }", "}"]
+        probs = lv.lint_vpr(*build(lines), "t.vpr", "t.vpr.map")
+        self.assertTrue(any("over a leaf of the elements of an array of structures" in p for p in probs), probs)
+
+
 class AggregateArrayAllocationTests(unittest.TestCase):
     """Decision 0064 items 3, 6 and 17: `alloc_arr_<E>` and `zero_arr_<E>` of an array whose element is a structure are trusted, so they are pinned by
     their clause sets, read from the clauses themselves (the layout is not in the name): one quantifier of length facts with the slot of element `k`

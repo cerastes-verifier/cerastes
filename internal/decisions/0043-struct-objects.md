@@ -264,7 +264,7 @@ under the attribute); a C23 compatible
     - **(Amended by record 0064 item 19, M4.5e1e2:** these conditions look at the contract only and do not keep
       `restrict`'s promise (a body can reach the object by another name). The item as rewritten on 2026-11-26
       (question 326) withdraws the acceptance: every `restrict` parameter is rejected.**)**
-11. **Loops** (amends 0038 item 3). Every leaf of every struct object in scope, and every leaf of a held struct place of a
+11. **Loops** (amends 0038 item 3; **amended by record 0085** items 1 to 5, S20, 2026-12-30: which place a loop's store reaches is decided by the store's target, no longer by the field alone). Every leaf of every struct object in scope, and every leaf of a held struct place of a
     parameter, is an automatic place of its field, with its own value, flag and range rows. The liveness rows are written
     once per distinct liveness cell (one per root block, under 0038's guard `lvloc(block_of(a)) != lvloc(block_of(b))`
     against the earlier roots, not a comparison of the roots), never once per leaf: two rows over one cell at the snapshot

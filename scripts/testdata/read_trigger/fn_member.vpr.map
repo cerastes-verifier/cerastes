@@ -1,0 +1,108 @@
+32	not.wellformed	internal	fn_member.c	8	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	fn_member.c	8	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	fn_member.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	fn_member.c	8	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	fn_member.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	fn_member.c	8	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	fn_member.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	fn_member.c	8	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	fn_member.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+37	not.wellformed	internal	fn_member.c	8	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+37	postcondition.violated	internal	fn_member.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+38	not.wellformed	internal	fn_member.c	8	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+38	postcondition.violated	internal	fn_member.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+39	not.wellformed	internal	fn_member.c	8	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+39	postcondition.violated	internal	fn_member.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+40	not.wellformed	internal	fn_member.c	8	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+40	postcondition.violated	internal	fn_member.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+41	not.wellformed	internal	fn_member.c	8	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+41	postcondition.violated	internal	fn_member.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+46	not.wellformed	internal	fn_member.c	10	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+46	postcondition.violated	internal	fn_member.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+47	not.wellformed	internal	fn_member.c	10	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+47	postcondition.violated	internal	fn_member.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+48	not.wellformed	internal	fn_member.c	10	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+48	postcondition.violated	internal	fn_member.c	10	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+53	not.wellformed	internal	fn_member.c	3	5	internal check: well-formedness of the contract of `g`
+54	not.wellformed	internal	fn_member.c	3	5	internal check: well-formedness of the contract of `g`
+54	postcondition.violated	internal	fn_member.c	3	5	internal check: Silicon's own check of the postcondition of `g`
+61	assert.failed	missing-return	fn_member.c	3	38	control may reach the end of `g` without returning a value
+84	call.precondition	internal	fn_member.c	8	12	internal check: Silicon's own check of the allocation of `v`
+85	call.precondition	internal	fn_member.c	10	12	internal check: Silicon's own check of the allocation of `w`
+86	assert.failed	out-of-bounds	fn_member.c	9	10	writes `v[0]`, whose index may be outside `v`
+88	assert.failed	permission	fn_member.c	9	10	writes `v[0].h` without owning it: the object it points to may have ended
+91	assert.failed	out-of-bounds	fn_member.c	9	22	writes `v[1]`, whose index may be outside `v`
+93	assert.failed	permission	fn_member.c	9	22	writes `v[1].h` without owning it: the object it points to may have ended
+96	assert.failed	out-of-bounds	fn_member.c	9	34	writes `v[0]`, whose index may be outside `v`
+98	assert.failed	permission	fn_member.c	9	34	writes `v[0].a` without owning it: the object it points to may have ended
+101	assert.failed	out-of-bounds	fn_member.c	9	46	writes `v[1]`, whose index may be outside `v`
+103	assert.failed	permission	fn_member.c	9	46	writes `v[1].a` without owning it: the object it points to may have ended
+107	assert.failed	permission	fn_member.c	11	7	writes `w.h` without owning it: the object it points to may have ended
+121	assert.failed[insufficient.permission]	permission	fn_member.c	15	3	this loop begins without the permission to the member `h` of every element of `v`
+122	assert.failed[insufficient.permission]	permission	fn_member.c	15	3	this loop begins without the permission to the member `h` of every element of `v`
+124	assert.failed[insufficient.permission]	permission	fn_member.c	15	3	this loop begins without the permission to the member `a` of every element of `v`
+125	assert.failed[insufficient.permission]	permission	fn_member.c	15	3	this loop begins without the permission to the member `a` of every element of `v`
+128	invariant.not.established	internal	fn_member.c	15	3	internal check: automatic range invariant of `i`
+128	invariant.not.preserved	internal	fn_member.c	15	3	internal check: automatic range invariant of `i`
+129	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+129	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+130	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+131	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+132	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+133	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+134	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+135	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+136	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+137	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+138	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+139	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+140	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+141	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.established	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+142	invariant.not.preserved	internal	fn_member.c	15	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+143	invariant.not.established	invariant-entry	fn_member.c	13	3	this loop invariant may not hold on entry
+143	invariant.not.preserved	invariant-preserved	fn_member.c	13	3	this loop invariant may not be preserved by an iteration
+144	invariant.not.established	overflow	fn_member.c	14	24	signed `int` subtraction may overflow
+144	invariant.not.preserved	overflow	fn_member.c	14	24	signed `int` subtraction may overflow
+145	termination.failed	termination	fn_member.c	14	3	the measure of this loop may not decrease, or may not be bounded below by zero
+148	assert.failed	permission	fn_member.c	15	23	writes `w.h` without owning it: the object it points to may have ended
+151	assert.failed	overflow	fn_member.c	15	34	signed `int` addition may overflow
+153	assert.failed	permission	fn_member.c	15	39	an iteration of this loop ends without the permission to `w.h` that it began with
+154	assert.failed[insufficient.permission]	permission	fn_member.c	15	39	an iteration of this loop ends without the permission to the member `h` of every element of `v` that it began with
+155	assert.failed[insufficient.permission]	permission	fn_member.c	15	39	an iteration of this loop ends without the permission to the member `h` of every element of `v` that it began with
+156	assert.failed	permission	fn_member.c	15	39	an iteration of this loop ends without the permission to the member `h` of every element of `v` that it began with
+157	assert.failed[insufficient.permission]	permission	fn_member.c	15	39	an iteration of this loop ends without the permission to the member `a` of every element of `v` that it began with
+158	assert.failed[insufficient.permission]	permission	fn_member.c	15	39	an iteration of this loop ends without the permission to the member `a` of every element of `v` that it began with
+160	assert.failed	out-of-bounds	fn_member.c	16	22	reads `v[1]`, whose index may be outside `v`
+161	assert.failed	permission	fn_member.c	16	22	reads `v[1].h` without owning it: the object it points to may have ended
+162	assert.failed	uninitialized	fn_member.c	16	22	`v[1].h` may be read here before it is given a value
+163	assert.failed	check	fn_member.c	16	30	this `check` may not hold
+164	assert.failed	lifetime	fn_member.c	17	1	the address of `w.h` may still be in use when its lifetime ends
+165	assert.failed	lifetime	fn_member.c	17	1	the address of `w` may still be in use when its lifetime ends
+167	assert.failed[insufficient.permission]	lifetime	fn_member.c	17	1	the address of an element of `v` may still be in use when its lifetime ends
+168	assert.failed[insufficient.permission]	lifetime	fn_member.c	17	1	the address of an element of `v` may still be in use when its lifetime ends
+169	assert.failed[insufficient.permission]	lifetime	fn_member.c	17	1	the address of an element of `v` may still be in use when its lifetime ends
+170	assert.failed[insufficient.permission]	lifetime	fn_member.c	17	1	the address of an element of `v` may still be in use when its lifetime ends
+171	assert.failed	lifetime	fn_member.c	17	1	the address of `v` may still be in use when its lifetime ends
+183	not.wellformed	internal	fn_member.c	4	17	internal check: well-formedness of the contract of `int (int)`
+184	not.wellformed	internal	fn_member.c	4	17	internal check: well-formedness of the contract of `int (int)`
+184	postcondition.violated	internal	fn_member.c	4	17	internal check: Silicon's own check of the postcondition of `int (int)`
+189	not.wellformed	internal	fn_member.c	4	17	internal check: well-formedness of the contract of `int (int)`
+190	not.wellformed	internal	fn_member.c	4	17	internal check: well-formedness of the contract of `int (int)`
+191	not.wellformed	internal	fn_member.c	4	17	internal check: well-formedness of the contract of `int (int)`
+191	postcondition.violated	internal	fn_member.c	4	17	internal check: Silicon's own check of the postcondition of `int (int)`
+201	call.precondition	internal	fn_member.c	9	12	internal check: Silicon's own check of the precondition of `g`
+205	call.precondition	internal	fn_member.c	4	17	internal check: Silicon's own check of the precondition of `int (int)`
+208	assert.failed	internal	fn_member.c	4	17	control may reach the end of `int (int)` without returning a value

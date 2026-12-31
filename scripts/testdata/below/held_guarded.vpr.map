@@ -1,0 +1,120 @@
+31	not.wellformed	internal	held_guarded.c	8	10	internal check: well-formedness of the trusted contract of program_start for the facts of the globals
+31	postcondition.violated	internal	held_guarded.c	8	10	internal check: Silicon's own check of the trusted contract of program_start for the facts of the globals
+32	not.wellformed	internal	held_guarded.c	8	10	internal check: well-formedness of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+32	postcondition.violated	internal	held_guarded.c	8	10	internal check: Silicon's own check of the trusted contract of program_start for the length facts of the arrays of structures of the globals
+33	not.wellformed	internal	held_guarded.c	8	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+33	postcondition.violated	internal	held_guarded.c	8	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+34	not.wellformed	internal	held_guarded.c	8	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+34	postcondition.violated	internal	held_guarded.c	8	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+35	not.wellformed	internal	held_guarded.c	8	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+35	postcondition.violated	internal	held_guarded.c	8	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+36	not.wellformed	internal	held_guarded.c	8	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+36	postcondition.violated	internal	held_guarded.c	8	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+37	not.wellformed	internal	held_guarded.c	8	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+37	postcondition.violated	internal	held_guarded.c	8	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+38	not.wellformed	internal	held_guarded.c	8	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+38	postcondition.violated	internal	held_guarded.c	8	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+39	not.wellformed	internal	held_guarded.c	8	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+39	postcondition.violated	internal	held_guarded.c	8	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+40	not.wellformed	internal	held_guarded.c	8	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+40	postcondition.violated	internal	held_guarded.c	8	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+41	not.wellformed	internal	held_guarded.c	8	10	internal check: well-formedness of the trusted contract of program_start for `ga`
+41	postcondition.violated	internal	held_guarded.c	8	10	internal check: Silicon's own check of the trusted contract of program_start for `ga`
+46	not.wellformed	internal	held_guarded.c	10	6	internal check: well-formedness of the contract of `h`
+47	not.wellformed	internal	held_guarded.c	10	6	internal check: well-formedness of the contract of `h`
+48	not.wellformed	internal	held_guarded.c	10	6	internal check: well-formedness of the contract of `h`
+49	not.wellformed	internal	held_guarded.c	10	6	internal check: well-formedness of the contract of `h`
+50	not.wellformed	internal	held_guarded.c	11	3	internal check: well-formedness of the contract of `h`
+51	not.wellformed	internal	held_guarded.c	11	3	internal check: well-formedness of the contract of `h`
+52	not.wellformed	internal	held_guarded.c	11	3	internal check: well-formedness of the contract of `h`
+53	not.wellformed	internal	held_guarded.c	11	3	internal check: well-formedness of the contract of `h`
+54	not.wellformed	internal	held_guarded.c	11	3	internal check: well-formedness of the contract of `h`
+55	not.wellformed	internal	held_guarded.c	11	3	internal check: well-formedness of the contract of `h`
+56	not.wellformed	internal	held_guarded.c	11	3	internal check: well-formedness of the contract of `h`
+57	not.wellformed	internal	held_guarded.c	11	3	internal check: well-formedness of the contract of `h`
+58	not.wellformed	internal	held_guarded.c	11	3	internal check: well-formedness of the contract of `h`
+59	not.wellformed	internal	held_guarded.c	11	3	internal check: well-formedness of the contract of `h`
+60	not.wellformed	internal	held_guarded.c	12	3	internal check: well-formedness of the contract of `h`
+60	postcondition.violated	internal	held_guarded.c	12	3	internal check: Silicon's own check of the postcondition of `h`
+61	not.wellformed	internal	held_guarded.c	12	3	internal check: well-formedness of the contract of `h`
+61	postcondition.violated	internal	held_guarded.c	12	3	internal check: Silicon's own check of the postcondition of `h`
+62	not.wellformed	internal	held_guarded.c	12	3	internal check: well-formedness of the contract of `h`
+62	postcondition.violated	internal	held_guarded.c	12	3	internal check: Silicon's own check of the postcondition of `h`
+63	not.wellformed	internal	held_guarded.c	12	3	internal check: well-formedness of the contract of `h`
+63	postcondition.violated	internal	held_guarded.c	12	3	internal check: Silicon's own check of the postcondition of `h`
+64	not.wellformed	internal	held_guarded.c	12	3	internal check: well-formedness of the contract of `h`
+64	postcondition.violated	internal	held_guarded.c	12	3	internal check: Silicon's own check of the postcondition of `h`
+65	not.wellformed	internal	held_guarded.c	12	3	internal check: well-formedness of the contract of `h`
+65	postcondition.violated	internal	held_guarded.c	12	3	internal check: Silicon's own check of the postcondition of `h`
+66	not.wellformed	internal	held_guarded.c	12	3	internal check: well-formedness of the contract of `h`
+66	postcondition.violated	internal	held_guarded.c	12	3	internal check: Silicon's own check of the postcondition of `h`
+67	not.wellformed	internal	held_guarded.c	12	3	internal check: well-formedness of the contract of `h`
+67	postcondition.violated	internal	held_guarded.c	12	3	internal check: Silicon's own check of the postcondition of `h`
+68	not.wellformed	internal	held_guarded.c	12	3	internal check: well-formedness of the contract of `h`
+68	postcondition.violated	internal	held_guarded.c	12	3	internal check: Silicon's own check of the postcondition of `h`
+69	not.wellformed	internal	held_guarded.c	12	3	internal check: well-formedness of the contract of `h`
+69	postcondition.violated	internal	held_guarded.c	12	3	internal check: Silicon's own check of the postcondition of `h`
+82	assert.failed	out-of-bounds	held_guarded.c	15	18	reads `ga[0]`, whose index may be outside `ga`
+83	assert.failed	permission	held_guarded.c	15	18	reads `ga[0].x` without owning it: the object it points to may have ended
+84	assert.failed	uninitialized	held_guarded.c	15	18	`ga[0].x` may be read here before it is given a value
+89	assert.failed[insufficient.permission]	permission	held_guarded.c	19	5	this loop begins without the permission to the member `x` of every element of `ga`
+90	assert.failed[insufficient.permission]	permission	held_guarded.c	19	5	this loop begins without the permission to the member `x` of every element of `ga`
+93	assert.failed[insufficient.permission]	permission	held_guarded.c	19	5	this loop begins without the permission to the member `y` of every element of `ga`
+94	assert.failed[insufficient.permission]	permission	held_guarded.c	19	5	this loop begins without the permission to the member `y` of every element of `ga`
+99	invariant.not.established	internal	held_guarded.c	19	5	internal check: automatic range invariant of `i`
+99	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: automatic range invariant of `i`
+100	invariant.not.established	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.established	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.established	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.established	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+104	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.established	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+105	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.established	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+106	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.established	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+107	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.established	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+108	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.established	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+109	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.established	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+110	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.established	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+111	invariant.not.preserved	internal	held_guarded.c	19	5	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+112	invariant.not.established	invariant-entry	held_guarded.c	17	5	this loop invariant may not hold on entry
+112	invariant.not.preserved	invariant-preserved	held_guarded.c	17	5	this loop invariant may not be preserved by an iteration
+113	invariant.not.established	overflow	held_guarded.c	18	24	signed `int` subtraction may overflow
+113	invariant.not.preserved	overflow	held_guarded.c	18	24	signed `int` subtraction may overflow
+114	termination.failed	termination	held_guarded.c	18	3	the measure of this loop may not decrease, or may not be bounded below by zero
+116	assert.failed	out-of-bounds	held_guarded.c	20	15	writes `ga[i]`, whose index may be outside `ga`
+118	assert.failed	permission	held_guarded.c	20	15	writes `ga[i].x` without owning it: the object it points to may have ended
+121	assert.failed	overflow	held_guarded.c	21	13	signed `int` addition may overflow
+123	assert.failed	permission	held_guarded.c	22	5	an iteration of this loop ends without the permission to `ga` that it began with
+125	assert.failed[insufficient.permission]	permission	held_guarded.c	22	5	an iteration of this loop ends without the permission to the member `x` of every element of `ga` that it began with
+126	assert.failed[insufficient.permission]	permission	held_guarded.c	22	5	an iteration of this loop ends without the permission to the member `x` of every element of `ga` that it began with
+129	assert.failed[insufficient.permission]	permission	held_guarded.c	22	5	an iteration of this loop ends without the permission to the member `y` of every element of `ga` that it began with
+130	assert.failed[insufficient.permission]	permission	held_guarded.c	22	5	an iteration of this loop ends without the permission to the member `y` of every element of `ga` that it began with
+133	assert.failed	out-of-bounds	held_guarded.c	23	25	reads `ga[0]`, whose index may be outside `ga`
+134	assert.failed	permission	held_guarded.c	23	25	reads `ga[0].x` without owning it: the object it points to may have ended
+135	assert.failed	uninitialized	held_guarded.c	23	25	`ga[0].x` may be read here before it is given a value
+136	assert.failed	check	held_guarded.c	23	33	this `check` may not hold
+139	assert.failed[insufficient.permission]	permission	held_guarded.c	25	1	returns without owning `ga`, which its contract promises	held_guarded.c:12:this is the postcondition
+140	assert.failed[insufficient.permission]	permission	held_guarded.c	25	1	returns without owning `ga`, which its contract promises	held_guarded.c:12:this is the postcondition
+141	assert.failed[insufficient.permission]	permission	held_guarded.c	25	1	returns without owning `ga`, which its contract promises	held_guarded.c:12:this is the postcondition
+142	assert.failed[insufficient.permission]	permission	held_guarded.c	25	1	returns without owning `ga`, which its contract promises	held_guarded.c:12:this is the postcondition
+144	assert.failed	permission	held_guarded.c	25	1	returns without owning `ga`, which its contract promises	held_guarded.c:12:this is the postcondition
+145	assert.failed	permission	held_guarded.c	25	1	returns without owning `ga`, which its contract promises	held_guarded.c:12:this is the postcondition
+146	assert.failed	permission	held_guarded.c	25	1	returns without owning `ga`, which its contract promises	held_guarded.c:12:this is the postcondition
+147	assert.failed	permission	held_guarded.c	25	1	returns without owning `ga`, which its contract promises	held_guarded.c:12:this is the postcondition
+148	assert.failed	permission	held_guarded.c	25	1	returns without owning `ga`, which its contract promises	held_guarded.c:12:this is the postcondition
+149	assert.failed	permission	held_guarded.c	25	1	returns without owning `ga`, which its contract promises	held_guarded.c:12:this is the postcondition
+155	not.wellformed	internal	held_guarded.c	10	6	internal check: well-formedness of the contract of `h (well-formedness)`
+156	not.wellformed	internal	held_guarded.c	10	6	internal check: well-formedness of the contract of `h (well-formedness)`
+157	not.wellformed	internal	held_guarded.c	10	6	internal check: well-formedness of the contract of `h (well-formedness)`
+158	not.wellformed	internal	held_guarded.c	10	6	internal check: well-formedness of the contract of `h (well-formedness)`

@@ -1671,6 +1671,8 @@ void define_quantifier_loops();
 #include "selftest_cases125.inc"
 #include "selftest_cases119.inc"
 #include "selftest_cases120.inc"
+#include "selftest_cases121.inc"
+#include "selftest_cases122.inc"
 
 namespace {
 
@@ -2257,6 +2259,7 @@ int main(int argc, char** argv)
     define_s15s4_ptr_cases();
     define_const_mem_cases();
     define_const_arr_cases();
+    define_loop_keep_cases();
     define_const_arr_rejections();
     define_fqg_cases();
     define_fqc_cases();
@@ -2265,6 +2268,7 @@ int main(int argc, char** argv)
     define_order_of_members_rejections();
     define_lend_cases();
     define_quantifier_position_cases();
+    define_loop_below_cases();
     int bad {0};
     for (const Case& c : lowering_cases())
     {

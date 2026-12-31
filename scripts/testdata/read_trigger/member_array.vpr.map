@@ -1,0 +1,74 @@
+30	not.wellformed	internal	member_array.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	not.wellformed	internal	member_array.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+31	postcondition.violated	internal	member_array.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+32	not.wellformed	internal	member_array.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+32	postcondition.violated	internal	member_array.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+33	not.wellformed	internal	member_array.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+33	postcondition.violated	internal	member_array.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+34	not.wellformed	internal	member_array.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+34	postcondition.violated	internal	member_array.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+35	not.wellformed	internal	member_array.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+35	postcondition.violated	internal	member_array.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+36	not.wellformed	internal	member_array.c	6	12	internal check: well-formedness of the trusted contract of the allocation of an array of `struct P`
+36	postcondition.violated	internal	member_array.c	6	12	internal check: Silicon's own check of the trusted contract of the allocation of an array of `struct P`
+41	not.wellformed	internal	member_array.c	8	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+41	postcondition.violated	internal	member_array.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+42	not.wellformed	internal	member_array.c	8	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+42	postcondition.violated	internal	member_array.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+43	not.wellformed	internal	member_array.c	8	12	internal check: well-formedness of the trusted contract of the allocation of a variable of type `struct W`
+43	postcondition.violated	internal	member_array.c	8	12	internal check: Silicon's own check of the trusted contract of the allocation of a variable of type `struct W`
+48	not.wellformed	internal	member_array.c	4	14	internal check: well-formedness of the contract of `f`
+48	postcondition.violated	internal	member_array.c	4	14	internal check: Silicon's own check of the postcondition of `f`
+63	call.precondition	internal	member_array.c	6	12	internal check: Silicon's own check of the allocation of `v`
+64	call.precondition	internal	member_array.c	8	12	internal check: Silicon's own check of the allocation of `w`
+65	assert.failed	out-of-bounds	member_array.c	7	10	writes `v[0]`, whose index may be outside `v`
+67	assert.failed	permission	member_array.c	7	10	writes `v[0].a` without owning it: the object it points to may have ended
+70	assert.failed	out-of-bounds	member_array.c	7	22	writes `v[1]`, whose index may be outside `v`
+72	assert.failed	permission	member_array.c	7	22	writes `v[1].a` without owning it: the object it points to may have ended
+86	assert.failed[insufficient.permission]	permission	member_array.c	12	3	this loop begins without the permission to the member `a` of every element of `v`
+87	assert.failed[insufficient.permission]	permission	member_array.c	12	3	this loop begins without the permission to the member `a` of every element of `v`
+91	invariant.not.established	internal	member_array.c	12	3	internal check: automatic range invariant of `i`
+91	invariant.not.preserved	internal	member_array.c	12	3	internal check: automatic range invariant of `i`
+92	invariant.not.established	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+92	invariant.not.preserved	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.established	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+93	invariant.not.preserved	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.established	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+94	invariant.not.preserved	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.established	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+95	invariant.not.preserved	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.established	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+96	invariant.not.preserved	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.established	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+97	invariant.not.preserved	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.established	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+98	invariant.not.preserved	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.established	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+99	invariant.not.preserved	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.established	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+100	invariant.not.preserved	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.established	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+101	invariant.not.preserved	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.established	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+102	invariant.not.preserved	internal	member_array.c	12	3	internal check: an automatic permission invariant of this loop (decision 0038 item 3)
+103	invariant.not.established	invariant-entry	member_array.c	10	3	this loop invariant may not hold on entry
+103	invariant.not.preserved	invariant-preserved	member_array.c	10	3	this loop invariant may not be preserved by an iteration
+104	invariant.not.established	overflow	member_array.c	11	24	signed `int` subtraction may overflow
+104	invariant.not.preserved	overflow	member_array.c	11	24	signed `int` subtraction may overflow
+105	termination.failed	termination	member_array.c	11	3	the measure of this loop may not decrease, or may not be bounded below by zero
+108	assert.failed	permission	member_array.c	12	23	writes `w.x` without owning it: the object it points to may have ended
+111	assert.failed	overflow	member_array.c	12	34	signed `int` addition may overflow
+113	assert.failed	permission	member_array.c	12	39	an iteration of this loop ends without the permission to `w.x` that it began with
+114	assert.failed[insufficient.permission]	permission	member_array.c	12	39	an iteration of this loop ends without the permission to the member `a` of every element of `v` that it began with
+115	assert.failed[insufficient.permission]	permission	member_array.c	12	39	an iteration of this loop ends without the permission to the member `a` of every element of `v` that it began with
+116	assert.failed	permission	member_array.c	12	39	an iteration of this loop ends without the permission to the member `a` of every element of `v` that it began with
+118	assert.failed	out-of-bounds	member_array.c	13	22	reads `v[1]`, whose index may be outside `v`
+119	assert.failed	permission	member_array.c	13	22	reads `v[1].a` without owning it: the object it points to may have ended
+120	assert.failed	uninitialized	member_array.c	13	22	`v[1].a` may be read here before it is given a value
+121	assert.failed	check	member_array.c	13	30	this `check` may not hold
+122	assert.failed	lifetime	member_array.c	14	1	the address of `w.x` may still be in use when its lifetime ends
+123	assert.failed	lifetime	member_array.c	14	1	the address of `w` may still be in use when its lifetime ends
+125	assert.failed[insufficient.permission]	lifetime	member_array.c	14	1	the address of an element of `v` may still be in use when its lifetime ends
+126	assert.failed[insufficient.permission]	lifetime	member_array.c	14	1	the address of an element of `v` may still be in use when its lifetime ends
+127	assert.failed	lifetime	member_array.c	14	1	the address of `v` may still be in use when its lifetime ends
+131	assert.failed	postcondition	member_array.c	14	1	the postcondition of `f` may not hold	member_array.c:4:this is the postcondition

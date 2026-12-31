@@ -773,7 +773,7 @@ doc example holds.
    unknown each leaf gets its type's range as one quantifier, and **a `bool` leaf gets none** (a `bool`
    cell has no range fact, as for a scalar global: `internal/encoding.md`); only `main` holds a `static`
    local's initial values (on entry to its own function they are unknown).
-10. **Loops** (amends 0059 item 8, 0060 item 11, 0063 item 10). An array of aggregates the function holds is,
+10. **Loops** (amends 0059 item 8, 0060 item 11, 0063 item 10; **amended by record 0085** items 2 to 6, S20, 2026-12-30). An array of aggregates the function holds is,
     **per leaf path,** an array place (a local, a global in `main`) or a range place (a parameter's range, a
     held global elsewhere, a held structure place's member), with 0059 item 8's entry rows, conjuncts and
     back-edge rows over the bound local; one liveness conjunct per root (S47's F5). **Reach** follows the rules
@@ -966,7 +966,7 @@ doc example holds.
     auditor's test with an unlimited stack; no diagnostic, nothing reported verified). That is older than
     this session: on the build of its base both 4,095 and 4,096 cells end so (measured), so Commit 7's
     stop turns the second into an internal error with a message and leaves the first (question 393).
-13. **Arrays of arrays** (amends 0060 item 15, 0063 item 14). A row is an array object in its own block; a
+13. **Arrays of arrays** (amends 0060 item 15, 0063 item 14; its loop rule **amended by record 0085** items 2 to 5, S20, 2026-12-30). A row is an array object in its own block; a
     matrix's leaf path has two index steps, and so has an array member of an element structure (`v[i].a[j]`).
     - **Array-of-rows parameters.** `T a[][M]`, `T a[N][M]` and `T (*a)[M]` declare a parameter of type pointer
       to a row. **`T (*a)[M]` is accepted as `T a[][M]` and `T a[N][M]` are** (question 320, the owner,
