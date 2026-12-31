@@ -1,9 +1,9 @@
-results 83031, of them without an origin 0
-units 1699: covering classes 1545, of them open 1052, not measured 0
+results 97263, of them without an origin 0
+units 1725: covering classes 1571, of them open 1071, not measured 0
 strengthening classes 154: open (unexplained) 57, explained by a dropped or weakened kill 97
-open units whose every survivor reports a new error only: 9
-open units whose message a must-fail test expects: 911; none expects it: 198
-open by class: {'assert-dropped': 778, 'bound-widened': 126, 'conjunct-dropped': 72, 'amount-raised': 47, 'exhale-dropped': 36, 'clause-dropped': 31, 'freeze-dropped': 6, 'bound-strengthened': 5, 'guard-true': 4, 'freeze-doubled': 1, 'bound-moved': 1, 'chain-cond-side': 1, 'walk-wc-dropped': 1}
-open by category: {'permission': 679, 'function-type:permission': 182, 'exhale': 43, 'uninitialized': 38, 'lifetime': 31, 'precondition': 26, 'out-of-bounds': 23, 'leak': 21, 'overflow': 17, 'null-dereference': 12, 'function-type:uninitialized': 10, 'invalid-free': 9, 'division-by-zero': 4, 'function-type:precondition': 3, 'function-type:leak': 2, 'conversion': 2, 'unsequenced': 2, 'postcondition': 1, 'function-type:out-of-bounds': 1, 'if': 1, 'w_c_0': 1, 'function-type:postcondition': 1}
-units with a kill that have a form without one: 175 of 493
-origins without any mutant (open units of their own): 29; open in all, covering and strengthening and these: 1138
+open units whose every survivor reports a new error only: 8
+open units whose message a must-fail test expects: 921; none expects it: 207
+open by class: {'assert-dropped': 798, 'bound-widened': 125, 'conjunct-dropped': 74, 'amount-raised': 47, 'exhale-dropped': 35, 'clause-dropped': 30, 'freeze-dropped': 5, 'bound-strengthened': 5, 'guard-true': 4, 'walk-wc-dropped': 2, 'freeze-doubled': 1, 'bound-moved': 1, 'chain-cond-side': 1}
+open by category: {'permission': 695, 'function-type:permission': 182, 'exhale': 41, 'uninitialized': 38, 'lifetime': 31, 'leak': 27, 'precondition': 24, 'out-of-bounds': 23, 'overflow': 17, 'null-dereference': 12, 'function-type:uninitialized': 10, 'invalid-free': 9, 'division-by-zero': 4, 'function-type:precondition': 3, 'function-type:leak': 2, 'conversion': 2, 'unsequenced': 2, 'postcondition': 1, 'function-type:out-of-bounds': 1, 'w_c_0': 1, 'if': 1, 'function-type:postcondition': 1, 'w_c_1': 1}
+units with a kill that have a form without one: 181 of 500
+origins without any mutant (open units of their own): 29; open in all, covering and strengthening and these: 1157

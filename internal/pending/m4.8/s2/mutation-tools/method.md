@@ -55,6 +55,23 @@ Shares of the last two classes: NOT MEASURED.
 | P/N lane: the four guarded return rows | `assert G ==> perm(..) == write` | **killed elsewhere: 28 k** of 1,298 (e.g. `heap_borrow_keeper.c` V74) | 1,243 |
 Entries 439 (b), read chain and `offset_of` stay as the lint gaps the notes describe: this run does not bring them back and does not clear them.
 
+**Read again at phase 1's end (2026-12-31; 95,825 mutants, 300 without a verdict; a kill is now `lost` or `verified` only, item 20, so the numbers are not
+those of the table above, which counted a `new` error too).** By unit (origin, class, category, message; base lines of `lower.cpp`). No wrong program verifies
+on the unchanged tool.
+
+| entry | reading | killed by (one of them) | open |
+|---|---|---|---|
+| 1116: scope exit of a local at a `return` outside loops | **killed** for a scalar (7380: 25 kills of the unit), a structure (7351, 7359, 7370) and an array of one dimension (7226, 7139) | `doc/.../error-messages/lifetime_error.c` V56 (scalar), `memory/negative/const_obj_local_ended_member_wrong.c` V80 (structure), `array_literal_decay_after_block.c` V73 and `array_struct_decay_after_block.c` V86 (arrays) | **open** for an array of matrices (7168) and of rows (7201); also the exits at the labels `l_user_*`, `l_default` |
+| array of structures at a `break` | **killed** (7139 `goto l_brk`: 2 kills of 8 mutants, the first member's value only) | `memory/negative/array_loop_break_exit_read.c` V74, `loop_return_frame_array_break_read.c` V75 | the other atoms (`forms.tsv`); an array of scalars at `break` / `continue` (7226 `goto l_brk`, `goto l_cont`) |
+| 0038, back-edge `perm < kv` | **killed** (36967) | `memory/negative/global_pointer_loop_keeps.c` V144 | |
+| 0038, the flag line `kd > none && ds ==> d` | **killed** (37011) | `memory/negative/heap_loop_replace_false_alarm.c` V177 | |
+| 0038, the `kv > none` rows (framing rows, 37098) | **open** (4 units, 51 survivors, no kill) | | 37098 |
+| 0038, the value-kept line (37020) | **open** (59 mutants in 33 tests, no kill) | | 37020 |
+| T5: 14 programs of `unit-switch.md` in the corpus | each of the 13 must-fail ones has its own kills (2 to 5) **and** survivors (4 to 104): none is clean, none is without a kill; the survivors are units of the open list | each program itself | `heap_array_loop_struct_member_ptr_unit.c` is a verified test: no mutant |
+
+Also: rows naming a `kv_` amount in loops: 87 units, 30 killed, 2 explained, 55 open (the range row 37028, not one of the four, among them). The entries 439 (b),
+read chain and `offset_of`: unchanged (the run does not test them).
+
 ## 6. `tests/long`, the targeted run (limit 1800 s)
 `long_groups.py` names them in `long-targets.tsv`: **287 groups** of the covering classes with no kill in any result (one mutant each, of 4,627 that stand in such groups), in 25 tests;
 215 of the 287 are also mutated by a test phase 1 has not reached, so **run the script again when phase 1 has ended** and run what is left. Runner: not written.

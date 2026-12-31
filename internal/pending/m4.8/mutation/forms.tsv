@@ -1,55 +1,68 @@
 origin	class	category	message	places	guarded	quantified	top	compared	survived
-lower.cpp:8647	assert-dropped	uninitialized	`_` may be read here before it is given a value	init	guarded	-	atom		11
-lower.cpp:8647	assert-dropped	uninitialized	`_` may be read here before it is given a value	init,loc,member,value	-	-	atom		1
-lower.cpp:8647	assert-dropped	uninitialized	`_` may be read here before it is given a value	init,loc,value	guarded	-	atom		3
-lower.cpp:7226 goto l_end	exhale-dropped	exhale		init,loc	guarded	forall	atom		546
-lower.cpp:10931	assert-dropped	permission	returns without owning the whole allocation `_` points to, which its contract promises	init,loc,member,value	-	-	!		252
+lower.cpp:8647	assert-dropped	uninitialized	`_` may be read here before it is given a value	init	guarded	-	atom		12
+lower.cpp:8647	assert-dropped	uninitialized	`_` may be read here before it is given a value	init,loc,member,value	-	-	atom		2
+lower.cpp:8647	assert-dropped	uninitialized	`_` may be read here before it is given a value	init,loc,value	-	-	atom		2
+lower.cpp:8647	assert-dropped	uninitialized	`_` may be read here before it is given a value	init,loc,value	guarded	-	atom		7
+lower.cpp:7226 goto l_end	exhale-dropped	exhale		init,loc	guarded	forall	atom		581
+lower.cpp:10931	assert-dropped	permission	returns without owning the whole allocation `_` points to, which its contract promises	init,loc,member,value	-	-	!		278
 lower.cpp:10931	assert-dropped	permission	returns without owning the whole allocation `_` points to, which its contract promises	init,loc,value	guarded	-	atom		1
 lower.cpp:10931	assert-dropped	permission	returns without owning the whole allocation `_` points to, which its contract promises	init,value	-	-	!		32
 lower.cpp:10931	assert-dropped	permission	returns without owning the whole allocation `_` points to, which its contract promises	init,value	guarded	-	atom		10
 lower.cpp:10935	assert-dropped	uninitialized	returns `_` without a value, but its contract promises the whole allocation with its contents	init,value	-	-	atom		5
 lower.cpp:10935	assert-dropped	uninitialized	returns `_` without a value, but its contract promises the whole allocation with its contents	init,value	guarded	-	atom		7
 lower.cpp:8722	assert-dropped	lifetime	uses `_` after the object it points to may have ended	live,loc,member,value	guarded	-	atom		3
-lower.cpp:7139 goto l_end	exhale-dropped	exhale		init,loc,member	guarded	forall	atom		286
-lower.cpp:24610	conjunct-dropped	permission	passes `_`, which may point outside the structures this function holds	loc,member	-	forall	&&		16
+lower.cpp:7139 goto l_end	exhale-dropped	exhale		init,loc,member	guarded	forall	atom		388
+lower.cpp:24610	conjunct-dropped	permission	passes `_`, which may point outside the structures this function holds	loc,member	-	forall	&&		42
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	-	-	-	!=	N <= (0 * N)	2
+lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	-	-	-	!=	N <= 0	1
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	-	-	-	!=	sq_at(N(), 0) < 0	1
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	-	-	-	&&	(-0) <= N	2
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	-	-	-	&&	0 <= N	104
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	-	-	-	&&	sq_len((N == N) ? N(N) : sq_empty()) < 0	1
-lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	ghost,loc,member,value	-	-	!=	0 <= N	30
+lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	ghost,loc,member,value	-	-	!=	0 <= N	34
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	ghost,loc,member,value	-	-	&&	0 <= N	6
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	ghost,loc,member,value	-	forall	!=	0 <= N	2
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	ghost,loc,value	-	-	!=	0 <= N	12
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	ghost,value	-	-	!=	0 <= N	22
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	ghost,value	-	-	&&	0 <= N	20
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	ghost,value	-	-	&&	N < N	1
-lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc	-	-	!=	0 <= N	38
+lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc	-	-	!=	0 <= N	48
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc	-	-	&&	0 <= N	2
 lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc,member	-	-	!=	0 <= N	2
-lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc,member,value	-	-	!=	0 <= N	40
-lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc,value	-	-	!=	0 <= N	26
-lower.cpp:7351 goto l_end	exhale-dropped	exhale		init,loc,member,value	-	-	&&		180
-lower.cpp:7359 goto l_end	exhale-dropped	exhale		init,loc	guarded	forall	atom		185
-lower.cpp:7359 goto l_end	exhale-dropped	exhale		init,loc,member	guarded	forall	atom		113
-lower.cpp:7359 goto l_end	exhale-dropped	exhale		loc,value	guarded	forall	atom		185
+lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc,member,value	-	-	!=	0 <= N	46
+lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc,value	-	-	!=	0 <= ((((block_of(loc(block_of(N), offset_of(N) + 0)) == block_of(N)) && (offset_of(N) <= offset_of(loc(block_of(N), offset_of(N) + 0)))) && (offset_of(loc(block_of(N), offset_of(N) + 0)) < (offset_of(N) + 0))) ? loc(block_of(N), offset_of(N) + 0).v_int : 0)	1
+lower.cpp:36565	bound-widened	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc,value	-	-	!=	0 <= N	28
+lower.cpp:7359 goto l_end	exhale-dropped	exhale		init,loc	guarded	forall	atom		208
+lower.cpp:7359 goto l_end	exhale-dropped	exhale		init,loc,member	guarded	forall	atom		151
+lower.cpp:7359 goto l_end	exhale-dropped	exhale		loc,value	guarded	forall	atom		208
 lower.cpp:22224	assert-dropped	out-of-bounds	reads `_`, whose index may be outside `_`	-	guarded	-	atom		3
-lower.cpp:22224	assert-dropped	out-of-bounds	reads `_`, whose index may be outside `_`	loc,member,value	-	-	!		1
+lower.cpp:22224	assert-dropped	out-of-bounds	reads `_`, whose index may be outside `_`	loc,member,value	-	-	!		2
 lower.cpp:22224	assert-dropped	out-of-bounds	reads `_`, whose index may be outside `_`	loc,member,value	guarded	-	atom		18
+lower.cpp:22224	assert-dropped	out-of-bounds	reads `_`, whose index may be outside `_`	loc,value	-	-	!		2
 lower.cpp:22224	assert-dropped	out-of-bounds	reads `_`, whose index may be outside `_`	loc,value	guarded	-	atom		1
 lower.cpp:22224	assert-dropped	out-of-bounds	reads `_`, whose index may be outside `_`	member	guarded	-	atom		1
+lower.cpp:7351 goto l_end	exhale-dropped	exhale		init,loc,member,value	-	-	&&		226
 lower.cpp:8634	assert-dropped	permission	reads `_` without owning it: the object it points to may have ended	loc,member,value	guarded	-	atom		37
-lower.cpp:7351 label l_end	exhale-dropped	exhale		init,loc,member,value	-	-	&&		164
-lower.cpp:8630	assert-dropped	null-dereference	dereferences `_`, which may be null	loc	-	-	!=		199
-lower.cpp:8630	assert-dropped	null-dereference	dereferences `_`, which may be null	loc,member,value	guarded	-	atom		3
-lower.cpp:8630	assert-dropped	null-dereference	dereferences `_`, which may be null	loc,value	guarded	-	atom		2
+lower.cpp:7351 label l_end	exhale-dropped	exhale		init,loc,member,value	-	-	&&		213
+lower.cpp:22536	assert-dropped	overflow	signed `_` addition may overflow	loc	-	-	!		1
 lower.cpp:22536	assert-dropped	overflow	signed `_` addition may overflow	loc,member	guarded	forall	atom		2
+lower.cpp:8630	assert-dropped	null-dereference	dereferences `_`, which may be null	loc	-	-	!=		202
+lower.cpp:8630	assert-dropped	null-dereference	dereferences `_`, which may be null	loc,member,value	guarded	-	atom		3
+lower.cpp:8630	assert-dropped	null-dereference	dereferences `_`, which may be null	loc,value	guarded	-	atom		6
 lower.cpp:22053	assert-dropped	null-dereference	dereferences `_`, which may be null	value	guarded	-	atom		2
+lower.cpp:24901	assert-dropped	precondition	the precondition of `_` may not hold	loc,member,value	-	-	<=		4
+lower.cpp:24901	assert-dropped	precondition	the precondition of `_` may not hold	loc,member,value	-	-	||		2
+lower.cpp:24901	assert-dropped	precondition	the precondition of `_` may not hold	loc,member,value	guarded	-	atom		2
+lower.cpp:24901	assert-dropped	precondition	the precondition of `_` may not hold	loc,value	-	forall	>=		1
+lower.cpp:24901	assert-dropped	precondition	the precondition of `_` may not hold	value	-	-	<=		3
+lower.cpp:24901	assert-dropped	precondition	the precondition of `_` may not hold	value	-	-	>=		1
+lower.cpp:22224	assert-dropped	out-of-bounds	forms `_` beyond one past the end of `_`	member	-	-	!		15
+lower.cpp:23515	conjunct-dropped	permission	calls `_`, which needs to own `_`, without owning it	loc	guarded	-	atom		4
+lower.cpp:23515	conjunct-dropped	permission	calls `_`, which needs to own `_`, without owning it	loc,member	guarded	-	atom		2
 lower.cpp:8634	assert-dropped	permission	reads `_` without owning it: `_` needs `_` or `_` in its contract	loc,member,value	-	-	>		82
-lower.cpp:8634	assert-dropped	permission	reads `_` without owning it: `_` needs `_` or `_` in its contract	loc,value	guarded	-	atom		5
+lower.cpp:8634	assert-dropped	permission	reads `_` without owning it: `_` needs `_` or `_` in its contract	loc,value	guarded	-	atom		9
+lower.cpp:24610	assert-dropped	permission	passes `_`, which may point outside the structures this function holds	loc,member	-	forall	&&		21
 lower.cpp:31322	assert-dropped	postcondition	the postcondition of `_` may not hold	-	-	-	<=		2
-lower.cpp:8634	assert-dropped	permission	reads `_` without owning it: a callee may have kept its object	loc,member,value	guarded	-	atom		6
-lower.cpp:8634	assert-dropped	permission	reads `_` without owning it: a callee may have kept its object	loc,value	guarded	-	atom		10
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	-	-	-	!=	(-0) <= 0	7
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	-	-	-	!=	(N - 0) <= 0	4
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	-	-	-	!=	0 <= (N + 0)	6
@@ -58,7 +71,8 @@ lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	-	-	-	&&	0 < ((N == N) ? N(N) : 0)	2
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	-	-	-	&&	0 <= (((N == N) || (N == N)) ? N(N) : 0)	1
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	-	-	-	&&	0 <= (0 + 0)	1
-lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	-	-	-	&&	0 <= 0	19
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	-	-	-	&&	0 <= 0	23
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	-	-	-	&&	0 <= N	2
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	-	-	-	<	0 < 0	2
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	-	-	-	<=	0 <= (N + 0)	2
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	-	-	-	<=	0 <= 0	1
@@ -70,14 +84,23 @@ lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	!=	0 < loc(member(loc(N(), 0), 0), 0).v_int	1
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	!=	0 <= 0	1
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	!=	0 <= loc(member(N, 0), 0).v_int	3
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	&&	(-0) <= ((((((offset_of(loc(block_of(N), offset_of(N) + 0)) <= offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))))) && (offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0)))))) < (offset_of(loc(block_of(N), offset_of(N) + 0)) + 0))) && ((0 <= offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))) && (offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0)))) < 0))) && ((0 <= offset_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))) && (offset_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0)) < 0))) && (loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0) == loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))))), 0), offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))), 0), offset_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))) ? loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0).v_int : (((((offset_of(loc(member(loc(block_of(N), offset_of(N) + 0), 0), 0)) <= offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))) && (offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0)))) < (offset_of(loc(member(loc(block_of(N), offset_of(N) + 0), 0), 0)) + 0))) && ((0 <= offset_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))) && (offset_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0)) < 0))) && (loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0) == loc(member(loc(block_of(loc(member(loc(block_of(N), offset_of(N) + 0), 0), 0)), offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))), 0), offset_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))) ? loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0).v_int : 0))	1
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	&&	(-0) <= ((((((offset_of(loc(block_of(N), offset_of(N) + 0)) <= offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))))) && (offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0)))))) < (offset_of(loc(block_of(N), offset_of(N) + 0)) + 0))) && ((0 <= offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))) && (offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0)))) < 0))) && ((0 <= offset_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))) && (offset_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0)) < 0))) && (loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0) == loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))))), 0), offset_of(parent_of(block_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))), 0), offset_of(loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0))))) ? loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0).v_int : ((loc(member(loc(member(loc(block_of(N), offset_of(N) + 0), 0), 0), 0), 0) == loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0)) ? loc(member(loc(member(loc(block_of(loc(block_of(N), offset_of(N) + 0)), offset_of(loc(block_of(N), offset_of(N) + 0)) + 0), 0), 0), 0), 0).v_int : 0))	1
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	&&	0 < 0	1
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	&&	0 < loc(member(N, 0), 0).v_int	2
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	&&	0 <= (((loc(member(N, 0), 0).N == loc(member(N, 0), 0).N) || (loc(member(N, 0), 0).N == loc(member(N, 0), 0).N)) ? N(loc(member(N, 0), 0).N) : 0)	1
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	&&	0 <= 0	2
-lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	&&	0 <= loc(member(N, 0), 0).v_int	7
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	&&	0 <= loc(member(N, 0), 0).v_int	8
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	&&	0 <= loc(member(loc(N(), 0), 0), 0).v_int	3
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	&&	0 <= loc(member(loc(member(N, 0), 0), 0), 0).v_int	2
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	&&	N < 0	1
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	&&	loc(member(N, 0), 0).v_int <= 0	2
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	<	0 < loc(member(N, 0), 0).v_int	2
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	<	loc(member(loc(member(N, 0), 0).N, 0), 0).v_int < 0	1
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	<=	0 <= loc(member(N, 0), 0).v_int	1
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	-	-	<=	loc(member(N, 0), 0).v_int <= 0	3
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	guarded	-	atom	0 <= loc(member(N, 0), 0).v_int	1
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,member,value	guarded	-	atom	loc(member(N, 0), 0).v_int <= 0	1
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,value	-	-	&&	((N == loc(block_of(N), offset_of(N) + 0)) ? loc(block_of(N), offset_of(N) + 0).v_int : 0) < 0	1
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,value	-	-	&&	0 <= loc(N(), 0).v_int	4
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	loc,value	-	-	&&	loc(N(), 0).v_int < 0	3
@@ -89,19 +112,20 @@ lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	value	-	-	&&	0 <= (((N.N == N.N) || (N.N == N.N)) ? N(N.N) : 0)	1
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	value	-	-	&&	0 <= N.v_int	1
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	value	-	-	&&	N.v_int < 0	4
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	value	-	-	<	0 < N.v_int	1
 lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	value	-	-	<	N.v_ptr_int.v_int < 0	3
-lower.cpp:24901	assert-dropped	precondition	the precondition of `_` may not hold	loc,member,value	-	-	||		2
-lower.cpp:24901	assert-dropped	precondition	the precondition of `_` may not hold	loc,value	-	forall	>=		1
-lower.cpp:24901	assert-dropped	precondition	the precondition of `_` may not hold	value	-	-	>=		1
-lower.cpp:24610	assert-dropped	permission	passes `_`, which may point outside the structures this function holds	loc,member	-	forall	&&		8
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	value	-	-	<=	0 <= N.v_int	1
+lower.cpp:24901	bound-widened	precondition	the precondition of `_` may not hold	value	-	-	<=	N.v_int <= 0	2
+lower.cpp:8634	assert-dropped	permission	reads `_` without owning it: a callee may have kept its object	loc,member,value	guarded	-	atom		6
+lower.cpp:8634	assert-dropped	permission	reads `_` without owning it: a callee may have kept its object	loc,value	guarded	-	atom		10
+lower.cpp:23556	assert-dropped	uninitialized	passes `_` to `_`, whose parameter `_` needs `_` to have a value; it may not have one here	init	guarded	-	atom		2
+lower.cpp:23556	assert-dropped	uninitialized	passes `_` to `_`, whose parameter `_` needs `_` to have a value; it may not have one here	init,loc,member	guarded	-	atom		1
 lower.cpp:29842	assert-dropped	permission	returns without owning `_`, which its contract promises	live	guarded	-	atom		31
-lower.cpp:29842	assert-dropped	permission	returns without owning `_`, which its contract promises	live,loc	-	-	>=		46
+lower.cpp:29842	assert-dropped	permission	returns without owning `_`, which its contract promises	live,loc	-	-	>=		49
 lower.cpp:29842	assert-dropped	permission	returns without owning `_`, which its contract promises	live,loc	guarded	-	atom		5
 lower.cpp:29842	assert-dropped	permission	returns without owning `_`, which its contract promises	live,loc,member	guarded	-	atom		7
 lower.cpp:29842	assert-dropped	permission	returns without owning `_`, which its contract promises	live,loc,member,value	-	-	>=		8
 lower.cpp:29842	assert-dropped	permission	returns without owning `_`, which its contract promises	live,value	guarded	-	atom		3
-lower.cpp:23556	assert-dropped	uninitialized	passes `_` to `_`, whose parameter `_` needs `_` to have a value; it may not have one here	init	guarded	-	atom		2
-lower.cpp:22224	assert-dropped	out-of-bounds	forms `_` beyond one past the end of `_`	member	-	-	!		11
 lower.cpp:36565	clause-dropped	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	-	-	-	atom		1
 lower.cpp:36565	clause-dropped	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	ghost,loc,member,value	-	-	||		1
 lower.cpp:36565	clause-dropped	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	ghost,loc,member,value	-	forall	!=		1
@@ -109,7 +133,7 @@ lower.cpp:36565	clause-dropped	invariant-entry+invariant-preserved	this loop inv
 lower.cpp:36565	clause-dropped	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc	guarded	forall	atom		1
 lower.cpp:36565	clause-dropped	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc,member	-	-	!=		1
 lower.cpp:36565	clause-dropped	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc,member	guarded	forall	atom		1
-lower.cpp:10875	assert-dropped	permission	returns without owning the whole allocation `_` points to, which its contract promises	live	-	-	==		180
+lower.cpp:10875	assert-dropped	permission	returns without owning the whole allocation `_` points to, which its contract promises	live	-	-	==		190
 lower.cpp:10875	assert-dropped	permission	returns without owning the whole allocation `_` points to, which its contract promises	live	guarded	-	atom		5
 lower.cpp:10875	assert-dropped	permission	returns without owning the whole allocation `_` points to, which its contract promises	live,loc,value	guarded	-	atom		1
 lower.cpp:10875	assert-dropped	permission	returns without owning the whole allocation `_` points to, which its contract promises	live,value	-	-	==		5
@@ -118,6 +142,7 @@ lower.cpp:22183	assert-dropped	null-dereference	dereferences `_`, which may be n
 lower.cpp:22183	assert-dropped	null-dereference	dereferences `_`, which may be null	loc	-	-	!=		4
 lower.cpp:22183	assert-dropped	null-dereference	dereferences `_`, which may be null	loc	guarded	-	atom		1
 lower.cpp:22183	assert-dropped	null-dereference	dereferences `_`, which may be null	loc,member	-	-	!=		3
+lower.cpp:10935	assert-dropped	uninitialized	this loop's invariant needs the list `_` owns when an iteration ends, while `_` has no value	init,loc,member	guarded	-	atom		106
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	-	-	-	!=	N < N	1
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	-	-	-	!=	N <= N	2
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	-	-	-	!=	N <= res	2
@@ -134,8 +159,10 @@ lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hol
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	loc	-	-	!=	offset_of(N) <= offset_of(res)	1
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	loc	-	-	&&	offset_of(res) <= offset_of(loc(block_of(N), offset_of(N) + N))	2
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	loc	-	-	||	offset_of(N) <= offset_of(res)	1
+lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	loc,member,value	-	-	&&	0 < loc(member(N, 0), 0).v_int	1
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	loc,member,value	-	-	&&	0 <= res	2
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	loc,member,value	-	-	&&	loc(member(N, 0), 0).v_int < 0	1
+lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	loc,member,value	-	-	&&	loc(member(N, 0), 0).v_int <= 0	1
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	loc,member,value	-	-	||	0 <= res	2
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	loc,member,value	-	-	||	res < 0	1
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	loc,value	-	-	&&	0 <= res	2
@@ -143,64 +170,89 @@ lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hol
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	loc,value	-	-	||	N < 0	2
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	loc,value	-	-	||	res < N	1
 lower.cpp:31322	bound-widened	postcondition	the postcondition of `_` may not hold	value	-	-	&&	c_div(0, N.v_int) <= 0	1
-lower.cpp:23515	conjunct-dropped	permission	calls `_`, which needs to own `_`, without owning it	loc	guarded	-	atom		4
-lower.cpp:23515	conjunct-dropped	permission	calls `_`, which needs to own `_`, without owning it	loc,member	guarded	-	atom		2
-lower.cpp:12735	assert-dropped	permission	the `_` of `_` calls `_` without holding `_`	loc,member,pred,value	-	-	>		7
-lower.cpp:12735	assert-dropped	permission	the `_` of `_` calls `_` without holding `_`	pred,value	-	-	>		44
+lower.cpp:10935	assert-dropped	leak	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration: the node this iteration passed cannot be closed: keeping the node this iteration passed in the kept list needs `_` to have a value; it may not have one here	init,loc,member	guarded	-	atom		48
+lower.cpp:23515	assert-dropped	permission	calls `_`, which needs to own `_`, without owning it	loc	guarded	-	atom		2
+lower.cpp:23515	assert-dropped	permission	calls `_`, which needs to own `_`, without owning it	loc,member	guarded	-	atom		1
 lower.cpp:42687	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	-	-	-	!=		30
 lower.cpp:42687	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	-	-	-	<		4
 lower.cpp:42687	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc	-	-	!=		19
 lower.cpp:42687	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc	-	-	||		49
-lower.cpp:42687	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc,member	-	-	!=		2
-lower.cpp:42687	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc,member	-	-	<=		2
-lower.cpp:42687	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc,member	-	-	||		2
-lower.cpp:22670	assert-dropped	conversion	the value may not fit in `_` (a conversion to a signed type must be exact)	-	guarded	-	atom		2
-lower.cpp:10935	assert-dropped	uninitialized	this loop's invariant needs the list `_` owns when an iteration ends, while `_` has no value	init,loc,member	guarded	-	atom		92
-lower.cpp:36967	assert-dropped	permission	an iteration of this loop ends without the permission to `_` that it began with	-	-	-	atom		53
+lower.cpp:42687	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc,member	-	-	!=		4
+lower.cpp:42687	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc,member	-	-	<=		4
+lower.cpp:42687	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc,member	-	-	||		4
+lower.cpp:12735	assert-dropped	permission	the `_` of `_` calls `_` without holding `_`	loc,member,pred,value	-	-	>		7
+lower.cpp:12735	assert-dropped	permission	the `_` of `_` calls `_` without holding `_`	pred,value	-	-	>		44
+lower.cpp:36967	assert-dropped	permission	an iteration of this loop ends without the permission to `_` that it began with	-	-	-	atom		59
 lower.cpp:36967	assert-dropped	permission	an iteration of this loop ends without the permission to `_` that it began with	ghost,init,loc,member,value	-	-	!		15
-lower.cpp:36967	assert-dropped	permission	an iteration of this loop ends without the permission to `_` that it began with	ghost,init,loc,member,value	guarded	-	atom		36
+lower.cpp:36967	assert-dropped	permission	an iteration of this loop ends without the permission to `_` that it began with	ghost,init,loc,member,value	guarded	-	atom		40
 lower.cpp:36967	assert-dropped	permission	an iteration of this loop ends without the permission to `_` that it began with	ghost,init,loc,value	-	-	!		1
 lower.cpp:36967	assert-dropped	permission	an iteration of this loop ends without the permission to `_` that it began with	ghost,init,value	guarded	-	atom		33
+lower.cpp:24234	assert-dropped	permission	calls `_`, which needs to read `_`, without the permission to read it	init,live,loc,member,value	-	-	<		19
+lower.cpp:22670	assert-dropped	conversion	the value may not fit in `_` (a conversion to a signed type must be exact)	-	guarded	-	atom		2
+lower.cpp:22670	assert-dropped	conversion	the value may not fit in `_` (a conversion to a signed type must be exact)	loc	-	-	!		1
+lower.cpp:10935	assert-dropped	permission	cannot put the list back together after the loop at line 0: the walk's last node is closed, which needs the list `_` owns, while `_` has no value	init,loc,member	guarded	-	atom		61
+lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc	guarded	forall	atom		8
+lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	forall	atom		17
+lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc,member,value	guarded	forall	atom		7
+lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc,value	guarded	forall	atom		3
+lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	forall	atom		55
+lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	loc,member,value	guarded	forall	atom		8
+lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom		10
+lower.cpp:37139	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc	guarded	forall	atom		8
+lower.cpp:37139	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc,value	guarded	forall	atom		3
+lower.cpp:37139	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	loc,member,value	guarded	forall	atom		8
+lower.cpp:37139	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom		10
 lower.cpp:10935	assert-dropped	uninitialized	calls `_`, which needs the list `_` owns, while `_` has no value	init,loc,member	guarded	-	atom		33
 lower.cpp:12202	assert-dropped	permission	promises `_` on return, but this function does not hold the whole liveness cell of its allocation	live,value	guarded	-	atom		41
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	-	guarded	-	atom		11
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init	-	-	atom		8
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init,loc	-	-	atom		1
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init,loc	guarded	-	atom		10
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init,loc,member	guarded	-	atom		31
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init,loc,member,value	guarded	-	atom		21
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init,loc,value	guarded	-	atom		7
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init,value	guarded	-	atom		7
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	init	guarded	-	atom		1
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	init,loc	-	-	atom		1
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	init,loc	guarded	-	atom		11
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	init,loc,member,value	guarded	-	atom		1
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	init,loc,value	guarded	-	atom		3
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	init,loc,value	guarded	forall	atom		2
+lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	loc,member	guarded	-	atom		1
 lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	-	-	-	<	offset_of(N) < len(block_of(N))	4
 lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	-	-	-	<=	(offset_of(N) + 0) <= len(block_of(N))	20
 lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	-	-	-	<=	(offset_of(N) + N) <= len(block_of(N))	4
 lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	-	-	-	<=	0 <= (N + 0)	2
-lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	-	-	-	<=	0 <= 0	41
+lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	-	-	-	<=	0 <= 0	43
 lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	-	-	-	<=	0 <= N	8
 lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc	-	-	||	0 <= offset_of(N)	30
 lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc	-	-	||	0 <= offset_of(loc(block_of(N), offset_of(N) + 0))	19
-lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc,member	-	-	<=	(offset_of(loc(member(N, 0), 0)) + 0) <= len(block_of(loc(member(N, 0), 0)))	2
-lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc,member	-	-	||	0 <= offset_of(loc(member(N, 0), 0))	2
-lower.cpp:24234	assert-dropped	permission	calls `_`, which needs to read `_`, without the permission to read it	init,live,loc,member,value	-	-	<		14
-lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc	guarded	forall	atom		8
-lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	forall	atom		7
-lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc,member,value	guarded	forall	atom		3
-lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc,value	guarded	forall	atom		1
-lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	forall	atom		45
-lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	loc,member,value	guarded	forall	atom		8
-lower.cpp:36789	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom		8
+lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc,member	-	-	<=	(offset_of(loc(member(N, 0), 0)) + 0) <= len(block_of(loc(member(N, 0), 0)))	4
+lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc,member	-	-	||	0 <= offset_of(loc(member(N, 0), 0))	4
 lower.cpp:22224	assert-dropped	out-of-bounds	reads `_`, whose second index may be outside `_`	loc,member,value	guarded	-	atom		2
-lower.cpp:37139	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc	guarded	forall	atom		8
-lower.cpp:37139	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc,member,value	guarded	forall	atom		3
-lower.cpp:37139	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	ghost,loc,value	guarded	forall	atom		1
-lower.cpp:37139	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	loc,member,value	guarded	forall	atom		8
-lower.cpp:37139	assert-dropped	permission	in `_`: this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom		8
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	-	guarded	-	atom		11
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init	-	-	atom		7
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init,loc	guarded	-	atom		10
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init,loc,member	guarded	-	atom		28
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init,loc,member,value	guarded	-	atom		13
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init,loc,value	guarded	-	atom		5
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init,value	guarded	-	atom		5
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	init	guarded	-	atom		1
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	init,loc	guarded	-	atom		11
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	init,loc,member	guarded	-	atom		17
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	init,loc,member,value	guarded	-	atom		1
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	init,loc,value	guarded	-	atom		1
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	init,loc,value	guarded	forall	atom		2
-lower.cpp:8159	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	loc,member	guarded	-	atom		1
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost	-	-	||		1
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost	guarded	-	atom		24
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc	-	-	||		1
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc	guarded	-	atom		3
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||		4
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom		31
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member,value	guarded	-	atom		21
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,value	guarded	-	atom		7
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,value	guarded	-	atom		7
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc	-	-	&&		1
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,member,value	guarded	-	atom		1
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	-	atom		3
+lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom		2
+lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost	-	-	||		3
+lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc	-	-	||		1
+lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||		4
+lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member,value	guarded	-	atom		21
+lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,value	guarded	-	atom		7
+lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,value	guarded	-	atom		7
+lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc	-	-	&&		1
+lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,member,value	guarded	-	atom		1
+lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom		2
+lower.cpp:22224	assert-dropped	out-of-bounds	writes `_`, whose index may be outside `_`	loc,member,value	-	-	!		1
 lower.cpp:22561	assert-dropped	overflow	dividing the smallest value of `_` by -0 overflows	-	guarded	-	atom		27
 lower.cpp:22561	assert-dropped	overflow	dividing the smallest value of `_` by -0 overflows	-	guarded	forall	atom		2
 lower.cpp:22561	assert-dropped	overflow	dividing the smallest value of `_` by -0 overflows	live,loc,member	guarded	-	atom		2
@@ -211,6 +263,9 @@ lower.cpp:22561	assert-dropped	overflow	dividing the smallest value of `_` by -0
 lower.cpp:22561	assert-dropped	overflow	dividing the smallest value of `_` by -0 overflows	loc,value	-	-	!		1
 lower.cpp:12202	assert-dropped	permission	calls `_`, which needs `_`, but this function does not hold the whole liveness cell of its allocation	live,loc,member,value	guarded	-	atom		14
 lower.cpp:12202	assert-dropped	permission	calls `_`, which needs `_`, but this function does not hold the whole liveness cell of its allocation	live,value	guarded	-	atom		30
+lower.cpp:22224	assert-dropped	out-of-bounds	reads `_` outside the object `_` points into	loc	guarded	-	atom		1
+lower.cpp:10875	assert-dropped	invalid-free	frees `_` while a pointer to it may still be in use elsewhere	live,loc	guarded	-	atom		3
+lower.cpp:10875	assert-dropped	invalid-free	frees `_` while a pointer to it may still be in use elsewhere	live,loc,member	guarded	-	atom		1
 lower.cpp:20087	bound-widened	permission	the contract of `_` reads `_` without owning it	live,loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < (offset_of(loc(member(N, 0), 0)) + 0)	3
 lower.cpp:20087	bound-widened	permission	the contract of `_` reads `_` without owning it	loc	guarded	-	atom	offset_of(N) < (offset_of(N) + 0)	1
 lower.cpp:20087	bound-widened	permission	the contract of `_` reads `_` without owning it	loc	guarded	-	atom	offset_of(loc(N(), 0)) < (offset_of(N) + 0)	1
@@ -231,29 +286,7 @@ lower.cpp:20087	bound-widened	permission	the contract of `_` reads `_` without o
 lower.cpp:20087	bound-widened	permission	the contract of `_` reads `_` without owning it	loc,member	guarded	forall	atom	N < 0	1
 lower.cpp:20087	bound-widened	permission	the contract of `_` reads `_` without owning it	loc,member	guarded	forall	atom	offset_of(N) < len(block_of(N))	33
 lower.cpp:20087	bound-widened	permission	the contract of `_` reads `_` without owning it	loc,member	guarded	forall	atom	offset_of(loc(N(), 0)) < len(block_of(loc(N(), 0)))	2
-lower.cpp:10875	assert-dropped	invalid-free	frees `_` while a pointer to it may still be in use elsewhere	live,loc	guarded	-	atom		3
-lower.cpp:10875	assert-dropped	invalid-free	frees `_` while a pointer to it may still be in use elsewhere	live,loc,member	guarded	-	atom		1
 lower.cpp:10931	assert-dropped	invalid-free	frees `_` without owning all of it: `_` is not owned here	init,loc,value	guarded	-	atom		2
-lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost	guarded	-	atom		24
-lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc	guarded	-	atom		3
-lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||		1
-lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom		28
-lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member,value	guarded	-	atom		13
-lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,value	guarded	-	atom		5
-lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,value	guarded	-	atom		5
-lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,member,value	guarded	-	atom		1
-lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	-	atom		1
-lower.cpp:37139	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom		2
-lower.cpp:22224	assert-dropped	out-of-bounds	reads `_` outside the object `_` points into	loc	guarded	-	atom		1
-lower.cpp:10868	assert-dropped	invalid-free	frees `_`, which may not be the start of an allocation	loc,member	guarded	-	atom		1
-lower.cpp:36565	conjunct-dropped	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc	-	-	&&		2
-lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost	-	-	||		2
-lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||		1
-lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member,value	guarded	-	atom		13
-lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,value	guarded	-	atom		5
-lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,value	guarded	-	atom		5
-lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,member,value	guarded	-	atom		1
-lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom		2
 lower.cpp:37139	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	-	guarded	-	atom		2
 lower.cpp:37139	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost	guarded	-	atom		20
 lower.cpp:37139	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc	guarded	-	atom		4
@@ -261,57 +294,142 @@ lower.cpp:37139	conjunct-dropped	permission	this loop invariant reads `_`, which
 lower.cpp:37139	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member,value	guarded	-	atom		10
 lower.cpp:37139	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,value	guarded	-	atom		2
 lower.cpp:37139	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,value	guarded	-	atom		8
-lower.cpp:37139	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	-	atom		2
+lower.cpp:37139	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc	-	-	&&		2
+lower.cpp:37139	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	-	atom		6
 lower.cpp:37139	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom		2
-lower.cpp:20087	assert-dropped	permission	the contract of `_` reads `_` without owning it	loc	guarded	forall	atom		6
-lower.cpp:20087	assert-dropped	permission	the contract of `_` reads `_` without owning it	loc,member	guarded	forall	atom		36
-lower.cpp:22536	assert-dropped	overflow	signed `_` subtraction may overflow	loc,member	guarded	forall	atom		2
-lower.cpp:22536	assert-dropped	overflow	signed `_` subtraction may overflow	loc,value	-	-	!		3
-lower.cpp:22536	assert-dropped	overflow	signed `_` subtraction may overflow	value	-	-	!		1
+lower.cpp:10868	assert-dropped	invalid-free	frees `_`, which may not be the start of an allocation	loc,member	guarded	-	atom		1
 lower.cpp:36789	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	-	guarded	-	atom		2
 lower.cpp:36789	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost	guarded	-	atom		20
 lower.cpp:36789	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom		20
 lower.cpp:36789	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member,value	guarded	-	atom		10
 lower.cpp:36789	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,value	guarded	-	atom		2
 lower.cpp:36789	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	ghost,value	guarded	-	atom		8
+lower.cpp:36789	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc	-	-	&&		2
 lower.cpp:36789	conjunct-dropped	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom		2
-lower.cpp:23515	assert-dropped	permission	calls `_`, which needs to own `_`, without owning it	loc	guarded	-	atom		2
-lower.cpp:23515	assert-dropped	permission	calls `_`, which needs to own `_`, without owning it	loc,member	guarded	-	atom		1
-lower.cpp:8722	assert-dropped	lifetime	uses the pointer after the object it points to may have ended	live,loc	guarded	-	atom		34
-lower.cpp:8722	assert-dropped	lifetime	uses the pointer after the object it points to may have ended	live,loc,member	guarded	-	atom		1
-lower.cpp:10935	assert-dropped	permission	cannot put the list back together after the loop at line 0: the walk's last node is closed, which needs the list `_` owns, while `_` has no value	init,loc,member	guarded	-	atom		45
+lower.cpp:36565	conjunct-dropped	invariant-entry+invariant-preserved	this loop invariant may not be preserved by an iteration || this loop invariant may not hold on entry	loc	-	-	&&		2
+lower.cpp:22536	assert-dropped	overflow	signed `_` subtraction may overflow	loc	-	-	!		1
+lower.cpp:22536	assert-dropped	overflow	signed `_` subtraction may overflow	loc,member	guarded	forall	atom		2
+lower.cpp:22536	assert-dropped	overflow	signed `_` subtraction may overflow	loc,value	-	-	!		3
+lower.cpp:22536	assert-dropped	overflow	signed `_` subtraction may overflow	value	-	-	!		1
+lower.cpp:20087	assert-dropped	permission	the contract of `_` reads `_` without owning it	loc	guarded	forall	atom		6
+lower.cpp:20087	assert-dropped	permission	the contract of `_` reads `_` without owning it	loc,member	guarded	forall	atom		36
 lower.cpp:10935	assert-dropped	uninitialized	calls `_`, which needs `_` to have a value; it may not have one here	init	guarded	-	atom		1
-lower.cpp:10935	assert-dropped	uninitialized	calls `_`, which needs `_` to have a value; it may not have one here	init,loc,member	-	-	atom		69
+lower.cpp:10935	assert-dropped	uninitialized	calls `_`, which needs `_` to have a value; it may not have one here	init,loc,member	-	-	atom		75
 lower.cpp:10935	assert-dropped	uninitialized	calls `_`, which needs `_` to have a value; it may not have one here	init,loc,value	-	-	atom		1
 lower.cpp:10935	assert-dropped	uninitialized	calls `_`, which needs `_` to have a value; it may not have one here	init,loc,value	guarded	-	atom		4
 lower.cpp:10935	assert-dropped	uninitialized	calls `_`, which needs `_` to have a value; it may not have one here	init,value	-	-	atom		5
 lower.cpp:10935	assert-dropped	uninitialized	calls `_`, which needs `_` to have a value; it may not have one here	init,value	guarded	-	atom		1
-lower.cpp:36971	assert-dropped	permission	an iteration of this loop ends without the permission to `_` that it began with	-	-	-	atom		38
+lower.cpp:36971	assert-dropped	permission	an iteration of this loop ends without the permission to `_` that it began with	-	-	-	atom		41
 lower.cpp:36971	assert-dropped	permission	an iteration of this loop ends without the permission to `_` that it began with	ghost,live,loc	guarded	-	atom		4
 lower.cpp:7412	assert-dropped	permission	reads `_` without owning it: a callee may have kept its object	value	guarded	-	atom		7
+lower.cpp:8722	assert-dropped	lifetime	uses the pointer after the object it points to may have ended	live,loc	guarded	-	atom		34
+lower.cpp:8722	assert-dropped	lifetime	uses the pointer after the object it points to may have ended	live,loc,member	guarded	-	atom		1
+lower.cpp:42535	clause-dropped	precondition	this loop invariant calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	ghost,loc,member,value	guarded	-	atom		4
+lower.cpp:42535	clause-dropped	precondition	this loop invariant calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc	guarded	-	atom		41
+lower.cpp:42535	clause-dropped	precondition	this loop invariant calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc,member	guarded	-	atom		6
+lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	ghost,init,loc	guarded	forall	atom		6
+lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	ghost,init,loc,member	guarded	forall	atom		11
+lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	ghost,init,loc,member,value	guarded	forall	atom		6
+lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	ghost,init,loc,value	guarded	forall	atom		2
+lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	init,loc,member	guarded	forall	atom		4
+lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	init,loc,value	guarded	forall	atom		9
+lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	loc	guarded	forall	atom		1
+lower.cpp:37112	assert-dropped	leak	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration	ghost,loc,token	-	forperm	&&		1
 lower.cpp:22323	assert-dropped	overflow	negating the smallest value of `_` overflows	loc	guarded	-	atom		7
 lower.cpp:22323	assert-dropped	overflow	negating the smallest value of `_` overflows	loc	guarded	forall	atom		2
 lower.cpp:22323	assert-dropped	overflow	negating the smallest value of `_` overflows	loc,member	guarded	-	atom		2
-lower.cpp:37112	assert-dropped	leak	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration	ghost,loc,token	-	forperm	&&		1
-lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	ghost,init,loc	guarded	forall	atom		6
-lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	ghost,init,loc,member	guarded	forall	atom		7
-lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	ghost,init,loc,member,value	guarded	forall	atom		2
-lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	ghost,init,loc,value	guarded	forall	atom		1
-lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	init,loc,member	guarded	forall	atom		4
-lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	init,loc,value	guarded	forall	atom		8
-lower.cpp:8159	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	loc	guarded	forall	atom		1
 lower.cpp:10820	assert-dropped	permission	calls `_`, which needs to own the whole allocation `_` points to, without owning it	loc,member,token,value	guarded	-	atom		12
-lower.cpp:10820	assert-dropped	permission	calls `_`, which needs to own the whole allocation `_` points to, without owning it	loc,token	-	-	!		56
+lower.cpp:10820	assert-dropped	permission	calls `_`, which needs to own the whole allocation `_` points to, without owning it	loc,token	-	-	!		58
 lower.cpp:10820	assert-dropped	permission	calls `_`, which needs to own the whole allocation `_` points to, without owning it	loc,token	guarded	-	atom		1
 lower.cpp:10820	assert-dropped	permission	calls `_`, which needs to own the whole allocation `_` points to, without owning it	loc,token,value	-	-	!		6
 lower.cpp:22183	assert-dropped	null-dereference	adds to `_`, which may be null	loc	-	-	!=		4
 lower.cpp:22183	assert-dropped	null-dereference	adds to `_`, which may be null	loc	guarded	-	atom		5
 lower.cpp:22183	assert-dropped	null-dereference	adds to `_`, which may be null	loc,member	-	-	!=		2
 lower.cpp:22183	assert-dropped	null-dereference	adds to `_`, which may be null	loc,member	guarded	forall	atom		1
-lower.cpp:42535	clause-dropped	precondition	this loop invariant calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc	guarded	-	atom		26
-lower.cpp:42535	clause-dropped	precondition	this loop invariant calls `_`, whose `_` may not hold: `_` needs a pointer that is not null and a count that is not negative and within the object	loc,member	guarded	-	atom		6
 lower.cpp:22542	assert-dropped	overflow	unsigned `_` addition may overflow (cerastes does not wrap)	loc	guarded	-	atom		8
+lower.cpp:22536	assert-dropped	overflow	signed `_` multiplication may overflow	loc,member,value	-	-	!		10
+lower.cpp:22536	assert-dropped	overflow	signed `_` multiplication may overflow	loc,value	-	-	!		8
+lower.cpp:22536	assert-dropped	overflow	signed `_` multiplication may overflow	value	-	-	!		15
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	-	guarded	-	atom	offset_of(N) < (offset_of(N) + 0)	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost	-	-	||	offset_of(N) < (offset_of(N) + 0)	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost	-	-	||	offset_of(N) <= offset_of(N)	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost	guarded	-	atom	offset_of(N) < (offset_of(N) + 0)	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc	-	-	||	offset_of(N) <= offset_of(loc(N(), 0))	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc	-	-	||	offset_of(loc(N(), 0)) < (offset_of(N) + 0)	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||	0 <= offset_of(loc(member(N, 0), 0))	2
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||	offset_of(N) <= offset_of(loc(member(N, 0), 0))	2
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||	offset_of(loc(member(N, 0), 0)) < (offset_of(N) + 0)	2
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||	offset_of(loc(member(N, 0), 0)) < 0	2
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	0 < 0	2
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	0 <= offset_of(loc(member(N, 0), 0))	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	N < 0	4
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < (offset_of(N) + 0)	3
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < 0	3
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	-	-	&&	offset_of(N) <= offset_of(loc(block_of(N), offset_of(N) + 0))	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	-	-	&&	offset_of(loc(block_of(N), offset_of(N) + 0)) < (offset_of(N) + 0)	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + (N - 0))) < (offset_of(N) + N)	2
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + 0)) < ((offset_of(N) + 0) + N)	2
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + 0)) < (offset_of(N) + N)	3
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + 0)) < 0	2
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + N)) < (offset_of(N) + N)	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + sq_at(sq_cat(sq_one(0), sq_one(0)), 0))) < (offset_of(N) + 0)	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	(N + 0) < 0	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	0 < 0	7
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < (offset_of(N) + 0)	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(parent_of(block_of(loc(member(loc(block_of(N), offset_of(N) + 0), 0), 0)))) < (offset_of(N) + N)	4
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(parent_of(block_of(loc(member(loc(block_of(N), offset_of(N) + N), 0), 0)))) < (offset_of(N) + N)	1
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(N), offset_of(N) + 0), 0), 0), 0), 0)))))) < (offset_of(N) + N)	5
+lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom	(N - offset_of(N)) < N	2
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	-	guarded	-	atom	offset_of(N) < (offset_of(N) + 0)	1
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost	-	-	||	offset_of(N) < (offset_of(N) + 0)	1
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost	-	-	||	offset_of(N) <= offset_of(N)	1
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost	guarded	-	atom	offset_of(N) < (offset_of(N) + 0)	1
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost	guarded	-	atom	offset_of(N) < len(block_of(N))	5
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc	-	-	||	offset_of(N) <= offset_of(loc(N(), 0))	1
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc	-	-	||	offset_of(loc(N(), 0)) < (offset_of(N) + 0)	1
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||	0 <= offset_of(loc(member(N, 0), 0))	2
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||	offset_of(N) <= offset_of(loc(member(N, 0), 0))	2
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||	offset_of(loc(member(N, 0), 0)) < (offset_of(N) + 0)	2
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||	offset_of(loc(member(N, 0), 0)) < 0	2
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	0 < 0	2
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	0 <= offset_of(loc(member(N, 0), 0))	1
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	N < 0	4
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < (offset_of(N) + 0)	3
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < 0	3
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	-	-	&&	offset_of(N) <= offset_of(loc(block_of(N), offset_of(N) + 0))	1
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	-	-	&&	offset_of(loc(block_of(N), offset_of(N) + 0)) < (offset_of(N) + 0)	1
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + (N - 0))) < (offset_of(N) + N)	2
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + 0)) < ((offset_of(N) + 0) + N)	2
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + 0)) < (offset_of(N) + N)	3
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + 0)) < 0	2
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + sq_at(sq_cat(sq_one(0), sq_one(0)), 0))) < (offset_of(N) + 0)	1
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	(N + 0) < 0	1
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	(offset_of(N) + 0) < 0	2
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	0 < 0	7
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < (offset_of(N) + 0)	1
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(parent_of(block_of(loc(member(loc(block_of(N), offset_of(N) + 0), 0), 0)))) < (offset_of(N) + N)	4
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(N), offset_of(N) + 0), 0), 0), 0), 0)))))) < (offset_of(N) + N)	5
+lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom	(N - offset_of(N)) < N	2
 lower.cpp:30745	assert-dropped	leak	`_` may return while it still holds a `_` that its `_` does not hand back (an instance of a null pointer too: unfold it)	pred	-	forperm	||		7
+lower.cpp:31322	bound-widened	function-type:postcondition	`_` does not satisfy `_`: [postcondition] the postcondition of `_` may not hold	-	-	-	!=	0 <= res	44
+lower.cpp:31322	bound-widened	function-type:postcondition	`_` does not satisfy `_`: [postcondition] the postcondition of `_` may not hold	-	-	-	!=	N < 0	1
+lower.cpp:31322	bound-widened	function-type:postcondition	`_` does not satisfy `_`: [postcondition] the postcondition of `_` may not hold	-	-	-	&&	0 <= res	18
+lower.cpp:31322	bound-widened	function-type:postcondition	`_` does not satisfy `_`: [postcondition] the postcondition of `_` may not hold	value	-	-	&&	0 <= N.v_int	1
+lower.cpp:42795	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold	-	-	-	<	(-0) < N	2
+lower.cpp:42795	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold	-	-	-	<	0 < 0	1
+lower.cpp:42795	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold	-	-	-	<	0 < sq_len(sq_cat(sq_one(0), sq_one(0)))	1
+lower.cpp:42795	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold	-	-	-	<	N < 0	2
+lower.cpp:42795	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold	-	-	-	<=	(N + 0) <= 0	1
+lower.cpp:42795	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold	-	-	-	<=	0 <= (-0)	2
+lower.cpp:42795	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold	-	-	-	<=	0 <= (N + 0)	2
+lower.cpp:42795	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold	-	-	-	<=	0 <= 0	41
+lower.cpp:42795	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold	-	-	-	<=	0 <= N	8
+lower.cpp:42795	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold	-	-	-	<=	N <= 0	1
+lower.cpp:42795	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold	loc,member,value	-	-	<=	loc(member(N, 0), 0).v_int <= 0	2
+lower.cpp:29842	assert-dropped	permission	returns without the permission to read `_`, which it borrowed	live	guarded	-	atom		1
+lower.cpp:29842	assert-dropped	permission	returns without the permission to read `_`, which it borrowed	live,loc	-	-	>=		13
+lower.cpp:29842	assert-dropped	permission	returns without the permission to read `_`, which it borrowed	live,loc,member,value	-	-	>=		3
+lower.cpp:29842	assert-dropped	permission	returns without the permission to read `_`, which it borrowed	live,value	-	-	>=		2
 lower.cpp:28163	bound-widened	check	this `_` may not hold	-	-	-	!=	N(N) <= N	2
 lower.cpp:28163	bound-widened	check	this `_` may not hold	-	-	-	!=	offset_of(N) < offset_of(N)	1
 lower.cpp:28163	bound-widened	check	this `_` may not hold	-	-	-	!=	sq_at(N(), 0) < 0	1
@@ -322,20 +440,19 @@ lower.cpp:28163	bound-widened	check	this `_` may not hold	-	-	-	<=	0 <= N	2
 lower.cpp:28163	bound-widened	check	this `_` may not hold	-	-	-	<=	N <= 0	1
 lower.cpp:28163	bound-widened	check	this `_` may not hold	loc	-	-	!=	offset_of(loc(block_of(N), offset_of(N) + 0)) <= offset_of(N)	1
 lower.cpp:28163	bound-widened	check	this `_` may not hold	loc	-	-	!=	offset_of(loc(block_of(N), offset_of(N) + N)) < offset_of(loc(block_of(N), offset_of(N) + N))	1
-lower.cpp:31322	bound-widened	function-type:postcondition	`_` does not satisfy `_`: [postcondition] the postcondition of `_` may not hold	-	-	-	!=	0 <= res	44
-lower.cpp:31322	bound-widened	function-type:postcondition	`_` does not satisfy `_`: [postcondition] the postcondition of `_` may not hold	-	-	-	!=	N < 0	1
-lower.cpp:31322	bound-widened	function-type:postcondition	`_` does not satisfy `_`: [postcondition] the postcondition of `_` may not hold	-	-	-	&&	0 <= res	16
-lower.cpp:31322	bound-widened	function-type:postcondition	`_` does not satisfy `_`: [postcondition] the postcondition of `_` may not hold	value	-	-	&&	0 <= N.v_int	1
-lower.cpp:29842	assert-dropped	permission	returns without the permission to read `_`, which it borrowed	live	guarded	-	atom		1
-lower.cpp:29842	assert-dropped	permission	returns without the permission to read `_`, which it borrowed	live,loc	-	-	>=		13
-lower.cpp:29842	assert-dropped	permission	returns without the permission to read `_`, which it borrowed	live,loc,member,value	-	-	>=		3
-lower.cpp:29842	assert-dropped	permission	returns without the permission to read `_`, which it borrowed	live,value	-	-	>=		2
-lower.cpp:22682	assert-dropped	conversion	the value may not fit in `_` (a conversion must be exact)	pred	guarded	-	atom		1
 lower.cpp:42795	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold	-	-	-	<		6
 lower.cpp:42795	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold	-	-	-	>=		2
-lower.cpp:42782	assert-dropped	uninitialized	in `_`: reads an element of `_` before it is given a value	init,loc,member	guarded	forall	atom		2
+lower.cpp:42795	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold	loc,member,value	-	-	<=		2
+lower.cpp:22682	assert-dropped	conversion	the value may not fit in `_` (a conversion must be exact)	pred	guarded	-	atom		1
+lower.cpp:42782	assert-dropped	uninitialized	in `_`: reads an element of `_` before it is given a value	init,loc,member	guarded	forall	atom		4
 lower.cpp:22224	assert-dropped	out-of-bounds	writes `_` outside the object `_` points into	loc	-	-	!		4
 lower.cpp:22224	assert-dropped	out-of-bounds	writes `_` outside the object `_` points into	loc,member	-	-	!		3
+lower.cpp:37011	assert-dropped	permission	an iteration of this loop ends with `_` holding something other than what it began with	ghost,init,loc	guarded	-	atom		2
+lower.cpp:37011	assert-dropped	permission	an iteration of this loop ends with `_` holding something other than what it began with	ghost,init,loc,member	guarded	-	atom		42
+lower.cpp:31313	assert-dropped	postcondition	the postcondition of `_` may not hold	loc,member,value	-	-	==		9
+lower.cpp:31313	assert-dropped	postcondition	the postcondition of `_` may not hold	loc,value	-	-	==		6
+lower.cpp:31313	assert-dropped	postcondition	the postcondition of `_` may not hold	loc,value	-	-	||		1
+lower.cpp:31313	assert-dropped	postcondition	the postcondition of `_` may not hold	value	-	-	==		1
 lower.cpp:42925	bound-widened	postcondition	`_` may return a value that its postcondition does not allow	-	-	-	!=	(((-0) - 0) * sq_len(N)) <= result	2
 lower.cpp:42925	bound-widened	postcondition	`_` may return a value that its postcondition does not allow	-	-	-	!=	((-0) * N) <= result	2
 lower.cpp:42925	bound-widened	postcondition	`_` may return a value that its postcondition does not allow	-	-	-	!=	((-0) * sq_len(N)) <= result	2
@@ -351,132 +468,94 @@ lower.cpp:42925	bound-widened	postcondition	`_` may return a value that its post
 lower.cpp:12202	assert-dropped	permission	this loop's invariant needs `_`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	live	-	-	==		2
 lower.cpp:12202	assert-dropped	permission	this loop's invariant needs `_`, but this function does not hold the whole liveness cell of its allocation when an iteration ends	live	guarded	-	atom		31
 lower.cpp:30745	assert-dropped	leak	`_` may return while it still holds a `_`, which owns an allocation that its `_` does not hand back	pred	-	forperm	||		6
-lower.cpp:37011	assert-dropped	permission	an iteration of this loop ends with `_` holding something other than what it began with	ghost,init,loc	guarded	-	atom		2
-lower.cpp:37011	assert-dropped	permission	an iteration of this loop ends with `_` holding something other than what it began with	ghost,init,loc,member	guarded	-	atom		36
 lower.cpp:8746	assert-dropped	pointer-comparison	compares `_` and `_`, which may point into different objects, one of them one past its end	loc,member,value	guarded	-	atom		2
 lower.cpp:12202	assert-dropped	permission	this loop's invariant needs `_`, but this function does not hold the whole liveness cell of its allocation when the loop begins	live	-	-	==		7
 lower.cpp:12202	assert-dropped	permission	this loop's invariant needs `_`, but this function does not hold the whole liveness cell of its allocation when the loop begins	live	guarded	-	atom		28
 lower.cpp:12202	assert-dropped	permission	this loop's invariant needs `_`, but this function does not hold the whole liveness cell of its allocation when the loop begins	live,value	-	-	==		1
-lower.cpp:22536	assert-dropped	overflow	signed `_` multiplication may overflow	loc,member,value	-	-	!		10
-lower.cpp:22536	assert-dropped	overflow	signed `_` multiplication may overflow	loc,value	-	-	!		6
-lower.cpp:22536	assert-dropped	overflow	signed `_` multiplication may overflow	value	-	-	!		1
+lower.cpp:22224	assert-dropped	out-of-bounds	forms `_` before the start or beyond one past the end of the object `_` points into	loc,member	guarded	forall	atom		1
 lower.cpp:24901	bound-widened	function-type:precondition	`_` does not satisfy `_`: [precondition] the precondition of `_` may not hold	-	-	-	!=	0 <= N	24
 lower.cpp:24901	bound-widened	function-type:precondition	`_` does not satisfy `_`: [precondition] the precondition of `_` may not hold	-	-	-	&&	0 <= N	6
 lower.cpp:24901	bound-widened	function-type:precondition	`_` does not satisfy `_`: [precondition] the precondition of `_` may not hold	-	-	-	&&	N < 0	2
 lower.cpp:24901	bound-widened	function-type:precondition	`_` does not satisfy `_`: [precondition] the precondition of `_` may not hold	loc,member,value	-	-	&&	0 <= loc(member(N, 0), 0).v_int	1
 lower.cpp:24901	bound-widened	function-type:precondition	`_` does not satisfy `_`: [precondition] the precondition of `_` may not hold	value	-	-	&&	0 <= N.v_int	1
 lower.cpp:24901	bound-widened	function-type:precondition	`_` does not satisfy `_`: [precondition] the precondition of `_` may not hold	value	-	-	<	N.v_int < 0	1
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	-	guarded	-	atom	offset_of(N) < (offset_of(N) + 0)	1
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost	guarded	-	atom	offset_of(N) < (offset_of(N) + 0)	1
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||	0 <= offset_of(loc(member(N, 0), 0))	1
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||	offset_of(loc(member(N, 0), 0)) < 0	1
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	0 < 0	2
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	0 <= offset_of(loc(member(N, 0), 0))	1
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	N < 0	4
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < (offset_of(N) + 0)	1
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < 0	2
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + (N - 0))) < (offset_of(N) + N)	2
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + 0)) < ((offset_of(N) + 0) + N)	2
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + 0)) < (offset_of(N) + N)	3
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + 0)) < 0	2
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + N)) < (offset_of(N) + N)	1
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + sq_at(sq_cat(sq_one(0), sq_one(0)), 0))) < (offset_of(N) + 0)	1
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	0 < 0	5
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < (offset_of(N) + 0)	1
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(parent_of(block_of(loc(member(loc(block_of(N), offset_of(N) + 0), 0), 0)))) < (offset_of(N) + N)	4
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(parent_of(block_of(loc(member(loc(block_of(N), offset_of(N) + N), 0), 0)))) < (offset_of(N) + N)	1
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(N), offset_of(N) + 0), 0), 0), 0), 0)))))) < (offset_of(N) + N)	5
-lower.cpp:36789	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom	(N - offset_of(N)) < N	2
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	-	guarded	-	atom	offset_of(N) < (offset_of(N) + 0)	1
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost	guarded	-	atom	offset_of(N) < (offset_of(N) + 0)	1
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost	guarded	-	atom	offset_of(N) < len(block_of(N))	5
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||	0 <= offset_of(loc(member(N, 0), 0))	1
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	-	-	||	offset_of(loc(member(N, 0), 0)) < 0	1
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	0 < 0	2
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	0 <= offset_of(loc(member(N, 0), 0))	1
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	N < 0	4
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < (offset_of(N) + 0)	1
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < 0	2
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + (N - 0))) < (offset_of(N) + N)	2
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + 0)) < ((offset_of(N) + 0) + N)	2
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + 0)) < (offset_of(N) + N)	3
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + 0)) < 0	2
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc	guarded	-	atom	offset_of(loc(block_of(N), offset_of(N) + sq_at(sq_cat(sq_one(0), sq_one(0)), 0))) < (offset_of(N) + 0)	1
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	(offset_of(N) + 0) < 0	2
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	0 < 0	5
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(loc(member(N, 0), 0)) < (offset_of(N) + 0)	1
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(parent_of(block_of(loc(member(loc(block_of(N), offset_of(N) + 0), 0), 0)))) < (offset_of(N) + N)	4
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,member	guarded	-	atom	offset_of(parent_of(block_of(parent_of(block_of(loc(member(loc(member(loc(block_of(N), offset_of(N) + 0), 0), 0), 0), 0)))))) < (offset_of(N) + N)	5
-lower.cpp:37139	bound-widened	permission	this loop invariant reads `_`, which this loop does not hold	loc,value	guarded	forall	atom	(N - offset_of(N)) < N	2
 lower.cpp:22595	bound-widened	shift	the result of `_` may not fit in `_`	-	-	-	<=	(0 * c_pow2(0)) <= 0	40
 lower.cpp:22595	bound-widened	shift	the result of `_` may not fit in `_`	-	-	-	<=	(0 * c_pow2(N)) <= 0	2
 lower.cpp:22595	bound-widened	shift	the result of `_` may not fit in `_`	-	-	-	<=	(N * c_pow2(N)) <= 0	1
 lower.cpp:42351	conjunct-dropped	permission	the contract of `_` calls `_`, which reads `_`, without owning it	loc	guarded	forall	atom		4
 lower.cpp:42351	conjunct-dropped	permission	the contract of `_` calls `_`, which reads `_`, without owning it	loc,member	guarded	forall	atom		6
-lower.cpp:31313	assert-dropped	postcondition	the postcondition of `_` may not hold	loc,member,value	-	-	==		4
-lower.cpp:31313	assert-dropped	postcondition	the postcondition of `_` may not hold	loc,value	-	-	==		4
-lower.cpp:31313	assert-dropped	postcondition	the postcondition of `_` may not hold	loc,value	-	-	||		1
-lower.cpp:22224	assert-dropped	out-of-bounds	forms `_` before the start or beyond one past the end of the object `_` points into	loc,member	guarded	forall	atom		1
 lower.cpp:22536	clause-dropped	overflow	signed `_` addition may overflow	-	-	-	!		2
 lower.cpp:22536	clause-dropped	overflow	signed `_` addition may overflow	ghost,loc,member,value	guarded	-	atom		2
 lower.cpp:22536	clause-dropped	overflow	signed `_` addition may overflow	loc	guarded	-	atom		2
 lower.cpp:22536	clause-dropped	overflow	signed `_` addition may overflow	loc,value	guarded	-	atom		3
 lower.cpp:22536	clause-dropped	overflow	signed `_` addition may overflow	value	guarded	-	atom		2
+lower.cpp:21035	assert-dropped	unsequenced	the calls to `_` and `_` may both access `_`, in an order C leaves unspecified	-	-	-	atom		4
+lower.cpp:21035	assert-dropped	unsequenced	the calls to `_` and `_` may both access `_`, in an order C leaves unspecified	loc,member	-	-	!=		14
+lower.cpp:21035	assert-dropped	unsequenced	the calls to `_` and `_` may both access `_`, in an order C leaves unspecified	loc,member,value	-	-	!		5
+lower.cpp:36789	conjunct-dropped	permission	this loop invariant calls `_`, which reads `_`, which this loop does not hold	-	guarded	-	atom		20
+lower.cpp:36789	conjunct-dropped	permission	this loop invariant calls `_`, which reads `_`, which this loop does not hold	ghost,loc,member,value	guarded	-	atom		2
+lower.cpp:36789	conjunct-dropped	permission	this loop invariant calls `_`, which reads `_`, which this loop does not hold	loc,member	guarded	-	atom		4
 lower.cpp:12190	assert-dropped	permission	this loop's invariant needs `_`, which the function does not hold when an iteration ends	pred	-	-	>=		26
 lower.cpp:30745	assert-dropped	leak	an iteration of this loop may end while it still holds a `_` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)	pred	-	forperm	==		17
 lower.cpp:30745	assert-dropped	leak	an iteration of this loop may end while it still holds a `_` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)	pred	-	forperm	atom		3
 lower.cpp:30745	assert-dropped	leak	an iteration of this loop may end while it still holds a `_` that the loop does not carry to the next iteration (an instance of a null pointer too: unfold it)	pred	-	forperm	||		5
 lower.cpp:12317	assert-dropped	permission	calls `_`, which needs `_`, but `_` may point to the object that holds it, or `_` is not held here	live,loc,member,value	guarded	-	atom		14
+lower.cpp:21020	assert-dropped	unsequenced	accesses `_`, which the call to `_` may change, in an order C leaves unspecified	loc	guarded	-	atom		2
 lower.cpp:22224	assert-dropped	out-of-bounds	forms `_` before the start or beyond one past the end of `_`	loc	guarded	-	atom		1
-lower.cpp:23556	assert-dropped	uninitialized	calls `_`, which needs `_` to have a value	init,loc,member	-	-	atom		7
-lower.cpp:36789	conjunct-dropped	permission	this loop invariant calls `_`, which reads `_`, which this loop does not hold	-	guarded	-	atom		20
-lower.cpp:36789	conjunct-dropped	permission	this loop invariant calls `_`, which reads `_`, which this loop does not hold	loc,member	guarded	-	atom		4
+lower.cpp:23556	assert-dropped	uninitialized	calls `_`, which needs `_` to have a value	init,loc,member	-	-	atom		8
+lower.cpp:23628	assert-dropped	permission	passes `_` to `_` twice, but one of the two places is to be owned and they may be the same object	loc,member,value	guarded	-	atom		1
+lower.cpp:19205	clause-dropped	out-of-bounds	in `_`: this loop invariant reads `_`, whose index may be outside `_`	ghost,loc,value	guarded	forall	atom		1
+lower.cpp:19205	clause-dropped	out-of-bounds	in `_`: this loop invariant reads `_`, whose index may be outside `_`	loc,member,value	guarded	forall	atom		5
+lower.cpp:19205	clause-dropped	out-of-bounds	in `_`: this loop invariant reads `_`, whose index may be outside `_`	loc,value	guarded	forall	atom		1
 lower.cpp:22536	clause-dropped	overflow	signed `_` multiplication may overflow	ghost,loc,member,value	guarded	-	atom		2
 lower.cpp:22536	clause-dropped	overflow	signed `_` multiplication may overflow	loc,member	guarded	-	atom		1
 lower.cpp:22536	clause-dropped	overflow	signed `_` multiplication may overflow	loc,member,value	guarded	-	atom		1
 lower.cpp:22536	clause-dropped	overflow	signed `_` multiplication may overflow	loc,value	guarded	-	atom		3
 lower.cpp:30643	assert-dropped	leak	an iteration of this loop may end while it still holds a second `_` over the pointer that the loop's invariant carries once (an instance of a null pointer too: unfold it)	pred,value	-	-	<=		16
-lower.cpp:19205	clause-dropped	out-of-bounds	in `_`: this loop invariant reads `_`, whose index may be outside `_`	loc,member,value	guarded	forall	atom		5
-lower.cpp:23628	assert-dropped	permission	passes `_` to `_` twice, but one of the two places is to be owned and they may be the same object	loc,member,value	guarded	-	atom		1
+lower.cpp:19209	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	ghost,init,loc,value	guarded	forall	atom		1
+lower.cpp:19209	clause-dropped	uninitialized	in `_`: this loop invariant reads `_` before it is given a value	init,loc,value	guarded	forall	atom		1
 lower.cpp:42351	assert-dropped	precondition	the contract of `_` calls `_`, whose `_` may not hold	-	-	-	<		3
 lower.cpp:42351	assert-dropped	precondition	the contract of `_` calls `_`, whose `_` may not hold	-	guarded	forall	atom		3
 lower.cpp:42351	assert-dropped	precondition	the contract of `_` calls `_`, whose `_` may not hold	loc,member	guarded	forall	atom		4
+lower.cpp:22224	assert-dropped	out-of-bounds	forms `_` beyond one past the end of the object `_` points into	-	-	-	!		28
 lower.cpp:6770 label l_end	freeze-doubled	exhale		init,loc,member,value	-	-	&&		15
-lower.cpp:22224	assert-dropped	out-of-bounds	forms `_` beyond one past the end of the object `_` points into	-	-	-	!		27
 lower.cpp:42644	assert-dropped	permission	this `_` calls `_` without holding `_`	pred	guarded	-	atom		3
 lower.cpp:42351	assert-dropped	precondition	the body of `_` calls `_`, whose `_` may not hold	loc	guarded	-	atom		19
 lower.cpp:13367	assert-dropped	permission	passes `_` and `_` to `_`, which needs to own the whole allocation of the first, but they may be the same object	live,loc,value	-	-	!=		1
 lower.cpp:13367	assert-dropped	permission	passes `_` and `_` to `_`, which needs to own the whole allocation of the first, but they may be the same object	live,value	-	-	!=		7
 lower.cpp:13367	assert-dropped	permission	passes `_` and `_` to `_`, which needs to own the whole allocation of the first, but they may be the same object	live,value	guarded	-	atom		1
 lower.cpp:42351	assert-dropped	permission	the contract of `_` calls `_`, which reads `_`, without owning it	loc	guarded	forall	atom		2
+lower.cpp:42591	clause-dropped	precondition	this loop invariant calls `_`, whose `_` may not hold	ghost,loc,member,value	guarded	-	atom		2
+lower.cpp:36789	assert-dropped	permission	this loop invariant calls `_`, which reads `_`, which this loop does not hold	-	guarded	-	atom		11
+lower.cpp:36789	assert-dropped	permission	this loop invariant calls `_`, which reads `_`, which this loop does not hold	ghost,loc,member,value	guarded	-	atom		1
+lower.cpp:36789	assert-dropped	permission	this loop invariant calls `_`, which reads `_`, which this loop does not hold	loc,member	guarded	-	atom		2
 lower.cpp:29842	assert-dropped	permission	returns without `_` pointing to a live object, which its contract promises	live	-	-	>=		21
 lower.cpp:29842	assert-dropped	permission	returns without `_` pointing to a live object, which its contract promises	live,loc	guarded	-	atom		1
 lower.cpp:34657	assert-dropped	permission	an iteration of this loop ends without owning `_`, which its invariant needs	ghost,live,loc,member,value	-	-	>=		1
 lower.cpp:34657	assert-dropped	permission	an iteration of this loop ends without owning `_`, which its invariant needs	ghost,live,value	-	-	>=		1
 lower.cpp:34657	assert-dropped	permission	an iteration of this loop ends without owning `_`, which its invariant needs	live	guarded	-	atom		2
 lower.cpp:34657	assert-dropped	permission	an iteration of this loop ends without owning `_`, which its invariant needs	live,loc,member	-	-	>=		1
-lower.cpp:21020	assert-dropped	unsequenced	accesses `_`, which the call to `_` may change, in an order C leaves unspecified	loc	guarded	-	atom		2
+lower.cpp:42577	clause-dropped	uninitialized	this loop invariant calls `_`, which reads an element of `_` before it is given a value	ghost,init,loc,member,value	guarded	forall	atom		1
+lower.cpp:8771	conjunct-dropped	pointer-comparison	subtracts `_` from `_`, which may not point into one object	loc	guarded	-	atom		8
 lower.cpp:24901	assert-dropped	function-type:precondition	`_` does not satisfy `_`: [precondition] the precondition of `_` may not hold	-	-	-	&&		4
 lower.cpp:24901	assert-dropped	function-type:precondition	`_` does not satisfy `_`: [precondition] the precondition of `_` may not hold	loc,member,value	-	-	&&		1
 lower.cpp:24901	assert-dropped	function-type:precondition	`_` does not satisfy `_`: [precondition] the precondition of `_` may not hold	value	-	-	&&		1
 lower.cpp:24901	assert-dropped	function-type:precondition	`_` does not satisfy `_`: [precondition] the precondition of `_` may not hold	value	-	-	<		1
 lower.cpp:7497	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init	-	-	atom		11
 lower.cpp:7497	clause-dropped	uninitialized	this loop invariant reads `_` before it is given a value	ghost,init,value	guarded	-	atom		1
+lower.cpp:22536	assert-dropped	overflow	in `_`: signed `_` subtraction may overflow	loc	guarded	forall	atom		6
+lower.cpp:22536	assert-dropped	overflow	in `_`: signed `_` subtraction may overflow	loc,member,value	guarded	forall	atom		4
+lower.cpp:22536	assert-dropped	overflow	in `_`: signed `_` subtraction may overflow	loc,value	guarded	forall	atom		7
 lower.cpp:30508	assert-dropped	function-type:leak	`_` does not satisfy `_`: [leak] `_` may return while it still owns an allocation that its `_` does not hand back	loc,token	-	forperm	&&		2
 lower.cpp:36789	conjunct-dropped	permission	this loop measure reads `_`, which this loop does not hold	ghost	guarded	-	atom		2
 lower.cpp:36789	conjunct-dropped	permission	this loop measure reads `_`, which this loop does not hold	ghost,loc,member	guarded	-	atom		4
 lower.cpp:36789	conjunct-dropped	permission	this loop measure reads `_`, which this loop does not hold	ghost,loc,value	guarded	-	atom		2
 lower.cpp:36789	conjunct-dropped	permission	this loop measure reads `_`, which this loop does not hold	ghost,value	guarded	-	atom		4
 lower.cpp:36789	conjunct-dropped	permission	this loop measure reads `_`, which this loop does not hold	loc,member,value	guarded	-	atom		2
-lower.cpp:8771	conjunct-dropped	pointer-comparison	subtracts `_` from `_`, which may not point into one object	loc	guarded	-	atom		8
-lower.cpp:21035	assert-dropped	unsequenced	the calls to `_` and `_` may both access `_`, in an order C leaves unspecified	-	-	-	atom		2
-lower.cpp:21035	assert-dropped	unsequenced	the calls to `_` and `_` may both access `_`, in an order C leaves unspecified	loc,member	-	-	!=		6
 lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, whose object a callee kept	ghost	-	-	>		9
 lower.cpp:36789	assert-dropped	permission	this loop invariant reads `_`, whose object a callee kept	ghost,value	guarded	-	atom		1
 lower.cpp:12174	conjunct-dropped	permission	calls `_`, which needs `_` and `_`, held once each (twice when both are for the same empty object), which this function does not hold	pred,value	-	-	&&		6
 lower.cpp:12174	conjunct-dropped	permission	this loop's invariant needs `_` and `_`, held once each (twice when both are for the same empty object), which the function does not hold when an iteration ends	pred	-	-	&&		10
-lower.cpp:36789	assert-dropped	permission	this loop invariant calls `_`, which reads `_`, which this loop does not hold	-	guarded	-	atom		11
-lower.cpp:36789	assert-dropped	permission	this loop invariant calls `_`, which reads `_`, which this loop does not hold	loc,member	guarded	-	atom		2
 lower.cpp:27652	bound-widened	fold	the list this loop keeps (line 0) cannot be given back here: the first condition of its `_` may not hold	-	-	-	!=	N(N) <= N	14
 lower.cpp:27652	bound-widened	fold	the list this loop keeps (line 0) cannot be given back here: the first condition of its `_` may not hold	-	-	-	&&	N(N) <= N	2
 lower.cpp:30632	assert-dropped	leak	an iteration of this loop may end while it still holds more `_` over the pointer that the loop's invariant carries than the invariant does (twice when its two instances are for the same pointer; an instance of a null pointer too: unfold it)	pred,value	-	-	<=		8
@@ -492,11 +571,11 @@ lower.cpp:36789	assert-dropped	permission	this loop measure reads `_`, which thi
 lower.cpp:42687	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	-	-	-	!=		4
 lower.cpp:42687	assert-dropped	precondition	this `_` calls `_`, whose `_` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	loc	-	-	||		4
 lower.cpp:42925	clause-dropped	postcondition	`_` may return a value that its postcondition does not allow	-	-	-	<=		2
+lower.cpp:22224	assert-dropped	out-of-bounds	forms `_`, whose index may be outside `_`	loc,member	-	-	!		1
 lower.cpp:37112	conjunct-dropped	leak	an iteration of this loop may end while it still owns an allocation that the loop does not carry to the next iteration	ghost,loc,token	-	forperm	&&		1
 lower.cpp:21360	assert-dropped	permission	writes `_` without owning it: the object it points to may have ended, or `_` may be one past the end of its object	init,loc,member,value	-	-	!		2
-lower.cpp:22536	assert-dropped	overflow	in `_`: signed `_` subtraction may overflow	loc	guarded	forall	atom		6
-lower.cpp:22536	assert-dropped	overflow	in `_`: signed `_` subtraction may overflow	loc,member,value	guarded	forall	atom		1
-lower.cpp:22536	assert-dropped	overflow	in `_`: signed `_` subtraction may overflow	loc,value	guarded	forall	atom		4
+lower.cpp:22224	clause-dropped	out-of-bounds	this loop invariant forms `_` before the start or beyond one past the end of the object `_` points into	-	guarded	-	atom		9
+lower.cpp:22224	clause-dropped	out-of-bounds	this loop invariant forms `_` before the start or beyond one past the end of the object `_` points into	loc,value	guarded	-	atom		1
 lower.cpp:31322	assert-dropped	function-type:postcondition	`_` does not satisfy `_`: [postcondition] the postcondition of `_` may not hold	-	-	-	atom		1
 lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	-	-	-	<=	(offset_of(N) + (-0)) <= len(block_of(N))	2
 lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	-	-	-	<=	(offset_of(N) + (N + 0)) <= len(block_of(N))	1
@@ -505,14 +584,13 @@ lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not
 lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	-	-	-	<=	0 <= (N + 0)	1
 lower.cpp:42687	bound-widened	precondition	this `_` calls `_`, whose `_` may not hold: the memory it reads needs a pointer that is not null and a count that is not negative and within the object	loc	-	-	||	0 <= offset_of(N)	4
 lower.cpp:43522	assert-dropped	permission	the contract of `_` returns the block of `_` without saying it is the one its `_` took (write `_`)	live,loc,member	guarded	-	atom		8
+lower.cpp:7581	clause-dropped	out-of-bounds	this loop invariant reads `_`, whose index may be outside `_`	loc,member,value	guarded	-	atom		1
 lower.cpp:12317	assert-dropped	permission	calls `_`, which needs `_`, but `_` may point to the object that holds `_`, or `_` is not held here	live	guarded	-	atom		1
 lower.cpp:12317	assert-dropped	permission	calls `_`, which needs `_`, but `_` may point to the object that holds `_`, or `_` is not held here	live,value	guarded	-	atom		4
-lower.cpp:22224	assert-dropped	out-of-bounds	forms `_`, whose index may be outside `_`	loc,member	-	-	!		1
-lower.cpp:22224	clause-dropped	out-of-bounds	this loop invariant forms `_` before the start or beyond one past the end of the object `_` points into	-	guarded	-	atom		8
+lower.cpp:7621	clause-dropped	out-of-bounds	this loop invariant reads `_`, whose index may be outside `_`	loc,value	guarded	-	atom		4
 lower.cpp:43542	assert-dropped	permission	the contract of `_` returns the block of `_` on a path where its `_` did not take it	live,loc,member	guarded	-	atom		8
 lower.cpp:7139 goto l_brk	exhale-dropped	exhale		init,loc,member	guarded	forall	atom		4
 lower.cpp:7139 goto l_brk	exhale-dropped	exhale		live	-	-	atom		2
-lower.cpp:7581	clause-dropped	out-of-bounds	this loop invariant reads `_`, whose index may be outside `_`	loc,member,value	guarded	-	atom		1
 lower.cpp:7762	clause-dropped	out-of-bounds	this loop invariant reads `_`, whose first index may be outside `_`	loc,member	guarded	-	atom		2
 lower.cpp:22561	assert-dropped	overflow	in `_`: dividing the smallest value of `_` by -0 overflows	-	guarded	forall	atom		1
 lower.cpp:21656	clause-dropped	uninitialized	`_` may be read here before it is given a value	-	-	-	atom		3
@@ -521,10 +599,10 @@ lower.cpp:22536	bound-widened	overflow	signed `_` addition may overflow	loc,memb
 lower.cpp:22536	bound-widened	overflow	signed `_` addition may overflow	loc,member	guarded	forall	atom	offset_of(N) < len(block_of(N))	2
 lower.cpp:7766	bound-widened	out-of-bounds	this loop invariant reads `_`, whose second index may be outside `_`	loc,member	guarded	-	atom	(offset_of(N) + N) < 0	1
 lower.cpp:7766	bound-widened	out-of-bounds	this loop invariant reads `_`, whose second index may be outside `_`	loc,member	guarded	-	atom	0 < 0	2
+lower.cpp:8783	assert-dropped	overflow	the difference `_` may not fit in `_`	loc	-	-	!		3
 lower.cpp:20079	conjunct-dropped	out-of-bounds	the contract of `_` reads `_`, whose index may be outside `_`	loc	-	-	&&		2
 lower.cpp:22553	assert-dropped	division-by-zero	the divisor of the remainder may be zero	loc,member	guarded	forall	atom		2
 lower.cpp:42351	assert-dropped	null-dereference	reads `_` under `_`, which holds no object when `_` is null	-	guarded	-	atom		5
-lower.cpp:8783	assert-dropped	overflow	the difference `_` may not fit in `_`	loc	-	-	!		2
 lower.cpp:22553	assert-dropped	division-by-zero	in `_`: the divisor may be zero	loc	guarded	forall	atom		1
 lower.cpp:22553	clause-dropped	division-by-zero	the divisor may be zero	-	-	-	!=		2
 lower.cpp:12224	assert-dropped	permission	passes the same pointer for `_` and `_` to `_`, which needs both, but they may be the same object	-	-	-	||		2
@@ -532,7 +610,6 @@ lower.cpp:12224	assert-dropped	permission	this loop's invariant needs `_` and `_
 lower.cpp:20079	bound-widened	out-of-bounds	the contract of `_` reads `_`, whose index may be outside `_`	loc	-	-	&&	0 <= offset_of(loc(N(), 0 + N))	1
 lower.cpp:20079	bound-widened	out-of-bounds	the contract of `_` reads `_`, whose index may be outside `_`	loc	-	-	&&	offset_of(loc(N(), 0 + N)) < 0	1
 lower.cpp:20087	assert-dropped	permission	in `_`: the contract of `_` reads `_` without owning it	loc	guarded	forall	atom		1
-lower.cpp:22536	assert-dropped	overflow	in `_`: signed `_` addition may overflow	loc,member	guarded	forall	atom		2
 lower.cpp:22600	bound-widened	shift	the result of `_` may not fit in `_`	-	-	-	<=	(0 * c_pow2(N)) <= 0	1
 lower.cpp:24958	bound-widened	termination	the recursion through this call to `_` may not terminate: its measure may not decrease, or may not be bounded below by zero	-	-	-	!	(N + 0) < N	1
 lower.cpp:24958	bound-widened	termination	the recursion through this call to `_` may not terminate: its measure may not decrease, or may not be bounded below by zero	-	-	-	!	(N - 0) < N	1
