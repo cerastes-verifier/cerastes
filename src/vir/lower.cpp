@@ -4778,6 +4778,18 @@ private:
         return text.empty() ? std::string(fallback) : "`" + text + "`";
     }
 
+    // The words for the address of a member that a row forms: the address of an array member is its decay, which the program writes `p->a`, so it is named as the
+    // address OF `p->a` and not as `&p->a`
+    static std::string member_address_text(const Expr& e)
+    {
+        const bool array {e.type.is_ptr() && e.type.pointee != nullptr && e.type.pointee->is_array()};
+        if (array && !e.c_text.empty() && e.c_text[0U] == '&')
+        {
+            return "the address of `" + e.c_text.substr(1U) + "`";
+        }
+        return quoted(e.c_text, "the address of a member");
+    }
+
     // ---- owning automatic locals (decision 0052 item 3) ----
 
     // Record 0071 item 3, record 0073 item 3 (step A1): whether `st` is a node (`vir::is_node`) or has an owning leaf that points to one (ONE level through owning leaves, and no by-value member:
@@ -15829,7 +15841,8 @@ private:
                              "the contract of `" + cf_->c_name + "` returns " +
                                  quoted(site_takes_cell(site) ? site_text(site) : base, "an object") +
                                  " without saying it is the object its `requires` took" +
-                                 (base.empty() ? std::string() : " (write `" + base + " == old(" + base + ")`)")));
+                                 (base.empty() ? std::string()
+                                               : " (write `" + base + " == cerastes_old(" + base + ")`)")));
                 }
                 if (e.atom == AtomKind::Owns)
                 {
@@ -22526,8 +22539,8 @@ private:
                 b.dep,
                 meta("null-dereference", at,
                      place ? "dereferences " + quoted(ptr_text, "the pointer") + ", which may be null"
-                           : "forms " + quoted(e.c_text, "the address of a member") + ", but " +
-                                 quoted(ptr_text, "the pointer") + " may be null or point past the end of its object"));
+                           : "forms " + member_address_text(e) + ", but " + quoted(ptr_text, "the pointer") +
+                                 " may be null or point past the end of its object"));
             if (!place)
             {
                 ptr_use(base, b, guard, gdep, full, false, &e.loc);
@@ -29648,7 +29661,7 @@ private:
                     label(out, user_label(s));
                 }
                 break;
-            // decision 0063 items 4, 6 and 13 (M4.5e1e1 part A): built by the Builder and refused by check_program until parts C and E lower them
+            // decision 0063 items 4, 6 and 13 (M4.5e1e1 part A): built by the Builder and lowered since parts C and E
             case Stmt::Kind::ArrayZero:
                 array_zero_stmt(s, out);
                 break;
@@ -32822,7 +32835,7 @@ private:
         switch (s->kind)
         {
             case Stmt::Kind::Store:
-            // decision 0063 (M4.5e1e1 part A): an array statement writes memory (refused by check_program until parts C and E)
+            // decision 0063 (M4.5e1e1 part A): an array statement writes memory
             case Stmt::Kind::ArrayZero:
             case Stmt::Kind::ArrayCopy:
             // record 0069 item 6: a `fold` and an `unfold` move the cells of a block between the instance and the cells (they write memory)
@@ -36489,7 +36502,9 @@ private:
             const WArr& a {w[j]};
             const Type& et {a.element};
             const std::string sfx {use_cell_type(et)};
-            const std::string what {quoted(a.text, "the array")};
+            // a member array's atom is written `owns(p->a)`; the text of its address is `&p->a`
+            const std::string what {
+                quoted(a.member && !a.text.empty() && a.text[0U] == '&' ? a.text.substr(1U) : a.text, "the array")};
             const std::string msg {back ? "an iteration of this loop ends without owning " + what +
                                               ", which its invariant needs"
                                         : "enters this loop without owning " + what + ", which its invariant needs"};
@@ -46278,7 +46293,7 @@ private:
                                          (base.empty() ? std::string("a block") : "the block of `" + base + "`") +
                                          " without saying it is the one its `requires` took" +
                                          (base.empty() ? std::string()
-                                                       : " (write `" + base + " == old(" + base + ")`)")));
+                                                       : " (write `" + base + " == cerastes_old(" + base + ")`)")));
                         }
                     }
                     // Partners by path for a site through a load or on a global whose guards read the heap (audit round 2, B1): the tie above holds when the partner's

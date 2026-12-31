@@ -3272,7 +3272,7 @@ private:
         }
     }
 
-    // Decision 0063 item 1 (question 293): a struct with both an array member and an `owning` or `ref_to_uninit` member, at any depth of its nest, is M4.5e1e2's
+    // Decision 0063 item 1 (question 293): a struct with both an array member and an `owning` or `ref_to_uninit` member, at any depth of its nest, is refused (M8 for an array member of structures or arrays, decision 0064 item 15)
     void array_with_marked(const StructType& st)
     {
         if (struct_has_aggregate_array(st) && struct_has_marked(st))
@@ -3356,7 +3356,7 @@ private:
     }
 
     // Decision 0064 items 1 and 2 (Part B): the type of an AUTOMATIC array local, array_local_type's or one whose element is a verified structure.  (array_local_type itself
-    // stays the one of members and globals: Part C.)  The element structure has no `owning` or `ref_to_uninit` member at any depth (M4.8) and no array member at any depth
+    // stays the one of members and globals: Part C.)  The element structure has no `owning` or `ref_to_uninit` member at any depth (M8) and no array member at any depth
     // (a depth-2 leaf path: Part E).
     bool local_array_type(const Type& t, bool elem_arrays = false) const
     {
@@ -3403,7 +3403,7 @@ private:
             if (struct_has_marked(*t.element->struct_type))
             {
                 return "an array of " + t.element->str() +
-                       ", whose elements hold an `owning` or `ref_to_uninit` member (decision 0064 item 2: M4.8)";
+                       ", whose elements hold an `owning` or `ref_to_uninit` member (decision 0064 item 2: M8)";
             }
             if (struct_has_array(*t.element->struct_type))
             {
@@ -5484,10 +5484,10 @@ private:
                 const StructMember& mem {st.members[m]};
                 if (is_node_payload(st, mem))
                 {
-                    // record 0073 item 4 (Part P, M4.8; the reader refuses it first): a node with a payload is handed over folded, never under `cerastes_owns_block(p)` of the node itself
+                    // record 0073 item 4 (Part P, M8; the reader refuses it first): a node with a payload is handed over folded, never under `cerastes_owns_block(p)` of the node itself
                     err(b.atom->loc,
                         "a block site in the contract of '" + f.c_name + "' covers the payload '" + mem.name +
-                            "' of a node (record 0073 item 4: M4.8; hand the node over folded, as an instance)");
+                            "' of a node (record 0073 item 4: M8; hand the node over folded, as an instance)");
                     continue;
                 }
                 if (!mem.owning || !mem.type.is_ptr() || mem.type.pointee == nullptr ||
@@ -7303,7 +7303,7 @@ private:
 
     // Record 0060 item 3, what the encoder refuses first and this repeats: a guard of a range atom reads no memory (its rows are pure `assert`s); one range atom
     // of a parameter (the same kind twice, `owns_range` beside `reads_range`) and no cell atom, `live` or `owns_block` beside it on the same parameter, in one clause
-    // list or one in each (M4.8).
+    // list or one in each (M8).
     void range_sites(const Function& f, const std::vector<AtomSite>& sites, const std::vector<AtomSite>& block_sites)
     {
         for (size_t i {0U}; i < sites.size(); ++i)
@@ -7349,14 +7349,14 @@ private:
                 if (!is_range_atom(o.atom->atom))
                 {
                     err(a.atom->loc, "a range permission atom and a cell atom on the same parameter of '" + f.c_name +
-                                         "' (record 0060 item 1: M4.8)");
+                                         "' (record 0060 item 1: M8)");
                 }
                 else if (j < i && o.in_ensures == a.in_ensures)
                 {
                     err(a.atom->loc,
                         std::string("two range permission atoms on one parameter in one clause list") +
                             (o.atom->atom == a.atom->atom ? " of one kind" : " (`owns_range` and `reads_range`)") +
-                            " (record 0060 item 1: M4.8)");
+                            " (record 0060 item 1: M8)");
                 }
             }
             for (const AtomSite& o : block_sites)
@@ -8026,7 +8026,7 @@ private:
                    pointee->int_type->bits == 64))
         {
             why =
-                "is of a pointer to something other than `short`, `int`, `long`, `long long`, a character type (`char`, `signed char`, `unsigned char`) or their unsigned forms (`bool`, an enumeration, a floating type, a pointer: M4.8; a structure: M8)";
+                "is of a pointer to something other than `short`, `int`, `long`, `long long`, a character type (`char`, `signed char`, `unsigned char`) or their unsigned forms (`bool`, an enumeration, a floating type, a pointer or a structure: M8)";
         }
         else if (a.zero_line && pointee->int_type->bits != 8)
         {
@@ -9764,7 +9764,7 @@ private:
     {
         if (cur_forall_ != nullptr)
         {
-            err(e.loc, "a quantifier inside a quantifier (record 0061 item 3: a nested `forall` is M4.8's)");
+            err(e.loc, "a quantifier inside a quantifier (record 0061 item 3: a nested `forall` is M8's)");
             return;
         }
         const bool loop_site {ctx == Ctx::Annot && (in_invariant_ || in_once_invariant_ || in_check_)};
@@ -11165,7 +11165,7 @@ private:
                     err(s.loc, "a give-back that names no loop, or holds an operand (record 0077 item 7)");
                 }
                 break;
-            // decision 0063 item 4 (M4.5e1e1 part A): built by the Builder, accepted by no check yet (the zero fill of an array member: part C; the copy: part E)
+            // decision 0063 item 4 (M4.5e1e1 part A): built by the Builder; the zero fill of an array member came with part C, the copy with part E
             case Stmt::Kind::ArrayZero:
             {
                 // decision 0063 items 4 and 6 (part C): C's zero fill of the array member at `addr` (the address of an array member of a structure local or object; code only)
@@ -12961,7 +12961,7 @@ private:
     {
         return value_index_cells(Type::structure(&st));
     }
-    // Whether a struct type has an `owning` or `ref_to_uninit` member anywhere in its nest (decision 0063 item 1, question 293: with an array member it is M4.5e1e2's)
+    // Whether a struct type has an `owning` or `ref_to_uninit` member anywhere in its nest (decision 0063 item 1, question 293: beside an array member of structures or arrays it is refused, M8)
     static bool struct_has_marked(const StructType& st, int depth = 0)
     {
         for (const StructMember& m : st.members)

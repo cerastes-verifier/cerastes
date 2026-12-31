@@ -159,7 +159,7 @@ include::example$annotations/not_invalidating_replaces.c[tag=source]
 
 [source,console]
 ----
-not_invalidating_replaces.c:22: error: postcondition: the postcondition of `touch` may not hold (with `p->data == old(p->data)`, which `cerastes::not_invalidating` on `p` adds)
+not_invalidating_replaces.c:22: error: postcondition: the postcondition of `touch` may not hold (with `p->data == cerastes_old(p->data)`, which `cerastes::not_invalidating` on `p` adds)
 not_invalidating_replaces.c:13: note: this is the postcondition
 ----
 
@@ -737,7 +737,7 @@ right is missing:
   (xref:memory.adoc#pointers-to-pointers[Pointers to pointers]); the same holds for
   an allocation such a contract hands back through a pointer or a global ("the
   contract of `f` returns the block of `+*pp+` without saying it is the one its
-  `requires` took (write `+*pp == old(*pp)+`)", or "… on a path where its `requires`
+  `requires` took (write `+*pp == cerastes_old(*pp)+`)", or "… on a path where its `requires`
   did not take it") (xref:memory.adoc#blocks-through-memory[Allocated memory]);
 * at the closing brace of a loop's body, when an iteration ends without an
   object the loop started with (a function called in the loop kept it), and at

@@ -1406,7 +1406,7 @@ private:
             {
                 r.diag = Diag::unsupported_type;
                 r.name +=
-                    " (an element structure with an `owning` or `ref_to_uninit` member, at any depth: M4.8, decision 0064 item 2)";
+                    " (an element structure with an `owning` or `ref_to_uninit` member, at any depth: M8, decision 0064 item 2)";
                 return r;
             }
             if (!const_ok && vir::has_const_leaf(se.t))
@@ -1823,8 +1823,8 @@ private:
         return std::string();
     }
 
-    // Decision 0063 item 2: the type of a global or `static` local array (`mutable_obj` false: the variable is a `const` object).  A `const` array of integers or characters is M4.6's (the other forms: record 0078 item 7) and is
-    // tested before the array rules, so its message names both homes; an array reached through a typedef this unit does not verify is rejected as a local's is
+    // Decision 0063 item 2: the type of a global or `static` local array (`mutable_obj` false: the variable is a `const` object).  A `const` array of integers or characters came with M4.6 (the other forms: record 0078 item 7) and is
+    // tested before the array rules; an array reached through a typedef this unit does not verify is rejected as a local's is
     // (array_typedef_reason); then array_vtype's rules.  A rejection is `unsupported_declaration`, as every global's is.
     VType global_array_vtype(a_variable_ptr v, bool mutable_obj)
     {
@@ -3263,19 +3263,19 @@ private:
         return false;
     }
     // Decision 0064 items 1 and 2 (Part B): why a pointer to the structure `st` cannot be indexed, `p[i]`: null when it can.  An element structure that holds an array
-    // member at any depth is depth 2 (Part E; `p[i].a[j]`), one that holds an `owning` or `ref_to_uninit` member is M4.8's; each is its own rejection, as the
+    // member at any depth is depth 2 (Part E; `p[i].a[j]`), one that holds an `owning` or `ref_to_uninit` member is M8's; each is its own rejection, as the
     // array declaration's (array_vtype).
     const char* struct_element_pointee_reason(const vir::Type& st) const
     {
         if (vir_aggregate_has_marked(st))
         {
-            return "an element of a pointer to a structure with an `owning` or `ref_to_uninit` member, at any depth (M4.8, decision 0064 item 2)";
+            return "an element of a pointer to a structure with an `owning` or `ref_to_uninit` member, at any depth (M8, decision 0064 item 2)";
         }
         if (vir_index_depth(st) + 1 > open_index_depth(DepthSite::StructRange))
         {
             // `p[i].a[j]` is depth 2 and `p[i].m[j][k]` depth 3 (Part E, slice 4); a structure that already has three index steps leaves none for the pointer's own
             return vir_index_depth(st) + 1 <= kMaxIndexDepth
-                       ? "an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: not built, decision 0064 item 13 (\"Three dimensions\"), the planning that follows this session decides it"
+                       ? "an element of a pointer to a structure with a leaf path of two index steps, which the element index makes three: M8, decision 0064 item 13 (\"Three dimensions\")"
                        : "an element of a pointer to a structure with a leaf path of three index steps, which the element index would make four (M8, decision 0064 item 2)";
         }
         if (st.is_struct() && st.struct_type != nullptr &&
@@ -3288,17 +3288,17 @@ private:
     }
     // Decision 0064 items 2 and 7 (Part C1): why a range atom (`owns_range`, `reads_range`, `owning(n)`) over a pointer to the structure `st` has no rows: null when it
     // has.  An element structure that holds an array member at any depth is depth 2 (arrays of arrays: Part E), one that holds an `owning` or `ref_to_uninit` member is
-    // M4.8's (a range of owners).  The text completes "... over structures whose element ".
+    // M8's (a range of owners).  The text completes "... over structures whose element ".
     const char* range_element_reason(const vir::Type& st) const
     {
         if (vir_aggregate_has_marked(st))
         {
-            return "has an `owning` or `ref_to_uninit` member, at any depth (M4.8, decision 0064 items 2 and 7)";
+            return "has an `owning` or `ref_to_uninit` member, at any depth (M8, decision 0064 items 2 and 7)";
         }
         if (vir_index_depth(st) + 1 > open_index_depth(DepthSite::StructRange))
         {
             return vir_index_depth(st) + 1 <= kMaxIndexDepth
-                       ? "has a leaf path of two index steps, which the range's own index makes three: not built, decision 0064 item 13 (\"Three dimensions\"), the planning that follows this session decides it"
+                       ? "has a leaf path of two index steps, which the range's own index makes three: M8, decision 0064 item 13 (\"Three dimensions\")"
                        : "has a leaf path of three index steps, which the range's own index would make four (M8, decision 0064 items 2 and 7)";
         }
         if (st.is_struct() && st.struct_type != nullptr &&
@@ -3739,8 +3739,8 @@ private:
             if (av == nullptr && !named_array && !row_base)
             {
                 const std::string& bt {base_expr->c_text};
-                // only a matrix's (two index steps: an existing program's one-dimensional spelling is unchanged, the .vpr.map is part of its output)
-                if (bt.size() > 1U && bt[0U] == '&' && bt.find("][") != std::string::npos)
+                // an array of one dimension too (`gt.v[1].x`, never `(&gt.v[0])[1].x`)
+                if (bt.size() > 1U && bt[0U] == '&')
                 {
                     if (t == "0")
                     {
@@ -8287,7 +8287,7 @@ private:
                 {
                     r.name +=
                         is_fn_pointer(t) || il_fn_depth(pointee) >= 0
-                            ? " (a function pointer, or a pointer to one, where this version takes none: specification functions, predicates and ghost code take none, M8)"
+                            ? " (a function pointer, or a pointer to one, where this version takes none: specification functions, predicates, ghost code and a compound literal of one take none, M8)"
                         : e.t.is_void() && e.ok ? " (a pointer to void)"
                         : is_pointer_type(pointee)
                             ? " (a pointer to a pointer whose innermost pointee is not a bool, an integer, an enumeration or a verified struct)"
@@ -9182,7 +9182,7 @@ private:
                 ok = false;
             }
             // decision 0060 item 15: a variable length array parameter (`int a[n]`, `int a[*]`) is rejected on every declaration (question 241), and an array of
-            // arrays (`int a[][3]`, adjusted to a pointer to an array) names M4.5e1e2 (decision 0064 item 13; audit round 1, N11)
+            // arrays (`int a[][3]`, adjusted to a pointer to an array) is read by row_pointer_vtype (decision 0064 item 13; audit round 1, N11)
             if (a_type_ptr dt {p->declared_type != nullptr ? skip_typerefs(p->declared_type) : nullptr};
                 dt != nullptr && dt->kind == tk_array)
             {
@@ -10174,7 +10174,7 @@ private:
                         }
                         tail[frame->atom] = eq;
                         tied.push_back(cell);
-                        const std::string text {val_text(*e) + " == old(" + val_text(*e) + ")"};
+                        const std::string text {val_text(*e) + " == cerastes_old(" + val_text(*e) + ")"};
                         clause.added += (clause.added.empty() ? "" : " and ") + text;
                         if (std::find(clause.added_params.begin(), clause.added_params.end(), m.index) ==
                             clause.added_params.end())
@@ -11903,11 +11903,11 @@ private:
             }
             if (written != nullptr && lists)
             {
-                // owning.md section 11 item 4: merging a written clause returns and would drop the list instance of a sibling leaf, silently; refused (the whole-object merge is M4.8)
+                // owning.md section 11 item 4: merging a written clause returns and would drop the list instance of a sibling leaf, silently; refused (the whole-object merge is M8)
                 reject(
                     Diag::unsupported_annotation, pos_of(written->atom),
                     "a block site on the owning field `" + field + "` beside `" + source +
-                        "`, which also covers a list, a tree or other nodes: merging a written clause with the closure of a structure that holds a list, a tree or other nodes is not built (M4.8, record 0071 item 4)");
+                        "`, which also covers a list, a tree or other nodes: merging a written clause with the closure of a structure that holds a list, a tree or other nodes is not built (M8, record 0071 item 4)");
                 return;
             }
             if (lists && cv.list == nullptr)
@@ -11921,13 +11921,13 @@ private:
                         Diag::unsupported_annotation, pos,
                         "`" + source + "` covers the payload `" + field + "` of the node `" +
                             pointee.struct_type->c_name +
-                            "` beside its links: a node with a payload is handed over folded (write `p == NULL || cerastes_owns_block(p)`), never under a block site of its own (the closure would hold the payload's block atom beside the instances of the links: M4.8, record 0073 item 4)");
+                            "` beside its links: a node with a payload is handed over folded (write `p == NULL || cerastes_owns_block(p)`), never under a block site of its own (the closure would hold the payload's block atom beside the instances of the links: M8, record 0073 item 4)");
                     return;
                 }
                 reject(
                     Diag::unsupported_annotation, pos,
                     "`" + source + "` covers the owning field `" + field +
-                        "`, which points to no node, beside a link to a node: the closure would hold a block atom beside the instance of the node (merging them is not built: M4.8, record 0071 item 4)");
+                        "`, which points to no node, beside a link to a node: the closure would hold a block atom beside the instance of the node (merging them is not built: M8, record 0071 item 4)");
                 return;
             }
             if (written != nullptr)
@@ -16940,8 +16940,8 @@ private:
                         (member.empty() ? std::string("a `const` member, or what may be one,")
                                         : "the `const` member `" + member + "`") +
                         " whose value the `requires` holds by `cerastes_owns` of the whole object: the owner of a heap block keeps the other half of the member "
-                        "with its old value.  Write `L == cerastes_old(L)` for it, or name the block (`cerastes_owns_block(p)`) or the members "
-                        "(`cerastes_owns(p->m)`, `cerastes_reads(p->m)`) instead (record 0078 item 10)");
+                        "with its old value.  Name the block (`cerastes_owns_block(p)`) or the members (`cerastes_owns(p->m)`, `cerastes_reads(p->m)`) instead, or, "
+                        "where no quantifier takes it, read the entry value `cerastes_old(L)` (record 0078 item 10)");
             }
         }
         // one message for one mistake: a contract that says something else of a `const` leaf is reported where it says so, and a contract of which an `ensures`
@@ -23051,7 +23051,7 @@ private:
 
     // ---- types computed from constants (decision 0024 item 6) -------------------------------------------------------------
     // The front end computes an array bound, a `_BitInt` width or a non-type template argument alone and wraps the result; a
-    // type that is, or contains, one of these is not read until arrays are (M4.5e).  Null: the type is fine.
+    // type that is, or contains, one of these is not read here.  Null: the type is fine.
     static const char* computed_type_reason(a_type_ptr t, std::set<a_type_ptr>& seen, int depth = 0);
 
     // A recursion guard that trips rejects (fail closed): the type is not examined further.
@@ -27065,7 +27065,7 @@ private:
     // faster: 30 elements and 60 cells timed out).  The cap is about half of 50.
     static constexpr unsigned long long kCallocClauseCap {24U};
     // ---- helper predicates for record 0064's rejections (M4.5e1e2): array_vtype, struct_element_pointee_reason (Part B); edg_index_depth and declared_array_dimensions (Part E's depth limit and the array parameters) ----
-    // Item 2 (M4.8's rejection): whether an array ELEMENT type is, or holds anywhere (by-value structure members, array members, rows), a structure with an `owning` or
+    // Item 2 (M8's rejection): whether an array ELEMENT type is, or holds anywhere (by-value structure members, array members, rows), a structure with an `owning` or
     // `ref_to_uninit` member.  `vir_struct_has_marked` stops at an array member; this one does not.
     static bool vir_aggregate_has_marked(const vir::Type& t, int depth = 0)
     {
@@ -27158,8 +27158,8 @@ private:
     {
         return depth3_open(site) ? 3 : 2;
     }
-    // The words of a depth rejection: depth 3 at a position that is not built is decision 0064 item 13's ("Three dimensions": which positions are built), the planning
-    // that follows the three-dimension session decides it; anything deeper is M8's.
+    // The words of a depth rejection: depth 3 at a position that is not built is decision 0064 item 13's ("Three dimensions": which positions are built) and M8's, as is
+    // anything deeper.
     static std::string depth_limit_text(int depth, DepthSite site = DepthSite::Local)
     {
         if (depth > kMaxIndexDepth)
@@ -27173,7 +27173,7 @@ private:
                                ? "over a range of structures or a pointer to a structure with a matrix member"
                                : "here"};
         return std::string("a leaf path of three index steps ") + where +
-               ": not built; decision 0064 item 13 (\"Three dimensions\"), the planning that follows this session decides it";
+               ": M8, decision 0064 item 13 (\"Three dimensions\")";
     }
     // Whether the structure VALUE of type `t` (a by-value parameter or result, a literal's or an object's value, a whole-structure copy) is closed: its type has a
     // leaf path of two or more index steps (a matrix member, an array member of structures whose elements have an array member) and kOpenValueDepth2 is false.  The
@@ -27187,7 +27187,7 @@ private:
         if (vir_index_depth(t) >= 3)
         {
             // decision 0064 item 13, "Three dimensions", "Not built at this depth": a value of three index steps, whatever kOpenValueDepth2 opens
-            return "a structure value whose type has a leaf path of three or more index steps (a cube member, a matrix member of an array of structures, an array member of structures whose elements have a matrix) as a by-value parameter, result or argument, a literal, a whole-structure copy or an initializer from an object: not built, the planning that follows the three-dimension step takes it (decision 0064 item 13, \"Three dimensions\"; item 12 keeps depth two)";
+            return "a structure value whose type has a leaf path of three or more index steps (a cube member, a matrix member of an array of structures, an array member of structures whose elements have a matrix) as a by-value parameter, result or argument, a literal, a whole-structure copy or an initializer from an object: M8, decision 0064 item 13, \"Three dimensions\" (item 12 keeps depth two)";
         }
         return "a structure value whose type has a leaf path of two or more index steps (a matrix member, an array member of structures whose elements have an array member) as a by-value parameter or result, a literal, a whole-structure copy or an initializer from an object: M8, decision 0064 item 12";
     }
@@ -40892,7 +40892,7 @@ private:
                              ? (st.atom->atom == vir::AtomKind::OwnsRange ? "owns" : "reads")
                              : spelling(st.atom)) +
                         (param_range
-                             ? "\" under a guard (`c == 0 || ...`, an arm of `?:`) over structures with a matrix member or over rows that are matrices (the guarded well-formedness row of such a range: M4.5e4, decision 0064 item 13, question 397)"
+                             ? "\" under a guard (`c == 0 || ...`, an arm of `?:`) over structures with a matrix member or over rows that are matrices (the guarded well-formedness row of such a range: M8, decision 0064 item 13, question 397)"
                              : "\" under a guard (`c == 0 || ...`, an arm of `?:`) on a structure with a matrix member or with a member array of structures that have an array member, or on a whole matrix or array of structures that have an array member (the guarded well-formedness row of such an object: M8, decision 0064 item 13, question 384)"));
             }
         }
@@ -41131,7 +41131,7 @@ private:
                 }
             }
         }
-        // Record 0060 item 1 (M4.8): a range atom and another range atom of the other kind, or a cell atom (`owns`, `reads`, `live`) or a block site, of one parameter, in
+        // Record 0060 item 1 (M8): a range atom and another range atom of the other kind, or a cell atom (`owns`, `reads`, `live`) or a block site, of one parameter, in
         // one clause list or one in each: the rows of the pair are not built.
         for (size_t i {0U}; i < sites.size(); ++i)
         {
@@ -41173,7 +41173,7 @@ private:
                 reject(Diag::unsupported_annotation, pos_of(sites[std::max(i, j)].atom),
                        "`" + range_phrase(*sites[i].atom) + "` beside " + other +
                            " (a range beside a cell atom of its " + its +
-                           ", or `owns_range` beside `reads_range`: M4.8, decision 0060 item 1)");
+                           ", or `owns_range` beside `reads_range`: M8, decision 0060 item 1)");
                 reported = true;
             }
             for (const vir::AtomSite& b : block_sites)
@@ -41183,7 +41183,7 @@ private:
                 {
                     reject(Diag::unsupported_annotation, pos_of(b.atom),
                            "\"owns_block\" beside `" + range_phrase(*sites[i].atom) + "` of " + same +
-                               " (a range beside a block site: M4.8, decision 0060 item 1)");
+                               " (a range beside a block site: M8, decision 0060 item 1)");
                     reported = true;
                 }
             }
@@ -41612,10 +41612,16 @@ private:
                 return nullptr;
             }
         }
+        // the cast that C's `cerastes_old(e)` writes, `*(T *)cerastes_old_(..)`, reaches this refusal where no reader takes the entry value (a `check`)
+        a_routine_ptr callee {operand->kind == enk_operation && operand->variant.operation.kind == eok_call
+                                  ? direct_callee(operand)
+                                  : nullptr};
         reject(
             Diag::unsupported_expression, e->position,
             literal_address_value(operand) != nullptr
                 ? "a conversion of a string literal to anything but \"char *\" and \"const char *\" (a cast of a literal, an integer, \"unsigned char *\", \"signed char *\", \"void *\": -Wpointer-sign; M8, record 0075 item 10)"
+            : callee != nullptr && spec_fn(callee) == SpecFn::old_c
+                ? "`cerastes_old` outside an `ensures` (in a loop invariant only the entry value of an element, under `cerastes_forall`)"
                 : "a conversion to or from a pointer type");
         return nullptr;
     }
@@ -44948,7 +44954,7 @@ private:
             {
                 reject(Diag::unsupported_annotation, at,
                        "\"" + an + "\" on the array `" + name +
-                           (k == Annot::owning ? "` (an array of owning pointers: M4.8, decision 0059 item 1)"
+                           (k == Annot::owning ? "` (an array of owning pointers: M8, decision 0059 item 1)"
                                                : "` (an array is not a pointer, decision 0059 item 2)"));
                 r.skip = r.bad = true;
                 continue;
@@ -45779,7 +45785,7 @@ private:
         return k < 0 ? nullptr : b_.field(base, k, loc_of(n->position));
     }
 
-    // A C++ temporary `S{...}`, `S()` or `S{}` (P67): the Aggregate of its elements.  A compound literal is M4.5c2a's later step.
+    // A C++ temporary `S{...}`, `S()` or `S{}` (P67): the Aggregate of its elements.
     const Expr* temp_value(an_expr_node_ptr n)
     {
         a_dynamic_init_ptr d {n->variant.init.dynamic_init};
@@ -46602,7 +46608,7 @@ private:
                 {
                     reject(
                         Diag::unsupported_expression, e->position,
-                        "an element of an array of structures whose declaration is not accepted (reported at its declaration: an element structure with an array member, an array of arrays or a typedef'd array of structures, M8; an `owning` or marked member, M4.8; a `const` array this version does not build, M8; decision 0064 item 1)");
+                        "an element of an array of structures whose declaration is not accepted (reported at its declaration: an element structure with an array member, an array of arrays or a typedef'd array of structures, M8; an `owning` or marked member, M8; a `const` array this version does not build, M8; decision 0064 item 1)");
                     return nullptr;
                 }
             }
@@ -51418,12 +51424,11 @@ private:
         else if (pt->kind == tk_pointer)
         {
             return refuse(
-                "a counted allocation of pointers (a heap array of owning pointers: M4.8, decision 0065 item 1)");
+                "a counted allocation of pointers (a heap array of owning pointers: M8, decision 0065 item 1)");
         }
         else if (is_struct_kind(pt))
         {
-            return refuse(
-                "a counted allocation of structures (M8, decision 0065 items 1 and 20; one with an array member, an `owning` member or a marked member: M4.8)");
+            return refuse("a counted allocation of structures (M8, decision 0065 items 1 and 20)");
         }
         else
         {
@@ -51865,7 +51870,7 @@ private:
     }
 
     // Record 0065 item 18 (Part H1): the refusal text of an `owns_block` whose pointer is rooted where no allocation starts, read from the place's root and
-    // steps: an element's address (`&p[i]`, `p + i`: an element is never the start of an allocation), an element's value (`owns_block(pp[i])`: M4.8, item 1's
+    // steps: an element's address (`&p[i]`, `p + i`: an element is never the start of an allocation), an element's value (`owns_block(pp[i])`: M8, item 1's
     // table), the address of a local object (a local array's decay, `&s.q` of a local structure's member: no allocation starts there; question 471, no session).
     // Empty: no special text (the caller's own).
     static std::string block_atom_place_text(const Expr* root, const std::vector<int>& steps)
@@ -51878,7 +51883,7 @@ private:
         {
             return steps.empty()
                        ? "of an element's address: an element is never the start of an allocation (`&p[i]`, `p + i`; decision 0065 item 18)"
-                       : "of an element's value (`owns_block(pp[i])`: M4.8, decisions 0065 items 1 and 18)";
+                       : "of an element's value (`owns_block(pp[i])`: M8, decisions 0065 items 1 and 18)";
         }
         if (root->kind == Expr::Kind::AddrOf)
         {
@@ -55719,7 +55724,7 @@ private:
                     {
                         continue;
                     }
-                    // decision 0064 item 2: `uninit` stays accepted on a local array of scalars (0059 item 11) and is rejected on an array of aggregates (M4.8)
+                    // decision 0064 item 2: `uninit` stays accepted on a local array of scalars (0059 item 11) and is rejected on an array of aggregates (M8)
                     if (count == 0 && vt.t.is_array() && vt.t.element != nullptr &&
                         (vt.t.element->is_struct() || vt.t.element->is_array()))
                     {
@@ -55728,7 +55733,7 @@ private:
                             std::string("\"cerastes::uninit\" on the array `") +
                                 (v->source_corresp.name ? v->source_corresp.name : "?") +
                                 (vt.t.element->is_struct() ? "` of structures" : "` of arrays") +
-                                " (an array of aggregates starts without a value only through its own initializer: M4.8, decision 0064 item 2)");
+                                " (an array of aggregates starts without a value only through its own initializer: M8, decision 0064 item 2)");
                         uninit_on_aggregates = true;
                     }
                     if (++count == 2)
@@ -57413,7 +57418,15 @@ private:
                 if (base != root->a || index != root->b)
                 {
                     // the node's own form: a rebuilt `p - 1` must stay a subtraction (record 0065 item 2)
-                    root = b_.elem_addr(base, index, l, root->elem_form);
+                    const Expr* rebuilt {b_.elem_addr(base, index, l, root->elem_form)};
+                    if (root->user_spelling)
+                    {
+                        // the element keeps the program's spelling (`gt.v[1]`): the temporaries are not named in a message
+                        Expr* m {const_cast<Expr*>(rebuilt)};
+                        m->c_text = root->c_text;
+                        m->user_spelling = true;
+                    }
+                    root = rebuilt;
                 }
             }
             else if (root->kind != Expr::Kind::AddrOf && root->kind != Expr::Kind::Local &&
@@ -57422,7 +57435,17 @@ private:
                 vir::Var* t {cx_.fn->new_local("copy_base", root->type, l)};
                 out.push_back(b_.decl(t, root, l));
                 const Expr* lt {b_.local(t, l)};
-                b_.text(lt, root->c_text.empty() ? "<pointer>" : root->c_text);
+                // the wrapper of a macro's text (`ReportAt`, the place where its check is reported) has no spelling of its own: the pointer read under it has one
+                const Expr* said {root};
+                while (said->c_text.empty() && said->kind == Expr::Kind::ReportAt && said->a != nullptr)
+                {
+                    said = said->a;
+                }
+                const std::string read_from {said->c_text.empty() && said->kind == Expr::Kind::Deref &&
+                                                     said->a != nullptr
+                                                 ? vir::place_text(*said->a)
+                                                 : said->c_text};
+                b_.text(lt, read_from.empty() ? "<pointer>" : read_from);
                 root = lt;
             }
             return leaf_address(root, path, l);
@@ -57618,7 +57641,7 @@ private:
             reject(
                 Diag::unsupported_expression, at,
                 "a structure value stored into an element of an array of structures, or into a structure member of an element (`v[i] = f();`, `v[i] = (struct P){...};`, `p[i].t = f();`): "
-                "copy from a structure local instead, `struct P t = f(); v[i] = t;` (decision 0064 item 12, question 333; the value form: M4.8)");
+                "copy from a structure local instead, `struct P t = f(); v[i] = t;` (decision 0064 item 12, question 333; the value form: M8)");
             return;
         }
         if (root->kind != Expr::Kind::AddrOf && root->kind != Expr::Kind::Local && root->kind != Expr::Kind::GlobalAddr)
@@ -67056,7 +67079,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             {
                 refuse_owning(
                     own[0U]->position,
-                    "an array: `owning` on an array, and an array of owning pointers, are M4.8; decision 0063 item 1");
+                    "an array: `owning` on an array, and an array of owning pointers, are M8; decision 0063 item 1");
             }
             else if (u->kind != tk_pointer || u->variant.pointer.is_reference)
             {
@@ -67111,7 +67134,7 @@ const Encoder::StructInfo& Encoder::struct_info(a_type_ptr t)
             }
             else if (u->kind == tk_array)
             {
-                refuse_ref(ref[0U]->position, "an array: `ref_to_uninit` on an array is M4.8; decision 0063 item 1");
+                refuse_ref(ref[0U]->position, "an array: `ref_to_uninit` on an array is M8; decision 0063 item 1");
             }
             else if (u->kind != tk_pointer || u->variant.pointer.is_reference)
             {
@@ -67770,8 +67793,8 @@ void Encoder::declaration_level_checks(const IlEntities& ents)
         a_type_ptr u {t->kind == tk_typeref ? nullptr : t};
         if (u == nullptr)
         {
-            // Decision 0024 item 6: a typedef (or alias) whose type contains an array type is rejected, used or not, until arrays
-            // (M4.5e); a vector typedef stays accepted until it is used.
+            // Decision 0024 item 6: a typedef (or alias) whose type contains an array type without being one is rejected, used or not
+            // (one that is an array type is read, decision 0063 item 14); a vector typedef stays accepted until it is used.
             if (t->source_corresp.name != nullptr)
             {
                 std::set<a_type_ptr> seen;

@@ -444,7 +444,7 @@ void define_part_p_cases()
            const PayNode n {pay_node(k, {{"rec", k.st(R)}, {"oth", k.st(O)}})};
            std::swap(n.P->pbody.payloads[0U], n.P->pbody.payloads[1U]);
        });
-    // a block site over a node with a payload is M4.8 (a node with a payload is handed over folded); the twin over a node without one is accepted
+    // a block site over a node with a payload is M8 (a node with a payload is handed over folded); the twin over a node without one is accepted
     rc("partp_block_site_over_a_node_with_a_payload_refused", "covers the payload 'rec' of a node",
        [=](Kit& k)
        {

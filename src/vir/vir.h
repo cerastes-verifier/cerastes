@@ -91,10 +91,9 @@ struct Type
     // struct result, a struct `Store` whose value is a `Call`, an `Aggregate` or a `Field` chain over one of them, an `ExprStmt` of a `Call`,
     // and a `Field`.  A struct local, a copy and an initializer stay expanded by the encoder into leaf stores (decision 0043).
     // Pointers to structs are accepted at any depth like the other pointers (`struct S *`, `struct S **`).
-    // Array (decision 0059 item 2; appended, M4.5e1a part A): `count` elements of type `element`.  The type of an automatic local array (accepted since M4.5e1a), and,
-    // from decision 0063 item 4 (M4.5e1e1 part A: representable, accepted by nothing yet), of a StructMember and of a Global.  check_program accepts it as the type
-    // of an automatic local only (a parameter's, a result's, a member's, a global's or a pointee's type is rejected, as is every expression of it: an array
-    // has no value); Program::array_of builds it.
+    // Array (decision 0059 item 2; appended, M4.5e1a part A): `count` elements of type `element`.  The type of a local array, of an array member (decision 0063
+    // items 2 to 4), of a global or `static` array (items 5 to 7) and, as the pointee of a pointer, of a row parameter (decision 0064 item 13).  check_program
+    // rejects it in every other position, and every expression of it (an array has no value); Program::array_of builds it.
     enum class Kind
     {
         Void,

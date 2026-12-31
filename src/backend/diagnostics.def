@@ -183,7 +183,7 @@ CERASTES_DIAG(contract_on_main, error,
               "\"main\" cannot have \"cerastes::requires\": nothing calls it, so the precondition would be "
               "assumed and never checked (decision 0011 item 7)")
 CERASTES_DIAG(call_without_contract, error,
-              "the call to \"%s\" cannot be verified: the function has no body in a verified file and no "
+              "\"%s\" cannot be verified: the function has no body in a verified file and no "
               "contract (\"cerastes::requires\" or \"cerastes::ensures\") on a visible declaration")
 CERASTES_DIAG(call_in_annotation, error,
               "a call to \"%s\" is not allowed in an annotation: only \"cerastes::old\" and \"pure\" functions can be called here%s")
@@ -258,8 +258,8 @@ CERASTES_DIAG(side_effect_not_evaluated, error,
 
 // Calls in expressions and the shapes that clang's -Wself-assign warns about (decision 0021).
 CERASTES_DIAG(unsequenced_calls, error,
-              "%s: C may call either of them first, and something this expression checks, or evaluates on one path only, "
-              "depends on only one of them, so a call that does not return could keep it from being checked; write the calls as "
+              "%s: C may evaluate either of them first, and something this expression checks, or evaluates on one path only, "
+              "depends on only one of them, so one that does not return could keep it from being checked; write them as "
               "separate statements (decision 0021)")
 CERASTES_DIAG(self_assignment, error,
               "this assigns a variable to itself, as -Wself-assign warns: the assignment has no effect and is "

@@ -1078,7 +1078,7 @@ void define_three_dim_wmat_refusals()
     rc("e1e2f_rej_wmat_owning_member_local", "variable 'v' is an array of",
        [=](Kit& k)
        {
-           // struct W { int *p [[owning]]; int m[2][3]; } v[2]: an `owning` member beside the matrix member (M4.8)
+           // struct W { int *p [[owning]]; int m[2][3]; } v[2]: an `owning` member beside the matrix member (M8)
            StructType* W {k.strukt("W", {{"p", k.ptr(k.i32)}, {"m", mat(k)}})};
            W->members[0].owning = true;
            local_of(k, W);

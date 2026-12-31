@@ -377,7 +377,7 @@ void define_h1a_cases()
        "take(p) with requires(owns_range(q, 2)) keeps two slots and half the block's liveness; free(p) then frees a block it does not own whole (invalid-free, the liveness row speaks first)",
        [=](Kit& k)
        {
-           // A callee that keeps slots keeps a fraction of the liveness cell too (record 0060: `ensures live(q)` cannot be written beside a range atom of the same parameter, M4.8), so
+           // A callee that keeps slots keeps a fraction of the liveness cell too (record 0060: `ensures live(q)` cannot be written beside a range atom of the same parameter, M8), so
            // `free`'s liveness row (`perm(lv) == write`, "while a pointer to it may still be in use elsewhere") fails before the marked range rows (`without owning all of it`) are reached.
            // Those rows, which are what trap T1 needs where the liveness is whole, are pinned by the position map (`require_map`) and the self-test's mutation check
            k.fail("invalid-free", arr(k, 8), 1U, "", "while a pointer to it may still be in use elsewhere");
