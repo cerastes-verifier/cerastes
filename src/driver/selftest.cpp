@@ -5848,6 +5848,117 @@ void test_compiler_option(Checks& c)
         a.err = "gcc: cannot do it\nCOLLECT_GCC_OPTIONS='-E' '-v'\n";
         refuses(a, "", "exited with status 1 (gcc: cannot do it)", "COLLECT_GCC_OPTIONS is not shown");
     }
+    // The list of switches is <cerastes.h>'s (item 6): what its two check macros test.  Every line of the two is read: the
+    // version assertion, its message, or one call of a helper with its words; another line fails.
+    {
+        std::ifstream in {std::string(CERASTES_TOOL_INCLUDE_DIR) + "/cerastes.h"};
+        std::set<std::string> header;
+        std::string library;
+        std::string unread;
+        std::size_t versions {0U};
+        // `CERASTES_BUILD_VALUE_(<library>, <name>, <value>);` or `CERASTES_BUILD_UNSET_(<library>, <name>);`, one call alone
+        auto switch_of = [&library](const std::string& text) -> std::optional<std::string>
+        {
+            const std::string open {"(\"" + library + " \" #cerastes_major_, "};
+            const bool value {text.starts_with("CERASTES_BUILD_VALUE_" + open)};
+            if (!value && !text.starts_with("CERASTES_BUILD_UNSET_" + open))
+            {
+                return std::nullopt;
+            }
+            std::string args {text.substr(text.find(open) + open.size())};
+            if (args.ends_with(';'))
+            {
+                args.pop_back();
+            }
+            if (!args.ends_with(')'))
+            {
+                return std::nullopt;
+            }
+            args.pop_back();
+            std::string name {args};
+            std::string is;
+            if (value)
+            {
+                const std::size_t comma {args.find(", ")};
+                if (comma == std::string::npos)
+                {
+                    return std::nullopt;
+                }
+                name = args.substr(0U, comma);
+                is = args.substr(comma + 2U);
+            }
+            auto word = [](const std::string& w)
+            {
+                return !w.empty() && std::all_of(w.begin(), w.end(),
+                                                 [](char ch)
+                                                 {
+                                                     return std::isalnum(static_cast<unsigned char>(ch)) != 0 ||
+                                                            ch == '_';
+                                                 });
+            };
+            if (!word(name) || (value && !word(is)))
+            {
+                return std::nullopt;
+            }
+            return library + " " + name + (value ? "=" + is : "");
+        };
+        for (std::string line; std::getline(in, line);)
+        {
+            const bool goes_on {line.ends_with('\\')};
+            std::string text {goes_on ? line.substr(0U, line.size() - 1U) : line};
+            text.erase(0U, text.find_first_not_of(' '));
+            text.erase(text.find_last_not_of(' ') + 1U);
+            if (library.empty())
+            {
+                if (goes_on && text.starts_with('#') &&
+                    text.ends_with("define CERASTES_BUILT_WITH_LIBSTDCXX(cerastes_major_)"))
+                {
+                    library = "libstdc++";
+                }
+                else if (goes_on && text.starts_with('#') &&
+                         text.ends_with("define CERASTES_BUILT_WITH_LIBCXX(cerastes_major_)"))
+                {
+                    library = "libc++";
+                }
+                continue;
+            }
+            const std::string version {library == "libc++" ? "_LIBCPP_VERSION / 10000" : "_GLIBCXX_RELEASE"};
+            if (text == "static_assert(" + version + " == (cerastes_major_),")
+            {
+                ++versions;
+            }
+            else if (const std::optional<std::string> found {switch_of(text)})
+            {
+                header.insert(*found);
+            }
+            else if (text != "\"this program was verified with " + library + " \" #cerastes_major_);")
+            {
+                unread += "\n" + line;
+            }
+            if (!goes_on)
+            {
+                library.clear();
+            }
+        }
+        c.expect(
+            unread.empty() && versions == 2U,
+            "<cerastes.h>: this test reads every line of the two build checks, and not these (version assertions: " +
+                std::to_string(versions) + " of 2)" + unread);
+        std::set<std::string> table_of_driver;
+        for (const cxx::LibrarySwitch& s : cxx::library_switches())
+        {
+            table_of_driver.insert(std::string(s.library) + " " + s.name +
+                                   (s.value == nullptr ? std::string() : std::string("=") + s.value));
+        }
+        for (const std::string& e : table_of_driver)
+        {
+            c.expect(header.contains(e), "<cerastes.h> does not test the driver's switch: " + e);
+        }
+        for (const std::string& e : header)
+        {
+            c.expect(table_of_driver.contains(e), "the driver does not know the switch of <cerastes.h>: " + e);
+        }
+    }
 
     // What needs no run.
     auto option = [&c](const std::vector<std::string>& compilers, bool c_mode, const std::vector<std::string>& stdlib,

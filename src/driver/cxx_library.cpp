@@ -220,6 +220,7 @@ std::size_t own_directory(const std::vector<std::string>& list)
 
 } // namespace
 
+// Not on it: _LIBCPP_ABI_ALTERNATE_STRING_LAYOUT, which libc++ defines itself on Apple's 64-bit Arm, in every ordinary build there
 const std::vector<LibrarySwitch>& library_switches()
 {
     static const std::vector<LibrarySwitch> list {
@@ -227,6 +228,7 @@ const std::vector<LibrarySwitch>& library_switches()
         {"libstdc++", "_GLIBCXX_DEBUG", nullptr},
         {"libstdc++", "_GLIBCXX_DEBUG_PEDANTIC", nullptr},
         {"libstdc++", "_GLIBCXX_PARALLEL", nullptr},
+        {"libstdc++", "_GLIBCXX_USE_POSIX_SEMAPHORE", nullptr},
         {"libc++", "_LIBCPP_ABI_VERSION", "1"},
         {"libc++", "_LIBCPP_ABI_BOUNDED_ITERATORS", nullptr},
         {"libc++", "_LIBCPP_ABI_BOUNDED_ITERATORS_IN_STRING", nullptr},
@@ -234,6 +236,27 @@ const std::vector<LibrarySwitch>& library_switches()
         {"libc++", "_LIBCPP_ABI_BOUNDED_ITERATORS_IN_STD_ARRAY", nullptr},
         {"libc++", "_LIBCPP_ABI_BOUNDED_UNIQUE_PTR", nullptr},
         {"libc++", "_LIBCPP_ABI_OPTIMIZED_FUNCTION", nullptr},
+        {"libc++", "_LIBCPP_ABI_BITSET_VECTOR_BOOL_CONST_SUBSCRIPT_RETURN_BOOL", nullptr},
+        {"libc++", "_LIBCPP_ABI_ENABLE_SHARED_PTR_TRIVIAL_ABI", nullptr},
+        {"libc++", "_LIBCPP_ABI_ENABLE_UNIQUE_PTR_TRIVIAL_ABI", nullptr},
+        {"libc++", "_LIBCPP_ABI_FIX_CITYHASH_IMPLEMENTATION", nullptr},
+        {"libc++", "_LIBCPP_ABI_FIX_UNORDERED_CONTAINER_SIZE_TYPE", nullptr},
+        {"libc++", "_LIBCPP_ABI_FIX_UNORDERED_NODE_POINTER_UB", nullptr},
+        {"libc++", "_LIBCPP_ABI_FORWARD_LIST_REMOVE_NODE_POINTER_UB", nullptr},
+        {"libc++", "_LIBCPP_ABI_INCOMPLETE_TYPES_IN_DEQUE", nullptr},
+        {"libc++", "_LIBCPP_ABI_IOS_ALLOW_ARBITRARY_FILL_VALUE", nullptr},
+        {"libc++", "_LIBCPP_ABI_LIST_REMOVE_NODE_POINTER_UB", nullptr},
+        {"libc++", "_LIBCPP_ABI_NO_COMPRESSED_PAIR_PADDING", nullptr},
+        {"libc++", "_LIBCPP_ABI_NO_FILESYSTEM_INLINE_NAMESPACE", nullptr},
+        {"libc++", "_LIBCPP_ABI_NO_ITERATOR_BASES", nullptr},
+        {"libc++", "_LIBCPP_ABI_NO_RANDOM_DEVICE_COMPATIBILITY_LAYOUT", nullptr},
+        {"libc++", "_LIBCPP_ABI_REGEX_CONSTANTS_NONZERO", nullptr},
+        {"libc++", "_LIBCPP_ABI_STRING_OPTIMIZED_EXTERNAL_INSTANTIATION", nullptr},
+        {"libc++", "_LIBCPP_ABI_TREE_REMOVE_NODE_POINTER_UB", nullptr},
+        {"libc++", "_LIBCPP_ABI_USE_WRAP_ITER_IN_STD_ARRAY", nullptr},
+        {"libc++", "_LIBCPP_ABI_USE_WRAP_ITER_IN_STD_STRING_VIEW", nullptr},
+        {"libc++", "_LIBCPP_ABI_VARIANT_INDEX_TYPE_OPTIMIZATION", nullptr},
+        {"libc++", "_LIBCPP_DEPRECATED_ABI_DISABLE_PAIR_TRIVIAL_COPY_CTOR", nullptr},
     };
     return list;
 }

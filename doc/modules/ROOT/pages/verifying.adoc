@@ -485,8 +485,36 @@ Two mix-ups are refused: a file that reads a header of another installed library
 (`cerastes-other_cxx_library_read`), and an `-I` that names a directory of an installed library. If the library that cerastes should read
 is gone, because its package was removed, cerastes stops with exit status 3: run `scripts/bootstrap.sh` again.
 
-*Not detected:* a build that sets a switch of the library which changes its classes (`-D_GLIBCXX_DEBUG`, `-D_GLIBCXX_USE_CXX11_ABI=0`)
+*Not detected by cerastes:* a build that sets a switch of the library which changes its classes (`-D_GLIBCXX_DEBUG`, `-D_GLIBCXX_USE_CXX11_ABI=0`)
 is another program than the verified one: `std::vector<int>` has 56 bytes instead of 24 with the first.
+
+[#built-with]
+=== Let the build check it
+
+One line in the program makes the build refuse what cerastes did not verify:
+
+[source,cpp]
+----
+include::example$verifying/built_with.cpp[tag=source]
+----
+
+`CERASTES_BUILT_WITH_LIBSTDCXX(16);` does not compile, in cerastes, GCC or Clang, when the file is read with another library than pass:[libstdc++], with
+another major version than 16, or with one of the library's switches that change its classes. `CERASTES_BUILT_WITH_LIBCXX(21);` is the same for
+pass:[libc++]. For a version or a switch the error says which: "this program was verified with pass:[libstdc++] 16 without _GLIBCXX_DEBUG". With the
+other library the line's version macro is not declared (`+_GLIBCXX_RELEASE+`, `+_LIBCPP_VERSION+`), and that is the error. The line changes nothing in
+the program. It is yours to write or to leave out; cerastes does not ask for it.
+
+Write it after your includes, with one plain number, in the file's own text: not through a macro of yours and not in a preprocessor directive. cerastes
+refuses it anywhere else (`cerastes-config_macro_read`), and also where the line could pass in a build that it is there to stop: in a group whose
+condition names `+__CERASTES__+`, which your build may not read, and in a program that itself defines or undefines a
+name that the line uses, in a skipped group too: one of the library's switches, the version macro, `static_assert`, `+__builtin_strcmp+`, or the line's own macros in `<cerastes.h>`.
+
+A program for two platforms has a line for each, chosen by a condition such as `+#ifdef __linux__+`. Put the one for the other platform into a header of
+its own and include that header from its group: cerastes refuses the line itself in a group that is skipped where cerastes runs. It does not read that header there either, so the number in it is checked only on the other platform.
+
+The line compares the major version only. It does not see a build that defines a switch as its own name (`-D_GLIBCXX_DEBUG=_GLIBCXX_DEBUG`) or as
+another name that your program declares, nor the switch `_LIBCPP_ABI_ALTERNATE_STRING_LAYOUT` (pass:[libc++] sets it itself on Macs with Apple silicon), nor
+compiler options that change the size of your classes and the library's alike, such as `-fpack-struct` and `-fshort-enums`.
 
 == The output
 

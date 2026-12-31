@@ -19,6 +19,8 @@ looking at a macro: `+__has_cpp_attribute(cerastes::requires)+` (in C23,
 * Any other compiler gives 0, so the contract and statement macros expand to
   nothing, but for `CERASTES_LEMMA` (<<ghost>>) and unless you ask for
   <<run-contracts,contracts that also run>>.
+* `CERASTES_BUILT_WITH_LIBSTDCXX(N);` and `CERASTES_BUILT_WITH_LIBCXX(N);` are the same static assertions in both: they are there to stop a
+  build with another pass:[C++] library than the verified one (xref:verifying.adoc#built-with[Let the build check it]).
 
 The front end also defines the macro `+__CERASTES__+`, for your own `+#ifdef+`. You
 never define it in a build, and cerastes refuses to undefine it or define it again,

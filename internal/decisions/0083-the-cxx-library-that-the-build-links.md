@@ -217,7 +217,8 @@ and a success line that names it.
    part B's self-test runs each one. Known beside the names above: libc++'s `_LIBCPP_ABI_BOUNDED_ITERATORS`,
    `..._IN_STRING`, `..._IN_VECTOR`, `..._IN_STD_ARRAY`, `_LIBCPP_ABI_BOUNDED_UNIQUE_PTR` and
    `_LIBCPP_ABI_OPTIMIZED_FUNCTION`, each of which changes a size while `_LIBCPP_ABI_VERSION` stays 1. *Stated limits:* a
-   name tested by its spelling passes when the build defines it as itself or undefines it before the line; the line names
+   name tested by its spelling passes when the build defines it as itself or undefines it before the line, and any tested name when the
+   build defines it as a name that the program declares (`-D_GLIBCXX_USE_CXX11_ABI=abi` beside `constexpr int abi = 1;`); the line names
    the major version only. Under another library the version macro is no name and the file does not compile; under
    another version or with a switch the assertion fails (so does a library configured with the old ABI as its default:
    stated); before any library header it does not compile. In cerastes those are the front end's own errors. **Exempt
@@ -226,6 +227,37 @@ and a success line that names it.
    decimal literal. Every other read of the two names (without arguments, in `#if`, `#ifdef`, in a replacement list, as
    another macro's argument, stringized, pasted) stays refused; so does `#define static_assert(c, m) int v = (c)` before
    the line. Opt-in (2103).
+   *As session 4 builds it:* the spelling that is tested is that of `name()`, so that a build that defines the name as a function-like
+   macro (`-D'_GLIBCXX_DEBUG()'` turns debug mode on) is seen; the comparison is `::__builtin_strcmp`, from the global scope, so that a
+   function of that name in a namespace around the line is not called in its place. "Outside every other macro's invocation" includes
+   the macros below it: an expansion in which a macro of the program takes part is not exempt. A line in a group that the preprocessor
+   skips is refused (nothing is expanded there, so nothing shows what stands around it); a program for two
+   platforms puts the other platform's line into a header that it includes from that group. *(Audit B)* Not exempt either, because the line could then pass in a build that it is there to stop:
+   (i) a line in a group of which a condition names `__CERASTES__`, or in a file that is included from such a group, at any depth (a compiler
+   of the build may not read it); (ii) every such line of a program whose verified files hold, in a skipped group too, a `#define`, an
+   `#undef`, or a `#pragma push_macro` or `pop_macro`, of a name that the line's expansion reads: a name that it tests, `static_assert`,
+   `__builtin_strcmp`, the check's macro and its helpers. A `#define` with the value that the name has already changes nothing for cerastes and
+   no other rule refuses it, but it hides the build's own value. A header without a guard that is included twice, once from such a group, is
+   refused for both: a place in the text does not tell the two apart. *The list, measured (2136):* 1,794 names that the headers of libstdc++ 16 and 15 and libc++ 21 test, each set on
+   the command line; where the preprocessed text of a header changed, against the 13,000 values of item 7, 47 mangled names and the
+   layouts that g++ and clang print. On it is what the library offers a build as a switch of its ABI, whether or not a measured value
+   moves: beside the names above `_GLIBCXX_USE_POSIX_SEMAPHORE` (libstdc++ 15: `std::binary_semaphore` of 32 bytes for 4; its header
+   says that it alters the ABI), and of libc++ every `_LIBCPP_ABI_*` that changes a header's text when a build sets it, and
+   `_LIBCPP_DEPRECATED_ABI_DISABLE_PAIR_TRIVIAL_COPY_CTOR`: 5 names and 28, one of them read in the header and not measured
+   (`_LIBCPP_ABI_NO_RANDOM_DEVICE_COMPATIBILITY_LAYOUT`: on macOS alone `std::random_device` has 1 byte for 4 with it). On
+   FreeBSD libc++ sets the `_LIBCPP_DEPRECATED_` name itself, so the line refuses every build there. *Left out:* `_LIBCPP_ABI_ALTERNATE_STRING_LAYOUT`, which
+   libc++ sets itself on Apple's 64-bit Arm, so that the line and `--compiler=` would refuse every ordinary build there (no size
+   changes with it, `std::string().max_size()` does, which no accepted program can read today: `internal/notes/m5.md`); names that are no switch (what the library computes from the platform and defines
+   for itself, `_GLIBCXX_NOTHROW` and its kin); `_LIBCPP_HARDENING_MODE`, `_GLIBCXX_ASSERTIONS` and the options that add or remove
+   declarations (`_LIBCPP_REMOVE_TRANSITIVE_INCLUDES`, `_LIBCPP_ENABLE_*`), with which no measured size or value changed: a class or a name is
+   there or not, and `std::hash`'s empty base has another name. *No line sees* a compiler's option
+   that has no macro (`-fpack-struct`, `-fshort-enums`: they change sizes). The names of libc++ on macOS, 20 and 22 are not measured.
+   The driver's list for `--compiler=` (item 3, 2163) and this one are compared by the driver's self-test. *Stated:* a clang
+   build of a program that brings an own `__builtin_strcmp`, a reserved name, into the global scope by a using-declaration or an inline
+   namespace runs that function. A line that a build leaves out for another reason (a macro of the program's that is set for cerastes
+   alone) checks nothing there. Neither does cerastes judge what it does not read: an `#undef` in a header that is included under `#ifndef __CERASTES__`
+   disarms the line in the build, and the number in the header of the other platform is checked where that header is read. In a template that nothing instantiates no compiler evaluates the line: cerastes refuses templates
+   today, and the session that accepts them must not exempt a line inside one (`internal/notes/m5.md`).
 7. **The refusal of a library class's size ends** (0020, amendment of 2026-12-26, item 6). A size, an alignment, a
    type's width, an enumerator or a macro that comes from the library is the value *of the library that the success line
    names*. What supports it:

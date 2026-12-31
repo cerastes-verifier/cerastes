@@ -3482,13 +3482,30 @@ std::vector<ConfigRead> scan_name_reads(const NameReads& target)
                 }
                 else if (tainted.count(id.name) != 0U)
                 {
+                    // Record 0083 item 6: the line of a build check.  Not in `written`: a paste that forms the name elsewhere
+                    // is judged as before.  A trigger is no piece of another here either
+                    if (target.build_check && target.build_check(id.name, p))
+                    {
+                        continue;
+                    }
                     direct = true;
                     written.insert(id.name);
                     const std::string& reached {reaches[id.name]};
-                    reads.push_back({p, ConfigRoute::reached,
-                                     "the macro \"" + id.name + "\" is read here, and its replacement list reaches " +
-                                         target.noun + "\"" + reached + "\" (" + target.clause(reached) + ")",
-                                     reached});
+                    std::string what {"the macro \"" + id.name + "\" is read here, and its replacement list reaches " +
+                                      target.noun + "\"" + reached + "\" (" + target.clause(reached) + ")"};
+                    if (is_build_check_name(id.name))
+                    {
+                        std::string why {target.build_check_refusal ? target.build_check_refusal(id.name, p)
+                                                                    : std::string()};
+                        if (why.empty())
+                        {
+                            why = "the build's check is accepted where it is written as `" + id.name +
+                                  "(N)`, N one decimal number, in the file's own text, outside another macro and "
+                                  "outside a directive";
+                        }
+                        what += "; " + why + " (record 0083 item 6)";
+                    }
+                    reads.push_back({p, ConfigRoute::reached, what, reached});
                 }
             }
             if (direct)
@@ -7150,6 +7167,93 @@ bool report_type_transform_builtins()
                    "; support for the builtins is planned for M5.0)"});
     }
     return reported_count() != 0U;
+}
+
+bool is_build_check_name(std::string_view name)
+{
+    return name == "CERASTES_BUILT_WITH_LIBSTDCXX" || name == "CERASTES_BUILT_WITH_LIBCXX";
+}
+
+bool is_build_check_macro(a_macro_ptr m)
+{
+    return !m->is_undef && !m->is_predefined && !m->is_command_line_definition && is_build_check_name(macro_name(m)) &&
+           physical_path(m->source_corresp.decl_position) == real_cerastes_header();
+}
+
+std::set<std::string> build_check_names(const std::vector<a_macro_ptr>& checks)
+{
+    const bool cplusplus {il_header.source_language != sl_C};
+    std::set<std::string> names;
+    std::vector<a_macro_ptr> open {checks};
+    while (!open.empty())
+    {
+        const a_macro_ptr m {open.back()};
+        open.pop_back();
+        names.insert(macro_name(m));
+        const std::string text {m->text == nullptr ? "" : m->text};
+        std::set<std::string> params;
+        std::string variadic;
+        const std::size_t from {pp_macro_parameters(text, m->object_like != 0, params, variadic)};
+        // no word of a string literal is a token here; the "( " keeps a leading `#` from reading as a directive.  A text of
+        // <cerastes.h> that could not be split would end the run, never pass the line
+        const PpTextTokens read {pp_text_tokens("( " + text.substr(from), cplusplus).value()};
+        for (const PpTextToken& t : read.tokens)
+        {
+            if (t.text.empty() || t.text == "(" || params.contains(t.text) || !names.insert(t.text).second)
+            {
+                continue;
+            }
+            for (a_macro_ptr h {il_header.macros}; h != nullptr; h = h->next)
+            {
+                if (!h->is_undef && !h->is_predefined && !h->is_command_line_definition && macro_name(h) == t.text &&
+                    physical_path(h->source_corresp.decl_position) == real_cerastes_header())
+                {
+                    open.push_back(h);
+                }
+            }
+        }
+    }
+    return names;
+}
+
+std::optional<std::string> own_macro_change(const std::set<std::string>& names)
+{
+    const bool cplusplus {il_header.source_language != sl_C};
+    for (const OwnText& t : own_texts())
+    {
+        const std::string file {t.file->file_name != nullptr ? t.file->file_name : t.file->full_name};
+        std::vector<std::vector<PpDirective>> readings;
+        std::string why;
+        if (!pp_directives(t.text, cplusplus, readings, why))
+        {
+            return "the file " + file + ", which cannot be read (" + why + ")";
+        }
+        for (const std::vector<PpDirective>& reading : readings)
+        {
+            for (const PpDirective& d : reading)
+            {
+                for (const std::vector<std::string>* words : {&d.words, &d.line_words})
+                {
+                    const std::vector<std::string>& w {*words};
+                    std::string written;
+                    if ((d.name == "define" || d.name == "undef") && !w.empty() && names.count(w[0U]) != 0U)
+                    {
+                        written = "#" + d.name + " " + w[0U];
+                    }
+                    else if (d.name == "pragma" && w.size() >= 3U && (w[0U] == "push_macro" || w[0U] == "pop_macro") &&
+                             w[2U].size() > 2U && names.count(w[2U].substr(1U, w[2U].size() - 2U)) != 0U)
+                    {
+                        written = "#pragma " + w[0U] + "(" + w[2U] + ")";
+                    }
+                    if (!written.empty())
+                    {
+                        return "`" + written + "` (line " + std::to_string(d.line) + " of " + file + ")";
+                    }
+                }
+            }
+        }
+    }
+    return std::nullopt;
 }
 
 void check_annotations()

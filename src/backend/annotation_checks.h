@@ -90,7 +90,23 @@ struct NameReads
     // where the identifiers can spell it; the driver reports it where a reading holds it as a token
     std::function<bool(const std::string&)> judged_formed {};
     std::function<void(const std::string&, const std::string&)> formed_later {};
+    // The invocations of <cerastes.h>'s build checks that record 0083 item 6 exempts: the name written at such a place is no
+    // read, and neither is what the invocation's expansion reads (asked by the index of its invocation record)
+    std::function<bool(const std::string&, const DiagPos&)> build_check {};
+    std::function<bool(long)> build_check_expansion {};
+    // Why the build check written at such a place is not exempt; "" where nothing more is known than that it is not written so
+    std::function<std::string(const std::string&, const DiagPos&)> build_check_refusal {};
 };
+
+// Record 0083 item 6: whether the name is one of the two build checks, and whether `m` is such a check as <cerastes.h> defines it
+bool is_build_check_name(std::string_view name);
+bool is_build_check_macro(a_macro_ptr m);
+// Record 0083 item 6 (ii): the names that the expansion of the build checks `checks` reads: theirs, and every identifier that is
+// no parameter in their replacement lists and in those of the <cerastes.h> macros that these name (the helpers)
+std::set<std::string> build_check_names(const std::vector<a_macro_ptr>& checks);
+// The first directive of a verified file, in a skipped group too, that changes what a name of `names` is: `#define`, `#undef`,
+// or `#pragma push_macro` or `pop_macro` (a pop can leave the name undefined); as written, for the message.  Nothing otherwise
+std::optional<std::string> own_macro_change(const std::set<std::string>& names);
 
 std::vector<ConfigRead> name_reads(const NameReads& target);
 

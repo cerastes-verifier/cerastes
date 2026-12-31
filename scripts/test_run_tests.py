@@ -24396,7 +24396,7 @@ class TwoReadingsHeaderTests(unittest.TestCase):
     from its reading exactly what <cerastes.h>'s macros add, and compares the rest with another compiler's reading.  MACROS
     lists every macro that the header's text defines, so that a new one fails here until it is listed and its rewriting is
     thought about: `differs` (another compiler reads something else: the rewriting takes the difference away), `same` (one
-    text for both readings) or `switch` (defined to choose a branch, not used by a program).  `rewrite` is the record's
+    text for both readings), `cxx` (`same`, and defined in C++ only) or `switch` (defined to choose a branch, not used by a program).  `rewrite` is the record's
     rewriting in Python, checked against what gcc and clang preprocess; the driver's own is checked by
     TwoReadingsDriverTests.  Each check has a twin on a changed copy of the header."""
 
@@ -24411,6 +24411,10 @@ class TwoReadingsHeaderTests(unittest.TestCase):
         "CERASTES_LEMMA_ANCHOR_": "same", "cerastes_old": "same", "cerastes_old_value": "same", "cerastes_whole": "same",
         "cerastes_seq": "same", "cerastes_seq_empty": "same", "cerastes_seq_of": "same", "cerastes_seq_len": "same",
         "cerastes_seq_at": "same", "cerastes_seq_concat": "same", "cerastes_seq_take": "same", "cerastes_seq_drop": "same",
+        # the build's check (record 0083 item 6): C++ only, one text for both readings ("cxx"); it is not in the C
+        # program of TwoReadingsDriverTests, which has a C++ one for it.  scripts/test_build_check.py
+        "CERASTES_BUILD_TEXT_": "cxx", "CERASTES_BUILD_EXPANDED_": "cxx", "CERASTES_BUILD_VALUE_": "cxx",
+        "CERASTES_BUILD_UNSET_": "cxx", "CERASTES_BUILT_WITH_LIBSTDCXX": "cxx", "CERASTES_BUILT_WITH_LIBCXX": "cxx",
     }
 
     compilers = SequenceHeaderPedanticTests.compilers
@@ -24674,8 +24678,32 @@ int rest(void)
 
     def test_the_program_uses_every_macro(self):
         used = set(re.findall(r"\b\w+", self.PROGRAM))
-        listed = {n for n, kind in TwoReadingsHeaderTests.MACROS.items() if kind != "switch" and n != "CERASTES_LEMMA_ANCHOR_"}
+        listed = {n for n, kind in TwoReadingsHeaderTests.MACROS.items()
+                  if kind not in ("switch", "cxx") and n != "CERASTES_LEMMA_ANCHOR_"}
         self.assertEqual(listed - used, set(), "a macro of <cerastes.h> that the driver's comparison never meets")
+
+    def build_check_program(self):
+        """A C++ program with the build's check of the default library: the macros of the kind `cxx`."""
+        library = self.env["CERASTES_CXX_LIBRARIES"].split()[0]
+        macro = "CERASTES_BUILT_WITH_" + ("LIBCXX" if library == "libc++" else "LIBSTDCXX")
+        major = self.env[f"CERASTES_CXX_LIBRARY_{macro.rsplit('_', 1)[1]}_MAJOR"]
+        return f"#include <cstddef>\n#include <cerastes.h>\n\n{macro}({major});\nint body() {{ return 0; }}\n"
+
+    def test_the_build_check_is_accepted_by_the_comparison(self):
+        (self.tmp / "check.cpp").write_text(self.build_check_program())
+        run = subprocess.run([self.env["CERASTES_VERIFY"], "verify", "check.cpp", "--std=c++20", self.REGEN], cwd=self.tmp,
+                             capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+        self.assert_accepted(run)
+
+    def test_the_comparison_runs_over_a_program_with_the_build_check(self):
+        # the twin: the same program with a macro that tells the two readings apart
+        program = self.build_check_program()
+        (self.tmp / "check.cpp").write_text(
+            program + "#define OPT(...) __VA_OPT__(+ 1)\nint told() { return 1 OPT(CERASTES_CHECK(1)); }\n")
+        run = subprocess.run([self.env["CERASTES_VERIFY"], "verify", "check.cpp", "--std=c++20", self.REGEN], cwd=self.tmp,
+                             capture_output=True, text=True, env=self.env, timeout=rt.VERIFY_TIMEOUT_S)
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertIn(f'"check.cpp", line {program.count(chr(10)) + 2}: {self.TAG}', run.stderr)
 
     def test_a_program_that_uses_every_macro_is_accepted(self):
         for mode in ("c23", "c++20"):

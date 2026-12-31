@@ -79,6 +79,11 @@ There are eleven annotations. You write them with macros from `<cerastes.h>`:
 | `CERASTES_LEMMA(G)`
 | at file scope
 | a lemma: a function whose call proves its `ensures` (<<lemmas>>)
+
+| `CERASTES_BUILT_WITH_LIBSTDCXX(N);`, `CERASTES_BUILT_WITH_LIBCXX(N);`
+| pass:[C++] only, at file scope after the includes
+| no annotation but a check of the build: the file compiles only with version `N` of that pass:[C++] library
+  (xref:verifying.adoc#built-with[Let the build check it])
 |===
 
 Include the header once, with `#include <cerastes.h>`. The first example below
